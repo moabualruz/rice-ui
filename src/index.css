@@ -1,0 +1,12 @@
+/* StyleX appends the compiled atomic CSS after this asset (runtimeInjection: false). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
