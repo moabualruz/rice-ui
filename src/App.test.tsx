@@ -228,6 +228,53 @@ test('an Order row opens the drawer: a Release opens its plan, any other kind it
   expect(urls).toContain('/api/release/release%2F1');
 });
 
+test('Dashboards draws the graph-count tiles and bars from stats and fleet with no metrics backend', async () => {
+  const urls: string[] = [];
+  const it = (id: string, status: string) => ({ id, kind: 'Runner', title: id, status, blockedBy: 0, unblocks: 0 });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      urls.push(url);
+      if (url.startsWith('/api/stats'))
+        return new Response(
+          JSON.stringify({
+            scope: '',
+            total: 11,
+            frontierSize: 4,
+            blocked: 2,
+            openWork: [{ label: 'PullRequest', n: 3 }],
+            byKind: [{ label: 'Issue', n: 8 }, { label: 'PullRequest', n: 3 }],
+            byStatus: [{ label: 'open', n: 7 }],
+          }),
+        );
+      if (url === '/api/fleet')
+        return new Response(
+          JSON.stringify({
+            machines: [{ machine: { ...it('m', 'up'), kind: 'Machine' }, runners: [it('r1', 'busy'), it('r2', 'offline')], capabilities: [], health: {}, healthy: true, queued: {} }],
+            queueDepth: 0,
+            unhealthy: ['r2'],
+            pipelines: { running: 1, passed: 3, failed: 1 },
+          }),
+        );
+      if (url.startsWith('/api/metrics')) return new Response('metrics backend not configured', { status: 503 });
+      return new Response(JSON.stringify({ items: [] }));
+    }),
+  );
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Dashboards' }));
+  const tile = (name: string) => screen.getByText(name, { selector: 'dt' }).parentElement!;
+  await waitFor(() => expect(tile('Ready')).toHaveTextContent('4'));
+  expect(tile('Blocked')).toHaveTextContent('2');
+  expect(tile('Runners online')).toHaveTextContent('1 of 2');
+  expect(tile('Pipeline pass')).toHaveTextContent('75%');
+  expect(tile('Open PullRequests')).toHaveTextContent('3');
+  expect(within(screen.getByRole('figure', { name: 'Nodes by kind' })).getByText('Issue')).toBeInTheDocument();
+  expect(within(screen.getByRole('figure', { name: 'Nodes by status' })).getByText('open')).toBeInTheDocument();
+  expect(screen.getByText(/No metrics backend configured/)).toBeInTheDocument();
+  expect(urls).toContain('/api/stats');
+});
+
 test('theme and mode switch the shell and persist', async () => {
   recordingApi();
   const { container } = render(<App />);

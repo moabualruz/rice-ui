@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { getContext, getFrontier, getOrder, getReleasePlan, mutate, putConfig, searchItems, watch } from './api';
+import { getContext, getFrontier, getMetricsRange, getOrder, getReleasePlan, mutate, putConfig, searchItems, watch } from './api';
 import { pathOf } from '../test/fetch';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -102,6 +102,15 @@ test('watch fires on every change event (any kind) and is a no-op without EventS
   expect(onEvent).toHaveBeenCalledTimes(2);
   stop();
   expect(close).toHaveBeenCalled();
+});
+
+test('getMetricsRange asks for an explicit window ending now', async () => {
+  vi.useFakeTimers({ now: Date.UTC(2026, 8, 23, 12, 0, 0), toFake: ['Date'] });
+  const calls = stubFetch({ data: { result: [] } });
+  await getMetricsRange('up', 3600, 60);
+  vi.useRealTimers();
+  const end = Date.UTC(2026, 8, 23, 12, 0, 0) / 1000;
+  expect(calls[0].path).toBe(`/api/metrics/query_range?query=up&start=${end - 3600}&end=${end}&step=60`);
 });
 
 test('searchItems queries /api/search with the scope and tolerates a null item list', async () => {

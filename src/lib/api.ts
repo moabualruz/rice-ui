@@ -112,12 +112,26 @@ export class MetricsNotConfigured extends Error {
   }
 }
 
-export async function getMetricsRange(query = 'up'): Promise<VMMatrix> {
-  const res = await fetch(`/api/metrics/query_range?query=${encodeURIComponent(query)}`);
+// The window is explicit (the last rangeSec seconds at stepSec resolution): a range query without one
+// leaves the span to the backend's defaults.
+export async function getMetricsRange(query = 'up', rangeSec = 3600, stepSec = 60): Promise<VMMatrix> {
+  const end = Math.floor(Date.now() / 1000);
+  const q = new URLSearchParams({ query, start: String(end - rangeSec), end: String(end), step: String(stepSec) });
+  const res = await fetch(`/api/metrics/query_range?${q}`);
   if (res.status === 503) throw new MetricsNotConfigured();
   if (!res.ok) throw new Error(`metrics request failed: ${res.status}`);
   return (await res.json()) as VMMatrix;
 }
+
+// getStats fetches the scope's graph counts (frontier, blocked, open work, by kind, by status) for the
+// dashboard tiles and bars and the rail's counts; it needs no metrics backend.
+export async function getStats(scope = ''): Promise<Stats> {
+  const body = await data(client.GET('/api/stats', { params: { query: scoped(scope) } }), 'stats');
+  return { ...body, openWork: body.openWork ?? [], byKind: body.byKind ?? [], byStatus: body.byStatus ?? [] };
+}
+
+// countOf reads one label's count from a stats breakdown (0 when absent).
+export const countOf = (counts: Stats['byKind'], label: string) => counts.find((c) => c.label === label)?.n ?? 0;
 
 // getFleetHealth fetches the graph-backed fleet rollup; it needs no metrics backend.
 export const getFleetHealth = () => data(client.GET('/api/fleet'), 'fleet');

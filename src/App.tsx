@@ -25,7 +25,7 @@ import { Activity } from './views/Activity';
 import { Order } from './views/Order';
 import { Palette, usePaletteHotkey, type PaletteCommand } from './views/Palette';
 import { GraphExplorer } from './views/GraphExplorer';
-import { Fleet } from './views/Fleet';
+import { Dashboards } from './views/Dashboards';
 import { ReleaseView } from './views/ReleaseView';
 import { FleetStrip, type FleetCard } from './views/FleetStrip';
 import { useLoad } from './lib/useLoad';
@@ -192,7 +192,7 @@ export default function App() {
 
   let body;
   if (view === 'graph') body = <GraphExplorer rootId={selected?.id ?? scope} />;
-  else if (view === 'dashboards') body = <Fleet />;
+  else if (view === 'dashboards') body = <Dashboards scope={scope} live={live} fleet={fleet.data} />;
   else if (view === 'config') body = <Config />;
   else if (view === 'activity') body = <Activity reload={live} />;
   else if (view === 'order') body = <Order scope={scope} onSelect={setSelected} />;
