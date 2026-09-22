@@ -196,7 +196,8 @@ export function ContextPanel({
             )}
             <label {...stylex.props(styles.dt)} htmlFor="act-rel">Relation</label>
             <select id="act-rel" {...stylex.props(styles.input)} value={rel} onChange={(e) => setRel(e.target.value)}>
-              {RELATIONS.map((r) => (
+              {/* The source owns a mirrored item's assignment and provenance too; the server refuses both. */}
+              {RELATIONS.filter((r) => !ctx.source || (r !== 'assigned-to' && r !== 'mirrors')).map((r) => (
                 <option key={r}>{r}</option>
               ))}
             </select>

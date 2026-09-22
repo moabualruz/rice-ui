@@ -123,7 +123,10 @@ describe('actions', () => {
     render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => mirrored} />);
     await waitFor(() => expect(screen.getByText(/owned by github:o\/r/)).toBeInTheDocument());
     for (const f of ['Status', 'Priority', 'Assignee']) expect(screen.queryByLabelText(f)).toBeNull();
-    expect(screen.getByLabelText('Relation')).toBeInTheDocument();
+    const rels = [...(screen.getByLabelText('Relation') as HTMLSelectElement).options].map((o) => o.value);
+    expect(rels).toContain('blocks');
+    expect(rels).not.toContain('assigned-to');
+    expect(rels).not.toContain('mirrors');
   });
 
   test('add and remove a link use the chosen relation and target', async () => {
