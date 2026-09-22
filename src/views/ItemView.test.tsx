@@ -61,6 +61,18 @@ test('fleet and people statuses read as their own state, not as work', () => {
   expect(as('Job', 'resolved').word).toBe('Passed');
 });
 
+test('stale machines and the incident lifecycle read as their own state, not as ready work', () => {
+  const as = (kind: string, status: string) => statusOf({ id: 'x', kind, title: 'x', status, blockedBy: 0, unblocks: 0 });
+  expect(as('Machine', 'stale').word).toBe('Stale');
+  expect(as('Machine', 'stale').tone).toBe('blocked');
+  expect(as('Incident', 'open').word).toBe('Open');
+  expect(as('Incident', 'open').tone).toBe('blocked');
+  expect(as('Incident', 'acknowledged').word).toBe('Acknowledged');
+  expect(as('Incident', 'mitigated').word).toBe('Mitigated');
+  expect(as('Incident', 'postmortem').word).toBe('Postmortem');
+  expect(as('Incident', 'resolved').word).toBe('Done');
+});
+
 test('rows sort by status then unblocks, and each status shows its word', async () => {
   render(<ItemView load={async () => mixed} />);
   await waitFor(() => expect(screen.getByText('ready high')).toBeInTheDocument());
