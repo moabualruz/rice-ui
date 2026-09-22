@@ -10,14 +10,22 @@ export type Item = {
   unblocks: number;
 };
 
-// getFrontier fetches the open, unblocked work, optionally scoped to a workspace or repo.
-export async function getFrontier(scope = ''): Promise<Item[]> {
+// listOp fetches any Item[]-returning list op (frontier, failures, incidents, adapters, releases),
+// optionally scoped. All of them share the `{items}` envelope, so one function serves every view (DRY).
+export async function listOp(op: string, scope = ''): Promise<Item[]> {
   const q = scope ? `?scope=${encodeURIComponent(scope)}` : '';
-  const res = await fetch(`/api/frontier${q}`);
-  if (!res.ok) throw new Error(`frontier request failed: ${res.status}`);
+  const res = await fetch(`/api/${op}${q}`);
+  if (!res.ok) throw new Error(`${op} request failed: ${res.status}`);
   const body = (await res.json()) as { items?: Item[] };
   return body.items ?? [];
 }
+
+// getFrontier fetches the open, unblocked work, optionally scoped to a workspace or repo.
+export const getFrontier = (scope = '') => listOp('frontier', scope);
+export const getFailures = (scope = '') => listOp('failures', scope);
+export const getIncidents = (scope = '') => listOp('incidents', scope);
+export const getAdapters = (scope = '') => listOp('adapters', scope);
+export const getReleases = (scope = '') => listOp('releases', scope);
 
 export type SourceInfo = { name: string; kind: string; repo: string };
 export type Settings = {

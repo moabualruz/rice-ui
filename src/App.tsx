@@ -1,8 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
+import { useState } from 'react';
 
-import { color, space, text, font } from './tokens/tokens.stylex';
-import { Button } from './components/Button';
-import { Frontier } from './views/Frontier';
+import { color, space, text, font, radius } from './tokens/tokens.stylex';
+import { getFrontier, getFailures, getIncidents, getAdapters } from './lib/api';
+import { ItemView } from './views/ItemView';
 import { Config } from './views/Config';
 
 const s = stylex.create({
@@ -13,34 +14,57 @@ const s = stylex.create({
     fontFamily: font.sans,
     padding: space.s8,
   },
-  h1: {
-    fontSize: text.h2Size,
-    fontWeight: text.weightSemibold,
-    margin: 0,
-    marginBottom: space.s2,
+  h1: { fontSize: text.h2Size, fontWeight: text.weightSemibold, margin: 0, marginBottom: space.s2 },
+  sub: { fontSize: text.bodySize, color: color.muted, marginBottom: space.s6 },
+  nav: { display: 'flex', gap: space.s2, marginBottom: space.s6, flexWrap: 'wrap' },
+  tab: {
+    fontFamily: font.sans,
+    fontSize: text.bodySmSize,
+    paddingBlock: space.s2,
+    paddingInline: space.s3,
+    borderRadius: radius.md,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: color.line,
+    backgroundColor: { default: color.surface, ':hover': color.bg },
+    color: color.fg,
+    cursor: 'pointer',
   },
-  sub: {
-    fontSize: text.bodySize,
-    color: color.muted,
-    marginBottom: space.s6,
-  },
-  row: { display: 'flex', gap: space.s3 },
+  active: { backgroundColor: color.accent, color: color.surface, borderColor: color.accent },
 });
 
-// Placeholder shell. The real control-plane screens are built once the design system (ticket 08)
-// is chosen; this proves the StyleX token pipeline renders.
+// Screens over the live control-plane API. cmdk palette, graph explorer, and uPlot fleet charts are
+// follow-up screens; this shell wires the Item[] list ops + config into the unified-design token layer.
+const SCREENS = [
+  { id: 'frontier', label: 'Frontier', load: () => getFrontier(), empty: 'No ready work.' },
+  { id: 'failures', label: 'Failures', load: () => getFailures(), empty: 'No failures.' },
+  { id: 'incidents', label: 'Incidents', load: () => getIncidents(), empty: 'No incidents.' },
+  { id: 'adapters', label: 'Adapters', load: () => getAdapters(), empty: 'No adapters registered.' },
+] as const;
+
 export default function App() {
+  const [tab, setTab] = useState<string>('frontier');
+  const screen = SCREENS.find((sc) => sc.id === tab);
+
   return (
     <div {...stylex.props(s.app)}>
       <h1 {...stylex.props(s.h1)}>rice-observe</h1>
       <p {...stylex.props(s.sub)}>Control plane and observability for humans and agents.</p>
-      <div {...stylex.props(s.row)}>
-        <Button>Ready frontier</Button>
-        <Button variant="secondary">Open graph</Button>
-        <Button variant="ghost">Config</Button>
-      </div>
-      <Frontier />
-      <Config />
+      <nav {...stylex.props(s.nav)}>
+        {SCREENS.map((sc) => (
+          <button
+            key={sc.id}
+            {...stylex.props(s.tab, tab === sc.id && s.active)}
+            onClick={() => setTab(sc.id)}
+          >
+            {sc.label}
+          </button>
+        ))}
+        <button {...stylex.props(s.tab, tab === 'config' && s.active)} onClick={() => setTab('config')}>
+          Config
+        </button>
+      </nav>
+      {screen ? <ItemView load={screen.load} empty={screen.empty} /> : <Config />}
     </div>
   );
 }
