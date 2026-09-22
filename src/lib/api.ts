@@ -150,6 +150,9 @@ export async function getReleasePlan(id: string): Promise<ReleasePlan> {
 // served, so a hand-written copy that lagged the Go side would drop fields on save.
 export type Settings = components['schemas']['Settings'];
 export type SourceInfo = components['schemas']['Source'];
+// SavedView is one config `views:` entry: a list op with an optional pinned scope and kind and a preset
+// status filter (research 22: saved views are config).
+export type SavedView = components['schemas']['View'];
 
 // getConfig fetches the running configuration (no secret values) for the Config view.
 export async function getConfig(): Promise<Settings> {
@@ -202,9 +205,9 @@ export async function getEvents(limit = 50): Promise<ChangeEvent[]> {
   return ((await res.json()) as { events?: ChangeEvent[] | null }).events ?? [];
 }
 
-// putConfig persists settings through the bearer-guarded PUT /api/config. The token is passed per call
-// and never stored.
-export async function putConfig(cfg: Settings, token: string): Promise<Settings> {
+// putConfig persists settings through the bearer-guarded PUT /api/config, which patches the file: only
+// the keys sent are replaced. The token is passed per call and never stored.
+export async function putConfig(cfg: Partial<Settings>, token: string): Promise<Settings> {
   const res = await fetch('/api/config', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

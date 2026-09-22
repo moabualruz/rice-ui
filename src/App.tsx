@@ -16,6 +16,7 @@ import {
   searchItems,
   type FleetHealth,
   type Item,
+  type SavedView,
 } from './lib/api';
 import { THEMES, loadThemePref, saveThemePref, themeStyles, type Theme, type ThemePref } from './lib/theme';
 import { ItemView } from './views/ItemView';
@@ -28,6 +29,7 @@ import { GraphExplorer } from './views/GraphExplorer';
 import { Fleet } from './views/Fleet';
 import { ReleaseView } from './views/ReleaseView';
 import { FleetStrip, type FleetCard } from './views/FleetStrip';
+import { SaveView, baseOf, loadViews, viewNav } from './views/SavedViews';
 
 // The unified information architecture (docs/design/od/unified/DESIGN.md section 1): top bar, left rail
 // (scope + nav groups), center view, right context drawer, bottom fleet strip. Regions are separated
@@ -98,7 +100,15 @@ const s = stylex.create({
   fleet: { gridArea: 'fleet', backgroundColor: color.surface, paddingInline: space.s4 },
 });
 
-type Nav = { id: string; label: string; group: string; load?: (scope: string) => Promise<Item[]>; empty?: string };
+type Nav = {
+  id: string;
+  label: string;
+  group: string;
+  load?: (scope: string) => Promise<Item[]>;
+  empty?: string;
+  filter?: string; // a saved view's preset status filter
+  view?: SavedView; // set on saved-view entries (config views:)
+};
 
 // Nav groups per the design (Views, Entities, Fleet) plus Signals (off-frontier symptoms) and System.
 // Entity and Fleet entries list a CONTEXT.md kind verbatim through one loader.
@@ -136,6 +146,10 @@ export default function App() {
   const [fleetCards, setFleetCards] = useState<FleetCard[]>([]);
   // live bumps on every /api/watch change event so the open list refetches.
   const [live, setLive] = useState(0);
+  // Saved views (config views:) join the rail's Views group; filter is the open list's status filter.
+  const [views, setViews] = useState<SavedView[]>([]);
+  const [filter, setFilter] = useState<string | null>(null);
+  const allNav = useMemo<Nav[]>(() => [...NAV, ...views.map(viewNav)], [views]);
 
   useEffect(() => watch(() => setLive((n) => n + 1)), []);
 
@@ -165,9 +179,12 @@ export default function App() {
     getFleetHealth()
       .then((f) => setFleetCards(fleetToCards(f)))
       .catch(() => setFleetCards([]));
+    loadViews()
+      .then(setViews)
+      .catch(() => setViews([]));
   }, []);
 
-  const nav = NAV.find((n) => n.id === view) ?? NAV[0];
+  const nav = allNav.find((n) => n.id === view) ?? NAV[0];
   // Stable per (view, scope, live) so a list refetches on nav or scope change and on each change event.
   const load = useMemo(() => {
     const l = nav.load;
@@ -175,7 +192,7 @@ export default function App() {
   }, [nav, scope, live]);
 
   const search = useCallback((q: string) => searchItems(q, scope), [scope]);
-  const commands: PaletteCommand[] = NAV.map((n) => ({ id: n.id, label: `Go to ${n.label}`, run: () => go(n.id) }));
+  const commands: PaletteCommand[] = allNav.map((n) => ({ id: n.id, label: `Go to ${n.label}`, run: () => go(n.id) }));
   const scopeTitle = scope ? (scopes.find((x) => x.id === scope)?.title ?? scope) : 'All workspaces';
 
   let body;
@@ -185,7 +202,24 @@ export default function App() {
   else if (view === 'activity') body = <Activity reload={live} />;
   else if (view === 'order') body = <Order scope={scope} />;
   else if (load)
-    body = <ItemView load={load} empty={nav.empty ?? `No ${nav.label.toLowerCase()} in scope.`} onSelect={setSelected} />;
+    body = (
+      <>
+        <ItemView
+          load={load}
+          empty={nav.empty ?? `No ${nav.label.toLowerCase()} in scope.`}
+          onSelect={setSelected}
+          initialFilter={nav.filter ?? null}
+          onFilterChange={setFilter}
+        />
+        <SaveView
+          base={baseOf(nav.id, nav.view)}
+          scope={nav.view?.scope ?? scope}
+          filter={filter}
+          views={views}
+          onSaved={(v) => setViews((vs) => [...vs, v])}
+        />
+      </>
+    );
 
   return (
     <div {...stylex.props(s.app, ...themeStyles(pref.theme, pref.mode))} data-theme={pref.theme} data-mode={pref.mode}>
@@ -234,7 +268,7 @@ export default function App() {
         {GROUPS.map((g) => (
           <div key={g} role="group" aria-label={g}>
             <div {...stylex.props(s.group)}>{g}</div>
-            {NAV.filter((n) => n.group === g).map((n) => (
+            {allNav.filter((n) => n.group === g).map((n) => (
               <button
                 key={n.id}
                 aria-current={view === n.id ? 'page' : undefined}

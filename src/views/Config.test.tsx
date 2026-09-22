@@ -11,6 +11,7 @@ const settings: Settings = {
   storePath: 'rice-observe.db',
   sources: [{ name: 'gh', kind: 'github', repo: 'acme/app' }],
   slos: [],
+  views: [],
 };
 
 test('renders the running configuration', async () => {

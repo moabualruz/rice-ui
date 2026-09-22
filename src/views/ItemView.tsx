@@ -114,27 +114,39 @@ export function ItemView({
   load,
   empty = 'Nothing here.',
   onSelect,
+  initialFilter = null,
+  onFilterChange,
   now = Date.now(),
 }: {
   load: () => Promise<Item[]>;
   empty?: string;
   onSelect?: (id: string) => void;
+  // initialFilter presets the status filter (a saved view's status word); onFilterChange reports every
+  // change so the open list can be saved as a view.
+  initialFilter?: string | null;
+  onFilterChange?: (filter: string | null) => void;
   now?: number;
 }) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<string | null>(null);
+  const [filter, setFilterState] = useState<string | null>(initialFilter);
   const [active, setActive] = useState(-1);
+  const setFilter = (f: string | null) => {
+    setFilterState(f);
+    onFilterChange?.(f);
+  };
 
   useEffect(() => {
     setItems(null);
     setError(null);
-    setFilter(null);
+    setFilterState(initialFilter);
+    onFilterChange?.(initialFilter);
     setActive(-1);
     load()
       .then(setItems)
       .catch((e) => setError(String(e)));
-  }, [load]);
+    // onFilterChange is a report callback, not an input: re-running on its identity would reset the filter.
+  }, [load, initialFilter]);
 
   const sorted = useMemo(
     () =>
