@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import { color, space, text, font } from './tokens/tokens.stylex';
 import { Button } from './components/Button';
 import { Frontier } from './views/Frontier';
+import { Config } from './views/Config';
 
 const s = stylex.create({
   app: {
@@ -39,6 +40,7 @@ export default function App() {
         <Button variant="ghost">Config</Button>
       </div>
       <Frontier />
+      <Config />
     </div>
   );
 }

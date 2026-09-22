@@ -18,3 +18,19 @@ export async function getFrontier(scope = ''): Promise<Item[]> {
   const body = (await res.json()) as { items?: Item[] };
   return body.items ?? [];
 }
+
+export type SourceInfo = { name: string; kind: string; repo: string };
+export type Settings = {
+  mode: string;
+  isolation: string;
+  addr: string;
+  storePath: string;
+  sources: SourceInfo[];
+};
+
+// getConfig fetches the running configuration (no secret values) for the Config view.
+export async function getConfig(): Promise<Settings> {
+  const res = await fetch('/api/config');
+  if (!res.ok) throw new Error(`config request failed: ${res.status}`);
+  return (await res.json()) as Settings;
+}
