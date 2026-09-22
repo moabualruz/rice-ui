@@ -50,7 +50,7 @@ export function toFlow(g: Graph): { nodes: Node[]; edges: Edge[] } {
 }
 
 export function GraphExplorer({
-  rootId = 'root',
+  rootId = '',
   load = getGraph,
 }: {
   rootId?: string;
@@ -61,9 +61,16 @@ export function GraphExplorer({
   const [graph, setGraph] = useState<Graph | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // A new selection re-centers the explorer; the state seed alone would ignore it.
+  useEffect(() => {
+    setId(rootId);
+    setQuery(rootId);
+  }, [rootId]);
+
   useEffect(() => {
     setGraph(null);
     setError(null);
+    if (!id) return;
     load(id, 2)
       .then(setGraph)
       .catch((e) => setError(String(e)));
@@ -89,7 +96,9 @@ export function GraphExplorer({
         />
         <button type="submit">Explore</button>
       </form>
-      {error ? (
+      {!id ? (
+        <p {...stylex.props(s.msg)}>Enter a node id, or select an item in any list, to explore its neighbourhood.</p>
+      ) : error ? (
         <p role="alert">{error}</p>
       ) : graph === null ? (
         <p {...stylex.props(s.msg)}>Loading...</p>

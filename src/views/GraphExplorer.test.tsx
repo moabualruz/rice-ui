@@ -42,3 +42,19 @@ test('shows an error alert when the loader fails', async () => {
   render(<GraphExplorer rootId="x" load={load} />);
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('boom'));
 });
+
+test('with no root it prompts for a node instead of loading a placeholder id', () => {
+  const load = vi.fn(async () => sample);
+  render(<GraphExplorer load={load} />);
+  expect(load).not.toHaveBeenCalled();
+  expect(screen.getByText(/Enter a node id/)).toBeInTheDocument();
+});
+
+test('re-centers when the rootId prop changes (a new selection)', async () => {
+  const load = vi.fn(async (id: string) => ({ ...sample, root: id }));
+  const { rerender } = render(<GraphExplorer rootId="issue/1" load={load} />);
+  await waitFor(() => expect(load).toHaveBeenCalledWith('issue/1', 2));
+  rerender(<GraphExplorer rootId="issue/2" load={load} />);
+  await waitFor(() => expect(load).toHaveBeenCalledWith('issue/2', 2));
+  expect(screen.getByLabelText('Center node')).toHaveValue('issue/2');
+});

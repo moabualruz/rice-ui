@@ -78,6 +78,7 @@ export type Graph = { root: string; depth: number; nodes: Item[]; edges: GraphEd
 // getGraph fetches the connected subgraph within `depth` hops of a node id, for the graph explorer.
 export async function getGraph(id: string, depth = 1): Promise<Graph> {
   const res = await fetch(`/api/graph?id=${encodeURIComponent(id)}&depth=${depth}`);
+  if (res.status === 404) throw new Error(`No node with id "${id}".`);
   if (!res.ok) throw new Error(`graph request failed: ${res.status}`);
   return (await res.json()) as Graph;
 }

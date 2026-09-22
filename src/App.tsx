@@ -176,7 +176,7 @@ export default function App() {
   const scopeTitle = scope ? (scopes.find((x) => x.id === scope)?.title ?? scope) : 'All workspaces';
 
   let body;
-  if (view === 'graph') body = <GraphExplorer rootId={selected ?? (scope || 'root')} />;
+  if (view === 'graph') body = <GraphExplorer rootId={selected ?? scope} />;
   else if (view === 'dashboards') body = <Fleet />;
   else if (view === 'config') body = <Config />;
   else if (view === 'activity') body = <Activity reload={live} />;
