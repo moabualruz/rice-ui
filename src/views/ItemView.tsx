@@ -1,12 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { color, space, font, text } from '../tokens/tokens.stylex';
 import { type Item } from '../lib/api';
 
-// Shared list-screen table for every Item[]-returning op (frontier, failures, incidents, adapters,
-// releases). One component, injectable loader, so each screen is a one-liner (DRY, ADR-0004). Styles
-// reference design tokens only (ADR-0002).
+// Shared list-screen table for every Item[]-returning op (frontier, entity kinds, failures, incidents,
+// adapters, releases). One component, injectable loader, so each screen is a one-liner (DRY, ADR-0004).
+// Follows docs/design/od/unified/DESIGN.md section 3: status is shape + colour + word (colour is never
+// the only cue), rows sort by status then Unblocks, with a legend, a status filter, and keyboard use
+// (arrows move, Enter opens). Styles reference design tokens only (ADR-0002).
 const styles = stylex.create({
   table: {
     fontFamily: font.sans,
@@ -14,10 +16,12 @@ const styles = stylex.create({
     borderCollapse: 'collapse',
     width: '100%',
     color: color.fg,
+    outline: 'none',
   },
   th: {
     textAlign: 'left',
     fontWeight: text.weightMedium,
+    color: color.muted,
     paddingBlock: space.s2,
     paddingInline: space.s3,
     borderBottomWidth: '1px',
@@ -31,10 +35,51 @@ const styles = stylex.create({
     borderBottomStyle: 'solid',
     borderBottomColor: color.line,
   },
+  id: { display: 'block', color: color.muted, fontFamily: font.mono, fontSize: text.bodySmSize },
   num: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
+  bad: { color: color.danger },
+  good: { color: color.success },
+  zero: { color: color.muted },
   empty: { color: color.muted, paddingBlock: space.s3 },
-  clickable: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.surface } },
+  clickable: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.bgSubtle } },
+  active: { backgroundColor: color.bgSubtle },
+  bar: { display: 'flex', gap: space.s2, alignItems: 'center', flexWrap: 'wrap', marginBottom: space.s3 },
+  seg: {
+    fontFamily: font.sans,
+    fontSize: text.bodySmSize,
+    paddingBlock: space.s1,
+    paddingInline: space.s3,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: color.line,
+    borderRadius: '999px',
+    backgroundColor: 'transparent',
+    color: color.fg,
+    cursor: 'pointer',
+  },
+  segOn: { backgroundColor: color.accent, color: color.onAccent, borderColor: color.accent },
+  legend: { color: color.muted, fontSize: text.bodySmSize, marginInlineStart: 'auto' },
+  ready: { color: color.success },
+  progress: { color: color.info },
+  review: { color: color.warn },
+  blocked: { color: color.danger },
+  done: { color: color.muted },
 });
+
+type Tone = 'ready' | 'progress' | 'review' | 'blocked' | 'done';
+export type Status = { word: string; mark: string; tone: Tone; rank: number };
+
+// statusOf maps an item onto the design's status set. The mark shape differs per status so the state
+// reads without colour: circle ready, half circle in progress, diamond in review, square blocked.
+export function statusOf(it: Item): Status {
+  const s = it.status.toLowerCase();
+  if (['resolved', 'done', 'closed', 'merged', 'released'].includes(s)) return { word: 'Done', mark: '○', tone: 'done', rank: 4 };
+  if (s.includes('progress') || s === 'active' || s === 'busy') return { word: 'In progress', mark: '◐', tone: 'progress', rank: 1 };
+  if (s.includes('review')) return { word: 'In review', mark: '◆', tone: 'review', rank: 2 };
+  if (s === 'failed' || s === 'down' || s === 'offline') return { word: 'Failing', mark: '■', tone: 'blocked', rank: 3 };
+  if (it.blockedBy > 0) return { word: 'Blocked', mark: '■', tone: 'blocked', rank: 3 };
+  return { word: 'Ready', mark: '●', tone: 'ready', rank: 0 };
+}
 
 export function ItemView({
   load,
@@ -47,45 +92,98 @@ export function ItemView({
 }) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<string | null>(null);
+  const [active, setActive] = useState(-1);
 
   useEffect(() => {
     setItems(null);
     setError(null);
+    setFilter(null);
+    setActive(-1);
     load()
       .then(setItems)
       .catch((e) => setError(String(e)));
   }, [load]);
 
+  const sorted = useMemo(
+    () =>
+      (items ?? [])
+        .map((it) => ({ it, st: statusOf(it) }))
+        .sort((a, b) => a.st.rank - b.st.rank || b.it.unblocks - a.it.unblocks),
+    [items],
+  );
+  const words = useMemo(() => [...new Set(sorted.map((r) => r.st.word))], [sorted]);
+  const rows = filter ? sorted.filter((r) => r.st.word === filter) : sorted;
+
   if (error) return <p role="alert">{error}</p>;
   if (items === null) return <p {...stylex.props(styles.empty)}>Loading...</p>;
   if (items.length === 0) return <p {...stylex.props(styles.empty)}>{empty}</p>;
 
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') setActive((a) => Math.min(a + 1, rows.length - 1));
+    else if (e.key === 'ArrowUp') setActive((a) => Math.max(a - 1, 0));
+    else if (e.key === 'Enter' && active >= 0 && rows[active]) onSelect?.(rows[active].it.id);
+    else return;
+    e.preventDefault();
+  };
+
   return (
-    <table {...stylex.props(styles.table)}>
-      <thead>
-        <tr>
-          <th {...stylex.props(styles.th)}>Kind</th>
-          <th {...stylex.props(styles.th)}>Item</th>
-          <th {...stylex.props(styles.th)}>Status</th>
-          <th {...stylex.props(styles.th, styles.num)}>Blockers</th>
-          <th {...stylex.props(styles.th, styles.num)}>Unblocks</th>
-        </tr>
-      </thead>
-      <tbody>
-        {items.map((it) => (
-          <tr
-            key={it.id}
-            {...(onSelect ? stylex.props(styles.clickable) : {})}
-            onClick={onSelect ? () => onSelect(it.id) : undefined}
-          >
-            <td {...stylex.props(styles.cell)}>{it.kind}</td>
-            <td {...stylex.props(styles.cell)}>{it.title}</td>
-            <td {...stylex.props(styles.cell)}>{it.status}</td>
-            <td {...stylex.props(styles.cell, styles.num)}>{it.blockedBy}</td>
-            <td {...stylex.props(styles.cell, styles.num)}>{it.unblocks}</td>
-          </tr>
+    <div>
+      <div {...stylex.props(styles.bar)} role="toolbar" aria-label="Status filter">
+        <button {...stylex.props(styles.seg, filter === null && styles.segOn)} onClick={() => setFilter(null)}>
+          All
+        </button>
+        {words.map((w) => (
+          <button key={w} {...stylex.props(styles.seg, filter === w && styles.segOn)} onClick={() => setFilter(w)}>
+            {w}
+          </button>
         ))}
-      </tbody>
-    </table>
+        <span {...stylex.props(styles.legend)}>● ready ◐ in progress ◆ in review ■ blocked · Blockers: open items it waits on · Unblocks: items freed when done</span>
+      </div>
+      {rows.length === 0 ? (
+        <p {...stylex.props(styles.empty)}>
+          No rows match this filter.{' '}
+          <button {...stylex.props(styles.seg)} onClick={() => setFilter(null)}>
+            Reset
+          </button>
+        </p>
+      ) : (
+        <table {...stylex.props(styles.table)} tabIndex={0} onKeyDown={onKeyDown} aria-label="Items">
+          <thead>
+            <tr>
+              <th {...stylex.props(styles.th)}>Kind</th>
+              <th {...stylex.props(styles.th)}>Item</th>
+              <th {...stylex.props(styles.th)}>Status</th>
+              <th {...stylex.props(styles.th, styles.num)}>Blockers</th>
+              <th {...stylex.props(styles.th, styles.num)}>Unblocks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ it, st }, i) => (
+              <tr
+                key={it.id}
+                aria-selected={i === active}
+                {...stylex.props(onSelect && styles.clickable, i === active && styles.active)}
+                onClick={onSelect ? () => onSelect(it.id) : undefined}
+              >
+                <td {...stylex.props(styles.cell)}>{it.kind}</td>
+                <td {...stylex.props(styles.cell)}>
+                  <span data-testid="item-title">{it.title}</span>
+                  <span {...stylex.props(styles.id)}>{it.id}</span>
+                </td>
+                <td {...stylex.props(styles.cell)}>
+                  <span aria-hidden="true" {...stylex.props(styles[st.tone])}>
+                    {st.mark}
+                  </span>{' '}
+                  {st.word}
+                </td>
+                <td {...stylex.props(styles.cell, styles.num, it.blockedBy > 0 ? styles.bad : styles.zero)}>{it.blockedBy}</td>
+                <td {...stylex.props(styles.cell, styles.num, it.unblocks > 0 ? styles.good : styles.zero)}>{it.unblocks}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
   );
 }
