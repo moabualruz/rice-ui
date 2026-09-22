@@ -35,8 +35,10 @@ test('shows an alert when the config load fails', async () => {
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('boom'));
 });
 
-test('edits and saves through PUT with the token, never persisting it', async () => {
-  const save = vi.fn(async (c: Settings) => c);
+// Only the edited keys are sent: PUT patches the file, and echoing the served values back would bake
+// env overrides (RICE_STORE_PATH, ...) into it.
+test('edits and saves only the changed keys through PUT with the token, never persisting it', async () => {
+  const save = vi.fn(async (c: Partial<Settings>) => c);
   render(<Config load={async () => settings} loadDeps={async () => []} save={save} />);
   await screen.findByRole('form', { name: 'Edit configuration' });
 
@@ -45,7 +47,7 @@ test('edits and saves through PUT with the token, never persisting it', async ()
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'));
-  expect(save).toHaveBeenCalledWith({ ...settings, mode: 'team' }, 's3cret');
+  expect(save).toHaveBeenCalledWith({ mode: 'team' }, 's3cret');
   expect(JSON.stringify({ ...localStorage })).not.toContain('s3cret');
 });
 

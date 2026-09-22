@@ -37,8 +37,8 @@ const EDITABLE = [
   ['storePath', 'Store'],
 ] as const;
 
-// Config shows the running configuration (no secret values) and an edit form that saves through the
-// bearer-guarded PUT /api/config; saved values apply on the next restart. The token lives in component
+// Config shows the running configuration (no secret values) and an edit form that saves the edited keys
+// through the bearer-guarded PUT /api/config; saved values apply on the next restart. The token lives in component
 // state only, never in storage. load and save are injectable so tests make no network calls.
 export function Config({
   load = getConfig,
@@ -47,7 +47,7 @@ export function Config({
 }: {
   load?: () => Promise<Settings>;
   loadDeps?: () => Promise<DepStatus[]>;
-  save?: (cfg: Settings, token: string) => Promise<Settings>;
+  save?: (patch: Partial<Settings>, token: string) => Promise<unknown>;
 }) {
   const [cfg, setCfg] = useState<Settings | null>(null);
   const [draft, setDraft] = useState<Settings | null>(null);
@@ -74,7 +74,10 @@ export function Config({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setSaveMsg(null);
-    save(draft, token)
+    // Send only what was edited: PUT patches the file, and echoing the served (possibly env-overridden)
+    // values back would write them into it.
+    const patch = Object.fromEntries(EDITABLE.filter(([k]) => draft[k] !== cfg[k]).map(([k]) => [k, draft[k]]));
+    save(patch, token)
       .then(() => setSaveMsg({ ok: true, text: 'Saved; applies on the next restart.' }))
       .catch((err) => setSaveMsg({ ok: false, text: String(err) }));
   };
