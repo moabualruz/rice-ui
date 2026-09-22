@@ -127,7 +127,7 @@ export function Config({
             {deps.map((d) => (
               <div key={d.capability} {...stylex.props(styles.row)}>
                 <dt {...stylex.props(styles.key)}>{d.capability}</dt>
-                <dd>{`${d.chosen || 'disabled'} (${d.mode})`}</dd>
+                <dd>{`${d.chosen || 'unavailable'} (${d.mode}): ${d.reason}`}</dd>
               </div>
             ))}
           </dl>

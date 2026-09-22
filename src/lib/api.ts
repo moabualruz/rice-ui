@@ -158,8 +158,9 @@ export async function getConfig(): Promise<Settings> {
   return (await res.json()) as Settings;
 }
 
-// DepStatus is one capability's resolved backend (GET /api/deps): the configured mode and the choice.
-export type DepStatus = { capability: string; mode: string; chosen: string; external: boolean };
+// DepStatus is one capability's resolved backend (GET /api/deps): the configured mode, the choice the
+// runtime was wired from, and why (the contract's deps Status).
+export type DepStatus = components['schemas']['Status'];
 
 // getDeps fetches which backend each capability uses (the same report as `rice-observe doctor`).
 export async function getDeps(): Promise<DepStatus[]> {

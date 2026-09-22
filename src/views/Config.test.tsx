@@ -59,17 +59,19 @@ test('a rejected save shows the error inline', async () => {
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('401 unauthorized'));
 });
 
-test('lists each capability with its chosen backend and mode', async () => {
+test('lists each capability with its backend, mode and the reason it was chosen', async () => {
   render(
     <Config
       load={async () => settings}
       loadDeps={async () => [
-        { capability: 'search', mode: 'off', chosen: '', external: false },
-        { capability: 'metrics', mode: 'auto', chosen: 'victoriametrics', external: true },
+        { capability: 'search', mode: 'off', chosen: 'fts5', external: false, reason: 'forced to the basic alternative' },
+        { capability: 'metrics', mode: 'auto', chosen: 'victoriametrics', external: true, reason: 'victoriametrics configured and healthy' },
+        { capability: 'notify', mode: 'ntfy', chosen: '', external: false, reason: 'forced, but ntfy is not configured or not healthy', failed: true },
       ]}
     />,
   );
   await waitFor(() => expect(screen.getByText('Capabilities')).toBeInTheDocument());
-  expect(screen.getByText('disabled (off)')).toBeInTheDocument();
-  expect(screen.getByText('victoriametrics (auto)')).toBeInTheDocument();
+  expect(screen.getByText('fts5 (off): forced to the basic alternative')).toBeInTheDocument();
+  expect(screen.getByText('victoriametrics (auto): victoriametrics configured and healthy')).toBeInTheDocument();
+  expect(screen.getByText('unavailable (ntfy): forced, but ntfy is not configured or not healthy')).toBeInTheDocument();
 });
