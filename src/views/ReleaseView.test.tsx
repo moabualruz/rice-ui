@@ -2,7 +2,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { ReleaseView } from './ReleaseView';
-import { type ReleasePlan } from '../lib/api';
+import { type Mutation, type ReleasePlan } from '../lib/api';
 
 const plan: ReleasePlan = {
   release: { id: 'rel/1', kind: 'Release', title: 'v0.2', status: 'active', blockedBy: 0, unblocks: 0 },
@@ -13,7 +13,44 @@ const plan: ReleasePlan = {
   shippable: false,
   remaining: [{ id: 'i/9', kind: 'Issue', title: 'last thing', status: 'open', blockedBy: 0, unblocks: 0 }],
   contents: [],
+  notes: [],
+  supersedes: [],
+  changelog: '## [Unreleased]\n',
 };
+
+test('renders grouped notes, the version history and the next version', async () => {
+  const full: ReleasePlan = {
+    ...plan,
+    nextVersion: '0.3.0',
+    notes: [
+      { section: 'Added', items: [{ id: 'i/1', kind: 'Issue', title: 'feat: search', status: 'resolved', blockedBy: 0, unblocks: 0 }] },
+      { section: 'Fixed', items: [{ id: 'pr/2', kind: 'PullRequest', title: 'fix: crash', status: 'merged', blockedBy: 0, unblocks: 0 }] },
+    ],
+    supersedes: [{ id: 'rel/0', kind: 'Release', title: 'v0.1', status: 'released', blockedBy: 0, unblocks: 0 }],
+  };
+  render(<ReleaseView id="rel/1" onBack={() => {}} load={async () => full} />);
+  await waitFor(() => expect(screen.getByText('v0.2')).toBeInTheDocument());
+  expect(screen.getByRole('heading', { name: 'Added' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Fixed' })).toBeInTheDocument();
+  expect(screen.getByText(/feat: search/)).toBeInTheDocument();
+  expect(screen.getByText(/supersedes v0\.1/)).toBeInTheDocument();
+  expect(screen.getByText(/next version 0\.3\.0/)).toBeInTheDocument();
+});
+
+test('mark released promotes the status through mutate and reloads', async () => {
+  const load = vi.fn(async () => plan);
+  const write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }));
+  render(<ReleaseView id="rel/1" onBack={() => {}} load={load} write={write} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Mark released' }));
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  expect(write).toHaveBeenCalledWith([{ op: 'set-status', id: 'rel/1', status: 'released' }]);
+});
+
+test('a released release offers no promote action', async () => {
+  render(<ReleaseView id="rel/1" onBack={() => {}} load={async () => ({ ...plan, status: 'released' })} />);
+  await waitFor(() => expect(screen.getByText('v0.2')).toBeInTheDocument());
+  expect(screen.queryByRole('button', { name: 'Mark released' })).toBeNull();
+});
 
 test('renders the burndown rollup: progress percent and open remaining', async () => {
   render(<ReleaseView id="rel/1" onBack={() => {}} load={async () => plan} />);

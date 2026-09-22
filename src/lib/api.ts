@@ -144,6 +144,11 @@ export type ReleasePlan = {
   shippable: boolean;
   remaining: Item[];
   contents: Item[];
+  notes: { section: string; items: Item[] }[]; // Keep a Changelog sections (Added, Changed, Fixed)
+  supersedes: Item[]; // the version history, newest first
+  version?: string;
+  nextVersion?: string; // the SemVer the notes imply over the prior release
+  changelog: string; // Keep a Changelog markdown
 };
 
 // getReleasePlan fetches the readiness rollup (snapshot burndown) for a Release id.
