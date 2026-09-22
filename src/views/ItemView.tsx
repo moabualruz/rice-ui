@@ -82,12 +82,25 @@ export type Status = { word: string; mark: string; tone: Tone; rank: number };
 
 // statusOf maps an item onto the design's status set. The mark shape differs per status so the state
 // reads without colour: circle ready, half circle in progress, diamond in review, square blocked.
+// Fleet and people kinds have their own state words (Machine up/down/unknown, Runner idle/busy/offline,
+// Person active); reading them as work ("Ready", "In progress") contradicted the fleet strip.
+const FLEET_STATUS: Record<string, Status> = {
+  up: { word: 'Up', mark: '●', tone: 'ready', rank: 0 },
+  idle: { word: 'Idle', mark: '●', tone: 'ready', rank: 0 },
+  busy: { word: 'Busy', mark: '◐', tone: 'progress', rank: 1 },
+  unknown: { word: 'Unknown', mark: '◆', tone: 'review', rank: 2 },
+  down: { word: 'Down', mark: '■', tone: 'blocked', rank: 3 },
+  offline: { word: 'Offline', mark: '■', tone: 'blocked', rank: 3 },
+};
+
 export function statusOf(it: Item): Status {
   const s = it.status.toLowerCase();
+  if (FLEET_STATUS[s]) return FLEET_STATUS[s];
+  if (it.kind === 'Person' && s === 'active') return { word: 'Active', mark: '●', tone: 'ready', rank: 0 };
   if (['resolved', 'done', 'closed', 'merged', 'released'].includes(s)) return { word: 'Done', mark: '○', tone: 'done', rank: 4 };
-  if (s.includes('progress') || s === 'active' || s === 'busy') return { word: 'In progress', mark: '◐', tone: 'progress', rank: 1 };
+  if (s.includes('progress') || s === 'active') return { word: 'In progress', mark: '◐', tone: 'progress', rank: 1 };
   if (s.includes('review')) return { word: 'In review', mark: '◆', tone: 'review', rank: 2 };
-  if (s === 'failed' || s === 'down' || s === 'offline') return { word: 'Failing', mark: '■', tone: 'blocked', rank: 3 };
+  if (s === 'failed') return { word: 'Failing', mark: '■', tone: 'blocked', rank: 3 };
   if (it.blockedBy > 0) return { word: 'Blocked', mark: '■', tone: 'blocked', rank: 3 };
   return { word: 'Ready', mark: '●', tone: 'ready', rank: 0 };
 }

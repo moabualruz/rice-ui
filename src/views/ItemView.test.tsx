@@ -46,6 +46,18 @@ test('status is derived with a word, never colour alone', () => {
   expect(statusOf({ ...mixed[1], status: 'in-progress' }).word).toBe('In progress');
 });
 
+test('fleet and people statuses read as their own state, not as work', () => {
+  const as = (kind: string, status: string) => statusOf({ id: 'x', kind, title: 'x', status, blockedBy: 0, unblocks: 0 });
+  expect(as('Machine', 'up').word).toBe('Up');
+  expect(as('Machine', 'down').word).toBe('Down');
+  expect(as('Machine', 'unknown').word).toBe('Unknown');
+  expect(as('Runner', 'idle').word).toBe('Idle');
+  expect(as('Runner', 'busy').word).toBe('Busy');
+  expect(as('Runner', 'offline').word).toBe('Offline');
+  expect(as('Person', 'active').word).toBe('Active');
+  expect(as('Job', 'failed').word).toBe('Failing');
+});
+
 test('rows sort by status then unblocks, and each status shows its word', async () => {
   render(<ItemView load={async () => mixed} />);
   await waitFor(() => expect(screen.getByText('ready high')).toBeInTheDocument());
