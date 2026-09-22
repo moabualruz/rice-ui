@@ -272,6 +272,8 @@ export default function App() {
   const commands: PaletteCommand[] = NAV.map((n) => ({ id: n.id, label: `Go to ${n.label}`, run: () => go(n.id) }));
   const scopeRow = tree.find((x) => x.id === scope);
   const scopeTitle = scopeRow?.title ?? scope;
+  // The one tabbable tree row: the chosen scope, or "All workspaces" when the saved scope is not listed.
+  const tabbable = scopeRow ? scope : '';
 
   let body;
   if (view === 'graph') body = <GraphExplorer rootId={selected?.id ?? scope} />;
@@ -344,7 +346,7 @@ export default function App() {
               aria-level={r.level}
               aria-selected={scope === r.id}
               aria-expanded={(tree[i + 1]?.level ?? 0) > r.level ? true : undefined}
-              tabIndex={scope === r.id ? 0 : -1}
+              tabIndex={tabbable === r.id ? 0 : -1}
               {...stylex.props(s.treeItem, r.level === 2 && s.level2, r.level === 3 && s.level3, scope === r.id && s.navActive)}
               onClick={() => changeScope(r.id)}
             >

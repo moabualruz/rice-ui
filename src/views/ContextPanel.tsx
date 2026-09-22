@@ -102,7 +102,9 @@ export function ContextPanel({
   const [rel, setRel] = useState(RELATIONS[0]);
   const [target, setTarget] = useState('');
 
-  const { data: ctx, error } = useLoad(() => load(id), [id, load, rev]);
+  // keep: after a write the packet stays on screen while it reloads (no Loading flash per action); the
+  // shell remounts the panel per id, so a kept packet is always this item's.
+  const { data: ctx, error } = useLoad(() => load(id), [id, load, rev], true);
   const { data: known } = useLoad(people, [people]);
 
   const act = (m: Mutation[]) => {

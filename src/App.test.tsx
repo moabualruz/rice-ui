@@ -167,6 +167,15 @@ test('the scope tree nests each Repository under its Workspace and is keyboard o
   expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('Repository one / Ready frontier');
 });
 
+test('with a saved scope no longer in the tree, the tree is still reachable by Tab', async () => {
+  localStorage.setItem('rice.scope', 'workspace/gone');
+  recordingApi();
+  render(<App />);
+  const tree = screen.getByRole('tree', { name: 'Scope' });
+  await within(tree).findByRole('treeitem', { name: 'Repository one' });
+  expect(within(tree).getByRole('treeitem', { name: 'All workspaces' })).toHaveAttribute('tabindex', '0');
+});
+
 test('rail entries show their counts for the current scope', async () => {
   const urls = recordingApi();
   render(<App />);
