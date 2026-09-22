@@ -7,8 +7,28 @@ import type { Context, Mutation } from '../lib/api';
 const ctx: Context = {
   item: { id: 'iss/1', kind: 'Issue', title: 'the work', status: 'open', blockedBy: 1, unblocks: 0 },
   blockers: [{ id: 'iss/0', kind: 'Issue', title: 'blocker', status: 'open', blockedBy: 0, unblocks: 1 }],
-  related: [{ rel: 'depends-on', item: { id: 'adr/1', kind: 'ADR', title: 'a decision', status: 'open', blockedBy: 0, unblocks: 0 } }],
+  related: [{ rel: 'depends-on', dir: 'out', item: { id: 'adr/1', kind: 'ADR', title: 'a decision', status: 'open', blockedBy: 0, unblocks: 0 } }],
+  links: [],
 };
+
+test('incoming links show their direction and feed the gather list with external docs', async () => {
+  const pr = { id: 'pr/88', kind: 'PullRequest', title: 'the poller', status: 'open', blockedBy: 0, unblocks: 0 };
+  const plan = { id: 'plan/9', kind: 'Plan', title: 'ingest v2', status: 'open', blockedBy: 0, unblocks: 0 };
+  const both: Context = {
+    ...ctx,
+    related: [...ctx.related, { rel: 'implements', dir: 'in', item: pr }, { rel: 'documents', dir: 'in', item: plan }],
+    links: [{ url: 'https://wiki.example/runbook', title: 'Runbook', source: 'outline' }],
+  };
+  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => both} />);
+  await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
+  expect(screen.getByText(/ingest v2/, { selector: '[data-gather] *' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Runbook' })).toHaveAttribute('href', 'https://wiki.example/runbook');
+  const implRow = screen.getByText('implements', { selector: 'span' }).parentElement!;
+  expect(implRow).toHaveTextContent('the poller');
+  expect(implRow.querySelector('[aria-label="incoming"]')).not.toBeNull();
+  const depRow = screen.getByText('depends-on', { selector: 'span' }).parentElement!;
+  expect(depRow.querySelector('[aria-label="outgoing"]')).not.toBeNull();
+});
 
 test('renders item, blockers, and related', async () => {
   render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ctx} />);
@@ -103,7 +123,12 @@ describe('actions', () => {
   test('reassigning removes the previous assignee edge in the same batch', async () => {
     const withBob: Context = {
       ...ctx,
-      related: [...ctx.related, { rel: 'assigned-to', item: { id: 'person/bob', kind: 'Person', title: 'bob', status: 'active', blockedBy: 0, unblocks: 0 } }],
+      related: [
+        ...ctx.related,
+        { rel: 'assigned-to', dir: 'out', item: { id: 'person/bob', kind: 'Person', title: 'bob', status: 'active', blockedBy: 0, unblocks: 0 } },
+        // An incoming assigned-to is some other node assigned to this one: never this item's assignee.
+        { rel: 'assigned-to', dir: 'in', item: { id: 'iss/7', kind: 'Issue', title: 'x', status: 'open', blockedBy: 0, unblocks: 0 } },
+      ],
     };
     const write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }));
     render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => withBob} write={write} />);

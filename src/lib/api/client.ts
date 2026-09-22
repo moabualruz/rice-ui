@@ -14,5 +14,9 @@ export const client = createClient<paths>({ baseUrl: '' });
 // to and from this, so a Go-side field change breaks tsc until the client is regenerated.
 export type SchemaItem = components['schemas']['Item'];
 
+// SchemaRelated and SchemaDocLink are the contract's context-packet parts, drift-checked like SchemaItem.
+export type SchemaRelated = components['schemas']['Related'];
+export type SchemaDocLink = components['schemas']['DocLink'];
+
 // SchemaFleetHealth is the contract's fleet op shape, used directly (no hand-written copy to drift).
 export type SchemaFleetHealth = components['schemas']['FleetHealth'];

@@ -1,7 +1,7 @@
 // Typed client for the rice-observe REST face. The generated openapi-fetch client lives in
 // ./api/client.ts (types straight from the served contract); these ergonomic helpers wrap it. The
 // SchemaItem drift check below fails tsc if the Go-side Item ever diverges from this hand-written one.
-import type { SchemaItem, SchemaFleetHealth } from './api/client';
+import type { SchemaItem, SchemaFleetHealth, SchemaRelated, SchemaDocLink } from './api/client';
 
 export type Item = {
   id: string;
@@ -61,8 +61,16 @@ export const getIncidents = (scope = '') => listOp('incidents', scope);
 export const getAdapters = (scope = '') => listOp('adapters', scope);
 export const getReleases = (scope = '') => listOp('releases', scope);
 
-export type Related = { rel: string; item: Item };
-export type Context = { item: Item; blockers: Item[]; related: Related[] };
+// Related is a neighbour by a typed edge in either direction: out means item -rel-> neighbour, in means
+// neighbour -rel-> item (the PR that implements it, the Plan that documents it).
+export type Related = { rel: string; dir: 'out' | 'in'; item: Item };
+// DocLink is an external document hung off the node (payload links[] annotation, http(s) only).
+export type DocLink = { url: string; title?: string; source?: string; addedBy?: string };
+export type Context = { item: Item; blockers: Item[]; related: Related[]; links: DocLink[] };
+const _relatedMatchesContract: AssertEqual<Related, SchemaRelated> = true;
+const _docLinkMatchesContract: AssertEqual<DocLink, SchemaDocLink> = true;
+void _relatedMatchesContract;
+void _docLinkMatchesContract;
 // DONE_STATUSES mirrors graph.DoneStatuses (the Go owner): a node in one of them is done and no longer
 // blocks; every other status is outstanding work.
 export const DONE_STATUSES = ['resolved', 'done', 'closed', 'merged', 'released', 'cancelled'];

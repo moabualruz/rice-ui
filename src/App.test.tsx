@@ -86,7 +86,7 @@ function recordingApi() {
       if (url.startsWith('/api/context/')) {
         const id = decodeURIComponent(url.slice('/api/context/'.length));
         const item = { id, kind: 'Issue', title: 'ctx title', status: 'open', blockedBy: 0, unblocks: 0 };
-        return new Response(JSON.stringify({ item, blockers: [], related: [] }));
+        return new Response(JSON.stringify({ item, blockers: [], related: [], links: [] }));
       }
       return new Response(JSON.stringify({ items: [] }));
     }),

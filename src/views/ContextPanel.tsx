@@ -109,6 +109,10 @@ export function ContextPanel({
       .catch((e) => setActErr(String(e)));
   };
   const person = `person/${assignee.trim()}`;
+  // Knowledge linked either way (a Plan that documents it, an ADR it depends on), each node once.
+  const gather = ctx
+    ? ctx.related.filter((r, i, all) => KNOWLEDGE.has(r.item.kind) && all.findIndex((o) => o.item.id === r.item.id) === i)
+    : [];
 
   return (
     <div {...stylex.props(styles.root)}>
@@ -174,7 +178,7 @@ export function ContextPanel({
                   act([
                     // Reassign, not add: drop the current assignee edge(s) in the same atomic batch.
                     ...ctx.related
-                      .filter((r) => r.rel === 'assigned-to' && r.item.id !== person)
+                      .filter((r) => r.rel === 'assigned-to' && r.dir === 'out' && r.item.id !== person)
                       .map((r) => ({ op: 'remove-edge' as const, src: ctx.item.id, dst: r.item.id, rel: 'assigned-to' })),
                     { op: 'upsert-node', id: person, kind: 'Person', title: assignee.trim(), status: 'active' },
                     { op: 'add-edge', src: ctx.item.id, dst: person, rel: 'assigned-to' },
@@ -216,24 +220,34 @@ export function ContextPanel({
           ))}
           <div {...stylex.props(styles.h)}>Gather</div>
           <div data-gather>
-            {ctx.related.filter((r) => KNOWLEDGE.has(r.item.kind)).length === 0 && (
-              <div {...stylex.props(styles.muted)}>no linked ADRs, research, plans or specs</div>
+            {gather.length === 0 && ctx.links.length === 0 && (
+              <div {...stylex.props(styles.muted)}>no linked ADRs, research, plans, specs or docs</div>
             )}
-            {ctx.related
-              .filter((r) => KNOWLEDGE.has(r.item.kind))
-              .map((r) => (
-                <div key={'g' + r.item.id} {...stylex.props(styles.row)}>
-                  <span>
-                    {r.item.kind}: {r.item.title}
-                  </span>{' '}
-                  <span {...stylex.props(styles.muted)}>in graph</span>
-                </div>
-              ))}
+            {gather.map((r) => (
+              <div key={'g' + r.item.id} {...stylex.props(styles.row)}>
+                <span>
+                  {r.item.kind}: {r.item.title}
+                </span>{' '}
+                <span {...stylex.props(styles.muted)}>in graph</span>
+              </div>
+            ))}
+            {ctx.links.map((l) => (
+              <div key={'l' + l.url} {...stylex.props(styles.row)}>
+                <a href={l.url} target="_blank" rel="noopener noreferrer">
+                  {l.title || l.url}
+                </a>{' '}
+                <span {...stylex.props(styles.muted)}>{l.source || 'external'}</span>
+              </div>
+            ))}
           </div>
           <div {...stylex.props(styles.h)}>Related ({ctx.related.length})</div>
           {ctx.related.map((r) => (
-            <div key={r.rel + r.item.id} {...stylex.props(styles.row)}>
-              <span {...stylex.props(styles.muted)}>{r.rel}</span> {r.item.kind}: {r.item.title}
+            <div key={r.dir + r.rel + r.item.id} {...stylex.props(styles.row)}>
+              <span {...stylex.props(styles.muted)}>{r.rel}</span>{' '}
+              <span {...stylex.props(styles.muted)} aria-label={r.dir === 'in' ? 'incoming' : 'outgoing'}>
+                {r.dir === 'in' ? '\u2190' : '\u2192'}
+              </span>{' '}
+              {r.item.kind}: {r.item.title}
             </div>
           ))}
           <div {...stylex.props(styles.h)}>MCP, API and CLI</div>
