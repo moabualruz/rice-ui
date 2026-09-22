@@ -63,6 +63,10 @@ export const getReleases = (scope = '') => listOp('releases', scope);
 
 export type Related = { rel: string; item: Item };
 export type Context = { item: Item; blockers: Item[]; related: Related[] };
+// DONE_STATUSES mirrors graph.DoneStatuses (the Go owner): a node in one of them is done and no longer
+// blocks; every other status is outstanding work.
+export const DONE_STATUSES = ['resolved', 'done', 'closed', 'merged', 'released', 'cancelled'];
+export const isDone = (status: string) => DONE_STATUSES.includes(status.toLowerCase());
 
 // getContext fetches the task-shaped packet for one node: the item, its transitive blockers, and its
 // linked neighbours (deps/ADRs/plans) - the "what to do, what blocks it, what to gather" view.

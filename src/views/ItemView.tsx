@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useMemo, useState } from 'react';
 
 import { color, space, font, text } from '../tokens/tokens.stylex';
-import { type Item } from '../lib/api';
+import { isDone, type Item } from '../lib/api';
 
 // Shared list-screen table for every Item[]-returning op (frontier, entity kinds, failures, incidents,
 // adapters, releases). One component, injectable loader, so each screen is a one-liner (DRY, ADR-0004).
@@ -97,11 +97,11 @@ export function statusOf(it: Item): Status {
   const s = it.status.toLowerCase();
   if (FLEET_STATUS[s]) return FLEET_STATUS[s];
   if (it.kind === 'Person' && s === 'active') return { word: 'Active', mark: '●', tone: 'ready', rank: 0 };
-  if (['resolved', 'done', 'closed', 'merged', 'released'].includes(s)) return { word: 'Done', mark: '○', tone: 'done', rank: 4 };
+  if (isDone(s)) return { word: 'Done', mark: '○', tone: 'done', rank: 4 };
   if (s.includes('progress') || s === 'active') return { word: 'In progress', mark: '◐', tone: 'progress', rank: 1 };
   if (s.includes('review')) return { word: 'In review', mark: '◆', tone: 'review', rank: 2 };
   if (s === 'failed') return { word: 'Failing', mark: '■', tone: 'blocked', rank: 3 };
-  if (it.blockedBy > 0) return { word: 'Blocked', mark: '■', tone: 'blocked', rank: 3 };
+  if (s === 'blocked' || it.blockedBy > 0) return { word: 'Blocked', mark: '■', tone: 'blocked', rank: 3 };
   return { word: 'Ready', mark: '●', tone: 'ready', rank: 0 };
 }
 

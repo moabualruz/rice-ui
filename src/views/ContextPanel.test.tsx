@@ -44,6 +44,19 @@ test('a ready item says so', async () => {
   await waitFor(() => expect(screen.getByText(/Ready to start; finishing it unblocks 3/)).toBeInTheDocument());
 });
 
+test('resolved blockers are history, not next steps; an in-review one still blocks', async () => {
+  const done = { id: 'iss/0', kind: 'Issue', title: 'old blocker', status: 'resolved', blockedBy: 0, unblocks: 1 };
+  const history: Context = { ...ctx, item: { ...ctx.item, blockedBy: 0, unblocks: 1 }, blockers: [done] };
+  const { unmount } = render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => history} />);
+  await waitFor(() => expect(screen.getByText(/Ready to start; finishing it unblocks 1/)).toBeInTheDocument());
+  unmount();
+
+  const review = { ...done, id: 'iss/9', title: 'reviewing', status: 'in-review' };
+  const mixed: Context = { ...history, blockers: [done, review] };
+  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => mixed} />);
+  await waitFor(() => expect(screen.getByText(/Resolve 1 blocker first, starting with reviewing/)).toBeInTheDocument());
+});
+
 test('copy packet JSON copies exactly the six contract fields', async () => {
   const writeText = vi.fn(async (_text: string) => {});
   Object.assign(navigator, { clipboard: { writeText } });

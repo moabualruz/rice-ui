@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { getContext, mutate, type Context, type Mutation } from '../lib/api';
+import { getContext, isDone, mutate, type Context, type Mutation } from '../lib/api';
 
 const styles = stylex.create({
   root: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
@@ -58,9 +58,11 @@ const styles = stylex.create({
 const KNOWLEDGE = new Set(['ADR', 'Research', 'Plan', 'Spec']);
 
 // nextStep is the one-line instruction the packet leads with (DESIGN.md section 5, "Next steps").
+// Blockers are transitive and include done ones (history); only unfinished ones are a next step.
 function nextStep(ctx: Context): string {
-  const n = ctx.blockers.length;
-  if (n > 0) return `Resolve ${n} blocker${n === 1 ? '' : 's'} first, starting with ${ctx.blockers[0].title}.`;
+  const open = ctx.blockers.filter((b) => !isDone(b.status));
+  const n = open.length;
+  if (n > 0) return `Resolve ${n} blocker${n === 1 ? '' : 's'} first, starting with ${open[0].title}.`;
   const u = ctx.item.unblocks;
   return u > 0 ? `Ready to start; finishing it unblocks ${u}.` : 'Ready to start.';
 }
