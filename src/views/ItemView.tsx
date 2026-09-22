@@ -7,7 +7,7 @@ import { type Item } from '../lib/api';
 // Shared list-screen table for every Item[]-returning op (frontier, entity kinds, failures, incidents,
 // adapters, releases). One component, injectable loader, so each screen is a one-liner (DRY, ADR-0004).
 // Follows docs/design/od/unified/DESIGN.md section 3: status is shape + colour + word (colour is never
-// the only cue), rows sort by status then Unblocks, with a legend, a status filter, and keyboard use
+// the only cue), rows sort by status, then priority, then Unblocks, with a legend, a status filter, and keyboard use
 // (arrows move, Enter opens). Styles reference design tokens only (ADR-0002).
 const styles = stylex.create({
   table: {
@@ -64,7 +64,18 @@ const styles = stylex.create({
   review: { color: color.warn },
   blocked: { color: color.danger },
   done: { color: color.muted },
+  p0: { color: color.danger, borderWidth: '1px', borderStyle: 'solid', borderColor: color.danger, borderRadius: '4px', paddingInline: space.s1 },
 });
+
+// priorityRank orders P0 first; an item with no priority sorts after every labelled one.
+const priorityRank = (p?: string) => (p && /^P[0-3]$/.test(p) ? Number(p[1]) : 9);
+
+// age renders whole days since createdAt ("" when unknown).
+function age(createdAt: string | undefined, now: number): string {
+  const t = createdAt ? Date.parse(createdAt) : NaN;
+  if (Number.isNaN(t)) return '';
+  return `${Math.max(0, Math.floor((now - t) / 86_400_000))}d`;
+}
 
 type Tone = 'ready' | 'progress' | 'review' | 'blocked' | 'done';
 export type Status = { word: string; mark: string; tone: Tone; rank: number };
@@ -85,10 +96,12 @@ export function ItemView({
   load,
   empty = 'Nothing here.',
   onSelect,
+  now = Date.now(),
 }: {
   load: () => Promise<Item[]>;
   empty?: string;
   onSelect?: (id: string) => void;
+  now?: number;
 }) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -109,7 +122,10 @@ export function ItemView({
     () =>
       (items ?? [])
         .map((it) => ({ it, st: statusOf(it) }))
-        .sort((a, b) => a.st.rank - b.st.rank || b.it.unblocks - a.it.unblocks),
+        .sort(
+          (a, b) =>
+            a.st.rank - b.st.rank || priorityRank(a.it.priority) - priorityRank(b.it.priority) || b.it.unblocks - a.it.unblocks,
+        ),
     [items],
   );
   const words = useMemo(() => [...new Set(sorted.map((r) => r.st.word))], [sorted]);
@@ -156,6 +172,9 @@ export function ItemView({
               <th {...stylex.props(styles.th)}>Status</th>
               <th {...stylex.props(styles.th, styles.num)}>Blockers</th>
               <th {...stylex.props(styles.th, styles.num)}>Unblocks</th>
+              <th {...stylex.props(styles.th)}>Priority</th>
+              <th {...stylex.props(styles.th)}>Assignee</th>
+              <th {...stylex.props(styles.th, styles.num)}>Age</th>
             </tr>
           </thead>
           <tbody>
@@ -179,6 +198,11 @@ export function ItemView({
                 </td>
                 <td {...stylex.props(styles.cell, styles.num, it.blockedBy > 0 ? styles.bad : styles.zero)}>{it.blockedBy}</td>
                 <td {...stylex.props(styles.cell, styles.num, it.unblocks > 0 ? styles.good : styles.zero)}>{it.unblocks}</td>
+                <td {...stylex.props(styles.cell)}>
+                  {it.priority && <span {...stylex.props(it.priority === 'P0' && styles.p0)}>{it.priority}</span>}
+                </td>
+                <td {...stylex.props(styles.cell)}>{it.assignee ?? ''}</td>
+                <td {...stylex.props(styles.cell, styles.num)}>{age(it.createdAt, now)}</td>
               </tr>
             ))}
           </tbody>

@@ -10,6 +10,9 @@ export type Item = {
   status: string;
   blockedBy: number;
   unblocks: number;
+  assignee?: string;
+  priority?: string;
+  createdAt?: string;
 };
 
 // Compile-time proof that Item and the contract's Item are mutually assignable. If a Go field is

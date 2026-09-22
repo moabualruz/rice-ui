@@ -72,3 +72,17 @@ test('arrow keys move the focused row and Enter opens it', async () => {
   fireEvent.keyDown(table, { key: 'Enter' });
   expect(opened).toEqual(['r1']);
 });
+
+test('priority, assignee and age columns; priority breaks status ties before unblocks', async () => {
+  const now = Date.parse('2026-09-22T12:00:00Z');
+  const rows: Item[] = [
+    { id: 'a', kind: 'Issue', title: 'low prio many unblocks', status: 'open', blockedBy: 0, unblocks: 9, priority: 'P3' },
+    { id: 'b', kind: 'Issue', title: 'urgent', status: 'open', blockedBy: 0, unblocks: 0, priority: 'P0', assignee: 'alice', createdAt: '2026-09-19T12:00:00Z' },
+  ];
+  render(<ItemView load={async () => rows} now={now} />);
+  await waitFor(() => expect(screen.getByText('urgent')).toBeInTheDocument());
+  expect(screen.getAllByTestId('item-title').map((e) => e.textContent)).toEqual(['urgent', 'low prio many unblocks']);
+  expect(screen.getByText('P0')).toBeInTheDocument();
+  expect(screen.getByText('alice')).toBeInTheDocument();
+  expect(screen.getByText('3d')).toBeInTheDocument();
+});
