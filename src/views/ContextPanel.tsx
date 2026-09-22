@@ -143,22 +143,12 @@ export function ContextPanel({
               ))}
             </select>
             <label {...stylex.props(styles.dt)} htmlFor="act-priority">Priority</label>
-            {/* ponytail: replaces the node payload with {priority}; merge server-side if payloads grow other keys. */}
             <select
               id="act-priority"
               {...stylex.props(styles.input)}
               value={ctx.item.priority ?? ''}
               onChange={(e) =>
-                act([
-                  {
-                    op: 'upsert-node',
-                    id: ctx.item.id,
-                    kind: ctx.item.kind,
-                    title: ctx.item.title,
-                    status: ctx.item.status,
-                    payload: JSON.stringify({ priority: e.target.value }),
-                  },
-                ])
+                act([{ op: 'merge-payload', id: ctx.item.id, payload: JSON.stringify({ priority: e.target.value }) }])
               }
             >
               <option value="">none</option>
@@ -180,6 +170,10 @@ export function ContextPanel({
                 disabled={!assignee.trim()}
                 onClick={() =>
                   act([
+                    // Reassign, not add: drop the current assignee edge(s) in the same atomic batch.
+                    ...ctx.related
+                      .filter((r) => r.rel === 'assigned-to' && r.item.id !== person)
+                      .map((r) => ({ op: 'remove-edge' as const, src: ctx.item.id, dst: r.item.id, rel: 'assigned-to' })),
                     { op: 'upsert-node', id: person, kind: 'Person', title: assignee.trim(), status: 'active' },
                     { op: 'add-edge', src: ctx.item.id, dst: person, rel: 'assigned-to' },
                   ])

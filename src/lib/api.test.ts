@@ -52,25 +52,27 @@ test('putConfig sends the bearer token and surfaces a rejection', async () => {
   expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer tok');
 });
 
-test('watch listens for named change-log events and is a no-op without EventSource', () => {
+test('watch fires on every change event (any kind) and is a no-op without EventSource', () => {
   expect(typeof EventSource).toBe('undefined');
   expect(watch(() => {})).toBeTypeOf('function');
 
-  const listeners: Record<string, () => void> = {};
+  let source: { onmessage: ((e: unknown) => void) | null } | undefined;
   const close = vi.fn();
   vi.stubGlobal(
     'EventSource',
     class {
-      addEventListener(k: string, f: () => void) {
-        listeners[k] = f;
+      onmessage: ((e: unknown) => void) | null = null;
+      constructor() {
+        source = this;
       }
       close = close;
     },
   );
   const onEvent = vi.fn();
   const stop = watch(onEvent);
-  listeners['set-status']();
-  expect(onEvent).toHaveBeenCalledTimes(1);
+  source!.onmessage!({ data: '{"kind":"set-status"}' });
+  source!.onmessage!({ data: '{"kind":"a-kind-added-later"}' });
+  expect(onEvent).toHaveBeenCalledTimes(2);
   stop();
   expect(close).toHaveBeenCalled();
 });

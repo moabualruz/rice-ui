@@ -123,15 +123,14 @@ test('selecting a row opens the context drawer beside the list', async () => {
 
 test('a /api/watch change event refetches the open list', async () => {
   const urls = recordingApi();
-  const listeners: Record<string, () => void> = {};
+  let source: { onmessage: ((e: unknown) => void) | null } | undefined;
   vi.stubGlobal(
     'EventSource',
     class {
+      onmessage: ((e: unknown) => void) | null = null;
       constructor(public url: string) {
         urls.push(`sse:${url}`);
-      }
-      addEventListener(k: string, f: () => void) {
-        listeners[k] = f;
+        source = this;
       }
       close() {}
     },
@@ -140,7 +139,7 @@ test('a /api/watch change event refetches the open list', async () => {
   await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(1));
   expect(urls).toContain('sse:/api/watch');
 
-  act(() => listeners['set-status']());
+  act(() => source!.onmessage!({ data: '{"kind":"set-status"}' }));
   await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(2));
 });
 

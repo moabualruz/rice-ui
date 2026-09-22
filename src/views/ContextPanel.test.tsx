@@ -80,12 +80,28 @@ describe('actions', () => {
     ]);
   });
 
-  test('set priority upserts the node keeping kind, title and status', async () => {
+  test('set priority merges only the priority key (other payload keys survive)', async () => {
     const { write } = await setup();
     fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'P0' } });
     await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
+    expect(write).toHaveBeenCalledWith([{ op: 'merge-payload', id: 'iss/1', payload: '{"priority":"P0"}' }]);
+  });
+
+  test('reassigning removes the previous assignee edge in the same batch', async () => {
+    const withBob: Context = {
+      ...ctx,
+      related: [...ctx.related, { rel: 'assigned-to', item: { id: 'person/bob', kind: 'Person', title: 'bob', status: 'active', blockedBy: 0, unblocks: 0 } }],
+    };
+    const write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }));
+    render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => withBob} write={write} />);
+    await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
+    await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
     expect(write).toHaveBeenCalledWith([
-      { op: 'upsert-node', id: 'iss/1', kind: 'Issue', title: 'the work', status: 'open', payload: '{"priority":"P0"}' },
+      { op: 'remove-edge', src: 'iss/1', dst: 'person/bob', rel: 'assigned-to' },
+      { op: 'upsert-node', id: 'person/ana', kind: 'Person', title: 'ana', status: 'active' },
+      { op: 'add-edge', src: 'iss/1', dst: 'person/ana', rel: 'assigned-to' },
     ]);
   });
 

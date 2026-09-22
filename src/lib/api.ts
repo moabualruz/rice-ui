@@ -152,7 +152,7 @@ export async function getDeps(): Promise<DepStatus[]> {
 
 // Mutation is one graph write in a POST /api/mutate batch (service.Mutation).
 export type Mutation = {
-  op: 'upsert-node' | 'add-edge' | 'remove-edge' | 'set-status';
+  op: 'upsert-node' | 'add-edge' | 'remove-edge' | 'set-status' | 'merge-payload';
   id?: string;
   kind?: string;
   title?: string;
@@ -195,16 +195,13 @@ export async function putConfig(cfg: Settings, token: string): Promise<Settings>
   return (await res.json()) as Settings;
 }
 
-// Change-log kinds. /api/watch sends each as a named SSE event, which EventSource dispatches only to
-// listeners for that exact name (onmessage never fires).
-// ponytail: fixed list; a new AppendEvent kind must be added here to trigger live refresh.
-const WATCH_KINDS = ['upsert-node', 'add-edge', 'remove-edge', 'set-status', 'schedule', 'oncall', 'enroll', 'quality', 'release', 'drill', 'forge_hits'];
 
-// watch subscribes to /api/watch and calls onEvent per change; it returns the unsubscribe function.
-// Without EventSource (jsdom, old runtimes) it is a no-op.
+// watch subscribes to the server's change stream (GET /api/watch, Server-Sent Events) and calls onEvent
+// for every change-log event. Events are unnamed (the kind is inside the data), so one onmessage
+// handler sees every kind, including ones added later. No-op where EventSource is missing (tests).
 export function watch(onEvent: () => void): () => void {
   if (typeof EventSource === 'undefined') return () => {};
   const es = new EventSource('/api/watch');
-  for (const k of WATCH_KINDS) es.addEventListener(k, onEvent);
+  es.onmessage = () => onEvent();
   return () => es.close();
 }
