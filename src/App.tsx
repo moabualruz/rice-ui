@@ -8,6 +8,7 @@ import { ContextPanel } from './views/ContextPanel';
 import { Config } from './views/Config';
 import { Palette, usePaletteHotkey, type PaletteCommand } from './views/Palette';
 import { GraphExplorer } from './views/GraphExplorer';
+import { Fleet } from './views/Fleet';
 
 const s = stylex.create({
   app: {
@@ -62,6 +63,7 @@ export default function App() {
   const commands: PaletteCommand[] = [
     ...SCREENS.map((sc) => ({ id: sc.id, label: `Go to ${sc.label}`, run: () => go(sc.id) })),
     { id: 'graph', label: 'Go to Graph', run: () => go('graph') },
+    { id: 'fleet', label: 'Go to Fleet', run: () => go('fleet') },
     { id: 'config', label: 'Go to Config', run: () => go('config') },
   ];
 
@@ -90,6 +92,12 @@ export default function App() {
           Graph
         </button>
         <button
+          {...stylex.props(s.tab, tab === 'fleet' && s.active)}
+          onClick={() => go('fleet')}
+        >
+          Fleet
+        </button>
+        <button
           {...stylex.props(s.tab, tab === 'config' && s.active)}
           onClick={() => go('config')}
         >
@@ -102,6 +110,8 @@ export default function App() {
         <ItemView load={screen.load} empty={screen.empty} onSelect={setSelected} />
       ) : tab === 'graph' ? (
         <GraphExplorer />
+      ) : tab === 'fleet' ? (
+        <Fleet />
       ) : (
         <Config />
       )}

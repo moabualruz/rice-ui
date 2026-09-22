@@ -48,6 +48,20 @@ export async function getGraph(id: string, depth = 1): Promise<Graph> {
   return (await res.json()) as Graph;
 }
 
+// VMMatrix mirrors the VictoriaMetrics/Prometheus range-query response the Fleet chart consumes.
+export type VMMatrix = {
+  data: { result: { metric: Record<string, string>; values: [number, string][] }[] };
+};
+
+// getFleet fetches fleet time-series via the backend VictoriaMetrics range-query proxy. The proxy
+// endpoint (/api/fleet) is provisioned with the observability plane (task 04); until then this
+// surfaces its error in the Fleet view rather than failing silently.
+export async function getFleet(query = 'up'): Promise<VMMatrix> {
+  const res = await fetch(`/api/fleet?query=${encodeURIComponent(query)}`);
+  if (!res.ok) throw new Error(`fleet request failed: ${res.status}`);
+  return (await res.json()) as VMMatrix;
+}
+
 export type SourceInfo = { name: string; kind: string; repo: string };
 export type Settings = {
   mode: string;
