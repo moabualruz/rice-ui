@@ -3,7 +3,7 @@ import { Command } from 'cmdk';
 import { useEffect, useRef, useState } from 'react';
 
 import { type Item } from '../lib/api';
-import { color, space, text, font, radius } from '../tokens/tokens.stylex';
+import { color, space, text, font, radius, z } from '../tokens/tokens.stylex';
 
 // A command is one navigable/executable entry in the palette. run() performs the action (navigate to a
 // screen, run an op); label is what the user types against.
@@ -14,14 +14,14 @@ const s = stylex.create({
     position: 'fixed',
     inset: 0,
     backgroundColor: 'rgba(0,0,0,0.4)',
-    zIndex: 50,
+    zIndex: z.modal,
   },
   content: {
     position: 'fixed',
     top: '12vh',
     left: '50%',
     transform: 'translateX(-50%)',
-    zIndex: 51,
+    zIndex: z.command,
   },
   panel: {
     width: '32rem',

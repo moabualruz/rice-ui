@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { color, space, text, font, radius } from './tokens/tokens.stylex';
+import { color, space, text, font, radius, elevation, z } from './tokens/tokens.stylex';
 import {
   getFrontier,
   getFailures,
@@ -86,7 +86,7 @@ const s = stylex.create({
     bottom: 0,
     left: 0,
     width: { default: 'auto', [NARROW]: '236px' },
-    zIndex: 30,
+    zIndex: z.drawer,
   },
   railOpen: { display: 'block' },
   tree: { marginBottom: space.s2 },
@@ -138,8 +138,8 @@ const s = stylex.create({
     top: '53px',
     right: 0,
     bottom: 0,
-    zIndex: 20,
-    boxShadow: { default: '-8px 0 24px rgba(0, 0, 0, 0.3)', [WIDE]: 'none' },
+    zIndex: z.drawer,
+    boxShadow: { default: elevation.e4, [WIDE]: elevation.e0 },
   },
   fleet: { gridArea: 'fleet', backgroundColor: color.surface, paddingInline: space.s4 },
 });
