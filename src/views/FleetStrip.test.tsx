@@ -48,6 +48,12 @@ test('when the fleet shrinks under the current page, the pager clamps to the las
   expect(screen.getByText('mkh-pc')).toBeInTheDocument();
 });
 
+test('links out to the configured status page and dashboards', () => {
+  render(<FleetStrip cards={cards} links={{ status: 'https://status.example' }} />);
+  expect(screen.getByRole('link', { name: 'Status page' })).toHaveAttribute('href', 'https://status.example');
+  expect(screen.queryByRole('link', { name: 'Dashboards' })).toBeNull();
+});
+
 test('renders an empty state with no cards', () => {
   render(<FleetStrip cards={[]} />);
   expect(screen.getByText('No fleet cards.')).toBeInTheDocument();

@@ -285,24 +285,30 @@ export default function App() {
       )}
 
       <footer {...stylex.props(s.fleet)}>
-        <FleetStrip cards={fleet.data && fleetToCards(fleet.data)} error={fleet.error} />
+        <FleetStrip cards={fleet.data && fleetToCards(fleet.data)} error={fleet.error} links={fleet.data?.links} />
       </footer>
     </div>
   );
 }
 
-// fleetToCards maps FleetHealth onto strip cards: machines first, then the queue and pipelines cards.
+// fleetToCards maps FleetHealth onto strip cards: machines first (with their runners' own queues),
+// then the fleet-wide queue card and the pipelines card (CI Pipelines by state).
 export function fleetToCards(f: FleetHealth): FleetCard[] {
-  const machines = (f.machines ?? []).map((m) => ({
-    id: m.machine.id,
-    label: m.machine.title,
-    detail:
-      `${m.healthy ? 'up' : 'down'} · ${(m.runners ?? []).length} runners` +
-      (m.health?.cpu !== undefined ? ` · cpu ${Math.round(m.health.cpu * 100)}%` : ''),
-  }));
+  const machines = (f.machines ?? []).map((m) => {
+    const queued = Object.values(m.queued ?? {}).reduce((a, b) => a + b, 0);
+    return {
+      id: m.machine.id,
+      label: m.machine.title,
+      detail:
+        `${m.healthy ? 'up' : 'down'} · ${(m.runners ?? []).length} runners` +
+        (queued > 0 ? ` · ${queued} queued` : '') +
+        (m.health?.cpu !== undefined ? ` · cpu ${Math.round(m.health.cpu * 100)}%` : ''),
+    };
+  });
+  const p = f.pipelines;
   return [
     ...machines,
     { id: 'runner-queues', label: 'runner-queues', detail: `${f.queueDepth} queued or running` },
-    { id: 'pipelines', label: 'pipelines', detail: `${(f.unhealthy ?? []).length} need attention` },
+    { id: 'pipelines', label: 'pipelines', detail: `${p.running} running · ${p.passed} passed · ${p.failed} failed` },
   ];
 }

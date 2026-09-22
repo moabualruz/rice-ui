@@ -9,6 +9,10 @@ afterEach(() => {
   localStorage.clear();
 });
 
+// An empty fleet in the served shape, for stubs that do not exercise the strip.
+const emptyFleet = () =>
+  new Response(JSON.stringify({ machines: [], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }));
+
 // Stub fetch so the list ops return a labelled item per endpoint, and config returns settings.
 function stubApi() {
   const urls: string[] = [];
@@ -17,6 +21,7 @@ function stubApi() {
     vi.fn(async (input: RequestInfo | URL) => {
       const url = pathOf(input);
       urls.push(url);
+      if (url === '/api/fleet') return emptyFleet();
       if (url.startsWith('/api/config')) {
         return new Response(
           JSON.stringify({ mode: 'solo', isolation: 'shared', addr: ':8799', storePath: 'x.db', sources: [] }),
@@ -57,17 +62,26 @@ test('fleetToCards maps FleetHealth to machine cards plus queue and pipelines ca
   const item = (id: string, title: string, status: string) => ({ id, kind: 'Machine', title, status, blockedBy: 0, unblocks: 0 });
   const cards = fleetToCards({
     machines: [
-      { machine: item('agent:mkh-pc', 'mkh-pc', 'up'), runners: [item('r1', 'r1', 'busy')], capabilities: [], health: { cpu: 0.25 }, healthy: true },
-      { machine: item('agent:laptop', 'laptop', 'down'), runners: [], capabilities: [], health: {}, healthy: false },
+      {
+        machine: item('agent:mkh-pc', 'mkh-pc', 'up'),
+        runners: [item('r1', 'r1', 'busy'), item('r2', 'r2', 'idle')],
+        capabilities: [],
+        health: { cpu: 0.25 },
+        healthy: true,
+        queued: { r1: 2, r2: 0 },
+      },
+      { machine: item('agent:laptop', 'laptop', 'down'), runners: [], capabilities: [], health: {}, healthy: false, queued: {} },
     ],
     queueDepth: 3,
     unhealthy: ['agent:laptop'],
+    pipelines: { running: 1, passed: 4, failed: 0 },
   });
   expect(cards.map((c) => c.label)).toEqual(['mkh-pc', 'laptop', 'runner-queues', 'pipelines']);
-  expect(cards[0].detail).toBe('up · 1 runners · cpu 25%');
+  expect(cards[0].detail).toBe('up · 2 runners · 2 queued · cpu 25%');
   expect(cards[1].detail).toBe('down · 0 runners');
   expect(cards[2].detail).toBe('3 queued or running');
-  expect(cards[3].detail).toBe('1 need attention');
+  // Pipeline state, not the unhealthy set: a down machine is not a failing pipeline.
+  expect(cards[3].detail).toBe('1 running · 4 passed · 0 failed');
 });
 
 // A fetch stub that records every URL and answers order-by-kind with one row per kind.
@@ -78,6 +92,7 @@ function recordingApi() {
     vi.fn(async (input: RequestInfo | URL) => {
       const url = pathOf(input);
       urls.push(url);
+      if (url === '/api/fleet') return emptyFleet();
       if (url.startsWith('/api/order')) {
         const q = new URLSearchParams(url.split('?')[1]);
         const k = q.get('kind') ?? '';

@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
+import type { FleetHealth } from '../lib/api';
 
 // FleetCard is one entry in the bottom fleet strip: a contributing machine, or the runner-queues or
 // pipelines card (docs/design/requirements.md).
@@ -45,11 +46,22 @@ const s = stylex.create({
   detail: { fontSize: text.bodySmSize, color: color.muted },
   pos: { alignSelf: 'center', fontSize: text.bodySmSize, color: color.muted, minWidth: '4rem', textAlign: 'center' },
   empty: { color: color.muted, fontSize: text.bodySmSize, paddingBlock: space.s3 },
+  links: { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: space.s1, fontSize: text.bodySmSize },
+  link: { color: color.accent },
 });
 
 // FleetStrip pages the cards. cards is null while the first fleet request is in flight; error reports a
 // failed request so an outage never reads as an empty fleet.
-export function FleetStrip({ cards, error }: { cards: FleetCard[] | null; error?: string | null }) {
+// links are the configured status page and dashboards, shown beside the pager when present.
+export function FleetStrip({
+  cards,
+  error,
+  links,
+}: {
+  cards: FleetCard[] | null;
+  error?: string | null;
+  links?: FleetHealth['links'];
+}) {
   const [page, setPage] = useState(0);
   if (error) return <div {...stylex.props(s.strip)}><span role="alert" {...stylex.props(s.empty)}>Fleet unavailable: {error}</span></div>;
   if (cards === null) return <div {...stylex.props(s.strip)}><span {...stylex.props(s.empty)}>Loading fleet...</span></div>;
@@ -80,6 +92,20 @@ export function FleetStrip({ cards, error }: { cards: FleetCard[] | null; error?
       <button {...stylex.props(s.pager)} aria-label="Next fleet cards" onClick={() => step(1)}>
         &gt;
       </button>
+      {(links?.status || links?.dashboards) && (
+        <span {...stylex.props(s.links)}>
+          {links.status && (
+            <a {...stylex.props(s.link)} href={links.status} target="_blank" rel="noreferrer">
+              Status page
+            </a>
+          )}
+          {links.dashboards && (
+            <a {...stylex.props(s.link)} href={links.dashboards} target="_blank" rel="noreferrer">
+              Dashboards
+            </a>
+          )}
+        </span>
+      )}
     </div>
   );
 }
