@@ -9,6 +9,7 @@ import { Config } from './views/Config';
 import { Palette, usePaletteHotkey, type PaletteCommand } from './views/Palette';
 import { GraphExplorer } from './views/GraphExplorer';
 import { Fleet } from './views/Fleet';
+import { ReleaseView } from './views/ReleaseView';
 
 const s = stylex.create({
   app: {
@@ -104,7 +105,9 @@ export default function App() {
           Config
         </button>
       </nav>
-      {selected ? (
+      {selected && tab === 'releases' ? (
+        <ReleaseView id={selected} onBack={() => setSelected(null)} />
+      ) : selected ? (
         <ContextPanel id={selected} onBack={() => setSelected(null)} />
       ) : screen ? (
         <ItemView load={screen.load} empty={screen.empty} onSelect={setSelected} />

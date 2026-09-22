@@ -62,6 +62,24 @@ export async function getFleet(query = 'up'): Promise<VMMatrix> {
   return (await res.json()) as VMMatrix;
 }
 
+export type ReleasePlan = {
+  release: Item;
+  status: string;
+  total: number;
+  done: number;
+  open: number;
+  shippable: boolean;
+  remaining: Item[];
+  contents: Item[];
+};
+
+// getReleasePlan fetches the readiness rollup (snapshot burndown) for a Release id.
+export async function getReleasePlan(id: string): Promise<ReleasePlan> {
+  const res = await fetch(`/api/release/${encodeURIComponent(id)}`);
+  if (!res.ok) throw new Error(`release request failed: ${res.status}`);
+  return (await res.json()) as ReleasePlan;
+}
+
 export type SourceInfo = { name: string; kind: string; repo: string };
 export type Settings = {
   mode: string;
