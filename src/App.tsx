@@ -6,6 +6,7 @@ import { getFrontier, getFailures, getIncidents, getAdapters, getReleases } from
 import { ItemView } from './views/ItemView';
 import { ContextPanel } from './views/ContextPanel';
 import { Config } from './views/Config';
+import { Palette, usePaletteHotkey, type PaletteCommand } from './views/Palette';
 
 const s = stylex.create({
   app: {
@@ -47,10 +48,24 @@ const SCREENS = [
 export default function App() {
   const [tab, setTab] = useState<string>('frontier');
   const [selected, setSelected] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const screen = SCREENS.find((sc) => sc.id === tab);
+
+  usePaletteHotkey(setPaletteOpen);
+
+  // One palette command per navigable screen; selecting it navigates and clears any drill-in.
+  const go = (id: string) => {
+    setTab(id);
+    setSelected(null);
+  };
+  const commands: PaletteCommand[] = [
+    ...SCREENS.map((sc) => ({ id: sc.id, label: `Go to ${sc.label}`, run: () => go(sc.id) })),
+    { id: 'config', label: 'Go to Config', run: () => go('config') },
+  ];
 
   return (
     <div {...stylex.props(s.app)}>
+      <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} />
       <h1 {...stylex.props(s.h1)}>rice-observe</h1>
       <p {...stylex.props(s.sub)}>Control plane and observability for humans and agents.</p>
       <nav {...stylex.props(s.nav)}>
