@@ -65,15 +65,18 @@ const s = stylex.create({
 // Palette is the cmdk command palette in cmdk's Radix dialog: a named modal (role=dialog) that traps
 // focus, closes on Esc or an outside click, and returns focus where it was. It is controlled
 // (open/onOpenChange) so a test drives it with no keyboard, and App binds Cmd/Ctrl+K to it. Selecting
-// a command runs it and closes.
+// a command runs it and closes. The dialog portals into container (App's themed shell): the theme is
+// a class on that element, so a portal into document.body would fall back to the default theme.
 export function Palette({
   open,
   onOpenChange,
   commands,
   search,
   onPick,
+  container,
 }: {
   open: boolean;
+  container?: HTMLElement;
   onOpenChange: (open: boolean) => void;
   commands: PaletteCommand[];
   // search finds items as the user types (ADR-0008: the palette is wired to the search op); onPick
@@ -116,6 +119,7 @@ export function Palette({
       open={open}
       onOpenChange={onOpenChange}
       label="Command palette"
+      container={container}
       overlayClassName={stylex.props(s.overlay).className}
       contentClassName={stylex.props(s.content).className}
       {...stylex.props(s.panel)}

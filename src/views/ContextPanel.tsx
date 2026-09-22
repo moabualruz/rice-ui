@@ -105,7 +105,7 @@ export function ContextPanel({
   // keep: after a write the packet stays on screen while it reloads (no Loading flash per action); the
   // shell remounts the panel per id, so a kept packet is always this item's.
   const { data: ctx, error } = useLoad(() => load(id), [id, load, rev], true);
-  const { data: known } = useLoad(people, [people]);
+  const { data: known, error: peopleErr } = useLoad(people, [people]);
 
   const act = (m: Mutation[]) => {
     setActErr(null);
@@ -148,6 +148,7 @@ export function ContextPanel({
           </dl>
           <div {...stylex.props(styles.h)}>Actions</div>
           {actErr && <p role="alert">{actErr}</p>}
+          {peopleErr && <p role="alert">Assign is off: the people list did not load ({peopleErr})</p>}
           <div {...stylex.props(styles.actions)}>
             <label {...stylex.props(styles.dt)} htmlFor="act-status">Status</label>
             <span {...stylex.props(styles.pair)}>

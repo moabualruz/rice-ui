@@ -119,6 +119,15 @@ describe('actions', () => {
     expect(screen.getByRole('button', { name: 'Assign' })).toBeDisabled();
   });
 
+  test('a failed people list says why Assign is off instead of leaving it silently disabled', async () => {
+    await setup(undefined, async () => {
+      throw new Error('people down');
+    });
+    expect(await screen.findByText(/people down/)).toHaveAttribute('role', 'alert');
+    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'mkh' } });
+    expect(screen.getByRole('button', { name: 'Assign' })).toBeDisabled();
+  });
+
   test('a new name creates the Person once and adds an assigned-to edge in one batch', async () => {
     const { write } = await setup();
     fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });

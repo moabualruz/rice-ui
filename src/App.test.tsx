@@ -357,6 +357,9 @@ test('Dashboards draws the graph-count tiles and bars from stats and fleet with 
   expect(tile('Blocked')).toHaveTextContent('2');
   expect(tile('Runners online')).toHaveTextContent('1 of 2');
   expect(tile('Pipeline pass')).toHaveTextContent('75%');
+  // The fleet tiles say they are fleet-wide: they sit beside scoped counts.
+  expect(tile('Pipeline pass')).toHaveTextContent('latest run per workflow, fleet-wide');
+  expect(tile('Runners online')).toHaveTextContent('fleet-wide');
   expect(tile('Open PullRequests')).toHaveTextContent('3');
   expect(within(screen.getByRole('figure', { name: 'Nodes by kind' })).getByText('Issue')).toBeInTheDocument();
   expect(within(screen.getByRole('figure', { name: 'Nodes by status' })).getByText('open')).toBeInTheDocument();
@@ -377,4 +380,52 @@ test('theme and mode switch the shell and persist', async () => {
   expect(shell.dataset.mode).toBe('light');
   expect(localStorage.getItem('rice.theme')).toBe('terminal');
   expect(localStorage.getItem('rice.mode')).toBe('light');
+});
+
+test('the command palette opens inside the themed shell, so it takes the chosen theme', async () => {
+  localStorage.setItem('rice.mode', 'light');
+  recordingApi();
+  const { container } = render(<App />);
+  const shell = container.firstElementChild as HTMLElement;
+  fireEvent.keyDown(window, { key: 'k', metaKey: true });
+  const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
+  expect(shell.contains(dialog)).toBe(true);
+  expect(dialog.closest('[data-mode]')).toHaveAttribute('data-mode', 'light');
+});
+
+test('scopeTree lists each Repository once, under the innermost Workspace listing it', async () => {
+  const { scopeTree } = await import('./App');
+  const it = (id: string, kind: string) => ({ id, kind, title: id, status: 'active', blockedBy: 0, unblocks: 0 });
+  const [outer, inner] = [it('ws/outer', 'Workspace'), it('ws/inner', 'Workspace')];
+  const [r, s2, t] = [it('repo/r', 'Repository'), it('repo/s', 'Repository'), it('repo/t', 'Repository')];
+  // inner is part-of outer, so outer's transitive lookup also lists inner's repo/r.
+  const rows = scopeTree([outer, inner], [r, s2, t], [[r, s2], [r]]);
+  expect(rows.map((x) => `${x.level} ${x.id}`)).toEqual(['1 ', '2 ws/outer', '3 repo/s', '2 ws/inner', '3 repo/r', '2 repo/t']);
+});
+
+test('after a scope change the rail and Dashboards never show the previous scope\'s counts', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      if (url === '/api/fleet') return emptyFleet();
+      if (url === '/api/stats')
+        return new Response(JSON.stringify({ scope: '', total: 9, frontierSize: 2, blocked: 0, openWork: [], byKind: [{ label: 'Issue', n: 5 }], byStatus: [] }));
+      if (url.startsWith('/api/stats')) return new Response('stats down', { status: 500 });
+      if (url.startsWith('/api/order')) {
+        const k = new URLSearchParams(url.split('?')[1]).get('kind') ?? '';
+        const row = { id: `${k.toLowerCase()}/1`, kind: k, title: `${k} one`, status: 'open', blockedBy: 0, unblocks: 0 };
+        return new Response(JSON.stringify({ ordered: [row], cyclic: [] }));
+      }
+      return new Response(JSON.stringify({ items: [] }));
+    }),
+  );
+  render(<App />);
+  fireEvent.click(nav('Dashboards'));
+  await waitFor(() => expect(screen.getByText('Ready', { selector: 'dt' })).toBeInTheDocument());
+  expect(nav('Issues')).toHaveTextContent('5');
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  await screen.findByRole('alert');
+  expect(screen.queryByText('Ready', { selector: 'dt' })).toBeNull();
+  expect(nav('Issues')).not.toHaveTextContent('5');
 });

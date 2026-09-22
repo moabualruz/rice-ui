@@ -15,6 +15,7 @@ const s = stylex.create({
   tiles: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(9rem, 1fr))', gap: space.s3, margin: 0, marginBottom: space.s6 },
   tile: { borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: radius.md, padding: space.s3 },
   dt: { color: color.muted, fontFamily: font.sans, fontSize: text.bodySmSize },
+  note: { margin: 0 },
   dd: { margin: 0, fontFamily: font.display, fontSize: text.h3Size, fontWeight: text.weightSemibold, fontVariantNumeric: 'tabular-nums' },
   charts: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(18rem, 1fr))', gap: space.s6, marginBottom: space.s6 },
   figure: { margin: 0, fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
@@ -26,16 +27,17 @@ const s = stylex.create({
   msg: { color: color.muted, fontFamily: font.sans, fontSize: text.bodySmSize },
 });
 
-// tiles maps the stats and fleet rollups onto the design's five tiles.
-export function tiles(st: Stats, fleet?: FleetHealth | null): [string, string][] {
+// tiles maps the stats and fleet rollups onto the design's five tiles: label, value, and a note on the
+// fleet tiles, which count the whole fleet while the rest follow the chosen scope.
+export function tiles(st: Stats, fleet?: FleetHealth | null): [string, string, string?][] {
   const runners = (fleet?.machines ?? []).flatMap((m) => m.runners ?? []);
   const p = fleet?.pipelines;
   const finished = p ? p.passed + p.failed : 0;
   return [
     ['Ready', String(st.frontierSize)],
     ['Blocked', String(st.blocked)],
-    ['Runners online', fleet ? `${runners.filter((r) => r.status !== 'offline').length} of ${runners.length}` : '-'],
-    ['Pipeline pass', finished > 0 ? `${Math.round((p!.passed / finished) * 100)}%` : 'no runs'],
+    ['Runners online', fleet ? `${runners.filter((r) => r.status !== 'offline').length} of ${runners.length}` : '-', 'fleet-wide'],
+    ['Pipeline pass', finished > 0 ? `${Math.round((p!.passed / finished) * 100)}%` : 'no runs', 'latest run per workflow, fleet-wide'],
     ['Open PullRequests', String(countOf(st.openWork, 'PullRequest'))],
   ];
 }
@@ -76,10 +78,11 @@ export function Dashboards({
       {st && (
         <>
           <dl {...stylex.props(s.tiles)} aria-label="Graph counts">
-            {tiles(st, fleet).map(([label, value]) => (
+            {tiles(st, fleet).map(([label, value, note]) => (
               <div key={label} {...stylex.props(s.tile)}>
                 <dt {...stylex.props(s.dt)}>{label}</dt>
                 <dd {...stylex.props(s.dd)}>{value}</dd>
+                {note && <dd {...stylex.props(s.dt, s.note)}>{note}</dd>}
               </div>
             ))}
           </dl>

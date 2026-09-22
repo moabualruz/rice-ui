@@ -179,14 +179,22 @@ type ScopeRow = Pick<Item, 'id' | 'title' | 'kind'> & { level: number };
 const ALL: ScopeRow = { id: '', title: 'All workspaces', kind: '', level: 1 };
 
 // scopeTree flattens Workspace -> Repository nesting into ARIA tree rows. nested[i] is the Repositories
-// part-of ws[i]. ponytail: one Workspace level; a Workspace nested in another is listed flat, add
-// recursion when a deployment nests them.
+// transitively part-of ws[i], so a Repository can be listed by several Workspaces; it is placed once,
+// under the one listing the fewest (the innermost when Workspaces nest), so row ids stay unique.
+// ponytail: one Workspace level; a nested Workspace is listed flat beside its parent, add recursion
+// when a deployment nests them.
 export function scopeTree(ws: Item[], repos: Item[], nested: Item[][]): ScopeRow[] {
-  const placed = new Set(nested.flat().map((r) => r.id));
+  const owner = new Map<string, number>();
+  nested.forEach((rs, i) =>
+    rs.forEach((r) => {
+      const o = owner.get(r.id);
+      if (o === undefined || rs.length < nested[o].length) owner.set(r.id, i);
+    }),
+  );
   return [
     ALL,
-    ...ws.flatMap((w, i) => [{ ...w, level: 2 }, ...nested[i].map((r) => ({ ...r, level: 3 }))]),
-    ...repos.filter((r) => !placed.has(r.id)).map((r) => ({ ...r, level: 2 })),
+    ...ws.flatMap((w, i) => [{ ...w, level: 2 }, ...nested[i].filter((r) => owner.get(r.id) === i).map((r) => ({ ...r, level: 3 }))]),
+    ...repos.filter((r) => !owner.has(r.id)).map((r) => ({ ...r, level: 2 })),
   ];
 }
 
@@ -210,6 +218,8 @@ export default function App() {
   const [view, setView] = useState('frontier');
   const [selected, setSelected] = useState<Item | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // The themed shell element, where the palette portals so it takes the theme.
+  const [shell, setShell] = useState<HTMLElement | null>(null);
   // live bumps on /api/watch change events so the open list, the counts and the fleet strip refetch.
   const [live, setLive] = useState(0);
 
@@ -256,10 +266,11 @@ export default function App() {
       .catch(() => setTree([ALL]));
   }, []);
   const fleet = useLoad(getFleetHealth, [live], true);
-  // Graph counts for the scope: the rail's counts and the Dashboards tiles and bars.
-  const stats = useLoad(() => getStats(scope), [scope, live], true);
-  const countFor = (n: Nav) =>
-    n.id === 'frontier' ? stats.data?.frontierSize : n.kind && stats.data ? countOf(stats.data.byKind, n.kind) : undefined;
+  // Graph counts for the scope: the rail's counts and the Dashboards tiles and bars. A live refresh
+  // keeps the counts on screen; a scope change drops them, since each answer is tagged with its scope.
+  const stats = useLoad(() => getStats(scope).then((d) => ({ scope, d })), [scope, live], true);
+  const st = stats.data?.scope === scope ? stats.data.d : null;
+  const countFor = (n: Nav) => (n.id === 'frontier' ? st?.frontierSize : n.kind && st ? countOf(st.byKind, n.kind) : undefined);
 
   const nav = NAV.find((n) => n.id === view) ?? NAV[0];
   // Stable per (view, scope, live) so a list refetches on nav or scope change and on each change event.
@@ -277,7 +288,7 @@ export default function App() {
 
   let body;
   if (view === 'graph') body = <GraphExplorer rootId={selected?.id ?? scope} />;
-  else if (view === 'dashboards') body = <Dashboards stats={stats.data} error={stats.error} fleet={fleet.data} />;
+  else if (view === 'dashboards') body = <Dashboards stats={st} error={stats.error} fleet={fleet.data} />;
   else if (view === 'config') body = <Config />;
   else if (view === 'activity') body = <Activity reload={live} />;
   else if (view === 'order') body = <Order scope={scope} onSelect={setSelected} />;
@@ -295,8 +306,15 @@ export default function App() {
     );
 
   return (
-    <div {...stylex.props(s.app, ...themeStyles(pref.theme, pref.mode))} data-theme={pref.theme} data-mode={pref.mode}>
-      <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} search={search} onPick={setSelected} />
+    <div {...stylex.props(s.app, ...themeStyles(pref.theme, pref.mode))} data-theme={pref.theme} data-mode={pref.mode} ref={setShell}>
+      <Palette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        commands={commands}
+        search={search}
+        onPick={setSelected}
+        container={shell ?? undefined}
+      />
       <header {...stylex.props(s.top)}>
         <button
           {...stylex.props(s.control, s.menu)}
@@ -404,7 +422,7 @@ export default function App() {
 }
 
 // fleetToCards maps FleetHealth onto strip cards: machines first (with their runners' own queues),
-// then the fleet-wide queue card and the pipelines card (CI Pipelines by state).
+// then the fleet-wide queue card and the pipelines card (the latest run of each CI workflow, by state).
 export function fleetToCards(f: FleetHealth): FleetCard[] {
   const machines = (f.machines ?? []).map((m) => {
     const queued = Object.values(m.queued ?? {}).reduce((a, b) => a + b, 0);
