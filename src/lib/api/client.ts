@@ -13,3 +13,6 @@ export const client = createClient<paths>({ baseUrl: '' });
 // SchemaItem is the contract's Item shape; ../api.ts asserts its hand-written Item stays assignable
 // to and from this, so a Go-side field change breaks tsc until the client is regenerated.
 export type SchemaItem = components['schemas']['Item'];
+
+// SchemaFleetHealth is the contract's fleet op shape, used directly (no hand-written copy to drift).
+export type SchemaFleetHealth = components['schemas']['FleetHealth'];

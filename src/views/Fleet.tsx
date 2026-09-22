@@ -4,7 +4,7 @@ import 'uplot/dist/uPlot.min.css';
 import { useEffect, useRef, useState } from 'react';
 
 import { color, space, font, text } from '../tokens/tokens.stylex';
-import { getFleet, type VMMatrix } from '../lib/api';
+import { getMetricsRange, type VMMatrix } from '../lib/api';
 
 // Fleet renders native uPlot charts (ADR-0011: no Grafana on the default path) over the VictoriaMetrics
 // range-query API. promToSeries maps VM's matrix response to uPlot AlignedData; the live query wiring
@@ -34,7 +34,7 @@ const s = stylex.create({
   msg: { color: color.muted, fontFamily: font.sans, fontSize: text.bodySmSize, paddingBlock: space.s3 },
 });
 
-export function Fleet({ load = getFleet }: { load?: () => Promise<VMMatrix> }) {
+export function Fleet({ load = getMetricsRange }: { load?: () => Promise<VMMatrix> }) {
   const ref = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<FleetData | null>(null);
   const [error, setError] = useState<string | null>(null);

@@ -11,7 +11,7 @@ import { GraphExplorer } from './views/GraphExplorer';
 import { Fleet } from './views/Fleet';
 import { ReleaseView } from './views/ReleaseView';
 import { FleetStrip, type FleetCard } from './views/FleetStrip';
-import { getFleet } from './lib/api';
+import { getFleetHealth, type FleetHealth } from './lib/api';
 
 const s = stylex.create({
   app: {
@@ -58,18 +58,12 @@ export default function App() {
 
   usePaletteHotkey(setPaletteOpen);
 
-  // Bottom fleet strip: one card per contributing machine (from the fleet metrics), plus the
-  // runner-queues and pipelines cards. Absent a live VictoriaMetrics proxy the strip is empty.
+  // Bottom fleet strip: one card per machine from the graph-backed fleet op (works with no metrics
+  // backend), plus the runner-queues and pipelines cards (docs/design/requirements.md).
   const [fleetCards, setFleetCards] = useState<FleetCard[]>([]);
   useEffect(() => {
-    getFleet()
-      .then((vm) => {
-        const machines = (vm.data?.result ?? []).map((r, i) => ({
-          id: r.metric.instance ?? `m${i}`,
-          label: r.metric.instance ?? 'machine',
-        }));
-        setFleetCards([...machines, { id: 'runner-queues', label: 'runner-queues' }, { id: 'pipelines', label: 'pipelines' }]);
-      })
+    getFleetHealth()
+      .then((f) => setFleetCards(fleetToCards(f)))
       .catch(() => setFleetCards([]));
   }, []);
 
@@ -138,4 +132,18 @@ export default function App() {
       <FleetStrip cards={fleetCards} />
     </div>
   );
+}
+
+// fleetToCards maps FleetHealth onto strip cards: machines first, then the queue and pipelines cards.
+export function fleetToCards(f: FleetHealth): FleetCard[] {
+  const machines = (f.machines ?? []).map((m) => ({
+    id: m.machine.id,
+    label: m.machine.title,
+    detail: `${m.healthy ? 'up' : 'down'} · ${(m.runners ?? []).length} runners`,
+  }));
+  return [
+    ...machines,
+    { id: 'runner-queues', label: 'runner-queues', detail: `${f.queueDepth} queued or running` },
+    { id: 'pipelines', label: 'pipelines', detail: `${(f.unhealthy ?? []).length} need attention` },
+  ];
 }

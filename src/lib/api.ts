@@ -1,7 +1,7 @@
 // Typed client for the rice-observe REST face. The generated openapi-fetch client lives in
 // ./api/client.ts (types straight from the served contract); these ergonomic helpers wrap it. The
 // SchemaItem drift check below fails tsc if the Go-side Item ever diverges from this hand-written one.
-import type { SchemaItem } from './api/client';
+import type { SchemaItem, SchemaFleetHealth } from './api/client';
 
 export type Item = {
   id: string;
@@ -61,13 +61,23 @@ export type VMMatrix = {
   data: { result: { metric: Record<string, string>; values: [number, string][] }[] };
 };
 
-// getFleet fetches fleet time-series via the backend VictoriaMetrics range-query proxy. The proxy
-// endpoint (/api/fleet) is provisioned with the observability plane (task 04); until then this
-// surfaces its error in the Fleet view rather than failing silently.
-export async function getFleet(query = 'up'): Promise<VMMatrix> {
-  const res = await fetch(`/api/fleet?query=${encodeURIComponent(query)}`);
-  if (!res.ok) throw new Error(`fleet request failed: ${res.status}`);
+// getMetricsRange fetches a time-series range query through the server's read-only VictoriaMetrics
+// proxy (/api/metrics/query_range). With no metrics backend configured the server answers 503 and the
+// chart shows that error instead of failing silently.
+export async function getMetricsRange(query = 'up'): Promise<VMMatrix> {
+  const res = await fetch(`/api/metrics/query_range?query=${encodeURIComponent(query)}`);
+  if (!res.ok) throw new Error(`metrics request failed: ${res.status}`);
   return (await res.json()) as VMMatrix;
+}
+
+// FleetHealth is the contract's fleet op result (machines, runners, queue depth, unhealthy set).
+export type FleetHealth = SchemaFleetHealth;
+
+// getFleetHealth fetches the graph-backed fleet rollup; it needs no metrics backend.
+export async function getFleetHealth(): Promise<FleetHealth> {
+  const res = await fetch('/api/fleet');
+  if (!res.ok) throw new Error(`fleet request failed: ${res.status}`);
+  return (await res.json()) as FleetHealth;
 }
 
 export type ReleasePlan = {
