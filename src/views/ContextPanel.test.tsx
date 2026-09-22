@@ -12,10 +12,10 @@ const ctx: Context = {
 
 test('renders item, blockers, and related', async () => {
   render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ctx} />);
-  await waitFor(() => expect(screen.getByText(/the work/)).toBeInTheDocument());
-  expect(screen.getByText(/blocker/)).toBeInTheDocument();
-  expect(screen.getByText(/depends-on/)).toBeInTheDocument();
-  expect(screen.getByText(/a decision/)).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByText('Issue: the work', { exact: false })).toBeInTheDocument());
+  expect(screen.getByText('Issue: blocker', { exact: false })).toBeInTheDocument();
+  expect(screen.getByText('depends-on')).toBeInTheDocument();
+  expect(screen.getAllByText(/a decision/).length).toBeGreaterThan(0);
 });
 
 test('back button fires onBack', async () => {
@@ -23,4 +23,32 @@ test('back button fires onBack', async () => {
   render(<ContextPanel id="iss/1" onBack={onBack} load={async () => ctx} />);
   fireEvent.click(screen.getByRole('button', { name: /back/ }));
   expect(onBack).toHaveBeenCalled();
+});
+
+test('shows the contract fields by exact name, next steps, gather checklist and the three calls', async () => {
+  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ctx} />);
+  await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
+  for (const f of ['id', 'kind', 'title', 'status', 'blockedBy', 'unblocks']) {
+    expect(screen.getByText(f, { selector: 'dt' })).toBeInTheDocument();
+  }
+  expect(screen.getByText(/Resolve 1 blocker first/)).toBeInTheDocument();
+  expect(screen.getByText(/a decision/, { selector: '[data-gather] *' })).toBeInTheDocument();
+  expect(screen.getByText('GET /api/context/iss%2F1')).toBeInTheDocument();
+  expect(screen.getByText('rice-observe context iss/1')).toBeInTheDocument();
+  expect(screen.getByText('context {"id":"iss/1"}')).toBeInTheDocument();
+});
+
+test('a ready item says so', async () => {
+  const ready: Context = { ...ctx, item: { ...ctx.item, blockedBy: 0, unblocks: 3 }, blockers: [] };
+  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ready} />);
+  await waitFor(() => expect(screen.getByText(/Ready to start; finishing it unblocks 3/)).toBeInTheDocument());
+});
+
+test('copy packet JSON copies exactly the six contract fields', async () => {
+  const writeText = vi.fn(async (_text: string) => {});
+  Object.assign(navigator, { clipboard: { writeText } });
+  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ctx} />);
+  await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: 'Copy packet JSON' }));
+  expect(JSON.parse(writeText.mock.calls[0][0])).toEqual(ctx.item);
 });
