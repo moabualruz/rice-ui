@@ -136,17 +136,22 @@ export function ItemView({
     onFilterChange?.(f);
   };
 
+  // The filter starts from initialFilter and is reported once; a refetch (new load, e.g. a live change
+  // event) keeps what the user picked. A new list resets it because App keys ItemView on the nav entry.
+  useEffect(() => {
+    setFilterState(initialFilter);
+    onFilterChange?.(initialFilter);
+    // onFilterChange is a report callback, not an input: re-running on its identity would reset the filter.
+  }, [initialFilter]);
+
   useEffect(() => {
     setItems(null);
     setError(null);
-    setFilterState(initialFilter);
-    onFilterChange?.(initialFilter);
     setActive(-1);
     load()
       .then(setItems)
       .catch((e) => setError(String(e)));
-    // onFilterChange is a report callback, not an input: re-running on its identity would reset the filter.
-  }, [load, initialFilter]);
+  }, [load]);
 
   const sorted = useMemo(
     () =>

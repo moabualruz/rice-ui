@@ -49,23 +49,25 @@ test('a configured saved view appears in the rail and applies its filter', async
   await waitFor(() => expect(screen.getByText('iss/stuck title')).toBeInTheDocument());
   expect(urls).toContain('/api/order?kind=Issue');
   expect(screen.queryByText('iss/free title')).not.toBeInTheDocument();
+
+  // Leaving the view for another list drops its preset filter.
+  const issues = [...screen.getByRole('group', { name: 'Entities' }).querySelectorAll('button')].find((x) => x.textContent === 'Issues');
+  fireEvent.click(issues!);
+  await waitFor(() => expect(screen.getByText('iss/free title')).toBeInTheDocument());
 });
 
-// Saving the open list patches only `views` through the bearer-guarded PUT, appending to the views
-// already known (including ones saved earlier this session, before a restart serves them).
-test('save as view sends the op, kind, scope and filter as a views-only patch', async () => {
+// Saving the open list sends only the new view through the bearer-guarded PUT; the server upserts it
+// by id into the file, so views this page never saw (saved before a reload, or in another tab) stay.
+test('save as view sends the op, kind, scope and filter as a single-view patch', async () => {
   const save = vi.fn(async () => ({}));
   const onSaved = vi.fn();
-  const existing = { id: 'ready', title: 'Ready', op: 'frontier' };
-  render(
-    <SaveView base={{ op: 'order', kind: 'Issue' }} scope="workspace/1" filter="Blocked" views={[existing]} save={save} onSaved={onSaved} />,
-  );
+  render(<SaveView base={{ op: 'order', kind: 'Issue' }} scope="workspace/1" filter="Blocked" save={save} onSaved={onSaved} />);
   fireEvent.change(screen.getByLabelText('View name'), { target: { value: 'My blocked work' } });
   fireEvent.change(screen.getByLabelText('Token'), { target: { value: 'tok' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save view' }));
   const saved = { id: 'my-blocked-work', title: 'My blocked work', op: 'order', kind: 'Issue', scope: 'workspace/1', status: 'Blocked' };
   await waitFor(() => expect(onSaved).toHaveBeenCalledWith(saved));
-  expect(save).toHaveBeenCalledWith({ views: [existing, saved] }, 'tok');
+  expect(save).toHaveBeenCalledWith({ views: [saved] }, 'tok');
   expect(screen.getByRole('status')).toHaveTextContent('Saved');
 });
 

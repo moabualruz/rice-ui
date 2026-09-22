@@ -55,21 +55,19 @@ const slug = (s: string) =>
     .replace(/^-|-$/g, '');
 
 // SaveView saves the open list (op, kind, scope, status filter) as a view through the bearer-guarded
-// PUT /api/config, patching only `views`. views is every view known this session, including ones saved
-// before a restart serves them, so a second save does not drop the first. The token lives in component
-// state only; the saved view applies to the rail at once and to the server on restart.
+// PUT /api/config, sending only the new view: the server upserts it by id into the file, so views this
+// page never saw survive. The token lives in component state only; the saved view applies to the rail
+// at once and to the server on restart.
 export function SaveView({
   base,
   scope,
   filter,
-  views,
   onSaved,
   save = putConfig,
 }: {
   base: { op: string; kind?: string };
   scope: string;
   filter: string | null;
-  views: SavedView[];
   onSaved: (v: SavedView) => void;
   save?: (patch: Partial<Settings>, token: string) => Promise<unknown>;
 }) {
@@ -87,7 +85,7 @@ export function SaveView({
       ...(scope && { scope }),
       ...(filter && { status: filter }),
     };
-    save({ views: [...views, v] }, token)
+    save({ views: [v] }, token)
       .then(() => {
         onSaved(v);
         setMsg({ ok: true, text: 'Saved; listed under Views.' });

@@ -205,6 +205,7 @@ export default function App() {
     body = (
       <>
         <ItemView
+          key={nav.id}
           load={load}
           empty={nav.empty ?? `No ${nav.label.toLowerCase()} in scope.`}
           onSelect={setSelected}
@@ -215,8 +216,7 @@ export default function App() {
           base={baseOf(nav.id, nav.view)}
           scope={nav.view?.scope ?? scope}
           filter={filter}
-          views={views}
-          onSaved={(v) => setViews((vs) => [...vs, v])}
+          onSaved={(v) => setViews((vs) => [...vs.filter((x) => x.id !== v.id), v])}
         />
       </>
     );
