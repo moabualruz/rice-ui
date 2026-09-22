@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 
 import { color, space, font, text } from '../tokens/tokens.stylex';
 import { isDone, type Item } from '../lib/api';
@@ -10,8 +10,9 @@ import { useLoad } from '../lib/useLoad';
 // Follows docs/design/od/unified/DESIGN.md section 3: status is shape + colour + word (colour is never
 // the only cue), rows sort by status, then priority, then Unblocks, with a legend, a status filter, and keyboard use
 // (arrows move, Enter opens). A new `load` (a live refresh) refetches in place, keeping the rows, the
-// filter and the keyboard row; the caller remounts it (key) when the view or scope changes. Styles
-// reference design tokens only (ADR-0002).
+// filter and the keyboard row; the caller remounts it (key) when the view or scope changes. With
+// groupByRepository (workspace scope, DESIGN.md "Scope") rows are grouped under one header per
+// Repository, unowned rows last. Styles reference design tokens only (ADR-0002).
 const styles = stylex.create({
   table: {
     fontFamily: font.sans,
@@ -44,6 +45,13 @@ const styles = stylex.create({
   good: { color: color.success },
   zero: { color: color.muted },
   empty: { color: color.muted, paddingBlock: space.s3 },
+  group: {
+    textAlign: 'left',
+    fontWeight: text.weightSemibold,
+    paddingBlock: space.s2,
+    paddingInline: space.s3,
+    backgroundColor: color.bgSubtle,
+  },
   clickable: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.bgSubtle } },
   active: { backgroundColor: color.bgSubtle },
   bar: { display: 'flex', gap: space.s2, alignItems: 'center', flexWrap: 'wrap', marginBottom: space.s3 },
@@ -118,11 +126,13 @@ export function ItemView({
   empty = 'Nothing here.',
   onSelect,
   now = Date.now(),
+  groupByRepository = false,
 }: {
   load: () => Promise<Item[]>;
   empty?: string;
   onSelect?: (it: Item) => void;
   now?: number;
+  groupByRepository?: boolean;
 }) {
   const { data: items, error } = useLoad(load, [load], true);
   const [filter, setFilter] = useState<string | null>(null);
@@ -139,7 +149,14 @@ export function ItemView({
     [items],
   );
   const words = useMemo(() => [...new Set(sorted.map((r) => r.st.word))], [sorted]);
-  const rows = filter ? sorted.filter((r) => r.st.word === filter) : sorted;
+  const filtered = filter ? sorted.filter((r) => r.st.word === filter) : sorted;
+  // Grouping keeps the sort order inside each Repository (a stable sort by repo, unowned last).
+  const rows = groupByRepository
+    ? [...filtered].sort(
+        (a, b) =>
+          Number(!a.it.repository) - Number(!b.it.repository) || (a.it.repository ?? '').localeCompare(b.it.repository ?? ''),
+      )
+    : filtered;
 
   if (error) return <p role="alert">{error}</p>;
   if (items === null) return <p {...stylex.props(styles.empty)}>Loading...</p>;
@@ -189,31 +206,42 @@ export function ItemView({
           </thead>
           <tbody>
             {rows.map(({ it, st }, i) => (
-              <tr
-                key={it.id}
-                aria-selected={i === active}
-                {...stylex.props(onSelect && styles.clickable, i === active && styles.active)}
-                onClick={onSelect ? () => onSelect(it) : undefined}
-              >
-                <td {...stylex.props(styles.cell)}>{it.kind}</td>
-                <td {...stylex.props(styles.cell)}>
-                  <span data-testid="item-title">{it.title}</span>
-                  <span {...stylex.props(styles.id)}>{it.id}</span>
-                </td>
-                <td {...stylex.props(styles.cell)}>
-                  <span aria-hidden="true" {...stylex.props(styles[st.tone])}>
-                    {st.mark}
-                  </span>{' '}
-                  {st.word}
-                </td>
-                <td {...stylex.props(styles.cell, styles.num, it.blockedBy > 0 ? styles.bad : styles.zero)}>{it.blockedBy}</td>
-                <td {...stylex.props(styles.cell, styles.num, it.unblocks > 0 ? styles.good : styles.zero)}>{it.unblocks}</td>
-                <td {...stylex.props(styles.cell)}>
-                  {it.priority && <span {...stylex.props(it.priority === 'P0' && styles.p0)}>{it.priority}</span>}
-                </td>
-                <td {...stylex.props(styles.cell)}>{it.assignee ?? ''}</td>
-                <td {...stylex.props(styles.cell, styles.num)}>{age(it.createdAt, now)}</td>
-              </tr>
+              <Fragment key={it.id}>
+                {groupByRepository && (i === 0 || rows[i - 1].it.repository !== it.repository) && (
+                  <tr>
+                    <th scope="rowgroup" colSpan={8} {...stylex.props(styles.group)}>
+                      {it.repository ?? 'No Repository'}
+                    </th>
+                  </tr>
+                )}
+                <tr
+                  aria-selected={i === active}
+                  {...stylex.props(onSelect && styles.clickable, i === active && styles.active)}
+                  onClick={onSelect ? () => onSelect(it) : undefined}
+                >
+                  <td {...stylex.props(styles.cell)}>{it.kind}</td>
+                  <td {...stylex.props(styles.cell)}>
+                    <span data-testid="item-title">{it.title}</span>
+                    <span {...stylex.props(styles.id)}>
+                      {it.id}
+                      {it.repository ? ` · ${it.repository}` : ''}
+                    </span>
+                  </td>
+                  <td {...stylex.props(styles.cell)}>
+                    <span aria-hidden="true" {...stylex.props(styles[st.tone])}>
+                      {st.mark}
+                    </span>{' '}
+                    {st.word}
+                  </td>
+                  <td {...stylex.props(styles.cell, styles.num, it.blockedBy > 0 ? styles.bad : styles.zero)}>{it.blockedBy}</td>
+                  <td {...stylex.props(styles.cell, styles.num, it.unblocks > 0 ? styles.good : styles.zero)}>{it.unblocks}</td>
+                  <td {...stylex.props(styles.cell)}>
+                    {it.priority && <span {...stylex.props(it.priority === 'P0' && styles.p0)}>{it.priority}</span>}
+                  </td>
+                  <td {...stylex.props(styles.cell)}>{it.assignee ?? ''}</td>
+                  <td {...stylex.props(styles.cell, styles.num)}>{age(it.createdAt, now)}</td>
+                </tr>
+              </Fragment>
             ))}
           </tbody>
         </table>

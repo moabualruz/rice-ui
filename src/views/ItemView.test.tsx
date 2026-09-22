@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 
 import { ItemView } from './ItemView';
@@ -92,6 +92,27 @@ test('a refetch (new loader, same view) keeps the chosen filter and the rows on 
   resolve([...mixed, { id: 'b2', kind: 'Issue', title: 'blocked two', status: 'blocked', blockedBy: 0, unblocks: 0 }]);
   await waitFor(() => expect(screen.getByText('blocked two')).toBeInTheDocument());
   expect(screen.queryByText('ready high')).toBeNull();
+});
+
+test('grouped by Repository: one header per repo, rows under it, unowned rows last; the id line names the repo', async () => {
+  const rows: Item[] = [
+    { id: 'x', kind: 'Plan', title: 'workspace plan', status: 'open', blockedBy: 0, unblocks: 9 },
+    { id: 'w1', kind: 'Issue', title: 'web one', status: 'open', blockedBy: 0, unblocks: 1, repository: 'acme/web' },
+    { id: 'a1', kind: 'Issue', title: 'api one', status: 'open', blockedBy: 0, unblocks: 0, repository: 'acme/api' },
+    { id: 'w2', kind: 'Issue', title: 'web two', status: 'open', blockedBy: 0, unblocks: 5, repository: 'acme/web' },
+  ];
+  const opened: string[] = [];
+  render(<ItemView load={async () => rows} groupByRepository onSelect={(it) => opened.push(it.id)} />);
+  await waitFor(() => expect(screen.getByText('web one')).toBeInTheDocument());
+  const table = screen.getByRole('table');
+  expect(within(table).getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['acme/api', 'acme/web', 'No Repository']);
+  expect(screen.getAllByTestId('item-title').map((e) => e.textContent)).toEqual(['api one', 'web two', 'web one', 'workspace plan']);
+  expect(screen.getByText('w2 · acme/web')).toBeInTheDocument();
+  // Keyboard order follows the grouped order.
+  fireEvent.keyDown(table, { key: 'ArrowDown' });
+  fireEvent.keyDown(table, { key: 'ArrowDown' });
+  fireEvent.keyDown(table, { key: 'Enter' });
+  expect(opened).toEqual(['w2']);
 });
 
 test('arrow keys move the focused row and Enter opens it', async () => {

@@ -4,6 +4,9 @@ import { afterEach, expect, test, vi } from 'vitest';
 import App from './App';
 import { pathOf } from './test/fetch';
 
+// nav finds a rail entry by its label; entries with a count read "<label> <n>".
+const nav = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}( \\d+)?$`) });
+
 afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
@@ -42,17 +45,17 @@ test('shows the frontier by default and switches screens via the nav', async () 
 
   await waitFor(() => expect(screen.getByText('frontier item')).toBeInTheDocument());
 
-  fireEvent.click(screen.getByRole('button', { name: 'Incidents' }));
+  fireEvent.click(nav('Incidents'));
   await waitFor(() => expect(screen.getByText('incidents item')).toBeInTheDocument());
 
-  fireEvent.click(screen.getByRole('button', { name: 'Config' }));
+  fireEvent.click(nav('Config'));
   await waitFor(() => expect(screen.getByText('solo')).toBeInTheDocument());
 });
 
 test('the Failures view renders the failures rows', async () => {
   const urls = stubApi();
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Failures' }));
+  fireEvent.click(nav('Failures'));
   await waitFor(() => expect(screen.getByText('failures item')).toBeInTheDocument());
   expect(urls).toContain('/api/failures');
 });
@@ -94,6 +97,16 @@ function recordingApi() {
       const url = pathOf(input);
       urls.push(url);
       if (url === '/api/fleet') return emptyFleet();
+      if (url.startsWith('/api/stats')) {
+        const scoped = url.includes('scope=');
+        return new Response(
+          JSON.stringify({ scope: '', total: 9, frontierSize: scoped ? 1 : 2, blocked: 0, openWork: [], byKind: [{ label: 'Issue', n: scoped ? 3 : 5 }], byStatus: [] }),
+        );
+      }
+      if (url === '/api/frontier?scope=workspace%2F1') {
+        const row = (id: string, title: string, repository?: string) => ({ id, kind: 'Issue', title, status: 'open', blockedBy: 0, unblocks: 0, repository });
+        return new Response(JSON.stringify({ items: [row('i/2', 'loose plan'), row('i/1', 'repo work', 'Repository one')] }));
+      }
       if (url.startsWith('/api/order')) {
         const q = new URLSearchParams(url.split('?')[1]);
         const k = q.get('kind') ?? '';
@@ -133,13 +146,63 @@ test('the shell has the unified regions and nav groups', async () => {
   expect(screen.getByRole('main')).toBeInTheDocument();
 });
 
+test('the scope tree nests each Repository under its Workspace and is keyboard operable', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  const tree = screen.getByRole('tree', { name: 'Scope' });
+  const repo = await within(tree).findByRole('treeitem', { name: 'Repository one' });
+  expect(repo).toHaveAttribute('aria-level', '3');
+  expect(within(tree).getByRole('treeitem', { name: 'Workspace one' })).toHaveAttribute('aria-level', '2');
+  expect(urls).toContain('/api/order?kind=Repository&scope=workspace%2F1');
+
+  const all = within(tree).getByRole('treeitem', { name: 'All workspaces' });
+  expect(all).toHaveAttribute('aria-selected', 'true');
+  all.focus();
+  fireEvent.keyDown(tree, { key: 'ArrowDown' });
+  expect(within(tree).getByRole('treeitem', { name: 'Workspace one' })).toHaveFocus();
+  fireEvent.keyDown(tree, { key: 'ArrowDown' });
+  expect(repo).toHaveFocus();
+  fireEvent.keyDown(tree, { key: 'Enter' });
+  expect(repo).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('Repository one / Ready frontier');
+});
+
+test('rail entries show their counts for the current scope', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  await waitFor(() => expect(nav('Issues')).toHaveTextContent('5'));
+  expect(nav('Ready frontier')).toHaveTextContent('2');
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  await waitFor(() => expect(nav('Issues')).toHaveTextContent('3'));
+  expect(urls).toContain('/api/stats?scope=workspace%2F1');
+});
+
+test('at workspace scope the frontier is grouped by Repository', async () => {
+  recordingApi();
+  render(<App />);
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  const table = await screen.findByRole('table');
+  await waitFor(() => expect(within(table).getByText('repo work')).toBeInTheDocument());
+  const headers = within(table).getAllByRole('rowheader').map((h) => h.textContent);
+  expect(headers).toEqual(['Repository one', 'No Repository']);
+});
+
+test('below the rail breakpoint a menu button opens the rail, and choosing an entry closes it', async () => {
+  recordingApi();
+  render(<App />);
+  const menu = screen.getByRole('button', { name: 'Menu' });
+  expect(menu).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(menu);
+  expect(menu).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.click(nav('Order'));
+  expect(menu).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('an entity entry lists that kind, filtered to the chosen scope', async () => {
   const urls = recordingApi();
   render(<App />);
-  await waitFor(() => expect(screen.getByRole('option', { name: 'Workspace: Workspace one' })).toBeInTheDocument());
-
-  fireEvent.change(screen.getByLabelText('Scope'), { target: { value: 'workspace/1' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  fireEvent.click(nav('Issues'));
   await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
   expect(urls).toContain('/api/order?kind=Issue&scope=workspace%2F1');
   expect(localStorage.getItem('rice.scope')).toBe('workspace/1'); // the scope survives reloads
@@ -148,7 +211,7 @@ test('an entity entry lists that kind, filtered to the chosen scope', async () =
 test('selecting a row opens the context drawer beside the list', async () => {
   recordingApi();
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+  fireEvent.click(nav('Issues'));
   await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
   fireEvent.click(screen.getByText('Issue one'));
   await waitFor(() => expect(screen.getByRole('complementary', { name: 'Context packet' })).toHaveTextContent('ctx title'));
@@ -158,10 +221,10 @@ test('selecting a row opens the context drawer beside the list', async () => {
 test('opening Graph with an item selected centers the graph on it', async () => {
   const urls = recordingApi();
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+  fireEvent.click(nav('Issues'));
   await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
   fireEvent.click(screen.getByText('Issue one'));
-  fireEvent.click(screen.getByRole('button', { name: 'Graph' }));
+  fireEvent.click(nav('Graph'));
   await waitFor(() => expect(urls).toContain('/api/graph?id=issue%2F1&depth=2'));
   await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeInTheDocument());
 });
@@ -207,17 +270,17 @@ test('a failing fleet request shows an error in the strip, not an empty fleet', 
 test('Order and Activity are reachable from the rail', async () => {
   const urls = recordingApi();
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Order' }));
+  fireEvent.click(nav('Order'));
   await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
   expect(urls).toContain('/api/order?kind=Issue');
-  fireEvent.click(screen.getByRole('button', { name: 'Activity' }));
+  fireEvent.click(nav('Activity'));
   await waitFor(() => expect(urls).toContain('/api/events?limit=50'));
 });
 
 test('an Order row opens the drawer: a Release opens its plan, any other kind its context packet', async () => {
   const urls = recordingApi();
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Order' }));
+  fireEvent.click(nav('Order'));
   fireEvent.click(await screen.findByText('Issue one'));
   const drawer = () => screen.getByRole('complementary', { name: 'Context packet' });
   await waitFor(() => expect(drawer()).toHaveTextContent('ctx title'));
@@ -262,7 +325,7 @@ test('Dashboards draws the graph-count tiles and bars from stats and fleet with 
     }),
   );
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Dashboards' }));
+  fireEvent.click(nav('Dashboards'));
   const tile = (name: string) => screen.getByText(name, { selector: 'dt' }).parentElement!;
   await waitFor(() => expect(tile('Ready')).toHaveTextContent('4'));
   expect(tile('Blocked')).toHaveTextContent('2');

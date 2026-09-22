@@ -1,14 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { countOf, getStats, type FleetHealth, type Stats } from '../lib/api';
-import { useLoad } from '../lib/useLoad';
+import { countOf, type FleetHealth, type Stats } from '../lib/api';
 import { Fleet } from './Fleet';
 
 // Dashboards draws the live graph counts natively (ADR-0008: live graph counts and structure draw
 // natively), so the view has data with no metrics backend: the design's tiles (DESIGN.md section 6)
 // from the stats op and the fleet rollup, bars of nodes by kind and by status, then the VictoriaMetrics
-// time-series chart below. Everything follows the scope and refetches on each live change.
+// time-series chart below. The shell loads stats and fleet (scoped, refetched on each live change) and
+// shares them with the rail's counts and the fleet strip.
 // ponytail: tiles show the current value only; the design's delta and sparkline need snapshotted
 // history (the same follow-up as the release burndown).
 const s = stylex.create({
@@ -61,17 +61,14 @@ function Bars({ title, counts }: { title: string; counts: Stats['byKind'] }) {
 }
 
 export function Dashboards({
-  scope = '',
-  live = 0,
+  stats: st,
+  error,
   fleet,
-  load = getStats,
 }: {
-  scope?: string;
-  live?: number;
+  stats: Stats | null;
+  error?: string | null;
   fleet?: FleetHealth | null;
-  load?: (scope: string) => Promise<Stats>;
 }) {
-  const { data: st, error } = useLoad(() => load(scope), [scope, live, load], true);
   return (
     <div>
       {error && <p role="alert">{error}</p>}
