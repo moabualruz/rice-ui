@@ -46,10 +46,13 @@ test('mark released promotes the status through mutate and reloads', async () =>
   expect(write).toHaveBeenCalledWith([{ op: 'set-status', id: 'rel/1', status: 'released' }]);
 });
 
-test('a released release offers no promote action', async () => {
-  render(<ReleaseView id="rel/1" onBack={() => {}} load={async () => ({ ...plan, status: 'released' })} />);
-  await waitFor(() => expect(screen.getByText('v0.2')).toBeInTheDocument());
-  expect(screen.queryByRole('button', { name: 'Mark released' })).toBeNull();
+test('only a planned or active release offers the promote action', async () => {
+  for (const status of ['released', 'yanked', 'deprecated']) {
+    const { unmount } = render(<ReleaseView id="rel/1" onBack={() => {}} load={async () => ({ ...plan, status })} />);
+    await waitFor(() => expect(screen.getByText('v0.2')).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: 'Mark released' })).toBeNull();
+    unmount();
+  }
 });
 
 test('renders the burndown rollup: progress percent and open remaining', async () => {

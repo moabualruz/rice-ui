@@ -73,7 +73,7 @@ export function ReleaseView({
         {plan.nextVersion && <> &middot; next version {plan.nextVersion}</>}
         {plan.supersedes.length > 0 && <> &middot; supersedes {plan.supersedes.map((r) => r.title).join(', ')}</>}
       </p>
-      {plan.status !== 'released' && (
+      {(plan.status === 'planned' || plan.status === 'active') && (
         <button {...stylex.props(s.promote)} onClick={promote}>
           Mark released
         </button>
