@@ -20,7 +20,11 @@ const styles = stylex.create({
     borderCollapse: 'collapse',
     width: '100%',
     color: color.fg,
-    outline: 'none',
+    // Keyboard users see where they are: the focus ring shows on keyboard focus, not on click.
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineColor: color.accent,
+    outlineOffset: '2px',
   },
   th: {
     textAlign: 'left',
@@ -173,11 +177,11 @@ export function ItemView({
   return (
     <div>
       <div {...stylex.props(styles.bar)} role="toolbar" aria-label="Status filter">
-        <button {...stylex.props(styles.seg, filter === null && styles.segOn)} onClick={() => setFilter(null)}>
+        <button aria-pressed={filter === null} {...stylex.props(styles.seg, filter === null && styles.segOn)} onClick={() => setFilter(null)}>
           All
         </button>
         {words.map((w) => (
-          <button key={w} {...stylex.props(styles.seg, filter === w && styles.segOn)} onClick={() => setFilter(w)}>
+          <button key={w} aria-pressed={filter === w} {...stylex.props(styles.seg, filter === w && styles.segOn)} onClick={() => setFilter(w)}>
             {w}
           </button>
         ))}

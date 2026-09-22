@@ -9,7 +9,16 @@ import { useLoad } from '../lib/useLoad';
 // PullRequests that implement them) grouped by kind. A time-series burndown needs snapshotted history
 // (a follow-up); this shows the current standing straight from ReleasePlan.
 const s = stylex.create({
-  back: { fontFamily: font.sans, fontSize: text.bodySmSize, marginBottom: space.s4, cursor: 'pointer' },
+  back: {
+    fontFamily: font.sans,
+    fontSize: text.bodySmSize,
+    color: color.accent,
+    background: 'none',
+    borderWidth: 0,
+    paddingInline: 0,
+    marginBottom: space.s4,
+    cursor: 'pointer',
+  },
   h: { fontFamily: font.sans, fontSize: text.h3Size, fontWeight: text.weightSemibold, margin: 0, marginBottom: space.s2 },
   meta: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.muted, marginBottom: space.s4 },
   barOuter: {
@@ -53,14 +62,14 @@ export function ReleaseView({
   const pct = plan.total > 0 ? Math.round((plan.done / plan.total) * 100) : 0;
   return (
     <div>
-      <div {...stylex.props(s.back)} role="button" onClick={onBack}>
+      <button {...stylex.props(s.back)} onClick={onBack}>
         &larr; Back
-      </div>
+      </button>
       <h2 {...stylex.props(s.h)}>{plan.release.title}</h2>
       <p {...stylex.props(s.meta)}>
         {plan.release.kind} &middot; {plan.status}
       </p>
-      <div {...stylex.props(s.barOuter)} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+      <div {...stylex.props(s.barOuter)} role="progressbar" aria-label="Release progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         <div {...stylex.props(s.barInner)} style={{ width: `${pct}%` }} />
       </div>
       <p {...stylex.props(s.count)}>

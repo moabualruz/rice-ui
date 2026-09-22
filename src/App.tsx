@@ -385,10 +385,11 @@ export default function App() {
 
       {selected && (
         <aside {...stylex.props(s.drawer)} aria-label="Context packet">
+          {/* Keyed by id: another item starts the drawer clean, with no draft carried over. */}
           {selected.kind === 'Release' ? (
-            <ReleaseView id={selected.id} onBack={() => setSelected(null)} />
+            <ReleaseView key={selected.id} id={selected.id} onBack={() => setSelected(null)} />
           ) : (
-            <ContextPanel id={selected.id} onBack={() => setSelected(null)} />
+            <ContextPanel key={selected.id} id={selected.id} onBack={() => setSelected(null)} />
           )}
         </aside>
       )}

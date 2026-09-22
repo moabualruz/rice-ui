@@ -32,12 +32,16 @@ test('shows shippable when nothing is open', async () => {
   await waitFor(() => expect(screen.getByText('shippable')).toBeInTheDocument());
 });
 
-test('back button fires onBack', async () => {
+test('back is a keyboard-reachable button that fires onBack, and the progress bar is named', async () => {
   const onBack = vi.fn();
   render(<ReleaseView id="rel/1" onBack={onBack} load={async () => plan} />);
   await waitFor(() => screen.getByText('v0.2'));
-  fireEvent.click(screen.getByText('← Back'));
+  const back = screen.getByRole('button', { name: /Back/ });
+  back.focus();
+  expect(back).toHaveFocus();
+  fireEvent.click(back);
   expect(onBack).toHaveBeenCalledOnce();
+  expect(screen.getByRole('progressbar', { name: 'Release progress' })).toBeInTheDocument();
 });
 
 test('renders the release notes grouped by kind: shipped Issues, then the PullRequests that implement them', async () => {

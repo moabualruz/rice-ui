@@ -72,9 +72,13 @@ test('rows sort by status then unblocks, and each status shows its word', async 
 test('the status filter narrows rows, and the empty state resets it', async () => {
   render(<ItemView load={async () => mixed} />);
   await waitFor(() => expect(screen.getByText('ready high')).toBeInTheDocument());
+  expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'Blocked' }));
   expect(screen.queryByText('ready high')).not.toBeInTheDocument();
   expect(screen.getByText('blocked one')).toBeInTheDocument();
+  // The chosen filter is announced, not shown by colour alone.
+  expect(screen.getByRole('button', { name: 'Blocked' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('a refetch (new loader, same view) keeps the chosen filter and the rows on screen', async () => {

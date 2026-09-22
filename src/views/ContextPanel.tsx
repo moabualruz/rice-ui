@@ -90,6 +90,10 @@ export function ContextPanel({
   const [rev, setRev] = useState(0);
   const [actErr, setActErr] = useState<string | null>(null);
   const [assignee, setAssignee] = useState('');
+  // Status and priority are drafts committed by an explicit Apply: a select fires change on every
+  // keyboard step, which must not write a mutation per arrow press.
+  const [status, setStatus] = useState<string | null>(null);
+  const [priority, setPriority] = useState<string | null>(null);
   const [rel, setRel] = useState(RELATIONS[0]);
   const [target, setTarget] = useState('');
 
@@ -98,7 +102,11 @@ export function ContextPanel({
   const act = (m: Mutation[]) => {
     setActErr(null);
     write(m)
-      .then(() => setRev((r) => r + 1))
+      .then(() => {
+        setStatus(null);
+        setPriority(null);
+        setRev((r) => r + 1);
+      })
       .catch((e) => setActErr(String(e)));
   };
   const person = `person/${assignee.trim()}`;
@@ -127,30 +135,50 @@ export function ContextPanel({
           {actErr && <p role="alert">{actErr}</p>}
           <div {...stylex.props(styles.actions)}>
             <label {...stylex.props(styles.dt)} htmlFor="act-status">Status</label>
-            <select
-              id="act-status"
-              {...stylex.props(styles.input)}
-              value={ctx.item.status}
-              onChange={(e) => act([{ op: 'set-status', id: ctx.item.id, status: e.target.value }])}
-            >
-              {[...new Set([ctx.item.status, ...STATUSES])].map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
+            <span {...stylex.props(styles.pair)}>
+              <select
+                id="act-status"
+                {...stylex.props(styles.input)}
+                value={status ?? ctx.item.status}
+                onChange={(e) => setStatus(e.target.value)}
+              >
+                {[...new Set([ctx.item.status, ...STATUSES])].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+              <button
+                {...stylex.props(styles.copy)}
+                aria-label="Apply status"
+                disabled={status === null || status === ctx.item.status}
+                onClick={() => act([{ op: 'set-status', id: ctx.item.id, status: status ?? ctx.item.status }])}
+              >
+                Apply
+              </button>
+            </span>
             <label {...stylex.props(styles.dt)} htmlFor="act-priority">Priority</label>
-            <select
-              id="act-priority"
-              {...stylex.props(styles.input)}
-              value={ctx.item.priority ?? ''}
-              onChange={(e) =>
-                act([{ op: 'merge-payload', id: ctx.item.id, payload: JSON.stringify({ priority: e.target.value }) }])
-              }
-            >
-              <option value="">none</option>
-              {PRIORITIES.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
+            <span {...stylex.props(styles.pair)}>
+              <select
+                id="act-priority"
+                {...stylex.props(styles.input)}
+                value={priority ?? ctx.item.priority ?? ''}
+                onChange={(e) => setPriority(e.target.value)}
+              >
+                <option value="">none</option>
+                {PRIORITIES.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+              <button
+                {...stylex.props(styles.copy)}
+                aria-label="Apply priority"
+                disabled={priority === null || priority === (ctx.item.priority ?? '')}
+                onClick={() =>
+                  act([{ op: 'merge-payload', id: ctx.item.id, payload: JSON.stringify({ priority: priority ?? '' }) }])
+                }
+              >
+                Apply
+              </button>
+            </span>
             <label {...stylex.props(styles.dt)} htmlFor="act-assignee">Assignee</label>
             <span {...stylex.props(styles.pair)}>
               <input

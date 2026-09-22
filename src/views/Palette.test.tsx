@@ -1,4 +1,5 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 
 import { Palette } from './Palette';
@@ -6,6 +7,27 @@ import { Palette } from './Palette';
 test('renders nothing when closed', () => {
   const { container } = render(<Palette open={false} onOpenChange={() => {}} commands={[]} />);
   expect(container.firstChild).toBeNull();
+});
+
+test('is a named modal dialog: Esc closes it and focus returns to where it was', async () => {
+  function Harness() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button onClick={() => setOpen(true)}>open palette</button>
+        <Palette open={open} onOpenChange={setOpen} commands={[{ id: 'c', label: 'Go to Config', run: () => {} }]} />
+      </>
+    );
+  }
+  render(<Harness />);
+  const opener = screen.getByRole('button', { name: 'open palette' });
+  opener.focus();
+  fireEvent.click(opener);
+  const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
+  expect(within(dialog).getByPlaceholderText(/Jump to a screen/)).toHaveFocus();
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(opener).toHaveFocus());
 });
 
 test('lists commands and runs the selected one, then closes', () => {

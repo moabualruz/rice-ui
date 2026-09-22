@@ -218,6 +218,23 @@ test('selecting a row opens the context drawer beside the list', async () => {
   expect(screen.getByText('Issue one')).toBeInTheDocument(); // the list stays in the main view
 });
 
+test('opening another item starts the drawer clean: no draft carries over from the previous one', async () => {
+  recordingApi();
+  render(<App />);
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'All workspaces' }));
+  fireEvent.click(nav('Order'));
+  fireEvent.click(await screen.findByText('Issue one'));
+  await screen.findByText('Next steps');
+  fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
+  fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
+
+  fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'PullRequest' } });
+  fireEvent.click(await screen.findByText('PullRequest one'));
+  await waitFor(() => expect(screen.getByText('pullrequest/1', { selector: 'dd' })).toBeInTheDocument());
+  expect(screen.getByLabelText('Status')).toHaveValue('open');
+  expect(screen.getByLabelText('Assignee')).toHaveValue('');
+});
+
 test('opening Graph with an item selected centers the graph on it', async () => {
   const urls = recordingApi();
   render(<App />);

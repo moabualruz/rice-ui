@@ -87,10 +87,14 @@ describe('actions', () => {
     return { write, load };
   }
 
-  test('set status writes set-status and reloads', async () => {
+  test('choosing a status writes nothing until Apply; Apply writes set-status and reloads', async () => {
     const { write, load } = await setup();
-    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'in-review' } });
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } }); // e.g. arrow-key stepping
+    expect(write).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Apply status' }));
     await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+    expect(write).toHaveBeenCalledTimes(1);
     expect(write).toHaveBeenCalledWith([{ op: 'set-status', id: 'iss/1', status: 'done' }]);
   });
 
@@ -108,6 +112,8 @@ describe('actions', () => {
   test('set priority merges only the priority key (other payload keys survive)', async () => {
     const { write } = await setup();
     fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'P0' } });
+    expect(write).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Apply priority' }));
     await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
     expect(write).toHaveBeenCalledWith([{ op: 'merge-payload', id: 'iss/1', payload: '{"priority":"P0"}' }]);
   });
@@ -147,6 +153,7 @@ describe('actions', () => {
       }),
     );
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply status' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('mutate failed: 403'));
     expect(screen.getByText('Next steps')).toBeInTheDocument();
   });
