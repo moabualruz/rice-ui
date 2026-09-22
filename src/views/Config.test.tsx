@@ -69,12 +69,12 @@ test('lists each capability with its backend, mode and the reason it was chosen'
       loadDeps={async () => [
         { capability: 'search', mode: 'off', chosen: 'fts5', external: false, reason: 'forced to the basic alternative' },
         { capability: 'metrics', mode: 'auto', chosen: 'victoriametrics', external: true, reason: 'victoriametrics configured and healthy' },
-        { capability: 'notify', mode: 'ntfy', chosen: '', external: false, reason: 'forced, but ntfy is not configured or not healthy', failed: true },
+        { capability: 'notify', mode: 'ntfy', chosen: '', external: false, reason: 'forced, but ntfy is not configured', failed: true },
       ]}
     />,
   );
   await waitFor(() => expect(screen.getByText('Capabilities')).toBeInTheDocument());
   expect(screen.getByText('fts5 (off): forced to the basic alternative')).toBeInTheDocument();
   expect(screen.getByText('victoriametrics (auto): victoriametrics configured and healthy')).toBeInTheDocument();
-  expect(screen.getByText('unavailable (ntfy): forced, but ntfy is not configured or not healthy')).toBeInTheDocument();
+  expect(screen.getByText('unavailable (ntfy): forced, but ntfy is not configured')).toBeInTheDocument();
 });
