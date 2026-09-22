@@ -27,6 +27,17 @@ export const getIncidents = (scope = '') => listOp('incidents', scope);
 export const getAdapters = (scope = '') => listOp('adapters', scope);
 export const getReleases = (scope = '') => listOp('releases', scope);
 
+export type Related = { rel: string; item: Item };
+export type Context = { item: Item; blockers: Item[]; related: Related[] };
+
+// getContext fetches the task-shaped packet for one node: the item, its transitive blockers, and its
+// linked neighbours (deps/ADRs/plans) - the "what to do, what blocks it, what to gather" view.
+export async function getContext(id: string): Promise<Context> {
+  const res = await fetch(`/api/context/${encodeURIComponent(id)}`);
+  if (!res.ok) throw new Error(`context request failed: ${res.status}`);
+  return (await res.json()) as Context;
+}
+
 export type SourceInfo = { name: string; kind: string; repo: string };
 export type Settings = {
   mode: string;

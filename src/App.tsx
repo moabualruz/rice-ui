@@ -2,8 +2,9 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { color, space, text, font, radius } from './tokens/tokens.stylex';
-import { getFrontier, getFailures, getIncidents, getAdapters } from './lib/api';
+import { getFrontier, getFailures, getIncidents, getAdapters, getReleases } from './lib/api';
 import { ItemView } from './views/ItemView';
+import { ContextPanel } from './views/ContextPanel';
 import { Config } from './views/Config';
 
 const s = stylex.create({
@@ -37,6 +38,7 @@ const s = stylex.create({
 // follow-up screens; this shell wires the Item[] list ops + config into the unified-design token layer.
 const SCREENS = [
   { id: 'frontier', label: 'Frontier', load: () => getFrontier(), empty: 'No ready work.' },
+  { id: 'releases', label: 'Releases', load: () => getReleases(), empty: 'No releases.' },
   { id: 'failures', label: 'Failures', load: () => getFailures(), empty: 'No failures.' },
   { id: 'incidents', label: 'Incidents', load: () => getIncidents(), empty: 'No incidents.' },
   { id: 'adapters', label: 'Adapters', load: () => getAdapters(), empty: 'No adapters registered.' },
@@ -44,6 +46,7 @@ const SCREENS = [
 
 export default function App() {
   const [tab, setTab] = useState<string>('frontier');
+  const [selected, setSelected] = useState<string | null>(null);
   const screen = SCREENS.find((sc) => sc.id === tab);
 
   return (
@@ -55,16 +58,31 @@ export default function App() {
           <button
             key={sc.id}
             {...stylex.props(s.tab, tab === sc.id && s.active)}
-            onClick={() => setTab(sc.id)}
+            onClick={() => {
+              setTab(sc.id);
+              setSelected(null);
+            }}
           >
             {sc.label}
           </button>
         ))}
-        <button {...stylex.props(s.tab, tab === 'config' && s.active)} onClick={() => setTab('config')}>
+        <button
+          {...stylex.props(s.tab, tab === 'config' && s.active)}
+          onClick={() => {
+            setTab('config');
+            setSelected(null);
+          }}
+        >
           Config
         </button>
       </nav>
-      {screen ? <ItemView load={screen.load} empty={screen.empty} /> : <Config />}
+      {selected ? (
+        <ContextPanel id={selected} onBack={() => setSelected(null)} />
+      ) : screen ? (
+        <ItemView load={screen.load} empty={screen.empty} onSelect={setSelected} />
+      ) : (
+        <Config />
+      )}
     </div>
   );
 }

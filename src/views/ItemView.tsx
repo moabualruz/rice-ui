@@ -33,9 +33,18 @@ const styles = stylex.create({
   },
   num: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
   empty: { color: color.muted, paddingBlock: space.s3 },
+  clickable: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.surface } },
 });
 
-export function ItemView({ load, empty = 'Nothing here.' }: { load: () => Promise<Item[]>; empty?: string }) {
+export function ItemView({
+  load,
+  empty = 'Nothing here.',
+  onSelect,
+}: {
+  load: () => Promise<Item[]>;
+  empty?: string;
+  onSelect?: (id: string) => void;
+}) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,7 +73,11 @@ export function ItemView({ load, empty = 'Nothing here.' }: { load: () => Promis
       </thead>
       <tbody>
         {items.map((it) => (
-          <tr key={it.id}>
+          <tr
+            key={it.id}
+            {...(onSelect ? stylex.props(styles.clickable) : {})}
+            onClick={onSelect ? () => onSelect(it.id) : undefined}
+          >
             <td {...stylex.props(styles.cell)}>{it.kind}</td>
             <td {...stylex.props(styles.cell)}>{it.title}</td>
             <td {...stylex.props(styles.cell)}>{it.status}</td>
