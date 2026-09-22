@@ -1,7 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { Command } from 'cmdk';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
+import { type Item } from '../lib/api';
 import { color, space, text, font, radius } from '../tokens/tokens.stylex';
 
 // A command is one navigable/executable entry in the palette. run() performs the action (navigate to a
@@ -55,6 +56,7 @@ const s = stylex.create({
     backgroundColor: { default: 'transparent', ':hover': color.bg },
   },
   empty: { padding: space.s3, fontSize: text.bodySmSize, color: color.muted },
+  meta: { color: color.muted, marginInlineStart: space.s2, fontFamily: font.mono },
 });
 
 // Palette is the cmdk command palette. It is controlled (open/onOpenChange) so a test drives it with no
@@ -63,19 +65,52 @@ export function Palette({
   open,
   onOpenChange,
   commands,
+  search,
+  onPick,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   commands: PaletteCommand[];
+  // search finds items as the user types (ADR-0008: the palette is wired to the search op); onPick
+  // opens the chosen one.
+  search?: (q: string) => Promise<Item[]>;
+  onPick?: (id: string) => void;
 }) {
+  const [query, setQuery] = useState('');
+  const [items, setItems] = useState<Item[]>([]);
+
+  useEffect(() => {
+    if (!open) setQuery('');
+  }, [open]);
+
+  useEffect(() => {
+    if (!search || !query.trim()) {
+      setItems([]);
+      return;
+    }
+    let live = true; // drop a slower, older response that lands after a newer query
+    search(query)
+      .then((r) => live && setItems(r))
+      .catch(() => live && setItems([]));
+    return () => {
+      live = false;
+    };
+  }, [query, search]);
+
   if (!open) return null;
   return (
     <div {...stylex.props(s.overlay)} onClick={() => onOpenChange(false)}>
       <div onClick={(e) => e.stopPropagation()}>
         <Command {...stylex.props(s.panel)} label="Command palette">
-          <Command.Input {...stylex.props(s.input)} placeholder="Jump to a screen or run an operation..." autoFocus />
+          <Command.Input
+            {...stylex.props(s.input)}
+            placeholder="Jump to a screen, run an operation, or find an item..."
+            value={query}
+            onValueChange={setQuery}
+            autoFocus
+          />
           <Command.List {...stylex.props(s.list)}>
-            <Command.Empty {...stylex.props(s.empty)}>No matching commands.</Command.Empty>
+            <Command.Empty {...stylex.props(s.empty)}>No matching commands or items.</Command.Empty>
             {commands.map((c) => (
               <Command.Item
                 key={c.id}
@@ -89,6 +124,27 @@ export function Palette({
                 {c.label}
               </Command.Item>
             ))}
+            {items.length > 0 && (
+              <Command.Group heading="Items">
+                {items.map((it) => (
+                  <Command.Item
+                    key={it.id}
+                    value={`item ${it.id}`}
+                    keywords={[query]}
+                    {...stylex.props(s.item)}
+                    onSelect={() => {
+                      onPick?.(it.id);
+                      onOpenChange(false);
+                    }}
+                  >
+                    <span>{it.title}</span>
+                    <span {...stylex.props(s.meta)}>
+                      {it.kind} {it.id}
+                    </span>
+                  </Command.Item>
+                ))}
+              </Command.Group>
+            )}
           </Command.List>
         </Command>
       </div>

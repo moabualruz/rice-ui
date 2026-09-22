@@ -75,6 +75,15 @@ export async function getContext(id: string): Promise<Context> {
 export type GraphEdge = { src: string; dst: string; rel: string };
 export type Graph = { root: string; depth: number; nodes: Item[]; edges: GraphEdge[] };
 
+// searchItems runs the full-text search op (title or id), optionally within a scope, for the palette.
+export async function searchItems(q: string, scope = ''): Promise<Item[]> {
+  const params = new URLSearchParams({ q });
+  if (scope) params.set('scope', scope);
+  const res = await fetch(`/api/search?${params}`);
+  if (!res.ok) throw new Error(`search failed: ${res.status}`);
+  return ((await res.json()) as { items: Item[] | null }).items ?? [];
+}
+
 // getGraph fetches the connected subgraph within `depth` hops of a node id, for the graph explorer.
 export async function getGraph(id: string, depth = 1): Promise<Graph> {
   const res = await fetch(`/api/graph?id=${encodeURIComponent(id)}&depth=${depth}`);

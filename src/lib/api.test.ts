@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { getFrontier, mutate, putConfig, watch } from './api';
+import { getFrontier, mutate, putConfig, searchItems, watch } from './api';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -75,4 +75,11 @@ test('watch fires on every change event (any kind) and is a no-op without EventS
   expect(onEvent).toHaveBeenCalledTimes(2);
   stop();
   expect(close).toHaveBeenCalled();
+});
+
+test('searchItems queries /api/search with the scope and tolerates a null item list', async () => {
+  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ items: null })));
+  vi.stubGlobal('fetch', fetchMock);
+  expect(await searchItems('web hook', 'ws:1')).toEqual([]);
+  expect(fetchMock).toHaveBeenCalledWith('/api/search?q=web+hook&scope=ws%3A1');
 });

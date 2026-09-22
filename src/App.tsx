@@ -13,6 +13,7 @@ import {
   loadScope,
   watch,
   saveScope,
+  searchItems,
   type FleetHealth,
   type Item,
 } from './lib/api';
@@ -173,6 +174,7 @@ export default function App() {
     return l ? () => l(scope) : undefined;
   }, [nav, scope, live]);
 
+  const search = useCallback((q: string) => searchItems(q, scope), [scope]);
   const commands: PaletteCommand[] = NAV.map((n) => ({ id: n.id, label: `Go to ${n.label}`, run: () => go(n.id) }));
   const scopeTitle = scope ? (scopes.find((x) => x.id === scope)?.title ?? scope) : 'All workspaces';
 
@@ -187,7 +189,7 @@ export default function App() {
 
   return (
     <div {...stylex.props(s.app, ...themeStyles(pref.theme, pref.mode))} data-theme={pref.theme} data-mode={pref.mode}>
-      <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} />
+      <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} search={search} onPick={setSelected} />
       <header {...stylex.props(s.top)}>
         <h1 {...stylex.props(s.wordmark)}>rice-observe</h1>
         <nav aria-label="Scope breadcrumb" {...stylex.props(s.crumbs)}>
