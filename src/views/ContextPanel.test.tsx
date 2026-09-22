@@ -80,9 +80,12 @@ test('copy packet JSON copies exactly the six contract fields', async () => {
 
 describe('actions', () => {
   // Each action is one mutate batch; on success the packet reloads.
-  async function setup(write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }))) {
+  const person = (id: string, title: string, kind = 'Person') => ({ id, kind, title, status: 'active', blockedBy: 0, unblocks: 0 });
+  const known = [person('person/mkh', 'mkh'), person('person/claude', 'claude (agent)'), person('team/core', 'core', 'Team')];
+
+  async function setup(write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 })), people = async () => known) {
     const load = vi.fn(async () => ctx);
-    render(<ContextPanel id="iss/1" onBack={() => {}} load={load} write={write} />);
+    render(<ContextPanel id="iss/1" onBack={() => {}} load={load} write={write} people={people} />);
     await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
     return { write, load };
   }
@@ -98,7 +101,25 @@ describe('actions', () => {
     expect(write).toHaveBeenCalledWith([{ op: 'set-status', id: 'iss/1', status: 'done' }]);
   });
 
-  test('assign upserts the Person and adds an assigned-to edge in one batch', async () => {
+  test('assigning an existing Person or Team only links it: no upsert, so its node is never overwritten', async () => {
+    const { write } = await setup();
+    expect(screen.getByLabelText('Assignee')).toHaveAttribute('list');
+    for (const [typed, id] of [['mkh', 'person/mkh'], ['Claude (agent)', 'person/claude'], ['core', 'team/core']]) {
+      write.mockClear();
+      fireEvent.change(await screen.findByLabelText('Assignee'), { target: { value: typed } }); // the packet reloads after each write
+      fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
+      await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
+      expect(write).toHaveBeenCalledWith([{ op: 'add-edge', src: 'iss/1', dst: id, rel: 'assigned-to' }]);
+    }
+  });
+
+  test('Assign waits for the people list, so an unknown lookup never overwrites a Person', async () => {
+    await setup(undefined, () => new Promise(() => {}));
+    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'mkh' } });
+    expect(screen.getByRole('button', { name: 'Assign' })).toBeDisabled();
+  });
+
+  test('a new name creates the Person once and adds an assigned-to edge in one batch', async () => {
     const { write } = await setup();
     fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
     fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
@@ -124,7 +145,7 @@ describe('actions', () => {
       related: [...ctx.related, { rel: 'assigned-to', item: { id: 'person/bob', kind: 'Person', title: 'bob', status: 'active', blockedBy: 0, unblocks: 0 } }],
     };
     const write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }));
-    render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => withBob} write={write} />);
+    render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => withBob} write={write} people={async () => []} />);
     await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
     fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
     fireEvent.click(screen.getByRole('button', { name: 'Assign' }));

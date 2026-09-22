@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { getContext, isDone, mutate, type Context, type Mutation } from '../lib/api';
+import { getContext, getKind, isDone, mutate, type Context, type Item, type Mutation } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 
 const styles = stylex.create({
@@ -73,19 +73,24 @@ const PRIORITIES = ['P0', 'P1', 'P2', 'P3'];
 // The CONTRACT relation vocabulary (docs/design/od/unified/DESIGN.md section 4).
 const RELATIONS = ['blocks', 'depends-on', 'implements', 'decides', 'supersedes', 'documents', 'references', 'part-of', 'targets', 'runs-on', 'owns', 'authored-by', 'assigned-to', 'mirrors'];
 
+// assignable lists who an item can be assigned-to: every Person and Team.
+const assignable = async () => (await Promise.all([getKind('Person'), getKind('Team')])).flat();
+
 // ContextPanel shows one node's task packet: the item, everything that blocks it (transitively), and
-// its linked neighbours by relation, plus write actions (each one atomic mutate batch). load and write
-// are injectable for tests.
+// its linked neighbours by relation, plus write actions (each one atomic mutate batch). load, write and
+// people are injectable for tests.
 export function ContextPanel({
   id,
   onBack,
   load = getContext,
   write = mutate,
+  people = assignable,
 }: {
   id: string;
   onBack: () => void;
   load?: (id: string) => Promise<Context>;
   write?: (m: Mutation[]) => Promise<unknown>;
+  people?: () => Promise<Item[]>;
 }) {
   const [rev, setRev] = useState(0);
   const [actErr, setActErr] = useState<string | null>(null);
@@ -98,6 +103,7 @@ export function ContextPanel({
   const [target, setTarget] = useState('');
 
   const { data: ctx, error } = useLoad(() => load(id), [id, load, rev]);
+  const { data: known } = useLoad(people, [people]);
 
   const act = (m: Mutation[]) => {
     setActErr(null);
@@ -109,7 +115,14 @@ export function ContextPanel({
       })
       .catch((e) => setActErr(String(e)));
   };
-  const person = `person/${assignee.trim()}`;
+  // The typed assignee resolves to an existing Person or Team (by id, by title, or as person/<name>, the
+  // authz id convention); only a name matching none creates a Person. Assign waits for the list, so an
+  // existing node is never overwritten by an upsert.
+  // ponytail: a Person created elsewhere after the list loaded would be overwritten; a create-if-absent
+  // mutation op closes that race.
+  const typed = assignee.trim();
+  const match = known?.find((p) => p.id === typed || p.id === `person/${typed}` || p.title.toLowerCase() === typed.toLowerCase());
+  const person = match?.id ?? `person/${typed}`;
 
   return (
     <div {...stylex.props(styles.root)}>
@@ -183,21 +196,29 @@ export function ContextPanel({
             <span {...stylex.props(styles.pair)}>
               <input
                 id="act-assignee"
+                list="act-assignees"
                 {...stylex.props(styles.input)}
                 placeholder={ctx.item.assignee ?? 'person name'}
                 value={assignee}
                 onChange={(e) => setAssignee(e.target.value)}
               />
+              <datalist id="act-assignees">
+                {known?.map((p) => (
+                  <option key={p.id} value={p.title}>
+                    {p.kind} {p.id}
+                  </option>
+                ))}
+              </datalist>
               <button
                 {...stylex.props(styles.copy)}
-                disabled={!assignee.trim()}
+                disabled={!typed || known === null}
                 onClick={() =>
                   act([
                     // Reassign, not add: drop the current assignee edge(s) in the same atomic batch.
                     ...ctx.related
                       .filter((r) => r.rel === 'assigned-to' && r.item.id !== person)
                       .map((r) => ({ op: 'remove-edge' as const, src: ctx.item.id, dst: r.item.id, rel: 'assigned-to' })),
-                    { op: 'upsert-node', id: person, kind: 'Person', title: assignee.trim(), status: 'active' },
+                    ...(match ? [] : [{ op: 'upsert-node' as const, id: person, kind: 'Person', title: typed, status: 'active' }]),
                     { op: 'add-edge', src: ctx.item.id, dst: person, rel: 'assigned-to' },
                   ])
                 }
