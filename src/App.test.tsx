@@ -3,7 +3,10 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import App from './App';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
 
 // Stub fetch so the list ops return a labelled item per endpoint, and config returns settings.
 function stubApi() {
@@ -52,4 +55,75 @@ test('fleetToCards maps FleetHealth to machine cards plus queue and pipelines ca
   expect(cards[1].detail).toBe('down · 0 runners');
   expect(cards[2].detail).toBe('3 queued or running');
   expect(cards[3].detail).toBe('1 need attention');
+});
+
+// A fetch stub that records every URL and answers order-by-kind with one row per kind.
+function recordingApi() {
+  const urls: string[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      urls.push(url);
+      if (url.startsWith('/api/order')) {
+        const q = new URLSearchParams(url.split('?')[1]);
+        const k = q.get('kind') ?? '';
+        const row = { id: `${k.toLowerCase()}/1`, kind: k, title: `${k} one`, status: 'open', blockedBy: 0, unblocks: 0 };
+        return new Response(JSON.stringify({ ordered: [row], cyclic: [] }));
+      }
+      if (url.startsWith('/api/context/')) {
+        const id = decodeURIComponent(url.slice('/api/context/'.length));
+        const item = { id, kind: 'Issue', title: 'ctx title', status: 'open', blockedBy: 0, unblocks: 0 };
+        return new Response(JSON.stringify({ item, blockers: [], related: [] }));
+      }
+      return new Response(JSON.stringify({ items: [] }));
+    }),
+  );
+  return urls;
+}
+
+test('the shell has the unified regions and nav groups', async () => {
+  recordingApi();
+  render(<App />);
+  expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('All workspaces / Ready frontier');
+  for (const g of ['Views', 'Entities', 'Signals', 'Fleet', 'System']) {
+    expect(screen.getByRole('group', { name: g })).toBeInTheDocument();
+  }
+  expect(screen.getByRole('main')).toBeInTheDocument();
+});
+
+test('an entity entry lists that kind, filtered to the chosen scope', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  await waitFor(() => expect(screen.getByRole('option', { name: 'Workspace: Workspace one' })).toBeInTheDocument());
+
+  fireEvent.change(screen.getByLabelText('Scope'), { target: { value: 'workspace/1' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+  await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
+  expect(urls).toContain('/api/order?kind=Issue&scope=workspace%2F1');
+  expect(localStorage.getItem('rice.scope')).toBe('workspace/1'); // the scope survives reloads
+});
+
+test('selecting a row opens the context drawer beside the list', async () => {
+  recordingApi();
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+  await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
+  fireEvent.click(screen.getByText('Issue one'));
+  await waitFor(() => expect(screen.getByRole('complementary', { name: 'Context packet' })).toHaveTextContent('ctx title'));
+  expect(screen.getByText('Issue one')).toBeInTheDocument(); // the list stays in the main view
+});
+
+test('theme and mode switch the shell and persist', async () => {
+  recordingApi();
+  const { container } = render(<App />);
+  const shell = container.firstElementChild as HTMLElement;
+  expect(shell.dataset.theme).toBe('observatory');
+  expect(shell.dataset.mode).toBe('dark');
+
+  fireEvent.change(screen.getByLabelText('Theme'), { target: { value: 'terminal' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Toggle light or dark mode' }));
+  expect(shell.dataset.theme).toBe('terminal');
+  expect(shell.dataset.mode).toBe('light');
+  expect(localStorage.getItem('rice.theme')).toBe('terminal');
+  expect(localStorage.getItem('rice.mode')).toBe('light');
 });

@@ -55,20 +55,6 @@ export const status = stylex.defineVars({
   info700: '#0e4e72',
 });
 
-// Semantic aliases for the light theme. createTheme() overrides these for dark (see below).
-export const color = stylex.defineVars({
-  bg: '#f6f8f8',
-  bgSubtle: '#eceff0',
-  surface: '#fcfdfd',
-  fg: '#161b1c',
-  muted: '#525c5e',
-  line: '#dde2e3',
-  lineStrong: '#c4cccd',
-  accent: '#0d7197', // primary-600
-  accentFg: '#105a7c', // primary-700
-  focusRing: '#0e90b8', // primary-500
-});
-
 export const space = stylex.defineVars({
   s0: '0px',
   s1: '4px',
@@ -96,6 +82,7 @@ export const radius = stylex.defineVars({
 export const font = stylex.defineVars({
   sans: 'Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif',
   mono: 'JetBrains Mono,SF Mono,ui-monospace,Menlo,Consolas,monospace',
+  display: '"Avenir Next", "Segoe UI Variable Display", "Helvetica Neue", system-ui, sans-serif',
 });
 
 // Type scale: size/line-height/weight/tracking per role.
@@ -147,18 +134,136 @@ export const z = stylex.defineVars({
   command: '1600',
 });
 
-// Dark theme: override the semantic aliases only. Neutral/primary ramps stay fixed; semantics flip.
-// ponytail: dark ramp derived by inverting the neutral scale; reconcile against the curaos dark
-// tokens if a pixel-exact match is later required.
-export const darkTheme = stylex.createTheme(color, {
-  bg: '#161b1c',
-  bgSubtle: '#1d2324',
-  surface: '#262d2e',
-  fg: '#f6f8f8',
-  muted: '#9aa5a7',
-  line: '#3c4547',
-  lineStrong: '#525c5e',
-  accent: '#1fb0d4', // primary-400 reads better on dark
-  accentFg: '#4fcbe8', // primary-300
-  focusRing: '#4fcbe8',
+// Semantic colour roles, ported verbatim (OKLCH) from docs/design/od/unified/tokens.css by role.
+// Defaults are observatory/dark, the design's default. Each theme+mode pair below overrides them.
+export const color = stylex.defineVars({
+  bg: 'oklch(0.170 0.012 232)',
+  bgSubtle: 'oklch(0.250 0.014 232)',
+  surface: 'oklch(0.205 0.013 232)',
+  fg: 'oklch(0.945 0.008 220)',
+  muted: 'oklch(0.790 0.012 225)',
+  line: 'oklch(0.300 0.013 232)',
+  lineStrong: 'oklch(0.420 0.015 232)',
+  accent: 'oklch(0.815 0.125 205)',
+  accentFg: 'oklch(0.845 0.115 205)',
+  onAccent: 'oklch(0.185 0.030 215)',
+  focusRing: 'oklch(0.845 0.115 205)',
+  success: 'oklch(0.790 0.150 155)',
+  warn: 'oklch(0.830 0.140 82)',
+  danger: 'oklch(0.720 0.170 25)',
+  info: 'oklch(0.760 0.120 252)',
 });
+
+export const observatoryDark = stylex.createTheme(color, {
+  bg: 'oklch(0.170 0.012 232)',
+  bgSubtle: 'oklch(0.250 0.014 232)',
+  surface: 'oklch(0.205 0.013 232)',
+  fg: 'oklch(0.945 0.008 220)',
+  muted: 'oklch(0.790 0.012 225)',
+  line: 'oklch(0.300 0.013 232)',
+  lineStrong: 'oklch(0.420 0.015 232)',
+  accent: 'oklch(0.815 0.125 205)',
+  accentFg: 'oklch(0.845 0.115 205)',
+  onAccent: 'oklch(0.185 0.030 215)',
+  focusRing: 'oklch(0.845 0.115 205)',
+  success: 'oklch(0.790 0.150 155)',
+  warn: 'oklch(0.830 0.140 82)',
+  danger: 'oklch(0.720 0.170 25)',
+  info: 'oklch(0.760 0.120 252)',
+});
+
+export const observatoryLight = stylex.createTheme(color, {
+  bg: 'oklch(0.972 0.005 220)',
+  bgSubtle: 'oklch(0.950 0.007 220)',
+  surface: 'oklch(0.992 0.003 220)',
+  fg: 'oklch(0.225 0.018 232)',
+  muted: 'oklch(0.420 0.018 232)',
+  line: 'oklch(0.890 0.009 222)',
+  lineStrong: 'oklch(0.780 0.012 225)',
+  accent: 'oklch(0.560 0.105 212)',
+  accentFg: 'oklch(0.500 0.100 214)',
+  onAccent: 'oklch(0.985 0.005 210)',
+  focusRing: 'oklch(0.500 0.110 214)',
+  success: 'oklch(0.500 0.130 155)',
+  warn: 'oklch(0.560 0.120 70)',
+  danger: 'oklch(0.530 0.190 27)',
+  info: 'oklch(0.500 0.140 256)',
+});
+
+export const atelierDark = stylex.createTheme(color, {
+  bg: 'oklch(0.180 0.010 55)',
+  bgSubtle: 'oklch(0.260 0.012 55)',
+  surface: 'oklch(0.215 0.011 55)',
+  fg: 'oklch(0.945 0.010 75)',
+  muted: 'oklch(0.790 0.014 70)',
+  line: 'oklch(0.310 0.012 55)',
+  lineStrong: 'oklch(0.430 0.014 55)',
+  accent: 'oklch(0.760 0.125 48)',
+  accentFg: 'oklch(0.800 0.115 52)',
+  onAccent: 'oklch(0.200 0.030 45)',
+  focusRing: 'oklch(0.800 0.115 52)',
+  success: 'oklch(0.780 0.130 150)',
+  warn: 'oklch(0.840 0.140 88)',
+  danger: 'oklch(0.710 0.170 25)',
+  info: 'oklch(0.760 0.100 245)',
+});
+
+export const atelierLight = stylex.createTheme(color, {
+  bg: 'oklch(0.970 0.006 75)',
+  bgSubtle: 'oklch(0.945 0.009 72)',
+  surface: 'oklch(0.990 0.004 75)',
+  fg: 'oklch(0.235 0.018 50)',
+  muted: 'oklch(0.430 0.020 52)',
+  line: 'oklch(0.885 0.012 68)',
+  lineStrong: 'oklch(0.775 0.015 62)',
+  accent: 'oklch(0.560 0.140 42)',
+  accentFg: 'oklch(0.510 0.135 40)',
+  onAccent: 'oklch(0.985 0.006 70)',
+  focusRing: 'oklch(0.510 0.135 40)',
+  success: 'oklch(0.500 0.120 150)',
+  warn: 'oklch(0.560 0.120 72)',
+  danger: 'oklch(0.530 0.180 27)',
+  info: 'oklch(0.500 0.120 250)',
+});
+
+export const terminalDark = stylex.createTheme(color, {
+  bg: 'oklch(0.140 0.010 150)',
+  bgSubtle: 'oklch(0.220 0.016 150)',
+  surface: 'oklch(0.170 0.012 150)',
+  fg: 'oklch(0.950 0.035 145)',
+  muted: 'oklch(0.840 0.060 145)',
+  line: 'oklch(0.320 0.030 150)',
+  lineStrong: 'oklch(0.480 0.050 150)',
+  accent: 'oklch(0.880 0.190 138)',
+  accentFg: 'oklch(0.900 0.180 138)',
+  onAccent: 'oklch(0.160 0.030 150)',
+  focusRing: 'oklch(0.900 0.180 138)',
+  success: 'oklch(0.820 0.150 170)',
+  warn: 'oklch(0.860 0.150 85)',
+  danger: 'oklch(0.730 0.190 25)',
+  info: 'oklch(0.790 0.120 225)',
+});
+
+export const terminalLight = stylex.createTheme(color, {
+  bg: 'oklch(0.975 0.010 140)',
+  bgSubtle: 'oklch(0.945 0.016 140)',
+  surface: 'oklch(0.993 0.005 140)',
+  fg: 'oklch(0.180 0.030 150)',
+  muted: 'oklch(0.360 0.040 150)',
+  line: 'oklch(0.830 0.030 145)',
+  lineStrong: 'oklch(0.650 0.050 148)',
+  accent: 'oklch(0.470 0.140 145)',
+  accentFg: 'oklch(0.440 0.130 145)',
+  onAccent: 'oklch(0.985 0.010 140)',
+  focusRing: 'oklch(0.440 0.130 145)',
+  success: 'oklch(0.460 0.110 170)',
+  warn: 'oklch(0.540 0.120 70)',
+  danger: 'oklch(0.520 0.200 27)',
+  info: 'oklch(0.470 0.130 250)',
+});
+
+export const observatoryDisplay = stylex.createTheme(font, { display: '"Avenir Next", "Segoe UI Variable Display", "Helvetica Neue", system-ui, sans-serif' });
+
+export const atelierDisplay = stylex.createTheme(font, { display: '"Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, serif' });
+
+export const terminalDisplay = stylex.createTheme(font, { display: 'ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace' });

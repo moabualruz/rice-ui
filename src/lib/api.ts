@@ -28,6 +28,21 @@ export async function listOp(op: string, scope = ''): Promise<Item[]> {
   return body.items ?? [];
 }
 
+// getKind lists every node of one kind in scope via the order op (prerequisites first), so one loader
+// serves every Entities and Fleet entry in the rail.
+export async function getKind(kind: string, scope = ''): Promise<Item[]> {
+  const q = new URLSearchParams({ kind });
+  if (scope) q.set('scope', scope);
+  const res = await fetch(`/api/order?${q}`);
+  if (!res.ok) throw new Error(`${kind} request failed: ${res.status}`);
+  const body = (await res.json()) as { ordered?: Item[] | null; cyclic?: Item[] | null };
+  return [...(body.ordered ?? []), ...(body.cyclic ?? [])];
+}
+
+// Scope is shared by every view and survives reloads (docs/design/od/unified/DESIGN.md "Scope").
+export const loadScope = () => localStorage.getItem('rice.scope') ?? '';
+export const saveScope = (scope: string) => localStorage.setItem('rice.scope', scope);
+
 // getFrontier fetches the open, unblocked work, optionally scoped to a workspace or repo.
 export const getFrontier = (scope = '') => listOp('frontier', scope);
 export const getFailures = (scope = '') => listOp('failures', scope);
