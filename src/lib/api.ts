@@ -1,7 +1,7 @@
 // Typed client for the rice-observe REST face. The generated openapi-fetch client lives in
 // ./api/client.ts (types straight from the served contract); these ergonomic helpers wrap it. The
 // SchemaItem drift check below fails tsc if the Go-side Item ever diverges from this hand-written one.
-import type { SchemaItem, SchemaFleetHealth, SchemaRelated, SchemaDocLink } from './api/client';
+import type { SchemaItem, SchemaFleetHealth, SchemaRelated, SchemaDocLink, SchemaEvent } from './api/client';
 
 export type Item = {
   id: string;
@@ -203,11 +203,18 @@ export async function mutate(mutations: Mutation[]): Promise<{ applied: number }
   return (await res.json()) as { applied: number };
 }
 
-export type ChangeEvent = { id: number; ts: string; kind: string; summary: string };
+// ChangeEvent is one change-log entry: actor is the Person that made it (absent for the system), nodes
+// are the node ids it touched.
+export type ChangeEvent = { id: number; ts: string; kind: string; summary: string; actor?: string; nodes?: string[] | null };
+const _eventMatchesContract: AssertEqual<ChangeEvent, SchemaEvent> = true;
+void _eventMatchesContract;
 
-// getEvents fetches the change log, newest first.
-export async function getEvents(limit = 50): Promise<ChangeEvent[]> {
-  const res = await fetch(`/api/events?limit=${limit}`);
+// getEvents fetches the change log, newest first, optionally one node's history or one actor's trail.
+export async function getEvents(limit = 50, filter: { node?: string; actor?: string } = {}): Promise<ChangeEvent[]> {
+  const q = new URLSearchParams({ limit: String(limit) });
+  if (filter.node) q.set('node', filter.node);
+  if (filter.actor) q.set('actor', filter.actor);
+  const res = await fetch(`/api/events?${q}`);
   if (!res.ok) throw new Error(`events request failed: ${res.status}`);
   return ((await res.json()) as { events?: ChangeEvent[] | null }).events ?? [];
 }

@@ -18,6 +18,20 @@ test('lists events newest first as served', async () => {
   expect(rows[1]).toHaveTextContent('upsert-node iss/1');
 });
 
+test('shows who made each change; a change with no actor is the system', async () => {
+  render(
+    <Activity
+      load={async () => [
+        { id: 2, ts: 't2', kind: 'merge-payload', summary: 'merge-payload iss/1 priority', actor: 'person/ana', nodes: ['iss/1'] },
+        { id: 1, ts: 't1', kind: 'drill', summary: 'drill ok' },
+      ]}
+    />,
+  );
+  const rows = within(await screen.findByRole('list', { name: 'Activity' })).getAllByRole('listitem');
+  expect(rows[0]).toHaveTextContent('person/ana');
+  expect(rows[1]).toHaveTextContent('system');
+});
+
 test('refetches when reload bumps', async () => {
   let n = 0;
   const load = async () => [{ id: ++n, ts: 't', kind: 'k', summary: `event ${n}` }];

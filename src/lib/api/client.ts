@@ -18,5 +18,8 @@ export type SchemaItem = components['schemas']['Item'];
 export type SchemaRelated = components['schemas']['Related'];
 export type SchemaDocLink = components['schemas']['DocLink'];
 
+// SchemaEvent is the contract's change-log entry, drift-checked against ChangeEvent.
+export type SchemaEvent = components['schemas']['Event'];
+
 // SchemaFleetHealth is the contract's fleet op shape, used directly (no hand-written copy to drift).
 export type SchemaFleetHealth = components['schemas']['FleetHealth'];

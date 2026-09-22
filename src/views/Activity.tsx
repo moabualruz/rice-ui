@@ -8,7 +8,7 @@ const styles = stylex.create({
   list: { listStyle: 'none', margin: 0, padding: 0, fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
   row: {
     display: 'grid',
-    gridTemplateColumns: '12rem 8rem 1fr',
+    gridTemplateColumns: '12rem 8rem 10rem 1fr',
     gap: space.s3,
     paddingBlock: space.s2,
     borderBottomWidth: '1px',
@@ -39,6 +39,7 @@ export function Activity({ load = getEvents, reload = 0 }: { load?: () => Promis
         <li key={e.id} {...stylex.props(styles.row)}>
           <span {...stylex.props(styles.muted)}>{e.ts}</span>
           <span {...stylex.props(styles.muted)}>{e.kind}</span>
+          <span {...stylex.props(styles.muted)}>{e.actor || 'system'}</span>
           <span>{e.summary}</span>
         </li>
       ))}

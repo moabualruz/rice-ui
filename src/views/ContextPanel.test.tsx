@@ -77,6 +77,17 @@ test('resolved blockers are history, not next steps; an in-review one still bloc
   await waitFor(() => expect(screen.getByText(/Resolve 1 blocker first, starting with reviewing/)).toBeInTheDocument());
 });
 
+test("history lists this node's changes with who made them", async () => {
+  const history = vi.fn(async (_id: string) => [
+    { id: 7, ts: '2026-09-23T10:00:00Z', kind: 'set-status', summary: 'set-status iss/1 = in-review', actor: 'person/claude', nodes: ['iss/1'] },
+  ]);
+  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ctx} history={history} />);
+  const list = await screen.findByRole('list', { name: 'History' });
+  expect(history).toHaveBeenCalledWith('iss/1');
+  expect(list).toHaveTextContent('set-status iss/1 = in-review');
+  expect(list).toHaveTextContent('person/claude');
+});
+
 test('copy packet JSON copies exactly the six contract fields', async () => {
   const writeText = vi.fn(async (_text: string) => {});
   Object.assign(navigator, { clipboard: { writeText } });

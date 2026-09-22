@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { getContext, isDone, mutate, type Context, type Mutation } from '../lib/api';
+import { getContext, getEvents, isDone, mutate, type ChangeEvent, type Context, type Mutation } from '../lib/api';
 
 const styles = stylex.create({
   root: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
@@ -72,21 +72,27 @@ const PRIORITIES = ['P0', 'P1', 'P2', 'P3'];
 // The CONTRACT relation vocabulary (docs/design/od/unified/DESIGN.md section 4).
 const RELATIONS = ['blocks', 'depends-on', 'implements', 'decides', 'supersedes', 'documents', 'references', 'part-of', 'targets', 'runs-on', 'owns', 'authored-by', 'assigned-to', 'mirrors'];
 
+// nodeHistory is the node's own change log (who changed what on it), newest first.
+const nodeHistory = (id: string) => getEvents(20, { node: id });
+
 // ContextPanel shows one node's task packet: the item, everything that blocks it (transitively), and
-// its linked neighbours by relation, plus write actions (each one atomic mutate batch). load and write
-// are injectable for tests.
+// its linked neighbours by relation, plus write actions (each one atomic mutate batch) and the node's
+// change history. load, write and history are injectable for tests.
 export function ContextPanel({
   id,
   onBack,
   load = getContext,
   write = mutate,
+  history = nodeHistory,
 }: {
   id: string;
   onBack: () => void;
   load?: (id: string) => Promise<Context>;
   write?: (m: Mutation[]) => Promise<unknown>;
+  history?: (id: string) => Promise<ChangeEvent[]>;
 }) {
   const [ctx, setCtx] = useState<Context | null>(null);
+  const [events, setEvents] = useState<ChangeEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [rev, setRev] = useState(0);
   const [actErr, setActErr] = useState<string | null>(null);
@@ -101,6 +107,13 @@ export function ContextPanel({
       .then(setCtx)
       .catch((e) => setError(String(e)));
   }, [id, load, rev]);
+
+  useEffect(() => {
+    setEvents([]);
+    history(id)
+      .then(setEvents)
+      .catch(() => setEvents([])); // history is secondary: the packet still renders without it
+  }, [id, history, rev]);
 
   const act = (m: Mutation[]) => {
     setActErr(null);
@@ -250,6 +263,16 @@ export function ContextPanel({
               {r.item.kind}: {r.item.title}
             </div>
           ))}
+          <div {...stylex.props(styles.h)}>History</div>
+          {events.length === 0 && <div {...stylex.props(styles.muted)}>no recorded changes</div>}
+          <ol aria-label="History" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {events.map((e) => (
+              <li key={e.id} {...stylex.props(styles.row)}>
+                <span {...stylex.props(styles.muted)}>{e.ts}</span> <span {...stylex.props(styles.muted)}>{e.actor || 'system'}</span>{' '}
+                {e.summary || e.kind}
+              </li>
+            ))}
+          </ol>
           <div {...stylex.props(styles.h)}>MCP, API and CLI</div>
           <code {...stylex.props(styles.code)}>{`context ${JSON.stringify({ id: ctx.item.id })}`}</code>
           <code {...stylex.props(styles.code)}>{`GET /api/context/${encodeURIComponent(ctx.item.id)}`}</code>
