@@ -89,10 +89,17 @@ export type VMMatrix = {
 };
 
 // getMetricsRange fetches a time-series range query through the server's read-only VictoriaMetrics
-// proxy (/api/metrics/query_range). With no metrics backend configured the server answers 503 and the
-// chart shows that error instead of failing silently.
+// proxy (/api/metrics/query_range). With no metrics backend configured the server answers 503, surfaced
+// as MetricsNotConfigured so the view can say how to configure one rather than show a failure.
+export class MetricsNotConfigured extends Error {
+  constructor() {
+    super('no metrics backend configured');
+  }
+}
+
 export async function getMetricsRange(query = 'up'): Promise<VMMatrix> {
   const res = await fetch(`/api/metrics/query_range?query=${encodeURIComponent(query)}`);
+  if (res.status === 503) throw new MetricsNotConfigured();
   if (!res.ok) throw new Error(`metrics request failed: ${res.status}`);
   return (await res.json()) as VMMatrix;
 }

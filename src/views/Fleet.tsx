@@ -4,7 +4,7 @@ import 'uplot/dist/uPlot.min.css';
 import { useEffect, useRef, useState } from 'react';
 
 import { color, space, font, text } from '../tokens/tokens.stylex';
-import { getMetricsRange, type VMMatrix } from '../lib/api';
+import { getMetricsRange, MetricsNotConfigured, type VMMatrix } from '../lib/api';
 
 // Fleet renders native uPlot charts (ADR-0011: no Grafana on the default path) over the VictoriaMetrics
 // range-query API. promToSeries maps VM's matrix response to uPlot AlignedData; the live query wiring
@@ -38,13 +38,15 @@ export function Fleet({ load = getMetricsRange }: { load?: () => Promise<VMMatri
   const ref = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<FleetData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [unconfigured, setUnconfigured] = useState(false);
 
   useEffect(() => {
     setData(null);
     setError(null);
+    setUnconfigured(false);
     load()
       .then((vm) => setData(promToSeries(vm)))
-      .catch((e) => setError(String(e)));
+      .catch((e) => (e instanceof MetricsNotConfigured ? setUnconfigured(true) : setError(String(e))));
   }, [load]);
 
   useEffect(() => {
@@ -66,6 +68,13 @@ export function Fleet({ load = getMetricsRange }: { load?: () => Promise<VMMatri
     return () => plot?.destroy();
   }, [data]);
 
+  if (unconfigured)
+    return (
+      <p {...stylex.props(s.msg)}>
+        No metrics backend configured. Set RICE_VM_URL to a VictoriaMetrics URL to chart fleet metrics; the
+        fleet strip below works without it.
+      </p>
+    );
   if (error) return <p role="alert">{error}</p>;
   if (data === null) return <p {...stylex.props(s.msg)}>Loading...</p>;
   if (data.labels.length === 0) return <p {...stylex.props(s.msg)}>No fleet metrics.</p>;

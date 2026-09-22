@@ -10,6 +10,7 @@ vi.mock('uplot', () => ({
 }));
 
 import { Fleet, promToSeries, type VMMatrix } from './Fleet';
+import { MetricsNotConfigured } from '../lib/api';
 
 const matrix: VMMatrix = {
   data: {
@@ -43,4 +44,13 @@ test('renders the chart container once the loader resolves', async () => {
 test('shows an empty message when there are no metrics', async () => {
   render(<Fleet load={async () => ({ data: { result: [] } })} />);
   await waitFor(() => expect(screen.getByText('No fleet metrics.')).toBeInTheDocument());
+});
+
+test('with no metrics backend it explains how to configure one instead of erroring', async () => {
+  const load = vi.fn(async () => {
+    throw new MetricsNotConfigured();
+  });
+  render(<Fleet load={load} />);
+  await waitFor(() => expect(screen.getByText(/RICE_VM_URL/)).toBeInTheDocument());
+  expect(screen.queryByRole('alert')).toBeNull();
 });
