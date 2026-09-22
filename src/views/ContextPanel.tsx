@@ -132,58 +132,68 @@ export function ContextPanel({
           </dl>
           <div {...stylex.props(styles.h)}>Actions</div>
           {actErr && <p role="alert">{actErr}</p>}
+          {ctx.source && (
+            <p {...stylex.props(styles.muted)}>
+              Status, priority and assignee are owned by {ctx.source}; edit them there and the next sync brings them in.
+            </p>
+          )}
           <div {...stylex.props(styles.actions)}>
-            <label {...stylex.props(styles.dt)} htmlFor="act-status">Status</label>
-            <select
-              id="act-status"
-              {...stylex.props(styles.input)}
-              value={ctx.item.status}
-              onChange={(e) => act([{ op: 'set-status', id: ctx.item.id, status: e.target.value }])}
-            >
-              {[...new Set([ctx.item.status, ...STATUSES])].map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-            <label {...stylex.props(styles.dt)} htmlFor="act-priority">Priority</label>
-            <select
-              id="act-priority"
-              {...stylex.props(styles.input)}
-              value={ctx.item.priority ?? ''}
-              onChange={(e) =>
-                act([{ op: 'merge-payload', id: ctx.item.id, payload: JSON.stringify({ priority: e.target.value }) }])
-              }
-            >
-              <option value="">none</option>
-              {PRIORITIES.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-            <label {...stylex.props(styles.dt)} htmlFor="act-assignee">Assignee</label>
-            <span {...stylex.props(styles.pair)}>
-              <input
-                id="act-assignee"
-                {...stylex.props(styles.input)}
-                placeholder={ctx.item.assignee ?? 'person name'}
-                value={assignee}
-                onChange={(e) => setAssignee(e.target.value)}
-              />
-              <button
-                {...stylex.props(styles.copy)}
-                disabled={!assignee.trim()}
-                onClick={() =>
-                  act([
-                    // Reassign, not add: drop the current assignee edge(s) in the same atomic batch.
-                    ...ctx.related
-                      .filter((r) => r.rel === 'assigned-to' && r.item.id !== person)
-                      .map((r) => ({ op: 'remove-edge' as const, src: ctx.item.id, dst: r.item.id, rel: 'assigned-to' })),
-                    { op: 'upsert-node', id: person, kind: 'Person', title: assignee.trim(), status: 'active' },
-                    { op: 'add-edge', src: ctx.item.id, dst: person, rel: 'assigned-to' },
-                  ])
-                }
-              >
-                Assign
-              </button>
-            </span>
+            {/* A mirrored item's own fields belong to its source (ADR-0018): no second editor here. */}
+            {!ctx.source && (
+              <>
+                <label {...stylex.props(styles.dt)} htmlFor="act-status">Status</label>
+                <select
+                  id="act-status"
+                  {...stylex.props(styles.input)}
+                  value={ctx.item.status}
+                  onChange={(e) => act([{ op: 'set-status', id: ctx.item.id, status: e.target.value }])}
+                >
+                  {[...new Set([ctx.item.status, ...STATUSES])].map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+                <label {...stylex.props(styles.dt)} htmlFor="act-priority">Priority</label>
+                <select
+                  id="act-priority"
+                  {...stylex.props(styles.input)}
+                  value={ctx.item.priority ?? ''}
+                  onChange={(e) =>
+                    act([{ op: 'merge-payload', id: ctx.item.id, payload: JSON.stringify({ priority: e.target.value }) }])
+                  }
+                >
+                  <option value="">none</option>
+                  {PRIORITIES.map((p) => (
+                    <option key={p}>{p}</option>
+                  ))}
+                </select>
+                <label {...stylex.props(styles.dt)} htmlFor="act-assignee">Assignee</label>
+                <span {...stylex.props(styles.pair)}>
+                  <input
+                    id="act-assignee"
+                    {...stylex.props(styles.input)}
+                    placeholder={ctx.item.assignee ?? 'person name'}
+                    value={assignee}
+                    onChange={(e) => setAssignee(e.target.value)}
+                  />
+                  <button
+                    {...stylex.props(styles.copy)}
+                    disabled={!assignee.trim()}
+                    onClick={() =>
+                      act([
+                        // Reassign, not add: drop the current assignee edge(s) in the same atomic batch.
+                        ...ctx.related
+                          .filter((r) => r.rel === 'assigned-to' && r.item.id !== person)
+                          .map((r) => ({ op: 'remove-edge' as const, src: ctx.item.id, dst: r.item.id, rel: 'assigned-to' })),
+                        { op: 'upsert-node', id: person, kind: 'Person', title: assignee.trim(), status: 'active' },
+                        { op: 'add-edge', src: ctx.item.id, dst: person, rel: 'assigned-to' },
+                      ])
+                    }
+                  >
+                    Assign
+                  </button>
+                </span>
+              </>
+            )}
             <label {...stylex.props(styles.dt)} htmlFor="act-rel">Relation</label>
             <select id="act-rel" {...stylex.props(styles.input)} value={rel} onChange={(e) => setRel(e.target.value)}>
               {RELATIONS.map((r) => (

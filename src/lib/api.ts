@@ -62,7 +62,9 @@ export const getAdapters = (scope = '') => listOp('adapters', scope);
 export const getReleases = (scope = '') => listOp('releases', scope);
 
 export type Related = { rel: string; item: Item };
-export type Context = { item: Item; blockers: Item[]; related: Related[] };
+// source names the Source a mirrored item syncs from; it owns the item's title, status, priority and
+// assignee, so those are edited there, not here (ADR-0018). Absent for items rice-observe owns.
+export type Context = { item: Item; blockers: Item[]; related: Related[]; source?: string };
 // DONE_STATUSES mirrors graph.DoneStatuses (the Go owner): a node in one of them is done and no longer
 // blocks; every other status is outstanding work.
 export const DONE_STATUSES = ['resolved', 'done', 'closed', 'merged', 'released', 'cancelled'];

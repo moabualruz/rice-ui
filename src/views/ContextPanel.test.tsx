@@ -118,6 +118,14 @@ describe('actions', () => {
     ]);
   });
 
+  test('a mirrored item offers no second editor for the fields its source owns', async () => {
+    const mirrored: Context = { ...ctx, source: 'github:o/r' };
+    render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => mirrored} />);
+    await waitFor(() => expect(screen.getByText(/owned by github:o\/r/)).toBeInTheDocument());
+    for (const f of ['Status', 'Priority', 'Assignee']) expect(screen.queryByLabelText(f)).toBeNull();
+    expect(screen.getByLabelText('Relation')).toBeInTheDocument();
+  });
+
   test('add and remove a link use the chosen relation and target', async () => {
     const { write } = await setup();
     fireEvent.change(screen.getByLabelText('Relation'), { target: { value: 'blocks' } });
