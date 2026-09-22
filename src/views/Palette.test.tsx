@@ -56,6 +56,6 @@ test('typing searches items, and picking one opens it (ADR-0008: palette wired t
   await waitFor(() => expect(search).toHaveBeenCalledWith('webhook'));
   fireEvent.click(await screen.findByText('Webhook receiver (webhook)'));
 
-  expect(onPick).toHaveBeenCalledWith('iss:138');
+  expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'iss:138' }));
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });

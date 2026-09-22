@@ -131,7 +131,7 @@ export default function App() {
   const [scope, setScope] = useState(loadScope);
   const [scopes, setScopes] = useState<Item[]>([]);
   const [view, setView] = useState('frontier');
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Item | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [fleetCards, setFleetCards] = useState<FleetCard[]>([]);
   // live bumps on every /api/watch change event so the open list refetches.
@@ -179,11 +179,11 @@ export default function App() {
   const scopeTitle = scope ? (scopes.find((x) => x.id === scope)?.title ?? scope) : 'All workspaces';
 
   let body;
-  if (view === 'graph') body = <GraphExplorer rootId={selected ?? scope} />;
+  if (view === 'graph') body = <GraphExplorer rootId={selected?.id ?? scope} />;
   else if (view === 'dashboards') body = <Fleet />;
   else if (view === 'config') body = <Config />;
   else if (view === 'activity') body = <Activity reload={live} />;
-  else if (view === 'order') body = <Order scope={scope} />;
+  else if (view === 'order') body = <Order scope={scope} onSelect={setSelected} />;
   else if (load)
     body = <ItemView load={load} empty={nav.empty ?? `No ${nav.label.toLowerCase()} in scope.`} onSelect={setSelected} />;
 
@@ -255,10 +255,10 @@ export default function App() {
 
       {selected && (
         <aside {...stylex.props(s.drawer)} aria-label="Context packet">
-          {view === 'releases' ? (
-            <ReleaseView id={selected} onBack={() => setSelected(null)} />
+          {selected.kind === 'Release' ? (
+            <ReleaseView id={selected.id} onBack={() => setSelected(null)} />
           ) : (
-            <ContextPanel id={selected} onBack={() => setSelected(null)} />
+            <ContextPanel id={selected.id} onBack={() => setSelected(null)} />
           )}
         </aside>
       )}

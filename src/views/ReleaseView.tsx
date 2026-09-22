@@ -2,11 +2,12 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { getReleasePlan, type ReleasePlan } from '../lib/api';
+import { getReleasePlan, type Item, type ReleasePlan } from '../lib/api';
 
 // ReleaseView is the release readiness rollup (snapshot burndown): a done/total progress bar, the
-// shippable state, and the list of still-open contents. A time-series burndown needs snapshotted
-// history (a follow-up); this shows the current standing straight from ReleasePlan.
+// shippable state, the list of still-open contents, and the release notes (shipped contents and the
+// PullRequests that implement them) grouped by kind. A time-series burndown needs snapshotted history
+// (a follow-up); this shows the current standing straight from ReleasePlan.
 const s = stylex.create({
   back: { fontFamily: font.sans, fontSize: text.bodySmSize, marginBottom: space.s4, cursor: 'pointer' },
   h: { fontFamily: font.sans, fontSize: text.h3Size, fontWeight: text.weightSemibold, margin: 0, marginBottom: space.s2 },
@@ -24,7 +25,16 @@ const s = stylex.create({
   block: { color: color.muted },
   item: { fontFamily: font.sans, fontSize: text.bodySmSize, paddingBlock: space.s1 },
   msg: { color: color.muted, fontFamily: font.sans, fontSize: text.bodySmSize, paddingBlock: space.s3 },
+  sub: { fontFamily: font.sans, fontSize: text.bodySmSize, fontWeight: text.weightSemibold, marginBlock: space.s2 },
 });
+
+// byKind groups items by kind, keeping the served order (the server lists each shipped item before the
+// PullRequests that implement it, so Issue comes before PullRequest).
+function byKind(items: Item[]): [string, Item[]][] {
+  const groups = new Map<string, Item[]>();
+  for (const it of items) groups.set(it.kind, [...(groups.get(it.kind) ?? []), it]);
+  return [...groups];
+}
 
 export function ReleaseView({
   id,
@@ -78,6 +88,20 @@ export function ReleaseView({
             </li>
           ))}
         </ul>
+      )}
+      {plan.notes.length > 0 && (
+        <section aria-label="Release notes">
+          <h3 {...stylex.props(s.sub)}>Release notes</h3>
+          {byKind(plan.notes).map(([kind, items]) => (
+            <ul key={kind} aria-label={kind}>
+              {items.map((it) => (
+                <li key={it.id} {...stylex.props(s.item)}>
+                  {it.kind}: {it.title} ({it.status})
+                </li>
+              ))}
+            </ul>
+          ))}
+        </section>
       )}
     </div>
   );

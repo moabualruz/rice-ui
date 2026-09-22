@@ -74,7 +74,7 @@ export function Palette({
   // search finds items as the user types (ADR-0008: the palette is wired to the search op); onPick
   // opens the chosen one.
   search?: (q: string) => Promise<Item[]>;
-  onPick?: (id: string) => void;
+  onPick?: (it: Item) => void;
 }) {
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<Item[]>([]);
@@ -133,7 +133,7 @@ export function Palette({
                     keywords={[query]}
                     {...stylex.props(s.item)}
                     onSelect={() => {
-                      onPick?.(it.id);
+                      onPick?.(it);
                       onOpenChange(false);
                     }}
                   >

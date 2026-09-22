@@ -79,7 +79,7 @@ test('the status filter narrows rows, and the empty state resets it', async () =
 
 test('arrow keys move the focused row and Enter opens it', async () => {
   const opened: string[] = [];
-  render(<ItemView load={async () => mixed} onSelect={(id) => opened.push(id)} />);
+  render(<ItemView load={async () => mixed} onSelect={(it) => opened.push(it.id)} />);
   await waitFor(() => expect(screen.getByText('ready high')).toBeInTheDocument());
   const table = screen.getByRole('table');
   fireEvent.keyDown(table, { key: 'ArrowDown' }); // first row

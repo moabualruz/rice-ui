@@ -1,55 +1,82 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { getFrontier, mutate, putConfig, searchItems, watch } from './api';
+import { getContext, getFrontier, getOrder, getReleasePlan, mutate, putConfig, searchItems, watch } from './api';
+import { pathOf } from '../test/fetch';
 
 afterEach(() => vi.unstubAllGlobals());
 
+// stubFetch answers every call with body (JSON) and status, recording the path+query and the request.
+function stubFetch(body: unknown, status = 200) {
+  const calls: { path: string; req: Request | undefined }[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ path: pathOf(input), req: input instanceof Request ? input : new Request(`http://localhost${pathOf(input)}`, init) });
+      return new Response(typeof body === 'string' ? body : JSON.stringify(body), { status });
+    }),
+  );
+  return calls;
+}
+
 test('getFrontier unwraps the items array', async () => {
-  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ items: [{ id: 'a' }] })));
-  vi.stubGlobal('fetch', fetchMock);
-
-  const items = await getFrontier();
-
-  expect(items).toEqual([{ id: 'a' }]);
-  expect(fetchMock).toHaveBeenCalledWith('/api/frontier');
+  const calls = stubFetch({ items: [{ id: 'a' }] });
+  expect(await getFrontier()).toEqual([{ id: 'a' }]);
+  expect(calls.map((c) => c.path)).toEqual(['/api/frontier']);
 });
 
 test('getFrontier scopes the query and defaults missing items to empty', async () => {
-  const fetchMock = vi.fn(async () => new Response(JSON.stringify({})));
-  vi.stubGlobal('fetch', fetchMock);
-
-  const items = await getFrontier('ws/main');
-
-  expect(items).toEqual([]);
-  expect(fetchMock).toHaveBeenCalledWith('/api/frontier?scope=ws%2Fmain');
+  const calls = stubFetch({});
+  expect(await getFrontier('ws/main')).toEqual([]);
+  expect(calls[0].path).toBe('/api/frontier?scope=ws%2Fmain');
 });
 
 test('getFrontier throws on a non-ok response', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => new Response('nope', { status: 500 })));
-
+  stubFetch('nope', 500);
   await expect(getFrontier()).rejects.toThrow('frontier request failed: 500');
 });
 
-test('mutate posts one batch as {mutations}', async () => {
-  const fetchMock = vi.fn(async (_u: string, _i?: RequestInit) => new Response(JSON.stringify({ applied: 1 })));
-  vi.stubGlobal('fetch', fetchMock);
+test('getOrder sends kind then scope and fills null lists', async () => {
+  const calls = stubFetch({ ordered: null, cyclic: null });
+  expect(await getOrder('Issue', 'workspace/1')).toEqual({ ordered: [], cyclic: [] });
+  expect(calls[0].path).toBe('/api/order?kind=Issue&scope=workspace%2F1');
+});
 
+test('getContext encodes the id into the path and fills null lists', async () => {
+  const item = { id: 'iss/1', kind: 'Issue', title: 't', status: 'open', blockedBy: 0, unblocks: 0 };
+  const calls = stubFetch({ item, blockers: null, related: null });
+  expect(await getContext('iss/1')).toEqual({ item, blockers: [], related: [] });
+  expect(calls[0].path).toBe('/api/context/iss%2F1');
+});
+
+test('getReleasePlan returns the served release notes (null lists read as empty)', async () => {
+  const release = { id: 'rel:v0.1', kind: 'Release', title: 'v0.1', status: 'active', blockedBy: 0, unblocks: 0 };
+  const note = { ...release, id: 'iss:1', kind: 'Issue', title: 'shipped', status: 'resolved' };
+  const calls = stubFetch({ release, status: 'active', total: 1, done: 1, open: 0, shippable: true, remaining: null, contents: [note], notes: [note] });
+  const plan = await getReleasePlan('rel:v0.1');
+  expect(plan.notes).toEqual([note]);
+  expect(plan.remaining).toEqual([]);
+  expect(calls[0].path).toBe('/api/release/rel%3Av0.1');
+});
+
+test('mutate posts one batch as {mutations}', async () => {
+  const calls = stubFetch({ applied: 1 });
   expect(await mutate([{ op: 'set-status', id: 'iss/1', status: 'done' }])).toEqual({ applied: 1 });
-  const [url, init] = fetchMock.mock.calls[0];
-  expect(url).toBe('/api/mutate');
-  expect(init?.method).toBe('POST');
-  expect(JSON.parse(String(init?.body))).toEqual({ mutations: [{ op: 'set-status', id: 'iss/1', status: 'done' }] });
+  expect(calls[0].path).toBe('/api/mutate');
+  expect(calls[0].req?.method).toBe('POST');
+  expect(await calls[0].req?.json()).toEqual({ mutations: [{ op: 'set-status', id: 'iss/1', status: 'done' }] });
+});
+
+test('mutate surfaces the server detail on a rejected batch', async () => {
+  stubFetch({ title: 'Forbidden', status: 403, detail: 'not allowed to write iss/1' }, 403);
+  await expect(mutate([{ op: 'set-status', id: 'iss/1', status: 'done' }])).rejects.toThrow('mutate failed: 403 not allowed to write iss/1');
 });
 
 test('putConfig sends the bearer token and surfaces a rejection', async () => {
-  const fetchMock = vi.fn(async (_u: string, _i?: RequestInit) => new Response('unauthorized\n', { status: 401 }));
-  vi.stubGlobal('fetch', fetchMock);
-  const cfg = { mode: 'solo', isolation: 'shared', addr: ':1', storePath: 'x.db', sources: [] };
-
+  const calls = stubFetch('unauthorized\n', 401);
+  const cfg = { mode: 'solo', isolation: 'shared', addr: ':1', storePath: 'x.db', sources: [], slos: [] };
   await expect(putConfig(cfg, 'tok')).rejects.toThrow('config save failed: 401 unauthorized');
-  const init = fetchMock.mock.calls[0][1];
-  expect(init?.method).toBe('PUT');
-  expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer tok');
+  expect(calls[0].req?.method).toBe('PUT');
+  expect(calls[0].req?.headers.get('Authorization')).toBe('Bearer tok');
 });
 
 test('watch fires on every change event (any kind) and is a no-op without EventSource', () => {
@@ -78,8 +105,7 @@ test('watch fires on every change event (any kind) and is a no-op without EventS
 });
 
 test('searchItems queries /api/search with the scope and tolerates a null item list', async () => {
-  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ items: null })));
-  vi.stubGlobal('fetch', fetchMock);
+  const calls = stubFetch({ items: null });
   expect(await searchItems('web hook', 'ws:1')).toEqual([]);
-  expect(fetchMock).toHaveBeenCalledWith('/api/search?q=web+hook&scope=ws%3A1');
+  expect(calls[0].path).toBe('/api/search?q=web%20hook&scope=ws%3A1');
 });

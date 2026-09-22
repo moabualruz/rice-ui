@@ -118,7 +118,7 @@ export function ItemView({
 }: {
   load: () => Promise<Item[]>;
   empty?: string;
-  onSelect?: (id: string) => void;
+  onSelect?: (it: Item) => void;
   now?: number;
 }) {
   const [items, setItems] = useState<Item[] | null>(null);
@@ -156,7 +156,7 @@ export function ItemView({
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') setActive((a) => Math.min(a + 1, rows.length - 1));
     else if (e.key === 'ArrowUp') setActive((a) => Math.max(a - 1, 0));
-    else if (e.key === 'Enter' && active >= 0 && rows[active]) onSelect?.(rows[active].it.id);
+    else if (e.key === 'Enter' && active >= 0 && rows[active]) onSelect?.(rows[active].it);
     else return;
     e.preventDefault();
   };
@@ -201,7 +201,7 @@ export function ItemView({
                 key={it.id}
                 aria-selected={i === active}
                 {...stylex.props(onSelect && styles.clickable, i === active && styles.active)}
-                onClick={onSelect ? () => onSelect(it.id) : undefined}
+                onClick={onSelect ? () => onSelect(it) : undefined}
               >
                 <td {...stylex.props(styles.cell)}>{it.kind}</td>
                 <td {...stylex.props(styles.cell)}>

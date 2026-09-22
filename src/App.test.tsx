@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest';
 
 import App from './App';
+import { pathOf } from './test/fetch';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -10,9 +11,12 @@ afterEach(() => {
 
 // Stub fetch so the list ops return a labelled item per endpoint, and config returns settings.
 function stubApi() {
+  const urls: string[] = [];
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string) => {
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      urls.push(url);
       if (url.startsWith('/api/config')) {
         return new Response(
           JSON.stringify({ mode: 'solo', isolation: 'shared', addr: ':8799', storePath: 'x.db', sources: [] }),
@@ -24,6 +28,7 @@ function stubApi() {
       );
     }),
   );
+  return urls;
 }
 
 test('shows the frontier by default and switches screens via the nav', async () => {
@@ -40,11 +45,11 @@ test('shows the frontier by default and switches screens via the nav', async () 
 });
 
 test('the Failures view renders the failures rows', async () => {
-  stubApi();
+  const urls = stubApi();
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: 'Failures' }));
   await waitFor(() => expect(screen.getByText('failures item')).toBeInTheDocument());
-  expect(fetch).toHaveBeenCalledWith('/api/failures');
+  expect(urls).toContain('/api/failures');
 });
 
 test('fleetToCards maps FleetHealth to machine cards plus queue and pipelines cards', async () => {
@@ -70,7 +75,8 @@ function recordingApi() {
   const urls: string[] = [];
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string) => {
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
       urls.push(url);
       if (url.startsWith('/api/order')) {
         const q = new URLSearchParams(url.split('?')[1]);
@@ -82,6 +88,13 @@ function recordingApi() {
         const id = new URLSearchParams(url.split('?')[1]).get('id') ?? '';
         const node = { id, kind: 'Issue', title: 'graph root', status: 'open', blockedBy: 0, unblocks: 0 };
         return new Response(JSON.stringify({ root: id, depth: 2, nodes: [node], edges: [] }));
+      }
+      if (url.startsWith('/api/release/')) {
+        const id = decodeURIComponent(url.slice('/api/release/'.length));
+        const release = { id, kind: 'Release', title: 'release plan title', status: 'active', blockedBy: 0, unblocks: 0 };
+        return new Response(
+          JSON.stringify({ release, status: 'active', total: 0, done: 0, open: 0, shippable: false, remaining: [], contents: [], notes: [] }),
+        );
       }
       if (url.startsWith('/api/context/')) {
         const id = decodeURIComponent(url.slice('/api/context/'.length));
@@ -167,6 +180,20 @@ test('Order and Activity are reachable from the rail', async () => {
   expect(urls).toContain('/api/order?kind=Issue');
   fireEvent.click(screen.getByRole('button', { name: 'Activity' }));
   await waitFor(() => expect(urls).toContain('/api/events?limit=50'));
+});
+
+test('an Order row opens the drawer: a Release opens its plan, any other kind its context packet', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Order' }));
+  fireEvent.click(await screen.findByText('Issue one'));
+  const drawer = () => screen.getByRole('complementary', { name: 'Context packet' });
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx title'));
+
+  fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'Release' } });
+  fireEvent.click(await screen.findByText('Release one'));
+  await waitFor(() => expect(drawer()).toHaveTextContent('release plan title'));
+  expect(urls).toContain('/api/release/release%2F1');
 });
 
 test('theme and mode switch the shell and persist', async () => {
