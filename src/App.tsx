@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { color, space, text, font, radius } from './tokens/tokens.stylex';
 import { getFrontier, getFailures, getIncidents, getAdapters, getReleases } from './lib/api';
@@ -10,6 +10,8 @@ import { Palette, usePaletteHotkey, type PaletteCommand } from './views/Palette'
 import { GraphExplorer } from './views/GraphExplorer';
 import { Fleet } from './views/Fleet';
 import { ReleaseView } from './views/ReleaseView';
+import { FleetStrip, type FleetCard } from './views/FleetStrip';
+import { getFleet } from './lib/api';
 
 const s = stylex.create({
   app: {
@@ -55,6 +57,21 @@ export default function App() {
   const screen = SCREENS.find((sc) => sc.id === tab);
 
   usePaletteHotkey(setPaletteOpen);
+
+  // Bottom fleet strip: one card per contributing machine (from the fleet metrics), plus the
+  // runner-queues and pipelines cards. Absent a live VictoriaMetrics proxy the strip is empty.
+  const [fleetCards, setFleetCards] = useState<FleetCard[]>([]);
+  useEffect(() => {
+    getFleet()
+      .then((vm) => {
+        const machines = (vm.data?.result ?? []).map((r, i) => ({
+          id: r.metric.instance ?? `m${i}`,
+          label: r.metric.instance ?? 'machine',
+        }));
+        setFleetCards([...machines, { id: 'runner-queues', label: 'runner-queues' }, { id: 'pipelines', label: 'pipelines' }]);
+      })
+      .catch(() => setFleetCards([]));
+  }, []);
 
   // One palette command per navigable screen; selecting it navigates and clears any drill-in.
   const go = (id: string) => {
@@ -118,6 +135,7 @@ export default function App() {
       ) : (
         <Config />
       )}
+      <FleetStrip cards={fleetCards} />
     </div>
   );
 }

@@ -1,0 +1,46 @@
+import { render, screen, fireEvent } from '@testing-library/react';
+import { expect, test } from 'vitest';
+
+import { FleetStrip, type FleetCard } from './FleetStrip';
+
+const cards: FleetCard[] = [
+  { id: 'm1', label: 'mkh-pc' },
+  { id: 'm2', label: 'hetzner' },
+  { id: 'm3', label: 'laptop' },
+  { id: 'q', label: 'runner-queues' },
+  { id: 'p', label: 'pipelines' },
+];
+
+test('shows at most 2 cards and the page position', () => {
+  render(<FleetStrip cards={cards} />);
+  expect(screen.getByText('mkh-pc')).toBeInTheDocument();
+  expect(screen.getByText('hetzner')).toBeInTheDocument();
+  expect(screen.queryByText('laptop')).not.toBeInTheDocument();
+  // 5 cards, 2 per page -> 3 pages.
+  expect(screen.getByLabelText('Fleet page position')).toHaveTextContent('1 of 3');
+});
+
+test('next advances 2 at a time', () => {
+  render(<FleetStrip cards={cards} />);
+  fireEvent.click(screen.getByLabelText('Next fleet cards'));
+  expect(screen.getByText('laptop')).toBeInTheDocument();
+  expect(screen.getByText('runner-queues')).toBeInTheDocument();
+  expect(screen.getByLabelText('Fleet page position')).toHaveTextContent('2 of 3');
+});
+
+test('wraps from last page back to first and vice versa', () => {
+  render(<FleetStrip cards={cards} />);
+  const prev = screen.getByLabelText('Previous fleet cards');
+  // Before the first page wraps to the last (page 3 of 3): the lone 5th card.
+  fireEvent.click(prev);
+  expect(screen.getByLabelText('Fleet page position')).toHaveTextContent('3 of 3');
+  expect(screen.getByText('pipelines')).toBeInTheDocument();
+  // Past the last returns to the first.
+  fireEvent.click(screen.getByLabelText('Next fleet cards'));
+  expect(screen.getByLabelText('Fleet page position')).toHaveTextContent('1 of 3');
+});
+
+test('renders an empty state with no cards', () => {
+  render(<FleetStrip cards={[]} />);
+  expect(screen.getByText('No fleet cards.')).toBeInTheDocument();
+});
