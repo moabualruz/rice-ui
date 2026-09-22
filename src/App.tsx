@@ -299,6 +299,8 @@ export function fleetToCards(f: FleetHealth): FleetCard[] {
     return {
       id: m.machine.id,
       label: m.machine.title,
+      capabilities: m.capabilities ?? [],
+      healthy: m.healthy,
       detail:
         `${m.healthy ? 'up' : 'down'} · ${(m.runners ?? []).length} runners` +
         (queued > 0 ? ` · ${queued} queued` : '') +

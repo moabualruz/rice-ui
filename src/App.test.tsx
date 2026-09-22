@@ -65,7 +65,7 @@ test('fleetToCards maps FleetHealth to machine cards plus queue and pipelines ca
       {
         machine: item('agent:mkh-pc', 'mkh-pc', 'up'),
         runners: [item('r1', 'r1', 'busy'), item('r2', 'r2', 'idle')],
-        capabilities: [],
+        capabilities: ['ci-runner'],
         health: { cpu: 0.25 },
         healthy: true,
         queued: { r1: 2, r2: 0 },
@@ -77,6 +77,7 @@ test('fleetToCards maps FleetHealth to machine cards plus queue and pipelines ca
     pipelines: { running: 1, passed: 4, failed: 0 },
   });
   expect(cards.map((c) => c.label)).toEqual(['mkh-pc', 'laptop', 'runner-queues', 'pipelines']);
+  expect(cards[0]).toMatchObject({ capabilities: ['ci-runner'], healthy: true });
   expect(cards[0].detail).toBe('up · 2 runners · 2 queued · cpu 25%');
   expect(cards[1].detail).toBe('down · 0 runners');
   expect(cards[2].detail).toBe('3 queued or running');
