@@ -1,8 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState } from 'react';
 
 import { color, space, font, text } from '../tokens/tokens.stylex';
 import { getEvents, type ChangeEvent } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 
 const styles = stylex.create({
   list: { listStyle: 'none', margin: 0, padding: 0, fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
@@ -21,14 +21,7 @@ const styles = stylex.create({
 // Activity lists the change log newest first (the server already orders it). reload bumps on each live
 // /api/watch event so the list stays current. load is injectable for tests.
 export function Activity({ load = getEvents, reload = 0 }: { load?: () => Promise<ChangeEvent[]>; reload?: number }) {
-  const [events, setEvents] = useState<ChangeEvent[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    load()
-      .then(setEvents)
-      .catch((e) => setError(String(e)));
-  }, [load, reload]);
+  const { data: events, error } = useLoad(load, [load, reload], true);
 
   if (error) return <p role="alert">{error}</p>;
   if (!events) return <p>Loading activity...</p>;

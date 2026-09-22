@@ -77,6 +77,23 @@ test('the status filter narrows rows, and the empty state resets it', async () =
   expect(screen.getByText('blocked one')).toBeInTheDocument();
 });
 
+test('a refetch (new loader, same view) keeps the chosen filter and the rows on screen', async () => {
+  const { rerender } = render(<ItemView load={async () => mixed} />);
+  await waitFor(() => expect(screen.getByText('ready high')).toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: 'Blocked' }));
+
+  let resolve: (v: Item[]) => void = () => {};
+  rerender(<ItemView load={() => new Promise<Item[]>((r) => (resolve = r))} />);
+  // While the refetch is in flight the old rows stay (no Loading flash), still filtered.
+  expect(screen.queryByText('Loading...')).toBeNull();
+  expect(screen.getByText('blocked one')).toBeInTheDocument();
+  expect(screen.queryByText('ready high')).toBeNull();
+
+  resolve([...mixed, { id: 'b2', kind: 'Issue', title: 'blocked two', status: 'blocked', blockedBy: 0, unblocks: 0 }]);
+  await waitFor(() => expect(screen.getByText('blocked two')).toBeInTheDocument());
+  expect(screen.queryByText('ready high')).toBeNull();
+});
+
 test('arrow keys move the focused row and Enter opens it', async () => {
   const opened: string[] = [];
   render(<ItemView load={async () => mixed} onSelect={(it) => opened.push(it.id)} />);

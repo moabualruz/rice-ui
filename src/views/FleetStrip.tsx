@@ -47,16 +47,21 @@ const s = stylex.create({
   empty: { color: color.muted, fontSize: text.bodySmSize, paddingBlock: space.s3 },
 });
 
-export function FleetStrip({ cards }: { cards: FleetCard[] }) {
-  const [start, setStart] = useState(0);
+// FleetStrip pages the cards. cards is null while the first fleet request is in flight; error reports a
+// failed request so an outage never reads as an empty fleet.
+export function FleetStrip({ cards, error }: { cards: FleetCard[] | null; error?: string | null }) {
+  const [page, setPage] = useState(0);
+  if (error) return <div {...stylex.props(s.strip)}><span role="alert" {...stylex.props(s.empty)}>Fleet unavailable: {error}</span></div>;
+  if (cards === null) return <div {...stylex.props(s.strip)}><span {...stylex.props(s.empty)}>Loading fleet...</span></div>;
   if (cards.length === 0) return <div {...stylex.props(s.strip)}><span {...stylex.props(s.empty)}>No fleet cards.</span></div>;
 
   const pageCount = Math.ceil(cards.length / PAGE_SIZE);
-  const page = Math.floor(start / PAGE_SIZE);
-  const visible = cards.slice(start, start + PAGE_SIZE);
+  // A live refresh can shrink the fleet under the current page: clamp to the last page that exists.
+  const current = Math.min(page, pageCount - 1);
+  const visible = cards.slice(current * PAGE_SIZE, current * PAGE_SIZE + PAGE_SIZE);
 
   // Advance by whole pages, wrapping past either end (requirement: wraps cleanly).
-  const step = (dir: 1 | -1) => setStart(((page + dir + pageCount) % pageCount) * PAGE_SIZE);
+  const step = (dir: 1 | -1) => setPage((current + dir + pageCount) % pageCount);
 
   return (
     <div {...stylex.props(s.strip)}>
@@ -70,7 +75,7 @@ export function FleetStrip({ cards }: { cards: FleetCard[] }) {
         </div>
       ))}
       <span {...stylex.props(s.pos)} aria-label="Fleet page position">
-        {page + 1} of {pageCount}
+        {current + 1} of {pageCount}
       </span>
       <button {...stylex.props(s.pager)} aria-label="Next fleet cards" onClick={() => step(1)}>
         &gt;

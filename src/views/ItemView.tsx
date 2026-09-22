@@ -1,14 +1,17 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { color, space, font, text } from '../tokens/tokens.stylex';
 import { isDone, type Item } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 
 // Shared list-screen table for every Item[]-returning op (frontier, entity kinds, failures, incidents,
 // adapters, releases). One component, injectable loader, so each screen is a one-liner (DRY, ADR-0004).
 // Follows docs/design/od/unified/DESIGN.md section 3: status is shape + colour + word (colour is never
 // the only cue), rows sort by status, then priority, then Unblocks, with a legend, a status filter, and keyboard use
-// (arrows move, Enter opens). Styles reference design tokens only (ADR-0002).
+// (arrows move, Enter opens). A new `load` (a live refresh) refetches in place, keeping the rows, the
+// filter and the keyboard row; the caller remounts it (key) when the view or scope changes. Styles
+// reference design tokens only (ADR-0002).
 const styles = stylex.create({
   table: {
     fontFamily: font.sans,
@@ -121,20 +124,9 @@ export function ItemView({
   onSelect?: (it: Item) => void;
   now?: number;
 }) {
-  const [items, setItems] = useState<Item[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data: items, error } = useLoad(load, [load], true);
   const [filter, setFilter] = useState<string | null>(null);
   const [active, setActive] = useState(-1);
-
-  useEffect(() => {
-    setItems(null);
-    setError(null);
-    setFilter(null);
-    setActive(-1);
-    load()
-      .then(setItems)
-      .catch((e) => setError(String(e)));
-  }, [load]);
 
   const sorted = useMemo(
     () =>

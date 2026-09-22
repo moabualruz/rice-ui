@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import App from './App';
@@ -170,6 +170,22 @@ test('a /api/watch change event refetches the open list', async () => {
 
   act(() => source!.onmessage!({ data: '{"kind":"set-status"}' }));
   await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(2));
+  // The bottom fleet strip follows the same stream (agent heartbeats, runner changes).
+  expect(urls.filter((u) => u === '/api/fleet')).toHaveLength(2);
+});
+
+test('a failing fleet request shows an error in the strip, not an empty fleet', async () => {
+  const urls = recordingApi();
+  const ok = fetch;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => (pathOf(input) === '/api/fleet' ? new Response('down', { status: 502 }) : ok(input))),
+  );
+  render(<App />);
+  const strip = screen.getByRole('contentinfo');
+  await waitFor(() => expect(within(strip).getByRole('alert')).toHaveTextContent('fleet request failed: 502'));
+  expect(within(strip).queryByText('No fleet cards.')).toBeNull();
+  expect(urls).toContain('/api/frontier');
 });
 
 test('Order and Activity are reachable from the rail', async () => {

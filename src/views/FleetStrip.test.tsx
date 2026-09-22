@@ -40,6 +40,14 @@ test('wraps from last page back to first and vice versa', () => {
   expect(screen.getByLabelText('Fleet page position')).toHaveTextContent('1 of 3');
 });
 
+test('when the fleet shrinks under the current page, the pager clamps to the last page', () => {
+  const { rerender } = render(<FleetStrip cards={cards} />);
+  fireEvent.click(screen.getByLabelText('Previous fleet cards')); // page 3 of 3
+  rerender(<FleetStrip cards={cards.slice(0, 2)} />);
+  expect(screen.getByLabelText('Fleet page position')).toHaveTextContent('1 of 1');
+  expect(screen.getByText('mkh-pc')).toBeInTheDocument();
+});
+
 test('renders an empty state with no cards', () => {
   render(<FleetStrip cards={[]} />);
   expect(screen.getByText('No fleet cards.')).toBeInTheDocument();

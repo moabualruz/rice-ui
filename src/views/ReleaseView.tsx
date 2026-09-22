@@ -1,8 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
 import { getReleasePlan, type Item, type ReleasePlan } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 
 // ReleaseView is the release readiness rollup (snapshot burndown): a done/total progress bar, the
 // shippable state, the list of still-open contents, and the release notes (shipped contents and the
@@ -45,16 +45,7 @@ export function ReleaseView({
   onBack: () => void;
   load?: (id: string) => Promise<ReleasePlan>;
 }) {
-  const [plan, setPlan] = useState<ReleasePlan | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setPlan(null);
-    setError(null);
-    load(id)
-      .then(setPlan)
-      .catch((e) => setError(String(e)));
-  }, [id, load]);
+  const { data: plan, error } = useLoad(() => load(id), [id, load]);
 
   if (error) return <p role="alert">{error}</p>;
   if (plan === null) return <p {...stylex.props(s.msg)}>Loading...</p>;

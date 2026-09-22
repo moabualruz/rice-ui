@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { color, space, font, text } from '../tokens/tokens.stylex';
 import { getGraph, type Graph } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 
 // GraphExplorer renders the connected subgraph around a node with React Flow (reuse, not hand-rolled
 // SVG). The loader is injectable so it is tested with no live API. Nodes are laid out radially: the
@@ -58,8 +59,6 @@ export function GraphExplorer({
 }) {
   const [id, setId] = useState(rootId);
   const [query, setQuery] = useState(rootId);
-  const [graph, setGraph] = useState<Graph | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   // A new selection re-centers the explorer; the state seed alone would ignore it.
   useEffect(() => {
@@ -67,14 +66,7 @@ export function GraphExplorer({
     setQuery(rootId);
   }, [rootId]);
 
-  useEffect(() => {
-    setGraph(null);
-    setError(null);
-    if (!id) return;
-    load(id, 2)
-      .then(setGraph)
-      .catch((e) => setError(String(e)));
-  }, [id, load]);
+  const { data: graph, error } = useLoad(() => (id ? load(id, 2) : undefined), [id, load]);
 
   const flow = graph ? toFlow(graph) : { nodes: [], edges: [] };
 

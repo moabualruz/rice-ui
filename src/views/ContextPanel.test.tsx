@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 
 import { ContextPanel } from './ContextPanel';
@@ -16,6 +16,18 @@ test('renders item, blockers, and related', async () => {
   expect(screen.getByText('Issue: blocker', { exact: false })).toBeInTheDocument();
   expect(screen.getByText('depends-on', { selector: 'span' })).toBeInTheDocument();
   expect(screen.getAllByText(/a decision/).length).toBeGreaterThan(0);
+});
+
+test('a late answer for a previously selected id never replaces the current packet', async () => {
+  const pending: Record<string, (c: Context) => void> = {};
+  const load = (id: string) => new Promise<Context>((r) => (pending[id] = r));
+  const { rerender } = render(<ContextPanel id="iss/a" onBack={() => {}} load={load} />);
+  rerender(<ContextPanel id="iss/b" onBack={() => {}} load={load} />);
+  const packet = (id: string, title: string): Context => ({ ...ctx, item: { ...ctx.item, id, title } });
+  await act(async () => pending['iss/b'](packet('iss/b', 'chosen second')));
+  await act(async () => pending['iss/a'](packet('iss/a', 'chosen first')));
+  expect(screen.getAllByText(/chosen second/).length).toBeGreaterThan(0);
+  expect(screen.queryByText(/chosen first/)).toBeNull();
 });
 
 test('back button fires onBack', async () => {

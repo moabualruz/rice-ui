@@ -1,8 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
 import { getContext, isDone, mutate, type Context, type Mutation } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 
 const styles = stylex.create({
   root: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
@@ -86,21 +87,13 @@ export function ContextPanel({
   load?: (id: string) => Promise<Context>;
   write?: (m: Mutation[]) => Promise<unknown>;
 }) {
-  const [ctx, setCtx] = useState<Context | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [rev, setRev] = useState(0);
   const [actErr, setActErr] = useState<string | null>(null);
   const [assignee, setAssignee] = useState('');
   const [rel, setRel] = useState(RELATIONS[0]);
   const [target, setTarget] = useState('');
 
-  useEffect(() => {
-    setCtx(null);
-    setError(null);
-    load(id)
-      .then(setCtx)
-      .catch((e) => setError(String(e)));
-  }, [id, load, rev]);
+  const { data: ctx, error } = useLoad(() => load(id), [id, load, rev]);
 
   const act = (m: Mutation[]) => {
     setActErr(null);

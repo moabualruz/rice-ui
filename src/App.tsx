@@ -28,6 +28,7 @@ import { GraphExplorer } from './views/GraphExplorer';
 import { Fleet } from './views/Fleet';
 import { ReleaseView } from './views/ReleaseView';
 import { FleetStrip, type FleetCard } from './views/FleetStrip';
+import { useLoad } from './lib/useLoad';
 
 // The unified information architecture (docs/design/od/unified/DESIGN.md section 1): top bar, left rail
 // (scope + nav groups), center view, right context drawer, bottom fleet strip. Regions are separated
@@ -133,11 +134,24 @@ export default function App() {
   const [view, setView] = useState('frontier');
   const [selected, setSelected] = useState<Item | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [fleetCards, setFleetCards] = useState<FleetCard[]>([]);
-  // live bumps on every /api/watch change event so the open list refetches.
+  // live bumps on /api/watch change events so the open list, the counts and the fleet strip refetch.
   const [live, setLive] = useState(0);
 
-  useEffect(() => watch(() => setLive((n) => n + 1)), []);
+  // A burst of events (a sync, or the stream's replay on connect) coalesces into one bump.
+  // ponytail: fixed 250ms window; make it adaptive if refetch cost ever dominates.
+  useEffect(() => {
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const stop = watch(() => {
+      pending ??= setTimeout(() => {
+        pending = undefined;
+        setLive((n) => n + 1);
+      }, 250);
+    });
+    return () => {
+      stop();
+      clearTimeout(pending);
+    };
+  }, []);
 
   usePaletteHotkey(setPaletteOpen);
 
@@ -162,10 +176,8 @@ export default function App() {
     Promise.all([getKind('Workspace'), getKind('Repository')])
       .then(([ws, repos]) => setScopes([...ws, ...repos]))
       .catch(() => setScopes([]));
-    getFleetHealth()
-      .then((f) => setFleetCards(fleetToCards(f)))
-      .catch(() => setFleetCards([]));
   }, []);
+  const fleet = useLoad(getFleetHealth, [live], true);
 
   const nav = NAV.find((n) => n.id === view) ?? NAV[0];
   // Stable per (view, scope, live) so a list refetches on nav or scope change and on each change event.
@@ -185,7 +197,16 @@ export default function App() {
   else if (view === 'activity') body = <Activity reload={live} />;
   else if (view === 'order') body = <Order scope={scope} onSelect={setSelected} />;
   else if (load)
-    body = <ItemView load={load} empty={nav.empty ?? `No ${nav.label.toLowerCase()} in scope.`} onSelect={setSelected} />;
+    body = (
+      // Keyed by view and scope: moving there starts fresh (filter, keyboard row); a live refresh
+      // (a new load, same key) refetches in place.
+      <ItemView
+        key={`${view}|${scope}`}
+        load={load}
+        empty={nav.empty ?? `No ${nav.label.toLowerCase()} in scope.`}
+        onSelect={setSelected}
+      />
+    );
 
   return (
     <div {...stylex.props(s.app, ...themeStyles(pref.theme, pref.mode))} data-theme={pref.theme} data-mode={pref.mode}>
@@ -264,7 +285,7 @@ export default function App() {
       )}
 
       <footer {...stylex.props(s.fleet)}>
-        <FleetStrip cards={fleetCards} />
+        <FleetStrip cards={fleet.data && fleetToCards(fleet.data)} error={fleet.error} />
       </footer>
     </div>
   );

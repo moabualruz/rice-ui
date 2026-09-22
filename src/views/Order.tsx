@@ -1,8 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
 import { getOrder, type Item, type Order as OrderResult } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 
 const styles = stylex.create({
   root: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
@@ -50,16 +51,7 @@ export function Order({
   onSelect?: (it: Item) => void;
 }) {
   const [kind, setKind] = useState(KINDS[0]);
-  const [res, setRes] = useState<OrderResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setRes(null);
-    setError(null);
-    load(kind, scope)
-      .then(setRes)
-      .catch((e) => setError(String(e)));
-  }, [kind, scope, load]);
+  const { data: res, error } = useLoad(() => load(kind, scope), [kind, scope, load]);
 
   return (
     <div {...stylex.props(styles.root)}>
