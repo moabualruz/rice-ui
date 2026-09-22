@@ -2,16 +2,19 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import stylex from '@stylexjs/unplugin';
 
+const stylexPlugin = stylex.vite({
+  useCSSLayers: true,
+  dev: process.env.NODE_ENV === 'development',
+  runtimeInjection: false,
+});
+// Vitest runs Vite in middleware mode with no httpServer, so the plugin's configureServer starts a
+// 150ms CSS-update interval that is only cleared on httpServer close; it held every test run open for
+// the 10s teardown. Tests need only the transform, not the dev CSS server.
+if (process.env.VITEST) delete stylexPlugin.configureServer;
+
 // StyleX first, React after (to preserve Fast Refresh). See docs/research/06-frontend-stylex.md.
 export default defineConfig({
-  plugins: [
-    stylex.vite({
-      useCSSLayers: true,
-      dev: process.env.NODE_ENV === 'development',
-      runtimeInjection: false,
-    }),
-    react(),
-  ],
+  plugins: [stylexPlugin, react()],
   // Dev proxy so the SPA talks to the Go binary (REST + MCP) without CORS.
   server: {
     proxy: {
