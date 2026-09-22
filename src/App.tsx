@@ -139,7 +139,9 @@ export function fleetToCards(f: FleetHealth): FleetCard[] {
   const machines = (f.machines ?? []).map((m) => ({
     id: m.machine.id,
     label: m.machine.title,
-    detail: `${m.healthy ? 'up' : 'down'} · ${(m.runners ?? []).length} runners`,
+    detail:
+      `${m.healthy ? 'up' : 'down'} · ${(m.runners ?? []).length} runners` +
+      (m.health?.cpu !== undefined ? ` · cpu ${Math.round(m.health.cpu * 100)}%` : ''),
   }));
   return [
     ...machines,
