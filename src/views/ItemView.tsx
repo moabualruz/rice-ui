@@ -93,10 +93,15 @@ const FLEET_STATUS: Record<string, Status> = {
   offline: { word: 'Offline', mark: '■', tone: 'blocked', rank: 3 },
 };
 
+const CI_KINDS = new Set(['Pipeline', 'Job']);
+
 export function statusOf(it: Item): Status {
   const s = it.status.toLowerCase();
   if (FLEET_STATUS[s]) return FLEET_STATUS[s];
   if (it.kind === 'Person' && s === 'active') return { word: 'Active', mark: '●', tone: 'ready', rank: 0 };
+  // CI kinds follow the neutral CI lifecycle (open = running, resolved = passed, failed).
+  if (CI_KINDS.has(it.kind) && s === 'open') return { word: 'Running', mark: '◐', tone: 'progress', rank: 1 };
+  if (CI_KINDS.has(it.kind) && s === 'resolved') return { word: 'Passed', mark: '○', tone: 'done', rank: 4 };
   if (isDone(s)) return { word: 'Done', mark: '○', tone: 'done', rank: 4 };
   if (s.includes('progress') || s === 'active') return { word: 'In progress', mark: '◐', tone: 'progress', rank: 1 };
   if (s.includes('review')) return { word: 'In review', mark: '◆', tone: 'review', rank: 2 };

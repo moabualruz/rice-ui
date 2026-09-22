@@ -56,6 +56,9 @@ test('fleet and people statuses read as their own state, not as work', () => {
   expect(as('Runner', 'offline').word).toBe('Offline');
   expect(as('Person', 'active').word).toBe('Active');
   expect(as('Job', 'failed').word).toBe('Failing');
+  // CI kinds use the neutral CI lifecycle (github ciStatus): open is running, resolved is passed.
+  expect(as('Pipeline', 'open').word).toBe('Running');
+  expect(as('Job', 'resolved').word).toBe('Passed');
 });
 
 test('rows sort by status then unblocks, and each status shows its word', async () => {
