@@ -78,6 +78,11 @@ function recordingApi() {
         const row = { id: `${k.toLowerCase()}/1`, kind: k, title: `${k} one`, status: 'open', blockedBy: 0, unblocks: 0 };
         return new Response(JSON.stringify({ ordered: [row], cyclic: [] }));
       }
+      if (url.startsWith('/api/graph')) {
+        const id = new URLSearchParams(url.split('?')[1]).get('id') ?? '';
+        const node = { id, kind: 'Issue', title: 'graph root', status: 'open', blockedBy: 0, unblocks: 0 };
+        return new Response(JSON.stringify({ root: id, depth: 2, nodes: [node], edges: [] }));
+      }
       if (url.startsWith('/api/context/')) {
         const id = decodeURIComponent(url.slice('/api/context/'.length));
         const item = { id, kind: 'Issue', title: 'ctx title', status: 'open', blockedBy: 0, unblocks: 0 };
@@ -119,6 +124,17 @@ test('selecting a row opens the context drawer beside the list', async () => {
   fireEvent.click(screen.getByText('Issue one'));
   await waitFor(() => expect(screen.getByRole('complementary', { name: 'Context packet' })).toHaveTextContent('ctx title'));
   expect(screen.getByText('Issue one')).toBeInTheDocument(); // the list stays in the main view
+});
+
+test('opening Graph with an item selected centers the graph on it', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+  await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
+  fireEvent.click(screen.getByText('Issue one'));
+  fireEvent.click(screen.getByRole('button', { name: 'Graph' }));
+  await waitFor(() => expect(urls).toContain('/api/graph?id=issue%2F1&depth=2'));
+  await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeInTheDocument());
 });
 
 test('a /api/watch change event refetches the open list', async () => {

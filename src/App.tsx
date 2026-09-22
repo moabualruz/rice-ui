@@ -151,7 +151,8 @@ export default function App() {
   };
   const go = useCallback((id: string) => {
     setView(id);
-    setSelected(null);
+    // The graph centers on the open item, so going there keeps the selection.
+    if (id !== 'graph') setSelected(null);
   }, []);
 
   // The scope picker lists Workspaces then Repositories. ponytail: a flat list, not a nested tree;
