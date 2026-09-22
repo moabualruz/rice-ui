@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { getFrontier } from './api';
+import { getFrontier, mutate, putConfig, watch } from './api';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -28,4 +28,49 @@ test('getFrontier throws on a non-ok response', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('nope', { status: 500 })));
 
   await expect(getFrontier()).rejects.toThrow('frontier request failed: 500');
+});
+
+test('mutate posts one batch as {mutations}', async () => {
+  const fetchMock = vi.fn(async (_u: string, _i?: RequestInit) => new Response(JSON.stringify({ applied: 1 })));
+  vi.stubGlobal('fetch', fetchMock);
+
+  expect(await mutate([{ op: 'set-status', id: 'iss/1', status: 'done' }])).toEqual({ applied: 1 });
+  const [url, init] = fetchMock.mock.calls[0];
+  expect(url).toBe('/api/mutate');
+  expect(init?.method).toBe('POST');
+  expect(JSON.parse(String(init?.body))).toEqual({ mutations: [{ op: 'set-status', id: 'iss/1', status: 'done' }] });
+});
+
+test('putConfig sends the bearer token and surfaces a rejection', async () => {
+  const fetchMock = vi.fn(async (_u: string, _i?: RequestInit) => new Response('unauthorized\n', { status: 401 }));
+  vi.stubGlobal('fetch', fetchMock);
+  const cfg = { mode: 'solo', isolation: 'shared', addr: ':1', storePath: 'x.db', sources: [] };
+
+  await expect(putConfig(cfg, 'tok')).rejects.toThrow('config save failed: 401 unauthorized');
+  const init = fetchMock.mock.calls[0][1];
+  expect(init?.method).toBe('PUT');
+  expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer tok');
+});
+
+test('watch listens for named change-log events and is a no-op without EventSource', () => {
+  expect(typeof EventSource).toBe('undefined');
+  expect(watch(() => {})).toBeTypeOf('function');
+
+  const listeners: Record<string, () => void> = {};
+  const close = vi.fn();
+  vi.stubGlobal(
+    'EventSource',
+    class {
+      addEventListener(k: string, f: () => void) {
+        listeners[k] = f;
+      }
+      close = close;
+    },
+  );
+  const onEvent = vi.fn();
+  const stop = watch(onEvent);
+  listeners['set-status']();
+  expect(onEvent).toHaveBeenCalledTimes(1);
+  stop();
+  expect(close).toHaveBeenCalled();
 });

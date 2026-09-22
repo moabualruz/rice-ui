@@ -11,6 +11,7 @@ import {
   getKind,
   getFleetHealth,
   loadScope,
+  watch,
   saveScope,
   type FleetHealth,
   type Item,
@@ -19,6 +20,8 @@ import { THEMES, loadThemePref, saveThemePref, themeStyles, type Theme, type The
 import { ItemView } from './views/ItemView';
 import { ContextPanel } from './views/ContextPanel';
 import { Config } from './views/Config';
+import { Activity } from './views/Activity';
+import { Order } from './views/Order';
 import { Palette, usePaletteHotkey, type PaletteCommand } from './views/Palette';
 import { GraphExplorer } from './views/GraphExplorer';
 import { Fleet } from './views/Fleet';
@@ -101,6 +104,7 @@ type Nav = { id: string; label: string; group: string; load?: (scope: string) =>
 const byKind = (k: string) => (scope: string) => getKind(k, scope);
 export const NAV: Nav[] = [
   { id: 'frontier', label: 'Ready frontier', group: 'Views', load: getFrontier, empty: 'No ready work.' },
+  { id: 'order', label: 'Order', group: 'Views' },
   { id: 'graph', label: 'Graph', group: 'Views' },
   { id: 'dashboards', label: 'Dashboards', group: 'Views' },
   { id: 'Issue', label: 'Issues', group: 'Entities', load: byKind('Issue') },
@@ -116,6 +120,7 @@ export const NAV: Nav[] = [
   { id: 'Machine', label: 'Machines', group: 'Fleet', load: byKind('Machine') },
   { id: 'Pipeline', label: 'Pipelines', group: 'Fleet', load: byKind('Pipeline') },
   { id: 'adapters', label: 'Adapters', group: 'System', load: getAdapters, empty: 'No adapters registered.' },
+  { id: 'activity', label: 'Activity', group: 'System' },
   { id: 'config', label: 'Config', group: 'System' },
 ];
 const GROUPS = ['Views', 'Entities', 'Signals', 'Fleet', 'System'];
@@ -128,6 +133,10 @@ export default function App() {
   const [selected, setSelected] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [fleetCards, setFleetCards] = useState<FleetCard[]>([]);
+  // live bumps on every /api/watch change event so the open list refetches.
+  const [live, setLive] = useState(0);
+
+  useEffect(() => watch(() => setLive((n) => n + 1)), []);
 
   usePaletteHotkey(setPaletteOpen);
 
@@ -157,11 +166,11 @@ export default function App() {
   }, []);
 
   const nav = NAV.find((n) => n.id === view) ?? NAV[0];
-  // Stable per (view, scope) so a list refetches only when either changes.
+  // Stable per (view, scope, live) so a list refetches on nav or scope change and on each change event.
   const load = useMemo(() => {
     const l = nav.load;
     return l ? () => l(scope) : undefined;
-  }, [nav, scope]);
+  }, [nav, scope, live]);
 
   const commands: PaletteCommand[] = NAV.map((n) => ({ id: n.id, label: `Go to ${n.label}`, run: () => go(n.id) }));
   const scopeTitle = scope ? (scopes.find((x) => x.id === scope)?.title ?? scope) : 'All workspaces';
@@ -170,6 +179,8 @@ export default function App() {
   if (view === 'graph') body = <GraphExplorer rootId={selected ?? (scope || 'root')} />;
   else if (view === 'dashboards') body = <Fleet />;
   else if (view === 'config') body = <Config />;
+  else if (view === 'activity') body = <Activity reload={live} />;
+  else if (view === 'order') body = <Order scope={scope} />;
   else if (load)
     body = <ItemView load={load} empty={nav.empty ?? `No ${nav.label.toLowerCase()} in scope.`} onSelect={setSelected} />;
 

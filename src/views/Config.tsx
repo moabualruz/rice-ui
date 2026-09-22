@@ -1,8 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
-import { color, space, font, text } from '../tokens/tokens.stylex';
-import { getConfig, getDeps, type DepStatus, type Settings } from '../lib/api';
+import { color, space, font, text, radius } from '../tokens/tokens.stylex';
+import { getConfig, getDeps, putConfig, type DepStatus, type Settings } from '../lib/api';
 
 const styles = stylex.create({
   root: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
@@ -16,24 +16,52 @@ const styles = stylex.create({
   },
   key: { fontWeight: text.weightMedium, minWidth: '8rem' },
   h: { fontSize: text.bodySize, fontWeight: text.weightSemibold, marginTop: space.s6, marginBottom: space.s2 },
+  input: {
+    fontFamily: font.sans,
+    fontSize: text.bodySmSize,
+    paddingBlock: space.s1,
+    paddingInline: space.s2,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: color.line,
+    borderRadius: radius.sm,
+    backgroundColor: color.bg,
+    color: color.fg,
+  },
 });
 
-// Config shows the running configuration (no secret values). Read-only; a guarded write path is a
-// later slice. load is injectable so the component is tested without a real network call.
+const EDITABLE = [
+  ['mode', 'Mode'],
+  ['isolation', 'Isolation'],
+  ['addr', 'Address'],
+  ['storePath', 'Store'],
+] as const;
+
+// Config shows the running configuration (no secret values) and an edit form that saves through the
+// bearer-guarded PUT /api/config; saved values apply on the next restart. The token lives in component
+// state only, never in storage. load and save are injectable so tests make no network calls.
 export function Config({
   load = getConfig,
   loadDeps = getDeps,
+  save = putConfig,
 }: {
   load?: () => Promise<Settings>;
   loadDeps?: () => Promise<DepStatus[]>;
+  save?: (cfg: Settings, token: string) => Promise<Settings>;
 }) {
   const [cfg, setCfg] = useState<Settings | null>(null);
+  const [draft, setDraft] = useState<Settings | null>(null);
+  const [token, setToken] = useState('');
+  const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [deps, setDeps] = useState<DepStatus[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     load()
-      .then(setCfg)
+      .then((c) => {
+        setCfg(c);
+        setDraft(c);
+      })
       .catch((e) => setError(String(e)));
     loadDeps()
       .then(setDeps)
@@ -41,7 +69,15 @@ export function Config({
   }, [load, loadDeps]);
 
   if (error) return <p role="alert">{error}</p>;
-  if (!cfg) return <p>Loading configuration...</p>;
+  if (!cfg || !draft) return <p>Loading configuration...</p>;
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaveMsg(null);
+    save(draft, token)
+      .then(() => setSaveMsg({ ok: true, text: 'Saved; applies on the next restart.' }))
+      .catch((err) => setSaveMsg({ ok: false, text: String(err) }));
+  };
 
   const rows: [string, string][] = [
     ['Mode', cfg.mode],
@@ -61,6 +97,29 @@ export function Config({
           </div>
         ))}
       </dl>
+      <h3 {...stylex.props(styles.h)}>Edit</h3>
+      <form aria-label="Edit configuration" onSubmit={submit}>
+        {EDITABLE.map(([k, label]) => (
+          <label key={k} {...stylex.props(styles.row)}>
+            <span {...stylex.props(styles.key)}>{label}</span>
+            <input {...stylex.props(styles.input)} value={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} />
+          </label>
+        ))}
+        <label {...stylex.props(styles.row)}>
+          <span {...stylex.props(styles.key)}>Token</span>
+          <input
+            type="password"
+            autoComplete="off"
+            {...stylex.props(styles.input)}
+            value={token}
+            onChange={(e) => setToken(e.target.value)}
+          />
+        </label>
+        <button type="submit" {...stylex.props(styles.input)} disabled={!token}>
+          Save
+        </button>
+        {saveMsg && <p role={saveMsg.ok ? 'status' : 'alert'}>{saveMsg.text}</p>}
+      </form>
       {deps.length > 0 && (
         <>
           <h3 {...stylex.props(styles.h)}>Capabilities</h3>

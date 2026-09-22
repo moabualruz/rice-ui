@@ -1,8 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
-import { color, space, font, text } from '../tokens/tokens.stylex';
-import { getContext, type Context } from '../lib/api';
+import { color, space, font, text, radius } from '../tokens/tokens.stylex';
+import { getContext, mutate, type Context, type Mutation } from '../lib/api';
 
 const styles = stylex.create({
   root: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
@@ -37,6 +37,21 @@ const styles = stylex.create({
     color: color.fg,
     cursor: 'pointer',
   },
+  actions: { display: 'grid', gridTemplateColumns: 'max-content 1fr', columnGap: space.s3, rowGap: space.s2, alignItems: 'center' },
+  pair: { display: 'flex', gap: space.s2, alignItems: 'center' },
+  input: {
+    fontFamily: font.sans,
+    fontSize: text.bodySmSize,
+    paddingBlock: space.s1,
+    paddingInline: space.s2,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: color.line,
+    borderRadius: radius.sm,
+    backgroundColor: color.bg,
+    color: color.fg,
+    minWidth: 0,
+  },
 });
 
 // Knowledge kinds a worker should read before starting: listed as the gather checklist.
@@ -50,19 +65,32 @@ function nextStep(ctx: Context): string {
   return u > 0 ? `Ready to start; finishing it unblocks ${u}.` : 'Ready to start.';
 }
 
+const STATUSES = ['open', 'in-progress', 'in-review', 'blocked', 'done', 'closed'];
+const PRIORITIES = ['P0', 'P1', 'P2', 'P3'];
+// The CONTRACT relation vocabulary (docs/design/od/unified/DESIGN.md section 4).
+const RELATIONS = ['blocks', 'depends-on', 'implements', 'decides', 'supersedes', 'documents', 'references', 'part-of', 'targets', 'runs-on', 'owns', 'authored-by', 'assigned-to', 'mirrors'];
+
 // ContextPanel shows one node's task packet: the item, everything that blocks it (transitively), and
-// its linked neighbours by relation. load is injectable for tests.
+// its linked neighbours by relation, plus write actions (each one atomic mutate batch). load and write
+// are injectable for tests.
 export function ContextPanel({
   id,
   onBack,
   load = getContext,
+  write = mutate,
 }: {
   id: string;
   onBack: () => void;
   load?: (id: string) => Promise<Context>;
+  write?: (m: Mutation[]) => Promise<unknown>;
 }) {
   const [ctx, setCtx] = useState<Context | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rev, setRev] = useState(0);
+  const [actErr, setActErr] = useState<string | null>(null);
+  const [assignee, setAssignee] = useState('');
+  const [rel, setRel] = useState(RELATIONS[0]);
+  const [target, setTarget] = useState('');
 
   useEffect(() => {
     setCtx(null);
@@ -70,7 +98,15 @@ export function ContextPanel({
     load(id)
       .then(setCtx)
       .catch((e) => setError(String(e)));
-  }, [id, load]);
+  }, [id, load, rev]);
+
+  const act = (m: Mutation[]) => {
+    setActErr(null);
+    write(m)
+      .then(() => setRev((r) => r + 1))
+      .catch((e) => setActErr(String(e)));
+  };
+  const person = `person/${assignee.trim()}`;
 
   return (
     <div {...stylex.props(styles.root)}>
@@ -92,6 +128,87 @@ export function ContextPanel({
               </div>
             ))}
           </dl>
+          <div {...stylex.props(styles.h)}>Actions</div>
+          {actErr && <p role="alert">{actErr}</p>}
+          <div {...stylex.props(styles.actions)}>
+            <label {...stylex.props(styles.dt)} htmlFor="act-status">Status</label>
+            <select
+              id="act-status"
+              {...stylex.props(styles.input)}
+              value={ctx.item.status}
+              onChange={(e) => act([{ op: 'set-status', id: ctx.item.id, status: e.target.value }])}
+            >
+              {[...new Set([ctx.item.status, ...STATUSES])].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+            <label {...stylex.props(styles.dt)} htmlFor="act-priority">Priority</label>
+            {/* ponytail: replaces the node payload with {priority}; merge server-side if payloads grow other keys. */}
+            <select
+              id="act-priority"
+              {...stylex.props(styles.input)}
+              value={ctx.item.priority ?? ''}
+              onChange={(e) =>
+                act([
+                  {
+                    op: 'upsert-node',
+                    id: ctx.item.id,
+                    kind: ctx.item.kind,
+                    title: ctx.item.title,
+                    status: ctx.item.status,
+                    payload: JSON.stringify({ priority: e.target.value }),
+                  },
+                ])
+              }
+            >
+              <option value="">none</option>
+              {PRIORITIES.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+            <label {...stylex.props(styles.dt)} htmlFor="act-assignee">Assignee</label>
+            <span {...stylex.props(styles.pair)}>
+              <input
+                id="act-assignee"
+                {...stylex.props(styles.input)}
+                placeholder={ctx.item.assignee ?? 'person name'}
+                value={assignee}
+                onChange={(e) => setAssignee(e.target.value)}
+              />
+              <button
+                {...stylex.props(styles.copy)}
+                disabled={!assignee.trim()}
+                onClick={() =>
+                  act([
+                    { op: 'upsert-node', id: person, kind: 'Person', title: assignee.trim(), status: 'active' },
+                    { op: 'add-edge', src: ctx.item.id, dst: person, rel: 'assigned-to' },
+                  ])
+                }
+              >
+                Assign
+              </button>
+            </span>
+            <label {...stylex.props(styles.dt)} htmlFor="act-rel">Relation</label>
+            <select id="act-rel" {...stylex.props(styles.input)} value={rel} onChange={(e) => setRel(e.target.value)}>
+              {RELATIONS.map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </select>
+            <label {...stylex.props(styles.dt)} htmlFor="act-target">Target id</label>
+            <input id="act-target" {...stylex.props(styles.input)} value={target} onChange={(e) => setTarget(e.target.value)} />
+          </div>
+          <span {...stylex.props(styles.pair)}>
+            {(['add-edge', 'remove-edge'] as const).map((op) => (
+              <button
+                key={op}
+                {...stylex.props(styles.copy)}
+                disabled={!target.trim()}
+                onClick={() => act([{ op, src: ctx.item.id, dst: target.trim(), rel }])}
+              >
+                {op === 'add-edge' ? 'Add link' : 'Remove link'}
+              </button>
+            ))}
+          </span>
           <div {...stylex.props(styles.h)}>Next steps</div>
           <div>{nextStep(ctx)}</div>
           <div {...stylex.props(styles.h)}>Blocked by ({ctx.blockers.length})</div>

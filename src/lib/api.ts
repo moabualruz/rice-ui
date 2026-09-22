@@ -31,15 +31,23 @@ export async function listOp(op: string, scope = ''): Promise<Item[]> {
   return body.items ?? [];
 }
 
-// getKind lists every node of one kind in scope via the order op (prerequisites first), so one loader
-// serves every Entities and Fleet entry in the rail.
-export async function getKind(kind: string, scope = ''): Promise<Item[]> {
+export type Order = { ordered: Item[]; cyclic: Item[] };
+
+// getOrder fetches one kind in execution/merge order (prerequisites first) plus any items stuck in a cycle.
+export async function getOrder(kind: string, scope = ''): Promise<Order> {
   const q = new URLSearchParams({ kind });
   if (scope) q.set('scope', scope);
   const res = await fetch(`/api/order?${q}`);
   if (!res.ok) throw new Error(`${kind} request failed: ${res.status}`);
   const body = (await res.json()) as { ordered?: Item[] | null; cyclic?: Item[] | null };
-  return [...(body.ordered ?? []), ...(body.cyclic ?? [])];
+  return { ordered: body.ordered ?? [], cyclic: body.cyclic ?? [] };
+}
+
+// getKind lists every node of one kind in scope via the order op, so one loader serves every Entities
+// and Fleet entry in the rail.
+export async function getKind(kind: string, scope = ''): Promise<Item[]> {
+  const o = await getOrder(kind, scope);
+  return [...o.ordered, ...o.cyclic];
 }
 
 // Scope is shared by every view and survives reloads (docs/design/od/unified/DESIGN.md "Scope").
@@ -140,4 +148,63 @@ export async function getDeps(): Promise<DepStatus[]> {
   const res = await fetch('/api/deps');
   if (!res.ok) throw new Error(`deps request failed: ${res.status}`);
   return ((await res.json()) as { deps?: DepStatus[] }).deps ?? [];
+}
+
+// Mutation is one graph write in a POST /api/mutate batch (service.Mutation).
+export type Mutation = {
+  op: 'upsert-node' | 'add-edge' | 'remove-edge' | 'set-status';
+  id?: string;
+  kind?: string;
+  title?: string;
+  status?: string;
+  payload?: string;
+  src?: string;
+  dst?: string;
+  rel?: string;
+};
+
+// mutate applies one atomic batch of graph writes; a failed batch throws with the server's detail.
+export async function mutate(mutations: Mutation[]): Promise<{ applied: number }> {
+  const res = await fetch('/api/mutate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mutations }),
+  });
+  if (!res.ok) throw new Error(`mutate failed: ${res.status} ${await res.text()}`);
+  return (await res.json()) as { applied: number };
+}
+
+export type ChangeEvent = { id: number; ts: string; kind: string; summary: string };
+
+// getEvents fetches the change log, newest first.
+export async function getEvents(limit = 50): Promise<ChangeEvent[]> {
+  const res = await fetch(`/api/events?limit=${limit}`);
+  if (!res.ok) throw new Error(`events request failed: ${res.status}`);
+  return ((await res.json()) as { events?: ChangeEvent[] | null }).events ?? [];
+}
+
+// putConfig persists settings through the bearer-guarded PUT /api/config. The token is passed per call
+// and never stored.
+export async function putConfig(cfg: Settings, token: string): Promise<Settings> {
+  const res = await fetch('/api/config', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(cfg),
+  });
+  if (!res.ok) throw new Error(`config save failed: ${res.status} ${(await res.text()).trim()}`);
+  return (await res.json()) as Settings;
+}
+
+// Change-log kinds. /api/watch sends each as a named SSE event, which EventSource dispatches only to
+// listeners for that exact name (onmessage never fires).
+// ponytail: fixed list; a new AppendEvent kind must be added here to trigger live refresh.
+const WATCH_KINDS = ['upsert-node', 'add-edge', 'remove-edge', 'set-status', 'schedule', 'oncall', 'enroll', 'quality', 'release', 'drill', 'forge_hits'];
+
+// watch subscribes to /api/watch and calls onEvent per change; it returns the unsubscribe function.
+// Without EventSource (jsdom, old runtimes) it is a no-op.
+export function watch(onEvent: () => void): () => void {
+  if (typeof EventSource === 'undefined') return () => {};
+  const es = new EventSource('/api/watch');
+  for (const k of WATCH_KINDS) es.addEventListener(k, onEvent);
+  return () => es.close();
 }

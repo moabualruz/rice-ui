@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import App from './App';
@@ -119,6 +119,39 @@ test('selecting a row opens the context drawer beside the list', async () => {
   fireEvent.click(screen.getByText('Issue one'));
   await waitFor(() => expect(screen.getByRole('complementary', { name: 'Context packet' })).toHaveTextContent('ctx title'));
   expect(screen.getByText('Issue one')).toBeInTheDocument(); // the list stays in the main view
+});
+
+test('a /api/watch change event refetches the open list', async () => {
+  const urls = recordingApi();
+  const listeners: Record<string, () => void> = {};
+  vi.stubGlobal(
+    'EventSource',
+    class {
+      constructor(public url: string) {
+        urls.push(`sse:${url}`);
+      }
+      addEventListener(k: string, f: () => void) {
+        listeners[k] = f;
+      }
+      close() {}
+    },
+  );
+  render(<App />);
+  await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(1));
+  expect(urls).toContain('sse:/api/watch');
+
+  act(() => listeners['set-status']());
+  await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(2));
+});
+
+test('Order and Activity are reachable from the rail', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Order' }));
+  await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
+  expect(urls).toContain('/api/order?kind=Issue');
+  fireEvent.click(screen.getByRole('button', { name: 'Activity' }));
+  await waitFor(() => expect(urls).toContain('/api/events?limit=50'));
 });
 
 test('theme and mode switch the shell and persist', async () => {

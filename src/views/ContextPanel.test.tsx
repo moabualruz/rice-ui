@@ -1,8 +1,8 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { ContextPanel } from './ContextPanel';
-import type { Context } from '../lib/api';
+import type { Context, Mutation } from '../lib/api';
 
 const ctx: Context = {
   item: { id: 'iss/1', kind: 'Issue', title: 'the work', status: 'open', blockedBy: 1, unblocks: 0 },
@@ -14,7 +14,7 @@ test('renders item, blockers, and related', async () => {
   render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ctx} />);
   await waitFor(() => expect(screen.getByText('Issue: the work', { exact: false })).toBeInTheDocument());
   expect(screen.getByText('Issue: blocker', { exact: false })).toBeInTheDocument();
-  expect(screen.getByText('depends-on')).toBeInTheDocument();
+  expect(screen.getByText('depends-on', { selector: 'span' })).toBeInTheDocument();
   expect(screen.getAllByText(/a decision/).length).toBeGreaterThan(0);
 });
 
@@ -51,4 +51,62 @@ test('copy packet JSON copies exactly the six contract fields', async () => {
   await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
   fireEvent.click(screen.getByRole('button', { name: 'Copy packet JSON' }));
   expect(JSON.parse(writeText.mock.calls[0][0])).toEqual(ctx.item);
+});
+
+describe('actions', () => {
+  // Each action is one mutate batch; on success the packet reloads.
+  async function setup(write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }))) {
+    const load = vi.fn(async () => ctx);
+    render(<ContextPanel id="iss/1" onBack={() => {}} load={load} write={write} />);
+    await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
+    return { write, load };
+  }
+
+  test('set status writes set-status and reloads', async () => {
+    const { write, load } = await setup();
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+    expect(write).toHaveBeenCalledWith([{ op: 'set-status', id: 'iss/1', status: 'done' }]);
+  });
+
+  test('assign upserts the Person and adds an assigned-to edge in one batch', async () => {
+    const { write } = await setup();
+    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
+    await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
+    expect(write).toHaveBeenCalledWith([
+      { op: 'upsert-node', id: 'person/ana', kind: 'Person', title: 'ana', status: 'active' },
+      { op: 'add-edge', src: 'iss/1', dst: 'person/ana', rel: 'assigned-to' },
+    ]);
+  });
+
+  test('set priority upserts the node keeping kind, title and status', async () => {
+    const { write } = await setup();
+    fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'P0' } });
+    await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
+    expect(write).toHaveBeenCalledWith([
+      { op: 'upsert-node', id: 'iss/1', kind: 'Issue', title: 'the work', status: 'open', payload: '{"priority":"P0"}' },
+    ]);
+  });
+
+  test('add and remove a link use the chosen relation and target', async () => {
+    const { write } = await setup();
+    fireEvent.change(screen.getByLabelText('Relation'), { target: { value: 'blocks' } });
+    fireEvent.change(screen.getByLabelText('Target id'), { target: { value: 'iss/9' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add link' }));
+    await waitFor(() => expect(write).toHaveBeenCalledWith([{ op: 'add-edge', src: 'iss/1', dst: 'iss/9', rel: 'blocks' }]));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove link' }));
+    await waitFor(() => expect(write).toHaveBeenCalledWith([{ op: 'remove-edge', src: 'iss/1', dst: 'iss/9', rel: 'blocks' }]));
+  });
+
+  test('a failed write shows the error inline and keeps the packet', async () => {
+    await setup(
+      vi.fn(async () => {
+        throw new Error('mutate failed: 403');
+      }),
+    );
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('mutate failed: 403'));
+    expect(screen.getByText('Next steps')).toBeInTheDocument();
+  });
 });
