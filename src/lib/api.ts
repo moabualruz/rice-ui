@@ -113,3 +113,13 @@ export async function getConfig(): Promise<Settings> {
   if (!res.ok) throw new Error(`config request failed: ${res.status}`);
   return (await res.json()) as Settings;
 }
+
+// DepStatus is one capability's resolved backend (GET /api/deps): the configured mode and the choice.
+export type DepStatus = { capability: string; mode: string; chosen: string; external: boolean };
+
+// getDeps fetches which backend each capability uses (the same report as `rice-observe doctor`).
+export async function getDeps(): Promise<DepStatus[]> {
+  const res = await fetch('/api/deps');
+  if (!res.ok) throw new Error(`deps request failed: ${res.status}`);
+  return ((await res.json()) as { deps?: DepStatus[] }).deps ?? [];
+}
