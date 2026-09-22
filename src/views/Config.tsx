@@ -84,7 +84,7 @@ export function Config({
     ['Isolation', cfg.isolation],
     ['Address', cfg.addr],
     ['Store', cfg.storePath],
-    ['Sources', cfg.sources.map((s) => `${s.name} (${s.kind}: ${s.repo})`).join(', ') || 'none'],
+    ['Sources', (cfg.sources ?? []).map((s) => `${s.name} (${s.kind}: ${s.repo || s.endpoint || ''})`).join(', ') || 'none'],
   ];
 
   return (

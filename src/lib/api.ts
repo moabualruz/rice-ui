@@ -2,6 +2,7 @@
 // ./api/client.ts (types straight from the served contract); these ergonomic helpers wrap it. The
 // SchemaItem drift check below fails tsc if the Go-side Item ever diverges from this hand-written one.
 import type { SchemaItem, SchemaFleetHealth } from './api/client';
+import type { components } from './api/schema';
 
 export type Item = {
   id: string;
@@ -145,14 +146,10 @@ export async function getReleasePlan(id: string): Promise<ReleasePlan> {
   return (await res.json()) as ReleasePlan;
 }
 
-export type SourceInfo = { name: string; kind: string; repo: string };
-export type Settings = {
-  mode: string;
-  isolation: string;
-  addr: string;
-  storePath: string;
-  sources: SourceInfo[];
-};
+// Settings is the contract's config shape, used directly: PUT /api/config takes back exactly what GET
+// served, so a hand-written copy that lagged the Go side would drop fields on save.
+export type Settings = components['schemas']['Settings'];
+export type SourceInfo = components['schemas']['Source'];
 
 // getConfig fetches the running configuration (no secret values) for the Config view.
 export async function getConfig(): Promise<Settings> {

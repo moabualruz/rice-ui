@@ -10,6 +10,7 @@ const settings: Settings = {
   addr: ':8080',
   storePath: 'rice-observe.db',
   sources: [{ name: 'gh', kind: 'github', repo: 'acme/app' }],
+  slos: [],
 };
 
 test('renders the running configuration', async () => {
