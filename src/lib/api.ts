@@ -1,5 +1,7 @@
-// Minimal typed client for the rice-observe REST face. The full openapi-fetch client generated from
-// openapi.json is a follow-up; this hand-written slice keeps the Item shape in sync with CONTRACT.md.
+// Typed client for the rice-observe REST face. The generated openapi-fetch client lives in
+// ./api/client.ts (types straight from the served contract); these ergonomic helpers wrap it. The
+// SchemaItem drift check below fails tsc if the Go-side Item ever diverges from this hand-written one.
+import type { SchemaItem } from './api/client';
 
 export type Item = {
   id: string;
@@ -9,6 +11,12 @@ export type Item = {
   blockedBy: number;
   unblocks: number;
 };
+
+// Compile-time proof that Item and the contract's Item are mutually assignable. If a Go field is
+// added/renamed and the schema is regenerated, one of these assignments stops type-checking.
+type AssertEqual<A extends B, B extends C, C = A> = true;
+const _itemMatchesContract: AssertEqual<Item, SchemaItem> = true;
+void _itemMatchesContract;
 
 // listOp fetches any Item[]-returning list op (frontier, failures, incidents, adapters, releases),
 // optionally scoped. All of them share the `{items}` envelope, so one function serves every view (DRY).
