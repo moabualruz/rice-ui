@@ -39,6 +39,14 @@ test('shows the frontier by default and switches screens via the nav', async () 
   await waitFor(() => expect(screen.getByText('solo')).toBeInTheDocument());
 });
 
+test('the Failures view renders the failures rows', async () => {
+  stubApi();
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Failures' }));
+  await waitFor(() => expect(screen.getByText('failures item')).toBeInTheDocument());
+  expect(fetch).toHaveBeenCalledWith('/api/failures');
+});
+
 test('fleetToCards maps FleetHealth to machine cards plus queue and pipelines cards', async () => {
   const { fleetToCards } = await import('./App');
   const item = (id: string, title: string, status: string) => ({ id, kind: 'Machine', title, status, blockedBy: 0, unblocks: 0 });
