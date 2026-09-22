@@ -38,6 +38,16 @@ export async function getContext(id: string): Promise<Context> {
   return (await res.json()) as Context;
 }
 
+export type GraphEdge = { src: string; dst: string; rel: string };
+export type Graph = { root: string; depth: number; nodes: Item[]; edges: GraphEdge[] };
+
+// getGraph fetches the connected subgraph within `depth` hops of a node id, for the graph explorer.
+export async function getGraph(id: string, depth = 1): Promise<Graph> {
+  const res = await fetch(`/api/graph?id=${encodeURIComponent(id)}&depth=${depth}`);
+  if (!res.ok) throw new Error(`graph request failed: ${res.status}`);
+  return (await res.json()) as Graph;
+}
+
 export type SourceInfo = { name: string; kind: string; repo: string };
 export type Settings = {
   mode: string;

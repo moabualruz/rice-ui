@@ -1,0 +1,44 @@
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+
+import { GraphExplorer, toFlow } from './GraphExplorer';
+import { type Graph } from '../lib/api';
+
+const sample: Graph = {
+  root: 'issue/1',
+  depth: 2,
+  nodes: [
+    { id: 'issue/1', kind: 'Issue', title: 'root', status: 'open', blockedBy: 0, unblocks: 1 },
+    { id: 'issue/2', kind: 'Issue', title: 'dep', status: 'open', blockedBy: 0, unblocks: 0 },
+  ],
+  edges: [{ src: 'issue/1', dst: 'issue/2', rel: 'blocks' }],
+};
+
+test('toFlow centers the root and maps edges with relation labels', () => {
+  const { nodes, edges } = toFlow(sample);
+  const root = nodes.find((n) => n.id === 'issue/1')!;
+  expect(root.position).toEqual({ x: 300, y: 220 });
+  expect(root.data.label).toBe('Issue: root');
+  expect(nodes).toHaveLength(2);
+  expect(edges).toEqual([{ id: 'e0', source: 'issue/1', target: 'issue/2', label: 'blocks' }]);
+});
+
+test('loads the subgraph for the given root and re-explores on submit', async () => {
+  const load = vi.fn(async (id: string) => ({ ...sample, root: id }));
+  render(<GraphExplorer rootId="issue/1" load={load} />);
+
+  await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeInTheDocument());
+  expect(load).toHaveBeenCalledWith('issue/1', 2);
+
+  fireEvent.change(screen.getByLabelText('Center node'), { target: { value: 'issue/9' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Explore' }));
+  await waitFor(() => expect(load).toHaveBeenCalledWith('issue/9', 2));
+});
+
+test('shows an error alert when the loader fails', async () => {
+  const load = vi.fn(async () => {
+    throw new Error('boom');
+  });
+  render(<GraphExplorer rootId="x" load={load} />);
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('boom'));
+});

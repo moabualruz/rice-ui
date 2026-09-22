@@ -7,6 +7,7 @@ import { ItemView } from './views/ItemView';
 import { ContextPanel } from './views/ContextPanel';
 import { Config } from './views/Config';
 import { Palette, usePaletteHotkey, type PaletteCommand } from './views/Palette';
+import { GraphExplorer } from './views/GraphExplorer';
 
 const s = stylex.create({
   app: {
@@ -60,6 +61,7 @@ export default function App() {
   };
   const commands: PaletteCommand[] = [
     ...SCREENS.map((sc) => ({ id: sc.id, label: `Go to ${sc.label}`, run: () => go(sc.id) })),
+    { id: 'graph', label: 'Go to Graph', run: () => go('graph') },
     { id: 'config', label: 'Go to Config', run: () => go('config') },
   ];
 
@@ -82,11 +84,14 @@ export default function App() {
           </button>
         ))}
         <button
+          {...stylex.props(s.tab, tab === 'graph' && s.active)}
+          onClick={() => go('graph')}
+        >
+          Graph
+        </button>
+        <button
           {...stylex.props(s.tab, tab === 'config' && s.active)}
-          onClick={() => {
-            setTab('config');
-            setSelected(null);
-          }}
+          onClick={() => go('config')}
         >
           Config
         </button>
@@ -95,6 +100,8 @@ export default function App() {
         <ContextPanel id={selected} onBack={() => setSelected(null)} />
       ) : screen ? (
         <ItemView load={screen.load} empty={screen.empty} onSelect={setSelected} />
+      ) : tab === 'graph' ? (
+        <GraphExplorer />
       ) : (
         <Config />
       )}
