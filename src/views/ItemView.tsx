@@ -1,14 +1,18 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 
 import { color, space, font, text } from '../tokens/tokens.stylex';
 import { isDone, type Item } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 
 // Shared list-screen table for every Item[]-returning op (frontier, entity kinds, failures, incidents,
 // adapters, releases). One component, injectable loader, so each screen is a one-liner (DRY, ADR-0004).
 // Follows docs/design/od/unified/DESIGN.md section 3: status is shape + colour + word (colour is never
 // the only cue), rows sort by status, then priority, then Unblocks, with a legend, a status filter, and keyboard use
-// (arrows move, Enter opens). Styles reference design tokens only (ADR-0002).
+// (arrows move, Enter opens). A new `load` (a live refresh) refetches in place, keeping the rows, the
+// filter and the keyboard row; the caller remounts it (key) when the view or scope changes. With
+// groupByRepository (workspace scope, DESIGN.md "Scope") rows are grouped under one header per
+// Repository, unowned rows last. Styles reference design tokens only (ADR-0002).
 const styles = stylex.create({
   table: {
     fontFamily: font.sans,
@@ -16,7 +20,11 @@ const styles = stylex.create({
     borderCollapse: 'collapse',
     width: '100%',
     color: color.fg,
-    outline: 'none',
+    // Keyboard users see where they are: the focus ring shows on keyboard focus, not on click.
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineColor: color.accent,
+    outlineOffset: '2px',
   },
   th: {
     textAlign: 'left',
@@ -41,6 +49,13 @@ const styles = stylex.create({
   good: { color: color.success },
   zero: { color: color.muted },
   empty: { color: color.muted, paddingBlock: space.s3 },
+  group: {
+    textAlign: 'left',
+    fontWeight: text.weightSemibold,
+    paddingBlock: space.s2,
+    paddingInline: space.s3,
+    backgroundColor: color.bgSubtle,
+  },
   clickable: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.bgSubtle } },
   active: { backgroundColor: color.bgSubtle },
   bar: { display: 'flex', gap: space.s2, alignItems: 'center', flexWrap: 'wrap', marginBottom: space.s3 },
@@ -129,18 +144,21 @@ export function ItemView({
   initialFilter = null,
   onFilterChange,
   now = Date.now(),
+  groupByRepository = false,
 }: {
   load: () => Promise<Item[]>;
   empty?: string;
-  onSelect?: (id: string) => void;
+  onSelect?: (it: Item) => void;
   // initialFilter presets the status filter (a saved view's status word); onFilterChange reports every
   // change so the open list can be saved as a view.
   initialFilter?: string | null;
   onFilterChange?: (filter: string | null) => void;
   now?: number;
+  groupByRepository?: boolean;
 }) {
-  const [items, setItems] = useState<Item[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // keep: a live refetch (a new load) keeps the rows on screen; App keys ItemView on view and scope, so
+  // moving to another list starts fresh.
+  const { data: items, error } = useLoad(load, [load], true);
   const [filter, setFilterState] = useState<string | null>(initialFilter);
   const [active, setActive] = useState(-1);
   const setFilter = (f: string | null) => {
@@ -156,15 +174,6 @@ export function ItemView({
     // onFilterChange is a report callback, not an input: re-running on its identity would reset the filter.
   }, [initialFilter]);
 
-  useEffect(() => {
-    setItems(null);
-    setError(null);
-    setActive(-1);
-    load()
-      .then(setItems)
-      .catch((e) => setError(String(e)));
-  }, [load]);
-
   const sorted = useMemo(
     () =>
       (items ?? [])
@@ -176,7 +185,14 @@ export function ItemView({
     [items],
   );
   const words = useMemo(() => [...new Set(sorted.map((r) => r.st.word))], [sorted]);
-  const rows = filter ? sorted.filter((r) => r.st.word === filter) : sorted;
+  const filtered = filter ? sorted.filter((r) => r.st.word === filter) : sorted;
+  // Grouping keeps the sort order inside each Repository (a stable sort by repo, unowned last).
+  const rows = groupByRepository
+    ? [...filtered].sort(
+        (a, b) =>
+          Number(!a.it.repository) - Number(!b.it.repository) || (a.it.repository ?? '').localeCompare(b.it.repository ?? ''),
+      )
+    : filtered;
 
   if (error) return <p role="alert">{error}</p>;
   if (items === null) return <p {...stylex.props(styles.empty)}>Loading...</p>;
@@ -185,7 +201,7 @@ export function ItemView({
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') setActive((a) => Math.min(a + 1, rows.length - 1));
     else if (e.key === 'ArrowUp') setActive((a) => Math.max(a - 1, 0));
-    else if (e.key === 'Enter' && active >= 0 && rows[active]) onSelect?.(rows[active].it.id);
+    else if (e.key === 'Enter' && active >= 0 && rows[active]) onSelect?.(rows[active].it);
     else return;
     e.preventDefault();
   };
@@ -193,11 +209,11 @@ export function ItemView({
   return (
     <div>
       <div {...stylex.props(styles.bar)} role="toolbar" aria-label="Status filter">
-        <button {...stylex.props(styles.seg, filter === null && styles.segOn)} onClick={() => setFilter(null)}>
+        <button aria-pressed={filter === null} {...stylex.props(styles.seg, filter === null && styles.segOn)} onClick={() => setFilter(null)}>
           All
         </button>
         {words.map((w) => (
-          <button key={w} {...stylex.props(styles.seg, filter === w && styles.segOn)} onClick={() => setFilter(w)}>
+          <button key={w} aria-pressed={filter === w} {...stylex.props(styles.seg, filter === w && styles.segOn)} onClick={() => setFilter(w)}>
             {w}
           </button>
         ))}
@@ -226,31 +242,42 @@ export function ItemView({
           </thead>
           <tbody>
             {rows.map(({ it, st }, i) => (
-              <tr
-                key={it.id}
-                aria-selected={i === active}
-                {...stylex.props(onSelect && styles.clickable, i === active && styles.active)}
-                onClick={onSelect ? () => onSelect(it.id) : undefined}
-              >
-                <td {...stylex.props(styles.cell)}>{it.kind}</td>
-                <td {...stylex.props(styles.cell)}>
-                  <span data-testid="item-title">{it.title}</span>
-                  <span {...stylex.props(styles.id)}>{it.id}</span>
-                </td>
-                <td {...stylex.props(styles.cell)}>
-                  <span aria-hidden="true" {...stylex.props(styles[st.tone])}>
-                    {st.mark}
-                  </span>{' '}
-                  {st.word}
-                </td>
-                <td {...stylex.props(styles.cell, styles.num, it.blockedBy > 0 ? styles.bad : styles.zero)}>{it.blockedBy}</td>
-                <td {...stylex.props(styles.cell, styles.num, it.unblocks > 0 ? styles.good : styles.zero)}>{it.unblocks}</td>
-                <td {...stylex.props(styles.cell)}>
-                  {it.priority && <span {...stylex.props(it.priority === 'P0' && styles.p0)}>{it.priority}</span>}
-                </td>
-                <td {...stylex.props(styles.cell)}>{it.assignee ?? ''}</td>
-                <td {...stylex.props(styles.cell, styles.num)}>{age(it.createdAt, now)}</td>
-              </tr>
+              <Fragment key={it.id}>
+                {groupByRepository && (i === 0 || rows[i - 1].it.repository !== it.repository) && (
+                  <tr>
+                    <th scope="rowgroup" colSpan={8} {...stylex.props(styles.group)}>
+                      {it.repository ?? 'No Repository'}
+                    </th>
+                  </tr>
+                )}
+                <tr
+                  aria-selected={i === active}
+                  {...stylex.props(onSelect && styles.clickable, i === active && styles.active)}
+                  onClick={onSelect ? () => onSelect(it) : undefined}
+                >
+                  <td {...stylex.props(styles.cell)}>{it.kind}</td>
+                  <td {...stylex.props(styles.cell)}>
+                    <span data-testid="item-title">{it.title}</span>
+                    <span {...stylex.props(styles.id)}>
+                      {it.id}
+                      {it.repository ? ` · ${it.repository}` : ''}
+                    </span>
+                  </td>
+                  <td {...stylex.props(styles.cell)}>
+                    <span aria-hidden="true" {...stylex.props(styles[st.tone])}>
+                      {st.mark}
+                    </span>{' '}
+                    {st.word}
+                  </td>
+                  <td {...stylex.props(styles.cell, styles.num, it.blockedBy > 0 ? styles.bad : styles.zero)}>{it.blockedBy}</td>
+                  <td {...stylex.props(styles.cell, styles.num, it.unblocks > 0 ? styles.good : styles.zero)}>{it.unblocks}</td>
+                  <td {...stylex.props(styles.cell)}>
+                    {it.priority && <span {...stylex.props(it.priority === 'P0' && styles.p0)}>{it.priority}</span>}
+                  </td>
+                  <td {...stylex.props(styles.cell)}>{it.assignee ?? ''}</td>
+                  <td {...stylex.props(styles.cell, styles.num)}>{age(it.createdAt, now)}</td>
+                </tr>
+              </Fragment>
             ))}
           </tbody>
         </table>

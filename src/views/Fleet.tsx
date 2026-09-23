@@ -51,9 +51,14 @@ export function Fleet({ load = getMetricsRange }: { load?: () => Promise<VMMatri
 
   useEffect(() => {
     if (!data || !ref.current) return;
+    // uPlot draws on a canvas, which cannot read CSS variables, so the series colours are the theme
+    // tokens resolved at draw time (DESIGN.md: no hex colours in charts).
+    // ponytail: resolved once per draw; a theme switch recolours on the next redraw, not instantly.
+    const style = getComputedStyle(ref.current);
+    const token = (v: string) => style.getPropertyValue(v.replace(/^var\((.*)\)$/, '$1')).trim();
     const series: uPlot.Series[] = [{}, ...data.labels.map((label, i) => ({
       label,
-      stroke: i % 2 === 0 ? '#4c8bf5' : '#f59e4c',
+      stroke: token(i % 2 === 0 ? color.accent : color.warn),
     }))];
     let plot: uPlot | undefined;
     try {

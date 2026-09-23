@@ -1,8 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { getContext, getEvents, isDone, mutate, type ChangeEvent, type Context, type Mutation } from '../lib/api';
+import { getContext, getEvents, getKind, isDone, mutate, type ChangeEvent, type Context, type Item, type Mutation } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 
 const styles = stylex.create({
   root: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
@@ -75,57 +76,67 @@ const RELATIONS = ['blocks', 'depends-on', 'implements', 'decides', 'supersedes'
 // nodeHistory is the node's own change log (who changed what on it), newest first.
 const nodeHistory = (id: string) => getEvents(20, { node: id });
 
+// assignable lists who an item can be assigned-to: every Person and Team.
+const assignable = async () => (await Promise.all([getKind('Person'), getKind('Team')])).flat();
+
 // ContextPanel shows one node's task packet: the item, everything that blocks it (transitively), and
 // its linked neighbours by relation, plus write actions (each one atomic mutate batch) and the node's
-// change history. load, write and history are injectable for tests.
+// change history. load, write, history and people are injectable for tests.
 export function ContextPanel({
   id,
   onBack,
   load = getContext,
   write = mutate,
   history = nodeHistory,
+  people = assignable,
 }: {
   id: string;
   onBack: () => void;
   load?: (id: string) => Promise<Context>;
   write?: (m: Mutation[]) => Promise<unknown>;
   history?: (id: string) => Promise<ChangeEvent[]>;
+  people?: () => Promise<Item[]>;
 }) {
-  const [ctx, setCtx] = useState<Context | null>(null);
-  const [events, setEvents] = useState<ChangeEvent[]>([]);
-  const [error, setError] = useState<string | null>(null);
   const [rev, setRev] = useState(0);
   const [actErr, setActErr] = useState<string | null>(null);
   const [assignee, setAssignee] = useState('');
+  // Status and priority are drafts committed by an explicit Apply: a select fires change on every
+  // keyboard step, which must not write a mutation per arrow press.
+  const [status, setStatus] = useState<string | null>(null);
+  const [priority, setPriority] = useState<string | null>(null);
   const [rel, setRel] = useState(RELATIONS[0]);
   const [target, setTarget] = useState('');
 
-  useEffect(() => {
-    setCtx(null);
-    setError(null);
-    load(id)
-      .then(setCtx)
-      .catch((e) => setError(String(e)));
-  }, [id, load, rev]);
+  // keep: after a write the packet stays on screen while it reloads (no Loading flash per action); the
+  // shell remounts the panel per id, so a kept packet is always this item's.
+  const { data: ctx, error } = useLoad(() => load(id), [id, load, rev], true);
+  const { data: known, error: peopleErr } = useLoad(people, [people]);
 
-  useEffect(() => {
-    setEvents([]);
-    history(id)
-      .then(setEvents)
-      .catch(() => setEvents([])); // history is secondary: the packet still renders without it
-  }, [id, history, rev]);
+  // History is secondary: a failed load leaves it empty and the packet still renders.
+  const events = useLoad(() => history(id).catch((): ChangeEvent[] => []), [id, history, rev], true).data ?? [];
 
   const act = (m: Mutation[]) => {
     setActErr(null);
     write(m)
-      .then(() => setRev((r) => r + 1))
+      .then(() => {
+        setStatus(null);
+        setPriority(null);
+        setRev((r) => r + 1);
+      })
       .catch((e) => setActErr(String(e)));
   };
-  const person = `person/${assignee.trim()}`;
   // Knowledge linked either way (a Plan that documents it, an ADR it depends on), each node once.
   const gather = ctx
     ? ctx.related.filter((r, i, all) => KNOWLEDGE.has(r.item.kind) && all.findIndex((o) => o.item.id === r.item.id) === i)
     : [];
+  // The typed assignee resolves to an existing Person or Team (by id, by title, or as person/<name>, the
+  // authz id convention); only a name matching none creates a Person. Assign waits for the list, so an
+  // existing node is never overwritten by an upsert.
+  // ponytail: a Person created elsewhere after the list loaded would be overwritten; a create-if-absent
+  // mutation op closes that race.
+  const typed = assignee.trim();
+  const match = known?.find((p) => p.id === typed || p.id === `person/${typed}` || p.title.toLowerCase() === typed.toLowerCase());
+  const person = match?.id ?? `person/${typed}`;
 
   return (
     <div {...stylex.props(styles.root)}>
@@ -154,54 +165,83 @@ export function ContextPanel({
               Status, priority and assignee are owned by {ctx.source}; edit them there and the next sync brings them in.
             </p>
           )}
+          {!ctx.source && peopleErr && <p role="alert">Assign is off: the people list did not load ({peopleErr})</p>}
           <div {...stylex.props(styles.actions)}>
             {/* A mirrored item's own fields belong to its source (ADR-0018): no second editor here. */}
             {!ctx.source && (
               <>
                 <label {...stylex.props(styles.dt)} htmlFor="act-status">Status</label>
-                <select
-                  id="act-status"
-                  {...stylex.props(styles.input)}
-                  value={ctx.item.status}
-                  onChange={(e) => act([{ op: 'set-status', id: ctx.item.id, status: e.target.value }])}
-                >
-                  {[...new Set([ctx.item.status, ...STATUSES])].map((v) => (
-                    <option key={v}>{v}</option>
-                  ))}
-                </select>
+                <span {...stylex.props(styles.pair)}>
+                  <select
+                    id="act-status"
+                    {...stylex.props(styles.input)}
+                    value={status ?? ctx.item.status}
+                    onChange={(e) => setStatus(e.target.value)}
+                  >
+                    {[...new Set([ctx.item.status, ...STATUSES])].map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                  <button
+                    {...stylex.props(styles.copy)}
+                    aria-label="Apply status"
+                    disabled={status === null || status === ctx.item.status}
+                    onClick={() => act([{ op: 'set-status', id: ctx.item.id, status: status ?? ctx.item.status }])}
+                  >
+                    Apply
+                  </button>
+                </span>
                 <label {...stylex.props(styles.dt)} htmlFor="act-priority">Priority</label>
-                <select
-                  id="act-priority"
-                  {...stylex.props(styles.input)}
-                  value={ctx.item.priority ?? ''}
-                  onChange={(e) =>
-                    act([{ op: 'merge-payload', id: ctx.item.id, payload: JSON.stringify({ priority: e.target.value }) }])
-                  }
-                >
-                  <option value="">none</option>
-                  {PRIORITIES.map((p) => (
-                    <option key={p}>{p}</option>
-                  ))}
-                </select>
+                <span {...stylex.props(styles.pair)}>
+                  <select
+                    id="act-priority"
+                    {...stylex.props(styles.input)}
+                    value={priority ?? ctx.item.priority ?? ''}
+                    onChange={(e) => setPriority(e.target.value)}
+                  >
+                    <option value="">none</option>
+                    {PRIORITIES.map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </select>
+                  <button
+                    {...stylex.props(styles.copy)}
+                    aria-label="Apply priority"
+                    disabled={priority === null || priority === (ctx.item.priority ?? '')}
+                    onClick={() =>
+                      act([{ op: 'merge-payload', id: ctx.item.id, payload: JSON.stringify({ priority: priority ?? '' }) }])
+                    }
+                  >
+                    Apply
+                  </button>
+                </span>
                 <label {...stylex.props(styles.dt)} htmlFor="act-assignee">Assignee</label>
                 <span {...stylex.props(styles.pair)}>
                   <input
                     id="act-assignee"
+                    list="act-assignees"
                     {...stylex.props(styles.input)}
                     placeholder={ctx.item.assignee ?? 'person name'}
                     value={assignee}
                     onChange={(e) => setAssignee(e.target.value)}
                   />
+                  <datalist id="act-assignees">
+                    {known?.map((p) => (
+                      <option key={p.id} value={p.title}>
+                        {p.kind} {p.id}
+                      </option>
+                    ))}
+                  </datalist>
                   <button
                     {...stylex.props(styles.copy)}
-                    disabled={!assignee.trim()}
+                    disabled={!typed || known === null}
                     onClick={() =>
                       act([
                         // Reassign, not add: drop the current assignee edge(s) in the same atomic batch.
                         ...ctx.related
                           .filter((r) => r.rel === 'assigned-to' && r.dir === 'out' && r.item.id !== person)
                           .map((r) => ({ op: 'remove-edge' as const, src: ctx.item.id, dst: r.item.id, rel: 'assigned-to' })),
-                        { op: 'upsert-node', id: person, kind: 'Person', title: assignee.trim(), status: 'active' },
+                        ...(match ? [] : [{ op: 'upsert-node' as const, id: person, kind: 'Person', title: typed, status: 'active' }]),
                         { op: 'add-edge', src: ctx.item.id, dst: person, rel: 'assigned-to' },
                       ])
                     }

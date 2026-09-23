@@ -1,8 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { getOrder, type Order as OrderResult } from '../lib/api';
+import { getOrder, type Item, type Order as OrderResult } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 
 const styles = stylex.create({
   root: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
@@ -22,30 +23,35 @@ const styles = stylex.create({
   row: { paddingBlock: space.s1, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
   h: { fontWeight: text.weightSemibold, marginTop: space.s4, marginBottom: space.s2 },
   muted: { color: color.muted },
+  open: {
+    fontFamily: font.sans,
+    fontSize: text.bodySmSize,
+    color: color.fg,
+    background: 'none',
+    borderWidth: 0,
+    padding: 0,
+    textAlign: 'left',
+    cursor: 'pointer',
+    textDecoration: { default: 'none', ':hover': 'underline' },
+  },
 });
 
 const KINDS = ['Issue', 'PullRequest', 'Release'];
 
 // Order shows one kind in execution/merge order (prerequisites first) and any items stuck in a cycle.
 // The server's order is kept as-is, so this is a plain numbered list, not the sorting ItemView table.
+// With kind Release it is the release timeline; onSelect opens a row in the drawer.
 export function Order({
   scope = '',
   load = getOrder,
+  onSelect,
 }: {
   scope?: string;
   load?: (kind: string, scope: string) => Promise<OrderResult>;
+  onSelect?: (it: Item) => void;
 }) {
   const [kind, setKind] = useState(KINDS[0]);
-  const [res, setRes] = useState<OrderResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setRes(null);
-    setError(null);
-    load(kind, scope)
-      .then(setRes)
-      .catch((e) => setError(String(e)));
-  }, [kind, scope, load]);
+  const { data: res, error } = useLoad(() => load(kind, scope), [kind, scope, load]);
 
   return (
     <div {...stylex.props(styles.root)}>
@@ -64,7 +70,10 @@ export function Order({
           <ol aria-label="Ordered">
             {res.ordered.map((it) => (
               <li key={it.id} {...stylex.props(styles.row)}>
-                {it.title} <span {...stylex.props(styles.muted)}>({it.status})</span>
+                <button {...stylex.props(styles.open)} onClick={() => onSelect?.(it)}>
+                  {it.title}
+                </button>{' '}
+                <span {...stylex.props(styles.muted)}>({it.status})</span>
               </li>
             ))}
           </ol>

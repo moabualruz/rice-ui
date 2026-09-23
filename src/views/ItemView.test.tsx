@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { ItemView } from './ItemView';
@@ -84,9 +84,51 @@ test('rows sort by status then unblocks, and each status shows its word', async 
 test('the status filter narrows rows, and the empty state resets it', async () => {
   render(<ItemView load={async () => mixed} />);
   await waitFor(() => expect(screen.getByText('ready high')).toBeInTheDocument());
+  expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'Blocked' }));
   expect(screen.queryByText('ready high')).not.toBeInTheDocument();
   expect(screen.getByText('blocked one')).toBeInTheDocument();
+  // The chosen filter is announced, not shown by colour alone.
+  expect(screen.getByRole('button', { name: 'Blocked' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a refetch (new loader, same view) keeps the chosen filter and the rows on screen', async () => {
+  const { rerender } = render(<ItemView load={async () => mixed} />);
+  await waitFor(() => expect(screen.getByText('ready high')).toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: 'Blocked' }));
+
+  let resolve: (v: Item[]) => void = () => {};
+  rerender(<ItemView load={() => new Promise<Item[]>((r) => (resolve = r))} />);
+  // While the refetch is in flight the old rows stay (no Loading flash), still filtered.
+  expect(screen.queryByText('Loading...')).toBeNull();
+  expect(screen.getByText('blocked one')).toBeInTheDocument();
+  expect(screen.queryByText('ready high')).toBeNull();
+
+  resolve([...mixed, { id: 'b2', kind: 'Issue', title: 'blocked two', status: 'blocked', blockedBy: 0, unblocks: 0 }]);
+  await waitFor(() => expect(screen.getByText('blocked two')).toBeInTheDocument());
+  expect(screen.queryByText('ready high')).toBeNull();
+});
+
+test('grouped by Repository: one header per repo, rows under it, unowned rows last; the id line names the repo', async () => {
+  const rows: Item[] = [
+    { id: 'x', kind: 'Plan', title: 'workspace plan', status: 'open', blockedBy: 0, unblocks: 9 },
+    { id: 'w1', kind: 'Issue', title: 'web one', status: 'open', blockedBy: 0, unblocks: 1, repository: 'acme/web' },
+    { id: 'a1', kind: 'Issue', title: 'api one', status: 'open', blockedBy: 0, unblocks: 0, repository: 'acme/api' },
+    { id: 'w2', kind: 'Issue', title: 'web two', status: 'open', blockedBy: 0, unblocks: 5, repository: 'acme/web' },
+  ];
+  const opened: string[] = [];
+  render(<ItemView load={async () => rows} groupByRepository onSelect={(it) => opened.push(it.id)} />);
+  await waitFor(() => expect(screen.getByText('web one')).toBeInTheDocument());
+  const table = screen.getByRole('table');
+  expect(within(table).getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['acme/api', 'acme/web', 'No Repository']);
+  expect(screen.getAllByTestId('item-title').map((e) => e.textContent)).toEqual(['api one', 'web two', 'web one', 'workspace plan']);
+  expect(screen.getByText('w2 · acme/web')).toBeInTheDocument();
+  // Keyboard order follows the grouped order.
+  fireEvent.keyDown(table, { key: 'ArrowDown' });
+  fireEvent.keyDown(table, { key: 'ArrowDown' });
+  fireEvent.keyDown(table, { key: 'Enter' });
+  expect(opened).toEqual(['w2']);
 });
 
 // A live change event refetches the open list (a new load); the status the user picked must survive
@@ -105,7 +147,7 @@ test('a refetch keeps the picked status filter', async () => {
 
 test('arrow keys move the focused row and Enter opens it', async () => {
   const opened: string[] = [];
-  render(<ItemView load={async () => mixed} onSelect={(id) => opened.push(id)} />);
+  render(<ItemView load={async () => mixed} onSelect={(it) => opened.push(it.id)} />);
   await waitFor(() => expect(screen.getByText('ready high')).toBeInTheDocument());
   const table = screen.getByRole('table');
   fireEvent.keyDown(table, { key: 'ArrowDown' }); // first row

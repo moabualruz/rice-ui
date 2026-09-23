@@ -1,9 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
 import { Command } from 'cmdk';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { type Item } from '../lib/api';
-import { color, space, text, font, radius } from '../tokens/tokens.stylex';
+import { color, space, text, font, radius, z } from '../tokens/tokens.stylex';
 
 // A command is one navigable/executable entry in the palette. run() performs the action (navigate to a
 // screen, run an op); label is what the user types against.
@@ -14,11 +14,14 @@ const s = stylex.create({
     position: 'fixed',
     inset: 0,
     backgroundColor: 'rgba(0,0,0,0.4)',
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    paddingTop: '12vh',
-    zIndex: 50,
+    zIndex: z.modal,
+  },
+  content: {
+    position: 'fixed',
+    top: '12vh',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    zIndex: z.command,
   },
   panel: {
     width: '32rem',
@@ -59,28 +62,42 @@ const s = stylex.create({
   meta: { color: color.muted, marginInlineStart: space.s2, fontFamily: font.mono },
 });
 
-// Palette is the cmdk command palette. It is controlled (open/onOpenChange) so a test drives it with no
-// keyboard, and App binds Cmd/Ctrl+K to it. Selecting a command runs it and closes.
+// Palette is the cmdk command palette in cmdk's Radix dialog: a named modal (role=dialog) that traps
+// focus, closes on Esc or an outside click, and returns focus where it was. It is controlled
+// (open/onOpenChange) so a test drives it with no keyboard, and App binds Cmd/Ctrl+K to it. Selecting
+// a command runs it and closes. The dialog portals into container (App's themed shell): the theme is
+// a class on that element, so a portal into document.body would fall back to the default theme.
 export function Palette({
   open,
   onOpenChange,
   commands,
   search,
   onPick,
+  container,
 }: {
   open: boolean;
+  container?: HTMLElement;
   onOpenChange: (open: boolean) => void;
   commands: PaletteCommand[];
   // search finds items as the user types (ADR-0008: the palette is wired to the search op); onPick
   // opens the chosen one.
   search?: (q: string) => Promise<Item[]>;
-  onPick?: (id: string) => void;
+  onPick?: (it: Item) => void;
 }) {
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<Item[]>([]);
+  // Radix returns focus only to a Dialog.Trigger; the palette opens from a hotkey or any button, so it
+  // remembers what had focus and puts it back on close.
+  const opener = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!open) setQuery('');
+    if (open) {
+      opener.current = document.activeElement as HTMLElement | null;
+      return;
+    }
+    setQuery('');
+    opener.current?.focus();
+    opener.current = null;
   }, [open]);
 
   useEffect(() => {
@@ -97,58 +114,61 @@ export function Palette({
     };
   }, [query, search]);
 
-  if (!open) return null;
   return (
-    <div {...stylex.props(s.overlay)} onClick={() => onOpenChange(false)}>
-      <div onClick={(e) => e.stopPropagation()}>
-        <Command {...stylex.props(s.panel)} label="Command palette">
-          <Command.Input
-            {...stylex.props(s.input)}
-            placeholder="Jump to a screen, run an operation, or find an item..."
-            value={query}
-            onValueChange={setQuery}
-            autoFocus
-          />
-          <Command.List {...stylex.props(s.list)}>
-            <Command.Empty {...stylex.props(s.empty)}>No matching commands or items.</Command.Empty>
-            {commands.map((c) => (
+    <Command.Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      label="Command palette"
+      container={container}
+      overlayClassName={stylex.props(s.overlay).className}
+      contentClassName={stylex.props(s.content).className}
+      {...stylex.props(s.panel)}
+    >
+      <Command.Input
+        {...stylex.props(s.input)}
+        placeholder="Jump to a screen, run an operation, or find an item..."
+        value={query}
+        onValueChange={setQuery}
+        autoFocus
+      />
+      <Command.List {...stylex.props(s.list)}>
+        <Command.Empty {...stylex.props(s.empty)}>No matching commands or items.</Command.Empty>
+        {commands.map((c) => (
+          <Command.Item
+            key={c.id}
+            value={c.label}
+            {...stylex.props(s.item)}
+            onSelect={() => {
+              c.run();
+              onOpenChange(false);
+            }}
+          >
+            {c.label}
+          </Command.Item>
+        ))}
+        {items.length > 0 && (
+          <Command.Group heading="Items">
+            {items.map((it) => (
               <Command.Item
-                key={c.id}
-                value={c.label}
+                key={it.id}
+                value={`item ${it.id}`}
+                keywords={[query]}
                 {...stylex.props(s.item)}
                 onSelect={() => {
-                  c.run();
+                  onPick?.(it);
                   onOpenChange(false);
                 }}
               >
-                {c.label}
+                <span>{it.title}</span>
+                <span {...stylex.props(s.meta)}>
+                  {it.kind} {it.id}
+                </span>
               </Command.Item>
             ))}
-            {items.length > 0 && (
-              <Command.Group heading="Items">
-                {items.map((it) => (
-                  <Command.Item
-                    key={it.id}
-                    value={`item ${it.id}`}
-                    keywords={[query]}
-                    {...stylex.props(s.item)}
-                    onSelect={() => {
-                      onPick?.(it.id);
-                      onOpenChange(false);
-                    }}
-                  >
-                    <span>{it.title}</span>
-                    <span {...stylex.props(s.meta)}>
-                      {it.kind} {it.id}
-                    </span>
-                  </Command.Item>
-                ))}
-              </Command.Group>
-            )}
-          </Command.List>
-        </Command>
-      </div>
-    </div>
+          </Command.Group>
+        )}
+      </Command.List>
+    </Command.Dialog>
   );
 }
 

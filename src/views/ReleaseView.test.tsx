@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { ReleaseView } from './ReleaseView';
@@ -71,10 +71,29 @@ test('shows shippable when nothing is open', async () => {
   await waitFor(() => expect(screen.getByText('shippable')).toBeInTheDocument());
 });
 
-test('back button fires onBack', async () => {
+test('back is a keyboard-reachable button that fires onBack, and the progress bar is named', async () => {
   const onBack = vi.fn();
   render(<ReleaseView id="rel/1" onBack={onBack} load={async () => plan} />);
   await waitFor(() => screen.getByText('v0.2'));
-  fireEvent.click(screen.getByText('← Back'));
+  const back = screen.getByRole('button', { name: /Back/ });
+  back.focus();
+  expect(back).toHaveFocus();
+  fireEvent.click(back);
   expect(onBack).toHaveBeenCalledOnce();
+  expect(screen.getByRole('progressbar', { name: 'Release progress' })).toBeInTheDocument();
+});
+
+test('renders the release notes grouped by section: shipped Issues, then the PullRequests that implement them', async () => {
+  const done = (id: string, kind: string, title: string, status: string) => ({ id, kind, title, status, blockedBy: 0, unblocks: 0 });
+  const shipped: ReleasePlan = {
+    ...plan,
+    notes: [
+      { section: 'Added', items: [done('i/1', 'Issue', 'webhook receiver', 'resolved'), done('pr/7', 'PullRequest', 'add the receiver', 'merged')] },
+    ],
+  };
+  render(<ReleaseView id="rel/1" onBack={() => {}} load={async () => shipped} />);
+  const notes = await screen.findByRole('region', { name: 'Release notes' });
+  const added = within(notes).getByRole('list', { name: 'Added' });
+  expect(added).toHaveTextContent('webhook receiver');
+  expect(added).toHaveTextContent('add the receiver');
 });

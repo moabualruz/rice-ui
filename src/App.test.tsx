@@ -1,18 +1,30 @@
-import { act, render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import App from './App';
+import { pathOf } from './test/fetch';
+
+// nav finds a rail entry by its label; entries with a count read "<label> <n>".
+const nav = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}( \\d+)?$`) });
 
 afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
 });
 
+// An empty fleet in the served shape, for stubs that do not exercise the strip.
+const emptyFleet = () =>
+  new Response(JSON.stringify({ machines: [], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }));
+
 // Stub fetch so the list ops return a labelled item per endpoint, and config returns settings.
 function stubApi() {
+  const urls: string[] = [];
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string) => {
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      urls.push(url);
+      if (url === '/api/fleet') return emptyFleet();
       if (url.startsWith('/api/config')) {
         return new Response(
           JSON.stringify({ mode: 'solo', isolation: 'shared', addr: ':8799', storePath: 'x.db', sources: [] }),
@@ -24,6 +36,7 @@ function stubApi() {
       );
     }),
   );
+  return urls;
 }
 
 test('shows the frontier by default and switches screens via the nav', async () => {
@@ -32,19 +45,19 @@ test('shows the frontier by default and switches screens via the nav', async () 
 
   await waitFor(() => expect(screen.getByText('frontier item')).toBeInTheDocument());
 
-  fireEvent.click(screen.getByRole('button', { name: 'Incidents' }));
+  fireEvent.click(nav('Incidents'));
   await waitFor(() => expect(screen.getByText('incidents item')).toBeInTheDocument());
 
-  fireEvent.click(screen.getByRole('button', { name: 'Config' }));
+  fireEvent.click(nav('Config'));
   await waitFor(() => expect(screen.getByText('solo')).toBeInTheDocument());
 });
 
 test('the Failures view renders the failures rows', async () => {
-  stubApi();
+  const urls = stubApi();
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Failures' }));
+  fireEvent.click(nav('Failures'));
   await waitFor(() => expect(screen.getByText('failures item')).toBeInTheDocument());
-  expect(fetch).toHaveBeenCalledWith('/api/failures');
+  expect(urls).toContain('/api/failures');
 });
 
 test('fleetToCards maps FleetHealth to machine cards plus queue and pipelines cards', async () => {
@@ -52,17 +65,27 @@ test('fleetToCards maps FleetHealth to machine cards plus queue and pipelines ca
   const item = (id: string, title: string, status: string) => ({ id, kind: 'Machine', title, status, blockedBy: 0, unblocks: 0 });
   const cards = fleetToCards({
     machines: [
-      { machine: item('agent:mkh-pc', 'mkh-pc', 'up'), runners: [item('r1', 'r1', 'busy')], capabilities: [], health: { cpu: 0.25 }, healthy: true },
-      { machine: item('agent:laptop', 'laptop', 'down'), runners: [], capabilities: [], health: {}, healthy: false },
+      {
+        machine: item('agent:mkh-pc', 'mkh-pc', 'up'),
+        runners: [item('r1', 'r1', 'busy'), item('r2', 'r2', 'idle')],
+        capabilities: ['ci-runner'],
+        health: { cpu: 0.25 },
+        healthy: true,
+        queued: { r1: 2, r2: 0 },
+      },
+      { machine: item('agent:laptop', 'laptop', 'down'), runners: [], capabilities: [], health: {}, healthy: false, queued: {} },
     ],
     queueDepth: 3,
     unhealthy: ['agent:laptop'],
+    pipelines: { running: 1, passed: 4, failed: 0 },
   });
   expect(cards.map((c) => c.label)).toEqual(['mkh-pc', 'laptop', 'runner-queues', 'pipelines']);
-  expect(cards[0].detail).toBe('up · 1 runners · cpu 25%');
+  expect(cards[0]).toMatchObject({ capabilities: ['ci-runner'], healthy: true });
+  expect(cards[0].detail).toBe('up · 2 runners · 2 queued · cpu 25%');
   expect(cards[1].detail).toBe('down · 0 runners');
   expect(cards[2].detail).toBe('3 queued or running');
-  expect(cards[3].detail).toBe('1 need attention');
+  // Pipeline state, not the unhealthy set: a down machine is not a failing pipeline.
+  expect(cards[3].detail).toBe('1 running · 4 passed · 0 failed');
 });
 
 // A fetch stub that records every URL and answers order-by-kind with one row per kind.
@@ -70,8 +93,20 @@ function recordingApi() {
   const urls: string[] = [];
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string) => {
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
       urls.push(url);
+      if (url === '/api/fleet') return emptyFleet();
+      if (url.startsWith('/api/stats')) {
+        const scoped = url.includes('scope=');
+        return new Response(
+          JSON.stringify({ scope: '', total: 9, frontierSize: scoped ? 1 : 2, blocked: 0, openWork: [], byKind: [{ label: 'Issue', n: scoped ? 3 : 5 }], byStatus: [] }),
+        );
+      }
+      if (url === '/api/frontier?scope=workspace%2F1') {
+        const row = (id: string, title: string, repository?: string) => ({ id, kind: 'Issue', title, status: 'open', blockedBy: 0, unblocks: 0, repository });
+        return new Response(JSON.stringify({ items: [row('i/2', 'loose plan'), row('i/1', 'repo work', 'Repository one')] }));
+      }
       if (url.startsWith('/api/order')) {
         const q = new URLSearchParams(url.split('?')[1]);
         const k = q.get('kind') ?? '';
@@ -82,6 +117,13 @@ function recordingApi() {
         const id = new URLSearchParams(url.split('?')[1]).get('id') ?? '';
         const node = { id, kind: 'Issue', title: 'graph root', status: 'open', blockedBy: 0, unblocks: 0 };
         return new Response(JSON.stringify({ root: id, depth: 2, nodes: [node], edges: [] }));
+      }
+      if (url.startsWith('/api/release/')) {
+        const id = decodeURIComponent(url.slice('/api/release/'.length));
+        const release = { id, kind: 'Release', title: 'release plan title', status: 'active', blockedBy: 0, unblocks: 0 };
+        return new Response(
+          JSON.stringify({ release, status: 'active', total: 0, done: 0, open: 0, shippable: false, remaining: [], contents: [], notes: [] }),
+        );
       }
       if (url.startsWith('/api/context/')) {
         const id = decodeURIComponent(url.slice('/api/context/'.length));
@@ -104,13 +146,72 @@ test('the shell has the unified regions and nav groups', async () => {
   expect(screen.getByRole('main')).toBeInTheDocument();
 });
 
+test('the scope tree nests each Repository under its Workspace and is keyboard operable', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  const tree = screen.getByRole('tree', { name: 'Scope' });
+  const repo = await within(tree).findByRole('treeitem', { name: 'Repository one' });
+  expect(repo).toHaveAttribute('aria-level', '3');
+  expect(within(tree).getByRole('treeitem', { name: 'Workspace one' })).toHaveAttribute('aria-level', '2');
+  expect(urls).toContain('/api/order?kind=Repository&scope=workspace%2F1');
+
+  const all = within(tree).getByRole('treeitem', { name: 'All workspaces' });
+  expect(all).toHaveAttribute('aria-selected', 'true');
+  all.focus();
+  fireEvent.keyDown(tree, { key: 'ArrowDown' });
+  expect(within(tree).getByRole('treeitem', { name: 'Workspace one' })).toHaveFocus();
+  fireEvent.keyDown(tree, { key: 'ArrowDown' });
+  expect(repo).toHaveFocus();
+  fireEvent.keyDown(tree, { key: 'Enter' });
+  expect(repo).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('Repository one / Ready frontier');
+});
+
+test('with a saved scope no longer in the tree, the tree is still reachable by Tab', async () => {
+  localStorage.setItem('rice.scope', 'workspace/gone');
+  recordingApi();
+  render(<App />);
+  const tree = screen.getByRole('tree', { name: 'Scope' });
+  await within(tree).findByRole('treeitem', { name: 'Repository one' });
+  expect(within(tree).getByRole('treeitem', { name: 'All workspaces' })).toHaveAttribute('tabindex', '0');
+});
+
+test('rail entries show their counts for the current scope', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  await waitFor(() => expect(nav('Issues')).toHaveTextContent('5'));
+  expect(nav('Ready frontier')).toHaveTextContent('2');
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  await waitFor(() => expect(nav('Issues')).toHaveTextContent('3'));
+  expect(urls).toContain('/api/stats?scope=workspace%2F1');
+});
+
+test('at workspace scope the frontier is grouped by Repository', async () => {
+  recordingApi();
+  render(<App />);
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  const table = await screen.findByRole('table');
+  await waitFor(() => expect(within(table).getByText('repo work')).toBeInTheDocument());
+  const headers = within(table).getAllByRole('rowheader').map((h) => h.textContent);
+  expect(headers).toEqual(['Repository one', 'No Repository']);
+});
+
+test('below the rail breakpoint a menu button opens the rail, and choosing an entry closes it', async () => {
+  recordingApi();
+  render(<App />);
+  const menu = screen.getByRole('button', { name: 'Menu' });
+  expect(menu).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(menu);
+  expect(menu).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.click(nav('Order'));
+  expect(menu).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('an entity entry lists that kind, filtered to the chosen scope', async () => {
   const urls = recordingApi();
   render(<App />);
-  await waitFor(() => expect(screen.getByRole('option', { name: 'Workspace: Workspace one' })).toBeInTheDocument());
-
-  fireEvent.change(screen.getByLabelText('Scope'), { target: { value: 'workspace/1' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  fireEvent.click(nav('Issues'));
   await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
   expect(urls).toContain('/api/order?kind=Issue&scope=workspace%2F1');
   expect(localStorage.getItem('rice.scope')).toBe('workspace/1'); // the scope survives reloads
@@ -119,20 +220,37 @@ test('an entity entry lists that kind, filtered to the chosen scope', async () =
 test('selecting a row opens the context drawer beside the list', async () => {
   recordingApi();
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+  fireEvent.click(nav('Issues'));
   await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
   fireEvent.click(screen.getByText('Issue one'));
   await waitFor(() => expect(screen.getByRole('complementary', { name: 'Context packet' })).toHaveTextContent('ctx title'));
   expect(screen.getByText('Issue one')).toBeInTheDocument(); // the list stays in the main view
 });
 
+test('opening another item starts the drawer clean: no draft carries over from the previous one', async () => {
+  recordingApi();
+  render(<App />);
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'All workspaces' }));
+  fireEvent.click(nav('Order'));
+  fireEvent.click(await screen.findByText('Issue one'));
+  await screen.findByText('Next steps');
+  fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
+  fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
+
+  fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'PullRequest' } });
+  fireEvent.click(await screen.findByText('PullRequest one'));
+  await waitFor(() => expect(screen.getByText('pullrequest/1', { selector: 'dd' })).toBeInTheDocument());
+  expect(screen.getByLabelText('Status')).toHaveValue('open');
+  expect(screen.getByLabelText('Assignee')).toHaveValue('');
+});
+
 test('opening Graph with an item selected centers the graph on it', async () => {
   const urls = recordingApi();
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+  fireEvent.click(nav('Issues'));
   await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
   fireEvent.click(screen.getByText('Issue one'));
-  fireEvent.click(screen.getByRole('button', { name: 'Graph' }));
+  fireEvent.click(nav('Graph'));
   await waitFor(() => expect(urls).toContain('/api/graph?id=issue%2F1&depth=2'));
   await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeInTheDocument());
 });
@@ -157,16 +275,96 @@ test('a /api/watch change event refetches the open list', async () => {
 
   act(() => source!.onmessage!({ data: '{"kind":"set-status"}' }));
   await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(2));
+  // The bottom fleet strip follows the same stream (agent heartbeats, runner changes).
+  expect(urls.filter((u) => u === '/api/fleet')).toHaveLength(2);
+});
+
+test('a failing fleet request shows an error in the strip, not an empty fleet', async () => {
+  const urls = recordingApi();
+  const ok = fetch;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => (pathOf(input) === '/api/fleet' ? new Response('down', { status: 502 }) : ok(input))),
+  );
+  render(<App />);
+  const strip = screen.getByRole('contentinfo');
+  await waitFor(() => expect(within(strip).getByRole('alert')).toHaveTextContent('fleet request failed: 502'));
+  expect(within(strip).queryByText('No fleet cards.')).toBeNull();
+  expect(urls).toContain('/api/frontier');
 });
 
 test('Order and Activity are reachable from the rail', async () => {
   const urls = recordingApi();
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Order' }));
+  fireEvent.click(nav('Order'));
   await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
   expect(urls).toContain('/api/order?kind=Issue');
-  fireEvent.click(screen.getByRole('button', { name: 'Activity' }));
+  fireEvent.click(nav('Activity'));
   await waitFor(() => expect(urls).toContain('/api/events?limit=50'));
+});
+
+test('an Order row opens the drawer: a Release opens its plan, any other kind its context packet', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  fireEvent.click(nav('Order'));
+  fireEvent.click(await screen.findByText('Issue one'));
+  const drawer = () => screen.getByRole('complementary', { name: 'Context packet' });
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx title'));
+
+  fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'Release' } });
+  fireEvent.click(await screen.findByText('Release one'));
+  await waitFor(() => expect(drawer()).toHaveTextContent('release plan title'));
+  expect(urls).toContain('/api/release/release%2F1');
+});
+
+test('Dashboards draws the graph-count tiles and bars from stats and fleet with no metrics backend', async () => {
+  const urls: string[] = [];
+  const it = (id: string, status: string) => ({ id, kind: 'Runner', title: id, status, blockedBy: 0, unblocks: 0 });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      urls.push(url);
+      if (url.startsWith('/api/stats'))
+        return new Response(
+          JSON.stringify({
+            scope: '',
+            total: 11,
+            frontierSize: 4,
+            blocked: 2,
+            openWork: [{ label: 'PullRequest', n: 3 }],
+            byKind: [{ label: 'Issue', n: 8 }, { label: 'PullRequest', n: 3 }],
+            byStatus: [{ label: 'open', n: 7 }],
+          }),
+        );
+      if (url === '/api/fleet')
+        return new Response(
+          JSON.stringify({
+            machines: [{ machine: { ...it('m', 'up'), kind: 'Machine' }, runners: [it('r1', 'busy'), it('r2', 'offline')], capabilities: [], health: {}, healthy: true, queued: {} }],
+            queueDepth: 0,
+            unhealthy: ['r2'],
+            pipelines: { running: 1, passed: 3, failed: 1 },
+          }),
+        );
+      if (url.startsWith('/api/metrics')) return new Response('metrics backend not configured', { status: 503 });
+      return new Response(JSON.stringify({ items: [] }));
+    }),
+  );
+  render(<App />);
+  fireEvent.click(nav('Dashboards'));
+  const tile = (name: string) => screen.getByText(name, { selector: 'dt' }).parentElement!;
+  await waitFor(() => expect(tile('Ready')).toHaveTextContent('4'));
+  expect(tile('Blocked')).toHaveTextContent('2');
+  expect(tile('Runners online')).toHaveTextContent('1 of 2');
+  expect(tile('Pipeline pass')).toHaveTextContent('75%');
+  // The fleet tiles say they are fleet-wide: they sit beside scoped counts.
+  expect(tile('Pipeline pass')).toHaveTextContent('latest run per workflow, fleet-wide');
+  expect(tile('Runners online')).toHaveTextContent('fleet-wide');
+  expect(tile('Open PullRequests')).toHaveTextContent('3');
+  expect(within(screen.getByRole('figure', { name: 'Nodes by kind' })).getByText('Issue')).toBeInTheDocument();
+  expect(within(screen.getByRole('figure', { name: 'Nodes by status' })).getByText('open')).toBeInTheDocument();
+  expect(screen.getByText(/No metrics backend configured/)).toBeInTheDocument();
+  expect(urls).toContain('/api/stats');
 });
 
 test('theme and mode switch the shell and persist', async () => {
@@ -182,4 +380,52 @@ test('theme and mode switch the shell and persist', async () => {
   expect(shell.dataset.mode).toBe('light');
   expect(localStorage.getItem('rice.theme')).toBe('terminal');
   expect(localStorage.getItem('rice.mode')).toBe('light');
+});
+
+test('the command palette opens inside the themed shell, so it takes the chosen theme', async () => {
+  localStorage.setItem('rice.mode', 'light');
+  recordingApi();
+  const { container } = render(<App />);
+  const shell = container.firstElementChild as HTMLElement;
+  fireEvent.keyDown(window, { key: 'k', metaKey: true });
+  const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
+  expect(shell.contains(dialog)).toBe(true);
+  expect(dialog.closest('[data-mode]')).toHaveAttribute('data-mode', 'light');
+});
+
+test('scopeTree lists each Repository once, under the innermost Workspace listing it', async () => {
+  const { scopeTree } = await import('./App');
+  const it = (id: string, kind: string) => ({ id, kind, title: id, status: 'active', blockedBy: 0, unblocks: 0 });
+  const [outer, inner] = [it('ws/outer', 'Workspace'), it('ws/inner', 'Workspace')];
+  const [r, s2, t] = [it('repo/r', 'Repository'), it('repo/s', 'Repository'), it('repo/t', 'Repository')];
+  // inner is part-of outer, so outer's transitive lookup also lists inner's repo/r.
+  const rows = scopeTree([outer, inner], [r, s2, t], [[r, s2], [r]]);
+  expect(rows.map((x) => `${x.level} ${x.id}`)).toEqual(['1 ', '2 ws/outer', '3 repo/s', '2 ws/inner', '3 repo/r', '2 repo/t']);
+});
+
+test('after a scope change the rail and Dashboards never show the previous scope\'s counts', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      if (url === '/api/fleet') return emptyFleet();
+      if (url === '/api/stats')
+        return new Response(JSON.stringify({ scope: '', total: 9, frontierSize: 2, blocked: 0, openWork: [], byKind: [{ label: 'Issue', n: 5 }], byStatus: [] }));
+      if (url.startsWith('/api/stats')) return new Response('stats down', { status: 500 });
+      if (url.startsWith('/api/order')) {
+        const k = new URLSearchParams(url.split('?')[1]).get('kind') ?? '';
+        const row = { id: `${k.toLowerCase()}/1`, kind: k, title: `${k} one`, status: 'open', blockedBy: 0, unblocks: 0 };
+        return new Response(JSON.stringify({ ordered: [row], cyclic: [] }));
+      }
+      return new Response(JSON.stringify({ items: [] }));
+    }),
+  );
+  render(<App />);
+  fireEvent.click(nav('Dashboards'));
+  await waitFor(() => expect(screen.getByText('Ready', { selector: 'dt' })).toBeInTheDocument());
+  expect(nav('Issues')).toHaveTextContent('5');
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  await screen.findByRole('alert');
+  expect(screen.queryByText('Ready', { selector: 'dt' })).toBeNull();
+  expect(nav('Issues')).not.toHaveTextContent('5');
 });

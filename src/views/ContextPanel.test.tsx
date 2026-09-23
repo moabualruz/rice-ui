@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 
 import { ContextPanel } from './ContextPanel';
@@ -36,6 +36,18 @@ test('renders item, blockers, and related', async () => {
   expect(screen.getByText('Issue: blocker', { exact: false })).toBeInTheDocument();
   expect(screen.getByText('depends-on', { selector: 'span' })).toBeInTheDocument();
   expect(screen.getAllByText(/a decision/).length).toBeGreaterThan(0);
+});
+
+test('a late answer for a previously selected id never replaces the current packet', async () => {
+  const pending: Record<string, (c: Context) => void> = {};
+  const load = (id: string) => new Promise<Context>((r) => (pending[id] = r));
+  const { rerender } = render(<ContextPanel id="iss/a" onBack={() => {}} load={load} />);
+  rerender(<ContextPanel id="iss/b" onBack={() => {}} load={load} />);
+  const packet = (id: string, title: string): Context => ({ ...ctx, item: { ...ctx.item, id, title } });
+  await act(async () => pending['iss/b'](packet('iss/b', 'chosen second')));
+  await act(async () => pending['iss/a'](packet('iss/a', 'chosen first')));
+  expect(screen.getAllByText(/chosen second/).length).toBeGreaterThan(0);
+  expect(screen.queryByText(/chosen first/)).toBeNull();
 });
 
 test('back button fires onBack', async () => {
@@ -99,21 +111,55 @@ test('copy packet JSON copies exactly the six contract fields', async () => {
 
 describe('actions', () => {
   // Each action is one mutate batch; on success the packet reloads.
-  async function setup(write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }))) {
+  const person = (id: string, title: string, kind = 'Person') => ({ id, kind, title, status: 'active', blockedBy: 0, unblocks: 0 });
+  const known = [person('person/mkh', 'mkh'), person('person/claude', 'claude (agent)'), person('team/core', 'core', 'Team')];
+
+  async function setup(write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 })), people = async () => known) {
     const load = vi.fn(async () => ctx);
-    render(<ContextPanel id="iss/1" onBack={() => {}} load={load} write={write} />);
+    render(<ContextPanel id="iss/1" onBack={() => {}} load={load} write={write} people={people} />);
     await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
     return { write, load };
   }
 
-  test('set status writes set-status and reloads', async () => {
+  test('choosing a status writes nothing until Apply; Apply writes set-status and reloads', async () => {
     const { write, load } = await setup();
-    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'in-review' } });
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } }); // e.g. arrow-key stepping
+    expect(write).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Apply status' }));
     await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+    expect(write).toHaveBeenCalledTimes(1);
     expect(write).toHaveBeenCalledWith([{ op: 'set-status', id: 'iss/1', status: 'done' }]);
   });
 
-  test('assign upserts the Person and adds an assigned-to edge in one batch', async () => {
+  test('assigning an existing Person or Team only links it: no upsert, so its node is never overwritten', async () => {
+    const { write } = await setup();
+    expect(screen.getByLabelText('Assignee')).toHaveAttribute('list');
+    for (const [typed, id] of [['mkh', 'person/mkh'], ['Claude (agent)', 'person/claude'], ['core', 'team/core']]) {
+      write.mockClear();
+      fireEvent.change(await screen.findByLabelText('Assignee'), { target: { value: typed } }); // the packet reloads after each write
+      fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
+      await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
+      expect(write).toHaveBeenCalledWith([{ op: 'add-edge', src: 'iss/1', dst: id, rel: 'assigned-to' }]);
+    }
+  });
+
+  test('Assign waits for the people list, so an unknown lookup never overwrites a Person', async () => {
+    await setup(undefined, () => new Promise(() => {}));
+    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'mkh' } });
+    expect(screen.getByRole('button', { name: 'Assign' })).toBeDisabled();
+  });
+
+  test('a failed people list says why Assign is off instead of leaving it silently disabled', async () => {
+    await setup(undefined, async () => {
+      throw new Error('people down');
+    });
+    expect(await screen.findByText(/people down/)).toHaveAttribute('role', 'alert');
+    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'mkh' } });
+    expect(screen.getByRole('button', { name: 'Assign' })).toBeDisabled();
+  });
+
+  test('a new name creates the Person once and adds an assigned-to edge in one batch', async () => {
     const { write } = await setup();
     fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
     fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
@@ -127,6 +173,8 @@ describe('actions', () => {
   test('set priority merges only the priority key (other payload keys survive)', async () => {
     const { write } = await setup();
     fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'P0' } });
+    expect(write).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Apply priority' }));
     await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
     expect(write).toHaveBeenCalledWith([{ op: 'merge-payload', id: 'iss/1', payload: '{"priority":"P0"}' }]);
   });
@@ -142,7 +190,7 @@ describe('actions', () => {
       ],
     };
     const write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }));
-    render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => withBob} write={write} />);
+    render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => withBob} write={write} people={async () => []} />);
     await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
     fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
     fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
@@ -182,6 +230,7 @@ describe('actions', () => {
       }),
     );
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply status' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('mutate failed: 403'));
     expect(screen.getByText('Next steps')).toBeInTheDocument();
   });
