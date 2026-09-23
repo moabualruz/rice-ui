@@ -27,20 +27,51 @@ const s = stylex.create({
 });
 
 // toFlow maps a service Graph onto React Flow nodes/edges with a radial layout.
+// Ring geometry: hop d sits on ring d around the root. RING is the gap between rings; SLOT is the arc
+// each node needs (a ~150px label box plus air), so a crowded ring grows its radius instead of
+// overlapping labels.
+const CENTER = { x: 300, y: 220 };
+const RING = 230;
+const SLOT = 200;
+
 export function toFlow(g: Graph): { nodes: Node[]; edges: Edge[] } {
-  const others = g.nodes.filter((n) => n.id !== g.root);
-  const nodes: Node[] = g.nodes.map((n) => {
-    if (n.id === g.root) {
-      return { id: n.id, position: { x: 300, y: 220 }, data: { label: `${n.kind}: ${n.title}` } };
+  // Hop distance from the root over edges in either direction (breadth first).
+  const hops = new Map<string, number>([[g.root, 0]]);
+  for (let frontier = [g.root], d = 1; frontier.length; d++) {
+    const next: string[] = [];
+    for (const e of g.edges)
+      for (const [a, b] of [[e.src, e.dst], [e.dst, e.src]])
+        if (frontier.includes(a) && !hops.has(b)) {
+          hops.set(b, d);
+          next.push(b);
+        }
+    frontier = next;
+  }
+  const outer = Math.max(0, ...hops.values()) + 1; // a node no edge reaches still gets a ring
+  const rings = new Map<number, string[]>();
+  for (const n of g.nodes) {
+    const d = hops.get(n.id) ?? outer;
+    rings.set(d, [...(rings.get(d) ?? []), n.id]);
+  }
+  const position = new Map<string, { x: number; y: number }>();
+  let radius = 0;
+  for (const d of [...rings.keys()].sort((a, b) => a - b)) {
+    const ids = rings.get(d)!;
+    if (d === 0) {
+      ids.forEach((id) => position.set(id, CENTER));
+      continue;
     }
-    const i = others.findIndex((o) => o.id === n.id);
-    const angle = (2 * Math.PI * i) / Math.max(others.length, 1);
-    return {
-      id: n.id,
-      position: { x: 300 + 220 * Math.cos(angle), y: 220 + 180 * Math.sin(angle) },
-      data: { label: `${n.kind}: ${n.title}` },
-    };
-  });
+    radius = Math.max(radius + RING, (ids.length * SLOT) / (2 * Math.PI));
+    ids.forEach((id, i) => {
+      const angle = (2 * Math.PI * i) / ids.length + d * 0.35; // offset rings so spokes do not align
+      position.set(id, { x: CENTER.x + radius * Math.cos(angle), y: CENTER.y + radius * Math.sin(angle) });
+    });
+  }
+  const nodes: Node[] = g.nodes.map((n) => ({
+    id: n.id,
+    position: position.get(n.id)!,
+    data: { label: `${n.kind}: ${n.title}` },
+  }));
   const edges: Edge[] = g.edges.map((e, i) => ({
     id: `e${i}`,
     source: e.src,
