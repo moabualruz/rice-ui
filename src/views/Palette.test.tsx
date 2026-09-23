@@ -175,3 +175,26 @@ test('with a query typed, the last Items row opens every result on the search pa
   expect(onSeeAll).toHaveBeenCalledWith('webhook');
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });
+
+test('a suggested item the search finds again is listed and opens on Enter', async () => {
+  // The item is first shown as a suggestion (empty query), then returned by the server search for a
+  // query its id does not contain: it must stay listed (the server matched it) and Enter must open it.
+  const it = { id: 'iss:142', kind: 'Issue', title: 'Add GitLab forge adapter', status: 'open', blockedBy: 0, unblocks: 0 };
+  const onPick = vi.fn();
+  render(<Palette open onOpenChange={() => {}} commands={[]} suggest={async () => [it]} search={async () => [it]} onPick={onPick} />);
+  await screen.findByText('Add GitLab forge adapter');
+  const input = screen.getByPlaceholderText(/Search items/);
+  fireEvent.change(input, { target: { value: 'GitLab' } });
+  await waitFor(() => expect(screen.getByRole('option', { name: /Add GitLab forge adapter/ })).toHaveAttribute('aria-selected', 'true'));
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(onPick).toHaveBeenCalledWith(it);
+});
+
+test('with no item hit the marked row is the selection Enter runs', async () => {
+  const onSeeAll = vi.fn();
+  render(<Palette open onOpenChange={() => {}} commands={[]} search={async () => []} onSeeAll={onSeeAll} />);
+  fireEvent.change(screen.getByPlaceholderText(/Search items/), { target: { value: 'zzz' } });
+  await waitFor(() => expect(screen.getByRole('option', { name: /See all results for "zzz"/ })).toHaveAttribute('aria-selected', 'true'));
+  fireEvent.keyDown(screen.getByPlaceholderText(/Search items/), { key: 'Enter' });
+  expect(onSeeAll).toHaveBeenCalledWith('zzz');
+});

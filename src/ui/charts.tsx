@@ -29,7 +29,8 @@ const s = stylex.create({
   },
   fill: { display: 'block', height: '100%', borderRadius: t.rPill },
   cat1: { backgroundColor: t.cat1 },
-  spark: { display: 'block', overflow: 'visible' },
+  // Shrinks, never overflows, when a phone-width tile's delta leaves it less than its 80px.
+  spark: { display: 'block', overflow: 'visible', flexShrink: 1, minWidth: 0 },
   sparkLine: { fill: 'none', stroke: t.cat1, strokeWidth: 1.5, strokeLinejoin: 'round', strokeLinecap: 'round' },
   sparkDot: { fill: t.cat1, stroke: t.bg, strokeWidth: 1.5 },
 });

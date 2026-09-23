@@ -153,7 +153,9 @@ export function Palette({
   const keys = [...work.map((it) => `item ${it.id}`), ...(seeAll ? [seeAll] : []), ...(onScope ? scopes.map((sc) => `scope ${sc.title} ${sc.id}`) : []), ...people.map((it) => `person ${it.id}`), ...commands.map((c) => c.label)];
   const selected = keys.includes(value) ? value : (keys[0] ?? '');
   const row = (key: string, icon: string, name: string, group: string, onSelect: () => void, keywords?: string[]) => (
-    <Command.Item key={key} value={key} keywords={keywords} onSelect={onSelect} {...stylex.props(s.item, selected === key && s.on)}>
+    // cmdk keeps an item's keywords from its first render while its value is unchanged, so a row the server
+    // matched is keyed by the query too: it remounts with the query as its keyword instead of a stale one.
+    <Command.Item key={keywords ? `${key} ${query}` : key} value={key} keywords={keywords} onSelect={onSelect} {...stylex.props(s.item, selected === key && s.on)}>
       <Icon name={icon} xstyle={s.icon} />
       <span {...stylex.props(s.nm)}>{name}</span>
       <span {...stylex.props(s.g)}>{group}</span>

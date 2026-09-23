@@ -92,7 +92,7 @@ const s = stylex.create({
 });
 
 export type ScopeRow = { id: string; title: string; kind: string; level: number };
-export type NavEntry = { id: string; label: string; group: string; icon: string; count?: number };
+export type NavEntry = { id: string; label: string; group: string; icon: string; count?: number; kind?: string };
 
 const BADGE: Record<string, string> = { Workspace: 'WS', Repository: 'REPO' };
 
@@ -194,6 +194,7 @@ export function Rail({
                   <a
                     href={`#/${encodeURIComponent(n.id)}`}
                     aria-current={view === n.id ? 'page' : undefined}
+                    data-kind={n.kind}
                     onClick={(e) => {
                       e.preventDefault();
                       onGo(n.id);

@@ -228,6 +228,13 @@ test('grouped by Repository: one header per repo with its counts, unowned rows l
   expect(screen.getByLabelText('opened')).toHaveTextContent('w1');
 });
 
+test('a list with no Repository on any row is not grouped', async () => {
+  const rows: Item[] = [{ id: 'p1', kind: 'Project', title: 'Control plane v1', status: 'open', blockedBy: 0, unblocks: 0 }];
+  render(<Harness load={async () => rows} groupByRepository />);
+  await screen.findByText('Control plane v1');
+  expect(within(screen.getByRole('table')).queryAllByRole('rowheader')).toEqual([]);
+});
+
 test('arrow keys move the selection and focus, Home and End jump, Enter opens it, other keys pass through', async () => {
   render(<Harness load={async () => mixed} />);
   await screen.findByText('ready high');
@@ -347,4 +354,14 @@ test("the view's own head actions render beside the title, on plain lists and be
   render(<ItemView load={async () => items} frontier actions={<button>Declare incident</button>} />);
   expect(await screen.findByRole('button', { name: 'Declare incident' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Grab next ready/ })).toBeInTheDocument();
+});
+
+test('the Status header keeps its name but takes the phone mark-only style its neighbours do not', async () => {
+  render(<ItemView load={async () => items} title="Issues" />);
+  await screen.findByText('wire the adapter');
+  const label = (name: string) => screen.getByRole('columnheader', { name }).querySelector('span')!;
+  expect(label('Status').textContent).toBe('Status');
+  expect(label('Status').className).not.toBe('');
+  expect(label('Kind').className).toBe('');
+  expect(label('Blockers').className).toBe('');
 });

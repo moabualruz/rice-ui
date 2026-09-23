@@ -129,6 +129,8 @@ const b = stylex.create({
     placeItems: 'center',
     width: '34px',
     height: '34px',
+    // A 34px hit target even in a crowded flex row (the phone top bar), where it would shrink to its icon.
+    flexShrink: 0,
     padding: 0,
     borderWidth: 0,
     borderRadius: t.rMd,

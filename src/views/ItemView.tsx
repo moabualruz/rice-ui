@@ -67,6 +67,9 @@ const s = stylex.create({
   sortIcon: { transform: 'rotate(90deg)', display: 'none' },
   sortOn: { display: 'block' },
   sortDesc: { transform: 'rotate(-90deg)' },
+  // On phones the Status column is 44px and shows marks only, so its header word would run into
+  // BLOCKERS: it goes visually (font-size 0 keeps it for screen readers), as the cells' words do.
+  markOnly: { fontSize: { default: null, [bp.small]: 0 } },
   td: {
     padding: t.sp4,
     borderBottomWidth: '1px',
@@ -186,6 +189,7 @@ export function ItemView({
   grab: grabNext = grabTop,
   actions,
   kindFacets = false,
+  selectFirst = false,
 }: {
   load: () => Promise<Item[]>;
   title?: string;
@@ -210,6 +214,9 @@ export function ItemView({
   actions?: React.ReactNode;
   // kindFacets shows the kind filter as segments with a count per kind (the search results page).
   kindFacets?: boolean;
+  // selectFirst: when the rows arrive, a selection that is not one of them gives way to the first row (a
+  // new search's top hit, not the packet left over from the previous view). Later picks are kept.
+  selectFirst?: boolean;
 }) {
   const [rev, setRev] = useState(0);
   // keep: a live refetch (a new load) keeps the rows on screen; App keys ItemView on view and scope, so
@@ -244,8 +251,11 @@ export function ItemView({
   const ofKind = all.filter((r) => kind === 'all' || (kind === 'deps' ? r.it.blockedBy > 0 : r.it.kind === kind));
   const filtered = ofKind.filter((r) => !filter || r.st.word === filter);
   const sorted = sort ? [...filtered].sort((a, b) => (sort.desc ? -1 : 1) * byCol[sort.col](a, b) || designOrder(a, b)) : filtered;
-  // Grouping keeps the order inside each Repository (a stable sort by repo, unowned last).
-  const rows = groupByRepository
+  // Grouping keeps the order inside each Repository (a stable sort by repo, unowned last). A list whose
+  // rows carry no Repository at all (Projects, People) is not grouped: one "No Repository" header says
+  // nothing.
+  const grouped = groupByRepository && all.some((r) => r.it.repository);
+  const rows = grouped
     ? [...sorted].sort((a, b) => Number(!a.it.repository) - Number(!b.it.repository) || (a.it.repository ?? '').localeCompare(b.it.repository ?? ''))
     : sorted;
   const ready = all.filter((r) => r.st.word === 'Ready');
@@ -256,6 +266,9 @@ export function ItemView({
   useEffect(() => {
     if (autoSelect && !selectedId && first) onSelect?.(first, false);
   }, [autoSelect, selectedId, first?.id]);
+  useEffect(() => {
+    if (selectFirst && first && !rows.some((r) => r.it.id === selectedId)) onSelect?.(first, false);
+  }, [selectFirst, first?.id]);
 
   // Grab next ready: the server claims the top ready item in scope for the caller (POST /api/grab) and
   // the packet opens on it (DESIGN.md section 3).
@@ -459,7 +472,7 @@ export function ItemView({
                   return (
                     <th key={c} scope="col" aria-sort={on ? (sort.desc ? 'descending' : 'ascending') : undefined} {...stylex.props(s.th, hide(h))}>
                       <button type="button" onClick={() => setSort(on && sort.desc ? null : { col: c, desc: on })} {...stylex.props(s.thBtn, right && s.thR, on && s.thOn)}>
-                        <span>{label}</span>
+                        <span {...stylex.props(c === 'status' && s.markOnly)}>{label}</span>
                         <Icon name="i-chev" size={10} xstyle={[s.sortIcon, on && s.sortOn, on && sort.desc && s.sortDesc]} />
                       </button>
                     </th>
@@ -470,7 +483,7 @@ export function ItemView({
             <tbody ref={body}>
               {rows.map(({ it, st }, i) => {
                 const repo = it.repository ?? '';
-                const group = groupByRepository && (i === 0 || rows[i - 1].it.repository !== it.repository);
+                const group = grouped && (i === 0 || rows[i - 1].it.repository !== it.repository);
                 const inRepo = group ? rows.filter((r) => r.it.repository === it.repository) : [];
                 const on = it.id === selectedId;
                 return (

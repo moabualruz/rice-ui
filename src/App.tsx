@@ -468,7 +468,7 @@ export default function App() {
       </>
     );
 
-  const railNav: NavEntry[] = allNav.map((n) => ({ id: n.id, label: n.label, group: n.group, icon: n.icon, count: countFor(n) }));
+  const railNav: NavEntry[] = allNav.map((n) => ({ id: n.id, label: n.label, group: n.group, icon: n.icon, count: countFor(n), kind: n.kind }));
   // A machine's packet also lists its measured facts (platform, disks, live IO) from the fleet op.
   const selectedMachine = selected?.kind === 'Machine' ? fleet.data?.machines?.find((m) => m.machine.id === selected.id) : undefined;
   // A runner's packet says why it is offline or stopped (the fleet op's runnerState).

@@ -37,6 +37,7 @@ test('ArrowDown in the field selects and focuses the first result; Enter then op
     </main>,
   );
   await screen.findAllByTestId('item-title');
+  onSelect.mockClear();
   const field = screen.getByRole('searchbox', { name: 'Search' });
   fireEvent.keyDown(field, { key: 'a' });
   expect(onSelect).not.toHaveBeenCalled();
@@ -50,5 +51,16 @@ test('ArrowDown with no results table leaves the field alone', async () => {
   render(<SearchView q="nothing" onQuery={() => {}} search={async () => []} onSelect={onSelect} />);
   await screen.findByText('No match for "nothing"');
   fireEvent.keyDown(screen.getByRole('searchbox', { name: 'Search' }), { key: 'ArrowDown' });
+  expect(onSelect).not.toHaveBeenCalled();
+});
+
+test('the top hit replaces a selection left over from another view; a hit already selected stays', async () => {
+  const onSelect = vi.fn();
+  const { unmount } = render(<SearchView q="webhook" onQuery={() => {}} search={async () => hits} selectedId="iss/elsewhere" onSelect={onSelect} />);
+  await waitFor(() => expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'iss/1' }), false));
+  unmount();
+  onSelect.mockClear();
+  render(<SearchView q="webhook" onQuery={() => {}} search={async () => hits} selectedId="spec/1" onSelect={onSelect} />);
+  await screen.findAllByTestId('item-title');
   expect(onSelect).not.toHaveBeenCalled();
 });

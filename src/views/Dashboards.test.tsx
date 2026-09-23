@@ -211,3 +211,16 @@ test('the edges chart draws the scope overview by relation, and reads empty, loa
   fireEvent.click(within(chart).getByRole('button', { name: 'Try again' }));
   expect(await within(chart).findByRole('img', { name: 'Dependency edges by relation per Repository' })).toBeInTheDocument();
 });
+
+test('with runner and pull request history those two tiles get a signed delta and a sparkline too', async () => {
+  const load = async () => series(4, (i) => ({ runnersOnline: [3, 3, 4, 3][i], openPullRequests: [2, 3, 3, 5][i] }));
+  render(<Dashboards stats={stats} fleet={fleet} load={load} loadEdges={noEdges} />);
+  const strip = screen.getByRole('region', { name: 'Headline numbers' });
+  const runners = within(strip).getByRole('button', { name: /^Runners online/ });
+  await waitFor(() => expect(runners).toHaveTextContent('-1 vs last wk'));
+  expect(runners).toHaveTextContent('1 / 2');
+  expect(runners.querySelector('svg')).not.toBeNull();
+  const prs = within(strip).getByRole('button', { name: /^Open PullRequests/ });
+  expect(prs).toHaveTextContent('+2 vs last wk');
+  expect(prs.querySelector('svg')).not.toBeNull();
+});

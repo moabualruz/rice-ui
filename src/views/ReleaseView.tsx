@@ -40,7 +40,10 @@ const s = stylex.create({
   pk: { marginTop: t.sp8 },
   h3: { display: 'flex', alignItems: 'center', gap: t.sp4, marginTop: 0, marginBottom: t.sp4 },
   progress: { display: 'grid', gap: t.sp3, fontSize: t.fs1, color: t.fg2 },
-  list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: t.sp2 },
+  // minmax(0, 1fr): a grid item is as wide as its content by default, so a long title pushed the row
+  // past the drawer's edge instead of truncating.
+  list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: t.sp2 },
+  fixed: { flexShrink: 0 },
   open: {
     display: 'flex',
     alignItems: 'center',
@@ -150,9 +153,13 @@ export function ReleaseView({
                 <li key={it.id}>
                   <button type="button" onClick={() => onOpen?.(it)} {...stylex.props(s.open)}>
                     <Icon name={kindIcon(it.kind)} />
-                    <span {...stylex.props(x.mono)}>{shortId(it.id)}</span>
-                    <span {...stylex.props(x.truncate)}>{it.title}</span>
-                    <Status tone={rs.tone} word={rs.word} />
+                    <span {...stylex.props(x.mono, s.fixed)}>{shortId(it.id)}</span>
+                    <span title={it.title} {...stylex.props(x.truncate)}>
+                      {it.title}
+                    </span>
+                    <span {...stylex.props(s.fixed)}>
+                      <Status tone={rs.tone} word={rs.word} />
+                    </span>
                   </button>
                 </li>
               );

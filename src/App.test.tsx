@@ -253,6 +253,7 @@ test('rail entries and tree rows show their counts for the scope; a crumb re-sco
   const urls = recordingApi();
   render(<App />);
   await waitFor(() => expect(nav('Issues')).toHaveTextContent('5'));
+  expect(nav('Issues')).toHaveAttribute('data-kind', 'Issue');
   expect(nav('Ready frontier')).toHaveTextContent('2');
   await waitFor(() => expect(within(tree()).getByRole('treeitem', { name: /^All workspaces/ })).toHaveTextContent('ALL6'));
   expect(await treeitem('Workspace one')).toHaveTextContent('WS3');

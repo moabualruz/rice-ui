@@ -215,6 +215,26 @@ export function byRelation(related: Related[]): [string, Related[]][] {
   return [...out];
 }
 
+// decisionLog is an ADR's supersedes chain (research 22: the decision log IS that chain), newest first:
+// the ADRs superseding it, itself, then the ones it supersedes, one packet read per step.
+// ponytail: follows the first supersedes link each way, capped at 20; a branching log shows one line.
+export async function decisionLog(ctx: Context, load: (id: string) => Promise<Context>): Promise<Item[]> {
+  const seen = new Set([ctx.item.id]);
+  const walk = async (from: Context, dir: 'in' | 'out') => {
+    const out: Item[] = [];
+    for (let c = from, i = 0; i < 20; i++) {
+      const next = c.related.find((r) => r.rel === 'supersedes' && r.dir === dir && !seen.has(r.item.id))?.item;
+      if (!next) break;
+      seen.add(next.id);
+      out.push(next);
+      c = await load(next.id);
+    }
+    return out;
+  };
+  const [newer, older] = await Promise.all([walk(ctx, 'in'), walk(ctx, 'out')]);
+  return [...newer.reverse(), ctx.item, ...older];
+}
+
 // nodeHistory is the node's own change log (who changed what on it), newest first.
 const nodeHistory = (id: string) => getEvents(20, { node: id });
 // assignable lists who an item can be assigned-to: every Person and Team.
@@ -271,6 +291,7 @@ export function ContextPanel({
   // History is secondary: a failed load leaves it empty and the packet still renders.
   const events = useLoad(() => history(id).catch((): ChangeEvent[] => []), [id, history, rev], true).data ?? [];
   const sim = useLoad(() => similar(id), [id, similar]);
+  const log = useLoad(() => (ctx?.item.kind === 'ADR' ? decisionLog(ctx, load) : Promise.resolve(null)), [ctx, load]).data;
 
   // The link target is picked by searching titles and ids, not typed from memory.
   useEffect(() => {
@@ -476,6 +497,30 @@ export function ContextPanel({
       )}
         </>
       )}
+      {log &&
+        section(
+          'Decision log',
+          log.length,
+          <ol {...stylex.props(s.links)}>
+            {log.map((d) =>
+              d.id === it.id ? (
+                <li key={d.id} {...stylex.props(s.li)}>
+                  <span {...stylex.props(s.link)}>
+                    <span {...stylex.props(s.rel)}>this decision</span>
+                    <span {...stylex.props(s.lt)}>
+                      <Icon name={kindIcon(d.kind)} />
+                      <span {...stylex.props(x.mono)}>{shortId(d.id)}</span>
+                      <span {...stylex.props(x.truncate)}>{d.title}</span>
+                    </span>
+                    <span {...stylex.props(s.ls)}>{statusOf(d).word}</span>
+                  </span>
+                </li>
+              ) : (
+                linkRow('log' + d.id, 'supersedes', d, log.indexOf(d) < log.findIndex((l) => l.id === it.id) ? 'newer' : 'older')
+              ),
+            )}
+          </ol>,
+        )}
       {page && ctx.related.length === 0 && section('Linked', 0, <p {...stylex.props(s.note)}>No links yet.</p>)}
       {section('Similar', sim.data?.length ?? '', similarBody)}
 

@@ -399,3 +399,32 @@ test('a node page with no edges says so', async () => {
   render(panel({ id: 'team/x', load: async () => ({ ...nodeCtx('Team', 'team/x'), related: [] }) }));
   await waitFor(() => expect(section('Linked')).toHaveTextContent('No links yet.'));
 });
+
+test("an ADR's Decision log walks its supersedes chain, newest first, marking this one", async () => {
+  const adr = (id: string, rel: Context['related']): Context => ({ item: it_(id, 'ADR', `decision ${id}`, 'resolved'), blockers: [], related: rel, links: [], steps: [], gather: [] });
+  const chain: Record<string, Context> = {
+    'adr/2': adr('adr/2', [{ rel: 'supersedes', dir: 'out', item: it_('adr/1', 'ADR', 'decision adr/1', 'resolved') }]),
+    'adr/1': adr('adr/1', [
+      { rel: 'supersedes', dir: 'in', item: it_('adr/2', 'ADR', 'decision adr/2', 'resolved') },
+      { rel: 'supersedes', dir: 'out', item: it_('adr/0', 'ADR', 'decision adr/0', 'resolved') },
+    ]),
+    'adr/0': adr('adr/0', [{ rel: 'supersedes', dir: 'in', item: it_('adr/1', 'ADR', 'decision adr/1', 'resolved') }]),
+  };
+  const onOpen = vi.fn();
+  render(panel({ id: 'adr/1', load: async (id) => chain[id], onOpen }));
+  const log = await screen.findByRole('region', { name: 'Decision log' });
+  await waitFor(() => expect(within(log).getAllByRole('listitem')).toHaveLength(3));
+  expect(within(log).getAllByRole('listitem').map((l) => l.textContent)).toEqual([
+    expect.stringContaining('decision adr/2'),
+    expect.stringMatching(/this decision.*decision adr\/1/),
+    expect.stringContaining('decision adr/0'),
+  ]);
+  fireEvent.click(within(log).getByRole('button', { name: /decision adr\/0/ }));
+  expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'adr/0' }));
+});
+
+test('only an ADR has a Decision log', async () => {
+  render(panel());
+  await screen.findByRole('heading', { level: 2, name: 'the work' });
+  expect(screen.queryByRole('region', { name: 'Decision log' })).toBeNull();
+});

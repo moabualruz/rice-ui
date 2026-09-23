@@ -71,7 +71,7 @@ const slug = (s: string) =>
 // SaveView saves the open list (op, kind, scope, status filter) as a new view through POST /api/views
 // as the signed-in user: a saved view is not configuration, so it takes no admin key. The server adds
 // it to the file (an existing id is refused), so views this page never saw survive; the saved view
-// applies to the rail at once and to the server on restart.
+// applies to the rail at once, and the server lists it from then on (a reload keeps it).
 export function SaveView({
   base,
   scope,

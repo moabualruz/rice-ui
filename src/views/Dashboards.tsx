@@ -229,6 +229,8 @@ export function Dashboards({
   const bl = col((b) => b.blocked);
   const pass = col((b) => (b.ciPassRate === undefined ? undefined : b.ciPassRate * 100));
   const merged = col((b) => b.merged);
+  const live = col((b) => b.runnersOnline);
+  const openPr = col((b) => b.openPullRequests);
   const change = (vs: number[]) => (vs.length > 1 ? vs[vs.length - 1] - vs[vs.length - 2] : null);
   const passNow = hist.data?.summary?.ciPassRate;
   const delta =(v: number | null, goodUp: boolean, unit = 'vs last wk') =>
@@ -255,7 +257,14 @@ export function Dashboards({
           ) : (
             '-'
           ),
-          row: <span {...stylex.props(s.delta, runners.length - online ? s.bad : s.flat)}>{fleet ? `${runners.length - online} offline · fleet-wide` : 'loading fleet'}</span>,
+          row: live.length ? (
+            <>
+              {delta(change(live), true)}
+              <Spark values={live} />
+            </>
+          ) : (
+            <span {...stylex.props(s.delta, runners.length - online ? s.bad : s.flat)}>{fleet ? `${runners.length - online} offline · fleet-wide` : 'loading fleet'}</span>
+          ),
           drill: () => onDrill?.('Runner'),
         },
         {
@@ -276,7 +285,12 @@ export function Dashboards({
           id: 'prs',
           label: 'Open PullRequests',
           value: countOf(st.openWork, 'PullRequest'),
-          row: merged.length ? (
+          row: openPr.length ? (
+            <>
+              {delta(change(openPr), false)}
+              <Spark values={openPr} />
+            </>
+          ) : merged.length ? (
             <>
               <span {...stylex.props(s.delta, s.flat)}>{merged[merged.length - 1]} merged last wk</span>
               <Spark values={merged} />

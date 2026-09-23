@@ -42,6 +42,14 @@ test('remaining items are buttons that open them', async () => {
   expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'i/9' }));
 });
 
+test('a remaining title truncates inside the drawer and keeps the full title as its tooltip', async () => {
+  render(<ReleaseView id="rel/1" load={async () => plan} gate={hold} />);
+  const remaining = await screen.findByRole('region', { name: 'Remaining' });
+  const title = within(remaining).getByTitle('last thing');
+  expect(title).toHaveTextContent('last thing');
+  expect(title.className).not.toBe('');
+});
+
 test('release notes are grouped by section', async () => {
   const notes = { ...plan, notes: [{ section: 'Added' as const, items: [it('i/1', 'Issue', 'webhook receiver', 'resolved'), it('pr/7', 'PullRequest', 'add the receiver', 'merged')] }] };
   render(<ReleaseView id="rel/1" load={async () => notes} gate={hold} />);
