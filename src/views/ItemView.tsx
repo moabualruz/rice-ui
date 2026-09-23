@@ -98,8 +98,8 @@ export type Status = { word: string; mark: string; tone: Tone; rank: number };
 // statusOf maps an item onto the design's status set. The mark shape differs per status so the state
 // reads without colour: circle ready, half circle in progress, diamond in review, square blocked.
 // Fleet and people kinds have their own state words (Machine up/down/stale/unknown, Runner
-// idle/busy/offline, Person active); reading them as work ("Ready", "In progress") contradicted the
-// fleet strip.
+// idle/busy/offline/stopped, Person active); reading them as work ("Ready", "In progress")
+// contradicted the fleet strip.
 const FLEET_STATUS: Record<string, Status> = {
   up: { word: 'Up', mark: '●', tone: 'ready', rank: 0 },
   idle: { word: 'Idle', mark: '●', tone: 'ready', rank: 0 },
@@ -108,6 +108,8 @@ const FLEET_STATUS: Record<string, Status> = {
   down: { word: 'Down', mark: '■', tone: 'blocked', rank: 3 },
   stale: { word: 'Stale', mark: '■', tone: 'blocked', rank: 3 },
   offline: { word: 'Offline', mark: '■', tone: 'blocked', rank: 3 },
+  // A runner the manager keeps off on purpose: not a fault, so it reads as settled, not blocked.
+  stopped: { word: 'Stopped', mark: '○', tone: 'done', rank: 4 },
 };
 
 // Incidents follow their response lifecycle (ADR-0017): an open one needs a responder and sorts first,
