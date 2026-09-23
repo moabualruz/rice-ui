@@ -63,18 +63,18 @@ test('a configured saved view appears in the rail and applies its filter', async
   await waitFor(() => expect(screen.getByText('iss/free title')).toBeInTheDocument());
 });
 
-// Saving the open list sends only the new view through the bearer-guarded PUT; the server upserts it
-// by id into the file, so views this page never saw (saved before a reload, or in another tab) stay.
-test('save as view sends the op, kind, scope and filter as a single-view patch', async () => {
+// Saving the open list adds the one new view through POST /api/views as the signed-in user: a saved
+// view is not configuration, so the form asks for no admin key.
+test('save as view sends the op, kind, scope and filter as one new view, with no key', async () => {
   const save = vi.fn(async () => ({}));
   const onSaved = vi.fn();
   render(<SaveView base={{ op: 'order', kind: 'Issue' }} scope="workspace/1" filter="Blocked" save={save} onSaved={onSaved} />);
+  expect(screen.queryByLabelText(/token/i)).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('View name'), { target: { value: 'My blocked work' } });
-  fireEvent.change(screen.getByLabelText('Token'), { target: { value: 'tok' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save view' }));
   const saved = { id: 'my-blocked-work', title: 'My blocked work', op: 'order', kind: 'Issue', scope: 'workspace/1', status: 'Blocked' };
   await waitFor(() => expect(onSaved).toHaveBeenCalledWith(saved));
-  expect(save).toHaveBeenCalledWith({ views: [saved] }, 'tok');
+  expect(save).toHaveBeenCalledWith(saved);
   expect(screen.getByRole('status')).toHaveTextContent('Saved');
 });
 

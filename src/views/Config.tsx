@@ -38,8 +38,9 @@ const EDITABLE = [
 ] as const;
 
 // Config shows the running configuration (no secret values) and an edit form that saves the edited keys
-// through the bearer-guarded PUT /api/config; saved values apply on the next restart. The token lives in component
-// state only, never in storage. load and save are injectable so tests make no network calls.
+// through PUT /api/config, guarded by the admin key (RICE_ADMIN_TOKEN, never the ingest token); saved
+// values apply on the next restart. The key lives in component state only, never in storage. load and
+// save are injectable so tests make no network calls.
 export function Config({
   load = getConfig,
   loadDeps = getDeps,
@@ -109,7 +110,7 @@ export function Config({
           </label>
         ))}
         <label {...stylex.props(styles.row)}>
-          <span {...stylex.props(styles.key)}>Token</span>
+          <span {...stylex.props(styles.key)}>Admin key</span>
           <input
             type="password"
             autoComplete="off"

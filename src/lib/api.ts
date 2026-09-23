@@ -199,9 +199,9 @@ export async function getEvents(limit = 50, filter: { node?: string; actor?: str
   return (await data(client.GET('/api/events', { params: { query } }), 'events')).events ?? [];
 }
 
-// putConfig persists settings through the bearer-guarded PUT /api/config, which patches the file: only
-// the keys sent are replaced (the contract's SettingsPatch). The token is passed per call and never
-// stored.
+// putConfig persists settings through the admin-key-guarded PUT /api/config, which patches the file:
+// only the keys sent are replaced (the contract's SettingsPatch). The key (RICE_ADMIN_TOKEN) is passed
+// per call and never stored.
 export async function putConfig(cfg: Partial<Settings>, token: string): Promise<Settings> {
   const { data: body, error, response } = await client.PUT('/api/config', {
     body: cfg,
@@ -209,6 +209,14 @@ export async function putConfig(cfg: Partial<Settings>, token: string): Promise<
   });
   if (!body) throw new Error(`config save failed: ${response.status} ${String(error ?? '').trim()}`);
   return filledSettings(body);
+}
+
+// saveView adds one saved view through POST /api/views as the signed-in user (no key: a view is not
+// configuration). An id that exists is refused (409).
+export async function saveView(v: SavedView): Promise<SavedView> {
+  const { data: body, error, response } = await client.POST('/api/views', { body: v });
+  if (!body) throw new Error(`view save failed: ${response.status} ${String(error ?? '').trim()}`);
+  return body;
 }
 
 // watch subscribes to the server's change stream (GET /api/watch, Server-Sent Events) and calls onEvent

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { getContext, getFrontier, getMetricsRange, getOrder, getReleasePlan, mutate, putConfig, searchItems, watch } from './api';
+import { getContext, getFrontier, getMetricsRange, getOrder, getReleasePlan, mutate, putConfig, saveView, searchItems, watch } from './api';
 import { pathOf } from '../test/fetch';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -104,6 +104,16 @@ test('putConfig sends only the patch as JSON and fills the saved lists', async (
   expect(saved).toMatchObject({ sources: [], slos: [], views: [] });
   expect(calls[0].req?.headers.get('Content-Type')).toBe('application/json');
   expect(await calls[0].req?.json()).toEqual({ views: [{ id: 'v', title: 'V', op: 'frontier' }] });
+});
+
+test('saveView posts the one view as the signed-in user, with no key, and surfaces a conflict', async () => {
+  const calls = stubFetch('view ready exists\n', 409);
+  const v = { id: 'ready', title: 'Ready', op: 'frontier' };
+  await expect(saveView(v)).rejects.toThrow('view save failed: 409 view ready exists');
+  expect(calls[0].req?.method).toBe('POST');
+  expect(calls[0].path).toBe('/api/views');
+  expect(calls[0].req?.headers.get('Authorization')).toBeNull();
+  expect(await calls[0].req?.json()).toEqual(v);
 });
 
 test('watch fires on every change event (any kind) and is a no-op without EventSource', () => {

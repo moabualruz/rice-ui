@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { getConfig, getKind, listOp, putConfig, type Item, type ListOp, type SavedView, type Settings } from '../lib/api';
+import { getConfig, getKind, listOp, saveView, type Item, type ListOp, type SavedView } from '../lib/api';
 
 // Saved views are config (`views:`, research 22; a board is a saved View, ADR-0006): each runs one list
 // op, optionally pinned to a scope and kind, and opens with its status filter preset. The rail lists
@@ -55,25 +55,24 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-// SaveView saves the open list (op, kind, scope, status filter) as a view through the bearer-guarded
-// PUT /api/config, sending only the new view: the server upserts it by id into the file, so views this
-// page never saw survive. The token lives in component state only; the saved view applies to the rail
-// at once and to the server on restart.
+// SaveView saves the open list (op, kind, scope, status filter) as a new view through POST /api/views
+// as the signed-in user: a saved view is not configuration, so it takes no admin key. The server adds
+// it to the file (an existing id is refused), so views this page never saw survive; the saved view
+// applies to the rail at once and to the server on restart.
 export function SaveView({
   base,
   scope,
   filter,
   onSaved,
-  save = putConfig,
+  save = saveView,
 }: {
   base: { op: string; kind?: string };
   scope: string;
   filter: string | null;
   onSaved: (v: SavedView) => void;
-  save?: (patch: Partial<Settings>, token: string) => Promise<unknown>;
+  save?: (v: SavedView) => Promise<unknown>;
 }) {
   const [title, setTitle] = useState('');
-  const [token, setToken] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const submit = (e: React.FormEvent) => {
@@ -86,7 +85,7 @@ export function SaveView({
       ...(scope && { scope }),
       ...(filter && { status: filter }),
     };
-    save({ views: [v] }, token)
+    save(v)
       .then(() => {
         onSaved(v);
         setMsg({ ok: true, text: 'Saved; listed under Views.' });
@@ -102,17 +101,7 @@ export function SaveView({
           View name{' '}
           <input {...stylex.props(styles.input)} value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
-        <label>
-          Token{' '}
-          <input
-            type="password"
-            autoComplete="off"
-            {...stylex.props(styles.input)}
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-          />
-        </label>
-        <button type="submit" {...stylex.props(styles.input)} disabled={!token || !slug(title)}>
+        <button type="submit" {...stylex.props(styles.input)} disabled={!slug(title)}>
           Save view
         </button>
         {msg && <p role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
