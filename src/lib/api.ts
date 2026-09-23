@@ -98,7 +98,14 @@ export const isDone = (status: string) => DONE_STATUSES.includes(status.toLowerC
 // linked neighbours (deps/ADRs/plans) - the "what to do, what blocks it, what to gather" view.
 export async function getContext(id: string): Promise<Context> {
   const body = await data(client.GET('/api/context/{id}', { params: { path: { id } } }), 'context');
-  return { ...body, blockers: body.blockers ?? [], related: body.related ?? [], links: body.links ?? [] };
+  return {
+    ...body,
+    blockers: body.blockers ?? [],
+    related: body.related ?? [],
+    links: body.links ?? [],
+    steps: body.steps ?? [],
+    gather: body.gather ?? [],
+  };
 }
 
 // searchItems runs the full-text search op (title or id), optionally within a scope, for the palette.

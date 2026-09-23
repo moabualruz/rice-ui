@@ -9,6 +9,8 @@ const ctx: Context = {
   blockers: [{ id: 'iss/0', kind: 'Issue', title: 'blocker', status: 'open', blockedBy: 0, unblocks: 1 }],
   related: [{ rel: 'depends-on', dir: 'out', item: { id: 'adr/1', kind: 'ADR', title: 'a decision', status: 'open', blockedBy: 0, unblocks: 0 } }],
   links: [],
+  steps: [],
+  gather: [],
 };
 
 test('incoming links show their direction and feed the gather list with external docs', async () => {
