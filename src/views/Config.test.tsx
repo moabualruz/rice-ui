@@ -37,13 +37,13 @@ test('shows an alert when the config load fails', async () => {
 
 // Only the edited keys are sent: PUT patches the file, and echoing the served values back would bake
 // env overrides (RICE_STORE_PATH, ...) into it.
-test('edits and saves only the changed keys through PUT with the token, never persisting it', async () => {
+test('edits and saves only the changed keys through PUT with the admin key, never persisting it', async () => {
   const save = vi.fn(async (c: Partial<Settings>) => c);
   render(<Config load={async () => settings} loadDeps={async () => []} save={save} />);
   await screen.findByRole('form', { name: 'Edit configuration' });
 
   fireEvent.change(screen.getByLabelText('Mode'), { target: { value: 'team' } });
-  fireEvent.change(screen.getByLabelText('Token'), { target: { value: 's3cret' } });
+  fireEvent.change(screen.getByLabelText('Admin key'), { target: { value: 's3cret' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'));
@@ -57,7 +57,7 @@ test('a rejected save shows the error inline', async () => {
   });
   render(<Config load={async () => settings} loadDeps={async () => []} save={save} />);
   await screen.findByRole('form', { name: 'Edit configuration' });
-  fireEvent.change(screen.getByLabelText('Token'), { target: { value: 'bad' } });
+  fireEvent.change(screen.getByLabelText('Admin key'), { target: { value: 'bad' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('401 unauthorized'));
 });

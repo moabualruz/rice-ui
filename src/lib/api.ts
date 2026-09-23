@@ -193,9 +193,9 @@ export async function getEvents(limit = 50, filter: { node?: string; actor?: str
   return (await data(client.GET('/api/events', { params: { query } }), 'events')).events ?? [];
 }
 
-// putConfig persists settings through the bearer-guarded PUT /api/config (not in the huma spec, so raw
-// fetch), which patches the file: only the keys sent are replaced. The token is passed per call and
-// never stored.
+// putConfig persists settings through the admin-key-guarded PUT /api/config (not in the huma spec, so
+// raw fetch), which patches the file: only the keys sent are replaced. The key (RICE_ADMIN_TOKEN) is
+// passed per call and never stored.
 export async function putConfig(cfg: Partial<Settings>, token: string): Promise<Settings> {
   const res = await fetch('/api/config', {
     method: 'PUT',
@@ -204,6 +204,18 @@ export async function putConfig(cfg: Partial<Settings>, token: string): Promise<
   });
   if (!res.ok) throw new Error(`config save failed: ${res.status} ${(await res.text()).trim()}`);
   return (await res.json()) as Settings;
+}
+
+// saveView adds one saved view through POST /api/views as the signed-in user (no key: a view is not
+// configuration). An id that exists is refused (409).
+export async function saveView(v: SavedView): Promise<SavedView> {
+  const res = await fetch('/api/views', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(v),
+  });
+  if (!res.ok) throw new Error(`view save failed: ${res.status} ${(await res.text()).trim()}`);
+  return (await res.json()) as SavedView;
 }
 
 // watch subscribes to the server's change stream (GET /api/watch, Server-Sent Events) and calls onEvent
