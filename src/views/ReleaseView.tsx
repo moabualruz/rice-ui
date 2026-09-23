@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
-import { color, space, font, text, radius } from '../tokens/tokens.stylex';
+import { t } from '../tokens/tokens.stylex';
 import { getReleasePlan, mutate, type Mutation, type ReleasePlan } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 
@@ -12,32 +12,32 @@ import { useLoad } from '../lib/useLoad';
 // follow-up); this shows the current standing straight from ReleasePlan.
 const s = stylex.create({
   back: {
-    fontFamily: font.sans,
-    fontSize: text.bodySmSize,
-    color: color.accent,
-    background: 'none',
+    fontFamily: t.fontBody,
+    fontSize: t.fs2,
+    color: t.accent,
+    backgroundColor: 'transparent',
     borderWidth: 0,
     paddingInline: 0,
-    marginBottom: space.s4,
+    marginBottom: t.sp6,
     cursor: 'pointer',
   },
-  h: { fontFamily: font.sans, fontSize: text.h3Size, fontWeight: text.weightSemibold, margin: 0, marginBottom: space.s2 },
-  meta: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.muted, marginBottom: space.s4 },
+  h: { fontFamily: t.fontBody, fontSize: t.fs3, fontWeight: t.fwAnnounce, margin: 0, marginBottom: t.sp4 },
+  meta: { fontFamily: t.fontBody, fontSize: t.fs2, color: t.fg2, marginBottom: t.sp6 },
   barOuter: {
     height: '0.75rem',
-    backgroundColor: color.surface,
-    borderRadius: radius.sm,
+    backgroundColor: t.surface,
+    borderRadius: t.rSm,
     overflow: 'hidden',
-    marginBottom: space.s2,
+    marginBottom: t.sp4,
   },
-  barInner: { height: '100%', backgroundColor: color.accent },
-  count: { fontFamily: font.sans, fontSize: text.bodySmSize, marginBottom: space.s4 },
-  ship: { color: color.accent, fontWeight: text.weightMedium },
-  block: { color: color.muted },
-  item: { fontFamily: font.sans, fontSize: text.bodySmSize, paddingBlock: space.s1 },
-  msg: { color: color.muted, fontFamily: font.sans, fontSize: text.bodySmSize, paddingBlock: space.s3 },
-  section: { fontFamily: font.sans, fontSize: text.bodySmSize, fontWeight: text.weightSemibold, marginBlock: space.s2 },
-  promote: { fontFamily: font.sans, fontSize: text.bodySmSize, cursor: 'pointer', marginBottom: space.s4 },
+  barInner: { height: '100%', backgroundColor: t.accent },
+  count: { fontFamily: t.fontBody, fontSize: t.fs2, marginBottom: t.sp6 },
+  ship: { color: t.accent, fontWeight: t.fwEmph },
+  block: { color: t.fg2 },
+  item: { fontFamily: t.fontBody, fontSize: t.fs2, paddingBlock: t.sp2 },
+  msg: { color: t.fg2, fontFamily: t.fontBody, fontSize: t.fs2, paddingBlock: t.sp5 },
+  section: { fontFamily: t.fontBody, fontSize: t.fs2, fontWeight: t.fwAnnounce, marginBlock: t.sp4 },
+  promote: { fontFamily: t.fontBody, fontSize: t.fs2, cursor: 'pointer', marginBottom: t.sp6 },
 });
 
 export function ReleaseView({

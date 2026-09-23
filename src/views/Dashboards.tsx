@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { color, space, font, text, radius } from '../tokens/tokens.stylex';
+import { t } from '../tokens/tokens.stylex';
 import { countOf, type FleetHealth, type Stats } from '../lib/api';
 import { Fleet } from './Fleet';
 
@@ -12,19 +12,19 @@ import { Fleet } from './Fleet';
 // ponytail: tiles show the current value only; the design's delta and sparkline need snapshotted
 // history (the same follow-up as the release burndown).
 const s = stylex.create({
-  tiles: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(9rem, 1fr))', gap: space.s3, margin: 0, marginBottom: space.s6 },
-  tile: { borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: radius.md, padding: space.s3 },
-  dt: { color: color.muted, fontFamily: font.sans, fontSize: text.bodySmSize },
+  tiles: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(9rem, 1fr))', gap: t.sp5, margin: 0, marginBottom: t.sp8 },
+  tile: { borderWidth: '1px', borderStyle: 'solid', borderColor: t.border, borderRadius: t.rMd, padding: t.sp5 },
+  dt: { color: t.fg2, fontFamily: t.fontBody, fontSize: t.fs2 },
   note: { margin: 0 },
-  dd: { margin: 0, fontFamily: font.display, fontSize: text.h3Size, fontWeight: text.weightSemibold, fontVariantNumeric: 'tabular-nums' },
-  charts: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(18rem, 1fr))', gap: space.s6, marginBottom: space.s6 },
-  figure: { margin: 0, fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
-  caption: { fontWeight: text.weightSemibold, marginBottom: space.s2 },
-  row: { display: 'grid', gridTemplateColumns: '8rem 1fr 3rem', gap: space.s2, alignItems: 'center', paddingBlock: space.s1 },
-  track: { height: '0.6rem', backgroundColor: color.bgSubtle, borderRadius: radius.sm, overflow: 'hidden' },
-  bar: { height: '100%', backgroundColor: color.accent },
+  dd: { margin: 0, fontFamily: t.fontDisplay, fontSize: t.fs3, fontWeight: t.fwAnnounce, fontVariantNumeric: 'tabular-nums' },
+  charts: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(18rem, 1fr))', gap: t.sp8, marginBottom: t.sp8 },
+  figure: { margin: 0, fontFamily: t.fontBody, fontSize: t.fs2, color: t.fg },
+  caption: { fontWeight: t.fwAnnounce, marginBottom: t.sp4 },
+  row: { display: 'grid', gridTemplateColumns: '8rem 1fr 3rem', gap: t.sp4, alignItems: 'center', paddingBlock: t.sp2 },
+  track: { height: '0.6rem', backgroundColor: t.surface2, borderRadius: t.rSm, overflow: 'hidden' },
+  bar: { height: '100%', backgroundColor: t.accent },
   num: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
-  msg: { color: color.muted, fontFamily: font.sans, fontSize: text.bodySmSize },
+  msg: { color: t.fg2, fontFamily: t.fontBody, fontSize: t.fs2 },
 });
 
 // tiles maps the stats and fleet rollups onto the design's five tiles: label, value, and a note on the

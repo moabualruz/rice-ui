@@ -1,23 +1,26 @@
 import { afterEach, expect, test } from 'vitest';
 
-import { THEMES, loadThemePref, saveThemePref, themeStyles } from './theme';
-import * as tokens from '../tokens/tokens.stylex';
+import { THEMES, applyTheme, loadThemePref } from './theme';
 
-afterEach(() => localStorage.clear());
+afterEach(() => {
+  localStorage.clear();
+  delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.mode;
+});
 
 test('three themes, observatory first (the default)', () => {
   expect(THEMES).toEqual(['observatory', 'atelier', 'terminal']);
 });
 
-test('each theme+mode resolves to its own colour theme and the theme display face', () => {
-  expect(themeStyles('observatory', 'dark')).toEqual([tokens.observatoryDark, tokens.observatoryDisplay]);
-  expect(themeStyles('atelier', 'light')).toEqual([tokens.atelierLight, tokens.atelierDisplay]);
-  expect(themeStyles('terminal', 'dark')).toEqual([tokens.terminalDark, tokens.terminalDisplay]);
+test('applying a theme sets it on <html>, where the colour roles key off it', () => {
+  applyTheme({ theme: 'atelier', mode: 'light' });
+  expect(document.documentElement.dataset.theme).toBe('atelier');
+  expect(document.documentElement.dataset.mode).toBe('light');
 });
 
 test('preference defaults to observatory/dark and survives a reload', () => {
   expect(loadThemePref()).toEqual({ theme: 'observatory', mode: 'dark' });
-  saveThemePref({ theme: 'terminal', mode: 'light' });
+  applyTheme({ theme: 'terminal', mode: 'light' });
   expect(loadThemePref()).toEqual({ theme: 'terminal', mode: 'light' });
 });
 

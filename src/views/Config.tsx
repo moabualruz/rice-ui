@@ -1,32 +1,32 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
-import { color, space, font, text, radius } from '../tokens/tokens.stylex';
+import { t } from '../tokens/tokens.stylex';
 import { getConfig, getDeps, putConfig, type DepStatus, type Settings } from '../lib/api';
 
 const styles = stylex.create({
-  root: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
+  root: { fontFamily: t.fontBody, fontSize: t.fs2, color: t.fg },
   row: {
     display: 'flex',
-    gap: space.s3,
-    paddingBlock: space.s2,
+    gap: t.sp5,
+    paddingBlock: t.sp4,
     borderBottomWidth: '1px',
     borderBottomStyle: 'solid',
-    borderBottomColor: color.line,
+    borderBottomColor: t.border,
   },
-  key: { fontWeight: text.weightMedium, minWidth: '8rem' },
-  h: { fontSize: text.bodySize, fontWeight: text.weightSemibold, marginTop: space.s6, marginBottom: space.s2 },
+  key: { fontWeight: t.fwEmph, minWidth: '8rem' },
+  h: { fontSize: t.fs2, fontWeight: t.fwAnnounce, marginTop: t.sp8, marginBottom: t.sp4 },
   input: {
-    fontFamily: font.sans,
-    fontSize: text.bodySmSize,
-    paddingBlock: space.s1,
-    paddingInline: space.s2,
+    fontFamily: t.fontBody,
+    fontSize: t.fs2,
+    paddingBlock: t.sp2,
+    paddingInline: t.sp4,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: color.line,
-    borderRadius: radius.sm,
-    backgroundColor: color.bg,
-    color: color.fg,
+    borderColor: t.border,
+    borderRadius: t.rSm,
+    backgroundColor: t.bg,
+    color: t.fg,
   },
 });
 

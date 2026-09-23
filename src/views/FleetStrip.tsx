@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
-import { color, space, font, text, radius } from '../tokens/tokens.stylex';
+import { t } from '../tokens/tokens.stylex';
 import type { FleetHealth } from '../lib/api';
 
 // FleetCard is one entry in the bottom fleet strip: a contributing machine (with its contribution kinds
@@ -16,51 +16,51 @@ const s = stylex.create({
   strip: {
     display: 'flex',
     alignItems: 'stretch',
-    gap: space.s2,
+    gap: t.sp4,
     borderTopWidth: '1px',
     borderTopStyle: 'solid',
-    borderTopColor: color.line,
-    paddingBlock: space.s3,
-    fontFamily: font.sans,
+    borderTopColor: t.border,
+    paddingBlock: t.sp5,
+    fontFamily: t.fontBody,
   },
   pager: {
-    fontFamily: font.sans,
-    fontSize: text.bodySmSize,
-    paddingInline: space.s3,
+    fontFamily: t.fontBody,
+    fontSize: t.fs2,
+    paddingInline: t.sp5,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: color.line,
-    borderRadius: radius.sm,
-    backgroundColor: { default: color.surface, ':hover': color.bg },
-    color: color.fg,
+    borderColor: t.border,
+    borderRadius: t.rSm,
+    backgroundColor: { default: t.surface, ':hover': t.bg },
+    color: t.fg,
     cursor: 'pointer',
   },
   card: {
     flex: 1,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: color.line,
-    borderRadius: radius.md,
-    padding: space.s3,
+    borderColor: t.border,
+    borderRadius: t.rMd,
+    padding: t.sp5,
   },
-  label: { fontSize: text.bodySmSize, fontWeight: text.weightMedium },
-  detail: { fontSize: text.bodySmSize, color: color.muted },
-  pos: { alignSelf: 'center', fontSize: text.bodySmSize, color: color.muted, minWidth: '4rem', textAlign: 'center' },
-  empty: { color: color.muted, fontSize: text.bodySmSize, paddingBlock: space.s3 },
+  label: { fontSize: t.fs2, fontWeight: t.fwEmph },
+  detail: { fontSize: t.fs2, color: t.fg2 },
+  pos: { alignSelf: 'center', fontSize: t.fs2, color: t.fg2, minWidth: '4rem', textAlign: 'center' },
+  empty: { color: t.fg2, fontSize: t.fs2, paddingBlock: t.sp5 },
   filter: {
     alignSelf: 'center',
-    fontFamily: font.sans,
-    fontSize: text.bodySmSize,
-    paddingBlock: space.s1,
+    fontFamily: t.fontBody,
+    fontSize: t.fs2,
+    paddingBlock: t.sp2,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: color.line,
-    borderRadius: radius.sm,
-    backgroundColor: color.bg,
-    color: color.fg,
+    borderColor: t.border,
+    borderRadius: t.rSm,
+    backgroundColor: t.bg,
+    color: t.fg,
   },
-  links: { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: space.s1, fontSize: text.bodySmSize },
-  link: { color: color.accent },
+  links: { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: t.sp2, fontSize: t.fs2 },
+  link: { color: t.accent },
 });
 
 // FleetStrip pages the cards. cards is null while the first fleet request is in flight; error reports a

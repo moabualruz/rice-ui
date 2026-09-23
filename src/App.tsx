@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { color, space, text, font, radius, elevation, z } from './tokens/tokens.stylex';
+import { t } from './tokens/tokens.stylex';
 import {
   getFrontier,
   getFailures,
@@ -20,7 +20,7 @@ import {
   type Item,
   type SavedView,
 } from './lib/api';
-import { THEMES, loadThemePref, saveThemePref, themeStyles, type Theme, type ThemePref } from './lib/theme';
+import { THEMES, applyTheme, loadThemePref, type Theme, type ThemePref } from './lib/theme';
 import { ItemView } from './views/ItemView';
 import { ContextPanel } from './views/ContextPanel';
 import { Config } from './views/Config';
@@ -49,38 +49,38 @@ const s = stylex.create({
     gridTemplateRows: '52px minmax(0, 1fr) auto',
     gap: '1px',
     minHeight: '100vh',
-    backgroundColor: color.line,
-    color: color.fg,
-    fontFamily: font.sans,
+    backgroundColor: t.border,
+    color: t.fg,
+    fontFamily: t.fontBody,
   },
   top: {
     gridArea: 'top',
     display: 'flex',
     alignItems: 'center',
-    gap: space.s4,
-    paddingInline: space.s4,
-    backgroundColor: color.surface,
+    gap: t.sp6,
+    paddingInline: t.sp6,
+    backgroundColor: t.surface,
   },
-  wordmark: { fontFamily: font.display, fontSize: text.bodySize, fontWeight: text.weightSemibold, margin: 0 },
-  crumbs: { color: color.muted, fontSize: text.bodySmSize, flex: 1 },
+  wordmark: { fontFamily: t.fontDisplay, fontSize: t.fs2, fontWeight: t.fwAnnounce, margin: 0 },
+  crumbs: { color: t.fg2, fontSize: t.fs2, flex: 1 },
   control: {
-    fontFamily: font.sans,
-    fontSize: text.bodySmSize,
-    paddingBlock: space.s1,
-    paddingInline: space.s3,
-    borderRadius: radius.md,
+    fontFamily: t.fontBody,
+    fontSize: t.fs2,
+    paddingBlock: t.sp2,
+    paddingInline: t.sp5,
+    borderRadius: t.rMd,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: color.line,
-    backgroundColor: color.bg,
-    color: color.fg,
+    borderColor: t.border,
+    backgroundColor: t.bg,
+    color: t.fg,
     cursor: 'pointer',
   },
   menu: { display: { default: 'none', [NARROW]: 'inline-block' } },
   rail: {
     gridArea: 'rail',
-    backgroundColor: color.surface,
-    padding: space.s3,
+    backgroundColor: t.surface,
+    padding: t.sp5,
     overflowY: 'auto',
     display: { default: 'block', [NARROW]: 'none' },
     position: { default: 'static', [NARROW]: 'fixed' },
@@ -88,62 +88,62 @@ const s = stylex.create({
     bottom: 0,
     left: 0,
     width: { default: 'auto', [NARROW]: '236px' },
-    zIndex: z.drawer,
+    zIndex: 30,
   },
   railOpen: { display: 'block' },
-  tree: { marginBottom: space.s2 },
+  tree: { marginBottom: t.sp4 },
   treeItem: {
-    fontSize: text.bodySmSize,
-    paddingBlock: space.s1,
-    paddingInline: space.s2,
-    borderRadius: radius.sm,
+    fontSize: t.fs2,
+    paddingBlock: t.sp2,
+    paddingInline: t.sp4,
+    borderRadius: t.rSm,
     cursor: 'pointer',
-    backgroundColor: { default: 'transparent', ':hover': color.bgSubtle },
+    backgroundColor: { default: 'transparent', ':hover': t.surface2 },
   },
-  level2: { paddingInlineStart: space.s4 },
-  level3: { paddingInlineStart: space.s6 },
+  level2: { paddingInlineStart: t.sp6 },
+  level3: { paddingInlineStart: t.sp8 },
   count: { float: 'right', color: 'inherit', opacity: 0.7, fontVariantNumeric: 'tabular-nums' },
   group: {
     display: 'block',
-    fontSize: text.bodySmSize,
-    color: color.muted,
+    fontSize: t.fs2,
+    color: t.fg2,
     textTransform: 'uppercase',
     letterSpacing: '0.08em',
-    marginTop: space.s4,
-    marginBottom: space.s1,
+    marginTop: t.sp6,
+    marginBottom: t.sp2,
   },
   navItem: {
     display: 'block',
     width: '100%',
     textAlign: 'left',
-    fontFamily: font.sans,
-    fontSize: text.bodySmSize,
-    paddingBlock: space.s1,
-    paddingInline: space.s2,
-    borderRadius: radius.sm,
+    fontFamily: t.fontBody,
+    fontSize: t.fs2,
+    paddingBlock: t.sp2,
+    paddingInline: t.sp4,
+    borderRadius: t.rSm,
     borderWidth: 0,
-    backgroundColor: { default: 'transparent', ':hover': color.bgSubtle },
-    color: color.fg,
+    backgroundColor: { default: 'transparent', ':hover': t.surface2 },
+    color: t.fg,
     cursor: 'pointer',
   },
-  navActive: { backgroundColor: color.accent, color: color.onAccent },
-  main: { gridArea: 'main', backgroundColor: color.bg, padding: space.s6, overflowY: 'auto' },
-  h2: { fontFamily: font.display, fontSize: text.h3Size, fontWeight: text.weightSemibold, margin: 0, marginBottom: space.s4 },
+  navActive: { backgroundColor: t.accent, color: t.accentFg },
+  main: { gridArea: 'main', backgroundColor: t.bg, padding: t.sp8, overflowY: 'auto' },
+  h2: { fontFamily: t.fontDisplay, fontSize: t.fs3, fontWeight: t.fwAnnounce, margin: 0, marginBottom: t.sp6 },
   drawer: {
     gridArea: 'drawer',
     width: '368px',
     maxWidth: '100vw',
-    backgroundColor: color.surface,
-    padding: space.s4,
+    backgroundColor: t.surface,
+    padding: t.sp6,
     overflowY: 'auto',
     position: { default: 'fixed', [WIDE]: 'static' },
     top: '53px',
     right: 0,
     bottom: 0,
-    zIndex: z.drawer,
-    boxShadow: { default: elevation.e4, [WIDE]: elevation.e0 },
+    zIndex: 30,
+    boxShadow: { default: t.shadow3, [WIDE]: "none" },
   },
-  fleet: { gridArea: 'fleet', backgroundColor: color.surface, paddingInline: space.s4 },
+  fleet: { gridArea: 'fleet', backgroundColor: t.surface, paddingInline: t.sp6 },
 });
 
 // A rail entry. kind names the node kind the entry lists, which is also what its count tallies.
@@ -258,10 +258,8 @@ export default function App() {
 
   usePaletteHotkey(setPaletteOpen);
 
-  const changePref = (p: ThemePref) => {
-    setPref(p);
-    saveThemePref(p);
-  };
+  useEffect(() => applyTheme(pref), [pref]);
+  const changePref = setPref;
   const changeScope = (sc: string) => {
     setScope(sc);
     saveScope(sc);
@@ -342,7 +340,7 @@ export default function App() {
     );
 
   return (
-    <div {...stylex.props(s.app, ...themeStyles(pref.theme, pref.mode))} data-theme={pref.theme} data-mode={pref.mode} ref={setShell}>
+    <div {...stylex.props(s.app)} ref={setShell}>
       <Palette
         open={paletteOpen}
         onOpenChange={setPaletteOpen}

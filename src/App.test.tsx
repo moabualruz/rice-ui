@@ -10,6 +10,8 @@ const nav = (label: string) => screen.getByRole('button', { name: new RegExp(`^$
 afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
+  delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.mode;
 });
 
 // An empty fleet in the served shape, for stubs that do not exercise the strip.
@@ -383,29 +385,27 @@ test('Dashboards draws the graph-count tiles and bars from stats and fleet with 
   expect(urls).toContain('/api/stats');
 });
 
-test('theme and mode switch the shell and persist', async () => {
+test('theme and mode switch on <html>, where the colour roles key off them, and persist', async () => {
   recordingApi();
-  const { container } = render(<App />);
-  const shell = container.firstElementChild as HTMLElement;
-  expect(shell.dataset.theme).toBe('observatory');
-  expect(shell.dataset.mode).toBe('dark');
+  render(<App />);
+  const root = document.documentElement;
+  expect(root.dataset.theme).toBe('observatory');
+  expect(root.dataset.mode).toBe('dark');
 
   fireEvent.change(screen.getByLabelText('Theme'), { target: { value: 'terminal' } });
   fireEvent.click(screen.getByRole('button', { name: 'Toggle light or dark mode' }));
-  expect(shell.dataset.theme).toBe('terminal');
-  expect(shell.dataset.mode).toBe('light');
+  expect(root.dataset.theme).toBe('terminal');
+  expect(root.dataset.mode).toBe('light');
   expect(localStorage.getItem('rice.theme')).toBe('terminal');
   expect(localStorage.getItem('rice.mode')).toBe('light');
 });
 
-test('the command palette opens inside the themed shell, so it takes the chosen theme', async () => {
+test('the stored theme is on <html> from mount, so every portal (the palette too) takes it', async () => {
   localStorage.setItem('rice.mode', 'light');
   recordingApi();
-  const { container } = render(<App />);
-  const shell = container.firstElementChild as HTMLElement;
+  render(<App />);
   fireEvent.keyDown(window, { key: 'k', metaKey: true });
   const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
-  expect(shell.contains(dialog)).toBe(true);
   expect(dialog.closest('[data-mode]')).toHaveAttribute('data-mode', 'light');
 });
 

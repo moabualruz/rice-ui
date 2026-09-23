@@ -3,7 +3,7 @@ import { Command } from 'cmdk';
 import { useEffect, useRef, useState } from 'react';
 
 import { type Item } from '../lib/api';
-import { color, space, text, font, radius, z } from '../tokens/tokens.stylex';
+import { t } from '../tokens/tokens.stylex';
 
 // A command is one navigable/executable entry in the palette. run() performs the action (navigate to a
 // screen, run an op); label is what the user types against.
@@ -13,53 +13,53 @@ const s = stylex.create({
   overlay: {
     position: 'fixed',
     inset: 0,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    zIndex: z.modal,
+    backgroundColor: t.scrim,
+    zIndex: 40,
   },
   content: {
     position: 'fixed',
     top: '12vh',
     left: '50%',
     transform: 'translateX(-50%)',
-    zIndex: z.command,
+    zIndex: 41,
   },
   panel: {
     width: '32rem',
     maxWidth: '90vw',
-    backgroundColor: color.surface,
-    color: color.fg,
+    backgroundColor: t.surface,
+    color: t.fg,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: color.line,
-    borderRadius: radius.md,
-    fontFamily: font.sans,
+    borderColor: t.border,
+    borderRadius: t.rMd,
+    fontFamily: t.fontBody,
     overflow: 'hidden',
   },
   input: {
     width: '100%',
     boxSizing: 'border-box',
-    padding: space.s3,
-    fontSize: text.bodySize,
-    fontFamily: font.sans,
-    backgroundColor: color.bg,
-    color: color.fg,
+    padding: t.sp5,
+    fontSize: t.fs2,
+    fontFamily: t.fontBody,
+    backgroundColor: t.bg,
+    color: t.fg,
     borderWidth: 0,
     borderBottomWidth: '1px',
     borderBottomStyle: 'solid',
-    borderBottomColor: color.line,
+    borderBottomColor: t.border,
     outline: 'none',
   },
-  list: { maxHeight: '18rem', overflowY: 'auto', padding: space.s2 },
+  list: { maxHeight: '18rem', overflowY: 'auto', padding: t.sp4 },
   item: {
-    padding: space.s2,
-    paddingInline: space.s3,
-    fontSize: text.bodySmSize,
-    borderRadius: radius.sm,
+    padding: t.sp4,
+    paddingInline: t.sp5,
+    fontSize: t.fs2,
+    borderRadius: t.rSm,
     cursor: 'pointer',
-    backgroundColor: { default: 'transparent', ':hover': color.bg },
+    backgroundColor: { default: 'transparent', ':hover': t.bg },
   },
-  empty: { padding: space.s3, fontSize: text.bodySmSize, color: color.muted },
-  meta: { color: color.muted, marginInlineStart: space.s2, fontFamily: font.mono },
+  empty: { padding: t.sp5, fontSize: t.fs2, color: t.fg2 },
+  meta: { color: t.fg2, marginInlineStart: t.sp4, fontFamily: t.fontMono },
 });
 
 // Palette is the cmdk command palette in cmdk's Radix dialog: a named modal (role=dialog) that traps

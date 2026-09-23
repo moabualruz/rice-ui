@@ -1,21 +1,21 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { color, space, font, text } from '../tokens/tokens.stylex';
+import { t } from '../tokens/tokens.stylex';
 import { getEvents, type ChangeEvent } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 
 const styles = stylex.create({
-  list: { listStyle: 'none', margin: 0, padding: 0, fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
+  list: { listStyle: 'none', margin: 0, padding: 0, fontFamily: t.fontBody, fontSize: t.fs2, color: t.fg },
   row: {
     display: 'grid',
     gridTemplateColumns: '12rem 8rem 10rem 1fr',
-    gap: space.s3,
-    paddingBlock: space.s2,
+    gap: t.sp5,
+    paddingBlock: t.sp4,
     borderBottomWidth: '1px',
     borderBottomStyle: 'solid',
-    borderBottomColor: color.line,
+    borderBottomColor: t.border,
   },
-  muted: { color: color.muted, fontFamily: font.mono },
+  muted: { color: t.fg2, fontFamily: t.fontMono },
 });
 
 // Activity lists the change log newest first (the server already orders it). reload bumps on each live

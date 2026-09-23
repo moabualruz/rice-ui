@@ -3,7 +3,7 @@ import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
 import { useEffect, useRef, useState } from 'react';
 
-import { color, space, font, text } from '../tokens/tokens.stylex';
+import { t } from '../tokens/tokens.stylex';
 import { getMetricsRange, MetricsNotConfigured, type VMMatrix } from '../lib/api';
 
 // Fleet renders native uPlot charts (ADR-0011: no Grafana on the default path) over the VictoriaMetrics
@@ -30,8 +30,8 @@ export function promToSeries(vm: VMMatrix): FleetData {
 }
 
 const s = stylex.create({
-  chart: { borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, padding: space.s2 },
-  msg: { color: color.muted, fontFamily: font.sans, fontSize: text.bodySmSize, paddingBlock: space.s3 },
+  chart: { borderWidth: '1px', borderStyle: 'solid', borderColor: t.border, padding: t.sp4 },
+  msg: { color: t.fg2, fontFamily: t.fontBody, fontSize: t.fs2, paddingBlock: t.sp5 },
 });
 
 export function Fleet({ load = getMetricsRange }: { load?: () => Promise<VMMatrix> }) {
@@ -58,7 +58,7 @@ export function Fleet({ load = getMetricsRange }: { load?: () => Promise<VMMatri
     const token = (v: string) => style.getPropertyValue(v.replace(/^var\((.*)\)$/, '$1')).trim();
     const series: uPlot.Series[] = [{}, ...data.labels.map((label, i) => ({
       label,
-      stroke: token(i % 2 === 0 ? color.accent : color.warn),
+      stroke: token(i % 2 === 0 ? t.accent : t.warn),
     }))];
     let plot: uPlot | undefined;
     try {

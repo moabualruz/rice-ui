@@ -1,12 +1,10 @@
-/* StyleX appends the compiled atomic CSS after this asset (runtimeInjection: false). */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-html,
-body,
-#root {
-  margin: 0;
-  height: 100%;
+/* The design tokens and base element rules (generated from tokens.css) in the lowest cascade layer;
+   StyleX appends the compiled atomic CSS after this asset (runtimeInjection: false). */
+@import './tokens/themes.css';
+
+@layer ro-base {
+  /* Native controls, scrollbars and form fields follow the mode (DESIGN.md section 2). */
+  :root { color-scheme: dark; }
+  [data-mode='light'] { color-scheme: light; }
+  #root { height: 100%; }
 }

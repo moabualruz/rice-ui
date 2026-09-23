@@ -1,33 +1,33 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
-import { color, space, font, text, radius } from '../tokens/tokens.stylex';
+import { t } from '../tokens/tokens.stylex';
 import { getOrder, type Item, type Order as OrderResult } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 
 const styles = stylex.create({
-  root: { fontFamily: font.sans, fontSize: text.bodySmSize, color: color.fg },
+  root: { fontFamily: t.fontBody, fontSize: t.fs2, color: t.fg },
   select: {
-    fontFamily: font.sans,
-    fontSize: text.bodySmSize,
-    paddingBlock: space.s1,
-    paddingInline: space.s2,
+    fontFamily: t.fontBody,
+    fontSize: t.fs2,
+    paddingBlock: t.sp2,
+    paddingInline: t.sp4,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: color.line,
-    borderRadius: radius.sm,
-    backgroundColor: color.bg,
-    color: color.fg,
-    marginInlineStart: space.s2,
+    borderColor: t.border,
+    borderRadius: t.rSm,
+    backgroundColor: t.bg,
+    color: t.fg,
+    marginInlineStart: t.sp4,
   },
-  row: { paddingBlock: space.s1, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
-  h: { fontWeight: text.weightSemibold, marginTop: space.s4, marginBottom: space.s2 },
-  muted: { color: color.muted },
+  row: { paddingBlock: t.sp2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: t.border },
+  h: { fontWeight: t.fwAnnounce, marginTop: t.sp6, marginBottom: t.sp4 },
+  muted: { color: t.fg2 },
   open: {
-    fontFamily: font.sans,
-    fontSize: text.bodySmSize,
-    color: color.fg,
-    background: 'none',
+    fontFamily: t.fontBody,
+    fontSize: t.fs2,
+    color: t.fg,
+    backgroundColor: 'transparent',
     borderWidth: 0,
     padding: 0,
     textAlign: 'left',

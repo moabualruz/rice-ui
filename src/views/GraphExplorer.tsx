@@ -3,7 +3,7 @@ import { ReactFlow, Background, Controls, type Node, type Edge } from '@xyflow/r
 import '@xyflow/react/dist/style.css';
 import { useEffect, useState } from 'react';
 
-import { color, space, font, text } from '../tokens/tokens.stylex';
+import { t } from '../tokens/tokens.stylex';
 import { getGraph, type Graph } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 
@@ -11,19 +11,19 @@ import { useLoad } from '../lib/useLoad';
 // SVG). The loader is injectable so it is tested with no live API. Nodes are laid out radially: the
 // root centered, its neighbours on a ring, labelled with the CONTRACT kind + title.
 const s = stylex.create({
-  wrap: { height: '32rem', borderWidth: '1px', borderStyle: 'solid', borderColor: color.line },
-  bar: { display: 'flex', gap: space.s2, alignItems: 'center', marginBottom: space.s3, fontFamily: font.sans, fontSize: text.bodySmSize },
+  wrap: { height: '32rem', borderWidth: '1px', borderStyle: 'solid', borderColor: t.border },
+  bar: { display: 'flex', gap: t.sp4, alignItems: 'center', marginBottom: t.sp5, fontFamily: t.fontBody, fontSize: t.fs2 },
   input: {
-    fontFamily: font.sans,
-    fontSize: text.bodySmSize,
-    padding: space.s2,
-    backgroundColor: color.surface,
-    color: color.fg,
+    fontFamily: t.fontBody,
+    fontSize: t.fs2,
+    padding: t.sp4,
+    backgroundColor: t.surface,
+    color: t.fg,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: color.line,
+    borderColor: t.border,
   },
-  msg: { color: color.muted, fontFamily: font.sans, fontSize: text.bodySmSize, paddingBlock: space.s3 },
+  msg: { color: t.fg2, fontFamily: t.fontBody, fontSize: t.fs2, paddingBlock: t.sp5 },
 });
 
 // toFlow maps a service Graph onto React Flow nodes/edges with a radial layout.

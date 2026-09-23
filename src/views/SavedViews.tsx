@@ -1,26 +1,26 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
-import { color, space, font, text, radius } from '../tokens/tokens.stylex';
+import { t } from '../tokens/tokens.stylex';
 import { getConfig, getContext, getKind, listOp, saveView, type Item, type ListOp, type SavedView } from '../lib/api';
 
 // Saved views are config (`views:`, research 22; a board is a saved View, ADR-0006): each runs one list
 // op, optionally pinned to a scope and kind, and opens with its status filter preset. The rail lists
 // them under Views after the built-ins; SaveView saves the open list as one.
 const styles = stylex.create({
-  root: { marginTop: space.s6, fontFamily: font.sans, fontSize: text.bodySmSize, color: color.muted },
-  form: { display: 'flex', gap: space.s2, alignItems: 'center', flexWrap: 'wrap', marginTop: space.s2 },
+  root: { marginTop: t.sp8, fontFamily: t.fontBody, fontSize: t.fs2, color: t.fg2 },
+  form: { display: 'flex', gap: t.sp4, alignItems: 'center', flexWrap: 'wrap', marginTop: t.sp4 },
   input: {
-    fontFamily: font.sans,
-    fontSize: text.bodySmSize,
-    paddingBlock: space.s1,
-    paddingInline: space.s2,
+    fontFamily: t.fontBody,
+    fontSize: t.fs2,
+    paddingBlock: t.sp2,
+    paddingInline: t.sp4,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: color.line,
-    borderRadius: radius.sm,
-    backgroundColor: color.bg,
-    color: color.fg,
+    borderColor: t.border,
+    borderRadius: t.rSm,
+    backgroundColor: t.bg,
+    color: t.fg,
   },
 });
 
