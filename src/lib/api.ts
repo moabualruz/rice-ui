@@ -151,6 +151,7 @@ export async function getStats(scope = ''): Promise<Stats> {
     byKind: body.byKind ?? [],
     byStatus: body.byStatus ?? [],
     errorBudgets: body.errorBudgets ?? [],
+    staleSources: body.staleSources ?? [],
   };
 }
 
