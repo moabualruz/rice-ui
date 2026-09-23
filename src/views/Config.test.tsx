@@ -80,10 +80,10 @@ test('a refused runtime save shows the server reason', async () => {
 
 const health = async () => ({
   sources: [
-    { name: 'gh', failing: false, stale: false, hits: 3, charged: 1, items: 4, notModified: 2, lastSuccess: '2026-09-23T10:00:00Z' },
-    { name: 'gl', failing: true, stale: true, hits: 0, charged: 0, items: 0, notModified: 0, lastError: '401 bad token' },
-    { name: 'old', failing: false, stale: true, hits: 0, charged: 0, items: 0, notModified: 0, lastSuccess: '2026-09-20T12:00:00Z' },
-    { name: 'new', failing: false, stale: false, hits: 0, charged: 0, items: 0, notModified: 0 },
+    { name: 'gh', failing: false, stale: false, hits: 3, charged: 1, items: 4, notModified: 2, bytes: 0, lastSuccess: '2026-09-23T10:00:00Z' },
+    { name: 'gl', failing: true, stale: true, hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0, lastError: '401 bad token' },
+    { name: 'old', failing: false, stale: true, hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0, lastSuccess: '2026-09-20T12:00:00Z' },
+    { name: 'new', failing: false, stale: false, hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0 },
   ],
 });
 const now = Date.parse('2026-09-23T12:00:00Z');
