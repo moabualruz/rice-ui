@@ -1,8 +1,7 @@
 // Typed client for the rice-observe REST face. Every helper below goes through the generated
 // openapi-fetch client (./api/client.ts), and every object type is an alias of the served contract's
 // schema, so any Go-side route or shape change breaks tsc until the client is regenerated (ADR-0002).
-// Raw fetch remains only for routes outside the huma spec: PUT /api/config, the SSE watch stream and
-// the VictoriaMetrics range proxy.
+// No helper uses raw fetch; only the SSE watch stream bypasses the client, because EventSource reads it.
 import { client, type components } from './api/client';
 
 type S = components['schemas'];
@@ -131,11 +130,12 @@ export class MetricsNotConfigured extends Error {
 // leaves the span to the backend's defaults.
 export async function getMetricsRange(query = 'up', rangeSec = 3600, stepSec = 60): Promise<VMMatrix> {
   const end = Math.floor(Date.now() / 1000);
-  const q = new URLSearchParams({ query, start: String(end - rangeSec), end: String(end), step: String(stepSec) });
-  const res = await fetch(`/api/metrics/query_range?${q}`);
-  if (res.status === 503) throw new MetricsNotConfigured();
-  if (!res.ok) throw new Error(`metrics request failed: ${res.status}`);
-  return (await res.json()) as VMMatrix;
+  const range = { query, start: String(end - rangeSec), end: String(end), step: String(stepSec) };
+  const { data: body, response } = await client.GET('/api/metrics/query_range', { params: { query: range } });
+  if (response.status === 503) throw new MetricsNotConfigured();
+  if (!response.ok || !body) throw new Error(`metrics request failed: ${response.status}`);
+  // The contract types the proxied body as an open object: it is the backend's own range-query JSON.
+  return body as unknown as VMMatrix;
 }
 
 // getStats fetches the scope's graph counts (frontier, blocked, open work, by kind, by status) for the
@@ -171,9 +171,15 @@ export async function getReleasePlan(id: string): Promise<ReleasePlan> {
 
 // getConfig fetches the running configuration (no secret values) for the Config view.
 export async function getConfig(): Promise<Settings> {
-  const body = await data(client.GET('/api/config'), 'config');
-  return { ...body, sources: body.sources ?? [], slos: body.slos ?? [], views: body.views ?? [] };
+  return filledSettings(await data(client.GET('/api/config'), 'config'));
 }
+
+const filledSettings = (body: S['Settings']): Settings => ({
+  ...body,
+  sources: body.sources ?? [],
+  slos: body.slos ?? [],
+  views: body.views ?? [],
+});
 
 // getDeps fetches which backend each capability uses (the same report as `rice-observe doctor`).
 export async function getDeps(): Promise<DepStatus[]> {
@@ -193,17 +199,16 @@ export async function getEvents(limit = 50, filter: { node?: string; actor?: str
   return (await data(client.GET('/api/events', { params: { query } }), 'events')).events ?? [];
 }
 
-// putConfig persists settings through the bearer-guarded PUT /api/config (not in the huma spec, so raw
-// fetch), which patches the file: only the keys sent are replaced. The token is passed per call and
-// never stored.
+// putConfig persists settings through the bearer-guarded PUT /api/config, which patches the file: only
+// the keys sent are replaced (the contract's SettingsPatch). The token is passed per call and never
+// stored.
 export async function putConfig(cfg: Partial<Settings>, token: string): Promise<Settings> {
-  const res = await fetch('/api/config', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(cfg),
+  const { data: body, error, response } = await client.PUT('/api/config', {
+    body: cfg,
+    headers: { Authorization: `Bearer ${token}` },
   });
-  if (!res.ok) throw new Error(`config save failed: ${res.status} ${(await res.text()).trim()}`);
-  return (await res.json()) as Settings;
+  if (!body) throw new Error(`config save failed: ${response.status} ${String(error ?? '').trim()}`);
+  return filledSettings(body);
 }
 
 // watch subscribes to the server's change stream (GET /api/watch, Server-Sent Events) and calls onEvent

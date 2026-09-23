@@ -98,6 +98,14 @@ test('putConfig sends the bearer token and surfaces a rejection', async () => {
   expect(calls[0].req?.headers.get('Authorization')).toBe('Bearer tok');
 });
 
+test('putConfig sends only the patch as JSON and fills the saved lists', async () => {
+  const calls = stubFetch({ mode: 'solo', isolation: 'shared', addr: ':1', storePath: 'x.db', sources: null, slos: null, views: null });
+  const saved = await putConfig({ views: [{ id: 'v', title: 'V', op: 'frontier' }] }, 'tok');
+  expect(saved).toMatchObject({ sources: [], slos: [], views: [] });
+  expect(calls[0].req?.headers.get('Content-Type')).toBe('application/json');
+  expect(await calls[0].req?.json()).toEqual({ views: [{ id: 'v', title: 'V', op: 'frontier' }] });
+});
+
 test('watch fires on every change event (any kind) and is a no-op without EventSource', () => {
   expect(typeof EventSource).toBe('undefined');
   expect(watch(() => {})).toBeTypeOf('function');
