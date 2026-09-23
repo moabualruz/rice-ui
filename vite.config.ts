@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { coverageConfigDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import stylex from '@stylexjs/unplugin';
 
@@ -35,5 +35,16 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // `npm run test:coverage` (web-ci, so `just ci`) fails when any file under src drops below 85%
+    // statements. The AST-aware remap counts statements as Istanbul does; v8's default counts lines and
+    // reads higher. Excluded: test helpers, and generated types (schema.d.ts, via the default *.d.ts).
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      exclude: [...coverageConfigDefaults.exclude, 'src/test/**'],
+      experimentalAstAwareRemapping: true,
+      reporter: ['text'],
+      thresholds: { perFile: true, statements: 85 },
+    },
   },
 });
