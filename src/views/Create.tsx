@@ -2,7 +2,8 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { declareIncident, scaffold } from '../lib/api';
+import { declareIncident, getKind, isDone, scaffold, type Item } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 import { Icon } from '../ui/Icon';
 import { Button, x } from '../ui/kit';
 
@@ -16,6 +17,7 @@ const s = stylex.create({
   field: { display: 'grid', gap: t.sp2, fontSize: t.fs1, color: t.fg2 },
   row: { display: 'flex', gap: t.sp4, flexWrap: 'wrap' },
   alert: { color: t.danger, fontSize: t.fs1, margin: 0 },
+  multi: { minHeight: '96px' },
 });
 
 const slug = (v: string) =>
@@ -41,14 +43,47 @@ function Panel({ label, open, onOpen, onClose, children }: { label: string; open
   );
 }
 
+// openWork is what a new Release may target: the open Issues and PullRequests in scope.
+const openWork = async (scope: string) => (await Promise.all([getKind('Issue', scope), getKind('PullRequest', scope)])).flat();
+
+// Targets picks a new Release's contents from the open work in scope (J5); they target it in the same write.
+function Targets({ scope, work, value, onChange }: { scope: string; work: (scope: string) => Promise<Item[]>; value: string[]; onChange: (ids: string[]) => void }) {
+  const { data: items } = useLoad(() => work(scope), [work, scope]);
+  return (
+    <label {...stylex.props(s.field)}>
+      Targets (the work it ships)
+      <select multiple value={value} onChange={(e) => onChange([...e.target.selectedOptions].map((o) => o.value))} {...stylex.props(x.select, s.multi)}>
+        {(items ?? []).filter((it) => !isDone(it.status)).map((it) => (
+          <option key={it.id} value={it.id}>
+            {it.kind}: {it.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 // NewItem creates one node of kind; its id defaults to the kind's prefix plus a slug of the title.
-export function NewItem({ kind, scope = '', onCreated, create = scaffold }: { kind: string; scope?: string; onCreated?: (id: string) => void; create?: typeof scaffold }) {
+export function NewItem({
+  kind,
+  scope = '',
+  onCreated,
+  create = scaffold,
+  work = openWork,
+}: {
+  kind: string;
+  scope?: string;
+  onCreated?: (id: string) => void;
+  create?: typeof scaffold;
+  work?: (scope: string) => Promise<Item[]>;
+}) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [id, setId] = useState('');
   const [err, setErr] = useState<string | null>(null);
   // A Release is named by its version; its title defaults to the version.
   const [version, setVersion] = useState('');
+  const [targets, setTargets] = useState<string[]>([]);
   const release = kind === 'Release';
   const name = release ? title.trim() || version.trim() : title.trim();
   const autoId = `${kind.toLowerCase()}:${slug(release ? version : title)}`;
@@ -61,11 +96,12 @@ export function NewItem({ kind, scope = '', onCreated, create = scaffold }: { ki
           onSubmit={(e) => {
             e.preventDefault();
             setErr(null);
-            create({ id: finalId, kind, title: name, ...(scope ? { project: scope } : {}) })
+            create({ id: finalId, kind, title: name, ...(scope ? { project: scope } : {}), ...(targets.length ? { targets } : {}) })
               .then(() => {
                 onCreated?.(finalId);
                 setTitle('');
                 setVersion('');
+                setTargets([]);
                 setId('');
                 close();
               })
@@ -82,6 +118,7 @@ export function NewItem({ kind, scope = '', onCreated, create = scaffold }: { ki
             {release ? 'Title (defaults to the version)' : 'Title'}
             <input autoFocus={!release} value={title} onChange={(e) => setTitle(e.target.value)} {...stylex.props(x.input)} />
           </label>
+          {release && <Targets scope={scope} work={work} value={targets} onChange={setTargets} />}
           <label {...stylex.props(s.field)}>
             Id
             <input value={id} placeholder={autoId} onChange={(e) => setId(e.target.value)} {...stylex.props(x.input, x.mono)} />

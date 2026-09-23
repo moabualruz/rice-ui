@@ -18,11 +18,10 @@ const plan: ReleasePlan = {
   supersedes: [],
   changelog: '',
 };
-const hold = async () => ({ decision: 'rollback' });
 
 test('the packet shows the release fields, the progress meter and the open count', async () => {
   const full = { ...plan, version: '0.2.0', nextVersion: '0.3.0', supersedes: [it('rel/0', 'Release', 'v0.1', 'released')] };
-  render(<ReleaseView id="rel/1" load={async () => full} gate={hold} />);
+  render(<ReleaseView id="rel/1" load={async () => full} />);
   expect(await screen.findByRole('heading', { level: 2, name: 'v0.2' })).toBeInTheDocument();
   const fields = screen.getByLabelText('Release fields');
   expect(fields).toHaveTextContent('statusActive');
@@ -36,14 +35,14 @@ test('the packet shows the release fields, the progress meter and the open count
 
 test('remaining items are buttons that open them', async () => {
   const open = vi.fn();
-  render(<ReleaseView id="rel/1" load={async () => plan} gate={hold} onOpen={open} />);
+  render(<ReleaseView id="rel/1" load={async () => plan} onOpen={open} />);
   const remaining = await screen.findByRole('region', { name: 'Remaining' });
   fireEvent.click(within(remaining).getByRole('button', { name: /last thing/ }));
   expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'i/9' }));
 });
 
 test('a remaining title truncates inside the drawer and keeps the full title as its tooltip', async () => {
-  render(<ReleaseView id="rel/1" load={async () => plan} gate={hold} />);
+  render(<ReleaseView id="rel/1" load={async () => plan} />);
   const remaining = await screen.findByRole('region', { name: 'Remaining' });
   const title = within(remaining).getByTitle('last thing');
   expect(title).toHaveTextContent('last thing');
@@ -52,50 +51,49 @@ test('a remaining title truncates inside the drawer and keeps the full title as 
 
 test('release notes are grouped by section', async () => {
   const notes = { ...plan, notes: [{ section: 'Added' as const, items: [it('i/1', 'Issue', 'webhook receiver', 'resolved'), it('pr/7', 'PullRequest', 'add the receiver', 'merged')] }] };
-  render(<ReleaseView id="rel/1" load={async () => notes} gate={hold} />);
+  render(<ReleaseView id="rel/1" load={async () => notes} />);
   const region = await screen.findByRole('region', { name: 'Release notes' });
   const added = within(region).getByRole('list', { name: 'Added' });
   expect(added).toHaveTextContent('webhook receiver');
   expect(added).toHaveTextContent('add the receiver');
 });
 
-test('Ship is held with a reason until the gate promotes; the gate is asked at the share done', async () => {
-  const gate = vi.fn(hold);
-  render(<ReleaseView id="rel/1" load={async () => plan} gate={gate} />);
+test('Ship is held with a reason until the plan is shippable, and opening the release writes nothing', async () => {
+  const write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }));
+  render(<ReleaseView id="rel/1" load={async () => plan} write={write} />);
   const ship = await screen.findByRole('button', { name: 'Ship release' });
-  await waitFor(() => expect(gate).toHaveBeenCalledWith('rel/1', 0.75, 1));
   expect(ship).toBeDisabled();
   expect(screen.getByText(/1 still open; the gate holds/)).toBeInTheDocument();
+  expect(write).not.toHaveBeenCalled();
 });
 
-test('a promoting gate enables Ship, which releases through mutate and reloads', async () => {
-  const load = vi.fn(async () => plan);
+test('a shippable plan enables Ship, which releases through mutate and reloads', async () => {
+  const ready = { ...plan, done: 4, open: 0, shippable: true, remaining: [] };
+  const load = vi.fn(async () => ready);
   const write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }));
-  render(<ReleaseView id="rel/1" load={load} write={write} gate={async () => ({ decision: 'promote' })} />);
-  const ship = await screen.findByRole('button', { name: 'Ship release' });
-  await waitFor(() => expect(ship).toBeEnabled());
-  fireEvent.click(ship);
+  render(<ReleaseView id="rel/1" load={load} write={write} />);
+  expect(await screen.findByText('Shippable')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Ship release' }));
   await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
   expect(write).toHaveBeenCalledWith([{ op: 'set-status', id: 'rel/1', status: 'released' }]);
 });
 
-test('a shippable plan ships even when the gate call fails; a refused ship shows the reason', async () => {
+test('a refused ship shows the reason', async () => {
   const write = vi.fn(async () => {
     throw new Error('mutate failed: 403 not allowed to write rel/1');
   });
   const ready = { ...plan, done: 4, open: 0, shippable: true, remaining: [] };
-  render(<ReleaseView id="rel/1" load={async () => ready} write={write} gate={async () => Promise.reject(new Error('down'))} />);
-  expect(await screen.findByText('Shippable')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Ship release' }));
+  render(<ReleaseView id="rel/1" load={async () => ready} write={write} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Ship release' }));
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('mutate failed: 403 not allowed to write rel/1'));
 });
 
 test('an empty release says nothing targets it; a terminal release offers no Ship', async () => {
-  const { unmount } = render(<ReleaseView id="rel/1" load={async () => ({ ...plan, total: 0, done: 0, open: 0, remaining: [] })} gate={hold} />);
+  const { unmount } = render(<ReleaseView id="rel/1" load={async () => ({ ...plan, total: 0, done: 0, open: 0, remaining: [] })} />);
   expect(await screen.findByText('Nothing targets this release yet.')).toBeInTheDocument();
   unmount();
   for (const status of ['released', 'yanked', 'deprecated']) {
-    const { unmount: u } = render(<ReleaseView id="rel/1" load={async () => ({ ...plan, status })} gate={hold} />);
+    const { unmount: u } = render(<ReleaseView id="rel/1" load={async () => ({ ...plan, status })} />);
     await screen.findByRole('heading', { level: 2, name: 'v0.2' });
     expect(screen.queryByRole('button', { name: 'Ship release' })).toBeNull();
     u();
@@ -108,7 +106,7 @@ test('a failed load reads as an error with a retry, and loading as a skeleton', 
     if (fail) throw new Error('release request failed: 404');
     return plan;
   });
-  render(<ReleaseView id="rel/1" load={load} gate={hold} />);
+  render(<ReleaseView id="rel/1" load={load} />);
   expect(screen.getByRole('status', { name: 'Loading release' })).toBeInTheDocument();
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('release request failed: 404'));
   fail = false;

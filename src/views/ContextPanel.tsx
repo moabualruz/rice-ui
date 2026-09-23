@@ -12,6 +12,7 @@ import {
   incident as incidentAction,
   isDone,
   mutate,
+  reportProgress,
   searchItems,
   type ChangeEvent,
   type Context,
@@ -251,9 +252,11 @@ export function ContextPanel({
   claim = claimItem,
   act = incidentAction,
   similar = getSimilar,
+  progress = reportProgress,
   onGo,
   me: caller = '',
   why,
+  reload = 0,
 }: {
   id: string;
   onOpen?: (it: Item) => void;
@@ -265,12 +268,16 @@ export function ContextPanel({
   claim?: (id: string, claimer: string) => Promise<unknown>;
   act?: (id: string, action: string) => Promise<unknown>;
   similar?: (id: string) => Promise<ScoredItem[]>;
+  progress?: (id: string, req: { status?: string; note?: string }) => Promise<unknown>;
   // onGo runs a node page action: go to a view (graph, activity with an actor) or 'scope' to scope to id.
   onGo?: (view: string, params?: Record<string, string>) => void;
   // me is the caller /api/whoami names, who Grab this item claims for.
   me?: string;
   // why is the reason behind its state the fleet op serves (a runner's offlineReason).
   why?: string | null;
+  // reload changes on every live change (the watch stream): the packet refetches in place, so a claim
+  // made elsewhere, or a Grab of the item already open, shows at once.
+  reload?: number;
 }) {
   const [rev, setRev] = useState(0);
   const [actErr, setActErr] = useState<string | null>(null);
@@ -286,7 +293,7 @@ export function ContextPanel({
 
   // keep: after a write the packet stays on screen while it reloads (no Loading flash per action); the
   // shell remounts the panel per id, so a kept packet is always this item's.
-  const { data: ctx, error } = useLoad(() => load(id), [id, load, rev], true);
+  const { data: ctx, error } = useLoad(() => load(id), [id, load, rev, reload], true);
   const { data: known, error: peopleErr } = useLoad(people, [people]);
   // History is secondary: a failed load leaves it empty and the packet still renders.
   const events = useLoad(() => history(id).catch((): ChangeEvent[] => []), [id, history, rev], true).data ?? [];
@@ -548,6 +555,11 @@ export function ContextPanel({
               {label}
             </Button>
           ))
+        ) : isDone(it.status) ? (
+          // Review (J9): a reviewer reopens finished work; on a mirrored item the reopen is written back.
+          <Button variant="primary" onClick={() => run(progress(it.id, { status: 'open' }))}>
+            Reopen
+          </Button>
         ) : (
           <Button
             variant="primary"

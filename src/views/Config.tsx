@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { addSource, getConfig, getDeps, getSources, putConfig, removeSource, type DepStatus, type Settings, type SourceInfo, type SourcesReport } from '../lib/api';
+import { addSource, getConfig, getDeps, getSources, putConfig, removeSource, sourceRepos, type DepStatus, type Settings, type SourceInfo, type SourcesReport } from '../lib/api';
 import { ago } from '../lib/status';
 import { Button, Empty, Failed, Skeleton, Status, ViewHead, tb, x } from '../ui/kit';
 
@@ -61,6 +61,7 @@ export function Config({
   loadHealth = getSources,
   add: addSrc = addSource,
   remove: removeSrc = removeSource,
+  repos: listRepos = sourceRepos,
   now = Date.now(),
 }: {
   load?: () => Promise<Settings>;
@@ -69,6 +70,7 @@ export function Config({
   loadHealth?: () => Promise<SourcesReport>;
   add?: typeof addSource;
   remove?: typeof removeSource;
+  repos?: typeof sourceRepos;
   now?: number;
 }) {
   const [cfg, setCfg] = useState<Settings | null>(null);
@@ -78,6 +80,8 @@ export function Config({
   const [srcMsg, setSrcMsg] = useState<Msg>(null);
   const [add, setAdd] = useState(blank);
   const [secret, setSecret] = useState('');
+  // The account's repositories to pick from (sources repos, J1 import selection), once listed.
+  const [found, setFound] = useState<{ owner: string; repos: string[] } | null>(null);
   const [health, setHealth] = useState<Health[]>([]);
   const [deps, setDeps] = useState<DepStatus[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -151,6 +155,13 @@ export function Config({
       })
       .catch(fail(setSrcMsg));
   };
+  const owner = add.repo.trim().split('/')[0];
+  const listOne = () => {
+    setSrcMsg(null);
+    listRepos({ kind: add.kind, owner, ...(add.endpoint.trim() && { endpoint: add.endpoint.trim() }), ...(secret && { token: secret }) }, token)
+      .then((repos) => setFound({ owner, repos }))
+      .catch(fail(setSrcMsg));
+  };
   const removeOne = (name: string) => {
     setSrcMsg(null);
     removeSrc(name, token)
@@ -210,7 +221,7 @@ export function Config({
             <thead>
               <tr>
                 {['Name', 'Kind', 'Repository or endpoint', 'Sync', 'Token', 'Scope', ''].map((h, i) => (
-                  <th key={i} scope="col" {...stylex.props(tb.th, i > 3 && i < 6 && tb.hideMd)}>
+                  <th key={i} scope="col" {...stylex.props(tb.th, i > 3 && i < 6 && tb.hideMd, (i === 1 || i === 2) && tb.hideSm)}>
                     {h}
                   </th>
                 ))}
@@ -220,9 +231,9 @@ export function Config({
               {cfg.sources.map((src) => (
                 <tr key={src.name}>
                   <td {...stylex.props(tb.td, x.mono)}>{src.name}</td>
-                  <td {...stylex.props(tb.td)}>{src.kind}</td>
-                  <td {...stylex.props(tb.td, x.mono)}>{src.repo || src.endpoint || '-'}</td>
-                  <td {...stylex.props(tb.td)}>{syncCell(health.find((h) => h.name === src.name), now)}</td>
+                  <td {...stylex.props(tb.td, tb.hideSm)}>{src.kind}</td>
+                  <td {...stylex.props(tb.td, tb.hideSm, x.mono)}>{src.repo || src.endpoint || '-'}</td>
+                  <td {...stylex.props(tb.td)}>{syncCell(health.find((h) => h.config === src.name), now)}</td>
                   <td {...stylex.props(tb.td, tb.hideMd, x.mono)}>{src.token ? 'in vault' : src.tokenEnv ? `env ${src.tokenEnv}` : 'shared'}</td>
                   <td {...stylex.props(tb.td, tb.hideMd, x.mono)}>{src.scope || '-'}</td>
                   <td {...stylex.props(tb.td, tb.r)}>
@@ -246,7 +257,14 @@ export function Config({
           </label>
           <label {...stylex.props(s.field)}>
             Kind
-            <select value={add.kind} onChange={(e) => setAdd({ ...add, kind: e.target.value })} {...stylex.props(x.select)}>
+            <select
+              value={add.kind}
+              onChange={(e) => {
+                setAdd({ ...add, kind: e.target.value });
+                setFound(null);
+              }}
+              {...stylex.props(x.select)}
+            >
               {KINDS.map((k) => (
                 <option key={k}>{k}</option>
               ))}
@@ -256,6 +274,29 @@ export function Config({
             Repository
             <input value={add.repo} placeholder="owner/name or base URL" onChange={(e) => setAdd({ ...add, repo: e.target.value })} {...stylex.props(x.input)} />
           </label>
+          <Button disabled={locked || add.kind !== 'github' || !owner} title={lockHint} onClick={listOne}>
+            List repositories
+          </Button>
+          {found && add.kind === 'github' && (
+            <label {...stylex.props(s.field)}>
+              Pick a repository
+              <select
+                value=""
+                onChange={(e) => {
+                  const repo = e.target.value;
+                  setAdd({ ...add, repo, name: add.name || repo.split('/')[1] });
+                }}
+                {...stylex.props(x.select)}
+              >
+                <option value="" disabled>
+                  {found.repos.length} repositories of {found.owner}
+                </option>
+                {found.repos.map((r) => (
+                  <option key={r}>{r}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <label {...stylex.props(s.field)}>
             Endpoint (optional)
             <input value={add.endpoint} onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} />

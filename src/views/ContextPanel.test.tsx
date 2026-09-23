@@ -141,6 +141,15 @@ test('a resolved incident can start its postmortem or reopen', async () => {
   await waitFor(() => expect(act_).toHaveBeenCalledWith('inc/1', 'declare'));
 });
 
+test('a done item reviewed here can be reopened through progress; a mirrored one too, written back', async () => {
+  const progress = vi.fn(async () => ({}));
+  const done: Context = { item: it_('iss/9', 'Issue', 'finished', 'done'), blockers: [], related: [], links: [], steps: [], gather: [] };
+  render(panel({ load: async () => ({ ...done, source: 'github' }), progress }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Reopen' }));
+  await waitFor(() => expect(progress).toHaveBeenCalledWith('iss/9', { status: 'open' }));
+  expect(screen.queryByRole('button', { name: 'Not ready yet' })).toBeNull();
+});
+
 test('Edit applies status and priority only on Apply, each as one mutation, then reloads', async () => {
   const write = vi.fn(async (_m: Mutation[]) => ({}));
   const load = vi.fn(async () => ctx);
@@ -427,4 +436,15 @@ test('only an ADR has a Decision log', async () => {
   render(panel());
   await screen.findByRole('heading', { level: 2, name: 'the work' });
   expect(screen.queryByRole('region', { name: 'Decision log' })).toBeNull();
+});
+
+test('a live change reloads the open packet in place', async () => {
+  let status = 'open';
+  const load = vi.fn(async () => ({ ...ctx, item: { ...ctx.item, blockedBy: 0, status } }));
+  const { rerender } = render(panel({ load, reload: 0 }));
+  await screen.findByRole('heading', { level: 2, name: 'the work' });
+  status = 'claimed';
+  rerender(panel({ load, reload: 1 }));
+  await waitFor(() => expect(screen.getByLabelText('Item fields')).toHaveTextContent('Claimed'));
+  expect(load).toHaveBeenCalledTimes(2);
 });

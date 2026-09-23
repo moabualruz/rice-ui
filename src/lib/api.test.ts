@@ -4,7 +4,9 @@ import {
   MetricsNotConfigured,
   addSource,
   removeSource,
+  sourceRepos,
   claim,
+  reportProgress,
   declareIncident,
   enroll,
   gate,
@@ -218,6 +220,15 @@ test('a refused write names every reason the server gave, before its generic det
   expect(reason(undefined)).toBe(undefined);
 });
 
+test('reportProgress posts the status and note, and surfaces a refusal', async () => {
+  const calls = stubFetch({ item: { id: 'iss:1', status: 'open' }, writeBack: [] });
+  expect(await reportProgress('iss:1', { status: 'open' })).toMatchObject({ item: { status: 'open' } });
+  expect(calls[0].path).toBe('/api/progress');
+  expect(await calls[0].req?.json()).toEqual({ id: 'iss:1', status: 'open' });
+  stubFetch({ status: 400, detail: 'progress failed', errors: [{ message: 'owned by gitea' }] }, 400);
+  await expect(reportProgress('iss:1', { status: 'open' })).rejects.toThrow('progress failed: 400 owned by gitea');
+});
+
 test('claim leases an item to the claimer and surfaces a refusal', async () => {
   const calls = stubFetch({ id: 'iss:1', claimer: 'mkh', expiresAt: 'soon' });
   expect(await claim('iss:1', 'mkh')).toMatchObject({ claimer: 'mkh' });
@@ -274,6 +285,19 @@ test('addSource sends the typed token once with the admin key and answers the sa
   expect(calls[0].req?.method).toBe('POST');
   expect(calls[0].req?.headers.get('Authorization')).toBe('Bearer adm');
   expect(await calls[0].req?.json()).toEqual({ source: { name: 'gl', kind: 'gitlab', repo: 'g/p' }, token: 'glpat-typed' });
+});
+
+test('sourceRepos lists an account for the Add source picker with the admin key; a refusal reads as what it means', async () => {
+  let calls = stubFetch({ repos: ['acme/app', 'acme/web'] });
+  expect(await sourceRepos({ kind: 'github', owner: 'acme', token: 't' }, 'adm')).toEqual(['acme/app', 'acme/web']);
+  expect(calls[0].path).toBe('/api/sources/repos');
+  expect(calls[0].req?.headers.get('Authorization')).toBe('Bearer adm');
+  expect(await calls[0].req?.json()).toEqual({ kind: 'github', owner: 'acme', token: 't' });
+  calls = stubFetch({ repos: null });
+  expect(await sourceRepos({ kind: 'github', owner: 'acme' }, 'adm')).toEqual([]);
+  calls = stubFetch({ errors: [{ message: 'why' }] }, 401);
+  await expect(sourceRepos({ kind: 'github', owner: 'acme' }, '')).rejects.toThrow(/repository listing failed: The admin key is missing or wrong \(why\)/);
+  expect(calls).toHaveLength(1);
 });
 
 test('addSource without a token sends none; each refusal reads as what it means', async () => {

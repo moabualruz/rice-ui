@@ -485,6 +485,7 @@ export default function App() {
           onOpen={(it) => open(it)}
           me={me?.person ?? ''}
           why={runnerWhy}
+          reload={live}
           // A node page action: scope to the node, or go to a view (the graph keeps the selection).
           onGo={(v, params) => (v === 'scope' ? changeScope(params?.id ?? '') : go(v, params))}
         />

@@ -307,6 +307,14 @@ export async function claim(id: string, claimer: string): Promise<S['Lease']> {
   return body;
 }
 
+// reportProgress records a progress note and/or a status on a work item (report_progress): a local
+// item's status is set; a mirrored one may only reopen or close, written back to its forge.
+export async function reportProgress(id: string, req: Omit<S['ProgressRequest'], 'id'>): Promise<S['ProgressResult']> {
+  const { data: body, error, response } = await client.POST('/api/progress', { body: { id, ...req } });
+  if (!body) throw new Error(`progress failed: ${response.status} ${reason(error)}`);
+  return body;
+}
+
 // getEvents fetches the change log, newest first, optionally one node's history or one actor's trail.
 export async function getEvents(limit = 50, filter: { node?: string; actor?: string } = {}): Promise<ChangeEvent[]> {
   const query = { limit, ...(filter.node ? { node: filter.node } : {}), ...(filter.actor ? { actor: filter.actor } : {}) };
@@ -346,6 +354,14 @@ export async function addSource(source: SourceInfo, token: string, key: string):
   });
   if (!body) throw refused('source add', response.status, error);
   return body.source;
+}
+
+// sourceRepos lists a forge account's repositories for the Add source picker (admin key); a token given
+// is used for this one listing and never stored.
+export async function sourceRepos(req: S['SourceReposRequest'], key: string): Promise<string[]> {
+  const { data: body, error, response } = await client.POST('/api/sources/repos', { body: req, headers: { Authorization: `Bearer ${key}` } });
+  if (!body) throw refused('repository listing', response.status, error);
+  return body.repos ?? [];
 }
 
 // removeSource removes one config source (deleting the vault secret sources add kept), then prunes the

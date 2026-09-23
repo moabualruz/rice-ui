@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { enroll as enrollMachine, getPipelineRuns, type FleetHealth, type Item, type PipelineRuns } from '../lib/api';
+import { enroll as enrollMachine, getKind, getPipelineRuns, type FleetHealth, type Item, type PipelineRuns } from '../lib/api';
 import { ago, shortId, statusOf } from '../lib/status';
 import { gib } from './FleetTables';
 import { useLoad } from '../lib/useLoad';
@@ -83,18 +83,31 @@ function machineState(m: Machine) {
   return <Status tone={LEVEL_TONE[lv]} word={LEVEL_WORD[lv]} />;
 }
 
-function EnrollPanel({ onClose, enroll }: { onClose: () => void; enroll: (machine: string, serves: string) => Promise<{ token: string; machine: string; expiresAt: string; metricsKey?: string; install?: string }> }) {
+// loadPlaces is what a machine may serve: every Project and Workspace.
+const loadPlaces = async () => (await Promise.all([getKind('Project'), getKind('Workspace')])).flat();
+
+// names lists items by title (a machine's owners, what it serves).
+const names = (items: Item[] | null | undefined) => (items ?? []).map((i) => i.title).join(', ');
+
+function EnrollPanel({
+  onClose,
+  enroll,
+  places,
+}: {
+  onClose: () => void;
+  enroll: (machine: string, serves: string) => Promise<{ token: string; machine: string; expiresAt: string; metricsKey?: string; install?: string }>;
+  places: () => Promise<Item[]>;
+}) {
   const [machine, setMachine] = useState('');
   const [serves, setServes] = useState('');
   const [result, setResult] = useState<{ token: string; machine: string; expiresAt: string; metricsKey?: string; install?: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  // The server's own install command (it knows its public URL and the metrics wiring); a server that
-  // sends none gets the documented shape.
-  const install = result?.install
-    ? result.install
-    : result
-    ? `rice-observe agent install --server ${location.origin} --machine ${machine.trim()} --token file:/dev/stdin${result.metricsKey ? ` \\\n  --metrics-key ${result.metricsKey}` : ''} \\\n  --dep node_exporter --dep vmagent`
-    : '';
+  const { data: options } = useLoad(places, [places]);
+  // The server's own install command once enrolled (it knows its public URL and the metrics wiring);
+  // before that, and from a server that sends none, the documented shape.
+  const install =
+    result?.install ||
+    `rice-observe agent install --server ${location.origin} --machine ${machine.trim() || '<name>'} --token file:/dev/stdin${result?.metricsKey ? ` \\\n  --metrics-key ${result.metricsKey}` : ''} \\\n  --dep node_exporter --dep vmagent`;
   return (
     <section {...stylex.props(x.frame, s.panel)} aria-labelledby="enroll-h">
       <h2 id="enroll-h" {...stylex.props(s.h2)}>
@@ -117,8 +130,15 @@ function EnrollPanel({ onClose, enroll }: { onClose: () => void; enroll: (machin
             <input value={machine} onChange={(e) => setMachine(e.target.value)} placeholder="mkh-pc" {...stylex.props(x.input)} />
           </label>
           <label {...stylex.props(s.field)}>
-            Serves (optional project or workspace id)
-            <input value={serves} onChange={(e) => setServes(e.target.value)} placeholder="ws:curaos" {...stylex.props(x.input)} />
+            Serves
+            <select value={serves} onChange={(e) => setServes(e.target.value)} {...stylex.props(x.select)}>
+              <option value="">Nothing yet</option>
+              {(options ?? []).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.kind}: {p.title}
+                </option>
+              ))}
+            </select>
           </label>
           <Button type="submit" variant="primary" disabled={!machine.trim()}>
             Enroll
@@ -126,6 +146,10 @@ function EnrollPanel({ onClose, enroll }: { onClose: () => void; enroll: (machin
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
+          <p {...stylex.props(s.p)}>Then, on the machine, pipe the token it shows into:</p>
+          <pre {...stylex.props(s.pre)} aria-label="Install command">
+            {install}
+          </pre>
         </form>
       ) : (
         <>
@@ -159,7 +183,21 @@ function EnrollPanel({ onClose, enroll }: { onClose: () => void; enroll: (machin
   );
 }
 
-function Machines({ fleet, onOpen, selectedId, now, enroll }: { fleet: FleetHealth; onOpen?: (it: Item) => void; selectedId?: string; now: number; enroll: typeof enrollMachine }) {
+function Machines({
+  fleet,
+  onOpen,
+  selectedId,
+  now,
+  enroll,
+  places,
+}: {
+  fleet: FleetHealth;
+  onOpen?: (it: Item) => void;
+  selectedId?: string;
+  now: number;
+  enroll: typeof enrollMachine;
+  places: () => Promise<Item[]>;
+}) {
   const [enrolling, setEnrolling] = useState(false);
   const machines = fleet.machines ?? [];
   const up = machines.filter((m) => m.healthy).length;
@@ -175,7 +213,7 @@ function Machines({ fleet, onOpen, selectedId, now, enroll }: { fleet: FleetHeal
           </Button>
         }
       />
-      {enrolling && <EnrollPanel onClose={() => setEnrolling(false)} enroll={enroll} />}
+      {enrolling && <EnrollPanel onClose={() => setEnrolling(false)} enroll={enroll} places={places} />}
       {machines.length === 0 ? (
         <Empty title="No machines enrolled">Enroll a machine and install the fleet agent on it; it reports its health, runners and facts here.</Empty>
       ) : (
@@ -185,6 +223,8 @@ function Machines({ fleet, onOpen, selectedId, now, enroll }: { fleet: FleetHeal
               {(
                 [
                   ['Machine'],
+                  ['Owner', tb.hideMd],
+                  ['Serves', tb.hideMd],
                   ['Status'],
                   ['Health', tb.hideSm],
                   ['Runners', null, true],
@@ -213,6 +253,8 @@ function Machines({ fleet, onOpen, selectedId, now, enroll }: { fleet: FleetHeal
                     </div>
                     <div {...stylex.props(tb.t2)}>{(m.capabilities ?? []).join(', ') || 'observe only'}</div>
                   </td>
+                  <td {...stylex.props(tb.td, tb.hideMd)}>{names(m.owners) || <span {...stylex.props(x.muted)}>no owner</span>}</td>
+                  <td {...stylex.props(tb.td, tb.hideMd)}>{names(m.serves) || <span {...stylex.props(x.muted)}>nothing yet</span>}</td>
                   <td {...stylex.props(tb.td, s.nowrap)}>{machineState(m)}</td>
                   <td {...stylex.props(tb.td, tb.hideSm)}>
                     <HealthCell m={m} />
@@ -426,6 +468,7 @@ export function FleetView({
   now = Date.now(),
   runs = getPipelineRuns,
   enroll = enrollMachine,
+  places = loadPlaces,
 }: {
   kind: 'Machine' | 'Runner' | 'Pipeline';
   fleet: FleetHealth | null | undefined;
@@ -436,6 +479,7 @@ export function FleetView({
   now?: number;
   runs?: (scope: string) => Promise<PipelineRuns[]>;
   enroll?: typeof enrollMachine;
+  places?: () => Promise<Item[]>;
 }) {
   const title = { Machine: 'Machines', Runner: 'Runners', Pipeline: 'Pipelines' }[kind];
   if (error)
@@ -452,7 +496,7 @@ export function FleetView({
         <Skeleton label={`Loading ${title.toLowerCase()}`} />
       </>
     );
-  if (kind === 'Machine') return <Machines fleet={fleet} onOpen={onOpen} selectedId={selectedId} now={now} enroll={enroll} />;
+  if (kind === 'Machine') return <Machines fleet={fleet} onOpen={onOpen} selectedId={selectedId} now={now} enroll={enroll} places={places} />;
   if (kind === 'Runner') return <Runners fleet={fleet} onOpen={onOpen} selectedId={selectedId} now={now} />;
   return <Pipelines fleet={fleet} scope={scope} onOpen={onOpen} selectedId={selectedId} runs={runs} />;
 }
