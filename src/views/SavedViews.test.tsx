@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, expect, test, vi } from 'vitest';
 
 import App from '../App';
-import { SaveView, baseOf } from './SavedViews';
+import { SaveView, baseOf, boardNav } from './SavedViews';
 import { pathOf } from '../test/fetch';
 
 afterEach(() => {
@@ -83,4 +83,62 @@ test('baseOf maps a list screen onto the op a saved view reruns', () => {
   expect(baseOf('incidents')).toEqual({ op: 'incidents' });
   expect(baseOf('PullRequest')).toEqual({ op: 'order', kind: 'PullRequest' });
   expect(baseOf('view:x', { id: 'x', title: 'X', op: 'failures' })).toEqual({ op: 'failures', kind: undefined });
+});
+
+// Vikunja boards are View nodes part-of their Project (ADR-0006). The rail's Views group lists the
+// caller's visible ones (the read-scoped order op over kind View) next to config views, and opening one
+// lists its project's issues: the project is the board's part-of parent in its context packet.
+test('a mirrored board appears under Views and opens its project issues', async () => {
+  const urls: string[] = [];
+  const board = { id: 'vikunja:home:board/10', kind: 'View', title: 'Web / Kanban', status: 'open', blockedBy: 0, unblocks: 0 };
+  const project = { id: 'vikunja:home:project/1', kind: 'Project', title: 'Web', status: 'open', blockedBy: 0, unblocks: 0 };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      urls.push(url);
+      if (url.startsWith('/api/config')) {
+        return new Response(JSON.stringify({ mode: 'solo', isolation: 'shared', addr: ':1', storePath: 'x.db', sources: [], slos: [], views: [] }));
+      }
+      if (url === '/api/fleet') {
+        return new Response(JSON.stringify({ machines: [], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }));
+      }
+      if (url === '/api/order?kind=View') return new Response(JSON.stringify({ ordered: [board], cyclic: [] }));
+      if (url.startsWith('/api/context/')) {
+        return new Response(
+          JSON.stringify({
+            item: board,
+            blockers: [],
+            links: [],
+            related: [
+              { rel: 'mirrors', dir: 'out', item: { ...project, id: 'vikunja:home', kind: 'Source' } },
+              { rel: 'part-of', dir: 'out', item: project },
+            ],
+          }),
+        );
+      }
+      if (url === `/api/order?kind=Issue&scope=${encodeURIComponent(project.id)}`) {
+        return new Response(JSON.stringify({ ordered: [row('vikunja:home:task/1', 'open')], cyclic: [] }));
+      }
+      return new Response(JSON.stringify({ items: [] }));
+    }),
+  );
+  render(<App />);
+  const views = await screen.findByRole('group', { name: 'Views' });
+  fireEvent.click(await within(views).findByRole('button', { name: 'Web / Kanban' }));
+  await waitFor(() => expect(screen.getByText('vikunja:home:task/1 title')).toBeInTheDocument());
+  expect(urls).toContain(`/api/order?kind=Issue&scope=${encodeURIComponent(project.id)}`);
+  // A board is the project's list already: there is nothing to save as a view of it.
+  expect(screen.queryByText('Save as view')).not.toBeInTheDocument();
+});
+
+// A board with no project in its packet (hidden from the caller, or a hand-made View) opens empty
+// rather than listing every issue.
+test('a board without a readable project opens empty', async () => {
+  const load = boardNav({ id: 'v/1', kind: 'View', title: 'Loose', status: 'open', blockedBy: 0, unblocks: 0 }).load;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify({ item: {}, blockers: [], links: [], related: [] }))),
+  );
+  expect(await load()).toEqual([]);
 });

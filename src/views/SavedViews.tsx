@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { getConfig, getKind, listOp, saveView, type Item, type ListOp, type SavedView } from '../lib/api';
+import { getConfig, getContext, getKind, listOp, saveView, type Item, type ListOp, type SavedView } from '../lib/api';
 
 // Saved views are config (`views:`, research 22; a board is a saved View, ADR-0006): each runs one list
 // op, optionally pinned to a scope and kind, and opens with its status filter preset. The rail lists
@@ -38,6 +38,26 @@ export function viewNav(v: SavedView) {
     load: (scope: string): Promise<Item[]> =>
       // config.Validate admits only ViewOps, so every op but order is a list op.
       v.op === 'order' ? getKind(v.kind ?? '', v.scope || scope) : listOp(v.op as ListOp, v.scope || scope),
+  };
+}
+
+// Mirrored tracker boards are View nodes part-of their Project (ADR-0006): the rail lists the caller's
+// visible ones (the order op is read-scoped) after the config views, and each opens its project's
+// issues. The project is read from the board's context packet when it opens (one request), not for
+// every board at startup. A board with no readable project opens empty, never on every issue.
+// ponytail: boards load once per page load; a board synced since shows after a reload.
+export const loadBoards = () => getKind('View');
+
+export function boardNav(b: Item) {
+  return {
+    id: `board:${b.id}`,
+    label: b.title,
+    group: 'Views',
+    board: true,
+    load: async (): Promise<Item[]> => {
+      const project = (await getContext(b.id)).related.find((r) => r.rel === 'part-of' && r.dir === 'out')?.item.id;
+      return project ? getKind('Issue', project) : [];
+    },
   };
 }
 

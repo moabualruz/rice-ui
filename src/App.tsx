@@ -31,7 +31,7 @@ import { GraphExplorer } from './views/GraphExplorer';
 import { Dashboards } from './views/Dashboards';
 import { ReleaseView } from './views/ReleaseView';
 import { FleetStrip, type FleetCard } from './views/FleetStrip';
-import { SaveView, baseOf, loadViews, viewNav } from './views/SavedViews';
+import { SaveView, baseOf, boardNav, loadBoards, loadViews, viewNav } from './views/SavedViews';
 import { useLoad } from './lib/useLoad';
 
 // The unified information architecture (docs/design/od/unified/DESIGN.md section 1): top bar, left rail
@@ -156,6 +156,7 @@ type Nav = {
   kind?: string;
   filter?: string; // a saved view's preset status filter
   view?: SavedView; // set on saved-view entries (config views:)
+  board?: boolean; // a mirrored tracker board (a View node): its project's list, nothing to save
 };
 
 // Nav groups per the design (Views, Entities, Fleet) plus Signals (off-frontier symptoms) and System.
@@ -235,8 +236,9 @@ export default function App() {
   const [live, setLive] = useState(0);
   // Saved views (config views:) join the rail's Views group; filter is the open list's status filter.
   const [views, setViews] = useState<SavedView[]>([]);
+  const [boards, setBoards] = useState<Item[]>([]);
   const [filter, setFilter] = useState<string | null>(null);
-  const allNav = useMemo<Nav[]>(() => [...NAV, ...views.map(viewNav)], [views]);
+  const allNav = useMemo<Nav[]>(() => [...NAV, ...views.map(viewNav), ...boards.map(boardNav)], [views, boards]);
 
   // A burst of events (a sync, or the stream's replay on connect) coalesces into one bump.
   // ponytail: fixed 250ms window; make it adaptive if refetch cost ever dominates.
@@ -282,6 +284,9 @@ export default function App() {
     loadViews()
       .then(setViews)
       .catch(() => setViews([]));
+    loadBoards()
+      .then(setBoards)
+      .catch(() => setBoards([]));
   }, []);
   const fleet = useLoad(getFleetHealth, [live], true);
   // Graph counts for the scope: the rail's counts and the Dashboards tiles and bars. A live refresh
@@ -324,12 +329,14 @@ export default function App() {
           onFilterChange={setFilter}
           groupByRepository={view === 'frontier' && scopeRow?.kind === 'Workspace'}
         />
-        <SaveView
-          base={baseOf(nav.id, nav.view)}
-          scope={nav.view?.scope ?? scope}
-          filter={filter}
-          onSaved={(v) => setViews((vs) => [...vs.filter((x) => x.id !== v.id), v])}
-        />
+        {!nav.board && (
+          <SaveView
+            base={baseOf(nav.id, nav.view)}
+            scope={nav.view?.scope ?? scope}
+            filter={filter}
+            onSaved={(v) => setViews((vs) => [...vs.filter((x) => x.id !== v.id), v])}
+          />
+        )}
       </>
     );
 
