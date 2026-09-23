@@ -1,9 +1,11 @@
 /**
  * Design tokens for rice-observe, authored in StyleX (defineVars).
  *
- * The design language (scale + values) is imported from the CuraOS ui-kit design system and
- * re-expressed here in StyleX. StyleX requires token definitions to live in a `*.stylex.ts` file
- * so they are statically extractable at build time. See docs/adr/0002-frontend-stylex.md.
+ * The scale (space, radius, type, elevation, motion, z) was first carried over from the CuraOS
+ * design language; the colour themes and display fonts are the unified design system
+ * (docs/design/od/unified/tokens.css): observatory (default), atelier and terminal, each dark and
+ * light (design ticket 08, ADR-0002 amendment). StyleX requires token definitions to live in a
+ * `*.stylex.ts` file so they are statically extractable at build time.
  *
  * DRY: these vars are the single source of truth for color/space/type. Components reference them
  * via stylex.create; no hard-coded hex or px anywhere else.
