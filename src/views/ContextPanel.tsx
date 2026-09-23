@@ -12,6 +12,7 @@ import {
   incident as incidentAction,
   isDone,
   mutate,
+  reportProgress,
   searchItems,
   type ChangeEvent,
   type Context,
@@ -231,6 +232,7 @@ export function ContextPanel({
   claim = claimItem,
   act = incidentAction,
   similar = getSimilar,
+  progress = reportProgress,
   onGo,
   me: caller = '',
   why,
@@ -245,6 +247,7 @@ export function ContextPanel({
   claim?: (id: string, claimer: string) => Promise<unknown>;
   act?: (id: string, action: string) => Promise<unknown>;
   similar?: (id: string) => Promise<ScoredItem[]>;
+  progress?: (id: string, req: { status?: string; note?: string }) => Promise<unknown>;
   // onGo runs a node page action: go to a view (graph, activity with an actor) or 'scope' to scope to id.
   onGo?: (view: string, params?: Record<string, string>) => void;
   // me is the caller /api/whoami names, who Grab this item claims for.
@@ -503,6 +506,11 @@ export function ContextPanel({
               {label}
             </Button>
           ))
+        ) : isDone(it.status) ? (
+          // Review (J9): a reviewer reopens finished work; on a mirrored item the reopen is written back.
+          <Button variant="primary" onClick={() => run(progress(it.id, { status: 'open' }))}>
+            Reopen
+          </Button>
         ) : (
           <Button
             variant="primary"

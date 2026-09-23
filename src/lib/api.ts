@@ -307,6 +307,14 @@ export async function claim(id: string, claimer: string): Promise<S['Lease']> {
   return body;
 }
 
+// reportProgress records a progress note and/or a status on a work item (report_progress): a local
+// item's status is set; a mirrored one may only reopen or close, written back to its forge.
+export async function reportProgress(id: string, req: Omit<S['ProgressRequest'], 'id'>): Promise<S['ProgressResult']> {
+  const { data: body, error, response } = await client.POST('/api/progress', { body: { id, ...req } });
+  if (!body) throw new Error(`progress failed: ${response.status} ${reason(error)}`);
+  return body;
+}
+
 // getEvents fetches the change log, newest first, optionally one node's history or one actor's trail.
 export async function getEvents(limit = 50, filter: { node?: string; actor?: string } = {}): Promise<ChangeEvent[]> {
   const query = { limit, ...(filter.node ? { node: filter.node } : {}), ...(filter.actor ? { actor: filter.actor } : {}) };
