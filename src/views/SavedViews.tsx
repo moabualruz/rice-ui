@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { getConfig, getKind, listOp, putConfig, type Item, type SavedView, type Settings } from '../lib/api';
+import { getConfig, getKind, listOp, putConfig, type Item, type ListOp, type SavedView, type Settings } from '../lib/api';
 
 // Saved views are config (`views:`, research 22; a board is a saved View, ADR-0006): each runs one list
 // op, optionally pinned to a scope and kind, and opens with its status filter preset. The rail lists
@@ -36,7 +36,8 @@ export function viewNav(v: SavedView) {
     filter: v.status || undefined,
     view: v,
     load: (scope: string): Promise<Item[]> =>
-      v.op === 'order' ? getKind(v.kind ?? '', v.scope || scope) : listOp(v.op, v.scope || scope),
+      // config.Validate admits only ViewOps, so every op but order is a list op.
+      v.op === 'order' ? getKind(v.kind ?? '', v.scope || scope) : listOp(v.op as ListOp, v.scope || scope),
   };
 }
 

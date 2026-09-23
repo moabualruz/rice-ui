@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import App from '../App';
 import { SaveView, baseOf } from './SavedViews';
+import { pathOf } from '../test/fetch';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -17,7 +18,9 @@ test('a configured saved view appears in the rail and applies its filter', async
   const urls: string[] = [];
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string) => {
+    vi.fn(async (input: RequestInfo | URL) => {
+      // The typed client passes a Request, raw fetch a URL string; pathOf reads both.
+      const url = pathOf(input);
       urls.push(url);
       if (url.startsWith('/api/config')) {
         return new Response(
@@ -32,7 +35,11 @@ test('a configured saved view appears in the rail and applies its filter', async
           }),
         );
       }
-      if (url.startsWith('/api/order')) {
+      if (url === '/api/fleet') {
+        return new Response(JSON.stringify({ machines: [], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }));
+      }
+      // Only the Issue listing has rows: the scope tree's Workspace and Repository lookups stay empty.
+      if (url.startsWith('/api/order?kind=Issue')) {
         return new Response(JSON.stringify({ ordered: [row('iss/stuck', 'blocked'), row('iss/free', 'open')], cyclic: [] }));
       }
       return new Response(JSON.stringify({ items: [] }));
@@ -51,8 +58,8 @@ test('a configured saved view appears in the rail and applies its filter', async
   expect(screen.queryByText('iss/free title')).not.toBeInTheDocument();
 
   // Leaving the view for another list drops its preset filter.
-  const issues = [...screen.getByRole('group', { name: 'Entities' }).querySelectorAll('button')].find((x) => x.textContent === 'Issues');
-  fireEvent.click(issues!);
+  // The rail entry's name carries its count (Issues 0), so match the label prefix.
+  fireEvent.click(within(screen.getByRole('group', { name: 'Entities' })).getByRole('button', { name: /^Issues\b/ }));
   await waitFor(() => expect(screen.getByText('iss/free title')).toBeInTheDocument());
 });
 
