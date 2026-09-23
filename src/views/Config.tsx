@@ -21,6 +21,7 @@ const s = stylex.create({
   form: { display: 'flex', flexWrap: 'wrap', gap: t.sp5, alignItems: 'flex-end' },
   field: { display: 'grid', gap: t.sp2, fontSize: t.fs1, color: t.fg2 },
   hint: { color: t.fg3, fontSize: t.fs0 },
+  rates: { listStyle: 'none', padding: 0, marginTop: t.sp4, marginBottom: 0, display: 'grid', gap: t.sp2, color: t.fg2, fontSize: t.fs1 },
   ok: { color: t.success, fontSize: t.fs1, marginTop: t.sp4, marginBottom: 0 },
   bad: { color: t.danger, fontSize: t.fs1, marginTop: t.sp4, marginBottom: 0 },
 });
@@ -43,6 +44,16 @@ const labelMap = (text: string) =>
       .map(([k, v = '']) => [k, v]), // "bug" alone is sent as bug="" for the server to refuse, not dropped
   ) as Record<string, string>;
 type Health = NonNullable<SourcesReport['sources']>[number];
+type Rate = NonNullable<SourcesReport['identities']>[number];
+// rateLine reads one forge identity's rate budget: what is left of its limit, and why its sources wait
+// (backed off, or under 5% until the reset). One never reported by the forge says so.
+const inTime = (ts: string, now: number) => {
+  const sec = Math.max(0, Math.round((Date.parse(ts) - now) / 1000));
+  return sec < 60 ? `${sec}s` : `${Math.ceil(sec / 60)}m`;
+};
+const rateLine = (r: Rate, now: number) =>
+  (r.limit <= 0 ? 'not reported yet' : `${r.remaining} of ${r.limit} left${r.reset ? `, resets in ${inTime(r.reset, now)}` : ''}`) +
+  (r.backoffUntil ? `; backed off for ${inTime(r.backoffUntil, now)}` : r.low ? '; low: its sources wait for the reset' : '');
 // syncCell reads one source's sync health: failing, stale, when it last synced, or never.
 const syncCell = (h: Health | undefined, now: number) =>
   !h ? (
@@ -92,6 +103,7 @@ export function Config({
   // The account's repositories to pick from (sources repos, J1 import selection), once listed.
   const [found, setFound] = useState<{ owner: string; repos: string[] } | null>(null);
   const [health, setHealth] = useState<Health[]>([]);
+  const [rates, setRates] = useState<Rate[]>([]);
   const [deps, setDeps] = useState<DepStatus[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [rev, setRev] = useState(0);
@@ -108,7 +120,10 @@ export function Config({
       .then(setDeps)
       .catch(() => setDeps([])); // the capability report is supplementary; config still renders
     loadHealth()
-      .then((r) => setHealth(r.sources ?? []))
+      .then((r) => {
+        setHealth(r.sources ?? []);
+        setRates(r.identities ?? []);
+      })
       .catch(() => setHealth([])); // so is sync health
   }, [load, loadDeps, loadHealth, rev]);
 
@@ -255,6 +270,15 @@ export function Config({
               ))}
             </tbody>
           </table>
+        )}
+        {rates.length > 0 && (
+          <ul aria-label="Rate budgets" {...stylex.props(s.rates)}>
+            {rates.map((r) => (
+              <li key={r.identity}>
+                <span {...stylex.props(x.mono)}>{r.identity}</span> {rateLine(r, now)}
+              </li>
+            ))}
+          </ul>
         )}
         <form
           aria-label="Add source"
