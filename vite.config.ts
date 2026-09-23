@@ -6,6 +6,15 @@ const stylexPlugin = stylex.vite({
   useCSSLayers: true,
   dev: process.env.NODE_ENV === 'development',
   runtimeInjection: false,
+  // StyleX runs Babel without `sourceMaps` and hands Vite `map: null`, which Vite reads as "positions
+  // unchanged" although Babel reprinted the file: stack traces and coverage then name the wrong lines.
+  // Babel lets a plugin's manipulateOptions switch its generator's maps on; babelConfig is documented
+  // in the plugin README but missing from its types, hence the spread.
+  ...{
+    babelConfig: {
+      plugins: [{ manipulateOptions: (o: { generatorOpts: { sourceMaps: boolean } }) => void (o.generatorOpts.sourceMaps = true) }],
+    },
+  },
 });
 // Vitest runs Vite in middleware mode with no httpServer, so the plugin's configureServer starts a
 // 150ms CSS-update interval that is only cleared on httpServer close; it held every test run open for
