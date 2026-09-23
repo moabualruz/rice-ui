@@ -56,6 +56,20 @@ export function shortId(id: string): string {
   return id;
 }
 
+// ago renders how long before now a timestamp was, in the largest whole unit ("" when unknown).
+export function ago(ts: string | undefined, now: number): string {
+  const t = ts ? Date.parse(ts) : NaN;
+  if (Number.isNaN(t)) return '';
+  const s = Math.max(0, Math.round((now - t) / 1000));
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86_400) return `${Math.floor(s / 3600)}h ago`;
+  return `${Math.floor(s / 86_400)}d ago`;
+}
+
+// bytes renders a byte count in GB (or TB past 1000 GB).
+export const bytes = (n: number) => (n >= 1e12 ? `${(n / 1e12).toFixed(1)} TB` : `${Math.round(n / 1e9)} GB`);
+
 // ageDays renders whole days since createdAt ("" when unknown).
 export function ageDays(createdAt: string | undefined, now: number): string {
   const t = createdAt ? Date.parse(createdAt) : NaN;

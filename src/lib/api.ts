@@ -202,6 +202,14 @@ export async function mutate(mutations: Mutation[]): Promise<{ applied: number }
   return { applied: body.applied };
 }
 
+// enroll mints a machine's one-time agent enrollment token (and its metrics key), optionally serving a
+// project or workspace; re-enrolling revokes the old token.
+export async function enroll(machine: string, serves = ''): Promise<S['EnrollResult']> {
+  const { data: body, error, response } = await client.POST('/api/enroll', { body: { machine, ...(serves ? { serves } : {}) } });
+  if (!body) throw new Error(`enroll failed: ${response.status} ${reason(error)}`);
+  return body;
+}
+
 // incident moves an Incident through its lifecycle (ack, mitigate, resolve, postmortem, or declare to
 // reopen); a refused move throws with the server's reason.
 export async function incident(id: string, action: string): Promise<Item> {

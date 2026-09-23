@@ -38,6 +38,7 @@ import { GraphExplorer } from './views/GraphExplorer';
 import { Dashboards } from './views/Dashboards';
 import { ReleaseView } from './views/ReleaseView';
 import { FleetStrip, fleetToCards } from './views/FleetStrip';
+import { FleetView } from './views/FleetView';
 import { SaveView, baseOf, boardNav, loadBoards, loadViews, viewNav } from './views/SavedViews';
 
 // The unified information architecture (docs/design/od/unified/DESIGN.md section 1): top bar, left rail
@@ -358,6 +359,8 @@ export default function App() {
         }}
       />
     );
+  else if (view === 'Machine' || view === 'Runner' || view === 'Pipeline')
+    body = <FleetView kind={view} fleet={fleet.data} error={fleet.error} scope={scope} onOpen={(it) => open(it)} selectedId={selected?.id} />;
   else if (view === 'config') body = <Config />;
   else if (view === 'activity') body = <Activity reload={live} />;
   else if (view === 'order') body = <Order scope={scope} onSelect={(it) => open(it)} />;

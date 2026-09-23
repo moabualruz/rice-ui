@@ -46,6 +46,47 @@ export const x = stylex.create({
   truncate: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
 });
 
+// tb is the design's .tbl for simple lists (fleet, activity, order): sticky caps headers over hairline
+// rows, a hover and a selected row, and the design's hide-md and hide-sm column classes.
+export const tb = stylex.create({
+  table: { width: '100%', borderCollapse: 'collapse' },
+  th: {
+    position: 'sticky',
+    top: 0,
+    zIndex: 1,
+    backgroundColor: t.bg,
+    textAlign: 'start',
+    height: '34px',
+    paddingBlock: 0,
+    paddingInline: t.sp4,
+    borderBottomWidth: '1px',
+    borderBottomStyle: 'solid',
+    borderBottomColor: t.borderStrong,
+    fontSize: t.fs1,
+    letterSpacing: t.trackCaps,
+    textTransform: 'uppercase',
+    fontWeight: t.fwEmph,
+    color: t.fg3,
+    whiteSpace: 'nowrap',
+  },
+  td: { padding: t.sp4, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: t.border, verticalAlign: 'middle', position: 'relative' },
+  r: { textAlign: 'end' },
+  row: {
+    cursor: 'pointer',
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineColor: t.focus,
+    outlineOffset: '-2px',
+    backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface } },
+  },
+  on: { backgroundColor: { default: t.accentSoft, [bp.hover]: { default: t.accentSoft, ':hover': t.accentSoft } } },
+  hideMd: { display: { default: null, [bp.narrow]: 'none' } },
+  hideSm: { display: { default: null, [bp.small]: 'none' } },
+  t1: { fontWeight: t.fwEmph, color: t.fg, lineHeight: t.lhSnug, overflowWrap: 'anywhere' },
+  t2: { fontSize: t.fs1, color: t.fg3, marginTop: '2px', overflowWrap: 'anywhere' },
+  num: { fontVariantNumeric: 'tabular-nums', fontWeight: t.fwAnnounce },
+});
+
 const b = stylex.create({
   btn: {
     display: 'inline-flex',

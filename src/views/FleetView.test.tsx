@@ -1,0 +1,130 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+
+import { FleetView } from './FleetView';
+import type { FleetHealth, Item } from '../lib/api';
+
+const NOW = Date.parse('2026-09-23T12:00:00Z');
+const item = (id: string, title: string, status: string, kind: string): Item => ({ id, kind, title, status, blockedBy: 0, unblocks: 0 });
+const fleet: FleetHealth = {
+  machines: [
+    {
+      machine: item('agent:mkh-pc', 'mkh-pc', 'up', 'Machine'),
+      runners: [item('agent:mkh-pc/r1', 'mkh-pc/r1', 'busy', 'Runner'), item('agent:mkh-pc/r2', 'mkh-pc/r2', 'offline', 'Runner')],
+      capabilities: ['ci-runner'],
+      health: { cpu: 0.62, mem: 0.91 },
+      healthy: true,
+      queued: { 'agent:mkh-pc/r1': 2 },
+      runnerState: {
+        'agent:mkh-pc/r1': { job: { name: 'web-ci', repo: 'curaos/web', runId: '7' }, pool: 'nvme', disk: { name: 'nvme', path: '/w', freeBytes: 2e11, sizeBytes: 1e12 }, labels: ['linux', 'x64'], lastSeen: '2026-09-23T11:59:30Z' },
+      },
+      lastSeen: '2026-09-23T11:58:00Z',
+      agent: { running: '0.4.1', desired: '0.4.2', drift: true },
+      facts: { os: 'linux', arch: 'amd64', cores: 16, cpuModel: 'Ryzen', memoryBytes: 64e9, cpuSingle: 0, cpuMulti: 0, disks: null, measuredAt: '' },
+    },
+    { machine: item('agent:hetzner', 'hetzner', 'down', 'Machine'), runners: [], capabilities: [], health: {}, healthy: false, queued: {}, runnerState: {} },
+  ],
+  queueDepth: 2,
+  unhealthy: ['agent:hetzner'],
+  pipelines: { running: 1, passed: 3, failed: 1 },
+};
+
+test('Machines lists each machine with its state, health meters, runners, agent drift, facts and last seen', () => {
+  const open = vi.fn();
+  render(<FleetView kind="Machine" fleet={fleet} onOpen={open} now={NOW} />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Machines' })).toBeInTheDocument();
+  const rows = within(screen.getByRole('table', { name: 'Machines' })).getAllByRole('row').slice(1);
+  expect(rows[0]).toHaveTextContent('mkh-pc');
+  expect(rows[0]).toHaveTextContent('At limit');
+  expect(within(rows[0]).getByRole('img', { name: 'mkh-pc Mem 91 percent, At limit' })).toBeInTheDocument();
+  expect(rows[0]).toHaveTextContent('1/2');
+  expect(rows[0]).toHaveTextContent('2 queued');
+  expect(rows[0]).toHaveTextContent('wants 0.4.2');
+  expect(rows[0]).toHaveTextContent('16 cores · 64 GB');
+  expect(rows[0]).toHaveTextContent('2m ago');
+  expect(rows[1]).toHaveTextContent('Down');
+  expect(rows[1]).toHaveTextContent('no metrics');
+  expect(rows[1]).toHaveTextContent('not measured');
+  expect(rows[1]).toHaveTextContent('never');
+  fireEvent.click(rows[0]);
+  expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'agent:mkh-pc' }));
+  fireEvent.keyDown(rows[1], { key: 'Enter' });
+  expect(open).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'agent:hetzner' }));
+});
+
+test('Enroll machine shows the one-time token and the install command, and reports a refusal', async () => {
+  let refuse = true;
+  const enroll = vi.fn(async (machine: string) => {
+    if (refuse) throw new Error('enroll failed: 403 not an admin');
+    return { machine: `agent:${machine}`, token: 'tok-123', expiresAt: '2026-10-23T00:00:00Z', metricsKey: 'mk-1', person: 'person/mkh', serves: '' };
+  });
+  render(<FleetView kind="Machine" fleet={fleet} now={NOW} enroll={enroll} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Enroll machine' }));
+  const panel = screen.getByRole('region', { name: 'Enroll a machine' });
+  fireEvent.change(within(panel).getByLabelText('Machine name'), { target: { value: 'laptop' } });
+  fireEvent.change(within(panel).getByLabelText(/Serves/), { target: { value: 'ws:curaos' } });
+  fireEvent.click(within(panel).getByRole('button', { name: 'Enroll' }));
+  await waitFor(() => expect(within(panel).getByRole('alert')).toHaveTextContent('enroll failed: 403 not an admin'));
+  expect(enroll).toHaveBeenCalledWith('laptop', 'ws:curaos');
+  refuse = false;
+  fireEvent.click(within(panel).getByRole('button', { name: 'Enroll' }));
+  await waitFor(() => expect(within(panel).getByLabelText('Enrollment token')).toHaveTextContent('tok-123'));
+  expect(within(panel).getByLabelText('Install command')).toHaveTextContent('--machine laptop --token file:/dev/stdin');
+  expect(within(panel).getByLabelText('Install command')).toHaveTextContent('--metrics-key mk-1');
+  fireEvent.click(within(panel).getByRole('button', { name: 'Done' }));
+  expect(screen.queryByRole('region', { name: 'Enroll a machine' })).toBeNull();
+});
+
+test('Runners lists every runner with its machine, state, queue, job, pool and last seen', () => {
+  const open = vi.fn();
+  render(<FleetView kind="Runner" fleet={fleet} onOpen={open} now={NOW} />);
+  expect(screen.getByText('2 runners, 1 online, 2 jobs queued.')).toBeInTheDocument();
+  const rows = within(screen.getByRole('table', { name: 'Runners' })).getAllByRole('row').slice(1);
+  expect(rows[0]).toHaveTextContent('mkh-pc/r1');
+  expect(rows[0]).toHaveTextContent('Busy');
+  expect(rows[0]).toHaveTextContent('web-ci');
+  expect(rows[0]).toHaveTextContent('curaos/web');
+  expect(rows[0]).toHaveTextContent('200 GB free');
+  expect(rows[0]).toHaveTextContent('linux, x64');
+  expect(rows[0]).toHaveTextContent('30s ago');
+  expect(within(rows[0]).getByRole('img', { name: 'mkh-pc/r1 2 jobs queued' })).toBeInTheDocument();
+  expect(rows[1]).toHaveTextContent('Offline');
+  expect(rows[1]).toHaveTextContent('idle');
+  fireEvent.click(rows[1]);
+  expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'agent:mkh-pc/r2' }));
+});
+
+test('Pipelines lists the Pipeline nodes in scope with their state and the latest-run counts', async () => {
+  const load = vi.fn(async () => [{ ...item('pl:1', 'CI control-plane', 'open', 'Pipeline'), repository: 'control-plane' }, item('pl:2', 'nightly', 'failed', 'Pipeline')]);
+  render(<FleetView kind="Pipeline" fleet={fleet} scope="ws:curaos" load={load} now={NOW} />);
+  expect(screen.getByText(/1 running, 3 passed, 1 failed \(75% pass\)/)).toBeInTheDocument();
+  const table = await screen.findByRole('table', { name: 'Pipelines' });
+  expect(load).toHaveBeenCalledWith('Pipeline', 'ws:curaos');
+  expect(table).toHaveTextContent(/CI control-planepl:1Running/);
+  expect(table).toHaveTextContent(/nightlypl:2Failing/);
+});
+
+test('Pipelines: an empty list and a failed load read as such', async () => {
+  let fail = true;
+  const load = vi.fn(async () => {
+    if (fail) throw new Error('order request failed: 500');
+    return [];
+  });
+  render(<FleetView kind="Pipeline" fleet={fleet} load={load} now={NOW} />);
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('order request failed: 500'));
+  fail = false;
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await screen.findByText('No pipelines');
+});
+
+test('no machines or runners, a loading fleet and a failed fleet each read as such', () => {
+  const empty: FleetHealth = { machines: [], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } };
+  const { rerender } = render(<FleetView kind="Machine" fleet={empty} now={NOW} />);
+  expect(screen.getByText('No machines enrolled')).toBeInTheDocument();
+  rerender(<FleetView kind="Runner" fleet={empty} now={NOW} />);
+  expect(screen.getByText('No runners reported')).toBeInTheDocument();
+  rerender(<FleetView kind="Runner" fleet={null} now={NOW} />);
+  expect(screen.getByRole('status', { name: 'Loading runners' })).toBeInTheDocument();
+  rerender(<FleetView kind="Machine" fleet={null} error="Error: fleet request failed: 502" now={NOW} />);
+  expect(screen.getByRole('alert')).toHaveTextContent('fleet request failed: 502');
+});
