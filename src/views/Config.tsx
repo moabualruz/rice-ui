@@ -37,8 +37,8 @@ const EDITABLE = [
   ['storePath', 'Store'],
 ] as const;
 
-// Config shows the running configuration (no secret values) and an edit form that saves through the
-// bearer-guarded PUT /api/config; saved values apply on the next restart. The token lives in component
+// Config shows the running configuration (no secret values) and an edit form that saves the edited keys
+// through the bearer-guarded PUT /api/config; saved values apply on the next restart. The token lives in component
 // state only, never in storage. load and save are injectable so tests make no network calls.
 export function Config({
   load = getConfig,
@@ -47,7 +47,7 @@ export function Config({
 }: {
   load?: () => Promise<Settings>;
   loadDeps?: () => Promise<DepStatus[]>;
-  save?: (cfg: Settings, token: string) => Promise<Settings>;
+  save?: (patch: Partial<Settings>, token: string) => Promise<unknown>;
 }) {
   const [cfg, setCfg] = useState<Settings | null>(null);
   const [draft, setDraft] = useState<Settings | null>(null);
@@ -74,7 +74,10 @@ export function Config({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setSaveMsg(null);
-    save(draft, token)
+    // Send only what was edited: PUT patches the file, and echoing the served (possibly env-overridden)
+    // values back would write them into it.
+    const patch = Object.fromEntries(EDITABLE.filter(([k]) => draft[k] !== cfg[k]).map(([k]) => [k, draft[k]]));
+    save(patch, token)
       .then(() => setSaveMsg({ ok: true, text: 'Saved; applies on the next restart.' }))
       .catch((err) => setSaveMsg({ ok: false, text: String(err) }));
   };
@@ -84,7 +87,7 @@ export function Config({
     ['Isolation', cfg.isolation],
     ['Address', cfg.addr],
     ['Store', cfg.storePath],
-    ['Sources', cfg.sources.map((s) => `${s.name} (${s.kind}: ${s.repo})`).join(', ') || 'none'],
+    ['Sources', (cfg.sources ?? []).map((s) => `${s.name} (${s.kind}: ${s.repo || s.endpoint || ''})`).join(', ') || 'none'],
   ];
 
   return (
@@ -127,7 +130,7 @@ export function Config({
             {deps.map((d) => (
               <div key={d.capability} {...stylex.props(styles.row)}>
                 <dt {...stylex.props(styles.key)}>{d.capability}</dt>
-                <dd>{`${d.chosen || 'disabled'} (${d.mode})`}</dd>
+                <dd>{`${d.chosen || 'unavailable'} (${d.mode}): ${d.reason}`}</dd>
               </div>
             ))}
           </dl>

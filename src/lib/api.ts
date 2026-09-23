@@ -2,6 +2,7 @@
 // ./api/client.ts (types straight from the served contract); these ergonomic helpers wrap it. The
 // SchemaItem drift check below fails tsc if the Go-side Item ever diverges from this hand-written one.
 import type { SchemaItem, SchemaFleetHealth } from './api/client';
+import type { components } from './api/schema';
 
 export type Item = {
   id: string;
@@ -147,14 +148,13 @@ export async function getReleasePlan(id: string): Promise<ReleasePlan> {
   return (await res.json()) as ReleasePlan;
 }
 
-export type SourceInfo = { name: string; kind: string; repo: string };
-export type Settings = {
-  mode: string;
-  isolation: string;
-  addr: string;
-  storePath: string;
-  sources: SourceInfo[];
-};
+// Settings is the contract's config shape, used directly: PUT /api/config takes back exactly what GET
+// served, so a hand-written copy that lagged the Go side would drop fields on save.
+export type Settings = components['schemas']['Settings'];
+export type SourceInfo = components['schemas']['Source'];
+// SavedView is one config `views:` entry: a list op with an optional pinned scope and kind and a preset
+// status filter (research 22: saved views are config).
+export type SavedView = components['schemas']['View'];
 
 // getConfig fetches the running configuration (no secret values) for the Config view.
 export async function getConfig(): Promise<Settings> {
@@ -163,8 +163,9 @@ export async function getConfig(): Promise<Settings> {
   return (await res.json()) as Settings;
 }
 
-// DepStatus is one capability's resolved backend (GET /api/deps): the configured mode and the choice.
-export type DepStatus = { capability: string; mode: string; chosen: string; external: boolean };
+// DepStatus is one capability's resolved backend (GET /api/deps): the configured mode, the choice the
+// runtime was wired from, and why (the contract's deps Status).
+export type DepStatus = components['schemas']['Status'];
 
 // getDeps fetches which backend each capability uses (the same report as `rice-observe doctor`).
 export async function getDeps(): Promise<DepStatus[]> {
@@ -206,9 +207,9 @@ export async function getEvents(limit = 50): Promise<ChangeEvent[]> {
   return ((await res.json()) as { events?: ChangeEvent[] | null }).events ?? [];
 }
 
-// putConfig persists settings through the bearer-guarded PUT /api/config. The token is passed per call
-// and never stored.
-export async function putConfig(cfg: Settings, token: string): Promise<Settings> {
+// putConfig persists settings through the bearer-guarded PUT /api/config, which patches the file: only
+// the keys sent are replaced. The token is passed per call and never stored.
+export async function putConfig(cfg: Partial<Settings>, token: string): Promise<Settings> {
   const res = await fetch('/api/config', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

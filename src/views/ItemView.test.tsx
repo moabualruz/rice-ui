@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 
 import { ItemView } from './ItemView';
 import type { Item } from '../lib/api';
@@ -75,6 +75,20 @@ test('the status filter narrows rows, and the empty state resets it', async () =
   fireEvent.click(screen.getByRole('button', { name: 'Blocked' }));
   expect(screen.queryByText('ready high')).not.toBeInTheDocument();
   expect(screen.getByText('blocked one')).toBeInTheDocument();
+});
+
+// A live change event refetches the open list (a new load); the status the user picked must survive
+// it, or a save made after any event would record the reverted filter. Only a new nav resets it (App
+// keys ItemView on the nav entry).
+test('a refetch keeps the picked status filter', async () => {
+  const onFilterChange = vi.fn();
+  const { rerender } = render(<ItemView load={async () => mixed} onFilterChange={onFilterChange} />);
+  await waitFor(() => expect(screen.getByText('ready high')).toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: 'Blocked' }));
+  rerender(<ItemView load={async () => mixed} onFilterChange={onFilterChange} />);
+  await waitFor(() => expect(screen.getByText('blocked one')).toBeInTheDocument());
+  expect(screen.queryByText('ready high')).not.toBeInTheDocument();
+  expect(onFilterChange).toHaveBeenLastCalledWith('Blocked');
 });
 
 test('arrow keys move the focused row and Enter opens it', async () => {

@@ -44,7 +44,7 @@ test('mutate posts one batch as {mutations}', async () => {
 test('putConfig sends the bearer token and surfaces a rejection', async () => {
   const fetchMock = vi.fn(async (_u: string, _i?: RequestInit) => new Response('unauthorized\n', { status: 401 }));
   vi.stubGlobal('fetch', fetchMock);
-  const cfg = { mode: 'solo', isolation: 'shared', addr: ':1', storePath: 'x.db', sources: [] };
+  const cfg = { mode: 'solo', isolation: 'shared', addr: ':1', storePath: 'x.db', sources: [], slos: [] };
 
   await expect(putConfig(cfg, 'tok')).rejects.toThrow('config save failed: 401 unauthorized');
   const init = fetchMock.mock.calls[0][1];
