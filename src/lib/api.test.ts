@@ -2,6 +2,8 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import {
   MetricsNotConfigured,
+  addSource,
+  removeSource,
   claim,
   declareIncident,
   enroll,
@@ -252,4 +254,61 @@ test('scaffold, declareIncident, gate and enroll post their bodies and surface t
   expect(await calls[0].req?.json()).toEqual({ machine: 'm', serves: 'ws:a' });
   stubFetch({ status: 403, detail: 'forbidden' }, 403);
   await expect(enroll('m')).rejects.toThrow('enroll failed: 403 forbidden');
+});
+
+test('addSource sends the typed token once with the admin key and answers the saved entry, which holds only its reference', async () => {
+  const calls = stubFetch({ source: { name: 'gl', kind: 'gitlab', repo: 'g/p', token: 'bao://kv/rice/gl#token' } }, 201);
+  const saved = await addSource({ name: 'gl', kind: 'gitlab', repo: 'g/p' }, 'glpat-typed', 'adm');
+  expect(saved.token).toBe('bao://kv/rice/gl#token');
+  expect(calls[0].path).toBe('/api/sources');
+  expect(calls[0].req?.method).toBe('POST');
+  expect(calls[0].req?.headers.get('Authorization')).toBe('Bearer adm');
+  expect(await calls[0].req?.json()).toEqual({ source: { name: 'gl', kind: 'gitlab', repo: 'g/p' }, token: 'glpat-typed' });
+});
+
+test('addSource without a token sends none; each refusal reads as what it means', async () => {
+  let calls = stubFetch({ source: { name: 'gh', kind: 'github', repo: 'a/b' } }, 201);
+  await addSource({ name: 'gh', kind: 'github', repo: 'a/b' }, '', 'adm');
+  expect(await calls[0].req?.json()).toEqual({ source: { name: 'gh', kind: 'github', repo: 'a/b' } });
+  for (const [status, text] of [
+    [400, 'The definition is invalid'],
+    [401, 'The admin key is missing or wrong'],
+    [403, 'needs its own token'],
+    [409, 'A source with that name exists'],
+    [502, 'The vault refused the token'],
+    [503, 'no vault write path'],
+  ] as const) {
+    calls = stubFetch({ errors: [{ message: 'why' }] }, status);
+    await expect(addSource({ name: 'gh', kind: 'github', repo: 'a/b' }, 't', 'adm')).rejects.toThrow(new RegExp(`source add failed: .*${text}.*\\(why\\)`));
+  }
+  calls = stubFetch({}, 418);
+  await expect(addSource({ name: 'gh', kind: 'github', repo: 'a/b' }, '', 'adm')).rejects.toThrow('source add failed: 418');
+});
+
+test('removeSource deletes the entry with the admin key, then prunes each sync source it names', async () => {
+  const calls: { method: string; path: string; auth: string | null; body: string }[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const req = input as Request;
+      calls.push({ method: req.method, path: pathOf(input), auth: req.headers.get('Authorization'), body: req.method === 'POST' ? await req.text() : '' });
+      if (req.method === 'DELETE') return new Response(JSON.stringify({ name: 'gl', secretDeleted: true, prune: ['gl', 'gl-wiki'] }));
+      return new Response(JSON.stringify({ source: 'gl', nodes: 3, edges: 1, events: 0, backup: '', dryRun: false }));
+    }),
+  );
+  expect(await removeSource('gl', 'adm')).toEqual({ secretDeleted: true, pruned: ['gl', 'gl-wiki'] });
+  expect(calls.map((c) => `${c.method} ${c.path} ${c.auth}`)).toEqual(['DELETE /api/sources/gl Bearer adm', 'POST /api/sources/prune Bearer adm', 'POST /api/sources/prune Bearer adm']);
+  expect(JSON.parse(calls[2].body)).toEqual({ name: 'gl-wiki', confirm: true });
+});
+
+test('removeSource: an unknown source and a failed prune each read as such', async () => {
+  stubFetch({ errors: [{ message: 'no source gl' }] }, 404);
+  await expect(removeSource('gl', 'adm')).rejects.toThrow('source remove failed: No such source (no source gl)');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) =>
+      (input as Request).method === 'DELETE' ? new Response(JSON.stringify({ name: 'gl', secretDeleted: false, prune: ['gl'] })) : new Response(JSON.stringify({ errors: [{ message: 'locked' }] }), { status: 500 }),
+    ),
+  );
+  await expect(removeSource('gl', 'adm')).rejects.toThrow('removed gl, but pruning gl failed: 500 locked');
 });

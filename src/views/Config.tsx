@@ -2,15 +2,18 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { getConfig, getDeps, putConfig, type DepStatus, type Settings, type SourceInfo } from '../lib/api';
+import { addSource, getConfig, getDeps, getSources, putConfig, removeSource, type DepStatus, type Settings, type SourceInfo, type SourcesReport } from '../lib/api';
+import { ago } from '../lib/status';
 import { Button, Empty, Failed, Skeleton, Status, ViewHead, tb, x } from '../ui/kit';
 
 // Config is the running configuration (no secret values) as sections: the admin key every write needs,
-// Runtime (mode, isolation, address, store), Sources (list, remove, add), Capabilities (which backend
-// each capability uses), SLOs and Saved views. Writes go through PUT /api/config, which patches only the
-// keys sent and is guarded by RICE_ADMIN_TOKEN; the key lives in component state only, never in
-// storage. The server does not hot-reload, so saved runtime fields and sources apply on the next restart.
-// load, loadDeps and save are injectable so tests make no network calls.
+// Runtime (mode, isolation, address, store), Sources (sync health, remove, add), Capabilities (which
+// backend each capability uses), SLOs and Saved views. Runtime writes go through PUT /api/config, which
+// patches only the keys sent; sources through POST and DELETE /api/sources. All take RICE_ADMIN_TOKEN,
+// which lives in component state only, never in storage. A typed source token goes only into its add
+// request: the server keeps it in OpenBao and the entry holds its bao:// reference; the field is cleared
+// on submit. The server does not hot-reload, so saved runtime fields and sources apply on the next
+// restart. Every loader and writer is injectable so tests make no network calls.
 const s = stylex.create({
   section: { marginTop: t.sp8 },
   h2: { marginTop: 0, marginBottom: t.sp3, fontFamily: t.fontDisplay, fontSize: t.fs3, fontWeight: t.fwAnnounce },
@@ -29,7 +32,19 @@ const RUNTIME = [
   ['storePath', 'Store'],
 ] as const;
 const KINDS = ['github', 'gitlab', 'vikunja', 'declarative', 'gitea', 'forgejo'];
-const blank = { name: '', kind: 'github', repo: '', endpoint: '', tokenEnv: '' };
+const blank = { name: '', kind: 'github', repo: '', endpoint: '' };
+type Health = NonNullable<SourcesReport['sources']>[number];
+// syncCell reads one source's sync health: failing, stale, when it last synced, or never.
+const syncCell = (h: Health | undefined, now: number) =>
+  !h ? (
+    <Status tone="done" word="not synced yet" />
+  ) : h.failing ? (
+    <Status tone="blocked" word={`failing${h.lastError ? `: ${h.lastError}` : ''}`} />
+  ) : h.stale ? (
+    <Status tone="review" word={`stale, last ${h.lastSuccess ? ago(h.lastSuccess, now) : 'never'}`} />
+  ) : (
+    <Status tone="ready" word={h.lastSuccess ? `synced ${ago(h.lastSuccess, now)}` : 'not synced yet'} />
+  );
 
 type Msg = { ok: boolean; text: string } | null;
 const note = (m: Msg) =>
@@ -43,10 +58,18 @@ export function Config({
   load = getConfig,
   loadDeps = getDeps,
   save = putConfig,
+  loadHealth = getSources,
+  add: addSrc = addSource,
+  remove: removeSrc = removeSource,
+  now = Date.now(),
 }: {
   load?: () => Promise<Settings>;
   loadDeps?: () => Promise<DepStatus[]>;
   save?: (patch: Partial<Settings>, token: string) => Promise<unknown>;
+  loadHealth?: () => Promise<SourcesReport>;
+  add?: typeof addSource;
+  remove?: typeof removeSource;
+  now?: number;
 }) {
   const [cfg, setCfg] = useState<Settings | null>(null);
   const [draft, setDraft] = useState<Settings | null>(null);
@@ -54,6 +77,8 @@ export function Config({
   const [runMsg, setRunMsg] = useState<Msg>(null);
   const [srcMsg, setSrcMsg] = useState<Msg>(null);
   const [add, setAdd] = useState(blank);
+  const [secret, setSecret] = useState('');
+  const [health, setHealth] = useState<Health[]>([]);
   const [deps, setDeps] = useState<DepStatus[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [rev, setRev] = useState(0);
@@ -69,7 +94,10 @@ export function Config({
     loadDeps()
       .then(setDeps)
       .catch(() => setDeps([])); // the capability report is supplementary; config still renders
-  }, [load, loadDeps, rev]);
+    loadHealth()
+      .then((r) => setHealth(r.sources ?? []))
+      .catch(() => setHealth([])); // so is sync health
+  }, [load, loadDeps, loadHealth, rev]);
 
   const head = <ViewHead title="Config" sub="The running configuration, without secret values. Writes patch the config file." />;
   if (error)
@@ -100,27 +128,39 @@ export function Config({
       })
       .catch(fail(setRunMsg));
   };
-  // The sources list is replaced whole: PUT takes the list it is sent.
-  const saveSources = (sources: SourceInfo[]) => {
-    setSrcMsg(null);
-    return save({ sources }, token)
-      .then(() => {
-        setCfg({ ...cfg, sources });
-        setDraft({ ...draft, sources });
-        setSrcMsg({ ok: true, text: 'Saved; sources apply on the next restart (the server does not reload them live yet).' });
-        return true;
-      })
-      .catch((e) => {
-        fail(setSrcMsg)(e);
-        return false;
-      });
+  const srcDone = (text: string, sources: SourceInfo[]) => {
+    setCfg({ ...cfg, sources });
+    setDraft({ ...draft, sources });
+    setSrcMsg({ ok: true, text });
   };
   const newSource: SourceInfo = {
     name: add.name.trim(),
     kind: add.kind,
     repo: add.repo.trim(),
     ...(add.endpoint.trim() && { endpoint: add.endpoint.trim() }),
-    ...(add.tokenEnv.trim() && { tokenEnv: add.tokenEnv.trim() }),
+  };
+  const addOne = (e: React.FormEvent) => {
+    e.preventDefault();
+    const typed = secret;
+    setSecret(''); // the token is never kept past its one request, whatever the answer
+    setSrcMsg(null);
+    addSrc(newSource, typed, token)
+      .then((saved) => {
+        srcDone(`Added ${saved.name}${saved.token ? '; its token is kept in the vault' : ''}. It syncs after the next restart.`, [...cfg.sources, saved]);
+        setAdd(blank);
+      })
+      .catch(fail(setSrcMsg));
+  };
+  const removeOne = (name: string) => {
+    setSrcMsg(null);
+    removeSrc(name, token)
+      .then((r) =>
+        srcDone(
+          `Removed ${name}${r.secretDeleted ? ' and its vault token' : ''}${r.pruned.length ? `; pruned what it mirrored (${r.pruned.join(', ')})` : ''}.`,
+          cfg.sources.filter((o) => o.name !== name),
+        ),
+      )
+      .catch(fail(setSrcMsg));
   };
   const locked = !token;
   const lockHint = locked ? 'Enter the admin key first' : undefined;
@@ -132,7 +172,7 @@ export function Config({
         <h2 id="cfg-key" {...stylex.props(s.h2)}>
           Admin key
         </h2>
-        <p {...stylex.props(s.p)}>Every write goes through PUT /api/config with the deployment's RICE_ADMIN_TOKEN. The key stays on this page only; it is never stored.</p>
+        <p {...stylex.props(s.p)}>Every write here needs the deployment's RICE_ADMIN_TOKEN. The key stays on this page only; it is never stored.</p>
         <label {...stylex.props(s.field)}>
           Admin key
           <input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} {...stylex.props(x.input)} />
@@ -162,15 +202,15 @@ export function Config({
         <h2 id="cfg-src" {...stylex.props(s.h2)}>
           Sources
         </h2>
-        <p {...stylex.props(s.p)}>Where rice-observe syncs work from. Tokens are named by environment variable; their values never go in the config.</p>
+        <p {...stylex.props(s.p)}>Where rice-observe syncs work from. A token typed here is kept in the vault (OpenBao); the config holds only its reference.</p>
         {cfg.sources.length === 0 ? (
           <Empty title="No sources configured">Add a forge or tracker below to start syncing its issues and pull requests.</Empty>
         ) : (
           <table {...stylex.props(tb.table)} aria-label="Sources">
             <thead>
               <tr>
-                {['Name', 'Kind', 'Repository or endpoint', 'Token env', 'Webhook secret env', 'Scope', ''].map((h, i) => (
-                  <th key={i} scope="col" {...stylex.props(tb.th, i > 2 && i < 6 && tb.hideMd)}>
+                {['Name', 'Kind', 'Repository or endpoint', 'Sync', 'Token', 'Scope', ''].map((h, i) => (
+                  <th key={i} scope="col" {...stylex.props(tb.th, i > 3 && i < 6 && tb.hideMd)}>
                     {h}
                   </th>
                 ))}
@@ -182,11 +222,11 @@ export function Config({
                   <td {...stylex.props(tb.td, x.mono)}>{src.name}</td>
                   <td {...stylex.props(tb.td)}>{src.kind}</td>
                   <td {...stylex.props(tb.td, x.mono)}>{src.repo || src.endpoint || '-'}</td>
-                  <td {...stylex.props(tb.td, tb.hideMd, x.mono)}>{src.tokenEnv || '-'}</td>
-                  <td {...stylex.props(tb.td, tb.hideMd, x.mono)}>{src.webhookSecretEnv || '-'}</td>
+                  <td {...stylex.props(tb.td)}>{syncCell(health.find((h) => h.name === src.name), now)}</td>
+                  <td {...stylex.props(tb.td, tb.hideMd, x.mono)}>{src.token ? 'in vault' : src.tokenEnv ? `env ${src.tokenEnv}` : 'shared'}</td>
                   <td {...stylex.props(tb.td, tb.hideMd, x.mono)}>{src.scope || '-'}</td>
                   <td {...stylex.props(tb.td, tb.r)}>
-                    <Button small variant="danger" disabled={locked} title={lockHint} aria-label={`Remove ${src.name}`} onClick={() => void saveSources(cfg.sources.filter((o) => o.name !== src.name))}>
+                    <Button small variant="danger" disabled={locked} title={lockHint} aria-label={`Remove ${src.name}`} onClick={() => removeOne(src.name)}>
                       Remove
                     </Button>
                   </td>
@@ -198,10 +238,7 @@ export function Config({
         <form
           aria-label="Add source"
           {...stylex.props(s.form, s.section)}
-          onSubmit={(e) => {
-            e.preventDefault();
-            void saveSources([...cfg.sources, newSource]).then((ok) => ok && setAdd(blank));
-          }}
+          onSubmit={addOne}
         >
           <label {...stylex.props(s.field)}>
             Name
@@ -224,9 +261,9 @@ export function Config({
             <input value={add.endpoint} onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} />
           </label>
           <label {...stylex.props(s.field)}>
-            Token env (optional)
-            <input value={add.tokenEnv} placeholder="RICE_SOURCE_NAME_TOKEN" onChange={(e) => setAdd({ ...add, tokenEnv: e.target.value })} {...stylex.props(x.input)} />
-            <span {...stylex.props(s.hint)}>The variable's name only; set its value on the server.</span>
+            Token (optional)
+            <input type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} {...stylex.props(x.input)} />
+            <span {...stylex.props(s.hint)}>Kept in the vault, never shown again. Empty uses the shared forge token.</span>
           </label>
           <Button type="submit" variant="primary" disabled={locked || !newSource.name || cfg.sources.some((o) => o.name === newSource.name)} title={lockHint}>
             Add source

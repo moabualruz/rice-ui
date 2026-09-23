@@ -23,7 +23,7 @@ test('renders every section from the running configuration', async () => {
   render(<Config load={async () => settings} loadDeps={async () => deps} />);
   expect(await screen.findByLabelText('Mode')).toHaveValue('solo');
   expect(screen.getByLabelText('Store')).toHaveValue('rice-observe.db');
-  expect(screen.getByRole('table', { name: 'Sources' })).toHaveTextContent('ghgithubacme/appRICE_GITHUB_TOKEN');
+  expect(screen.getByRole('table', { name: 'Sources' })).toHaveTextContent('ghgithubacme/app');
   const caps = await screen.findByRole('table', { name: 'Capabilities' });
   expect(within(caps).getByText('fts5')).toHaveAttribute('data-tone', 'ready');
   expect(within(caps).getByText('unavailable')).toHaveAttribute('data-tone', 'blocked');
@@ -78,46 +78,103 @@ test('a refused runtime save shows the server reason', async () => {
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('config save failed: 401 bad key'));
 });
 
-test('adding a source PUTs the whole list with the new one, naming its token env, and clears the form', async () => {
-  const save = vi.fn(async () => settings);
-  render(<Config load={async () => settings} loadDeps={async () => []} save={save} />);
+const health = async () => ({
+  sources: [
+    { name: 'gh', failing: false, stale: false, hits: 3, charged: 1, items: 4, notModified: 2, lastSuccess: '2026-09-23T10:00:00Z' },
+    { name: 'gl', failing: true, stale: true, hits: 0, charged: 0, items: 0, notModified: 0, lastError: '401 bad token' },
+    { name: 'old', failing: false, stale: true, hits: 0, charged: 0, items: 0, notModified: 0, lastSuccess: '2026-09-20T12:00:00Z' },
+    { name: 'new', failing: false, stale: false, hits: 0, charged: 0, items: 0, notModified: 0 },
+  ],
+});
+const now = Date.parse('2026-09-23T12:00:00Z');
+
+test('each source shows its sync health and where its token lives', async () => {
+  const sources = [
+    { name: 'gh', kind: 'github', repo: 'acme/app', tokenEnv: 'RICE_GITHUB_TOKEN' },
+    { name: 'gl', kind: 'gitlab', repo: 'g/p', token: 'bao://kv/rice/gl#token' },
+    { name: 'old', kind: 'github', repo: 'o/o' },
+    { name: 'new', kind: 'github', repo: 'n/n' },
+    { name: 'none', kind: 'github', repo: 'z/z' },
+  ];
+  render(<Config load={async () => ({ ...settings, sources })} loadDeps={async () => []} loadHealth={health} now={now} />);
+  const row = async (name: string) => (await screen.findByRole('cell', { name })).closest('tr')!;
+  await waitFor(async () => expect(await row('gh')).toHaveTextContent('synced 2h ago'));
+  expect(await row('gh')).toHaveTextContent('env RICE_GITHUB_TOKEN');
+  expect(await row('gl')).toHaveTextContent('failing: 401 bad token');
+  expect(await row('gl')).toHaveTextContent('in vault');
+  expect(await row('old')).toHaveTextContent('stale, last 3d ago');
+  expect(await row('old')).toHaveTextContent('shared');
+  expect(await row('new')).toHaveTextContent('not synced yet');
+  expect(await row('none')).toHaveTextContent('not synced yet');
+});
+
+test('adding a source sends the typed token once, clears it at once, and lists the saved entry by its vault reference', async () => {
+  let answer: (v: unknown) => void = () => {};
+  const add = vi.fn(() => new Promise<never>((res) => (answer = res as (v: unknown) => void)));
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} add={add} />);
   const form = await screen.findByRole('form', { name: 'Add source' });
   fireEvent.change(key(), { target: { value: 'k' } });
   fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'gl' } });
   fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: 'gitlab' } });
   fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'grp/proj' } });
   fireEvent.change(within(form).getByLabelText('Endpoint (optional)'), { target: { value: 'https://gl.example' } });
-  fireEvent.change(within(form).getByLabelText(/Token env/), { target: { value: 'RICE_SOURCE_GL_TOKEN' } });
+  const tokenField = within(form).getByLabelText(/^Token/);
+  expect(tokenField).toHaveAttribute('type', 'password');
+  fireEvent.change(tokenField, { target: { value: 'glpat-typed' } });
   fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
-  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('sources apply on the next restart'));
-  expect(save).toHaveBeenCalledWith(
-    { sources: [settings.sources[0], { name: 'gl', kind: 'gitlab', repo: 'grp/proj', endpoint: 'https://gl.example', tokenEnv: 'RICE_SOURCE_GL_TOKEN' }] },
-    'k',
-  );
-  expect(within(screen.getByRole('table', { name: 'Sources' })).getByText('gl')).toBeInTheDocument();
+  expect(add).toHaveBeenCalledWith({ name: 'gl', kind: 'gitlab', repo: 'grp/proj', endpoint: 'https://gl.example' }, 'glpat-typed', 'k');
+  expect(tokenField).toHaveValue('');
+  answer({ name: 'gl', kind: 'gitlab', repo: 'grp/proj', token: 'bao://kv/rice/gl#token' });
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Added gl; its token is kept in the vault. It syncs after the next restart.'));
+  const row = within(screen.getByRole('table', { name: 'Sources' })).getByRole('cell', { name: 'gl' }).closest('tr')!;
+  expect(row).toHaveTextContent('in vault');
+  expect(document.body.textContent).not.toContain('glpat-typed');
+  expect(JSON.stringify(localStorage)).not.toContain('glpat-typed');
   expect(within(form).getByLabelText('Name')).toHaveValue('');
 });
 
-test('a duplicate name cannot be added; removing a source PUTs the list without it; a refusal keeps it', async () => {
-  let refuse = false;
-  const save = vi.fn(async () => {
-    if (refuse) throw new Error('config save failed: 400 unknown kind');
-    return settings;
+test('a refused add keeps the form but not the token; a duplicate name cannot be sent', async () => {
+  const add = vi.fn(async () => {
+    throw new Error('source add failed: A source with that name exists (taken)');
   });
-  render(<Config load={async () => settings} loadDeps={async () => []} save={save} />);
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} add={add} />);
   const form = await screen.findByRole('form', { name: 'Add source' });
   fireEvent.change(key(), { target: { value: 'k' } });
   fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'gh' } });
   expect(within(form).getByRole('button', { name: 'Add source' })).toBeDisabled();
-
   fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'x' } });
-  refuse = true;
+  fireEvent.change(within(form).getByLabelText(/^Token/), { target: { value: 'secret-1' } });
   fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
-  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('400 unknown kind'));
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('A source with that name exists (taken)'));
   expect(within(form).getByLabelText('Name')).toHaveValue('x');
+  expect(within(form).getByLabelText(/^Token/)).toHaveValue('');
+});
 
+test('removing a source deletes it, its vault token and what it mirrored; a refusal keeps it', async () => {
+  let refuse = true;
+  const remove = vi.fn(async () => {
+    if (refuse) throw new Error('source remove failed: The vault refused the token; nothing was saved (sealed)');
+    return { secretDeleted: true, pruned: ['gh'] };
+  });
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} remove={remove} />);
+  const btn = await screen.findByRole('button', { name: 'Remove gh' });
+  expect(btn).toBeDisabled();
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.click(btn);
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('(sealed)'));
+  expect(screen.getByRole('table', { name: 'Sources' })).toBeInTheDocument();
   refuse = false;
+  fireEvent.click(btn);
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Removed gh and its vault token; pruned what it mirrored (gh).'));
+  expect(remove).toHaveBeenLastCalledWith('gh', 'k');
+  expect(screen.getByText('No sources configured')).toBeInTheDocument();
+});
+
+test('a removal with nothing to prune and a health report that fails still read cleanly', async () => {
+  const remove = vi.fn(async () => ({ secretDeleted: false, pruned: [] }));
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={async () => Promise.reject(new Error('x'))} remove={remove} />);
+  fireEvent.change(await screen.findByLabelText('Admin key', { selector: 'input' }), { target: { value: 'k' } });
+  expect(screen.getByRole('table', { name: 'Sources' })).toHaveTextContent('not synced yet');
   fireEvent.click(screen.getByRole('button', { name: 'Remove gh' }));
-  await waitFor(() => expect(save).toHaveBeenLastCalledWith({ sources: [] }, 'k'));
-  expect(await screen.findByText('No sources configured')).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Removed gh\.$/));
 });

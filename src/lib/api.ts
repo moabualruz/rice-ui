@@ -122,6 +122,14 @@ export async function getGraph(id: string, depth = 1): Promise<Graph> {
   return { ...body, nodes: body.nodes ?? [], edges: body.edges ?? [] };
 }
 
+// getScopeGraph is the scope overview (GET /api/graph with no id): every node in scope and the edges
+// among them, only of the given relations when any are named.
+export async function getScopeGraph(scope = '', rels: string[] = []): Promise<Graph> {
+  const query = { ...scoped(scope), ...(rels.length ? { rel: rels.join(',') } : {}) };
+  const body = await data(client.GET('/api/graph', { params: { query } }), 'graph');
+  return { ...body, nodes: body.nodes ?? [], edges: body.edges ?? [] };
+}
+
 // VMMatrix mirrors the VictoriaMetrics/Prometheus range-query response the Fleet chart consumes.
 export type VMMatrix = {
   data: { result: { metric: Record<string, string>; values: [number, string][] }[] };
@@ -300,6 +308,43 @@ export async function putConfig(cfg: Partial<Settings>, token: string): Promise<
   });
   if (!body) throw new Error(`config save failed: ${response.status} ${String(error ?? '').trim()}`);
   return filledSettings(body);
+}
+
+// What each refusal of sources add or remove means to the person at the form (CONTRACT.md "sources add").
+const SOURCE_REFUSED: Record<number, string> = {
+  400: 'The definition is invalid',
+  401: 'The admin key is missing or wrong',
+  403: 'Not allowed: a source on its own host needs its own token, and knowledge roots are added on the host',
+  404: 'No such source',
+  409: 'A source with that name exists',
+  502: 'The vault refused the token; nothing was saved',
+  503: 'The server has no vault write path (secrets.bao.writePath), so it cannot keep a token',
+};
+const refused = (op: string, status: number, error: Problem) => new Error(`${op} failed: ${SOURCE_REFUSED[status] ?? status} (${reason(error)})`);
+
+// addSource adds one config source (admin key). The typed token goes only in this request: the server
+// writes it to OpenBao and answers the entry with its bao:// reference, never the token.
+export async function addSource(source: SourceInfo, token: string, key: string): Promise<SourceInfo> {
+  const { data: body, error, response } = await client.POST('/api/sources', {
+    body: { source, ...(token && { token }) },
+    headers: { Authorization: `Bearer ${key}` },
+  });
+  if (!body) throw refused('source add', response.status, error);
+  return body.source;
+}
+
+// removeSource removes one config source (deleting the vault secret sources add kept), then prunes the
+// data it mirrored, each sync source id it names.
+export async function removeSource(name: string, key: string): Promise<{ secretDeleted: boolean; pruned: string[] }> {
+  const auth = { Authorization: `Bearer ${key}` };
+  const { data: body, error, response } = await client.DELETE('/api/sources/{name}', { params: { path: { name } }, headers: auth });
+  if (!body) throw refused('source remove', response.status, error);
+  const pruned = body.prune ?? [];
+  for (const id of pruned) {
+    const r = await client.POST('/api/sources/prune', { body: { name: id, confirm: true }, headers: auth });
+    if (!r.data) throw new Error(`removed ${name}, but pruning ${id} failed: ${r.response.status} ${reason(r.error)}`);
+  }
+  return { secretDeleted: body.secretDeleted, pruned };
 }
 
 // saveView adds one saved view through POST /api/views as the signed-in user (no key: a view is not
