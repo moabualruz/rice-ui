@@ -21,10 +21,12 @@ const fleet: FleetHealth = {
         'agent:mkh-pc/r2': { job: null as never, disk: null as never, labels: [], unit: 'r2.service', offlineReason: 'listener down' },
       },
       lastSeen: '2026-09-23T11:58:00Z',
+      owners: [item('person/mkh', 'mkh', 'active', 'Person')],
+      serves: [item('proj:cp', 'Control plane', 'open', 'Project'), item('ws:curaos', 'curaos', 'open', 'Workspace')],
       agent: { running: '0.4.1', desired: '0.4.2', drift: true },
       facts: { os: 'linux', arch: 'amd64', cores: 16, cpuModel: 'Ryzen', memoryBytes: 64e9, cpuSingle: 0, cpuMulti: 0, disks: null, measuredAt: '' },
     },
-    { machine: item('agent:hetzner', 'hetzner', 'down', 'Machine'), runners: [], capabilities: [], health: {}, healthy: false, queued: {}, runnerState: {} },
+    { machine: item('agent:hetzner', 'hetzner', 'down', 'Machine'), runners: [], capabilities: [], health: {}, healthy: false, queued: {}, runnerState: {}, owners: null, serves: null },
   ],
   queueDepth: 2,
   unhealthy: ['agent:hetzner'],
@@ -44,6 +46,10 @@ test('Machines lists each machine with its state, health meters, runners, agent 
   expect(rows[0]).toHaveTextContent('wants 0.4.2');
   expect(rows[0]).toHaveTextContent('16 cores · 59.6 GiB');
   expect(rows[0]).toHaveTextContent('2m ago');
+  expect(within(rows[0]).getByRole('cell', { name: 'mkh' })).toBeInTheDocument();
+  expect(within(rows[0]).getByRole('cell', { name: 'Control plane, curaos' })).toBeInTheDocument();
+  expect(within(rows[1]).getByRole('cell', { name: 'no owner' })).toBeInTheDocument();
+  expect(within(rows[1]).getByRole('cell', { name: 'nothing yet' })).toBeInTheDocument();
   expect(rows[1]).toHaveTextContent('Down');
   expect(rows[1]).toHaveTextContent('no metrics');
   expect(rows[1]).toHaveTextContent('not measured');
@@ -60,11 +66,17 @@ test('Enroll machine shows the one-time token and the install command, and repor
     if (refuse) throw new Error('enroll failed: 403 not an admin');
     return { machine: `agent:${machine}`, token: 'tok-123', expiresAt: '2026-10-23T00:00:00Z', metricsKey: 'mk-1', person: 'person/mkh', serves: '', install: 'rice-observe agent install --server https://observe.example --machine laptop --token file:/dev/stdin --metrics-key mk-1' };
   });
-  render(<FleetView kind="Machine" fleet={fleet} now={NOW} enroll={enroll} />);
+  const places = vi.fn(async () => [item('proj:cp', 'Control plane', 'open', 'Project'), item('ws:curaos', 'curaos', 'open', 'Workspace')]);
+  render(<FleetView kind="Machine" fleet={fleet} now={NOW} enroll={enroll} places={places} />);
   fireEvent.click(screen.getByRole('button', { name: 'Enroll machine' }));
   const panel = screen.getByRole('region', { name: 'Enroll a machine' });
+  // The command the machine runs shows before enrolling, filled in as the name is typed.
+  expect(within(panel).getByLabelText('Install command')).toHaveTextContent(`rice-observe agent install --server ${location.origin} --machine <name> --token file:/dev/stdin`);
   fireEvent.change(within(panel).getByLabelText('Machine name'), { target: { value: 'laptop' } });
-  fireEvent.change(within(panel).getByLabelText(/Serves/), { target: { value: 'ws:curaos' } });
+  expect(within(panel).getByLabelText('Install command')).toHaveTextContent('--machine laptop');
+  const serves = within(panel).getByRole('combobox', { name: 'Serves' });
+  await waitFor(() => expect(within(serves).getAllByRole('option').map((o) => o.textContent)).toEqual(['Nothing yet', 'Project: Control plane', 'Workspace: curaos']));
+  fireEvent.change(serves, { target: { value: 'ws:curaos' } });
   fireEvent.click(within(panel).getByRole('button', { name: 'Enroll' }));
   await waitFor(() => expect(within(panel).getByRole('alert')).toHaveTextContent('enroll failed: 403 not an admin'));
   expect(enroll).toHaveBeenCalledWith('laptop', 'ws:curaos');

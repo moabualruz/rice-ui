@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
-import { gate as releaseGate, getReleasePlan, mutate, type Item, type Mutation, type ReleasePlan } from '../lib/api';
+import { getReleasePlan, mutate, type Item, type Mutation, type ReleasePlan } from '../lib/api';
 import { shortId, statusOf } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
 import { Meter } from '../ui/charts';
@@ -13,9 +13,9 @@ import { Badge, Button, Failed, Skeleton, Status, x } from '../ui/kit';
 // ReleaseView is a Release's packet in the drawer: the readiness rollup (snapshot burndown) as a meter
 // and a Shippable or N still open mark, the version, next version and history, the still-open
 // contents as buttons that open them, the release notes grouped Keep a Changelog style, and a gated
-// Ship action. The gate is asked at the share of contents done against a floor of 1 (all done), so it
-// promotes exactly when nothing is left; Ship is enabled when the gate promotes or the plan is
-// shippable, and otherwise says why not.
+// Ship action: enabled when the plan is shippable (every target done, none blocked), otherwise saying
+// why not. Opening it only reads: the release gate op writes a promote or a rollback, so it is never
+// asked for a verdict here.
 const s = stylex.create({
   dk: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', rowGap: t.sp3, columnGap: t.sp4, fontSize: t.fs1, color: t.fg3 },
   h2: { marginTop: t.sp5, marginBottom: 0, fontFamily: t.fontDisplay, fontSize: t.fs4, lineHeight: t.lhSnug, fontWeight: t.fwAnnounce, letterSpacing: t.trackDisplay, overflowWrap: 'anywhere' },
@@ -70,28 +70,24 @@ export function ReleaseView({
   onOpen,
   load = getReleasePlan,
   write = mutate,
-  gate = releaseGate,
 }: {
   id: string;
   onOpen?: (it: Item) => void;
   load?: (id: string) => Promise<ReleasePlan>;
   write?: (m: Mutation[]) => Promise<unknown>;
-  gate?: (release: string, health: number, minHealth: number) => Promise<{ decision: string }>;
 }) {
   const [rev, setRev] = useState(0);
   const [writeError, setWriteError] = useState<string | null>(null);
   // The drawer keys this view by release id, so a reload after Ship keeps the plan on screen.
   const { data: plan, error } = useLoad(() => load(id), [id, load, rev], rev > 0);
   const share = plan && plan.total > 0 ? plan.done / plan.total : 0;
-  // The gate is secondary: a failed gate call leaves the verdict to the plan's own shippable.
-  const verdict = useLoad(() => (plan ? gate(id, share, 1).catch(() => null) : undefined), [id, gate, plan]).data;
 
   if (error) return <Failed what="this release" error={error} retry={() => setRev((r) => r + 1)} />;
   if (plan === null) return <Skeleton rows={8} label="Loading release" />;
 
   const pct = Math.round(share * 100);
   const terminal = TERMINAL.has(plan.status);
-  const canShip = plan.shippable || verdict?.decision === 'promote';
+  const canShip = plan.shippable;
   const why = plan.total === 0 ? 'Nothing targets this release yet.' : `${plan.open} still open; the gate holds until every targeting item is done.`;
   const st = statusOf({ ...plan.release, status: plan.status });
   const ship = () => {

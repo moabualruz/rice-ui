@@ -4,6 +4,7 @@ import {
   MetricsNotConfigured,
   addSource,
   removeSource,
+  sourceRepos,
   claim,
   declareIncident,
   enroll,
@@ -274,6 +275,19 @@ test('addSource sends the typed token once with the admin key and answers the sa
   expect(calls[0].req?.method).toBe('POST');
   expect(calls[0].req?.headers.get('Authorization')).toBe('Bearer adm');
   expect(await calls[0].req?.json()).toEqual({ source: { name: 'gl', kind: 'gitlab', repo: 'g/p' }, token: 'glpat-typed' });
+});
+
+test('sourceRepos lists an account for the Add source picker with the admin key; a refusal reads as what it means', async () => {
+  let calls = stubFetch({ repos: ['acme/app', 'acme/web'] });
+  expect(await sourceRepos({ kind: 'github', owner: 'acme', token: 't' }, 'adm')).toEqual(['acme/app', 'acme/web']);
+  expect(calls[0].path).toBe('/api/sources/repos');
+  expect(calls[0].req?.headers.get('Authorization')).toBe('Bearer adm');
+  expect(await calls[0].req?.json()).toEqual({ kind: 'github', owner: 'acme', token: 't' });
+  calls = stubFetch({ repos: null });
+  expect(await sourceRepos({ kind: 'github', owner: 'acme' }, 'adm')).toEqual([]);
+  calls = stubFetch({ errors: [{ message: 'why' }] }, 401);
+  await expect(sourceRepos({ kind: 'github', owner: 'acme' }, '')).rejects.toThrow(/repository listing failed: The admin key is missing or wrong \(why\)/);
+  expect(calls).toHaveLength(1);
 });
 
 test('addSource without a token sends none; each refusal reads as what it means', async () => {

@@ -80,10 +80,12 @@ test('a refused runtime save shows the server reason', async () => {
 
 const health = async () => ({
   sources: [
-    { name: 'gh', failing: false, stale: false, hits: 3, charged: 1, items: 4, notModified: 2, bytes: 0, lastSuccess: '2026-09-23T10:00:00Z' },
-    { name: 'gl', failing: true, stale: true, hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0, lastError: '401 bad token' },
-    { name: 'old', failing: false, stale: true, hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0, lastSuccess: '2026-09-20T12:00:00Z' },
-    { name: 'new', failing: false, stale: false, hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0 },
+    // A health row is named by its sync source id; config names the entry it belongs to.
+    { name: 'github:acme/app', config: 'gh', failing: false, stale: false, hits: 3, charged: 1, items: 4, notModified: 2, bytes: 0, lastSuccess: '2026-09-23T10:00:00Z' },
+    { name: 'gitlab:g/p', config: 'gl', failing: true, stale: true, hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0, lastError: '401 bad token' },
+    { name: 'github:o/o', config: 'old', failing: false, stale: true, hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0, lastSuccess: '2026-09-20T12:00:00Z' },
+    { name: 'github:n/n', config: 'new', failing: false, stale: false, hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0 },
+    { name: 'github:z/z', failing: false, stale: false, hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0, lastSuccess: '2026-09-23T11:00:00Z' },
   ],
 });
 const now = Date.parse('2026-09-23T12:00:00Z');
@@ -177,4 +179,33 @@ test('a removal with nothing to prune and a health report that fails still read 
   expect(screen.getByRole('table', { name: 'Sources' })).toHaveTextContent('not synced yet');
   fireEvent.click(screen.getByRole('button', { name: 'Remove gh' }));
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Removed gh\.$/));
+});
+
+test('Add source lists an account\'s repositories to pick from; the pick fills the repository and the name', async () => {
+  let refuse = true;
+  const repos = vi.fn(async () => {
+    if (refuse) throw new Error('repository listing failed: The admin key is missing or wrong (bad key)');
+    return ['acme/app', 'acme/web'];
+  });
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} repos={repos} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  const list = within(form).getByRole('button', { name: 'List repositories' });
+  expect(list).toBeDisabled();
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme' } });
+  fireEvent.change(within(form).getByLabelText(/^Token/), { target: { value: 'tkn' } });
+  fireEvent.click(list);
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('(bad key)'));
+  refuse = false;
+  fireEvent.click(list);
+  const pick = await within(form).findByRole('combobox', { name: 'Pick a repository' });
+  expect(repos).toHaveBeenLastCalledWith({ kind: 'github', owner: 'acme', token: 'tkn' }, 'k');
+  expect(within(pick).getAllByRole('option').map((o) => o.textContent)).toEqual(['2 repositories of acme', 'acme/app', 'acme/web']);
+  fireEvent.change(pick, { target: { value: 'acme/web' } });
+  expect(within(form).getByLabelText('Repository')).toHaveValue('acme/web');
+  expect(within(form).getByLabelText('Name')).toHaveValue('web');
+  expect(within(form).getByLabelText(/^Token/)).toHaveValue('tkn');
+  fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: 'gitlab' } });
+  expect(within(form).queryByRole('combobox', { name: 'Pick a repository' })).toBeNull();
+  expect(list).toBeDisabled();
 });

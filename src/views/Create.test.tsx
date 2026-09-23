@@ -18,6 +18,24 @@ test('New Release asks for the version, names and ids the release by it, part-of
   expect(screen.queryByRole('region', { name: 'New Release' })).toBeNull();
 });
 
+test('New Release offers the open work in scope as its targets and sends the picked ones', async () => {
+  const create = vi.fn(async () => ({ applied: 4 }));
+  const item = (id: string, kind: string, status = 'open') => ({ id, kind, title: `t ${id}`, status, blockedBy: 0, unblocks: 0 });
+  const work = vi.fn(async () => [item('iss:1', 'Issue'), item('iss:2', 'Issue', 'resolved'), item('pr:3', 'PullRequest')]);
+  render(<NewItem kind="Release" scope="ws:a" create={create} work={work} />);
+  fireEvent.click(screen.getByRole('button', { name: 'New Release' }));
+  const panel = screen.getByRole('region', { name: 'New Release' });
+  const targets = within(panel).getByRole('listbox', { name: /^Targets/ });
+  await waitFor(() => expect(within(targets).getAllByRole('option').map((o) => o.textContent)).toEqual(['Issue: t iss:1', 'PullRequest: t pr:3']));
+  expect(work).toHaveBeenCalledWith('ws:a');
+  (within(targets).getByRole('option', { name: 'Issue: t iss:1' }) as HTMLOptionElement).selected = true;
+  (within(targets).getByRole('option', { name: 'PullRequest: t pr:3' }) as HTMLOptionElement).selected = true;
+  fireEvent.change(targets);
+  fireEvent.change(within(panel).getByLabelText('Version'), { target: { value: 'v1' } });
+  fireEvent.click(within(panel).getByRole('button', { name: 'Create Release' }));
+  await waitFor(() => expect(create).toHaveBeenCalledWith({ id: 'release:v1', kind: 'Release', title: 'v1', project: 'ws:a', targets: ['iss:1', 'pr:3'] }));
+});
+
 test('a Release title, when given, wins over the version', async () => {
   const create = vi.fn(async () => ({ applied: 2 }));
   render(<NewItem kind="Release" create={create} />);

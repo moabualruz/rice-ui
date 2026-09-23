@@ -348,6 +348,14 @@ export async function addSource(source: SourceInfo, token: string, key: string):
   return body.source;
 }
 
+// sourceRepos lists a forge account's repositories for the Add source picker (admin key); a token given
+// is used for this one listing and never stored.
+export async function sourceRepos(req: S['SourceReposRequest'], key: string): Promise<string[]> {
+  const { data: body, error, response } = await client.POST('/api/sources/repos', { body: req, headers: { Authorization: `Bearer ${key}` } });
+  if (!body) throw refused('repository listing', response.status, error);
+  return body.repos ?? [];
+}
+
 // removeSource removes one config source (deleting the vault secret sources add kept), then prunes the
 // data it mirrored, each sync source id it names.
 export async function removeSource(name: string, key: string): Promise<{ secretDeleted: boolean; pruned: string[] }> {
