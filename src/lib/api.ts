@@ -26,6 +26,8 @@ export type NoteSection = Filled<S['NoteSection']>;
 export type ReleasePlan = Omit<Filled<S['ReleasePlan']>, 'notes'> & { notes: NoteSection[] };
 export type Stats = Filled<S['Stats']>;
 export type FleetHealth = S['FleetHealth'];
+// PipelineRuns is one CI workflow's recent history: its latest runs, newest first.
+export type PipelineRuns = S['PipelineRuns'];
 // Settings is the contract's config shape: PUT /api/config takes back exactly what GET served, so a
 // hand-written copy that lagged the Go side would drop fields on save. Sources carry every field.
 export type SourceInfo = S['Source'];
@@ -261,6 +263,10 @@ export async function grab(scope = '', claimer = ''): Promise<S['GrabResult']> {
 
 // getSeries is the dashboards' weekly history (4, 12 or 26 weeks) for a scope.
 export const getSeries = (scope = '', weeks: 4 | 12 | 26 = 12) => data(client.GET('/api/stats/series', { params: { query: { ...scoped(scope), weeks } } }), 'series');
+
+// getPipelineRuns lists each pipeline's last runs (newest first) in a scope.
+export const getPipelineRuns = (scope = '', runs = 5) =>
+  data(client.GET('/api/pipelines/runs', { params: { query: { ...scoped(scope), runs } } }), 'pipeline runs').then((b) => b.pipelines ?? []);
 
 // getAccess lists the grants and teams on a scope the caller may see.
 export const getAccess = (scope = '') => data(client.GET('/api/access', { params: { query: scoped(scope) } }), 'access');

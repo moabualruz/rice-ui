@@ -16,6 +16,7 @@ import {
   getGraph,
   getMetricsRange,
   getOrder,
+  getPipelineRuns,
   getReleasePlan,
   mutate,
   putConfig,
@@ -311,4 +312,12 @@ test('removeSource: an unknown source and a failed prune each read as such', asy
     ),
   );
   await expect(removeSource('gl', 'adm')).rejects.toThrow('removed gl, but pruning gl failed: 500 locked');
+});
+
+test('getPipelineRuns asks for the scope and run count and unwraps the list', async () => {
+  const calls = stubFetch({ pipelines: [{ title: 'ci', parent: 'repo/a', runs: [] }] });
+  expect(await getPipelineRuns('ws:a', 3)).toEqual([{ title: 'ci', parent: 'repo/a', runs: [] }]);
+  expect(calls[0].path).toBe('/api/pipelines/runs?scope=ws%3Aa&runs=3');
+  stubFetch({ pipelines: null });
+  expect(await getPipelineRuns()).toEqual([]);
 });
