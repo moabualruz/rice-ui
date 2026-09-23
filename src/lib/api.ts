@@ -134,9 +134,10 @@ export async function getGraph(id: string, depth = 1): Promise<Graph> {
 }
 
 // getScopeGraph is the scope overview (GET /api/graph with no id): every node in scope and the edges
-// among them, only of the given relations when any are named.
-export async function getScopeGraph(scope = '', rels: string[] = []): Promise<Graph> {
-  const query = { ...scoped(scope), ...(rels.length ? { rel: rels.join(',') } : {}) };
+// among them, only of the given relations when any are named; with limit, only the limit most
+// connected nodes (degree over the dependency relations).
+export async function getScopeGraph(scope = '', rels: string[] = [], limit = 0): Promise<Graph> {
+  const query = { ...scoped(scope), ...(rels.length ? { rel: rels.join(',') } : {}), ...(limit ? { limit } : {}) };
   const body = await data(client.GET('/api/graph', { params: { query } }), 'graph');
   return { ...body, nodes: body.nodes ?? [], edges: body.edges ?? [] };
 }
@@ -386,12 +387,24 @@ export async function saveView(v: SavedView): Promise<SavedView> {
   return body;
 }
 
+// TELEMETRY are change-log kinds that record no graph change: forge_hits is one sync's forge request
+// count, several a second on a live fleet, and refetching every open view on each starved them.
+const TELEMETRY = new Set(['forge_hits']);
+
 // watch subscribes to the server's change stream (GET /api/watch, Server-Sent Events) and calls onEvent
-// for every change-log event. Events are unnamed (the kind is inside the data), so one onmessage
-// handler sees every kind, including ones added later. No-op where EventSource is missing (tests).
+// for every change-log event but telemetry. Events are unnamed (the kind is inside the data), so one
+// onmessage handler sees every kind, including ones added later. No-op where EventSource is missing
+// (tests).
 export function watch(onEvent: () => void): () => void {
   if (typeof EventSource === 'undefined') return () => {};
   const es = new EventSource('/api/watch');
-  es.onmessage = () => onEvent();
+  es.onmessage = (e: MessageEvent) => {
+    try {
+      if (TELEMETRY.has(JSON.parse(e.data).kind)) return;
+    } catch {
+      // an event we cannot read may still be a change
+    }
+    onEvent();
+  };
   return () => es.close();
 }

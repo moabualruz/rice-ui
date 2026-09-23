@@ -239,7 +239,7 @@ const st = stylex.create({
   },
   st: { display: 'inline-flex', alignItems: 'center', gap: t.sp3, fontSize: t.fs1, fontWeight: t.fwEmph, whiteSpace: 'nowrap' },
   why: { display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: t.sp3, rowGap: t.sp1 },
-  whyText: { fontSize: t.fs1 },
+  whyText: { fontSize: t.fs1, overflowWrap: 'anywhere' }, // a forge error is one long URL
   ready: { color: t.success },
   progress: { color: t.info },
   review: { color: t.warn },
@@ -312,9 +312,15 @@ export function Status({ tone, word, wordStyle, why }: { tone: Tone; word: strin
   );
 }
 
-// Pri is the P0 to P3 chip; P0 is outlined in danger, P1 is warn.
+// Pri is the P0 to P3 chip; P0 is outlined in danger, P1 is warn. No priority reads as an explicit,
+// muted "none": the item (or its source) states none, which a blank cell would not say.
 export function Pri({ p }: { p?: string }) {
-  if (!p) return <span {...stylex.props(x.muted)}>-</span>;
+  if (!p)
+    return (
+      <span title="No priority: its source states none" {...stylex.props(x.muted)}>
+        none
+      </span>
+    );
   return <span {...stylex.props(st.pri, p === 'P0' && st.p0, p === 'P1' && st.p1)}>{p}</span>;
 }
 

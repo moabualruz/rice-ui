@@ -102,7 +102,11 @@ test('each source shows its sync health and where its token lives', async () => 
   const row = async (name: string) => (await screen.findByRole('cell', { name })).closest('tr')!;
   await waitFor(async () => expect(await row('gh')).toHaveTextContent('synced 2h ago'));
   expect(await row('gh')).toHaveTextContent('env RICE_GITHUB_TOKEN');
-  expect(await row('gl')).toHaveTextContent('failing: 401 bad token');
+  // The error is the failing mark's reason, which wraps: a live forge error is one long URL, and on one
+  // line it widened Config to 1233px at 390 (ticket 68).
+  const gl = await row('gl');
+  expect(within(gl).getAllByTitle('failing: 401 bad token')).toHaveLength(2);
+  expect(gl).toHaveTextContent('401 bad token');
   expect(await row('gl')).toHaveTextContent('in vault');
   expect(await row('old')).toHaveTextContent('stale, last 3d ago');
   expect(await row('old')).toHaveTextContent('shared');
@@ -208,4 +212,18 @@ test('Add source lists an account\'s repositories to pick from; the pick fills t
   fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: 'gitlab' } });
   expect(within(form).queryByRole('combobox', { name: 'Pick a repository' })).toBeNull();
   expect(list).toBeDisabled();
+});
+
+// A source's own label convention sets its items' priority (sources[].priorityLabels): the live GitHub
+// repos label needs-triage and bug, never P0-P3 (ticket 68, J3).
+test('Add source sends the priority labels typed as label=P pairs', async () => {
+  const add = vi.fn(async () => ({ name: 'gh2', kind: 'github', repo: 'acme/web' }));
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} add={add} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'gh2' } });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme/web' } });
+  fireEvent.change(within(form).getByLabelText(/^Priority labels/), { target: { value: ' bug = P1, needs-triage=P3 ,' } });
+  fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
+  expect(add).toHaveBeenCalledWith({ name: 'gh2', kind: 'github', repo: 'acme/web', priorityLabels: { bug: 'P1', 'needs-triage': 'P3' } }, '', 'k');
 });

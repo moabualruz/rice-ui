@@ -109,11 +109,24 @@ test('shows a readable error with a retry when the loader fails', async () => {
   await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeInTheDocument());
 });
 
-test('with no root it asks for one instead of loading a placeholder id', () => {
+// Before an id is typed the view draws the scope's most connected nodes (the overview), never one
+// arbitrary root's neighbourhood: on a 38k-node live graph that root was often isolated and the view
+// drew a single node (ticket 68, J4).
+test('with no root it draws the scope overview, not a placeholder id', async () => {
   const load = vi.fn(async () => sample);
-  render(<GraphExplorer load={load} search={async () => []} />);
+  const overview = vi.fn(async () => ({ ...sample, root: 'ws/1', depth: 0 }));
+  render(<GraphExplorer load={load} overview={overview} scope="ws/1" search={async () => []} />);
+  await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeInTheDocument());
   expect(load).not.toHaveBeenCalled();
-  expect(screen.getByText('Pick an item to explore')).toBeInTheDocument();
+  expect(overview).toHaveBeenCalledWith('ws/1');
+  expect(screen.getByText(/3 most connected nodes and 2 edges/)).toBeInTheDocument();
+});
+
+test('toFlow draws every node of an overview, whose root (the scope) is not one of them', () => {
+  const { nodes, edges } = toFlow({ ...sample, root: '' });
+  expect(nodes.map((n) => n.id).sort()).toEqual(['adr/1', 'issue/1', 'issue/2']);
+  expect(edges).toHaveLength(2);
+  expect(nodes.some((n) => n.data.center)).toBe(false);
 });
 
 test('Link items draws an edge from the centre to a searched item by the chosen relation, and shows a refusal', async () => {

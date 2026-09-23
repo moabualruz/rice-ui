@@ -67,7 +67,8 @@ test('Status is shape plus word; Pri, Badge and Who render their parts', () => {
   expect(st).toHaveAttribute('data-tone', 'blocked');
   expect(st.querySelector('use')).toHaveAttribute('href', '#s-blocked');
   expect(screen.getByText('P0')).toBeInTheDocument();
-  expect(screen.getByText('-')).toBeInTheDocument();
+  // No priority is an explicit marker, not a blank: the item's source states none (ticket 68, J3).
+  expect(screen.getByText('none')).toHaveAttribute('title', 'No priority: its source states none');
   expect(screen.getByText('Issue')).toBeInTheDocument();
   expect(screen.getByText('M')).toBeInTheDocument();
   expect(screen.getByText('C')).toBeInTheDocument();

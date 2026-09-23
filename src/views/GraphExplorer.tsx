@@ -4,7 +4,7 @@ import '@xyflow/react/dist/style.css';
 import { useEffect, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { getGraph, mutate, searchItems, type Graph, type Item, type Mutation, type Relation } from '../lib/api';
+import { getGraph, getScopeGraph, mutate, searchItems, type Graph, type Item, type Mutation, type Relation } from '../lib/api';
 import { shortId, statusOf } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
 import { Icon, kindIcon } from '../ui/Icon';
@@ -148,8 +148,9 @@ export function toFlow(g: Graph, rels: string[] = [], expanded: Set<string> = ne
       clusters.push({ key, hub: grp.hub, rel: grp.rel, out: grp.out, count: grp.leaves.length, kind: byId.get(grp.leaves[0])?.kind ?? 'Issue' });
     }
   edges = edges.filter((e) => !hidden.has(e.src) && !hidden.has(e.dst));
-  // Keep only what the visible edges still connect to the root.
-  const reach = new Set([g.root]);
+  // Keep only what the visible edges still connect to the root. An overview's root is its scope, not one
+  // of its nodes: it keeps every node.
+  const reach = new Set(byId.has(g.root) ? [g.root] : g.nodes.map((n) => n.id));
   for (let grew = true; grew; ) {
     grew = false;
     for (const e of edges)
@@ -231,15 +232,24 @@ export function toFlow(g: Graph, rels: string[] = [], expanded: Set<string> = ne
 // The relations a drawn edge can take (the contract's Relation type keeps them valid).
 const DRAW: Relation[] = ['blocks', 'depends-on', 'implements', 'references', 'documents', 'part-of'];
 
+// OVERVIEW caps the most connected nodes the view draws before an id is typed.
+export const OVERVIEW = 50;
+const scopeOverview = (scope: string) => getScopeGraph(scope, [], OVERVIEW);
+
 export function GraphExplorer({
   rootId = '',
+  scope = '',
   load = getGraph,
+  overview = scopeOverview,
   onOpen,
   write = mutate,
   search = searchItems,
 }: {
   rootId?: string;
+  // scope is drawn as its most connected nodes (overview) until an id is centred.
+  scope?: string;
   load?: (id: string, depth?: number) => Promise<Graph>;
+  overview?: (scope: string) => Promise<Graph>;
   onOpen?: (it: Item) => void;
   write?: (m: Mutation[]) => Promise<unknown>;
   search?: (q: string) => Promise<Item[]>;
@@ -284,7 +294,7 @@ export function GraphExplorer({
     };
   }, [query, search, id]);
 
-  const { data: graph, error } = useLoad(() => (id ? load(id, Number(depth)) : undefined), [id, depth, load, rev]);
+  const { data: graph, error } = useLoad(() => (id ? load(id, Number(depth)) : overview(scope)), [id, depth, load, overview, scope, rev]);
   const present = graph ? [...new Set(graph.edges.map((e) => e.rel))].sort() : [];
   const flow = graph ? toFlow(graph, rels, expanded) : { nodes: [], edges: [] };
   const connect = (c: Connection) => {
@@ -298,7 +308,15 @@ export function GraphExplorer({
     <>
       <ViewHead
         title="Graph"
-        sub={graph ? `${graph.nodes.length} nodes and ${graph.edges.length} edges within ${depth} hop${depth === '1' ? '' : 's'} of ${shortId(graph.root)}. Click a node to open it, double-click to centre on it, drag between nodes to link them.` : 'The dependency graph around one item.'}
+        sub={
+          !graph
+            ? 'The dependency graph around one item.'
+            : `${
+                id
+                  ? `${graph.nodes.length} nodes and ${graph.edges.length} edges within ${depth} hop${depth === '1' ? '' : 's'} of ${shortId(graph.root)}.`
+                  : `The ${graph.nodes.length} most connected nodes and ${graph.edges.length} edges in ${scope ? shortId(scope) : 'all workspaces'}; centre an item to explore around it.`
+              } Click a node to open it, double-click to centre on it, drag between nodes to link them.`
+        }
       />
       <form
         {...stylex.props(s.bar)}
@@ -379,12 +397,12 @@ export function GraphExplorer({
         </p>
       )}
       <div {...stylex.props(s.canvas)}>
-        {!id ? (
-          <Empty title="Pick an item to explore">Search a title or id above, or select an item in any list, to see what it depends on and what depends on it.</Empty>
-        ) : error ? (
+        {error ? (
           <Failed what="the graph" error={error} retry={() => setRev((r) => r + 1)} />
         ) : graph === null ? (
           <Skeleton rows={4} label="Loading graph" />
+        ) : !id && graph.nodes.length === 0 ? (
+          <Empty title="Pick an item to explore">Nothing in this scope is linked yet. Search a title or id above, or select an item in any list, to see what it depends on and what depends on it.</Empty>
         ) : (
           <div {...stylex.props(s.frame)} data-testid="graph-canvas">
             <ReactFlow

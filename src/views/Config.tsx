@@ -32,14 +32,23 @@ const RUNTIME = [
   ['storePath', 'Store'],
 ] as const;
 const KINDS = ['github', 'gitlab', 'vikunja', 'declarative', 'gitea', 'forgejo'];
-const blank = { name: '', kind: 'github', repo: '', endpoint: '' };
+const blank = { name: '', kind: 'github', repo: '', endpoint: '', priority: '' };
+// labelMap reads "bug=P1, needs-triage=P3" as a source's priorityLabels; the server validates the values.
+const labelMap = (text: string) =>
+  Object.fromEntries(
+    text
+      .split(',')
+      .map((kv) => kv.split('=').map((x) => x.trim()))
+      .filter(([k]) => k)
+      .map(([k, v = '']) => [k, v]), // "bug" alone is sent as bug="" for the server to refuse, not dropped
+  ) as Record<string, string>;
 type Health = NonNullable<SourcesReport['sources']>[number];
 // syncCell reads one source's sync health: failing, stale, when it last synced, or never.
 const syncCell = (h: Health | undefined, now: number) =>
   !h ? (
     <Status tone="done" word="not synced yet" />
   ) : h.failing ? (
-    <Status tone="blocked" word={`failing${h.lastError ? `: ${h.lastError}` : ''}`} />
+    <Status tone="blocked" word="failing" why={h.lastError} />
   ) : h.stale ? (
     <Status tone="review" word={`stale, last ${h.lastSuccess ? ago(h.lastSuccess, now) : 'never'}`} />
   ) : (
@@ -142,6 +151,7 @@ export function Config({
     kind: add.kind,
     repo: add.repo.trim(),
     ...(add.endpoint.trim() && { endpoint: add.endpoint.trim() }),
+    ...(add.priority.trim() && { priorityLabels: labelMap(add.priority) }),
   };
   const addOne = (e: React.FormEvent) => {
     e.preventDefault();
@@ -300,6 +310,11 @@ export function Config({
           <label {...stylex.props(s.field)}>
             Endpoint (optional)
             <input value={add.endpoint} onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} />
+          </label>
+          <label {...stylex.props(s.field)}>
+            Priority labels (optional)
+            <input value={add.priority} placeholder="bug=P1, needs-triage=P3" onChange={(e) => setAdd({ ...add, priority: e.target.value })} {...stylex.props(x.input)} />
+            <span {...stylex.props(s.hint)}>This source's labels that mean P0 to P3, for items without a P0-P3 label.</span>
           </label>
           <label {...stylex.props(s.field)}>
             Token (optional)

@@ -11,6 +11,9 @@ import { Badge, Empty, Failed, Skeleton, ViewHead, Who, tb, x } from '../ui/kit'
 // may see (GET /api/access). A grant mirrored from a team source is edited there, and says so.
 const s = stylex.create({
   panel: { marginTop: t.sp8 },
+  // A long scope or team name breaks rather than widening the page at 390 (the Source column, a
+  // secondary one, is dropped there: DESIGN.md 8).
+  wrap: { overflowWrap: 'anywhere' },
   h2: { marginTop: 0, marginBottom: t.sp4, fontFamily: t.fontDisplay, fontSize: t.fs3, fontWeight: t.fwAnnounce },
   me: { display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr)', rowGap: t.sp3, columnGap: t.sp6, fontSize: t.fs1, margin: 0 },
   dt: { color: t.fg3, fontFamily: t.fontMono },
@@ -77,7 +80,7 @@ export function Access({ scope = '', scopeTitle = 'All workspaces', me, load = g
                 <thead>
                   <tr>
                     {['Team', 'Members', 'Source'].map((h) => (
-                      <th key={h} scope="col" {...stylex.props(tb.th)}>
+                      <th key={h} scope="col" {...stylex.props(tb.th, h === 'Source' && tb.hideSm)}>
                         {h}
                       </th>
                     ))}
@@ -93,7 +96,7 @@ export function Access({ scope = '', scopeTitle = 'All workspaces', me, load = g
                         </span>
                       </td>
                       <td {...stylex.props(tb.td, tb.num)}>{tm.members}</td>
-                      <td {...stylex.props(tb.td)}>{tm.source || <span {...stylex.props(x.muted)}>local</span>}</td>
+                      <td {...stylex.props(tb.td, tb.hideSm)}>{tm.source || <span {...stylex.props(x.muted)}>local</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -111,7 +114,7 @@ export function Access({ scope = '', scopeTitle = 'All workspaces', me, load = g
                 <thead>
                   <tr>
                     {['Member', 'Role', 'On', 'Source'].map((h) => (
-                      <th key={h} scope="col" {...stylex.props(tb.th)}>
+                      <th key={h} scope="col" {...stylex.props(tb.th, h === 'Source' && tb.hideSm)}>
                         {h}
                       </th>
                     ))}
@@ -129,8 +132,8 @@ export function Access({ scope = '', scopeTitle = 'All workspaces', me, load = g
                       <td {...stylex.props(tb.td)}>
                         <Badge>{g.role}</Badge>
                       </td>
-                      <td {...stylex.props(tb.td)}>{g.scopeTitle || g.scope}</td>
-                      <td {...stylex.props(tb.td)}>{g.source ? `edit in ${g.source}` : <span {...stylex.props(x.muted)}>local</span>}</td>
+                      <td {...stylex.props(tb.td, s.wrap)}>{g.scopeTitle || g.scope}</td>
+                      <td {...stylex.props(tb.td, tb.hideSm)}>{g.source ? `edit in ${g.source}` : <span {...stylex.props(x.muted)}>local</span>}</td>
                     </tr>
                   ))}
                 </tbody>

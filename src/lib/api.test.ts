@@ -142,7 +142,9 @@ test('saveView posts the one view as the signed-in user, with no key, and surfac
   expect(await calls[0].req?.json()).toEqual(v);
 });
 
-test('watch fires on every change event (any kind) and is a no-op without EventSource', () => {
+// forge_hits is sync telemetry (a request count, about two a second on a live fleet of 294 sources), not
+// a graph change: letting it through refetched every open view and restarted a loading drawer forever.
+test('watch fires on every change event (any kind but forge_hits telemetry) and is a no-op without EventSource', () => {
   expect(typeof EventSource).toBe('undefined');
   expect(watch(() => {})).toBeTypeOf('function');
 
@@ -162,7 +164,9 @@ test('watch fires on every change event (any kind) and is a no-op without EventS
   const stop = watch(onEvent);
   source!.onmessage!({ data: '{"kind":"set-status"}' });
   source!.onmessage!({ data: '{"kind":"a-kind-added-later"}' });
-  expect(onEvent).toHaveBeenCalledTimes(2);
+  source!.onmessage!({ data: '{"kind":"forge_hits","summary":"github:o/r 1 0 0"}' });
+  source!.onmessage!({ data: 'not json' });
+  expect(onEvent).toHaveBeenCalledTimes(3);
   stop();
   expect(close).toHaveBeenCalled();
 });

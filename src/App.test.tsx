@@ -163,6 +163,16 @@ test('a stale forge sync warns above every view and links to its health in Confi
   expect(screen.getByRole('link', { name: 'See its sync health in Config' })).toHaveAttribute('href', '#/config');
 });
 
+// A fleet of 294 sources can all age out at once (a forge outage): the banner names the first few and
+// counts the rest, instead of 300 names pushing every view below the fold (ticket 68).
+test('a stale banner over many sources names three and counts the rest', async () => {
+  recordingApi(Array.from({ length: 300 }, (_, i) => `github:org/r${i}`));
+  render(<App />);
+  const banner = await screen.findByText(/Sync is stale for github:org\/r0, github:org\/r1, github:org\/r2 and 297 more:/);
+  expect(banner).not.toHaveTextContent('github:org/r3,');
+  expect(screen.getByRole('link', { name: 'See its sync health in Config' })).toHaveAttribute('href', '#/config');
+});
+
 test('a first visit opens on the first Workspace; All workspaces stays chosen once picked', async () => {
   localStorage.removeItem('rice.scope');
   const urls = recordingApi();
@@ -381,6 +391,21 @@ test('opening Graph with an item selected centers the graph on it', async () => 
   fireEvent.click(await screen.findByText('Issue one'));
   fireEvent.click(nav('Graph'));
   await waitFor(() => expect(urls).toContain('/api/graph?id=issue%2F1&depth=2'));
+});
+
+// With nothing selected at All workspaces the graph draws the most connected nodes, never a first
+// Workspace's neighbourhood; with a scope it centres on the scope (ticket 68, J4).
+test('opening Graph with nothing selected draws the scope, or at All workspaces the most connected nodes', async () => {
+  const urls = recordingApi();
+  const { unmount } = render(<App />);
+  fireEvent.click(nav('Graph'));
+  await waitFor(() => expect(urls).toContain('/api/graph?limit=50'));
+  expect(urls.some((u) => u.startsWith('/api/graph?id='))).toBe(false);
+  unmount();
+  localStorage.setItem('rice.scope', 'workspace/1');
+  render(<App />);
+  fireEvent.click(nav('Graph'));
+  await waitFor(() => expect(urls).toContain('/api/graph?id=workspace%2F1&depth=2'));
 });
 
 test('a /api/watch change event refetches the open list and the fleet strip', async () => {

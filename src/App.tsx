@@ -119,7 +119,8 @@ const s = stylex.create({
     color: t.fg,
     fontSize: t.fs1,
   },
-  staleLink: { color: t.accentText },
+  // The banner's own ink, underlined: accent text on the warn tint is 4.42:1 in observatory light, under AA.
+  staleLink: { color: 'inherit', fontWeight: t.fwEmph, textDecoration: 'underline' },
 });
 
 // A rail entry. kind names the node kind the entry lists, which is also what its count tallies.
@@ -409,9 +410,11 @@ export default function App() {
     ) : undefined;
 
   let body;
-  // The graph opens centred on the selection, else the scope, else the first Workspace; a scope change
-  // starts it afresh (keyed), while opening a node's packet from it leaves the centre where it is.
-  if (view === 'graph') body = <GraphExplorer key={`${scope}|${tree[1]?.id ?? ''}`} rootId={selected?.id ?? (scope || tree[1]?.id)} onOpen={(it) => open(it)} />;
+  // The graph opens centred on the selection, else on the scope (the design's graph.html), else, at All
+  // workspaces, on the most connected nodes (never one arbitrary first Workspace or Repository, which on a
+  // live graph was often isolated); a scope change starts it afresh (keyed), while opening a node's
+  // packet from it leaves the centre where it is.
+  if (view === 'graph') body = <GraphExplorer key={scope} rootId={selected?.id ?? scope} scope={scope} onOpen={(it) => open(it)} />;
   else if (view === 'dashboards')
     body = (
       <Dashboards
@@ -533,7 +536,8 @@ export default function App() {
           <p role="status" {...stylex.props(s.stale)}>
             <Icon name="i-alert" />
             <span>
-              Sync is stale for {st.staleSources.join(', ')}: what it mirrors may be out of date.{' '}
+              Sync is stale for {st.staleSources.slice(0, 3).join(', ')}
+              {st.staleSources.length > 3 && ` and ${st.staleSources.length - 3} more`}: what it mirrors may be out of date.{' '}
               <a href="#/config" {...stylex.props(s.staleLink)}>
                 See its sync health in Config
               </a>
