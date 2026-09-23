@@ -1,105 +1,213 @@
 import * as stylex from '@stylexjs/stylex';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { getContext, getEvents, getKind, isDone, mutate, type ChangeEvent, type Context, type Item, type Mutation, type Relation } from '../lib/api';
+import { bp } from '../ui/media.stylex';
+import {
+  claim as claimItem,
+  getContext,
+  getEvents,
+  getKind,
+  incident as incidentAction,
+  isDone,
+  mutate,
+  searchItems,
+  type ChangeEvent,
+  type Context,
+  type Item,
+  type Mutation,
+  type Related,
+  type Relation,
+} from '../lib/api';
+import { shortId, statusOf } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
+import { Icon, kindIcon } from '../ui/Icon';
+import { Badge, Button, Failed, Pri, Skeleton, Status, Who, x } from '../ui/kit';
 
-const styles = stylex.create({
-  root: { fontFamily: t.fontBody, fontSize: t.fs2, color: t.fg },
-  back: {
-    fontSize: t.fs2,
-    color: t.accent,
-    backgroundColor: 'transparent',
-    borderWidth: 0,
-    cursor: 'pointer',
-    paddingInline: 0,
-    marginBottom: t.sp5,
-  },
-  h: { fontWeight: t.fwAnnounce, marginBlock: t.sp5 },
-  item: { fontWeight: t.fwEmph },
-  muted: { color: t.fg2 },
-  row: { paddingBlock: t.sp2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: t.border },
-  props: { display: 'grid', gridTemplateColumns: 'max-content 1fr', columnGap: t.sp5, rowGap: t.sp2, margin: 0 },
-  dt: { color: t.fg2, fontFamily: t.fontMono },
-  dd: { margin: 0 },
-  code: { fontFamily: t.fontMono, fontSize: t.fs2, display: 'block', paddingBlock: t.sp2 },
-  copy: {
+// ContextPanel is the drawer's context packet (docs/design/od/unified/DESIGN.md section 5): the kind
+// badge and id, the title, the contract fields by their exact names (blockedBy and unblocks as id
+// chips that open the item), then the packet sections: Next steps, Gather first (each entry in graph
+// or to gather), Related (each a button with its relation and direction), the MCP, API and CLI calls,
+// and the actions (Grab this item, Copy packet JSON). Writes sit below in an Edit disclosure, since
+// the packet is read far more than it is edited; an Incident gets its lifecycle actions instead of
+// work statuses. load, write, history, people, search, claim and act are injectable for tests.
+const s = stylex.create({
+  dk: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', rowGap: t.sp3, columnGap: t.sp4, fontSize: t.fs1, color: t.fg3 },
+  h2: {
     marginTop: t.sp5,
-    fontFamily: t.fontBody,
-    fontSize: t.fs2,
-    paddingBlock: t.sp2,
-    paddingInline: t.sp5,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: t.border,
-    borderRadius: '6px',
-    backgroundColor: 'transparent',
+    marginBottom: 0,
+    fontFamily: t.fontDisplay,
+    fontSize: t.fs4,
+    lineHeight: t.lhSnug,
+    fontWeight: t.fwAnnounce,
+    letterSpacing: t.trackDisplay,
+    textWrap: 'balance',
+    overflowWrap: 'anywhere',
+  },
+  props: {
+    display: 'grid',
+    gridTemplateColumns: 'max-content minmax(0, 1fr)',
+    rowGap: t.sp3,
+    columnGap: t.sp6,
+    marginTop: t.sp6,
+    marginBottom: 0,
+    paddingBlock: t.sp5,
+    borderTopWidth: '1px',
+    borderTopStyle: 'solid',
+    borderTopColor: t.border,
+    borderBottomWidth: '1px',
+    borderBottomStyle: 'solid',
+    borderBottomColor: t.border,
+    fontSize: t.fs1,
+  },
+  dt: { color: t.fg3, fontFamily: t.fontMono, paddingTop: '2px' },
+  dd: { margin: 0, minWidth: 0, display: 'flex', alignItems: 'center', gap: t.sp3, flexWrap: 'wrap', color: t.fg, overflowWrap: 'anywhere' },
+  chip: {
+    borderWidth: 0,
+    paddingBlock: '1px',
+    paddingInline: t.sp3,
+    borderRadius: t.rXs,
+    backgroundColor: { default: t.surface2, [bp.hover]: { default: t.surface2, ':hover': t.border } },
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
+    fontFamily: t.fontMono,
+    fontSize: '11.5px',
+    fontWeight: t.fwEmph,
     color: t.fg,
     cursor: 'pointer',
   },
-  actions: { display: 'grid', gridTemplateColumns: 'max-content 1fr', columnGap: t.sp5, rowGap: t.sp4, alignItems: 'center' },
-  pair: { display: 'flex', gap: t.sp4, alignItems: 'center' },
-  input: {
-    fontFamily: t.fontBody,
-    fontSize: t.fs2,
-    paddingBlock: t.sp2,
-    paddingInline: t.sp4,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: t.border,
-    borderRadius: t.rSm,
-    backgroundColor: t.bg,
+  pk: { marginTop: t.sp8 },
+  h3: { display: 'flex', alignItems: 'center', gap: t.sp4, marginTop: 0, marginBottom: t.sp4 },
+  h3n: { marginInlineStart: 'auto' },
+  steps: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: t.sp5 },
+  step: { display: 'grid', gridTemplateColumns: '22px minmax(0, 1fr)', gap: t.sp4, alignItems: 'start', lineHeight: t.lhSnug },
+  stepN: {
+    display: 'grid',
+    placeItems: 'center',
+    width: '22px',
+    height: '22px',
+    borderRadius: '50%',
+    fontFamily: t.fontMono,
+    fontSize: '11px',
+    lineHeight: 1,
+    fontWeight: t.fwAnnounce,
     color: t.fg,
-    minWidth: 0,
+    boxShadow: `inset 0 0 0 1px ${t.borderStrong}`,
   },
+  stepT: { paddingTop: '2px', overflowWrap: 'anywhere' },
+  gather: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: t.sp4 },
+  gi: { display: 'grid', gridTemplateColumns: '16px minmax(0, 1fr) auto', gap: t.sp4, alignItems: 'start', lineHeight: t.lhSnug },
+  ok: { color: t.success, marginTop: '1px' },
+  todo: { color: t.fg3, marginTop: '1px' },
+  em: { fontStyle: 'normal', fontSize: t.fs0, color: t.fg3, paddingTop: '2px', whiteSpace: 'nowrap' },
+  a: { color: t.accentText, textDecoration: { default: 'none', ':hover': 'underline' } },
+  links: { listStyle: 'none', margin: 0, padding: 0, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: t.border },
+  li: { borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: t.border },
+  link: {
+    display: 'grid',
+    gridTemplateColumns: '96px minmax(0, 1fr)',
+    rowGap: t.sp2,
+    columnGap: t.sp4,
+    alignItems: 'center',
+    width: '100%',
+    paddingBlock: t.sp4,
+    paddingInline: t.sp2,
+    borderWidth: 0,
+    backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface2 } },
+    color: t.fg,
+    textAlign: 'start',
+    fontFamily: 'inherit',
+    fontSize: 'inherit',
+    cursor: 'pointer',
+  },
+  rel: { fontFamily: t.fontMono, fontSize: '11px', fontWeight: t.fwEmph, color: t.fg2, gridRow: 'span 2', alignSelf: 'start', paddingTop: '3px' },
+  lt: { minWidth: 0, display: 'flex', alignItems: 'center', gap: t.sp3 },
+  ls: { fontSize: t.fs1, color: t.fg3 },
+  api: {
+    marginTop: t.sp8,
+    marginBottom: 0,
+    padding: t.sp5,
+    borderRadius: t.rMd,
+    backgroundColor: t.surfaceSunk,
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
+    fontFamily: t.fontMono,
+    fontSize: '12px',
+    lineHeight: 1.7,
+    color: t.fg2,
+    overflowX: 'auto',
+    whiteSpace: 'pre',
+  },
+  apiB: { color: t.accentText, fontWeight: t.fwEmph },
+  dact: { display: 'flex', gap: t.sp4, marginTop: t.sp8, flexWrap: 'wrap' },
+  linkActs: { display: 'flex', gap: t.sp4, flexWrap: 'wrap', gridColumn: '2 / -1' },
+  note: { marginTop: t.sp4, marginBottom: 0, fontSize: t.fs1, color: t.fg2 },
+  alert: { marginTop: t.sp4, marginBottom: 0, fontSize: t.fs1, color: t.danger },
+  details: { marginTop: t.sp8, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: t.border, paddingTop: t.sp5 },
+  summary: { cursor: 'pointer' },
+  form: { display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr) auto', gap: t.sp4, alignItems: 'center', marginTop: t.sp5, fontSize: t.fs1 },
+  wide: { gridColumn: '2 / -1' },
+  hist: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: t.sp3, fontSize: t.fs1 },
+  histMeta: { color: t.fg3, fontFamily: t.fontMono },
 });
 
 // Knowledge kinds a worker should read before starting: listed as the gather checklist.
 const KNOWLEDGE = new Set(['ADR', 'Research', 'Plan', 'Spec']);
 
-// nextStep is the one-line instruction the packet leads with (DESIGN.md section 5, "Next steps").
-// Blockers are transitive and include done ones (history); only unfinished ones are a next step.
-function nextStep(ctx: Context): string {
+// nextSteps are the packet's numbered steps, derived from the graph: wait for each open blocker, read
+// the linked knowledge, then take the item and say what finishing it frees.
+// ponytail: derived until the backend serves authored nextSteps (the issue's task list or its Plan).
+export function nextSteps(ctx: Context): string[] {
   const open = ctx.blockers.filter((b) => !isDone(b.status));
-  const n = open.length;
-  if (n > 0) return `Resolve ${n} blocker${n === 1 ? '' : 's'} first, starting with ${open[0].title}.`;
+  const knowledge = ctx.related.filter((r) => KNOWLEDGE.has(r.item.kind));
+  const steps = open.slice(0, 3).map((b) => `Wait for ${shortId(b.id)} (${b.title}) to finish; it blocks this item.`);
+  if (open.length > 3) steps.push(`Then the ${open.length - 3} other open blockers.`);
+  if (knowledge.length) steps.push(`Read ${knowledge.map((r) => shortId(r.item.id)).join(', ')} before starting.`);
   const u = ctx.item.unblocks;
-  return u > 0 ? `Ready to start; finishing it unblocks ${u}.` : 'Ready to start.';
+  if (open.length === 0) steps.push(`Grab it and do it${u > 0 ? `; finishing it unblocks ${u} item${u === 1 ? '' : 's'}` : ''}.`);
+  return steps;
 }
 
 const STATUSES = ['open', 'in-progress', 'in-review', 'blocked', 'done', 'closed'];
 const PRIORITIES = ['P0', 'P1', 'P2', 'P3'];
-// The relations the panel offers: a subset of the vocabulary mutate writes, typed by the contract so an
+// The relations the Edit section offers: the vocabulary mutate writes, typed by the contract so an
 // invented relation fails the type check (docs/design/od/unified/DESIGN.md section 4).
 const RELATIONS: Relation[] = ['blocks', 'depends-on', 'implements', 'decides', 'supersedes', 'documents', 'references', 'part-of', 'targets', 'runs-on', 'owns', 'authored-by', 'assigned-to', 'mirrors'];
+// An Incident moves through its response lifecycle (ADR-0017): the actions its state allows.
+const INCIDENT_NEXT: Record<string, [string, string][]> = {
+  open: [['ack', 'Acknowledge'], ['mitigate', 'Mark mitigated'], ['resolve', 'Resolve']],
+  acknowledged: [['mitigate', 'Mark mitigated'], ['resolve', 'Resolve']],
+  mitigated: [['resolve', 'Resolve']],
+  resolved: [['postmortem', 'Start postmortem'], ['declare', 'Reopen']],
+};
 
 // nodeHistory is the node's own change log (who changed what on it), newest first.
 const nodeHistory = (id: string) => getEvents(20, { node: id });
-
 // assignable lists who an item can be assigned-to: every Person and Team.
 const assignable = async () => (await Promise.all([getKind('Person'), getKind('Team')])).flat();
 
-// ContextPanel shows one node's task packet: the item, everything that blocks it (transitively), and
-// its linked neighbours by relation, plus write actions (each one atomic mutate batch) and the node's
-// change history. load, write, history and people are injectable for tests.
 export function ContextPanel({
   id,
-  onBack,
+  onOpen,
   load = getContext,
   write = mutate,
   history = nodeHistory,
   people = assignable,
+  search = searchItems,
+  claim = claimItem,
+  act = incidentAction,
 }: {
   id: string;
-  onBack: () => void;
+  onOpen?: (it: Item) => void;
   load?: (id: string) => Promise<Context>;
   write?: (m: Mutation[]) => Promise<unknown>;
   history?: (id: string) => Promise<ChangeEvent[]>;
   people?: () => Promise<Item[]>;
+  search?: (q: string) => Promise<Item[]>;
+  claim?: (id: string, claimer: string) => Promise<unknown>;
+  act?: (id: string, action: string) => Promise<unknown>;
 }) {
   const [rev, setRev] = useState(0);
   const [actErr, setActErr] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [assignee, setAssignee] = useState('');
   // Status and priority are drafts committed by an explicit Apply: a select fires change on every
   // keyboard step, which must not write a mutation per arrow press.
@@ -107,29 +215,50 @@ export function ContextPanel({
   const [priority, setPriority] = useState<string | null>(null);
   const [rel, setRel] = useState<Relation>(RELATIONS[0]);
   const [target, setTarget] = useState('');
+  const [found, setFound] = useState<Item[]>([]);
 
   // keep: after a write the packet stays on screen while it reloads (no Loading flash per action); the
   // shell remounts the panel per id, so a kept packet is always this item's.
   const { data: ctx, error } = useLoad(() => load(id), [id, load, rev], true);
   const { data: known, error: peopleErr } = useLoad(people, [people]);
-
   // History is secondary: a failed load leaves it empty and the packet still renders.
   const events = useLoad(() => history(id).catch((): ChangeEvent[] => []), [id, history, rev], true).data ?? [];
 
-  const act = (m: Mutation[]) => {
+  // The link target is picked by searching titles and ids, not typed from memory.
+  useEffect(() => {
+    const q = target.trim();
+    if (q.length < 2) return setFound([]);
+    let live = true;
+    search(q)
+      .then((r) => live && setFound(r.filter((f) => f.id !== id).slice(0, 8)))
+      .catch(() => live && setFound([]));
+    return () => {
+      live = false;
+    };
+  }, [target, search, id]);
+
+  const run = (p: Promise<unknown>) => {
     setActErr(null);
-    write(m)
-      .then(() => {
-        setStatus(null);
-        setPriority(null);
-        setRev((r) => r + 1);
-      })
-      .catch((e) => setActErr(String(e)));
+    p.then(() => {
+      setStatus(null);
+      setPriority(null);
+      setRev((r) => r + 1);
+    }).catch((e) => setActErr(String(e).replace(/^Error: /, '')));
   };
-  // Knowledge linked either way (a Plan that documents it, an ADR it depends on), each node once.
-  const gather = ctx
-    ? ctx.related.filter((r, i, all) => KNOWLEDGE.has(r.item.kind) && all.findIndex((o) => o.item.id === r.item.id) === i)
-    : [];
+
+  if (error) return <Failed what="this packet" error={error} retry={() => setRev((r) => r + 1)} />;
+  if (!ctx) return <Skeleton rows={8} label="Loading packet" />;
+
+  const it = ctx.item;
+  const st = statusOf(it);
+  // Direct blockers are incoming blocks edges; what it unblocks are its outgoing ones.
+  const blockedBy = ctx.related.filter((r) => r.rel === 'blocks' && r.dir === 'in').map((r) => r.item);
+  const unblocks = ctx.related.filter((r) => r.rel === 'blocks' && r.dir === 'out').map((r) => r.item);
+  const gather = ctx.related.filter((r, i, all) => KNOWLEDGE.has(r.item.kind) && all.findIndex((o) => o.item.id === r.item.id) === i);
+  const steps = nextSteps(ctx);
+  const me = localStorage.getItem('rice.me') ?? '';
+  const incident = it.kind === 'Incident';
+
   // The typed assignee resolves to an existing Person or Team (by id, by title, or as person/<name>, the
   // authz id convention); only a name matching none creates a Person. Assign waits for the list, so an
   // existing node is never overwritten by an upsert.
@@ -138,205 +267,290 @@ export function ContextPanel({
   const typed = assignee.trim();
   const match = known?.find((p) => p.id === typed || p.id === `person/${typed}` || p.title.toLowerCase() === typed.toLowerCase());
   const person = match?.id ?? `person/${typed}`;
+  const targetId = target.trim();
+
+  const idList = (items: Item[]) =>
+    items.length ? (
+      items.map((b) => (
+        <button key={b.id} type="button" title={b.title} onClick={() => onOpen?.(b)} {...stylex.props(s.chip)}>
+          {shortId(b.id)}
+        </button>
+      ))
+    ) : (
+      <span {...stylex.props(x.muted)}>[] none</span>
+    );
+  const relatedRow = (r: Related) => (
+    <li key={r.dir + r.rel + r.item.id} {...stylex.props(s.li)}>
+      <button type="button" onClick={() => onOpen?.(r.item)} {...stylex.props(s.link)}>
+        <span {...stylex.props(s.rel)}>{r.rel}</span>
+        <span {...stylex.props(s.lt)}>
+          <Icon name={kindIcon(r.item.kind)} />
+          <span {...stylex.props(x.mono)}>{shortId(r.item.id)}</span>
+          <span {...stylex.props(x.truncate)}>{r.item.title}</span>
+        </span>
+        <span {...stylex.props(s.ls)}>
+          {statusOf(r.item).word} · {r.dir === 'in' ? 'incoming' : 'outgoing'}
+        </span>
+      </button>
+    </li>
+  );
+  const section = (title: string, n: React.ReactNode, body: React.ReactNode) => (
+    <section {...stylex.props(s.pk)} aria-label={title}>
+      <h3 {...stylex.props(x.caps, s.h3)}>
+        {title} <span {...stylex.props(x.n, s.h3n)}>{n}</span>
+      </h3>
+      {body}
+    </section>
+  );
+  const fields: [string, React.ReactNode][] = [
+    ['id', <span {...stylex.props(x.mono)}>{it.id}</span>],
+    ['kind', it.kind],
+    ['title', it.title],
+    ['status', <Status tone={st.tone} word={st.word} />],
+    ['blockedBy', idList(blockedBy)],
+    ['unblocks', unblocks.length || !it.unblocks ? idList(unblocks) : String(it.unblocks)],
+    ...(it.repository ? ([['repository', <span {...stylex.props(x.mono)}>{it.repository}</span>]] as [string, React.ReactNode][]) : []),
+    ['priority', <Pri p={it.priority} />],
+    ['assigned-to', <Who name={it.assignee} />],
+    ...(ctx.source ? ([['source', `owned by ${ctx.source}`]] as [string, React.ReactNode][]) : []),
+    ...Object.entries(ctx.health ?? {}).map(([k, v]): [string, React.ReactNode] => [k, k === 'up' ? (v ? 'yes' : 'no') : `${Math.round(Number(v) * 100)}%`]),
+    ...(ctx.agent?.running ? ([['agent', `${ctx.agent.running}${ctx.agent.drift ? ` (wants ${ctx.agent.desired})` : ''}`]] as [string, React.ReactNode][]) : []),
+  ];
 
   return (
-    <div {...stylex.props(styles.root)}>
-      <button {...stylex.props(styles.back)} onClick={onBack}>
-        &larr; back
-      </button>
-      {error && <p role="alert">{error}</p>}
-      {!error && !ctx && <p {...stylex.props(styles.muted)}>Loading...</p>}
-      {ctx && (
-        <>
-          <div {...stylex.props(styles.item)}>
-            {ctx.item.kind}: {ctx.item.title} <span {...stylex.props(styles.muted)}>({ctx.item.status})</span>
+    <div>
+      <div {...stylex.props(s.dk)}>
+        <span {...stylex.props(x.caps)}>Context packet</span>
+        <Badge icon={kindIcon(it.kind)}>{it.kind}</Badge>
+        <span {...stylex.props(x.mono)} title={it.id}>
+          {shortId(it.id)}
+        </span>
+      </div>
+      <h2 {...stylex.props(s.h2)}>{it.title}</h2>
+      <dl {...stylex.props(s.props)} aria-label="Item fields">
+        {fields.map(([k, v]) => (
+          <div key={k} style={{ display: 'contents' }}>
+            <dt {...stylex.props(s.dt)}>{k}</dt>
+            <dd {...stylex.props(s.dd)}>{v}</dd>
           </div>
-          <dl {...stylex.props(styles.props)} aria-label="Item fields">
-            {(['id', 'kind', 'title', 'status', 'blockedBy', 'unblocks'] as const).map((f) => (
-              <div key={f} style={{ display: 'contents' }}>
-                <dt {...stylex.props(styles.dt)}>{f}</dt>
-                <dd {...stylex.props(styles.dd)}>{String(ctx.item[f])}</dd>
-              </div>
-            ))}
-          </dl>
-          <div {...stylex.props(styles.h)}>Actions</div>
-          {actErr && <p role="alert">{actErr}</p>}
-          {ctx.source && (
-            <p {...stylex.props(styles.muted)}>
-              Status, priority and assignee are owned by {ctx.source}; edit them there and the next sync brings them in.
-            </p>
-          )}
-          {!ctx.source && peopleErr && <p role="alert">Assign is off: the people list did not load ({peopleErr})</p>}
-          <div {...stylex.props(styles.actions)}>
-            {/* A mirrored item's own fields belong to its source (ADR-0018): no second editor here. */}
-            {!ctx.source && (
-              <>
-                <label {...stylex.props(styles.dt)} htmlFor="act-status">Status</label>
-                <span {...stylex.props(styles.pair)}>
-                  <select
-                    id="act-status"
-                    {...stylex.props(styles.input)}
-                    value={status ?? ctx.item.status}
-                    onChange={(e) => setStatus(e.target.value)}
-                  >
-                    {[...new Set([ctx.item.status, ...STATUSES])].map((v) => (
-                      <option key={v}>{v}</option>
-                    ))}
-                  </select>
-                  <button
-                    {...stylex.props(styles.copy)}
-                    aria-label="Apply status"
-                    disabled={status === null || status === ctx.item.status}
-                    onClick={() => act([{ op: 'set-status', id: ctx.item.id, status: status ?? ctx.item.status }])}
-                  >
-                    Apply
-                  </button>
-                </span>
-                <label {...stylex.props(styles.dt)} htmlFor="act-priority">Priority</label>
-                <span {...stylex.props(styles.pair)}>
-                  <select
-                    id="act-priority"
-                    {...stylex.props(styles.input)}
-                    value={priority ?? ctx.item.priority ?? ''}
-                    onChange={(e) => setPriority(e.target.value)}
-                  >
-                    <option value="">none</option>
-                    {PRIORITIES.map((p) => (
-                      <option key={p}>{p}</option>
-                    ))}
-                  </select>
-                  <button
-                    {...stylex.props(styles.copy)}
-                    aria-label="Apply priority"
-                    disabled={priority === null || priority === (ctx.item.priority ?? '')}
-                    onClick={() =>
-                      act([{ op: 'merge-payload', id: ctx.item.id, payload: JSON.stringify({ priority: priority ?? '' }) }])
-                    }
-                  >
-                    Apply
-                  </button>
-                </span>
-                <label {...stylex.props(styles.dt)} htmlFor="act-assignee">Assignee</label>
-                <span {...stylex.props(styles.pair)}>
-                  <input
-                    id="act-assignee"
-                    list="act-assignees"
-                    {...stylex.props(styles.input)}
-                    placeholder={ctx.item.assignee ?? 'person name'}
-                    value={assignee}
-                    onChange={(e) => setAssignee(e.target.value)}
-                  />
-                  <datalist id="act-assignees">
-                    {known?.map((p) => (
-                      <option key={p.id} value={p.title}>
-                        {p.kind} {p.id}
-                      </option>
-                    ))}
-                  </datalist>
-                  <button
-                    {...stylex.props(styles.copy)}
-                    disabled={!typed || known === null}
-                    onClick={() =>
-                      act([
-                        // Reassign, not add: drop the current assignee edge(s) in the same atomic batch.
-                        ...ctx.related
-                          .filter((r) => r.rel === 'assigned-to' && r.dir === 'out' && r.item.id !== person)
-                          .map((r) => ({ op: 'remove-edge' as const, src: ctx.item.id, dst: r.item.id, rel: 'assigned-to' })),
-                        ...(match ? [] : [{ op: 'upsert-node' as const, id: person, kind: 'Person', title: typed, status: 'active' }]),
-                        { op: 'add-edge', src: ctx.item.id, dst: person, rel: 'assigned-to' },
-                      ])
-                    }
-                  >
-                    Assign
-                  </button>
-                </span>
-              </>
-            )}
-            <label {...stylex.props(styles.dt)} htmlFor="act-rel">Relation</label>
-            <select id="act-rel" {...stylex.props(styles.input)} value={rel} onChange={(e) => setRel(e.target.value as Relation)}>
-              {/* The source owns a mirrored item's assignment and provenance too; the server refuses both. */}
-              {RELATIONS.filter((r) => !ctx.source || (r !== 'assigned-to' && r !== 'mirrors')).map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-            <label {...stylex.props(styles.dt)} htmlFor="act-target">Target id</label>
-            <input id="act-target" {...stylex.props(styles.input)} value={target} onChange={(e) => setTarget(e.target.value)} />
-          </div>
-          <span {...stylex.props(styles.pair)}>
-            {(['add-edge', 'remove-edge'] as const).map((op) => (
-              <button
-                key={op}
-                {...stylex.props(styles.copy)}
-                disabled={!target.trim()}
-                onClick={() => act([{ op, src: ctx.item.id, dst: target.trim(), rel }])}
-              >
-                {op === 'add-edge' ? 'Add link' : 'Remove link'}
-              </button>
-            ))}
-          </span>
-          <div {...stylex.props(styles.h)}>Next steps</div>
-          <div>{nextStep(ctx)}</div>
-          <div {...stylex.props(styles.h)}>Blocked by ({ctx.blockers.length})</div>
-          {ctx.blockers.length === 0 && <div {...stylex.props(styles.muted)}>nothing - ready to start</div>}
-          {ctx.blockers.map((b) => (
-            <div key={b.id} {...stylex.props(styles.row)}>
-              {b.kind}: {b.title} <span {...stylex.props(styles.muted)}>({b.status})</span>
-            </div>
+        ))}
+      </dl>
+
+      {section(
+        'Next steps',
+        steps.length,
+        <ol {...stylex.props(s.steps)}>
+          {steps.map((step, i) => (
+            <li key={step} {...stylex.props(s.step)}>
+              <span {...stylex.props(s.stepN)} aria-hidden="true">
+                {i + 1}
+              </span>
+              <span {...stylex.props(s.stepT)}>{step}</span>
+            </li>
           ))}
-          <div {...stylex.props(styles.h)}>Gather</div>
-          <div data-gather>
-            {gather.length === 0 && ctx.links.length === 0 && (
-              <div {...stylex.props(styles.muted)}>no linked ADRs, research, plans, specs or docs</div>
-            )}
+        </ol>,
+      )}
+      {section(
+        'Gather first',
+        `${gather.length} of ${gather.length + ctx.links.length} in graph`,
+        gather.length + ctx.links.length === 0 ? (
+          <p {...stylex.props(s.note)}>No linked ADRs, research, plans, specs or documents. Link one from Edit below.</p>
+        ) : (
+          <ul {...stylex.props(s.gather)} data-gather>
             {gather.map((r) => (
-              <div key={'g' + r.item.id} {...stylex.props(styles.row)}>
+              <li key={'g' + r.item.id} {...stylex.props(s.gi)}>
+                <Icon name="i-check" xstyle={s.ok} />
                 <span>
-                  {r.item.kind}: {r.item.title}
-                </span>{' '}
-                <span {...stylex.props(styles.muted)}>in graph</span>
-              </div>
-            ))}
-            {ctx.links.map((l) => (
-              <div key={'l' + l.url} {...stylex.props(styles.row)}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer">
-                  {l.title || l.url}
-                </a>{' '}
-                <span {...stylex.props(styles.muted)}>{l.source || 'external'}</span>
-              </div>
-            ))}
-          </div>
-          <div {...stylex.props(styles.h)}>Related ({ctx.related.length})</div>
-          {ctx.related.map((r) => (
-            <div key={r.dir + r.rel + r.item.id} {...stylex.props(styles.row)}>
-              <span {...stylex.props(styles.muted)}>{r.rel}</span>{' '}
-              <span {...stylex.props(styles.muted)} aria-label={r.dir === 'in' ? 'incoming' : 'outgoing'}>
-                {r.dir === 'in' ? '\u2190' : '\u2192'}
-              </span>{' '}
-              {r.item.kind}: {r.item.title}
-            </div>
-          ))}
-          <div {...stylex.props(styles.h)}>History</div>
-          {events.length === 0 && <div {...stylex.props(styles.muted)}>no recorded changes</div>}
-          <ol aria-label="History" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            {events.map((e) => (
-              <li key={e.id} {...stylex.props(styles.row)}>
-                <span {...stylex.props(styles.muted)}>{e.ts}</span> <span {...stylex.props(styles.muted)}>{e.actor || 'system'}</span>{' '}
-                {e.summary || e.kind}
+                  {r.item.kind} {shortId(r.item.id)}: {r.item.title}
+                </span>
+                <em {...stylex.props(s.em)}>in graph</em>
               </li>
             ))}
-          </ol>
-          <div {...stylex.props(styles.h)}>MCP, API and CLI</div>
-          <code {...stylex.props(styles.code)}>{`context ${JSON.stringify({ id: ctx.item.id })}`}</code>
-          <code {...stylex.props(styles.code)}>{`GET /api/context/${encodeURIComponent(ctx.item.id)}`}</code>
-          <code {...stylex.props(styles.code)}>{`rice-observe context ${ctx.item.id}`}</code>
-          <button
-            {...stylex.props(styles.copy)}
-            onClick={() => void navigator.clipboard?.writeText(JSON.stringify(ctx.item, ['id', 'kind', 'title', 'status', 'blockedBy', 'unblocks']))}
-          >
-            Copy packet JSON
-          </button>
-        </>
+            {ctx.links.map((l) => (
+              <li key={'l' + l.url} {...stylex.props(s.gi)}>
+                <Icon name="i-open" xstyle={s.todo} />
+                <a href={l.url} target="_blank" rel="noopener noreferrer" {...stylex.props(s.a)}>
+                  {l.title || l.url}
+                </a>
+                <em {...stylex.props(s.em)}>to gather{l.source ? ` · ${l.source}` : ''}</em>
+              </li>
+            ))}
+          </ul>
+        ),
       )}
+      {section(
+        'Related',
+        ctx.related.length,
+        ctx.related.length ? <ul {...stylex.props(s.links)}>{ctx.related.map(relatedRow)}</ul> : <p {...stylex.props(s.note)}>No links yet.</p>,
+      )}
+
+      <pre {...stylex.props(s.api)} aria-label="MCP, API and CLI">
+        <b {...stylex.props(s.apiB)}>mcp</b>
+        {`  context({ id: "${it.id}" })\n`}
+        <b {...stylex.props(s.apiB)}>api</b>
+        {`  GET /api/context/${encodeURIComponent(it.id)}\n`}
+        <b {...stylex.props(s.apiB)}>cli</b>
+        {`  rice-observe context ${it.id}`}
+      </pre>
+
+      <div {...stylex.props(s.dact)}>
+        {incident ? (
+          (INCIDENT_NEXT[it.status] ?? []).map(([a, label], i) => (
+            <Button key={a} variant={i === 0 ? 'primary' : 'default'} onClick={() => run(act(it.id, a))}>
+              {label}
+            </Button>
+          ))
+        ) : (
+          <Button
+            variant="primary"
+            disabled={st.word !== 'Ready' || !me}
+            title={me ? undefined : 'Grab once from the Ready frontier to set who you are'}
+            onClick={() => run(claim(it.id, me))}
+          >
+            {st.word === 'Ready' ? 'Grab this item' : st.word === 'Claimed' ? 'Claimed' : 'Not ready yet'}
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          onClick={() => {
+            void navigator.clipboard?.writeText(
+              JSON.stringify({ id: it.id, kind: it.kind, title: it.title, status: it.status, blockedBy: blockedBy.map((b) => b.id), unblocks: unblocks.map((u) => u.id) }, null, 2),
+            );
+            setCopied(true);
+          }}
+        >
+          <Icon name="i-copy" />
+          {copied ? 'Copied' : 'Copy packet JSON'}
+        </Button>
+      </div>
+      {actErr && (
+        <p role="alert" {...stylex.props(s.alert)}>
+          {actErr}
+        </p>
+      )}
+
+      <details {...stylex.props(s.details)}>
+        <summary {...stylex.props(x.caps, s.summary)}>Edit</summary>
+        {ctx.source && <p {...stylex.props(s.note)}>Status, priority and assignee are owned by {ctx.source}; edit them there and the next sync brings them in.</p>}
+        {!ctx.source && peopleErr && (
+          <p role="alert" {...stylex.props(s.alert)}>
+            Assign is off: the people list did not load ({peopleErr})
+          </p>
+        )}
+        <div {...stylex.props(s.form)}>
+          {/* A mirrored item's own fields belong to its source (ADR-0018): no second editor here. */}
+          {!ctx.source && !incident && (
+            <>
+              <label {...stylex.props(s.dt)} htmlFor="act-status">
+                Status
+              </label>
+              <select id="act-status" {...stylex.props(x.select)} value={status ?? it.status} onChange={(e) => setStatus(e.target.value)}>
+                {[...new Set([it.status, ...STATUSES])].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+              <Button small aria-label="Apply status" disabled={status === null || status === it.status} onClick={() => run(write([{ op: 'set-status', id: it.id, status: status ?? it.status }]))}>
+                Apply
+              </Button>
+              <label {...stylex.props(s.dt)} htmlFor="act-priority">
+                Priority
+              </label>
+              <select id="act-priority" {...stylex.props(x.select)} value={priority ?? it.priority ?? ''} onChange={(e) => setPriority(e.target.value)}>
+                <option value="">none</option>
+                {PRIORITIES.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+              <Button
+                small
+                aria-label="Apply priority"
+                disabled={priority === null || priority === (it.priority ?? '')}
+                onClick={() => run(write([{ op: 'merge-payload', id: it.id, payload: JSON.stringify({ priority: priority ?? '' }) }]))}
+              >
+                Apply
+              </Button>
+            </>
+          )}
+          {!ctx.source && (
+            <>
+              <label {...stylex.props(s.dt)} htmlFor="act-assignee">
+                Assignee
+              </label>
+              <input id="act-assignee" list="act-assignees" {...stylex.props(x.input)} placeholder={it.assignee ?? 'person name'} value={assignee} onChange={(e) => setAssignee(e.target.value)} />
+              <datalist id="act-assignees">
+                {known?.map((p) => (
+                  <option key={p.id} value={p.title}>
+                    {p.kind} {p.id}
+                  </option>
+                ))}
+              </datalist>
+              <Button
+                small
+                disabled={!typed || known === null}
+                onClick={() =>
+                  run(
+                    write([
+                      // Reassign, not add: drop the current assignee edge(s) in the same atomic batch.
+                      ...ctx.related
+                        .filter((r) => r.rel === 'assigned-to' && r.dir === 'out' && r.item.id !== person)
+                        .map((r) => ({ op: 'remove-edge' as const, src: it.id, dst: r.item.id, rel: 'assigned-to' })),
+                      ...(match ? [] : [{ op: 'upsert-node' as const, id: person, kind: 'Person', title: typed, status: 'active' }]),
+                      { op: 'add-edge', src: it.id, dst: person, rel: 'assigned-to' },
+                    ]),
+                  )
+                }
+              >
+                Assign
+              </Button>
+            </>
+          )}
+          <label {...stylex.props(s.dt)} htmlFor="act-rel">
+            Relation
+          </label>
+          <select id="act-rel" {...stylex.props(x.select, s.wide)} value={rel} onChange={(e) => setRel(e.target.value as Relation)}>
+            {/* The source owns a mirrored item's assignment and provenance too; the server refuses both. */}
+            {RELATIONS.filter((r) => !ctx.source || (r !== 'assigned-to' && r !== 'mirrors')).map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+          <label {...stylex.props(s.dt)} htmlFor="act-target">
+            Link to
+          </label>
+          <input id="act-target" list="act-targets" placeholder="Search a title or id" {...stylex.props(x.input, s.wide)} value={target} onChange={(e) => setTarget(e.target.value)} />
+          <datalist id="act-targets">
+            {found.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.kind}: {f.title}
+              </option>
+            ))}
+          </datalist>
+          <span {...stylex.props(s.linkActs)}>
+            {(['add-edge', 'remove-edge'] as const).map((op) => (
+              <Button key={op} small disabled={!targetId} onClick={() => run(write([{ op, src: it.id, dst: targetId, rel }]))}>
+                {op === 'add-edge' ? 'Add link' : 'Remove link'}
+              </Button>
+            ))}
+          </span>
+        </div>
+        {section(
+          'History',
+          events.length,
+          events.length === 0 ? (
+            <p {...stylex.props(s.note)}>No recorded changes.</p>
+          ) : (
+            <ol aria-label="History" {...stylex.props(s.hist)}>
+              {events.map((e) => (
+                <li key={e.id}>
+                  <span {...stylex.props(s.histMeta)}>
+                    {e.ts.replace('T', ' ').slice(0, 16)} {e.actor || 'system'}
+                  </span>{' '}
+                  {e.summary || e.kind}
+                </li>
+              ))}
+            </ol>
+          ),
+        )}
+      </details>
     </div>
   );
 }

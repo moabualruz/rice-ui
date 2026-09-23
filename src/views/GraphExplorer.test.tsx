@@ -1,87 +1,117 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
-import { GraphExplorer, toFlow } from './GraphExplorer';
-import { type Graph } from '../lib/api';
+import { FANOUT, GraphExplorer, toFlow } from './GraphExplorer';
+import type { Graph, Item } from '../lib/api';
 
+const node = (id: string, extra: Partial<Item> = {}): Item => ({ id, kind: 'Issue', title: `title ${id}`, status: 'open', blockedBy: 0, unblocks: 0, ...extra });
 const sample: Graph = {
   root: 'issue/1',
   depth: 2,
-  nodes: [
-    { id: 'issue/1', kind: 'Issue', title: 'root', status: 'open', blockedBy: 0, unblocks: 1 },
-    { id: 'issue/2', kind: 'Issue', title: 'dep', status: 'open', blockedBy: 0, unblocks: 0 },
+  nodes: [node('issue/1', { unblocks: 1 }), node('issue/2', { blockedBy: 1 }), node('adr/1', { kind: 'ADR' })],
+  edges: [
+    { src: 'issue/1', dst: 'issue/2', rel: 'blocks' },
+    { src: 'adr/1', dst: 'issue/1', rel: 'decides' },
   ],
-  edges: [{ src: 'issue/1', dst: 'issue/2', rel: 'blocks' }],
 };
 
-test('toFlow centers the root and maps edges with relation labels', () => {
+test('toFlow draws the centre, a custom node per item and a themed edge per relation', () => {
   const { nodes, edges } = toFlow(sample);
-  const root = nodes.find((n) => n.id === 'issue/1')!;
-  expect(root.position).toEqual({ x: 300, y: 220 });
-  expect(root.data.label).toBe('Issue: root');
-  expect(nodes).toHaveLength(2);
-  expect(edges).toEqual([{ id: 'e0', source: 'issue/1', target: 'issue/2', label: 'blocks' }]);
+  expect(nodes.map((n) => n.id).sort()).toEqual(['adr/1', 'issue/1', 'issue/2']);
+  expect(nodes.every((n) => n.type === 'gnode')).toBe(true);
+  expect(nodes.find((n) => n.id === 'issue/1')!.data.center).toBe(true);
+  const blocks = edges.find((e) => e.label === 'blocks')!;
+  expect(blocks).toMatchObject({ source: 'issue/1', target: 'issue/2' });
+  expect(blocks.style).toMatchObject({ stroke: 'var(--danger)' });
+  expect(edges.find((e) => e.label === 'decides')!.style).toMatchObject({ stroke: 'var(--cat-2)' });
 });
 
-test('loads the subgraph for the given root and re-explores on submit', async () => {
-  const load = vi.fn(async (id: string) => ({ ...sample, root: id }));
-  render(<GraphExplorer rootId="issue/1" load={load} />);
-
-  await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeInTheDocument());
-  expect(load).toHaveBeenCalledWith('issue/1', 2);
-
-  fireEvent.change(screen.getByLabelText('Center node'), { target: { value: 'issue/9' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Explore' }));
-  await waitFor(() => expect(load).toHaveBeenCalledWith('issue/9', 2));
+test('a relation filter keeps only those edges and the nodes they still reach', () => {
+  const { nodes, edges } = toFlow(sample, ['blocks']);
+  expect(edges.map((e) => e.label)).toEqual(['blocks']);
+  expect(nodes.map((n) => n.id).sort()).toEqual(['issue/1', 'issue/2']);
 });
 
-test('shows an error alert when the loader fails', async () => {
-  const load = vi.fn(async () => {
-    throw new Error('boom');
-  });
-  render(<GraphExplorer rootId="x" load={load} />);
-  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('boom'));
+test('a fan-out past FANOUT leaves collapses into one cluster node until expanded', () => {
+  const leaves = Array.from({ length: FANOUT + 3 }, (_, i) => node(`i/${i}`));
+  const g: Graph = { root: 'repo', depth: 1, nodes: [node('repo', { kind: 'Repository' }), ...leaves], edges: leaves.map((l) => ({ src: l.id, dst: 'repo', rel: 'part-of' })) };
+  const collapsed = toFlow(g);
+  expect(collapsed.nodes).toHaveLength(2);
+  const cluster = collapsed.nodes.find((n) => n.data.cluster)!;
+  expect(cluster.data.cluster).toMatchObject({ count: FANOUT + 3, rel: 'part-of' });
+  expect(collapsed.edges).toHaveLength(1);
+  const open = toFlow(g, [], new Set([cluster.data.cluster!.key]));
+  expect(open.nodes).toHaveLength(FANOUT + 4);
 });
 
-test('with no root it prompts for a node instead of loading a placeholder id', () => {
-  const load = vi.fn(async () => sample);
-  render(<GraphExplorer load={load} />);
-  expect(load).not.toHaveBeenCalled();
-  expect(screen.getByText(/Enter a node id/)).toBeInTheDocument();
-});
-
-test('re-centers when the rootId prop changes (a new selection)', async () => {
-  const load = vi.fn(async (id: string) => ({ ...sample, root: id }));
-  const { rerender } = render(<GraphExplorer rootId="issue/1" load={load} />);
-  await waitFor(() => expect(load).toHaveBeenCalledWith('issue/1', 2));
-  rerender(<GraphExplorer rootId="issue/2" load={load} />);
-  await waitFor(() => expect(load).toHaveBeenCalledWith('issue/2', 2));
-  expect(screen.getByLabelText('Center node')).toHaveValue('issue/2');
-});
-
-test('toFlow lays hops out on rings wide enough that no two node boxes overlap', () => {
-  // Root, 3 neighbours, 20 two-hop nodes: the old single ring overlapped labels at this size.
-  const node = (id: string) => ({ id, kind: 'Issue', title: id, status: 'open', blockedBy: 0, unblocks: 0 });
+test('rings keep node boxes apart and hops read outward', () => {
   const hop1 = ['a', 'b', 'c'];
   const hop2 = Array.from({ length: 20 }, (_, i) => `x${i}`);
   const g: Graph = {
     root: 'r',
     depth: 2,
-    nodes: [node('r'), ...hop1.map(node), ...hop2.map(node)],
-    edges: [
-      ...hop1.map((h) => ({ src: 'r', dst: h, rel: 'blocks' })),
-      ...hop2.map((x, i) => ({ src: hop1[i % 3], dst: x, rel: 'part-of' })),
-    ],
+    nodes: [node('r'), ...hop1.map((h) => node(h)), ...hop2.map((h) => node(h))],
+    edges: [...hop1.map((h) => ({ src: 'r', dst: h, rel: 'blocks' })), ...hop2.map((h, i) => ({ src: hop1[i % 3], dst: h, rel: 'references' }))],
   };
   const { nodes } = toFlow(g);
   const at = (id: string) => nodes.find((n) => n.id === id)!.position;
   const dist = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot(p.x - q.x, p.y - q.y);
-  // A 150x40 box around each centre cannot overlap another when centres are 160 or more apart.
-  for (let i = 0; i < nodes.length; i++)
-    for (let j = i + 1; j < nodes.length; j++)
-      expect(dist(nodes[i].position, nodes[j].position)).toBeGreaterThanOrEqual(160);
-  // Hops read outward: every two-hop node sits farther from the root than every neighbour.
-  const r = at('r');
-  const inner = Math.max(...hop1.map((h) => dist(at(h), r)));
-  for (const x of hop2) expect(dist(at(x), r)).toBeGreaterThan(inner);
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) expect(dist(nodes[i].position, nodes[j].position)).toBeGreaterThanOrEqual(200);
+  const inner = Math.max(...hop1.map((h) => dist(at(h), at('r'))));
+  for (const h of hop2) expect(dist(at(h), at('r'))).toBeGreaterThan(inner);
+});
+
+test('loads the root at depth 2, re-explores on submit and on a depth change', async () => {
+  const load = vi.fn(async (id: string) => ({ ...sample, root: id }));
+  render(<GraphExplorer rootId="issue/1" load={load} search={async () => []} />);
+  await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeInTheDocument());
+  expect(load).toHaveBeenCalledWith('issue/1', 2);
+  expect(screen.getByRole('heading', { level: 1, name: 'Graph' })).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: '3 hops' }));
+  await waitFor(() => expect(load).toHaveBeenCalledWith('issue/1', 3));
+  fireEvent.change(screen.getByLabelText('Center node'), { target: { value: 'issue/9' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Explore' }));
+  await waitFor(() => expect(load).toHaveBeenCalledWith('issue/9', 3));
+});
+
+test('the centre field searches titles and offers the hits', async () => {
+  const search = vi.fn(async () => [node('iss:7', { title: 'the hit' })]);
+  const { container } = render(<GraphExplorer load={async () => sample} search={search} />);
+  fireEvent.change(screen.getByLabelText('Center node'), { target: { value: 'hit' } });
+  await waitFor(() => expect(container.querySelector('#graph-roots option[value="iss:7"]')).toHaveTextContent('Issue: the hit'));
+});
+
+test('the relation filter lists the relations present, with counts', async () => {
+  render(<GraphExplorer rootId="issue/1" load={async () => sample} search={async () => []} />);
+  const rels = await screen.findByRole('group', { name: 'Relations' });
+  expect(within(rels).getByRole('button', { name: 'blocks 1' })).toBeInTheDocument();
+  fireEvent.click(within(rels).getByRole('button', { name: 'decides 1' }));
+  expect(within(rels).getByRole('button', { name: 'decides 1' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the legend names every relation style and the node marks', async () => {
+  render(<GraphExplorer rootId="issue/1" load={async () => sample} search={async () => []} />);
+  const legend = screen.getByRole('group', { name: 'Graph legend' });
+  for (const w of ['blocks', 'depends-on', 'implements', 'decides', 'documents', 'other', 'centre', 'ready', 'blocked']) expect(legend).toHaveTextContent(w);
+});
+
+test('shows a readable error with a retry when the loader fails', async () => {
+  let fail = true;
+  const load = vi.fn(async () => {
+    if (fail) throw new Error('No node with id "x".');
+    return sample;
+  });
+  render(<GraphExplorer rootId="x" load={load} search={async () => []} />);
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('No node with id "x".'));
+  fail = false;
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeInTheDocument());
+});
+
+test('with no root it asks for one instead of loading a placeholder id', () => {
+  const load = vi.fn(async () => sample);
+  render(<GraphExplorer load={load} search={async () => []} />);
+  expect(load).not.toHaveBeenCalled();
+  expect(screen.getByText('Pick an item to explore')).toBeInTheDocument();
 });

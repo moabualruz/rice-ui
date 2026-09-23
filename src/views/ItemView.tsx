@@ -1,287 +1,521 @@
 import * as stylex from '@stylexjs/stylex';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { isDone, type Item } from '../lib/api';
+import { bp } from '../ui/media.stylex';
+import { claim as claimItem, type Item } from '../lib/api';
+import { ageDays, priorityRank, shortId, statusOf, type Status } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
+import { useMedia } from '../lib/useMedia';
+import { Icon, kindIcon } from '../ui/Icon';
+import { Button, Empty, Failed, Hints, Legend, LegendItem, LegendTitle, Pri, Seg, Skeleton, Status as StatusMark, ViewHead, Who, x } from '../ui/kit';
 
-// Shared list-screen table for every Item[]-returning op (frontier, entity kinds, failures, incidents,
-// adapters, releases). One component, injectable loader, so each screen is a one-liner (DRY, ADR-0004).
-// Follows docs/design/od/unified/DESIGN.md section 3: status is shape + colour + word (colour is never
-// the only cue), rows sort by status, then priority, then Unblocks, with a legend, a status filter, and keyboard use
-// (arrows move, Enter opens). A new `load` (a live refresh) refetches in place, keeping the rows, the
-// filter and the keyboard row; the caller remounts it (key) when the view or scope changes. With
-// groupByRepository (workspace scope, DESIGN.md "Scope") rows are grouped under one header per
-// Repository, unowned rows last. Styles reference design tokens only (ADR-0002).
-const styles = stylex.create({
-  table: {
-    fontFamily: t.fontBody,
-    fontSize: t.fs2,
-    borderCollapse: 'collapse',
-    width: '100%',
-    color: t.fg,
-    // Keyboard users see where they are: the focus ring shows on keyboard focus, not on click.
-    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
-    outlineWidth: '2px',
-    outlineColor: t.accent,
-    outlineOffset: '2px',
+// ItemView is the shared list screen for every Item[]-returning op (the Ready frontier, entity kinds,
+// failures, incidents, adapters, releases): one component with an injectable loader, so each screen is
+// a one-liner (DRY, ADR-0004). It follows docs/design/od/unified/DESIGN.md section 3: the head with a
+// summary (and on the frontier Grab next ready), the status segments with counts, the kind filter, the
+// legend, then the sticky-headed table in the design's column order (KIND, ITEM, STATUS, PRIORITY,
+// BLOCKERS, UNBLOCKS, ASSIGNEE, AGE), rows grouped by Repository at workspace scopes, and the keyboard
+// hints. Rows sort by status, then priority, then Unblocks; a header click sorts by that column.
+
+const s = stylex.create({
+  toolbar: { display: 'flex', alignItems: 'center', gap: t.sp6, flexWrap: 'wrap', marginBottom: t.sp5 },
+  legend: { paddingTop: 0 },
+  sw: {
+    display: 'inline-grid',
+    placeItems: 'center',
+    minWidth: '18px',
+    height: '18px',
+    paddingInline: '4px',
+    borderRadius: t.rXs,
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
+    fontSize: t.fs1,
   },
+  wrap: { marginTop: t.sp5 },
+  table: { width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' },
   th: {
-    textAlign: 'left',
-    fontWeight: t.fwEmph,
-    color: t.fg2,
-    paddingBlock: t.sp4,
-    paddingInline: t.sp5,
+    position: 'sticky',
+    top: 0,
+    zIndex: 1,
+    backgroundColor: t.bg,
+    textAlign: 'start',
+    padding: 0,
     borderBottomWidth: '1px',
     borderBottomStyle: 'solid',
-    borderBottomColor: t.border,
+    borderBottomColor: t.borderStrong,
   },
-  cell: {
-    paddingBlock: t.sp4,
-    paddingInline: t.sp5,
-    borderBottomWidth: '1px',
-    borderBottomStyle: 'solid',
-    borderBottomColor: t.border,
-  },
-  id: { display: 'block', color: t.fg2, fontFamily: t.fontMono, fontSize: t.fs2 },
-  num: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
-  bad: { color: t.danger },
-  good: { color: t.success },
-  zero: { color: t.fg2 },
-  empty: { color: t.fg2, paddingBlock: t.sp5 },
-  group: {
-    textAlign: 'left',
-    fontWeight: t.fwAnnounce,
-    paddingBlock: t.sp4,
-    paddingInline: t.sp5,
-    backgroundColor: t.surface2,
-  },
-  clickable: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': t.surface2 } },
-  active: { backgroundColor: t.surface2 },
-  bar: { display: 'flex', gap: t.sp4, alignItems: 'center', flexWrap: 'wrap', marginBottom: t.sp5 },
-  seg: {
-    fontFamily: t.fontBody,
-    fontSize: t.fs2,
-    paddingBlock: t.sp2,
-    paddingInline: t.sp5,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: t.border,
-    borderRadius: '999px',
+  thBtn: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: t.sp2,
+    width: '100%',
+    height: '34px',
+    paddingBlock: 0,
+    paddingInline: t.sp4,
+    borderWidth: 0,
     backgroundColor: 'transparent',
-    color: t.fg,
+    fontFamily: 'inherit',
+    fontSize: t.fs1,
+    letterSpacing: t.trackCaps,
+    textTransform: 'uppercase',
+    fontWeight: t.fwEmph,
+    color: { default: t.fg3, [bp.hover]: { default: t.fg3, ':hover': t.fg } },
+    whiteSpace: 'nowrap',
     cursor: 'pointer',
   },
-  segOn: { backgroundColor: t.accent, color: t.accentFg, borderColor: t.accent },
-  legend: { color: t.fg2, fontSize: t.fs2, marginInlineStart: 'auto' },
-  ready: { color: t.success },
-  progress: { color: t.info },
-  review: { color: t.warn },
-  blocked: { color: t.danger },
-  done: { color: t.fg2 },
-  p0: { color: t.danger, borderWidth: '1px', borderStyle: 'solid', borderColor: t.danger, borderRadius: '4px', paddingInline: t.sp2 },
+  thR: { justifyContent: 'flex-end' },
+  thOn: { color: t.fg },
+  sortIcon: { transform: 'rotate(90deg)', display: 'none' },
+  sortOn: { display: 'block' },
+  sortDesc: { transform: 'rotate(-90deg)' },
+  td: {
+    padding: t.sp4,
+    borderBottomWidth: '1px',
+    borderBottomStyle: 'solid',
+    borderBottomColor: t.border,
+    verticalAlign: 'middle',
+    // Contains the visually hidden labels, which would otherwise stretch the page's scroll height.
+    position: 'relative',
+  },
+  r: { textAlign: 'end' },
+  row: {
+    cursor: 'pointer',
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineColor: t.focus,
+    outlineOffset: '-2px',
+    backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface } },
+  },
+  rowOn: { backgroundColor: { default: t.accentSoft, [bp.hover]: { default: t.accentSoft, ':hover': t.accentSoft } } },
+  colW: (w: string, dense: string, sm: string) => ({ width: { default: w, [bp.dense]: dense, [bp.small]: sm } }),
+  // Visually hidden under 1680px, still read by assistive tech.
+  denseHide: {
+    position: { default: null, [bp.dense]: 'absolute' },
+    width: { default: null, [bp.dense]: '1px' },
+    height: { default: null, [bp.dense]: '1px' },
+    overflow: { default: null, [bp.dense]: 'hidden' },
+    clip: { default: null, [bp.dense]: 'rect(0 0 0 0)' },
+  },
+  hideMd: { display: { default: null, [bp.narrow]: 'none' } },
+  hideSm: { display: { default: null, [bp.small]: 'none' } },
+  kind: { display: 'inline-flex', alignItems: 'center', gap: t.sp3, fontSize: t.fs1, color: t.fg2, whiteSpace: 'nowrap', minWidth: 0, maxWidth: '100%' },
+  kindIcon: { color: t.fg3 },
+  t1: {
+    fontWeight: t.fwEmph,
+    color: t.fg,
+    lineHeight: t.lhSnug,
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+  },
+  t2: { fontSize: t.fs1, color: t.fg3, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  numCell: { fontWeight: t.fwAnnounce, fontSize: t.fs2, lineHeight: 1, fontVariantNumeric: 'tabular-nums' },
+  zero: { color: t.fg3, fontWeight: t.fwRead },
+  bad: { color: t.danger },
+  good: { color: t.fg },
+  age: { color: t.fg3, fontSize: t.fs1, fontVariantNumeric: 'tabular-nums' },
+  grp: {
+    textAlign: 'start',
+    paddingTop: t.sp7,
+    paddingBottom: t.sp3,
+    paddingInline: t.sp4,
+    borderBottomWidth: '1px',
+    borderBottomStyle: 'solid',
+    borderBottomColor: t.border,
+    fontWeight: t.fwRead,
+  },
+  grpIn: { display: 'flex', alignItems: 'center', gap: t.sp4, fontSize: t.fs2, fontWeight: t.fwAnnounce, color: t.fg },
+  act: { display: 'flex', gap: t.sp4, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' },
+  msg: { color: t.danger, fontSize: t.fs1, margin: 0, flexBasis: '100%', textAlign: 'end' },
 });
 
-// priorityRank orders P0 first; an item with no priority sorts after every labelled one.
-const priorityRank = (p?: string) => (p && /^P[0-3]$/.test(p) ? Number(p[1]) : 9);
+// The design's status segments, always shown on work lists (with a zero count when empty).
+const WORK_WORDS = ['Ready', 'In progress', 'In review', 'Blocked'];
+const WORK_KINDS = new Set(['Ready', 'In progress', 'In review', 'Blocked', 'Done', 'Claimed']);
 
-// age renders whole days since createdAt ("" when unknown).
-function age(createdAt: string | undefined, now: number): string {
-  const t = createdAt ? Date.parse(createdAt) : NaN;
-  if (Number.isNaN(t)) return '';
-  return `${Math.max(0, Math.floor((now - t) / 86_400_000))}d`;
-}
+type Col = 'kind' | 'item' | 'status' | 'priority' | 'blockers' | 'unblocks' | 'assignee' | 'age';
+// Width in px (ITEM takes the rest), then the width under 1680px, where KIND and ASSIGNEE shrink to
+// their icon and avatar (the name stays in the accessible text) so ITEM stays readable beside the
+// standing drawer, then the width on phones (600px and under); right-aligned; the breakpoint that
+// hides the column (the design's hide-md at 900px, hide-sm at 600px; KIND also goes on phones).
+const COLS: [Col, string, number | null, number | null, number | null, boolean, 'md' | 'sm' | null][] = [
+  ['kind', 'Kind', 132, 48, 48, false, 'sm'],
+  ['item', 'Item', null, null, null, false, null],
+  ['status', 'Status', 124, 112, 112, false, null],
+  ['priority', 'Priority', 84, 92, 92, false, 'sm'],
+  ['blockers', 'Blockers', 92, 88, 64, true, null],
+  ['unblocks', 'Unblocks', 92, 92, 92, true, 'sm'],
+  ['assignee', 'Assignee', 150, 52, 52, false, 'md'],
+  ['age', 'Age', 60, 52, 52, true, 'md'],
+];
+const px = (n: number | null) => `${n}px`;
 
-type Tone = 'ready' | 'progress' | 'review' | 'blocked' | 'done';
-export type Status = { word: string; mark: string; tone: Tone; rank: number };
-
-// statusOf maps an item onto the design's status set. The mark shape differs per status so the state
-// reads without colour: circle ready, half circle in progress, diamond in review, square blocked.
-// Fleet and people kinds have their own state words (Machine up/down/stale/unknown, Runner
-// idle/busy/offline, Person active); reading them as work ("Ready", "In progress") contradicted the
-// fleet strip.
-const FLEET_STATUS: Record<string, Status> = {
-  up: { word: 'Up', mark: '●', tone: 'ready', rank: 0 },
-  idle: { word: 'Idle', mark: '●', tone: 'ready', rank: 0 },
-  busy: { word: 'Busy', mark: '◐', tone: 'progress', rank: 1 },
-  unknown: { word: 'Unknown', mark: '◆', tone: 'review', rank: 2 },
-  down: { word: 'Down', mark: '■', tone: 'blocked', rank: 3 },
-  stale: { word: 'Stale', mark: '■', tone: 'blocked', rank: 3 },
-  offline: { word: 'Offline', mark: '■', tone: 'blocked', rank: 3 },
+type Row = { it: Item; st: Status };
+const byCol: Record<Col, (a: Row, b: Row) => number> = {
+  kind: (a, b) => a.it.kind.localeCompare(b.it.kind),
+  item: (a, b) => a.it.title.localeCompare(b.it.title),
+  status: (a, b) => a.st.rank - b.st.rank,
+  priority: (a, b) => priorityRank(a.it.priority) - priorityRank(b.it.priority),
+  blockers: (a, b) => a.it.blockedBy - b.it.blockedBy,
+  unblocks: (a, b) => a.it.unblocks - b.it.unblocks,
+  // Unassigned rows sort after every name (localeCompare puts punctuation such as ~ first).
+  assignee: (a, b) => Number(!a.it.assignee) - Number(!b.it.assignee) || (a.it.assignee ?? '').localeCompare(b.it.assignee ?? ''),
+  age: (a, b) => (Date.parse(b.it.createdAt ?? '') || 0) - (Date.parse(a.it.createdAt ?? '') || 0),
 };
+const designOrder = (a: Row, b: Row) => a.st.rank - b.st.rank || priorityRank(a.it.priority) - priorityRank(b.it.priority) || b.it.unblocks - a.it.unblocks;
 
-// Incidents follow their response lifecycle (ADR-0017): an open one needs a responder and sorts first,
-// then acknowledged, mitigated; resolved and postmortem are done.
-const INCIDENT_STATUS: Record<string, Status> = {
-  open: { word: 'Open', mark: '■', tone: 'blocked', rank: 0 },
-  acknowledged: { word: 'Acknowledged', mark: '◐', tone: 'progress', rank: 1 },
-  mitigated: { word: 'Mitigated', mark: '◆', tone: 'review', rank: 2 },
-  postmortem: { word: 'Postmortem', mark: '○', tone: 'done', rank: 4 },
-};
-
-const CI_KINDS = new Set(['Pipeline', 'Job']);
-
-export function statusOf(it: Item): Status {
-  const s = it.status.toLowerCase();
-  if (it.kind === 'Incident' && INCIDENT_STATUS[s]) return INCIDENT_STATUS[s];
-  if (FLEET_STATUS[s]) return FLEET_STATUS[s];
-  if (it.kind === 'Person' && s === 'active') return { word: 'Active', mark: '●', tone: 'ready', rank: 0 };
-  // CI kinds follow the neutral CI lifecycle (open = running, resolved = passed, failed).
-  if (CI_KINDS.has(it.kind) && s === 'open') return { word: 'Running', mark: '◐', tone: 'progress', rank: 1 };
-  if (CI_KINDS.has(it.kind) && s === 'resolved') return { word: 'Passed', mark: '○', tone: 'done', rank: 4 };
-  if (isDone(s)) return { word: 'Done', mark: '○', tone: 'done', rank: 4 };
-  if (s.includes('progress') || s === 'active') return { word: 'In progress', mark: '◐', tone: 'progress', rank: 1 };
-  if (s.includes('review')) return { word: 'In review', mark: '◆', tone: 'review', rank: 2 };
-  if (s === 'failed') return { word: 'Failing', mark: '■', tone: 'blocked', rank: 3 };
-  if (s === 'blocked' || it.blockedBy > 0) return { word: 'Blocked', mark: '■', tone: 'blocked', rank: 3 };
-  return { word: 'Ready', mark: '●', tone: 'ready', rank: 0 };
-}
+// The person grabbing work in solo mode, where the server takes the claimer as given (team mode names
+// the signed-in person itself and ignores it).
+// ponytail: localStorage identity until the backend serves GET /api/whoami.
+const ME_KEY = 'rice.me';
 
 export function ItemView({
   load,
-  empty = 'Nothing here.',
+  title = 'Items',
+  scopeTitle = 'All workspaces',
+  empty = 'Nothing here',
+  selectedId,
   onSelect,
   initialFilter = null,
   onFilterChange,
   now = Date.now(),
   groupByRepository = false,
+  frontier = false,
+  autoSelect = false,
+  claim = claimItem,
 }: {
   load: () => Promise<Item[]>;
+  title?: string;
+  scopeTitle?: string;
   empty?: string;
-  onSelect?: (it: Item) => void;
+  selectedId?: string;
+  // onSelect picks a row for the drawer; show is false for the standing selection at 1440px and wider.
+  onSelect?: (it: Item, show?: boolean) => void;
   // initialFilter presets the status filter (a saved view's status word); onFilterChange reports every
   // change so the open list can be saved as a view.
   initialFilter?: string | null;
   onFilterChange?: (filter: string | null) => void;
   now?: number;
   groupByRepository?: boolean;
+  frontier?: boolean;
+  autoSelect?: boolean;
+  claim?: (id: string, claimer: string) => Promise<unknown>;
 }) {
+  const [rev, setRev] = useState(0);
   // keep: a live refetch (a new load) keeps the rows on screen; App keys ItemView on view and scope, so
   // moving to another list starts fresh.
-  const { data: items, error } = useLoad(load, [load], true);
+  const { data: items, error } = useLoad(load, [load, rev], true);
   const [filter, setFilterState] = useState<string | null>(initialFilter);
-  const [active, setActive] = useState(-1);
+  const [kind, setKind] = useState('all');
+  const [sort, setSort] = useState<{ col: Col; desc: boolean } | null>(null);
+  const [me, setMe] = useState(() => localStorage.getItem(ME_KEY) ?? '');
+  const [asking, setAsking] = useState(false);
+  const [grabErr, setGrabErr] = useState<string | null>(null);
+  const body = useRef<HTMLTableSectionElement>(null);
+  const md = useMedia('(max-width: 900px)');
+  const sm = useMedia('(max-width: 600px)');
   const setFilter = (f: string | null) => {
     setFilterState(f);
     onFilterChange?.(f);
   };
 
-  // The filter starts from initialFilter and is reported once; a refetch (new load, e.g. a live change
-  // event) keeps what the user picked. A new list resets it because App keys ItemView on the nav entry.
+  // The filter starts from initialFilter and is reported once; a refetch keeps what the user picked.
   useEffect(() => {
     setFilterState(initialFilter);
     onFilterChange?.(initialFilter);
     // onFilterChange is a report callback, not an input: re-running on its identity would reset the filter.
   }, [initialFilter]);
 
-  const sorted = useMemo(
-    () =>
-      (items ?? [])
-        .map((it) => ({ it, st: statusOf(it) }))
-        .sort(
-          (a, b) =>
-            a.st.rank - b.st.rank || priorityRank(a.it.priority) - priorityRank(b.it.priority) || b.it.unblocks - a.it.unblocks,
-        ),
-    [items],
-  );
-  const words = useMemo(() => [...new Set(sorted.map((r) => r.st.word))], [sorted]);
-  const filtered = filter ? sorted.filter((r) => r.st.word === filter) : sorted;
-  // Grouping keeps the sort order inside each Repository (a stable sort by repo, unowned last).
+  const all = useMemo(() => (items ?? []).map((it) => ({ it, st: statusOf(it) })).sort(designOrder), [items]);
+  const work = all.every((r) => WORK_KINDS.has(r.st.word));
+  const words = [...new Set([...(work ? WORK_WORDS : []), ...all.map((r) => r.st.word)])];
+  const kinds = [...new Set(all.map((r) => r.it.kind))].sort();
+  const ofKind = all.filter((r) => kind === 'all' || (kind === 'deps' ? r.it.blockedBy > 0 : r.it.kind === kind));
+  const filtered = ofKind.filter((r) => !filter || r.st.word === filter);
+  const sorted = sort ? [...filtered].sort((a, b) => (sort.desc ? -1 : 1) * byCol[sort.col](a, b) || designOrder(a, b)) : filtered;
+  // Grouping keeps the order inside each Repository (a stable sort by repo, unowned last).
   const rows = groupByRepository
-    ? [...filtered].sort(
-        (a, b) =>
-          Number(!a.it.repository) - Number(!b.it.repository) || (a.it.repository ?? '').localeCompare(b.it.repository ?? ''),
-      )
-    : filtered;
+    ? [...sorted].sort((a, b) => Number(!a.it.repository) - Number(!b.it.repository) || (a.it.repository ?? '').localeCompare(b.it.repository ?? ''))
+    : sorted;
+  const ready = all.filter((r) => r.st.word === 'Ready');
 
-  if (error) return <p role="alert">{error}</p>;
-  if (items === null) return <p {...stylex.props(styles.empty)}>Loading...</p>;
-  if (items.length === 0) return <p {...stylex.props(styles.empty)}>{empty}</p>;
+  // At 1440px and wider the drawer is a standing column: it shows the first row until one is picked.
+  const first = rows[0]?.it;
+  useEffect(() => {
+    if (autoSelect && !selectedId && first) onSelect?.(first, false);
+  }, [autoSelect, selectedId, first?.id]);
 
+  // Grab next ready: claim the top ready row for the user and open its packet (DESIGN.md section 3).
+  const grab = (who = me) => {
+    const top = ready.find((r) => !r.it.assignee) ?? ready[0];
+    if (!top) return;
+    if (!who) return setAsking(true);
+    setGrabErr(null);
+    claim(top.it.id, who)
+      .then(() => {
+        onSelect?.(top.it, true);
+        setRev((r) => r + 1);
+      })
+      .catch((e) => setGrabErr(String(e).replace(/^Error: /, '')));
+  };
+  // G grabs from anywhere on the frontier except a text field.
+  const grabRef = useRef(grab);
+  grabRef.current = grab;
+  useEffect(() => {
+    if (!frontier) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (/INPUT|SELECT|TEXTAREA/.test((e.target as HTMLElement).tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'g' || e.key === 'G') {
+        e.preventDefault();
+        grabRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [frontier]);
+
+  const sub = frontier
+    ? `${ready.length} ready of ${all.length} items in ${scopeTitle}. Sorted by status, then priority, then how much each item unblocks.${groupByRepository ? ' Workspace scopes group rows by repository.' : ''}`
+    : `${all.length} in ${scopeTitle}.`;
+  const grabber = !frontier ? null : asking ? (
+    <form
+      {...stylex.props(s.act)}
+      aria-label="Claim as"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const who = me.trim();
+        localStorage.setItem(ME_KEY, who);
+        setAsking(false);
+        grab(who);
+      }}
+    >
+      <label>
+        <span {...stylex.props(x.sr)}>Your name</span>
+        <input autoFocus placeholder="Claim as (your name)" value={me} onChange={(e) => setMe(e.target.value)} {...stylex.props(x.input)} />
+      </label>
+      <Button type="submit" variant="primary" disabled={!me.trim()}>
+        Grab
+      </Button>
+    </form>
+  ) : (
+    <Button variant="primary" onClick={() => grab()} disabled={ready.length === 0} title={me ? `Claims as ${me}` : undefined}>
+      Grab next ready <kbd>G</kbd>
+    </Button>
+  );
+
+  const head = (
+    <ViewHead
+      title={title}
+      sub={items ? sub : undefined}
+      actions={
+        grabber && (
+          <div {...stylex.props(s.act)}>
+            {grabber}
+            {grabErr && (
+              <p role="alert" {...stylex.props(s.msg)}>
+                {grabErr}
+              </p>
+            )}
+          </div>
+        )
+      }
+    />
+  );
+  if (error)
+    return (
+      <>
+        {head}
+        <Failed what={title.toLowerCase()} error={error} retry={() => setRev((r) => r + 1)} />
+      </>
+    );
+  if (items === null)
+    return (
+      <>
+        {head}
+        <Skeleton label={`Loading ${title.toLowerCase()}`} />
+      </>
+    );
+  if (items.length === 0)
+    return (
+      <>
+        {head}
+        <Empty title={empty}>Nothing in {scopeTitle} yet. Widen the scope in the tree, or check the source is syncing.</Empty>
+      </>
+    );
+
+  // Arrows move the selection (and focus) row to row, Home and End jump, Enter opens the packet.
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') setActive((a) => Math.min(a + 1, rows.length - 1));
-    else if (e.key === 'ArrowUp') setActive((a) => Math.max(a - 1, 0));
-    else if (e.key === 'Enter' && active >= 0 && rows[active]) onSelect?.(rows[active].it);
+    const i = rows.findIndex((r) => r.it.id === selectedId);
+    const to: Record<string, number> = { ArrowDown: Math.min(i + 1, rows.length - 1), ArrowUp: Math.max(i - 1, 0), Home: 0, End: rows.length - 1 };
+    if (e.key in to) {
+      const r = rows[to[e.key]];
+      onSelect?.(r.it, false);
+      body.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(r.it.id)}"]`)?.focus();
+    } else if (e.key === 'Enter' && i >= 0) onSelect?.(rows[i].it, true);
     else return;
     e.preventDefault();
   };
+  const tabRow = rows.some((r) => r.it.id === selectedId) ? selectedId : rows[0]?.it.id;
+  // The group row spans the columns on screen: a span past them adds phantom columns that take width.
+  const span = COLS.filter(([, , , , , , h]) => !(h === 'md' && md) && !(h && sm)).length;
+  const hide = (h: 'md' | 'sm' | null) => (h === 'md' ? s.hideMd : h === 'sm' ? s.hideSm : null);
 
   return (
-    <div>
-      <div {...stylex.props(styles.bar)} role="toolbar" aria-label="Status filter">
-        <button aria-pressed={filter === null} {...stylex.props(styles.seg, filter === null && styles.segOn)} onClick={() => setFilter(null)}>
-          All
-        </button>
-        {words.map((w) => (
-          <button key={w} aria-pressed={filter === w} {...stylex.props(styles.seg, filter === w && styles.segOn)} onClick={() => setFilter(w)}>
-            {w}
-          </button>
-        ))}
-        <span {...stylex.props(styles.legend)}>● ready ◐ in progress ◆ in review ■ blocked · Blockers: open items it waits on · Unblocks: items freed when done</span>
-      </div>
-      {rows.length === 0 ? (
-        <p {...stylex.props(styles.empty)}>
-          No rows match this filter.{' '}
-          <button {...stylex.props(styles.seg)} onClick={() => setFilter(null)}>
-            Reset
-          </button>
-        </p>
-      ) : (
-        <table {...stylex.props(styles.table)} tabIndex={0} onKeyDown={onKeyDown} aria-label="Items">
-          <thead>
-            <tr>
-              <th {...stylex.props(styles.th)}>Kind</th>
-              <th {...stylex.props(styles.th)}>Item</th>
-              <th {...stylex.props(styles.th)}>Status</th>
-              <th {...stylex.props(styles.th, styles.num)}>Blockers</th>
-              <th {...stylex.props(styles.th, styles.num)}>Unblocks</th>
-              <th {...stylex.props(styles.th)}>Priority</th>
-              <th {...stylex.props(styles.th)}>Assignee</th>
-              <th {...stylex.props(styles.th, styles.num)}>Age</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ it, st }, i) => (
-              <Fragment key={it.id}>
-                {groupByRepository && (i === 0 || rows[i - 1].it.repository !== it.repository) && (
-                  <tr>
-                    <th scope="rowgroup" colSpan={8} {...stylex.props(styles.group)}>
-                      {it.repository ?? 'No Repository'}
-                    </th>
-                  </tr>
-                )}
-                <tr
-                  aria-selected={i === active}
-                  {...stylex.props(onSelect && styles.clickable, i === active && styles.active)}
-                  onClick={onSelect ? () => onSelect(it) : undefined}
-                >
-                  <td {...stylex.props(styles.cell)}>{it.kind}</td>
-                  <td {...stylex.props(styles.cell)}>
-                    <span data-testid="item-title">{it.title}</span>
-                    <span {...stylex.props(styles.id)}>
-                      {it.id}
-                      {it.repository ? ` · ${it.repository}` : ''}
-                    </span>
-                  </td>
-                  <td {...stylex.props(styles.cell)}>
-                    <span aria-hidden="true" {...stylex.props(styles[st.tone])}>
-                      {st.mark}
-                    </span>{' '}
-                    {st.word}
-                  </td>
-                  <td {...stylex.props(styles.cell, styles.num, it.blockedBy > 0 ? styles.bad : styles.zero)}>{it.blockedBy}</td>
-                  <td {...stylex.props(styles.cell, styles.num, it.unblocks > 0 ? styles.good : styles.zero)}>{it.unblocks}</td>
-                  <td {...stylex.props(styles.cell)}>
-                    {it.priority && <span {...stylex.props(it.priority === 'P0' && styles.p0)}>{it.priority}</span>}
-                  </td>
-                  <td {...stylex.props(styles.cell)}>{it.assignee ?? ''}</td>
-                  <td {...stylex.props(styles.cell, styles.num)}>{age(it.createdAt, now)}</td>
-                </tr>
-              </Fragment>
+    <>
+      {head}
+      <div {...stylex.props(s.toolbar)}>
+        <Seg
+          label="Filter by status"
+          value={filter ?? 'all'}
+          onChange={(v) => setFilter(v === 'all' ? null : v)}
+          options={[{ value: 'all', label: 'All', count: ofKind.length }, ...words.map((w) => ({ value: w, label: w, count: ofKind.filter((r) => r.st.word === w).length }))]}
+        />
+        {(frontier || kinds.length > 1) && (
+          <select aria-label="Filter by kind" value={kind} onChange={(e) => setKind(e.target.value)} {...stylex.props(x.select)}>
+            <option value="all">All kinds</option>
+            {kinds.map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
             ))}
-          </tbody>
-        </table>
+            <option value="deps">Has blockers</option>
+          </select>
+        )}
+      </div>
+      {work && (
+        <Legend label="How to read the table" xstyle={s.legend}>
+          <LegendTitle>Status</LegendTitle>
+          <LegendItem>
+            <StatusMark tone="ready" word="Ready: nothing blocks it" />
+          </LegendItem>
+          <LegendItem>
+            <StatusMark tone="progress" word="In progress" />
+          </LegendItem>
+          <LegendItem>
+            <StatusMark tone="review" word="In review" />
+          </LegendItem>
+          <LegendItem>
+            <StatusMark tone="blocked" word="Blocked" />
+          </LegendItem>
+          <LegendTitle>Counts</LegendTitle>
+          <LegendItem>
+            <b {...stylex.props(s.sw, s.bad)}>2</b>Blockers: open items this waits on
+          </LegendItem>
+          <LegendItem>
+            <b {...stylex.props(s.sw, s.good)}>3</b>Unblocks: items freed when this is done
+          </LegendItem>
+        </Legend>
       )}
-    </div>
+      <div {...stylex.props(s.wrap)}>
+        {rows.length === 0 ? (
+          <Empty
+            title="Nothing matches these filters"
+            action={
+              <Button
+                onClick={() => {
+                  setFilter(null);
+                  setKind('all');
+                }}
+              >
+                Reset filters
+              </Button>
+            }
+          >
+            No {filter ? `${filter.toLowerCase()} ` : ''}items{kind !== 'all' ? ' of this kind' : ''} in {scopeTitle}. Widen the scope in the tree, or reset the filters.
+          </Empty>
+        ) : (
+          <table {...stylex.props(s.table)} aria-label={title} onKeyDown={onKeyDown}>
+            <colgroup>
+              {COLS.map(([c, , w, dw, sw, , h]) => (
+                <col key={c} {...stylex.props(w !== null && s.colW(px(w), px(dw), px(sw)), hide(h))} />
+              ))}
+            </colgroup>
+            <thead>
+              <tr>
+                {COLS.map(([c, label, , , , right, h]) => {
+                  const on = sort?.col === c;
+                  return (
+                    <th key={c} scope="col" aria-sort={on ? (sort.desc ? 'descending' : 'ascending') : undefined} {...stylex.props(s.th, hide(h))}>
+                      <button type="button" onClick={() => setSort(on && sort.desc ? null : { col: c, desc: on })} {...stylex.props(s.thBtn, right && s.thR, on && s.thOn)}>
+                        <span {...stylex.props((c === 'kind' || c === 'assignee') && s.denseHide)}>{label}</span>
+                        <Icon name="i-chev" size={10} xstyle={[s.sortIcon, on && s.sortOn, on && sort.desc && s.sortDesc]} />
+                      </button>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody ref={body}>
+              {rows.map(({ it, st }, i) => {
+                const repo = it.repository ?? '';
+                const group = groupByRepository && (i === 0 || rows[i - 1].it.repository !== it.repository);
+                const inRepo = group ? rows.filter((r) => r.it.repository === it.repository) : [];
+                const on = it.id === selectedId;
+                return (
+                  <Fragment key={it.id}>
+                    {group && (
+                      <tr>
+                        <th scope="rowgroup" colSpan={span} {...stylex.props(s.grp)}>
+                          <div {...stylex.props(s.grpIn)}>
+                            <Icon name="k-Repository" xstyle={s.kindIcon} />
+                            <span {...stylex.props(x.mono)}>{repo || 'No Repository'}</span>
+                            <span {...stylex.props(x.n)}>
+                              {inRepo.filter((r) => r.st.word === 'Ready').length} ready · {inRepo.length} total
+                            </span>
+                          </div>
+                        </th>
+                      </tr>
+                    )}
+                    <tr data-id={it.id} tabIndex={it.id === tabRow ? 0 : -1} aria-selected={on} onClick={() => onSelect?.(it, true)} {...stylex.props(s.row, on && s.rowOn)}>
+                      <td {...stylex.props(s.td, s.hideSm)}>
+                        <span {...stylex.props(s.kind)}>
+                          <Icon name={kindIcon(it.kind)} size={15} xstyle={s.kindIcon} />
+                          <span {...stylex.props(x.truncate, s.denseHide)}>{it.kind}</span>
+                        </span>
+                      </td>
+                      <td {...stylex.props(s.td)}>
+                        <div data-testid="item-title" {...stylex.props(s.t1)}>
+                          {it.title}
+                        </div>
+                        <div {...stylex.props(s.t2)}>
+                          <span {...stylex.props(x.mono)} title={it.id}>
+                            {shortId(it.id)}
+                          </span>
+                          {repo && ` · ${repo}`}
+                        </div>
+                      </td>
+                      <td {...stylex.props(s.td)}>
+                        <StatusMark tone={st.tone} word={st.word} />
+                      </td>
+                      <td {...stylex.props(s.td, s.hideSm)}>
+                        <Pri p={it.priority} />
+                      </td>
+                      <td {...stylex.props(s.td, s.r, s.numCell, it.blockedBy > 0 ? s.bad : s.zero)}>{it.blockedBy}</td>
+                      <td {...stylex.props(s.td, s.r, s.numCell, s.hideSm, it.unblocks > 0 ? s.good : s.zero)}>{it.unblocks}</td>
+                      <td {...stylex.props(s.td, s.hideMd)}>
+                        <Who name={it.assignee} compact={s.denseHide} />
+                      </td>
+                      <td {...stylex.props(s.td, s.r, s.age, s.hideMd)}>{ageDays(it.createdAt, now)}</td>
+                    </tr>
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+      {frontier && (
+        <Hints
+          items={[
+            [['↑', '↓'], 'move'],
+            [['Enter'], 'open packet'],
+            [['G'], 'grab next ready'],
+            [['/'], 'search'],
+            [['Esc'], 'close'],
+          ]}
+        />
+      )}
+    </>
   );
 }

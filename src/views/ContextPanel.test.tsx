@@ -1,237 +1,275 @@
-import { act, render, screen, waitFor, fireEvent } from '@testing-library/react';
-import { describe, expect, test, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
 
-import { ContextPanel } from './ContextPanel';
-import type { Context, Mutation } from '../lib/api';
+import { ContextPanel, nextSteps } from './ContextPanel';
+import type { ChangeEvent, Context, Item, Mutation } from '../lib/api';
 
+afterEach(() => {
+  localStorage.clear();
+  vi.unstubAllGlobals();
+});
+
+const it_ = (id: string, kind: string, title: string, status = 'open', over: Partial<Item> = {}): Item => ({ id, kind, title, status, blockedBy: 0, unblocks: 0, ...over });
 const ctx: Context = {
-  item: { id: 'iss/1', kind: 'Issue', title: 'the work', status: 'open', blockedBy: 1, unblocks: 0 },
-  blockers: [{ id: 'iss/0', kind: 'Issue', title: 'blocker', status: 'open', blockedBy: 0, unblocks: 1 }],
-  related: [{ rel: 'depends-on', dir: 'out', item: { id: 'adr/1', kind: 'ADR', title: 'a decision', status: 'open', blockedBy: 0, unblocks: 0 } }],
-  links: [],
+  item: it_('iss/1', 'Issue', 'the work', 'open', { blockedBy: 1, unblocks: 1, repository: 'acme/web', priority: 'P1', assignee: 'mkh' }),
+  blockers: [it_('iss/0', 'Issue', 'blocker', 'open', { unblocks: 1 })],
+  related: [
+    { rel: 'blocks', dir: 'in', item: it_('iss/0', 'Issue', 'blocker') },
+    { rel: 'blocks', dir: 'out', item: it_('iss/2', 'Issue', 'freed next') },
+    { rel: 'depends-on', dir: 'out', item: it_('adr/1', 'ADR', 'a decision', 'resolved') },
+    { rel: 'assigned-to', dir: 'out', item: it_('person/mkh', 'Person', 'mkh', 'active') },
+  ],
+  links: [{ url: 'https://wiki.example/runbook', title: 'Runbook', source: 'outline' }],
 };
+const people = async () => [it_('person/mkh', 'Person', 'mkh', 'active'), it_('person/ana', 'Person', 'Ana', 'active')];
+const noHistory = async (): Promise<ChangeEvent[]> => [];
+const panel = (over: Partial<React.ComponentProps<typeof ContextPanel>> = {}) => (
+  <ContextPanel id="iss/1" load={async () => ctx} people={people} history={noHistory} search={async () => []} {...over} />
+);
+const section = (name: string) => screen.getByRole('region', { name });
 
-test('incoming links show their direction and feed the gather list with external docs', async () => {
-  const pr = { id: 'pr/88', kind: 'PullRequest', title: 'the poller', status: 'open', blockedBy: 0, unblocks: 0 };
-  const plan = { id: 'plan/9', kind: 'Plan', title: 'ingest v2', status: 'open', blockedBy: 0, unblocks: 0 };
-  const both: Context = {
-    ...ctx,
-    related: [...ctx.related, { rel: 'implements', dir: 'in', item: pr }, { rel: 'documents', dir: 'in', item: plan }],
-    links: [{ url: 'https://wiki.example/runbook', title: 'Runbook', source: 'outline' }],
-  };
-  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => both} />);
-  await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
-  expect(screen.getByText(/ingest v2/, { selector: '[data-gather] *' })).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Runbook' })).toHaveAttribute('href', 'https://wiki.example/runbook');
-  const implRow = screen.getByText('implements', { selector: 'span' }).parentElement!;
-  expect(implRow).toHaveTextContent('the poller');
-  expect(implRow.querySelector('[aria-label="incoming"]')).not.toBeNull();
-  const depRow = screen.getByText('depends-on', { selector: 'span' }).parentElement!;
-  expect(depRow.querySelector('[aria-label="outgoing"]')).not.toBeNull();
+test('the packet leads with its kind, id and title, then the contract fields by exact name', async () => {
+  render(panel());
+  expect(screen.getByRole('status', { name: 'Loading packet' })).toBeInTheDocument();
+  await screen.findByRole('heading', { level: 2, name: 'the work' });
+  const fields = screen.getByLabelText('Item fields');
+  expect(within(fields).getAllByRole('term').map((t) => t.textContent)).toEqual(['id', 'kind', 'title', 'status', 'blockedBy', 'unblocks', 'repository', 'priority', 'assigned-to']);
+  expect(fields).toHaveTextContent('Blocked');
+  expect(fields).toHaveTextContent('acme/web');
+  expect(fields).toHaveTextContent('P1');
 });
 
-test('renders item, blockers, and related', async () => {
-  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ctx} />);
-  await waitFor(() => expect(screen.getByText('Issue: the work', { exact: false })).toBeInTheDocument());
-  expect(screen.getByText('Issue: blocker', { exact: false })).toBeInTheDocument();
-  expect(screen.getByText('depends-on', { selector: 'span' })).toBeInTheDocument();
-  expect(screen.getAllByText(/a decision/).length).toBeGreaterThan(0);
+test('blockedBy and unblocks are id chips that open the item', async () => {
+  const onOpen = vi.fn();
+  render(panel({ onOpen }));
+  const fields = await screen.findByLabelText('Item fields');
+  fireEvent.click(within(fields).getByRole('button', { name: 'iss/0' }));
+  fireEvent.click(within(fields).getByRole('button', { name: 'iss/2' }));
+  expect(onOpen.mock.calls.map((c) => c[0].id)).toEqual(['iss/0', 'iss/2']);
 });
 
-test('a late answer for a previously selected id never replaces the current packet', async () => {
+test('with no edges the chips read none, and an unblocks count without edges is printed', async () => {
+  const bare: Context = { item: it_('x', 'Issue', 'bare', 'open', { unblocks: 3 }), blockers: [], related: [], links: [] };
+  render(panel({ load: async () => bare }));
+  const fields = await screen.findByLabelText('Item fields');
+  expect(within(fields).getByText('[] none')).toBeInTheDocument();
+  expect(within(fields).getByText('3')).toBeInTheDocument();
+  expect(section('Gather first')).toHaveTextContent('No linked ADRs');
+  expect(section('Related')).toHaveTextContent('No links yet.');
+  expect(section('History')).toHaveTextContent('No recorded changes.');
+});
+
+test('next steps wait for each open blocker, read the knowledge, then say what finishing frees', () => {
+  expect(nextSteps(ctx)).toEqual(['Wait for iss/0 (blocker) to finish; it blocks this item.', 'Read adr/1 before starting.']);
+  const ready = { ...ctx, blockers: [], related: [] };
+  expect(nextSteps(ready)).toEqual(['Grab it and do it; finishing it unblocks 1 item.']);
+  expect(nextSteps({ ...ready, item: { ...ready.item, unblocks: 2 } })).toEqual(['Grab it and do it; finishing it unblocks 2 items.']);
+  expect(nextSteps({ ...ready, item: { ...ready.item, unblocks: 0 } })).toEqual(['Grab it and do it.']);
+  const many = { ...ready, blockers: ['a', 'b', 'c', 'd', 'e'].map((i) => it_(i, 'Issue', i)) };
+  expect(nextSteps(many).slice(3)).toEqual(['Then the 2 other open blockers.']);
+});
+
+test('the sections: numbered steps, the gather checklist (in graph or to gather), and related rows that open', async () => {
+  const onOpen = vi.fn();
+  render(panel({ onOpen }));
+  await screen.findByText('the work', { selector: 'h2' });
+  expect(within(section('Next steps')).getAllByRole('listitem')).toHaveLength(2);
+  const gather = section('Gather first');
+  expect(gather).toHaveTextContent('1 of 2 in graph');
+  expect(gather).toHaveTextContent('ADR adr/1: a decisionin graph');
+  expect(within(gather).getByRole('link', { name: 'Runbook' })).toHaveAttribute('href', 'https://wiki.example/runbook');
+  expect(gather).toHaveTextContent('to gather · outline');
+  const related = section('Related');
+  const row = within(related).getByRole('button', { name: /depends-on/ });
+  expect(row).toHaveTextContent('Done · outgoing');
+  expect(within(related).getByRole('button', { name: /blocks.*blocker/ })).toHaveTextContent('incoming');
+  fireEvent.click(row);
+  expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'adr/1' }));
+  expect(screen.getByLabelText('MCP, API and CLI')).toHaveTextContent('GET /api/context/iss%2F1');
+});
+
+test('Copy packet JSON copies the six contract fields', async () => {
+  const writeText = vi.fn(async (_t: string) => {});
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  render(panel());
+  fireEvent.click(await screen.findByRole('button', { name: /Copy packet JSON/ }));
+  expect(JSON.parse(writeText.mock.calls[0][0])).toEqual({ id: 'iss/1', kind: 'Issue', title: 'the work', status: 'open', blockedBy: ['iss/0'], unblocks: ['iss/2'] });
+  expect(screen.getByRole('button', { name: /Copied/ })).toBeInTheDocument();
+});
+
+test('a ready item can be grabbed by the known user; a blocked one says why not', async () => {
+  const claim = vi.fn(async () => ({}));
+  const ready: Context = { item: it_('r', 'Issue', 'ready one'), blockers: [], related: [], links: [] };
+  const { unmount } = render(panel({ load: async () => ready, claim }));
+  expect(await screen.findByRole('button', { name: 'Grab this item' })).toBeDisabled();
+  unmount();
+  localStorage.setItem('rice.me', 'mkh');
+  render(panel({ load: async () => ready, claim }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Grab this item' }));
+  await waitFor(() => expect(claim).toHaveBeenCalledWith('r', 'mkh'));
+});
+
+test('a blocked or claimed item cannot be grabbed', async () => {
+  const { unmount } = render(panel());
+  expect(await screen.findByRole('button', { name: 'Not ready yet' })).toBeDisabled();
+  unmount();
+  render(panel({ load: async () => ({ ...ctx, item: { ...ctx.item, status: 'claimed', blockedBy: 0 } }) }));
+  expect(await screen.findByRole('button', { name: 'Claimed' })).toBeDisabled();
+});
+
+test('an incident offers its lifecycle actions, and a refused one shows the reason', async () => {
+  const act_ = vi.fn(async () => {
+    throw new Error('incident ack failed: 400 already acknowledged');
+  });
+  const inc: Context = { item: it_('inc/1', 'Incident', 'api down'), blockers: [], related: [], links: [] };
+  render(panel({ load: async () => inc, act: act_ }));
+  await screen.findByText('api down', { selector: 'h2' });
+  expect(screen.queryByLabelText('Status')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Acknowledge' }));
+  await waitFor(() => expect(act_).toHaveBeenCalledWith('inc/1', 'ack'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('incident ack failed: 400 already acknowledged');
+  expect(screen.getByRole('button', { name: 'Mark mitigated' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Resolve' })).toBeInTheDocument();
+});
+
+test('a resolved incident can start its postmortem or reopen', async () => {
+  const act_ = vi.fn(async () => ({}));
+  render(panel({ load: async () => ({ item: it_('inc/1', 'Incident', 'api down', 'resolved'), blockers: [], related: [], links: [] }), act: act_ }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Reopen' }));
+  await waitFor(() => expect(act_).toHaveBeenCalledWith('inc/1', 'declare'));
+});
+
+test('Edit applies status and priority only on Apply, each as one mutation, then reloads', async () => {
+  const write = vi.fn(async (_m: Mutation[]) => ({}));
+  const load = vi.fn(async () => ctx);
+  render(panel({ write, load }));
+  await screen.findByText('the work', { selector: 'h2' });
+  expect(screen.getByRole('button', { name: 'Apply status' })).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Apply status' }));
+  await waitFor(() => expect(write).toHaveBeenCalledWith([{ op: 'set-status', id: 'iss/1', status: 'done' }]));
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'P0' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Apply priority' }));
+  await waitFor(() => expect(write).toHaveBeenLastCalledWith([{ op: 'merge-payload', id: 'iss/1', payload: '{"priority":"P0"}' }]));
+});
+
+test('Assign reuses a known person and drops the current assignee in the same batch; a new name creates a Person', async () => {
+  const write = vi.fn(async (_m: Mutation[]) => ({}));
+  render(panel({ write }));
+  await screen.findByText('the work', { selector: 'h2' });
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Assign' })).toBeDisabled());
+  fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
+  await waitFor(() =>
+    expect(write).toHaveBeenCalledWith([
+      { op: 'remove-edge', src: 'iss/1', dst: 'person/mkh', rel: 'assigned-to' },
+      { op: 'add-edge', src: 'iss/1', dst: 'person/ana', rel: 'assigned-to' },
+    ]),
+  );
+  fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'zoe' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
+  await waitFor(() =>
+    expect(write).toHaveBeenLastCalledWith([
+      { op: 'remove-edge', src: 'iss/1', dst: 'person/mkh', rel: 'assigned-to' },
+      { op: 'upsert-node', id: 'person/zoe', kind: 'Person', title: 'zoe', status: 'active' },
+      { op: 'add-edge', src: 'iss/1', dst: 'person/zoe', rel: 'assigned-to' },
+    ]),
+  );
+});
+
+test('the link target is searched by title, and Add or Remove link writes the chosen relation', async () => {
+  const write = vi.fn(async (_m: Mutation[]) => ({}));
+  const search = vi.fn(async (q: string) => [it_('iss/1', 'Issue', 'self'), it_('iss/9', 'Issue', `found ${q}`)]);
+  const { container } = render(panel({ write, search }));
+  await screen.findByText('the work', { selector: 'h2' });
+  expect(screen.getByRole('button', { name: 'Add link' })).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('Link to'), { target: { value: 'w' } });
+  expect(search).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText('Link to'), { target: { value: 'webhook' } });
+  await waitFor(() => expect(container.querySelectorAll('#act-targets option')).toHaveLength(1));
+  expect(container.querySelector('#act-targets option')).toHaveAttribute('value', 'iss/9');
+  fireEvent.change(screen.getByLabelText('Relation'), { target: { value: 'implements' } });
+  fireEvent.change(screen.getByLabelText('Link to'), { target: { value: 'iss/9' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add link' }));
+  await waitFor(() => expect(write).toHaveBeenCalledWith([{ op: 'add-edge', src: 'iss/1', dst: 'iss/9', rel: 'implements' }]));
+  fireEvent.click(screen.getByRole('button', { name: 'Remove link' }));
+  await waitFor(() => expect(write).toHaveBeenLastCalledWith([{ op: 'remove-edge', src: 'iss/1', dst: 'iss/9', rel: 'implements' }]));
+});
+
+test('a failed search clears the targets; a refused write shows the server reason', async () => {
+  const write = vi.fn(async () => {
+    throw new Error('mutate failed: 400 cycle: iss/1 blocks iss/9 blocks iss/1');
+  });
+  const search = vi.fn(async () => {
+    throw new Error('down');
+  });
+  const { container } = render(panel({ write, search }));
+  await screen.findByText('the work', { selector: 'h2' });
+  fireEvent.change(screen.getByLabelText('Link to'), { target: { value: 'iss/9' } });
+  await waitFor(() => expect(search).toHaveBeenCalled());
+  expect(container.querySelectorAll('#act-targets option')).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Add link' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('mutate failed: 400 cycle: iss/1 blocks iss/9 blocks iss/1');
+});
+
+test('a mirrored item leaves its own fields to the source, offering only links', async () => {
+  render(panel({ load: async () => ({ ...ctx, source: 'github' }) }));
+  await screen.findByText('the work', { selector: 'h2' });
+  expect(screen.getByLabelText('Item fields')).toHaveTextContent('owned by github');
+  expect(screen.getByText(/owned by github; edit them there/)).toBeInTheDocument();
+  expect(screen.queryByLabelText('Status')).toBeNull();
+  expect(screen.queryByLabelText('Assignee')).toBeNull();
+  const rels = within(screen.getByLabelText('Relation')).getAllByRole('option').map((o) => o.textContent);
+  expect(rels).not.toContain('assigned-to');
+  expect(rels).not.toContain('mirrors');
+});
+
+test('a machine packet shows its health and agent version drift', async () => {
+  const m: Context = { item: it_('agent:mkh-pc', 'Machine', 'mkh-pc', 'up'), blockers: [], related: [], links: [], health: { up: 1, cpu: 0.62 }, agent: { running: '0.4.1', desired: '0.5.0', drift: true } };
+  render(panel({ load: async () => m }));
+  const fields = await screen.findByLabelText('Item fields');
+  expect(fields).toHaveTextContent('upyes');
+  expect(fields).toHaveTextContent('cpu62%');
+  expect(fields).toHaveTextContent('agent0.4.1 (wants 0.5.0)');
+  const down: Context = { ...m, health: { up: 0 }, agent: { running: '0.5.0', desired: '0.5.0', drift: false } };
+  render(panel({ load: async () => down }));
+  await waitFor(() => expect(screen.getAllByLabelText('Item fields')[1]).toHaveTextContent('upno'));
+  expect(screen.getAllByLabelText('Item fields')[1]).toHaveTextContent('agent0.5.0');
+});
+
+test('history lists the node changes; a failed people list turns Assign off with the reason', async () => {
+  const history = async (): Promise<ChangeEvent[]> => [{ id: 1, ts: '2026-09-22T10:11:12Z', kind: 'set-status', actor: '', nodes: ['iss/1'], summary: '' }];
+  render(
+    panel({
+      history,
+      people: async () => {
+        throw new Error('people down');
+      },
+    }),
+  );
+  await waitFor(() => expect(within(screen.getByRole('list', { name: 'History' })).getByRole('listitem')).toHaveTextContent('2026-09-22 10:11 system set-status'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Assign is off: the people list did not load');
+});
+
+test('a failed packet is a readable error with a retry; a late answer never replaces the current packet', async () => {
+  let n = 0;
+  const load = vi.fn(async () => {
+    if (n++ === 0) throw new Error('context request failed: 502');
+    return ctx;
+  });
+  render(panel({ load }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this packetcontext request failed: 502');
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await screen.findByText('the work', { selector: 'h2' });
+
   const pending: Record<string, (c: Context) => void> = {};
-  const load = (id: string) => new Promise<Context>((r) => (pending[id] = r));
-  const { rerender } = render(<ContextPanel id="iss/a" onBack={() => {}} load={load} />);
-  rerender(<ContextPanel id="iss/b" onBack={() => {}} load={load} />);
+  const slow = (id: string) => new Promise<Context>((r) => (pending[id] = r));
+  const { rerender } = render(<ContextPanel id="iss/a" load={slow} people={people} history={noHistory} />);
+  rerender(<ContextPanel id="iss/b" load={slow} people={people} history={noHistory} />);
   const packet = (id: string, title: string): Context => ({ ...ctx, item: { ...ctx.item, id, title } });
   await act(async () => pending['iss/b'](packet('iss/b', 'chosen second')));
   await act(async () => pending['iss/a'](packet('iss/a', 'chosen first')));
-  expect(screen.getAllByText(/chosen second/).length).toBeGreaterThan(0);
-  expect(screen.queryByText(/chosen first/)).toBeNull();
-});
-
-test('back button fires onBack', async () => {
-  const onBack = vi.fn();
-  render(<ContextPanel id="iss/1" onBack={onBack} load={async () => ctx} />);
-  fireEvent.click(screen.getByRole('button', { name: /back/ }));
-  expect(onBack).toHaveBeenCalled();
-});
-
-test('shows the contract fields by exact name, next steps, gather checklist and the three calls', async () => {
-  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ctx} />);
-  await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
-  for (const f of ['id', 'kind', 'title', 'status', 'blockedBy', 'unblocks']) {
-    expect(screen.getByText(f, { selector: 'dt' })).toBeInTheDocument();
-  }
-  expect(screen.getByText(/Resolve 1 blocker first/)).toBeInTheDocument();
-  expect(screen.getByText(/a decision/, { selector: '[data-gather] *' })).toBeInTheDocument();
-  expect(screen.getByText('GET /api/context/iss%2F1')).toBeInTheDocument();
-  expect(screen.getByText('rice-observe context iss/1')).toBeInTheDocument();
-  expect(screen.getByText('context {"id":"iss/1"}')).toBeInTheDocument();
-});
-
-test('a ready item says so', async () => {
-  const ready: Context = { ...ctx, item: { ...ctx.item, blockedBy: 0, unblocks: 3 }, blockers: [] };
-  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ready} />);
-  await waitFor(() => expect(screen.getByText(/Ready to start; finishing it unblocks 3/)).toBeInTheDocument());
-});
-
-test('resolved blockers are history, not next steps; an in-review one still blocks', async () => {
-  const done = { id: 'iss/0', kind: 'Issue', title: 'old blocker', status: 'resolved', blockedBy: 0, unblocks: 1 };
-  const history: Context = { ...ctx, item: { ...ctx.item, blockedBy: 0, unblocks: 1 }, blockers: [done] };
-  const { unmount } = render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => history} />);
-  await waitFor(() => expect(screen.getByText(/Ready to start; finishing it unblocks 1/)).toBeInTheDocument());
-  unmount();
-
-  const review = { ...done, id: 'iss/9', title: 'reviewing', status: 'in-review' };
-  const mixed: Context = { ...history, blockers: [done, review] };
-  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => mixed} />);
-  await waitFor(() => expect(screen.getByText(/Resolve 1 blocker first, starting with reviewing/)).toBeInTheDocument());
-});
-
-test("history lists this node's changes with who made them", async () => {
-  const history = vi.fn(async (_id: string) => [
-    { id: 7, ts: '2026-09-23T10:00:00Z', kind: 'set-status', summary: 'set-status iss/1 = in-review', actor: 'person/claude', nodes: ['iss/1'] },
-  ]);
-  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ctx} history={history} />);
-  const list = await screen.findByRole('list', { name: 'History' });
-  expect(history).toHaveBeenCalledWith('iss/1');
-  expect(list).toHaveTextContent('set-status iss/1 = in-review');
-  expect(list).toHaveTextContent('person/claude');
-});
-
-test('copy packet JSON copies exactly the six contract fields', async () => {
-  const writeText = vi.fn(async (_text: string) => {});
-  Object.assign(navigator, { clipboard: { writeText } });
-  render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => ctx} />);
-  await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
-  fireEvent.click(screen.getByRole('button', { name: 'Copy packet JSON' }));
-  expect(JSON.parse(writeText.mock.calls[0][0])).toEqual(ctx.item);
-});
-
-describe('actions', () => {
-  // Each action is one mutate batch; on success the packet reloads.
-  const person = (id: string, title: string, kind = 'Person') => ({ id, kind, title, status: 'active', blockedBy: 0, unblocks: 0 });
-  const known = [person('person/mkh', 'mkh'), person('person/claude', 'claude (agent)'), person('team/core', 'core', 'Team')];
-
-  async function setup(write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 })), people = async () => known) {
-    const load = vi.fn(async () => ctx);
-    render(<ContextPanel id="iss/1" onBack={() => {}} load={load} write={write} people={people} />);
-    await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
-    return { write, load };
-  }
-
-  test('choosing a status writes nothing until Apply; Apply writes set-status and reloads', async () => {
-    const { write, load } = await setup();
-    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'in-review' } });
-    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } }); // e.g. arrow-key stepping
-    expect(write).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Apply status' }));
-    await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
-    expect(write).toHaveBeenCalledTimes(1);
-    expect(write).toHaveBeenCalledWith([{ op: 'set-status', id: 'iss/1', status: 'done' }]);
-  });
-
-  test('assigning an existing Person or Team only links it: no upsert, so its node is never overwritten', async () => {
-    const { write } = await setup();
-    expect(screen.getByLabelText('Assignee')).toHaveAttribute('list');
-    for (const [typed, id] of [['mkh', 'person/mkh'], ['Claude (agent)', 'person/claude'], ['core', 'team/core']]) {
-      write.mockClear();
-      fireEvent.change(await screen.findByLabelText('Assignee'), { target: { value: typed } }); // the packet reloads after each write
-      fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
-      await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
-      expect(write).toHaveBeenCalledWith([{ op: 'add-edge', src: 'iss/1', dst: id, rel: 'assigned-to' }]);
-    }
-  });
-
-  test('Assign waits for the people list, so an unknown lookup never overwrites a Person', async () => {
-    await setup(undefined, () => new Promise(() => {}));
-    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'mkh' } });
-    expect(screen.getByRole('button', { name: 'Assign' })).toBeDisabled();
-  });
-
-  test('a failed people list says why Assign is off instead of leaving it silently disabled', async () => {
-    await setup(undefined, async () => {
-      throw new Error('people down');
-    });
-    expect(await screen.findByText(/people down/)).toHaveAttribute('role', 'alert');
-    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'mkh' } });
-    expect(screen.getByRole('button', { name: 'Assign' })).toBeDisabled();
-  });
-
-  test('a new name creates the Person once and adds an assigned-to edge in one batch', async () => {
-    const { write } = await setup();
-    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
-    await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
-    expect(write).toHaveBeenCalledWith([
-      { op: 'upsert-node', id: 'person/ana', kind: 'Person', title: 'ana', status: 'active' },
-      { op: 'add-edge', src: 'iss/1', dst: 'person/ana', rel: 'assigned-to' },
-    ]);
-  });
-
-  test('set priority merges only the priority key (other payload keys survive)', async () => {
-    const { write } = await setup();
-    fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'P0' } });
-    expect(write).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Apply priority' }));
-    await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
-    expect(write).toHaveBeenCalledWith([{ op: 'merge-payload', id: 'iss/1', payload: '{"priority":"P0"}' }]);
-  });
-
-  test('reassigning removes the previous assignee edge in the same batch', async () => {
-    const withBob: Context = {
-      ...ctx,
-      related: [
-        ...ctx.related,
-        { rel: 'assigned-to', dir: 'out', item: { id: 'person/bob', kind: 'Person', title: 'bob', status: 'active', blockedBy: 0, unblocks: 0 } },
-        // An incoming assigned-to is some other node assigned to this one: never this item's assignee.
-        { rel: 'assigned-to', dir: 'in', item: { id: 'iss/7', kind: 'Issue', title: 'x', status: 'open', blockedBy: 0, unblocks: 0 } },
-      ],
-    };
-    const write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }));
-    render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => withBob} write={write} people={async () => []} />);
-    await waitFor(() => expect(screen.getByText('Next steps')).toBeInTheDocument());
-    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
-    await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
-    expect(write).toHaveBeenCalledWith([
-      { op: 'remove-edge', src: 'iss/1', dst: 'person/bob', rel: 'assigned-to' },
-      { op: 'upsert-node', id: 'person/ana', kind: 'Person', title: 'ana', status: 'active' },
-      { op: 'add-edge', src: 'iss/1', dst: 'person/ana', rel: 'assigned-to' },
-    ]);
-  });
-
-  test('a mirrored item offers no second editor for the fields its source owns', async () => {
-    const mirrored: Context = { ...ctx, source: 'github:o/r' };
-    render(<ContextPanel id="iss/1" onBack={() => {}} load={async () => mirrored} />);
-    await waitFor(() => expect(screen.getByText(/owned by github:o\/r/)).toBeInTheDocument());
-    for (const f of ['Status', 'Priority', 'Assignee']) expect(screen.queryByLabelText(f)).toBeNull();
-    const rels = [...(screen.getByLabelText('Relation') as HTMLSelectElement).options].map((o) => o.value);
-    expect(rels).toContain('blocks');
-    expect(rels).not.toContain('assigned-to');
-    expect(rels).not.toContain('mirrors');
-  });
-
-  test('add and remove a link use the chosen relation and target', async () => {
-    const { write } = await setup();
-    fireEvent.change(screen.getByLabelText('Relation'), { target: { value: 'blocks' } });
-    fireEvent.change(screen.getByLabelText('Target id'), { target: { value: 'iss/9' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Add link' }));
-    await waitFor(() => expect(write).toHaveBeenCalledWith([{ op: 'add-edge', src: 'iss/1', dst: 'iss/9', rel: 'blocks' }]));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove link' }));
-    await waitFor(() => expect(write).toHaveBeenCalledWith([{ op: 'remove-edge', src: 'iss/1', dst: 'iss/9', rel: 'blocks' }]));
-  });
-
-  test('a failed write shows the error inline and keeps the packet', async () => {
-    await setup(
-      vi.fn(async () => {
-        throw new Error('mutate failed: 403');
-      }),
-    );
-    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply status' }));
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('mutate failed: 403'));
-    expect(screen.getByText('Next steps')).toBeInTheDocument();
-  });
+  expect(screen.getByText('chosen second', { selector: 'h2' })).toBeInTheDocument();
+  expect(screen.queryByText('chosen first', { selector: 'h2' })).toBeNull();
 });

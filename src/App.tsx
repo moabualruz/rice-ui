@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { t } from './tokens/tokens.stylex';
+import { bp } from './ui/media.stylex';
 import {
   getFrontier,
   getFailures,
@@ -16,11 +17,17 @@ import {
   watch,
   saveScope,
   searchItems,
-  type FleetHealth,
   type Item,
   type SavedView,
+  type Stats,
 } from './lib/api';
-import { THEMES, applyTheme, loadThemePref, type Theme, type ThemePref } from './lib/theme';
+import { applyTheme, loadThemePref, type ThemePref } from './lib/theme';
+import { useLoad } from './lib/useLoad';
+import { useMedia } from './lib/useMedia';
+import { IconSprite } from './ui/Icon';
+import { Empty, IconButton } from './ui/kit';
+import { TopBar, type Crumb } from './shell/TopBar';
+import { Rail, type NavEntry, type ScopeRow } from './shell/Rail';
 import { ItemView } from './views/ItemView';
 import { ContextPanel } from './views/ContextPanel';
 import { Config } from './views/Config';
@@ -30,120 +37,65 @@ import { Palette, usePaletteHotkey, type PaletteCommand } from './views/Palette'
 import { GraphExplorer } from './views/GraphExplorer';
 import { Dashboards } from './views/Dashboards';
 import { ReleaseView } from './views/ReleaseView';
-import { FleetStrip, type FleetCard } from './views/FleetStrip';
+import { FleetStrip, fleetToCards } from './views/FleetStrip';
 import { SaveView, baseOf, boardNav, loadBoards, loadViews, viewNav } from './views/SavedViews';
-import { useLoad } from './lib/useLoad';
 
 // The unified information architecture (docs/design/od/unified/DESIGN.md section 1): top bar, left rail
-// (scope tree + nav groups with counts), center view, right context drawer, bottom fleet strip.
-// Regions are separated by 1px seams over the line colour, not nested cards. Drawer rule: at 1440px
-// and wider the drawer is a grid column; below it overlays the view from the right. Below 900px the
-// rail is an overlay too, opened from the top bar's Menu button.
-const NARROW = '@media (max-width: 899px)';
-const WIDE = '@media (min-width: 1440px)';
+// (scope tree + nav groups with counts), center view, right context drawer, bottom fleet strip, on one
+// viewport-high grid whose regions scroll on their own, separated by 1px seams over the border colour.
+// Drawer rule: at 1440px and wider the drawer is a standing grid column; below it overlays the view
+// from the right with a scrim, a shadow and a close button. Under 900px the rail is an overlay too and
+// the page scrolls under a sticky top bar (the design's small-screen layout).
 const s = stylex.create({
   app: {
     display: 'grid',
-    gridTemplateAreas: { default: '"top top top" "rail main drawer" "fleet fleet fleet"', [NARROW]: '"top top" "main drawer" "fleet fleet"' },
-    gridTemplateColumns: { default: '236px minmax(0, 1fr) auto', [NARROW]: 'minmax(0, 1fr) auto' },
-    gridTemplateRows: '52px minmax(0, 1fr) auto',
+    gridTemplateColumns: {
+      default: `${t.railW} minmax(0, 1fr) ${t.drawerW}`,
+      [bp.belowWide]: `${t.railW} minmax(0, 1fr)`,
+      [bp.narrow]: 'minmax(0, 1fr)',
+    },
+    gridTemplateRows: `${t.topH} minmax(0, 1fr) auto`,
+    height: { default: '100vh', [bp.narrow]: 'auto' },
+    minHeight: { default: 0, [bp.narrow]: '100vh' },
     gap: '1px',
-    minHeight: '100vh',
     backgroundColor: t.border,
     color: t.fg,
-    fontFamily: t.fontBody,
   },
-  top: {
-    gridArea: 'top',
-    display: 'flex',
-    alignItems: 'center',
-    gap: t.sp6,
-    paddingInline: t.sp6,
-    backgroundColor: t.surface,
-  },
-  wordmark: { fontFamily: t.fontDisplay, fontSize: t.fs2, fontWeight: t.fwAnnounce, margin: 0 },
-  crumbs: { color: t.fg2, fontSize: t.fs2, flex: 1 },
-  control: {
-    fontFamily: t.fontBody,
-    fontSize: t.fs2,
-    paddingBlock: t.sp2,
-    paddingInline: t.sp5,
-    borderRadius: t.rMd,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: t.border,
+  main: {
+    overflow: { default: 'auto', [bp.narrow]: 'visible' },
+    minWidth: 0,
+    minHeight: 0,
     backgroundColor: t.bg,
-    color: t.fg,
-    cursor: 'pointer',
+    paddingTop: 0,
+    paddingInline: { default: t.sp9, [bp.narrow]: t.sp5 },
+    paddingBottom: { default: t.sp10, [bp.narrow]: t.sp9 },
   },
-  menu: { display: { default: 'none', [NARROW]: 'inline-block' } },
-  rail: {
-    gridArea: 'rail',
-    backgroundColor: t.surface,
-    padding: t.sp5,
-    overflowY: 'auto',
-    display: { default: 'block', [NARROW]: 'none' },
-    position: { default: 'static', [NARROW]: 'fixed' },
-    top: '53px',
-    bottom: 0,
-    left: 0,
-    width: { default: 'auto', [NARROW]: '236px' },
-    zIndex: 30,
-  },
-  railOpen: { display: 'block' },
-  tree: { marginBottom: t.sp4 },
-  treeItem: {
-    fontSize: t.fs2,
-    paddingBlock: t.sp2,
-    paddingInline: t.sp4,
-    borderRadius: t.rSm,
-    cursor: 'pointer',
-    backgroundColor: { default: 'transparent', ':hover': t.surface2 },
-  },
-  level2: { paddingInlineStart: t.sp6 },
-  level3: { paddingInlineStart: t.sp8 },
-  count: { float: 'right', color: 'inherit', opacity: 0.7, fontVariantNumeric: 'tabular-nums' },
-  group: {
-    display: 'block',
-    fontSize: t.fs2,
-    color: t.fg2,
-    textTransform: 'uppercase',
-    letterSpacing: '0.08em',
-    marginTop: t.sp6,
-    marginBottom: t.sp2,
-  },
-  navItem: {
-    display: 'block',
-    width: '100%',
-    textAlign: 'left',
-    fontFamily: t.fontBody,
-    fontSize: t.fs2,
-    paddingBlock: t.sp2,
-    paddingInline: t.sp4,
-    borderRadius: t.rSm,
-    borderWidth: 0,
-    backgroundColor: { default: 'transparent', ':hover': t.surface2 },
-    color: t.fg,
-    cursor: 'pointer',
-  },
-  navActive: { backgroundColor: t.accent, color: t.accentFg },
-  main: { gridArea: 'main', backgroundColor: t.bg, padding: t.sp8, overflowY: 'auto' },
-  h2: { fontFamily: t.fontDisplay, fontSize: t.fs3, fontWeight: t.fwAnnounce, margin: 0, marginBottom: t.sp6 },
   drawer: {
-    gridArea: 'drawer',
-    width: '368px',
-    maxWidth: '100vw',
+    overflow: 'auto',
+    minWidth: 0,
+    minHeight: 0,
     backgroundColor: t.surface,
-    padding: t.sp6,
-    overflowY: 'auto',
-    position: { default: 'fixed', [WIDE]: 'static' },
-    top: '53px',
-    right: 0,
+    paddingTop: t.sp7,
+    paddingInline: t.sp8,
+    paddingBottom: t.sp10,
+    position: { default: 'static', [bp.belowWide]: 'fixed' },
+    insetInlineEnd: 0,
+    top: t.topH,
     bottom: 0,
-    zIndex: 30,
-    boxShadow: { default: t.shadow3, [WIDE]: "none" },
+    width: { default: 'auto', [bp.belowWide]: `min(${t.drawerW}, 100vw)` },
+    zIndex: { default: 'auto', [bp.belowWide]: 30 },
+    boxShadow: { default: 'none', [bp.belowWide]: t.shadow3 },
+    transform: { default: 'none', [bp.belowWide]: 'translateX(105%)' },
+    transitionProperty: 'transform',
+    transitionDuration: t.durBase,
+    transitionTimingFunction: t.easeOut,
   },
-  fleet: { gridArea: 'fleet', backgroundColor: t.surface, paddingInline: t.sp6 },
+  drawerOpen: { transform: 'none', transitionDuration: t.durDrawer },
+  close: { display: { default: 'none', [bp.belowWide]: 'inline-grid' }, float: 'right', marginTop: '-4px', marginInlineEnd: '-8px' },
+  scrim: { position: 'fixed', inset: 0, top: t.topH, backgroundColor: t.scrim, zIndex: 29, borderWidth: 0, padding: 0 },
+  scrimWide: { display: { default: 'none', [bp.belowWide]: 'block' } },
+  scrimNarrow: { display: { default: 'none', [bp.narrow]: 'block' } },
+  fleet: { gridColumn: '1 / -1', minWidth: 0, backgroundColor: t.border },
 });
 
 // A rail entry. kind names the node kind the entry lists, which is also what its count tallies.
@@ -151,6 +103,7 @@ type Nav = {
   id: string;
   label: string;
   group: string;
+  icon: string;
   load?: (scope: string) => Promise<Item[]>;
   empty?: string;
   kind?: string;
@@ -161,33 +114,32 @@ type Nav = {
 
 // Nav groups per the design (Views, Entities, Fleet) plus Signals (off-frontier symptoms) and System.
 // Entity and Fleet entries list a CONTEXT.md kind verbatim through one loader.
-const entity = (kind: string, label: string, group: string): Nav => ({ id: kind, label, group, kind, load: (sc) => getKind(kind, sc) });
+const entity = (kind: string, label: string, group: string, icon = `k-${kind}`): Nav => ({ id: kind, label, group, kind, icon, load: (sc) => getKind(kind, sc) });
 export const NAV: Nav[] = [
-  { id: 'frontier', label: 'Ready frontier', group: 'Views', load: getFrontier, empty: 'No ready work.' },
-  { id: 'order', label: 'Order', group: 'Views' },
-  { id: 'graph', label: 'Graph', group: 'Views' },
-  { id: 'dashboards', label: 'Dashboards', group: 'Views' },
+  { id: 'frontier', label: 'Ready frontier', group: 'Views', icon: 'k-frontier', load: getFrontier, empty: 'No ready work' },
+  { id: 'dashboards', label: 'Dashboards', group: 'Views', icon: 'k-dash' },
+  { id: 'graph', label: 'Graph', group: 'Views', icon: 'i-graph' },
+  { id: 'order', label: 'Order', group: 'Views', icon: 'i-order' },
   entity('Issue', 'Issues', 'Entities'),
   entity('PullRequest', 'PullRequests', 'Entities'),
   entity('ADR', 'ADRs', 'Entities'),
   entity('Plan', 'Plans', 'Entities'),
   entity('Research', 'Research', 'Entities'),
-  entity('Dependency', 'Dependencies', 'Entities'),
-  { id: 'releases', label: 'Releases', group: 'Entities', load: getReleases, empty: 'No releases.', kind: 'Release' },
-  { id: 'failures', label: 'Failures', group: 'Signals', load: getFailures, empty: 'No failures.', kind: 'Failure' },
-  { id: 'incidents', label: 'Incidents', group: 'Signals', load: getIncidents, empty: 'No incidents.', kind: 'Incident' },
+  entity('Dependency', 'Dependencies', 'Entities', 'k-deps'),
+  { id: 'releases', label: 'Releases', group: 'Entities', icon: 'k-Release', load: getReleases, empty: 'No releases', kind: 'Release' },
+  { id: 'failures', label: 'Failures', group: 'Signals', icon: 'k-Failure', load: getFailures, empty: 'No failures', kind: 'Failure' },
+  { id: 'incidents', label: 'Incidents', group: 'Signals', icon: 'k-Incident', load: getIncidents, empty: 'No incidents', kind: 'Incident' },
   entity('Runner', 'Runners', 'Fleet'),
   entity('Machine', 'Machines', 'Fleet'),
   entity('Pipeline', 'Pipelines', 'Fleet'),
-  { id: 'adapters', label: 'Adapters', group: 'System', load: getAdapters, empty: 'No adapters registered.', kind: 'Adapter' },
-  { id: 'activity', label: 'Activity', group: 'System' },
-  { id: 'config', label: 'Config', group: 'System' },
+  { id: 'adapters', label: 'Adapters', group: 'System', icon: 'k-Adapter', load: getAdapters, empty: 'No adapters registered', kind: 'Adapter' },
+  { id: 'activity', label: 'Activity', group: 'System', icon: 'i-activity' },
+  { id: 'config', label: 'Config', group: 'System', icon: 'i-config' },
 ];
 const GROUPS = ['Views', 'Entities', 'Signals', 'Fleet', 'System'];
 
-// A scope tree row: "All workspaces" (level 1), each Workspace (2) with its Repositories (3), then any
-// Repository under no Workspace (2).
-type ScopeRow = Pick<Item, 'id' | 'title' | 'kind'> & { level: number };
+// "All workspaces" (level 1), each Workspace (2) with its Repositories (3), then any Repository under no
+// Workspace (2).
 const ALL: ScopeRow = { id: '', title: 'All workspaces', kind: '', level: 1 };
 
 // scopeTree flattens Workspace -> Repository nesting into ARIA tree rows. nested[i] is the Repositories
@@ -203,42 +155,67 @@ export function scopeTree(ws: Item[], repos: Item[], nested: Item[][]): ScopeRow
       if (o === undefined || rs.length < nested[o].length) owner.set(r.id, i);
     }),
   );
+  const row = (it: Item, level: number): ScopeRow => ({ id: it.id, title: it.title, kind: it.kind, level });
   return [
     ALL,
-    ...ws.flatMap((w, i) => [{ ...w, level: 2 }, ...nested[i].filter((r) => owner.get(r.id) === i).map((r) => ({ ...r, level: 3 }))]),
-    ...repos.filter((r) => !owner.has(r.id)).map((r) => ({ ...r, level: 2 })),
+    ...ws.flatMap((w, i) => [row(w, 2), ...nested[i].filter((r) => owner.get(r.id) === i).map((r) => row(r, 3))]),
+    ...repos.filter((r) => !owner.has(r.id)).map((r) => row(r, 2)),
   ];
 }
 
-// treeKeys is the ARIA tree keyboard model over the rendered rows: arrows and Home/End move focus,
-// Enter or Space chooses the focused row.
-function treeKeys(e: React.KeyboardEvent<HTMLElement>) {
-  const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="treeitem"]')];
-  const i = items.indexOf(document.activeElement as HTMLElement);
-  const moves: Record<string, number> = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 };
-  if (e.key in moves) items[Math.max(0, Math.min(moves[e.key], items.length - 1))].focus();
-  else if ((e.key === 'Enter' || e.key === ' ') && i >= 0) items[i].click();
-  else return;
-  e.preventDefault();
+// crumbsOf is the scope's breadcrumb: All workspaces, the enclosing Workspace, then the scope itself.
+export function crumbsOf(tree: ScopeRow[], scope: string): Crumb[] {
+  const i = tree.findIndex((r) => r.id === scope);
+  if (i <= 0) return [ALL];
+  const out: Crumb[] = [tree[i]];
+  for (let j = i - 1, lvl = tree[i].level; j > 0; j--)
+    if (tree[j].level < lvl) {
+      out.unshift(tree[j]);
+      lvl = tree[j].level;
+    }
+  return [ALL, ...out];
 }
+
+// The open work in a scope: what the tree's counts tally.
+export const openWorkOf = (st: Stats) => st.openWork.reduce((a, c) => a + c.n, 0);
+
+const viewFromHash = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'frontier';
+const loadExpanded = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem('rice.open') ?? 'null');
+    return Array.isArray(v) ? new Set<string>(v) : null;
+  } catch {
+    return null;
+  }
+};
 
 export default function App() {
   const [pref, setPref] = useState<ThemePref>(loadThemePref);
   const [scope, setScope] = useState(loadScope);
   const [tree, setTree] = useState<ScopeRow[]>([ALL]);
+  // null until the user toggles a Workspace: every Workspace starts expanded.
+  const [expanded, setExpanded] = useState<Set<string> | null>(loadExpanded);
+  const [counts, setCounts] = useState<Record<string, number>>({});
   const [railOpen, setRailOpen] = useState(false);
-  const [view, setView] = useState('frontier');
+  const [view, setView] = useState(viewFromHash);
   const [selected, setSelected] = useState<Item | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  // The themed shell element, where the palette portals so it takes the theme.
-  const [shell, setShell] = useState<HTMLElement | null>(null);
   // live bumps on /api/watch change events so the open list, the counts and the fleet strip refetch.
   const [live, setLive] = useState(0);
   // Saved views (config views:) join the rail's Views group; filter is the open list's status filter.
   const [views, setViews] = useState<SavedView[]>([]);
   const [boards, setBoards] = useState<Item[]>([]);
   const [filter, setFilter] = useState<string | null>(null);
-  const allNav = useMemo<Nav[]>(() => [...NAV, ...views.map(viewNav), ...boards.map(boardNav)], [views, boards]);
+  // A drilldown (a Dashboards tile) opens a list with its status filter preset.
+  const [drill, setDrill] = useState<{ view: string; filter: string } | null>(null);
+  const wide = useMedia('(min-width: 1440px)');
+  const allNav = useMemo<Nav[]>(
+    () => [...NAV, ...views.map((v) => ({ ...viewNav(v), icon: 'k-View' })), ...boards.map((b) => ({ ...boardNav(b), icon: 'k-View' }))],
+    [views, boards],
+  );
+
+  useEffect(() => applyTheme(pref), [pref]);
 
   // A burst of events (a sync, or the stream's replay on connect) coalesces into one bump.
   // ponytail: fixed 250ms window; make it adaptive if refetch cost ever dominates.
@@ -256,21 +233,63 @@ export default function App() {
     };
   }, []);
 
+  // The view is in the URL (#/<view>), so every view is linkable and Back returns to the last one.
+  useEffect(() => {
+    const onHash = () => setView(viewFromHash());
+    window.addEventListener('popstate', onHash);
+    window.addEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener('popstate', onHash);
+      window.removeEventListener('hashchange', onHash);
+    };
+  }, []);
+
   usePaletteHotkey(setPaletteOpen);
 
-  useEffect(() => applyTheme(pref), [pref]);
-  const changePref = setPref;
+  // open selects an item for the drawer; show also slides the overlay in below 1440px.
+  const open = useCallback((it: Item | null, show = true) => {
+    setSelected(it);
+    setDrawerOpen(show && !!it);
+  }, []);
   const changeScope = (sc: string) => {
     setScope(sc);
     saveScope(sc);
-    setSelected(null);
+    open(null);
     setRailOpen(false);
   };
-  const go = useCallback((id: string) => {
-    setView(id);
-    setRailOpen(false);
-    // The graph centers on the open item, so going there keeps the selection.
-    if (id !== 'graph') setSelected(null);
+  const go = useCallback(
+    (id: string) => {
+      if (viewFromHash() !== id) history.pushState(null, '', `#/${encodeURIComponent(id)}`);
+      setView(id);
+      setRailOpen(false);
+      // The graph centers on the open item, so going there keeps the selection.
+      if (id !== 'graph') open(null);
+    },
+    [open],
+  );
+  const toggle = (id: string, to?: boolean) =>
+    setExpanded((cur) => {
+      const next = new Set(cur ?? tree.filter((r) => r.kind === 'Workspace').map((r) => r.id));
+      if (to ?? !next.has(id)) next.add(id);
+      else next.delete(id);
+      localStorage.setItem('rice.open', JSON.stringify([...next]));
+      return next;
+    });
+
+  // Esc closes the drawer and rail overlays; '/' opens the palette (as Cmd/Ctrl+K does).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (/INPUT|SELECT|TEXTAREA/.test((e.target as HTMLElement).tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        setPaletteOpen(true);
+      } else if (e.key === 'Escape') {
+        setDrawerOpen(false);
+        setRailOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   // The scope tree: every Workspace with the Repositories part-of it (one scoped lookup each), then
@@ -287,9 +306,22 @@ export default function App() {
       .then(setBoards)
       .catch(() => setBoards([]));
   }, []);
+
+  // Each tree row's open-work count (one stats lookup per row), refreshed on live changes.
+  // ponytail: one request per scope row; a batched stats-by-scope op when trees reach hundreds of repos.
+  useEffect(() => {
+    let current = true;
+    Promise.all(tree.map((r) => getStats(r.id).then((st) => [r.id, openWorkOf(st)] as const)))
+      .then((pairs) => current && setCounts(Object.fromEntries(pairs)))
+      .catch(() => current && setCounts({}));
+    return () => {
+      current = false;
+    };
+  }, [tree, live]);
+
   const fleet = useLoad(getFleetHealth, [live], true);
-  // Graph counts for the scope: the rail's counts and the Dashboards tiles and bars. A live refresh
-  // keeps the counts on screen; a scope change drops them, since each answer is tagged with its scope.
+  // Graph counts for the scope: the rail's counts and the Dashboards tiles. A live refresh keeps the
+  // counts on screen; a scope change drops them, since each answer is tagged with its scope.
   const stats = useLoad(() => getStats(scope).then((d) => ({ scope, d })), [scope, live], true);
   const st = stats.data?.scope === scope ? stats.data.d : null;
   const countFor = (n: Nav) => (n.id === 'frontier' ? st?.frontierSize : n.kind && st ? countOf(st.byKind, n.kind) : undefined);
@@ -303,17 +335,32 @@ export default function App() {
 
   const search = useCallback((q: string) => searchItems(q, scope), [scope]);
   const commands: PaletteCommand[] = allNav.map((n) => ({ id: n.id, label: `Go to ${n.label}`, run: () => go(n.id) }));
-  const scopeRow = tree.find((x) => x.id === scope);
-  const scopeTitle = scopeRow?.title ?? scope;
-  // The one tabbable tree row: the chosen scope, or "All workspaces" when the saved scope is not listed.
-  const tabbable = scopeRow ? scope : '';
+  const scopeRow = tree.find((r) => r.id === scope);
+  const scopeTitle = scopeRow?.title ?? (scope || 'All workspaces');
+  const expandedSet = expanded ?? new Set(tree.filter((r) => r.kind === 'Workspace').map((r) => r.id));
 
   let body;
-  if (view === 'graph') body = <GraphExplorer rootId={selected?.id ?? scope} />;
-  else if (view === 'dashboards') body = <Dashboards stats={st} error={stats.error} fleet={fleet.data} />;
+  // The graph opens centred on the selection, else the scope, else the first Workspace; a scope change
+  // starts it afresh (keyed), while opening a node's packet from it leaves the centre where it is.
+  if (view === 'graph') body = <GraphExplorer key={`${scope}|${tree[1]?.id ?? ''}`} rootId={selected?.id ?? (scope || tree[1]?.id)} onOpen={(it) => open(it)} />;
+  else if (view === 'dashboards')
+    body = (
+      <Dashboards
+        stats={st}
+        error={stats.error}
+        fleet={fleet.data}
+        scopeTitle={scopeTitle}
+        scoped={!!scope}
+        onOpen={(it) => open(it)}
+        onDrill={(v, f) => {
+          setDrill(f ? { view: v, filter: f } : null);
+          go(v);
+        }}
+      />
+    );
   else if (view === 'config') body = <Config />;
   else if (view === 'activity') body = <Activity reload={live} />;
-  else if (view === 'order') body = <Order scope={scope} onSelect={setSelected} />;
+  else if (view === 'order') body = <Order scope={scope} onSelect={(it) => open(it)} />;
   else if (load)
     body = (
       // Keyed by view and scope: moving there starts fresh (filter, keyboard row); a live refresh
@@ -321,12 +368,17 @@ export default function App() {
       <>
         <ItemView
           key={`${view}|${scope}`}
+          title={nav.label}
+          scopeTitle={scopeTitle}
           load={load}
-          empty={nav.empty ?? `No ${nav.label.toLowerCase()} in scope.`}
-          onSelect={setSelected}
-          initialFilter={nav.filter ?? null}
+          empty={nav.empty ?? `No ${nav.label.toLowerCase()}`}
+          selectedId={selected?.id}
+          onSelect={open}
+          initialFilter={nav.filter ?? (drill?.view === view ? drill.filter : null)}
           onFilterChange={setFilter}
-          groupByRepository={view === 'frontier' && scopeRow?.kind === 'Workspace'}
+          groupByRepository={scopeRow?.kind !== 'Repository'}
+          frontier={view === 'frontier'}
+          autoSelect={wide}
         />
         {!nav.board && (
           <SaveView
@@ -339,142 +391,58 @@ export default function App() {
       </>
     );
 
-  return (
-    <div {...stylex.props(s.app)} ref={setShell}>
-      <Palette
-        open={paletteOpen}
-        onOpenChange={setPaletteOpen}
-        commands={commands}
-        search={search}
-        onPick={setSelected}
-        container={shell ?? undefined}
-      />
-      <header {...stylex.props(s.top)}>
-        <button
-          {...stylex.props(s.control, s.menu)}
-          aria-expanded={railOpen}
-          aria-controls="rail"
-          onClick={() => setRailOpen((o) => !o)}
-        >
-          Menu
-        </button>
-        <h1 {...stylex.props(s.wordmark)}>rice-observe</h1>
-        <nav aria-label="Scope breadcrumb" {...stylex.props(s.crumbs)}>
-          {scopeTitle} / {nav.label}
-        </nav>
-        <button {...stylex.props(s.control)} onClick={() => setPaletteOpen(true)}>
-          Search (Cmd+K)
-        </button>
-        <select
-          aria-label="Theme"
-          {...stylex.props(s.control)}
-          value={pref.theme}
-          onChange={(e) => changePref({ ...pref, theme: e.target.value as Theme })}
-        >
-          {THEMES.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
-        <button
-          aria-label="Toggle light or dark mode"
-          {...stylex.props(s.control)}
-          onClick={() => changePref({ ...pref, mode: pref.mode === 'dark' ? 'light' : 'dark' })}
-        >
-          {pref.mode === 'dark' ? 'Light' : 'Dark'}
-        </button>
-      </header>
+  const railNav: NavEntry[] = allNav.map((n) => ({ id: n.id, label: n.label, group: n.group, icon: n.icon, count: countFor(n) }));
+  const packet = selected ? (
+    // Keyed by id: another item starts the drawer clean, with no draft carried over.
+    selected.kind === 'Release' ? (
+      <ReleaseView key={selected.id} id={selected.id} onBack={() => open(null)} />
+    ) : (
+      <ContextPanel key={selected.id} id={selected.id} onOpen={(it) => open(it)} />
+    )
+  ) : (
+    <Empty title="No item selected">Select a row to see what to do, how, and what to gather.</Empty>
+  );
 
-      <aside id="rail" {...stylex.props(s.rail, railOpen && s.railOpen)} aria-label="Navigation">
-        <div {...stylex.props(s.group)}>
-          Scope
-        </div>
-        <div role="tree" aria-label="Scope" {...stylex.props(s.tree)} onKeyDown={treeKeys}>
-          {tree.map((r, i) => (
-            <div
-              key={r.id || '*'}
-              role="treeitem"
-              aria-level={r.level}
-              aria-selected={scope === r.id}
-              aria-expanded={(tree[i + 1]?.level ?? 0) > r.level ? true : undefined}
-              tabIndex={tabbable === r.id ? 0 : -1}
-              {...stylex.props(s.treeItem, r.level === 2 && s.level2, r.level === 3 && s.level3, scope === r.id && s.navActive)}
-              onClick={() => changeScope(r.id)}
-            >
-              {r.title}
-            </div>
-          ))}
-        </div>
-        {GROUPS.map((g) => (
-          <div key={g} role="group" aria-label={g}>
-            <div {...stylex.props(s.group)}>{g}</div>
-            {allNav.filter((n) => n.group === g).map((n) => {
-              const count = countFor(n);
-              return (
-                <button
-                  key={n.id}
-                  aria-current={view === n.id ? 'page' : undefined}
-                  {...stylex.props(s.navItem, view === n.id && s.navActive)}
-                  onClick={() => go(n.id)}
-                >
-                  {n.label}
-                  {typeof count === 'number' && (
-                    <>
-                      {' '}
-                      <span {...stylex.props(s.count)}>{count}</span>
-                    </>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        ))}
+  return (
+    <div {...stylex.props(s.app)}>
+      <IconSprite />
+      <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} search={search} onPick={(it) => open(it)} scopes={tree} onScope={changeScope} />
+      <TopBar
+        crumbs={crumbsOf(tree, scope)}
+        onScope={changeScope}
+        onSearch={() => setPaletteOpen(true)}
+        pref={pref}
+        onPref={setPref}
+        railOpen={railOpen}
+        onRail={() => setRailOpen((o) => !o)}
+        onHome={() => go('frontier')}
+      />
+      <Rail
+        open={railOpen}
+        tree={tree}
+        scope={scope}
+        counts={counts}
+        expanded={expandedSet}
+        onToggle={toggle}
+        onScope={changeScope}
+        nav={railNav}
+        groups={GROUPS}
+        view={nav.id}
+        onGo={go}
+      />
+      {railOpen && <button type="button" aria-label="Close navigation" tabIndex={-1} onClick={() => setRailOpen(false)} {...stylex.props(s.scrim, s.scrimNarrow)} />}
+
+      <main {...stylex.props(s.main)}>{body}</main>
+
+      {drawerOpen && <button type="button" aria-label="Close packet overlay" tabIndex={-1} onClick={() => setDrawerOpen(false)} {...stylex.props(s.scrim, s.scrimWide)} />}
+      <aside aria-label="Context packet" inert={!wide && !drawerOpen} {...stylex.props(s.drawer, drawerOpen && s.drawerOpen)}>
+        <IconButton icon="i-x" label="Close packet" onClick={() => setDrawerOpen(false)} xstyle={s.close} />
+        {packet}
       </aside>
 
-      <main {...stylex.props(s.main)}>
-        <h2 {...stylex.props(s.h2)}>{nav.label}</h2>
-        {body}
-      </main>
-
-      {selected && (
-        <aside {...stylex.props(s.drawer)} aria-label="Context packet">
-          {/* Keyed by id: another item starts the drawer clean, with no draft carried over. */}
-          {selected.kind === 'Release' ? (
-            <ReleaseView key={selected.id} id={selected.id} onBack={() => setSelected(null)} />
-          ) : (
-            <ContextPanel key={selected.id} id={selected.id} onBack={() => setSelected(null)} />
-          )}
-        </aside>
-      )}
-
-      <footer {...stylex.props(s.fleet)}>
+      <footer aria-label="Fleet" {...stylex.props(s.fleet)}>
         <FleetStrip cards={fleet.data && fleetToCards(fleet.data)} error={fleet.error} links={fleet.data?.links} />
       </footer>
     </div>
   );
-}
-
-// fleetToCards maps FleetHealth onto strip cards: machines first (with their runners' own queues),
-// then the fleet-wide queue card and the pipelines card (the latest run of each CI workflow, by state).
-export function fleetToCards(f: FleetHealth): FleetCard[] {
-  const machines = (f.machines ?? []).map((m) => {
-    const queued = Object.values(m.queued ?? {}).reduce((a, b) => a + b, 0);
-    return {
-      id: m.machine.id,
-      label: m.machine.title,
-      capabilities: m.capabilities ?? [],
-      healthy: m.healthy,
-      detail:
-        `${m.healthy ? 'up' : 'down'} · ${(m.runners ?? []).length} runners` +
-        (queued > 0 ? ` · ${queued} queued` : '') +
-        (m.health?.cpu !== undefined ? ` · cpu ${Math.round(m.health.cpu * 100)}%` : ''),
-    };
-  });
-  const p = f.pipelines;
-  return [
-    ...machines,
-    { id: 'runner-queues', label: 'runner-queues', detail: `${f.queueDepth} queued or running` },
-    { id: 'pipelines', label: 'pipelines', detail: `${p.running} running · ${p.passed} passed · ${p.failed} failed` },
-  ];
 }

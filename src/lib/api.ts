@@ -189,11 +189,33 @@ export async function getDeps(): Promise<DepStatus[]> {
   return (await data(client.GET('/api/deps'), 'deps')).deps ?? [];
 }
 
-// mutate applies one atomic batch of graph writes; a failed batch throws with the server's detail.
+// reason is the readable refusal in a failed call's error model: each errors[].message (a cycle, a
+// source-owned field, a claim held by someone else) before the generic detail ("mutation failed").
+type Problem = { detail?: string; errors?: { message?: string }[] | null } | undefined;
+export const reason = (error: Problem) =>
+  (error?.errors ?? []).map((e) => e.message).filter(Boolean).join('; ') || error?.detail || JSON.stringify(error);
+
+// mutate applies one atomic batch of graph writes; a refused batch throws with the server's reason.
 export async function mutate(mutations: Mutation[]): Promise<{ applied: number }> {
   const { data: body, error, response } = await client.POST('/api/mutate', { body: { mutations } });
-  if (!body) throw new Error(`mutate failed: ${response.status} ${error?.detail ?? JSON.stringify(error)}`);
+  if (!body) throw new Error(`mutate failed: ${response.status} ${reason(error)}`);
   return { applied: body.applied };
+}
+
+// incident moves an Incident through its lifecycle (ack, mitigate, resolve, postmortem, or declare to
+// reopen); a refused move throws with the server's reason.
+export async function incident(id: string, action: string): Promise<Item> {
+  const { data: body, error, response } = await client.POST('/api/incidents', { body: { id, action } });
+  if (!body) throw new Error(`incident ${action} failed: ${response.status} ${reason(error)}`);
+  return body;
+}
+
+// claim leases one frontier item to claimer (solo mode takes it as given; team mode names the
+// signed-in person), which takes it off the frontier until it is released or the lease lapses.
+export async function claim(id: string, claimer: string): Promise<S['Lease']> {
+  const { data: body, error, response } = await client.POST('/api/claim', { body: { id, claimer } });
+  if (!body) throw new Error(`claim failed: ${response.status} ${reason(error)}`);
+  return body;
 }
 
 // getEvents fetches the change log, newest first, optionally one node's history or one actor's trail.

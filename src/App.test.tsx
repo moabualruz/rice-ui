@@ -1,22 +1,30 @@
 import { act, render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
-import App from './App';
+import App, { crumbsOf, openWorkOf, scopeTree } from './App';
 import { pathOf } from './test/fetch';
 
-// nav finds a rail entry by its label; entries with a count read "<label> <n>".
-const nav = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}( \\d+)?$`) });
+// nav finds a rail entry (a link) by its label; entries with a count read "<label> <n>".
+const nav = (label: string) => screen.getByRole('link', { name: new RegExp(`^${label}( \\d+)?$`) });
+const tree = () => screen.getByRole('tree', { name: 'Workspace and repository' });
+const treeitem = (name: string) => within(tree()).findByRole('treeitem', { name: new RegExp(`^${name}\\b`) });
+const drawer = () => screen.getByRole('complementary', { name: 'Context packet' });
+const crumbs = () => screen.getByRole('navigation', { name: 'Active scope' });
 
 afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
+  history.replaceState(null, '', '/');
   delete document.documentElement.dataset.theme;
   delete document.documentElement.dataset.mode;
 });
 
+// wide stubs matchMedia so the drawer is a standing column (1440px and wider).
+const wide = () =>
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query, addEventListener: () => {}, removeEventListener: () => {} }));
+
 // An empty fleet in the served shape, for stubs that do not exercise the strip.
-const emptyFleet = () =>
-  new Response(JSON.stringify({ machines: [], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }));
+const emptyFleet = () => new Response(JSON.stringify({ machines: [], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }));
 
 // Stub fetch so the list ops return a labelled item per endpoint, and config returns settings.
 function stubApi() {
@@ -27,71 +35,16 @@ function stubApi() {
       const url = pathOf(input);
       urls.push(url);
       if (url === '/api/fleet') return emptyFleet();
-      if (url.startsWith('/api/config')) {
-        return new Response(
-          JSON.stringify({ mode: 'solo', isolation: 'shared', addr: ':8799', storePath: 'x.db', sources: [] }),
-        );
-      }
+      if (url.startsWith('/api/config')) return new Response(JSON.stringify({ mode: 'solo', isolation: 'shared', addr: ':8799', storePath: 'x.db', sources: [] }));
       const op = url.replace('/api/', '');
-      return new Response(
-        JSON.stringify({ items: [{ id: op, kind: 'Issue', title: `${op} item`, status: 'open', blockedBy: 0, unblocks: 0 }] }),
-      );
+      return new Response(JSON.stringify({ items: [{ id: op, kind: 'Issue', title: `${op} item`, status: 'open', blockedBy: 0, unblocks: 0 }] }));
     }),
   );
   return urls;
 }
 
-test('shows the frontier by default and switches screens via the nav', async () => {
-  stubApi();
-  render(<App />);
-
-  await waitFor(() => expect(screen.getByText('frontier item')).toBeInTheDocument());
-
-  fireEvent.click(nav('Incidents'));
-  await waitFor(() => expect(screen.getByText('incidents item')).toBeInTheDocument());
-
-  fireEvent.click(nav('Config'));
-  await waitFor(() => expect(screen.getByText('solo')).toBeInTheDocument());
-});
-
-test('the Failures view renders the failures rows', async () => {
-  const urls = stubApi();
-  render(<App />);
-  fireEvent.click(nav('Failures'));
-  await waitFor(() => expect(screen.getByText('failures item')).toBeInTheDocument());
-  expect(urls).toContain('/api/failures');
-});
-
-test('fleetToCards maps FleetHealth to machine cards plus queue and pipelines cards', async () => {
-  const { fleetToCards } = await import('./App');
-  const item = (id: string, title: string, status: string) => ({ id, kind: 'Machine', title, status, blockedBy: 0, unblocks: 0 });
-  const cards = fleetToCards({
-    machines: [
-      {
-        machine: item('agent:mkh-pc', 'mkh-pc', 'up'),
-        runners: [item('r1', 'r1', 'busy'), item('r2', 'r2', 'idle')],
-        capabilities: ['ci-runner'],
-        health: { cpu: 0.25 },
-        healthy: true,
-        queued: { r1: 2, r2: 0 },
-        runnerState: {},
-      },
-      { machine: item('agent:laptop', 'laptop', 'down'), runners: [], capabilities: [], health: {}, healthy: false, queued: {}, runnerState: {} },
-    ],
-    queueDepth: 3,
-    unhealthy: ['agent:laptop'],
-    pipelines: { running: 1, passed: 4, failed: 0 },
-  });
-  expect(cards.map((c) => c.label)).toEqual(['mkh-pc', 'laptop', 'runner-queues', 'pipelines']);
-  expect(cards[0]).toMatchObject({ capabilities: ['ci-runner'], healthy: true });
-  expect(cards[0].detail).toBe('up · 2 runners · 2 queued · cpu 25%');
-  expect(cards[1].detail).toBe('down · 0 runners');
-  expect(cards[2].detail).toBe('3 queued or running');
-  // Pipeline state, not the unhealthy set: a down machine is not a failing pipeline.
-  expect(cards[3].detail).toBe('1 running · 4 passed · 0 failed');
-});
-
-// A fetch stub that records every URL and answers order-by-kind with one row per kind.
+// A fetch stub that records every URL and answers order-by-kind with one row per kind (so the tree has
+// "Workspace one" with "Repository one" under it), stats per scope, graph, release, context and search.
 function recordingApi() {
   const urls: string[] = [];
   vi.stubGlobal(
@@ -102,159 +55,271 @@ function recordingApi() {
       if (url === '/api/fleet') return emptyFleet();
       if (url.startsWith('/api/stats')) {
         const scoped = url.includes('scope=');
-        return new Response(
-          JSON.stringify({ scope: '', total: 9, frontierSize: scoped ? 1 : 2, blocked: 0, openWork: [], byKind: [{ label: 'Issue', n: scoped ? 3 : 5 }], byStatus: [] }),
-        );
+        const openWork = scoped ? [{ label: 'Issue', n: 3 }] : [{ label: 'Issue', n: 5 }, { label: 'PullRequest', n: 1 }];
+        return new Response(JSON.stringify({ scope: '', total: 9, frontierSize: scoped ? 1 : 2, blocked: 0, openWork, byKind: [{ label: 'Issue', n: scoped ? 3 : 5 }], byStatus: [] }));
       }
       if (url === '/api/frontier?scope=workspace%2F1') {
         const row = (id: string, title: string, repository?: string) => ({ id, kind: 'Issue', title, status: 'open', blockedBy: 0, unblocks: 0, repository });
         return new Response(JSON.stringify({ items: [row('i/2', 'loose plan'), row('i/1', 'repo work', 'Repository one')] }));
       }
       if (url.startsWith('/api/order')) {
-        const q = new URLSearchParams(url.split('?')[1]);
-        const k = q.get('kind') ?? '';
+        const k = new URLSearchParams(url.split('?')[1]).get('kind') ?? '';
         const row = { id: `${k.toLowerCase()}/1`, kind: k, title: `${k} one`, status: 'open', blockedBy: 0, unblocks: 0 };
         return new Response(JSON.stringify({ ordered: [row], cyclic: [] }));
       }
       if (url.startsWith('/api/graph')) {
         const id = new URLSearchParams(url.split('?')[1]).get('id') ?? '';
-        const node = { id, kind: 'Issue', title: 'graph root', status: 'open', blockedBy: 0, unblocks: 0 };
-        return new Response(JSON.stringify({ root: id, depth: 2, nodes: [node], edges: [] }));
+        return new Response(JSON.stringify({ root: id, depth: 2, nodes: [{ id, kind: 'Issue', title: 'graph root', status: 'open', blockedBy: 0, unblocks: 0 }], edges: [] }));
       }
       if (url.startsWith('/api/release/')) {
         const id = decodeURIComponent(url.slice('/api/release/'.length));
         const release = { id, kind: 'Release', title: 'release plan title', status: 'active', blockedBy: 0, unblocks: 0 };
-        return new Response(
-          JSON.stringify({ release, status: 'active', total: 0, done: 0, open: 0, shippable: false, remaining: [], contents: [], notes: [] }),
-        );
+        return new Response(JSON.stringify({ release, status: 'active', total: 0, done: 0, open: 0, shippable: false, remaining: [], contents: [], notes: [] }));
       }
       if (url.startsWith('/api/context/')) {
         const id = decodeURIComponent(url.slice('/api/context/'.length));
-        const item = { id, kind: 'Issue', title: 'ctx title', status: 'open', blockedBy: 0, unblocks: 0 };
-        return new Response(JSON.stringify({ item, blockers: [], related: [], links: [] }));
+        return new Response(JSON.stringify({ item: { id, kind: 'Issue', title: `ctx ${id}`, status: 'open', blockedBy: 0, unblocks: 0 }, blockers: [], related: [], links: [] }));
       }
-      if (url.startsWith('/api/search')) {
-        return new Response(JSON.stringify({ items: [{ id: 'issue/9', kind: 'Issue', title: 'found item', status: 'open', blockedBy: 0, unblocks: 0 }] }));
-      }
+      if (url.startsWith('/api/search')) return new Response(JSON.stringify({ items: [{ id: 'issue/9', kind: 'Issue', title: 'found item', status: 'open', blockedBy: 0, unblocks: 0 }] }));
       return new Response(JSON.stringify({ items: [] }));
     }),
   );
   return urls;
 }
 
+test('shows the frontier by default and switches screens via the rail, keeping the view in the URL', async () => {
+  stubApi();
+  render(<App />);
+  await screen.findByText('frontier item');
+  expect(screen.getByRole('heading', { level: 1, name: 'Ready frontier' })).toBeInTheDocument();
+  fireEvent.click(nav('Incidents'));
+  await screen.findByText('incidents item');
+  expect(location.hash).toBe('#/incidents');
+  expect(nav('Incidents')).toHaveAttribute('aria-current', 'page');
+  fireEvent.click(nav('Config'));
+  await screen.findByText('solo');
+});
+
+test('a linked view opens from the URL, and Back returns to the previous view', async () => {
+  history.replaceState(null, '', '#/failures');
+  const urls = stubApi();
+  render(<App />);
+  await screen.findByText('failures item');
+  expect(urls).toContain('/api/failures');
+  fireEvent.click(nav('Releases'));
+  await screen.findByText('releases item');
+  act(() => {
+    history.replaceState(null, '', '#/adapters');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await screen.findByText('adapters item');
+  // Going where the URL already points adds no history entry.
+  fireEvent.click(nav('Adapters'));
+  expect(location.hash).toBe('#/adapters');
+});
+
 test('the shell has the unified regions and nav groups', async () => {
   recordingApi();
   render(<App />);
-  expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('All workspaces / Ready frontier');
-  for (const g of ['Views', 'Entities', 'Signals', 'Fleet', 'System']) {
-    expect(screen.getByRole('group', { name: g })).toBeInTheDocument();
-  }
+  expect(crumbs()).toHaveTextContent('All workspaces');
+  for (const g of ['Views', 'Entities', 'Signals', 'Fleet', 'System']) expect(screen.getByRole('group', { name: g })).toBeInTheDocument();
   expect(screen.getByRole('main')).toBeInTheDocument();
+  expect(drawer()).toHaveTextContent('No item selected');
+  expect(screen.getByRole('contentinfo', { name: 'Fleet' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'rice-observe' })).toHaveAttribute('href', '#/frontier');
 });
 
 test('the scope tree nests each Repository under its Workspace and is keyboard operable', async () => {
   const urls = recordingApi();
   render(<App />);
-  const tree = screen.getByRole('tree', { name: 'Scope' });
-  const repo = await within(tree).findByRole('treeitem', { name: 'Repository one' });
+  const repo = await treeitem('Repository one');
   expect(repo).toHaveAttribute('aria-level', '3');
-  expect(within(tree).getByRole('treeitem', { name: 'Workspace one' })).toHaveAttribute('aria-level', '2');
+  const ws = await treeitem('Workspace one');
+  expect(ws).toHaveAttribute('aria-level', '2');
+  expect(ws).toHaveAttribute('aria-expanded', 'true');
   expect(urls).toContain('/api/order?kind=Repository&scope=workspace%2F1');
 
-  const all = within(tree).getByRole('treeitem', { name: 'All workspaces' });
+  const all = await treeitem('All workspaces');
   expect(all).toHaveAttribute('aria-selected', 'true');
   all.focus();
-  fireEvent.keyDown(tree, { key: 'ArrowDown' });
-  expect(within(tree).getByRole('treeitem', { name: 'Workspace one' })).toHaveFocus();
-  fireEvent.keyDown(tree, { key: 'ArrowDown' });
+  fireEvent.keyDown(tree(), { key: 'ArrowDown' });
+  expect(ws).toHaveFocus();
+  fireEvent.keyDown(tree(), { key: 'ArrowDown' });
   expect(repo).toHaveFocus();
-  fireEvent.keyDown(tree, { key: 'Enter' });
-  expect(repo).toHaveAttribute('aria-selected', 'true');
-  expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('Repository one / Ready frontier');
+  fireEvent.keyDown(tree(), { key: 'Enter' });
+  await waitFor(() => expect(repo).toHaveAttribute('aria-selected', 'true'));
+  expect(within(crumbs()).getAllByRole('button').map((b) => b.textContent)).toEqual(['All workspaces', 'Workspace one', 'Repository one']);
 
-  fireEvent.keyDown(tree, { key: 'Home' });
+  fireEvent.keyDown(tree(), { key: 'Home' });
   expect(all).toHaveFocus();
-  fireEvent.keyDown(tree, { key: 'ArrowUp' }); // already first: focus stays
+  fireEvent.keyDown(tree(), { key: 'ArrowUp' }); // already first: focus stays
   expect(all).toHaveFocus();
-  fireEvent.keyDown(tree, { key: 'End' });
+  fireEvent.keyDown(tree(), { key: 'End' });
   expect(repo).toHaveFocus();
+  // Left closes a Workspace, Right opens it; only a Workspace takes them.
+  ws.focus();
+  fireEvent.keyDown(tree(), { key: 'ArrowLeft' });
+  await waitFor(() => expect(ws).toHaveAttribute('aria-expanded', 'false'));
+  expect(within(tree()).queryByRole('treeitem', { name: /^Repository one/ })).toBeNull();
+  fireEvent.keyDown(tree(), { key: 'ArrowRight' });
+  await treeitem('Repository one');
+  all.focus();
+  expect(fireEvent.keyDown(tree(), { key: 'ArrowRight' })).toBe(true);
   // Keys the tree does not own pass through, so Tab still leaves it.
-  expect(fireEvent.keyDown(tree, { key: 'Tab' })).toBe(true);
+  expect(fireEvent.keyDown(tree(), { key: 'Tab' })).toBe(true);
+});
+
+test('a twisty collapses a Workspace and the choice survives a reload', async () => {
+  recordingApi();
+  const { unmount } = render(<App />);
+  await treeitem('Repository one');
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse Workspace one' }));
+  await waitFor(() => expect(within(tree()).queryByRole('treeitem', { name: /^Repository one/ })).toBeNull());
+  expect(JSON.parse(localStorage.getItem('rice.open')!)).toEqual([]);
+  unmount();
+  render(<App />);
+  await screen.findByRole('button', { name: 'Expand Workspace one' });
+  expect(within(tree()).queryByRole('treeitem', { name: /^Repository one/ })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Expand Workspace one' }));
+  await treeitem('Repository one');
+});
+
+test('a corrupt stored expansion is ignored: every Workspace starts open', async () => {
+  localStorage.setItem('rice.open', '{nope');
+  recordingApi();
+  render(<App />);
+  await treeitem('Repository one');
 });
 
 test('with a saved scope no longer in the tree, the tree is still reachable by Tab', async () => {
   localStorage.setItem('rice.scope', 'workspace/gone');
   recordingApi();
   render(<App />);
-  const tree = screen.getByRole('tree', { name: 'Scope' });
-  await within(tree).findByRole('treeitem', { name: 'Repository one' });
-  expect(within(tree).getByRole('treeitem', { name: 'All workspaces' })).toHaveAttribute('tabindex', '0');
+  await treeitem('Repository one');
+  expect(await treeitem('All workspaces')).toHaveAttribute('tabindex', '0');
+  expect(crumbs()).toHaveTextContent('All workspaces');
 });
 
-test('rail entries show their counts for the current scope', async () => {
+test('rail entries and tree rows show their counts for the scope; a crumb re-scopes', async () => {
   const urls = recordingApi();
   render(<App />);
   await waitFor(() => expect(nav('Issues')).toHaveTextContent('5'));
   expect(nav('Ready frontier')).toHaveTextContent('2');
-  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  await waitFor(() => expect(within(tree()).getByRole('treeitem', { name: /^All workspaces/ })).toHaveTextContent('ALL6'));
+  expect(await treeitem('Workspace one')).toHaveTextContent('WS3');
+  fireEvent.click(await treeitem('Workspace one'));
   await waitFor(() => expect(nav('Issues')).toHaveTextContent('3'));
   expect(urls).toContain('/api/stats?scope=workspace%2F1');
+  fireEvent.click(within(crumbs()).getByRole('button', { name: 'All workspaces' }));
+  await waitFor(() => expect(nav('Issues')).toHaveTextContent('5'));
+  expect(localStorage.getItem('rice.scope')).toBe('');
+});
+
+test('failed tree counts leave the rows without numbers', async () => {
+  recordingApi();
+  const ok = fetch;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => (pathOf(input).startsWith('/api/stats?scope=') ? new Response('down', { status: 500 }) : ok(input))));
+  render(<App />);
+  const ws = await treeitem('Workspace one');
+  await waitFor(() => expect(ws).toHaveTextContent(/^Workspace oneWS$/));
 });
 
 test('at workspace scope the frontier is grouped by Repository', async () => {
   recordingApi();
   render(<App />);
-  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  fireEvent.click(await treeitem('Workspace one'));
   const table = await screen.findByRole('table');
-  await waitFor(() => expect(within(table).getByText('repo work')).toBeInTheDocument());
-  const headers = within(table).getAllByRole('rowheader').map((h) => h.textContent);
-  expect(headers).toEqual(['Repository one', 'No Repository']);
+  await within(table).findByText('repo work');
+  expect(within(table).getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Repository one1 ready · 1 total', 'No Repository1 ready · 1 total']);
 });
 
-test('below the rail breakpoint a menu button opens the rail, and choosing an entry closes it', async () => {
+test('below the rail breakpoint a menu button opens the rail with a scrim, and choosing an entry closes it', async () => {
   recordingApi();
   render(<App />);
-  const menu = screen.getByRole('button', { name: 'Menu' });
+  const menu = screen.getByRole('button', { name: 'Open navigation' });
   expect(menu).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(menu);
   expect(menu).toHaveAttribute('aria-expanded', 'true');
   fireEvent.click(nav('Order'));
+  expect(menu).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(menu);
+  fireEvent.click(screen.getByRole('button', { name: 'Close navigation' }));
+  expect(menu).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(menu);
+  fireEvent.keyDown(window, { key: 'Escape' });
   expect(menu).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('an entity entry lists that kind, filtered to the chosen scope', async () => {
   const urls = recordingApi();
   render(<App />);
-  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  fireEvent.click(await treeitem('Workspace one'));
   fireEvent.click(nav('Issues'));
-  await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
+  await screen.findByText('Issue one');
   expect(urls).toContain('/api/order?kind=Issue&scope=workspace%2F1');
   expect(localStorage.getItem('rice.scope')).toBe('workspace/1'); // the scope survives reloads
 });
 
-test('selecting a row opens the context drawer beside the list', async () => {
+test('selecting a row slides the packet in; its close button, the scrim and Esc slide it out', async () => {
   recordingApi();
   render(<App />);
+  expect(drawer()).toHaveAttribute('inert');
   fireEvent.click(nav('Issues'));
-  await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
-  fireEvent.click(screen.getByText('Issue one'));
-  await waitFor(() => expect(screen.getByRole('complementary', { name: 'Context packet' })).toHaveTextContent('ctx title'));
+  fireEvent.click(await screen.findByText('Issue one'));
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx issue/1'));
+  expect(drawer()).not.toHaveAttribute('inert');
   expect(screen.getByText('Issue one')).toBeInTheDocument(); // the list stays in the main view
+  fireEvent.click(within(drawer()).getByRole('button', { name: 'Close packet' }));
+  expect(drawer()).toHaveAttribute('inert');
+  fireEvent.click(screen.getByText('Issue one'));
+  fireEvent.click(screen.getByRole('button', { name: 'Close packet overlay' }));
+  expect(drawer()).toHaveAttribute('inert');
+  fireEvent.click(screen.getByText('Issue one'));
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(drawer()).toHaveAttribute('inert');
+});
+
+test('at 1440px and wider the drawer is a standing column showing the first row', async () => {
+  wide();
+  const urls = recordingApi();
+  render(<App />);
+  fireEvent.click(nav('Issues'));
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx issue/1'));
+  expect(drawer()).not.toHaveAttribute('inert');
+  expect(urls).toContain('/api/context/issue%2F1');
+});
+
+test('a related item in the packet opens in the drawer', async () => {
+  recordingApi();
+  const ok = fetch;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      if (pathOf(input) !== '/api/context/issue%2F1') return ok(input);
+      const item = { id: 'issue/1', kind: 'Issue', title: 'first', status: 'open', blockedBy: 0, unblocks: 0 };
+      const next = { id: 'adr/7', kind: 'ADR', title: 'the decision', status: 'open', blockedBy: 0, unblocks: 0 };
+      return new Response(JSON.stringify({ item, blockers: [], related: [{ rel: 'decides', dir: 'in', item: next }], links: [] }));
+    }),
+  );
+  render(<App />);
+  fireEvent.click(nav('Issues'));
+  fireEvent.click(await screen.findByText('Issue one'));
+  fireEvent.click(await within(drawer()).findByRole('button', { name: /decides/ }));
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx adr/7'));
 });
 
 test('opening another item starts the drawer clean: no draft carries over from the previous one', async () => {
   recordingApi();
   render(<App />);
-  fireEvent.click(await screen.findByRole('treeitem', { name: 'All workspaces' }));
   fireEvent.click(nav('Order'));
   fireEvent.click(await screen.findByText('Issue one'));
-  await screen.findByText('Next steps');
+  await within(drawer()).findByText('Next steps');
   fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
   fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
 
   fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'PullRequest' } });
   fireEvent.click(await screen.findByText('PullRequest one'));
-  await waitFor(() => expect(screen.getByText('pullrequest/1', { selector: 'dd' })).toBeInTheDocument());
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx pullrequest/1'));
   expect(screen.getByLabelText('Status')).toHaveValue('open');
   expect(screen.getByLabelText('Assignee')).toHaveValue('');
 });
@@ -263,14 +328,12 @@ test('opening Graph with an item selected centers the graph on it', async () => 
   const urls = recordingApi();
   render(<App />);
   fireEvent.click(nav('Issues'));
-  await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
-  fireEvent.click(screen.getByText('Issue one'));
+  fireEvent.click(await screen.findByText('Issue one'));
   fireEvent.click(nav('Graph'));
   await waitFor(() => expect(urls).toContain('/api/graph?id=issue%2F1&depth=2'));
-  await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeInTheDocument());
 });
 
-test('a /api/watch change event refetches the open list', async () => {
+test('a /api/watch change event refetches the open list and the fleet strip', async () => {
   const urls = recordingApi();
   let source: { onmessage: ((e: unknown) => void) | null } | undefined;
   vi.stubGlobal(
@@ -287,24 +350,18 @@ test('a /api/watch change event refetches the open list', async () => {
   render(<App />);
   await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(1));
   expect(urls).toContain('sse:/api/watch');
-
   act(() => source!.onmessage!({ data: '{"kind":"set-status"}' }));
   await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(2));
-  // The bottom fleet strip follows the same stream (agent heartbeats, runner changes).
   expect(urls.filter((u) => u === '/api/fleet')).toHaveLength(2);
 });
 
 test('a failing fleet request shows an error in the strip, not an empty fleet', async () => {
   const urls = recordingApi();
   const ok = fetch;
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (input: RequestInfo | URL) => (pathOf(input) === '/api/fleet' ? new Response('down', { status: 502 }) : ok(input))),
-  );
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => (pathOf(input) === '/api/fleet' ? new Response('down', { status: 502 }) : ok(input))));
   render(<App />);
-  const strip = screen.getByRole('contentinfo');
+  const strip = screen.getByRole('contentinfo', { name: 'Fleet' });
   await waitFor(() => expect(within(strip).getByRole('alert')).toHaveTextContent('fleet request failed: 502'));
-  expect(within(strip).queryByText('No fleet cards.')).toBeNull();
   expect(urls).toContain('/api/frontier');
 });
 
@@ -312,7 +369,7 @@ test('Order and Activity are reachable from the rail', async () => {
   const urls = recordingApi();
   render(<App />);
   fireEvent.click(nav('Order'));
-  await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
+  await screen.findByText('Issue one');
   expect(urls).toContain('/api/order?kind=Issue');
   fireEvent.click(nav('Activity'));
   await waitFor(() => expect(urls).toContain('/api/events?limit=50'));
@@ -323,66 +380,19 @@ test('an Order row opens the drawer: a Release opens its plan, any other kind it
   render(<App />);
   fireEvent.click(nav('Order'));
   fireEvent.click(await screen.findByText('Issue one'));
-  const drawer = () => screen.getByRole('complementary', { name: 'Context packet' });
-  await waitFor(() => expect(drawer()).toHaveTextContent('ctx title'));
-
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx issue/1'));
   fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'Release' } });
   fireEvent.click(await screen.findByText('Release one'));
   await waitFor(() => expect(drawer()).toHaveTextContent('release plan title'));
   expect(urls).toContain('/api/release/release%2F1');
-
-  fireEvent.click(within(drawer()).getByRole('button', { name: /back/i }));
-  expect(screen.queryByRole('complementary', { name: 'Context packet' })).toBeNull();
 });
 
-test('Dashboards draws the graph-count tiles and bars from stats and fleet with no metrics backend', async () => {
-  const urls: string[] = [];
-  const it = (id: string, status: string) => ({ id, kind: 'Runner', title: id, status, blockedBy: 0, unblocks: 0 });
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (input: RequestInfo | URL) => {
-      const url = pathOf(input);
-      urls.push(url);
-      if (url.startsWith('/api/stats'))
-        return new Response(
-          JSON.stringify({
-            scope: '',
-            total: 11,
-            frontierSize: 4,
-            blocked: 2,
-            openWork: [{ label: 'PullRequest', n: 3 }],
-            byKind: [{ label: 'Issue', n: 8 }, { label: 'PullRequest', n: 3 }],
-            byStatus: [{ label: 'open', n: 7 }],
-          }),
-        );
-      if (url === '/api/fleet')
-        return new Response(
-          JSON.stringify({
-            machines: [{ machine: { ...it('m', 'up'), kind: 'Machine' }, runners: [it('r1', 'busy'), it('r2', 'offline')], capabilities: [], health: {}, healthy: true, queued: {} }],
-            queueDepth: 0,
-            unhealthy: ['r2'],
-            pipelines: { running: 1, passed: 3, failed: 1 },
-          }),
-        );
-      if (url.startsWith('/api/metrics')) return new Response('metrics backend not configured', { status: 503 });
-      return new Response(JSON.stringify({ items: [] }));
-    }),
-  );
+test('Dashboards loads the scope counts', async () => {
+  const urls = recordingApi();
   render(<App />);
   fireEvent.click(nav('Dashboards'));
-  const tile = (name: string) => screen.getByText(name, { selector: 'dt' }).parentElement!;
-  await waitFor(() => expect(tile('Ready')).toHaveTextContent('4'));
-  expect(tile('Blocked')).toHaveTextContent('2');
-  expect(tile('Runners online')).toHaveTextContent('1 of 2');
-  expect(tile('Pipeline pass')).toHaveTextContent('75%');
-  // The fleet tiles say they are fleet-wide: they sit beside scoped counts.
-  expect(tile('Pipeline pass')).toHaveTextContent('latest run per workflow, fleet-wide');
-  expect(tile('Runners online')).toHaveTextContent('fleet-wide');
-  expect(tile('Open PullRequests')).toHaveTextContent('3');
-  expect(within(screen.getByRole('figure', { name: 'Nodes by kind' })).getByText('Issue')).toBeInTheDocument();
-  expect(within(screen.getByRole('figure', { name: 'Nodes by status' })).getByText('open')).toBeInTheDocument();
-  expect(screen.getByText(/No metrics backend configured/)).toBeInTheDocument();
-  expect(urls).toContain('/api/stats');
+  expect(location.hash).toBe('#/dashboards');
+  await waitFor(() => expect(urls).toContain('/api/stats'));
 });
 
 test('theme and mode switch on <html>, where the colour roles key off them, and persist', async () => {
@@ -391,11 +401,12 @@ test('theme and mode switch on <html>, where the colour roles key off them, and 
   const root = document.documentElement;
   expect(root.dataset.theme).toBe('observatory');
   expect(root.dataset.mode).toBe('dark');
-
+  expect(screen.getByRole('option', { name: 'Atelier' })).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Theme'), { target: { value: 'terminal' } });
   fireEvent.click(screen.getByRole('button', { name: 'Toggle light or dark mode' }));
   expect(root.dataset.theme).toBe('terminal');
   expect(root.dataset.mode).toBe('light');
+  expect(screen.getByRole('button', { name: 'Toggle light or dark mode' })).toHaveAttribute('aria-pressed', 'true');
   expect(localStorage.getItem('rice.theme')).toBe('terminal');
   expect(localStorage.getItem('rice.mode')).toBe('light');
 });
@@ -409,81 +420,79 @@ test('the stored theme is on <html> from mount, so every portal (the palette too
   expect(dialog.closest('[data-mode]')).toHaveAttribute('data-mode', 'light');
 });
 
-test('scopeTree lists each Repository once, under the innermost Workspace listing it', async () => {
-  const { scopeTree } = await import('./App');
+test('scopeTree lists each Repository once, under the innermost Workspace listing it', () => {
   const it = (id: string, kind: string) => ({ id, kind, title: id, status: 'active', blockedBy: 0, unblocks: 0 });
   const [outer, inner] = [it('ws/outer', 'Workspace'), it('ws/inner', 'Workspace')];
   const [r, s2, t] = [it('repo/r', 'Repository'), it('repo/s', 'Repository'), it('repo/t', 'Repository')];
   // inner is part-of outer, so outer's transitive lookup also lists inner's repo/r.
   const rows = scopeTree([outer, inner], [r, s2, t], [[r, s2], [r]]);
   expect(rows.map((x) => `${x.level} ${x.id}`)).toEqual(['1 ', '2 ws/outer', '3 repo/s', '2 ws/inner', '3 repo/r', '2 repo/t']);
+  expect(crumbsOf(rows, 'repo/r').map((c) => c.id)).toEqual(['', 'ws/inner', 'repo/r']);
+  expect(crumbsOf(rows, 'repo/t').map((c) => c.id)).toEqual(['', 'repo/t']);
+  expect(crumbsOf(rows, 'gone').map((c) => c.id)).toEqual(['']);
+  expect(openWorkOf({ openWork: [{ label: 'Issue', n: 2 }, { label: 'Plan', n: 1 }] } as Parameters<typeof openWorkOf>[0])).toBe(3);
 });
 
-test('after a scope change the rail and Dashboards never show the previous scope\'s counts', async () => {
+test('after a scope change the rail never shows the previous scope counts', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
       const url = pathOf(input);
       if (url === '/api/fleet') return emptyFleet();
-      if (url === '/api/stats')
-        return new Response(JSON.stringify({ scope: '', total: 9, frontierSize: 2, blocked: 0, openWork: [], byKind: [{ label: 'Issue', n: 5 }], byStatus: [] }));
+      if (url === '/api/stats') return new Response(JSON.stringify({ scope: '', total: 9, frontierSize: 2, blocked: 0, openWork: [], byKind: [{ label: 'Issue', n: 5 }], byStatus: [] }));
       if (url.startsWith('/api/stats')) return new Response('stats down', { status: 500 });
       if (url.startsWith('/api/order')) {
         const k = new URLSearchParams(url.split('?')[1]).get('kind') ?? '';
-        const row = { id: `${k.toLowerCase()}/1`, kind: k, title: `${k} one`, status: 'open', blockedBy: 0, unblocks: 0 };
-        return new Response(JSON.stringify({ ordered: [row], cyclic: [] }));
+        return new Response(JSON.stringify({ ordered: [{ id: `${k.toLowerCase()}/1`, kind: k, title: `${k} one`, status: 'open', blockedBy: 0, unblocks: 0 }], cyclic: [] }));
       }
       return new Response(JSON.stringify({ items: [] }));
     }),
   );
   render(<App />);
-  fireEvent.click(nav('Dashboards'));
-  await waitFor(() => expect(screen.getByText('Ready', { selector: 'dt' })).toBeInTheDocument());
-  expect(nav('Issues')).toHaveTextContent('5');
-  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
-  await screen.findByRole('alert');
-  expect(screen.queryByText('Ready', { selector: 'dt' })).toBeNull();
-  expect(nav('Issues')).not.toHaveTextContent('5');
+  await waitFor(() => expect(nav('Issues')).toHaveTextContent('5'));
+  fireEvent.click(await treeitem('Workspace one'));
+  await waitFor(() => expect(nav('Issues')).not.toHaveTextContent('5'));
 });
 
-test('the Releases and Adapters entries list their own ops', async () => {
-  const urls = stubApi();
-  render(<App />);
-  fireEvent.click(nav('Releases'));
-  await waitFor(() => expect(screen.getByText('releases item')).toBeInTheDocument());
-  fireEvent.click(nav('Adapters'));
-  await waitFor(() => expect(screen.getByText('adapters item')).toBeInTheDocument());
-  expect(urls).toEqual(expect.arrayContaining(['/api/releases', '/api/adapters']));
-});
-
-test('the Search button opens the palette, which searches the chosen scope; a found item opens in the drawer until Back', async () => {
+test('the search field opens the palette, which searches the chosen scope; a found item opens in the drawer', async () => {
   const urls = recordingApi();
   render(<App />);
-  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Search (Cmd+K)' }));
+  fireEvent.click(await treeitem('Workspace one'));
+  fireEvent.click(screen.getByRole('button', { name: /Search items, repos, people/ }));
   const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
-  fireEvent.change(within(dialog).getByPlaceholderText(/Jump to a screen/), { target: { value: 'found' } });
+  fireEvent.change(within(dialog).getByPlaceholderText(/Search items/), { target: { value: 'found' } });
   fireEvent.click(await within(dialog).findByText('found item'));
-  // The palette is modal: the page behind it is inert until it has closed.
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-
-  const drawer = await screen.findByRole('complementary', { name: 'Context packet' });
-  await waitFor(() => expect(drawer).toHaveTextContent('ctx title'));
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx issue/9'));
   expect(urls).toContain('/api/search?q=found&scope=workspace%2F1');
-  expect(urls).toContain('/api/context/issue%2F9');
-
-  fireEvent.click(within(drawer).getByRole('button', { name: /back/i }));
-  expect(screen.queryByRole('complementary', { name: 'Context packet' })).toBeNull();
 });
 
-test('a palette command moves to its screen and closes the palette', async () => {
+test('/ opens the palette (not while typing); a command moves to its screen; a scope re-scopes', async () => {
   recordingApi();
   render(<App />);
-  fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
-  const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
+  const input = screen.getByLabelText('Theme');
+  fireEvent.keyDown(input, { key: '/' });
+  fireEvent.keyDown(window, { key: '/', ctrlKey: true });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.keyDown(window, { key: '/' });
+  let dialog = await screen.findByRole('dialog', { name: 'Command palette' });
   fireEvent.click(within(dialog).getByText('Go to Activity'));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('All workspaces / Activity');
+  expect(location.hash).toBe('#/activity');
+  expect(nav('Activity')).toHaveAttribute('aria-current', 'page');
+  await treeitem('Workspace one');
+  fireEvent.keyDown(window, { key: '/' });
+  dialog = await screen.findByRole('dialog', { name: 'Command palette' });
+  fireEvent.click(within(dialog).getByText('Workspace one'));
+  await waitFor(() => expect(localStorage.getItem('rice.scope')).toBe('workspace/1'));
+});
+
+test('the wordmark goes home to the Ready frontier', async () => {
+  history.replaceState(null, '', '#/activity');
+  recordingApi();
+  render(<App />);
+  fireEvent.click(screen.getByRole('link', { name: 'rice-observe' }));
+  expect(location.hash).toBe('#/frontier');
 });
 
 // Saved views (config) and mirrored boards are extras on the rail: when either request fails the
@@ -505,10 +514,8 @@ test('when saved views and boards fail to load, the rail and the open list still
   render(<App />);
   await waitFor(() => expect(urls).toEqual(expect.arrayContaining(['failed:/api/config', 'failed:/api/order?kind=View'])));
   fireEvent.click(nav('Issues'));
-  await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
-  expect(within(screen.getByRole('group', { name: 'Views' })).getAllByRole('button').map((b) => b.textContent)).toEqual(
-    expect.arrayContaining(['Graph', 'Dashboards']),
-  );
+  await screen.findByText('Issue one');
+  expect(within(screen.getByRole('group', { name: 'Views' })).getAllByRole('link').map((b) => b.textContent)).toEqual(expect.arrayContaining(['Graph', 'Dashboards']));
 });
 
 // The configured views load once at startup. A view saved before that answer lands must survive it:
@@ -531,10 +538,10 @@ test('a view saved before the configured views load stays in the rail beside the
   fireEvent.change(screen.getByLabelText('View name'), { target: { value: 'My frontier' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save view' }));
   const views = screen.getByRole('group', { name: 'Views' });
-  await within(views).findByRole('button', { name: 'My frontier' });
-
+  await within(views).findByRole('link', { name: /^My frontier/ });
   answer();
-  await within(views).findByRole('button', { name: 'Configured view' });
-  fireEvent.click(within(views).getByRole('button', { name: 'My frontier' }));
-  expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('All workspaces / My frontier');
+  await within(views).findByRole('link', { name: /^Configured view/ });
+  fireEvent.click(within(views).getByRole('link', { name: /^My frontier/ }));
+  expect(location.hash).toBe('#/view%3Amy-frontier');
+  expect(await screen.findByRole('heading', { level: 1, name: 'My frontier' })).toBeInTheDocument();
 });

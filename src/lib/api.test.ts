@@ -2,6 +2,9 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import {
   MetricsNotConfigured,
+  claim,
+  incident,
+  reason,
   getContext,
   getFrontier,
   getGraph,
@@ -190,4 +193,29 @@ test('saveView returns the view as the server stored it', async () => {
   const v = { id: 'ready', title: 'Ready', op: 'frontier' };
   stubFetch(v, 201);
   expect(await saveView(v)).toEqual(v);
+});
+
+test('a refused write names every reason the server gave, before its generic detail', async () => {
+  stubFetch({ status: 400, detail: 'mutation failed', errors: [{ message: 'cycle: a blocks b blocks a' }] }, 400);
+  await expect(mutate([{ op: 'add-edge', src: 'a', dst: 'b', rel: 'blocks' }])).rejects.toThrow('mutate failed: 400 cycle: a blocks b blocks a');
+  expect(reason({ detail: 'mutation failed', errors: [] })).toBe('mutation failed');
+  expect(reason(undefined)).toBe(undefined);
+});
+
+test('claim leases an item to the claimer and surfaces a refusal', async () => {
+  const calls = stubFetch({ id: 'iss:1', claimer: 'mkh', expiresAt: 'soon' });
+  expect(await claim('iss:1', 'mkh')).toMatchObject({ claimer: 'mkh' });
+  expect(calls[0].path).toBe('/api/claim');
+  expect(await calls[0].req?.json()).toEqual({ id: 'iss:1', claimer: 'mkh' });
+  stubFetch({ status: 409, detail: 'claimed by someone else', errors: [{ message: 'held by ana' }] }, 409);
+  await expect(claim('iss:1', 'mkh')).rejects.toThrow('claim failed: 409 held by ana');
+});
+
+test('incident posts one lifecycle action and surfaces a refusal', async () => {
+  const calls = stubFetch({ id: 'inc:1', kind: 'Incident', title: 'down', status: 'acknowledged', blockedBy: 0, unblocks: 0 });
+  expect(await incident('inc:1', 'ack')).toMatchObject({ status: 'acknowledged' });
+  expect(calls[0].path).toBe('/api/incidents');
+  expect(await calls[0].req?.json()).toEqual({ id: 'inc:1', action: 'ack' });
+  stubFetch({ status: 400, detail: 'bad', errors: [{ message: 'already resolved' }] }, 400);
+  await expect(incident('inc:1', 'resolve')).rejects.toThrow('incident resolve failed: 400 already resolved');
 });

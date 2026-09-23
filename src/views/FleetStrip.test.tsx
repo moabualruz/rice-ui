@@ -1,89 +1,164 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 
-import { FleetStrip, type FleetCard } from './FleetStrip';
+import type { FleetHealth } from '../lib/api';
+import { FleetStrip, fleetToCards, type FleetCard } from './FleetStrip';
 
-const cards: FleetCard[] = [
-  { id: 'm1', label: 'mkh-pc' },
-  { id: 'm2', label: 'hetzner' },
-  { id: 'm3', label: 'laptop' },
-  { id: 'q', label: 'runner-queues' },
-  { id: 'p', label: 'pipelines' },
-];
+const item = (id: string, kind: string, status: string) => ({ id, kind, title: id, status, blockedBy: 0, unblocks: 0 });
+type M = NonNullable<FleetHealth['machines']>[number];
+const machine = (id: string, over: Partial<M> = {}): M => ({
+  machine: item(id, 'Machine', 'up'),
+  runners: [],
+  capabilities: [],
+  health: {},
+  healthy: true,
+  queued: {},
+  runnerState: {},
+  ...over,
+});
+const fleet = (machines: M[], pipelines = { running: 1, passed: 9, failed: 1 }): FleetHealth => ({ machines, queueDepth: 0, unhealthy: [], pipelines });
+const cardsOf = (...names: string[]) => fleetToCards(fleet(names.map((n) => machine(n))));
+const pos = () => screen.getByLabelText('Fleet page position');
+const names = () => screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'));
 
-test('shows at most 2 cards and the page position', () => {
-  render(<FleetStrip cards={cards} />);
-  expect(screen.getByText('mkh-pc')).toBeInTheDocument();
-  expect(screen.getByText('hetzner')).toBeInTheDocument();
-  expect(screen.queryByText('laptop')).not.toBeInTheDocument();
-  // 5 cards, 2 per page -> 3 pages.
-  expect(screen.getByLabelText('Fleet page position')).toHaveTextContent('1 of 3');
+test('fleetToCards: a card per machine, then the runner queues (each runner with its queue) and pipelines', () => {
+  const cards = fleetToCards(
+    fleet([machine('mkh-pc', { runners: [item('r1', 'Runner', 'busy'), item('r2', 'Runner', 'idle')], queued: { r1: 2 }, capabilities: ['ci-runner'] }), machine('laptop', { runners: null, capabilities: null, healthy: false })]),
+  );
+  expect(cards.map((c) => c.id)).toEqual(['mkh-pc', 'laptop', 'runner-queues', 'pipelines']);
+  expect(cards[0]).toMatchObject({ type: 'machine', capabilities: ['ci-runner'], healthy: true });
+  expect(cards[1]).toMatchObject({ capabilities: [], healthy: false });
+  expect((cards[2] as Extract<FleetCard, { type: 'queues' }>).runners.map((q) => [q.r.id, q.queued])).toEqual([
+    ['r1', 2],
+    ['r2', 0],
+  ]);
+  expect(fleetToCards({ machines: null, queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } })).toHaveLength(2);
 });
 
-test('next advances 2 at a time', () => {
-  render(<FleetStrip cards={cards} />);
-  fireEvent.click(screen.getByLabelText('Next fleet cards'));
-  expect(screen.getByText('laptop')).toBeInTheDocument();
-  expect(screen.getByText('runner-queues')).toBeInTheDocument();
-  expect(screen.getByLabelText('Fleet page position')).toHaveTextContent('2 of 3');
-});
-
-test('wraps from last page back to first and vice versa', () => {
-  render(<FleetStrip cards={cards} />);
-  const prev = screen.getByLabelText('Previous fleet cards');
-  // Before the first page wraps to the last (page 3 of 3): the lone 5th card.
-  fireEvent.click(prev);
-  expect(screen.getByLabelText('Fleet page position')).toHaveTextContent('3 of 3');
-  expect(screen.getByText('pipelines')).toBeInTheDocument();
-  // Past the last returns to the first.
-  fireEvent.click(screen.getByLabelText('Next fleet cards'));
-  expect(screen.getByLabelText('Fleet page position')).toHaveTextContent('1 of 3');
+test('shows at most 2 cards, advances 2 at a time, and wraps both ways', () => {
+  render(<FleetStrip cards={cardsOf('mkh-pc', 'hetzner', 'laptop')} />);
+  expect(names()).toEqual(['Machine mkh-pc', 'Machine hetzner']);
+  expect(pos()).toHaveTextContent('1 of 3');
+  fireEvent.click(screen.getByRole('button', { name: 'Next fleet cards' }));
+  expect(names()).toEqual(['Machine laptop', 'Runner queues']);
+  fireEvent.click(screen.getByRole('button', { name: 'Next fleet cards' }));
+  expect(names()).toEqual(['Pipelines']);
+  expect(pos()).toHaveTextContent('3 of 3');
+  fireEvent.click(screen.getByRole('button', { name: 'Next fleet cards' }));
+  expect(pos()).toHaveTextContent('1 of 3');
+  fireEvent.click(screen.getByRole('button', { name: 'Previous fleet cards' }));
+  expect(pos()).toHaveTextContent('3 of 3');
 });
 
 test('when the fleet shrinks under the current page, the pager clamps to the last page', () => {
-  const { rerender } = render(<FleetStrip cards={cards} />);
-  fireEvent.click(screen.getByLabelText('Previous fleet cards')); // page 3 of 3
-  rerender(<FleetStrip cards={cards.slice(0, 2)} />);
-  expect(screen.getByLabelText('Fleet page position')).toHaveTextContent('1 of 1');
-  expect(screen.getByText('mkh-pc')).toBeInTheDocument();
+  const { rerender } = render(<FleetStrip cards={cardsOf('a', 'b', 'c')} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Previous fleet cards' }));
+  rerender(<FleetStrip cards={cardsOf()} />);
+  expect(pos()).toHaveTextContent('1 of 1');
+  expect(names()).toEqual(['Runner queues', 'Pipelines']);
+});
+
+test('filters machines by contribution kind and by health, keeping the summary cards and resetting the pager', () => {
+  const cards = fleetToCards(
+    fleet([
+      machine('mkh-pc', { capabilities: ['ci-runner', 'compute'] }),
+      machine('hetzner', { capabilities: ['compute'] }),
+      machine('laptop', { capabilities: ['agent-execution'], healthy: false }),
+      machine('nas', { capabilities: ['ci-runner'], healthy: false }),
+    ]),
+  );
+  render(<FleetStrip cards={cards} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Next fleet cards' }));
+  expect(pos()).toHaveTextContent('2 of 3');
+  fireEvent.change(screen.getByLabelText('Contribution'), { target: { value: 'ci-runner' } });
+  expect(pos()).toHaveTextContent('1 of 2');
+  expect(names()).toEqual(['Machine mkh-pc', 'Machine nas']);
+  fireEvent.change(screen.getByLabelText('Health'), { target: { value: 'down' } });
+  expect(names()).toEqual(['Machine nas', 'Runner queues']);
+  fireEvent.change(screen.getByLabelText('Health'), { target: { value: 'up' } });
+  expect(names()).toEqual(['Machine mkh-pc', 'Runner queues']);
+  expect(screen.getByRole('option', { name: 'agent-execution' })).toBeInTheDocument();
+});
+
+test('a machine card draws its CPU gauge and memory and disk meters, with the worst level as its status', () => {
+  const m = machine('mkh-pc', {
+    capabilities: ['ci-runner'],
+    health: { cpu: 0.62, mem: 0.71, disk: 0.48 },
+    runners: [item('r1', 'Runner', 'busy'), item('r2', 'Runner', 'offline')],
+  });
+  render(<FleetStrip cards={fleetToCards(fleet([m]))} />);
+  const card = screen.getByRole('region', { name: 'Machine mkh-pc' });
+  expect(within(card).getByRole('img', { name: 'CPU 62 percent, Healthy' })).toBeInTheDocument();
+  expect(within(card).getByRole('img', { name: 'mkh-pc Mem 71 percent, Watch' })).toBeInTheDocument();
+  expect(within(card).getByRole('img', { name: 'mkh-pc Disk 48 percent, Healthy' })).toBeInTheDocument();
+  expect(card).toHaveTextContent('Watch');
+  expect(card).toHaveTextContent('ci-runner');
+  expect(card).toHaveTextContent('1/2');
+});
+
+test('IO stands in for disk; a down machine reads Down; a machine with no metrics says why and links the fix', () => {
+  const cards = fleetToCards(
+    fleet([
+      machine('io-box', { health: { mem: 0.9, io: 0.2 } }),
+      machine('dark', { machine: item('dark', 'Machine', 'down'), healthy: false, runners: [item('r', 'Runner', 'idle')] }),
+    ]),
+  );
+  render(<FleetStrip cards={cards} />);
+  const io = screen.getByRole('region', { name: 'Machine io-box' });
+  expect(within(io).getByRole('img', { name: 'io-box IO 20 percent, Healthy' })).toBeInTheDocument();
+  expect(io).toHaveTextContent('At limit');
+  expect(io).toHaveTextContent('observe only');
+  const dark = screen.getByRole('region', { name: 'Machine dark' });
+  expect(dark).toHaveTextContent('Down');
+  expect(dark).toHaveTextContent('No CPU, memory or disk yet');
+  expect(dark).toHaveTextContent('1 runner.');
+  expect(within(dark).getByRole('link', { name: 'Configure metrics' })).toHaveAttribute('href', '#/config');
+});
+
+test('an unhealthy machine with health still reads by its status; a healthy one with no metrics reads Up', () => {
+  const cards = fleetToCards(fleet([machine('stale', { machine: item('stale', 'Machine', 'stale'), healthy: false, health: { cpu: 0.1 } }), machine('fresh')]));
+  render(<FleetStrip cards={cards} />);
+  expect(screen.getByRole('region', { name: 'Machine stale' })).toHaveTextContent('Stale');
+  expect(screen.getByRole('region', { name: 'Machine fresh' })).toHaveTextContent('Up');
+  expect(screen.getByRole('region', { name: 'Machine fresh' })).toHaveTextContent('0 runners.');
+});
+
+test('the queues card bars each runner, counts who is online and names the offline ones', () => {
+  const runners = ['a', 'b', 'c', 'd', 'e', 'f'].map((id, i) => item(id, 'Runner', i === 0 ? 'offline' : 'busy'));
+  const cards = fleetToCards(fleet([machine('m', { runners, queued: { b: 3 } })])).filter((c) => c.type !== 'machine');
+  render(<FleetStrip cards={cards} />);
+  const q = screen.getByRole('region', { name: 'Runner queues' });
+  expect(q).toHaveTextContent('5 of 6 online');
+  expect(within(q).getByRole('img', { name: 'b 3 jobs queued' })).toBeInTheDocument();
+  expect(within(q).getAllByRole('img')).toHaveLength(5);
+  expect(q).toHaveTextContent('a offline; 1 more in Runners.');
+});
+
+test('with no runners the queues card says how to get some', () => {
+  render(<FleetStrip cards={cardsOf()} />);
+  expect(screen.getByRole('region', { name: 'Runner queues' })).toHaveTextContent('No runners reported');
+});
+
+test('the pipelines card shows the pass rate and the counts, or says no run finished', () => {
+  const { rerender } = render(<FleetStrip cards={fleetToCards(fleet([], { running: 2, passed: 9, failed: 1 })).slice(1)} />);
+  const p = () => screen.getByRole('region', { name: 'Pipelines' });
+  expect(p()).toHaveTextContent('90%pass rate');
+  expect(p()).toHaveTextContent('2 running9 passed1 failed');
+  rerender(<FleetStrip cards={fleetToCards(fleet([], { running: 0, passed: 1, failed: 1 })).slice(1)} />);
+  expect(p()).toHaveTextContent('50%');
+  rerender(<FleetStrip cards={fleetToCards(fleet([], { running: 1, passed: 0, failed: 0 })).slice(1)} />);
+  expect(p()).toHaveTextContent('no finished runs');
 });
 
 test('links out to the configured status page and dashboards, by name', () => {
-  render(<FleetStrip cards={cards} links={{ grafana: 'https://grafana.example', gatus: 'https://status.example' }} />);
+  render(<FleetStrip cards={cardsOf()} links={{ grafana: 'https://grafana.example', gatus: 'https://status.example' }} />);
   expect(screen.getByRole('link', { name: 'gatus' })).toHaveAttribute('href', 'https://status.example');
   expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['gatus', 'grafana']);
 });
 
-test('filters machines by contribution kind and by health, keeping the summary cards and resetting the pager', () => {
-  const fleet: FleetCard[] = [
-    { id: 'm1', label: 'mkh-pc', capabilities: ['ci-runner', 'compute'], healthy: true },
-    { id: 'm2', label: 'hetzner', capabilities: ['compute'], healthy: true },
-    { id: 'm3', label: 'laptop', capabilities: ['agent-execution'], healthy: false },
-    { id: 'm4', label: 'nas', capabilities: ['ci-runner'], healthy: false },
-    { id: 'q', label: 'runner-queues' },
-    { id: 'p', label: 'pipelines' },
-  ];
-  render(<FleetStrip cards={fleet} />);
-  const pos = screen.getByLabelText('Fleet page position');
-  expect(pos).toHaveTextContent('1 of 3');
-  fireEvent.click(screen.getByLabelText('Next fleet cards'));
-  expect(pos).toHaveTextContent('2 of 3');
-
-  fireEvent.change(screen.getByLabelText('Contribution'), { target: { value: 'ci-runner' } });
-  // mkh-pc, nas, runner-queues, pipelines: 2 pages, back on the first.
-  expect(pos).toHaveTextContent('1 of 2');
-  expect(screen.getByText('mkh-pc')).toBeInTheDocument();
-  expect(screen.getByText('nas')).toBeInTheDocument();
-
-  fireEvent.change(screen.getByLabelText('Health'), { target: { value: 'down' } });
-  // nas, runner-queues, pipelines.
-  expect(pos).toHaveTextContent('1 of 2');
-  expect(screen.getByText('nas')).toBeInTheDocument();
-  expect(screen.queryByText('mkh-pc')).toBeNull();
-  expect(screen.getByRole('option', { name: 'agent-execution' })).toBeInTheDocument();
-});
-
-test('renders an empty state with no cards', () => {
-  render(<FleetStrip cards={[]} />);
-  expect(screen.getByText('No fleet cards.')).toBeInTheDocument();
+test('loading and failure are stated, never shown as an empty fleet', () => {
+  const { rerender } = render(<FleetStrip cards={null} />);
+  expect(screen.getByRole('status')).toHaveTextContent('Loading fleet');
+  rerender(<FleetStrip cards={null} error="Error: fleet request failed: 502" />);
+  expect(screen.getByRole('alert')).toHaveTextContent('Fleet unavailable: fleet request failed: 502');
 });

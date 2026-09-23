@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 
-import { Palette } from './Palette';
+import { Palette, usePaletteHotkey } from './Palette';
 
 test('renders nothing when closed', () => {
   const { container } = render(<Palette open={false} onOpenChange={() => {}} commands={[]} />);
@@ -24,7 +24,7 @@ test('is a named modal dialog: Esc closes it and focus returns to where it was',
   opener.focus();
   fireEvent.click(opener);
   const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
-  expect(within(dialog).getByPlaceholderText(/Jump to a screen/)).toHaveFocus();
+  expect(within(dialog).getByPlaceholderText(/Search items/)).toHaveFocus();
   fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await waitFor(() => expect(opener).toHaveFocus());
@@ -60,7 +60,7 @@ test('filters commands by typed query', () => {
     />,
   );
 
-  fireEvent.change(screen.getByPlaceholderText(/Jump to a screen/i), { target: { value: 'Config' } });
+  fireEvent.change(screen.getByPlaceholderText(/Search items/), { target: { value: 'Config' } });
 
   expect(screen.getByText('Go to Config')).toBeInTheDocument();
   expect(screen.queryByText('Go to Frontier')).not.toBeInTheDocument();
@@ -74,7 +74,7 @@ test('typing searches items, and picking one opens it (ADR-0008: palette wired t
   const onOpenChange = vi.fn();
   render(<Palette open onOpenChange={onOpenChange} commands={[]} search={search} onPick={onPick} />);
 
-  fireEvent.change(screen.getByPlaceholderText(/Jump to a screen/), { target: { value: 'webhook' } });
+  fireEvent.change(screen.getByPlaceholderText(/Search items/), { target: { value: 'webhook' } });
   await waitFor(() => expect(search).toHaveBeenCalledWith('webhook'));
   fireEvent.click(await screen.findByText('Webhook receiver (webhook)'));
 
@@ -89,13 +89,65 @@ test('a failing search clears the earlier results instead of leaving them listed
     return [{ id: 'iss:1', kind: 'Issue', title: `hit for ${q}`, status: 'open', blockedBy: 0, unblocks: 0 }];
   });
   render(<Palette open onOpenChange={() => {}} commands={[]} search={search} />);
-  const input = screen.getByPlaceholderText(/Jump to a screen/);
+  const input = screen.getByPlaceholderText(/Search items/);
   fireEvent.change(input, { target: { value: 'web' } });
   await screen.findByText('hit for web');
 
   // Backspacing to a query the earlier hit still matches: a stale list would keep showing it.
   down = true;
   fireEvent.change(input, { target: { value: 'we' } });
-  await screen.findByText('No matching commands or items.');
+  await screen.findByText(/No match\. Try an id/);
   expect(screen.queryByText(/hit for/)).toBeNull();
+});
+
+test('groups items, scopes and people; picking a scope re-scopes; the selected row and the footer hints show', async () => {
+  const search = vi.fn(async () => [
+    { id: 'iss:1', kind: 'Issue', title: 'hooks work', status: 'open', blockedBy: 0, unblocks: 0, repository: 'acme/web' },
+    { id: 'person/ana', kind: 'Person', title: 'Ana', status: 'active', blockedBy: 0, unblocks: 0 },
+  ]);
+  const onScope = vi.fn();
+  const onPick = vi.fn();
+  const onOpenChange = vi.fn();
+  render(
+    <Palette
+      open
+      onOpenChange={onOpenChange}
+      commands={[{ id: 'c', label: 'Go to Config', run: () => {} }]}
+      search={search}
+      onPick={onPick}
+      scopes={[
+        { id: '', title: 'All workspaces', kind: '' },
+        { id: 'ws:1', title: 'curaos', kind: 'Workspace' },
+      ]}
+      onScope={onScope}
+    />,
+  );
+  const dialog = screen.getByRole('dialog', { name: 'Command palette' });
+  expect(dialog).toHaveTextContent('Enter open');
+  expect(within(dialog).getByText('All workspaces').closest('[cmdk-item]')).toHaveTextContent('Everything');
+  fireEvent.change(screen.getByPlaceholderText(/Search items/), { target: { value: 'a' } });
+  expect(await within(dialog).findByText('hooks work')).toBeInTheDocument();
+  expect(within(dialog).getByText('hooks work').closest('[cmdk-item]')).toHaveTextContent('Issue · iss:1 · acme/web');
+  for (const g of ['Items', 'Scopes', 'People', 'Go to']) expect(within(dialog).getByText(g)).toBeInTheDocument();
+  expect(dialog.querySelector('[cmdk-item][aria-selected="true"]')).not.toBeNull();
+  fireEvent.click(within(dialog).getByText('Ana'));
+  expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'person/ana' }));
+  fireEvent.click(within(dialog).getByText('curaos'));
+  expect(onScope).toHaveBeenCalledWith('ws:1');
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+});
+
+test('Cmd or Ctrl+K toggles the palette', () => {
+  function Harness() {
+    const [open, setOpen] = useState(false);
+    usePaletteHotkey(setOpen);
+    return <span>{open ? 'open' : 'closed'}</span>;
+  }
+  render(<Harness />);
+  fireEvent.keyDown(window, { key: 'k', metaKey: true });
+  expect(screen.getByText('open')).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: 'K', ctrlKey: true });
+  expect(screen.getByText('closed')).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: 'k' });
+  expect(screen.getByText('closed')).toBeInTheDocument();
 });

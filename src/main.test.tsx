@@ -10,6 +10,7 @@ test('the entry mounts the app shell into #root', async () => {
   await import('./main');
 
   const root = document.getElementById('root')!;
-  expect(await within(root).findByRole('heading', { name: 'rice-observe' })).toBeInTheDocument();
-  expect(await screen.findByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('All workspaces / Ready frontier');
+  expect(await within(root).findByRole('link', { name: 'rice-observe' })).toBeInTheDocument();
+  expect(await screen.findByRole('navigation', { name: 'Active scope' })).toHaveTextContent('All workspaces');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Ready frontier' })).toBeInTheDocument();
 });

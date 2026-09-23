@@ -48,7 +48,7 @@ test('a configured saved view appears in the rail and applies its filter', async
   render(<App />);
   const views = await screen.findByRole('group', { name: 'Views' });
   const entry = await waitFor(() => {
-    const b = [...views.querySelectorAll('button')].find((x) => x.textContent === 'Blocked issues');
+    const b = [...views.querySelectorAll('a')].find((x) => x.textContent?.startsWith('Blocked issues'));
     if (!b) throw new Error('saved view not in the rail');
     return b;
   });
@@ -59,7 +59,7 @@ test('a configured saved view appears in the rail and applies its filter', async
 
   // Leaving the view for another list drops its preset filter.
   // The rail entry's name carries its count (Issues 0), so match the label prefix.
-  fireEvent.click(within(screen.getByRole('group', { name: 'Entities' })).getByRole('button', { name: /^Issues\b/ }));
+  fireEvent.click(within(screen.getByRole('group', { name: 'Entities' })).getByRole('link', { name: /^Issues\b/ }));
   await waitFor(() => expect(screen.getByText('iss/free title')).toBeInTheDocument());
 });
 
@@ -125,7 +125,7 @@ test('a mirrored board appears under Views and opens its project issues', async 
   );
   render(<App />);
   const views = await screen.findByRole('group', { name: 'Views' });
-  fireEvent.click(await within(views).findByRole('button', { name: 'Web / Kanban' }));
+  fireEvent.click(await within(views).findByRole('link', { name: 'Web / Kanban' }));
   await waitFor(() => expect(screen.getByText('vikunja:home:task/1 title')).toBeInTheDocument());
   expect(urls).toContain(`/api/order?kind=Issue&scope=${encodeURIComponent(project.id)}`);
   // A board is the project's list already: there is nothing to save as a view of it.
