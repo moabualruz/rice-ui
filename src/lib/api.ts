@@ -1,7 +1,7 @@
 // Typed client for the rice-observe REST face. The generated openapi-fetch client lives in
 // ./api/client.ts (types straight from the served contract); these ergonomic helpers wrap it. The
 // SchemaItem drift check below fails tsc if the Go-side Item ever diverges from this hand-written one.
-import type { SchemaItem, SchemaFleetHealth } from './api/client';
+import type { SchemaItem, SchemaFleetHealth, SchemaRelated, SchemaDocLink, SchemaEvent } from './api/client';
 import type { components } from './api/schema';
 
 export type Item = {
@@ -62,10 +62,18 @@ export const getIncidents = (scope = '') => listOp('incidents', scope);
 export const getAdapters = (scope = '') => listOp('adapters', scope);
 export const getReleases = (scope = '') => listOp('releases', scope);
 
-export type Related = { rel: string; item: Item };
+// Related is a neighbour by a typed edge in either direction: out means item -rel-> neighbour, in means
+// neighbour -rel-> item (the PR that implements it, the Plan that documents it).
+export type Related = { rel: string; dir: 'out' | 'in'; item: Item };
+// DocLink is an external document hung off the node (payload links[] annotation, http(s) only).
+export type DocLink = { url: string; title?: string; source?: string; addedBy?: string };
 // source names the Source a mirrored item syncs from; it owns the item's title, status, priority and
 // assignee, so those are edited there, not here (ADR-0018). Absent for items rice-observe owns.
-export type Context = { item: Item; blockers: Item[]; related: Related[]; source?: string };
+export type Context = { item: Item; blockers: Item[]; related: Related[]; links: DocLink[]; source?: string };
+const _relatedMatchesContract: AssertEqual<Related, SchemaRelated> = true;
+const _docLinkMatchesContract: AssertEqual<DocLink, SchemaDocLink> = true;
+void _relatedMatchesContract;
+void _docLinkMatchesContract;
 // DONE_STATUSES mirrors graph.DoneStatuses (the Go owner): a node in one of them is done and no longer
 // blocks; every other status is outstanding work.
 export const DONE_STATUSES = ['resolved', 'done', 'closed', 'merged', 'released', 'cancelled'];
@@ -139,6 +147,11 @@ export type ReleasePlan = {
   shippable: boolean;
   remaining: Item[];
   contents: Item[];
+  notes: { section: string; items: Item[] }[]; // Keep a Changelog sections (Added, Changed, Fixed)
+  supersedes: Item[]; // the version history, newest first
+  version?: string;
+  nextVersion?: string; // the SemVer the notes imply over the prior release
+  changelog: string; // Keep a Changelog markdown
 };
 
 // getReleasePlan fetches the readiness rollup (snapshot burndown) for a Release id.
@@ -198,11 +211,18 @@ export async function mutate(mutations: Mutation[]): Promise<{ applied: number }
   return (await res.json()) as { applied: number };
 }
 
-export type ChangeEvent = { id: number; ts: string; kind: string; summary: string };
+// ChangeEvent is one change-log entry: actor is the Person that made it (absent for the system), nodes
+// are the node ids it touched.
+export type ChangeEvent = { id: number; ts: string; kind: string; summary: string; actor?: string; nodes?: string[] | null };
+const _eventMatchesContract: AssertEqual<ChangeEvent, SchemaEvent> = true;
+void _eventMatchesContract;
 
-// getEvents fetches the change log, newest first.
-export async function getEvents(limit = 50): Promise<ChangeEvent[]> {
-  const res = await fetch(`/api/events?limit=${limit}`);
+// getEvents fetches the change log, newest first, optionally one node's history or one actor's trail.
+export async function getEvents(limit = 50, filter: { node?: string; actor?: string } = {}): Promise<ChangeEvent[]> {
+  const q = new URLSearchParams({ limit: String(limit) });
+  if (filter.node) q.set('node', filter.node);
+  if (filter.actor) q.set('actor', filter.actor);
+  const res = await fetch(`/api/events?${q}`);
   if (!res.ok) throw new Error(`events request failed: ${res.status}`);
   return ((await res.json()) as { events?: ChangeEvent[] | null }).events ?? [];
 }

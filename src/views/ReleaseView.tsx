@@ -2,10 +2,11 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { getReleasePlan, type ReleasePlan } from '../lib/api';
+import { getReleasePlan, mutate, type Mutation, type ReleasePlan } from '../lib/api';
 
 // ReleaseView is the release readiness rollup (snapshot burndown): a done/total progress bar, the
-// shippable state, and the list of still-open contents. A time-series burndown needs snapshotted
+// shippable state, the still-open contents, the version history and next version, the grouped release
+// notes, and a Mark released action (one mutate set-status). A time-series burndown needs snapshotted
 // history (a follow-up); this shows the current standing straight from ReleasePlan.
 const s = stylex.create({
   back: { fontFamily: font.sans, fontSize: text.bodySmSize, marginBottom: space.s4, cursor: 'pointer' },
@@ -24,27 +25,37 @@ const s = stylex.create({
   block: { color: color.muted },
   item: { fontFamily: font.sans, fontSize: text.bodySmSize, paddingBlock: space.s1 },
   msg: { color: color.muted, fontFamily: font.sans, fontSize: text.bodySmSize, paddingBlock: space.s3 },
+  section: { fontFamily: font.sans, fontSize: text.bodySmSize, fontWeight: text.weightSemibold, marginBlock: space.s2 },
+  promote: { fontFamily: font.sans, fontSize: text.bodySmSize, cursor: 'pointer', marginBottom: space.s4 },
 });
 
 export function ReleaseView({
   id,
   onBack,
   load = getReleasePlan,
+  write = mutate,
 }: {
   id: string;
   onBack: () => void;
   load?: (id: string) => Promise<ReleasePlan>;
+  write?: (m: Mutation[]) => Promise<unknown>;
 }) {
   const [plan, setPlan] = useState<ReleasePlan | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rev, setRev] = useState(0);
 
+  useEffect(() => setPlan(null), [id]); // a different release starts blank; a reload keeps the view
   useEffect(() => {
-    setPlan(null);
     setError(null);
     load(id)
       .then(setPlan)
       .catch((e) => setError(String(e)));
-  }, [id, load]);
+  }, [id, load, rev]);
+
+  const promote = () =>
+    write([{ op: 'set-status', id, status: 'released' }])
+      .then(() => setRev((r) => r + 1))
+      .catch((e) => setError(String(e)));
 
   if (error) return <p role="alert">{error}</p>;
   if (plan === null) return <p {...stylex.props(s.msg)}>Loading...</p>;
@@ -58,7 +69,15 @@ export function ReleaseView({
       <h2 {...stylex.props(s.h)}>{plan.release.title}</h2>
       <p {...stylex.props(s.meta)}>
         {plan.release.kind} &middot; {plan.status}
+        {plan.version && <> &middot; version {plan.version}</>}
+        {plan.nextVersion && <> &middot; next version {plan.nextVersion}</>}
+        {plan.supersedes.length > 0 && <> &middot; supersedes {plan.supersedes.map((r) => r.title).join(', ')}</>}
       </p>
+      {(plan.status === 'planned' || plan.status === 'active') && (
+        <button {...stylex.props(s.promote)} onClick={promote}>
+          Mark released
+        </button>
+      )}
       <div {...stylex.props(s.barOuter)} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         <div {...stylex.props(s.barInner)} style={{ width: `${pct}%` }} />
       </div>
@@ -79,6 +98,18 @@ export function ReleaseView({
           ))}
         </ul>
       )}
+      {plan.notes.map((sec) => (
+        <section key={sec.section}>
+          <h3 {...stylex.props(s.section)}>{sec.section}</h3>
+          <ul>
+            {sec.items.map((it) => (
+              <li key={it.id} {...stylex.props(s.item)}>
+                {it.title} ({it.id})
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }
