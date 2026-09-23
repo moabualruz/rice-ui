@@ -31,6 +31,7 @@ import { GraphExplorer } from './views/GraphExplorer';
 import { Dashboards } from './views/Dashboards';
 import { ReleaseView } from './views/ReleaseView';
 import { FleetStrip, type FleetCard } from './views/FleetStrip';
+import { MachineFacts, MachinesTable, RunnersTable } from './views/FleetTables';
 import { SaveView, baseOf, boardNav, loadBoards, loadViews, viewNav } from './views/SavedViews';
 import { useLoad } from './lib/useLoad';
 
@@ -310,12 +311,16 @@ export default function App() {
   // The one tabbable tree row: the chosen scope, or "All workspaces" when the saved scope is not listed.
   const tabbable = scopeRow ? scope : '';
 
+  const selectedMachine = selected?.kind === 'Machine' ? fleet.data?.machines?.find((m) => m.machine.id === selected.id) : undefined;
   let body;
   if (view === 'graph') body = <GraphExplorer rootId={selected?.id ?? scope} />;
   else if (view === 'dashboards') body = <Dashboards stats={st} error={stats.error} fleet={fleet.data} />;
   else if (view === 'config') body = <Config />;
   else if (view === 'activity') body = <Activity reload={live} />;
   else if (view === 'order') body = <Order scope={scope} onSelect={setSelected} />;
+  // The fleet screens read the fleet op (fleet-wide, live), which carries runner state and machine facts.
+  else if (view === 'Runner') body = <RunnersTable fleet={fleet.data} onSelect={setSelected} />;
+  else if (view === 'Machine') body = <MachinesTable fleet={fleet.data} onSelect={setSelected} />;
   else if (load)
     body = (
       // Keyed by view and scope: moving there starts fresh (filter, keyboard row); a live refresh
@@ -445,7 +450,10 @@ export default function App() {
           {selected.kind === 'Release' ? (
             <ReleaseView key={selected.id} id={selected.id} onBack={() => setSelected(null)} />
           ) : (
-            <ContextPanel key={selected.id} id={selected.id} onBack={() => setSelected(null)} />
+            <>
+              <ContextPanel key={selected.id} id={selected.id} onBack={() => setSelected(null)} />
+              {selectedMachine && <MachineFacts m={selectedMachine} />}
+            </>
           )}
         </aside>
       )}

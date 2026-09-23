@@ -538,3 +538,44 @@ test('a view saved before the configured views load stays in the rail beside the
   fireEvent.click(within(views).getByRole('button', { name: 'My frontier' }));
   expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('All workspaces / My frontier');
 });
+
+test('the Runners and Machines screens read the fleet, and a machine drawer shows its facts', async () => {
+  const machine = { id: 'agent:mkh-pc', kind: 'Machine', title: 'mkh-pc', status: 'up', blockedBy: 0, unblocks: 0 };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      if (url === '/api/fleet')
+        return new Response(
+          JSON.stringify({
+            machines: [
+              {
+                machine,
+                runners: [{ id: 'agent:mkh-pc-nvme-1', kind: 'Runner', title: 'mkh-pc-nvme-1', status: 'busy', blockedBy: 0, unblocks: 0 }],
+                capabilities: [],
+                health: {},
+                healthy: true,
+                queued: {},
+                runnerState: { 'agent:mkh-pc-nvme-1': { tier: 'big', pool: 'nvme', labels: [], job: { repo: 'o/r' }, disk: null } },
+                facts: { os: 'linux', arch: 'amd64', cpuModel: 'Ryzen', cores: 32, memoryBytes: 0, cpuSingle: 1, cpuMulti: 2, disks: [], measuredAt: 't0' },
+              },
+            ],
+            queueDepth: 0,
+            unhealthy: [],
+            pipelines: { running: 0, passed: 0, failed: 0 },
+          }),
+        );
+      if (url.startsWith('/api/context/')) return new Response(JSON.stringify({ item: machine, blockers: [], related: [], links: [] }));
+      return new Response(JSON.stringify({ items: [] }));
+    }),
+  );
+  render(<App />);
+  fireEvent.click(nav('Runners'));
+  const runners = await screen.findByRole('table', { name: 'Runners' });
+  expect(runners).toHaveTextContent('big / nvme');
+  expect(runners).toHaveTextContent('o/r');
+  fireEvent.click(nav('Machines'));
+  const machines = await screen.findByRole('table', { name: 'Machines' });
+  fireEvent.click(within(machines).getAllByRole('row')[1]);
+  expect(await screen.findByRole('region', { name: 'Machine facts' })).toHaveTextContent('linux/amd64 · Ryzen · 32 cores');
+});
