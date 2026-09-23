@@ -116,6 +116,15 @@ export async function searchItems(q: string, scope = ''): Promise<Item[]> {
   return body.items ?? [];
 }
 
+// ScoredItem is one similar-op hit: the item and its cosine score (-1 to 1).
+export type ScoredItem = S['ScoredItem'];
+// getSimilar lists the k items most semantically similar to a node (GET /api/similar). It fails with
+// a 503 when the deployment has no embedding backend.
+export async function getSimilar(id: string, k = 8): Promise<ScoredItem[]> {
+  const body = await data(client.GET('/api/similar', { params: { query: { id, k } } }), 'similar');
+  return body.items ?? [];
+}
+
 // getGraph fetches the connected subgraph within `depth` hops of a node id, for the graph explorer.
 export async function getGraph(id: string, depth = 1): Promise<Graph> {
   const { data: body, response } = await client.GET('/api/graph', { params: { query: { id, depth } } });

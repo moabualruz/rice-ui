@@ -1,0 +1,54 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+
+import { SearchView } from './Search';
+import type { Item } from '../lib/api';
+
+const it_ = (id: string, kind: string, title: string): Item => ({ id, kind, title, status: 'open', blockedBy: 0, unblocks: 0 });
+const hits = [it_('iss/1', 'Issue', 'webhook receiver'), it_('iss/2', 'Issue', 'webhook retries'), it_('spec/1', 'Spec', 'webhook spec')];
+
+test('lists the query hits with a kind facet per kind and its count; a facet narrows the rows', async () => {
+  const search = vi.fn(async () => hits);
+  render(<SearchView q="webhook" onQuery={() => {}} search={search} />);
+  await screen.findByRole('heading', { level: 1, name: 'Results for "webhook"' });
+  expect(search).toHaveBeenCalledWith('webhook');
+  const facets = screen.getByRole('group', { name: 'Filter by kind' });
+  expect(within(facets).getAllByRole('button').map((b) => b.textContent)).toEqual(['All kinds 3', 'Issue 2', 'Spec 1']);
+  fireEvent.click(within(facets).getByRole('button', { name: 'Spec 1' }));
+  expect(screen.getAllByTestId('item-title').map((e) => e.textContent)).toEqual(['webhook spec']);
+});
+
+test('submitting the field asks for the new query; an empty query searches nothing', async () => {
+  const onQuery = vi.fn();
+  const search = vi.fn(async () => hits);
+  render(<SearchView q="" onQuery={onQuery} search={search} />);
+  await screen.findByText('Type a word to search');
+  expect(search).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: ' retries ' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+  expect(onQuery).toHaveBeenCalledWith('retries');
+});
+
+test('ArrowDown in the field selects and focuses the first result; Enter then opens it', async () => {
+  const onSelect = vi.fn();
+  render(
+    <main>
+      <SearchView q="webhook" onQuery={() => {}} search={async () => hits} onSelect={onSelect} />
+    </main>,
+  );
+  await screen.findAllByTestId('item-title');
+  const field = screen.getByRole('searchbox', { name: 'Search' });
+  fireEvent.keyDown(field, { key: 'a' });
+  expect(onSelect).not.toHaveBeenCalled();
+  fireEvent.keyDown(field, { key: 'ArrowDown' });
+  await waitFor(() => expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'iss/1' }), false));
+  expect(document.activeElement).toHaveAttribute('data-id', 'iss/1');
+});
+
+test('ArrowDown with no results table leaves the field alone', async () => {
+  const onSelect = vi.fn();
+  render(<SearchView q="nothing" onQuery={() => {}} search={async () => []} onSelect={onSelect} />);
+  await screen.findByText('No match for "nothing"');
+  fireEvent.keyDown(screen.getByRole('searchbox', { name: 'Search' }), { key: 'ArrowDown' });
+  expect(onSelect).not.toHaveBeenCalled();
+});

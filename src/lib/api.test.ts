@@ -22,6 +22,7 @@ import {
   putConfig,
   saveView,
   searchItems,
+  getSimilar,
   watch,
 } from './api';
 import { pathOf } from '../test/fetch';
@@ -177,6 +178,14 @@ test('searchItems queries /api/search with the scope and tolerates a null item l
   const calls = stubFetch({ items: null });
   expect(await searchItems('web hook', 'ws:1')).toEqual([]);
   expect(calls[0].path).toBe('/api/search?q=web%20hook&scope=ws%3A1');
+});
+
+test('getSimilar asks /api/similar by id, tolerates a null list, and names a 503', async () => {
+  const calls = stubFetch({ items: null });
+  expect(await getSimilar('iss/1', 5)).toEqual([]);
+  expect(calls[0].path).toBe('/api/similar?id=iss%2F1&k=5');
+  stubFetch('off', 503);
+  await expect(getSimilar('iss/1')).rejects.toThrow('similar request failed: 503');
 });
 
 test('getGraph names a missing node on 404, fails on any other error, and fills null lists', async () => {

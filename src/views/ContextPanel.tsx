@@ -8,6 +8,7 @@ import {
   getContext,
   getEvents,
   getKind,
+  getSimilar,
   incident as incidentAction,
   isDone,
   mutate,
@@ -18,6 +19,7 @@ import {
   type Mutation,
   type Related,
   type Relation,
+  type ScoredItem,
 } from '../lib/api';
 import { shortId, statusOf } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
@@ -181,6 +183,32 @@ const INCIDENT_NEXT: Record<string, [string, string][]> = {
   resolved: [['postmortem', 'Start postmortem'], ['declare', 'Reopen']],
 };
 
+// Node pages: the kinds that are not work to grab (Spec, Project, Workspace, Job, Deployment, Person,
+// Team). The same panel serves them with their fields, their edges grouped by relation in place of the
+// packet sections, and the actions each kind has: open it in the graph, scope to it (the kinds a scope
+// can be), or see what a person did.
+const NODE_PAGES: Record<string, { scope?: boolean; activity?: boolean }> = {
+  Spec: {},
+  Project: { scope: true },
+  Workspace: { scope: true },
+  Job: {},
+  Deployment: {},
+  Person: { activity: true },
+  Team: {},
+};
+// The work-only fields a node page leaves out.
+const WORK_FIELDS = new Set(['blockedBy', 'unblocks', 'priority', 'assigned-to']);
+
+// byRelation groups a node's edges by relation and direction, in first-seen order.
+export function byRelation(related: Related[]): [string, Related[]][] {
+  const out = new Map<string, Related[]>();
+  for (const r of related) {
+    const k = r.dir === 'in' ? `${r.rel} (incoming)` : r.rel;
+    out.set(k, [...(out.get(k) ?? []), r]);
+  }
+  return [...out];
+}
+
 // nodeHistory is the node's own change log (who changed what on it), newest first.
 const nodeHistory = (id: string) => getEvents(20, { node: id });
 // assignable lists who an item can be assigned-to: every Person and Team.
@@ -196,6 +224,8 @@ export function ContextPanel({
   search = searchItems,
   claim = claimItem,
   act = incidentAction,
+  similar = getSimilar,
+  onGo,
   me: caller = '',
 }: {
   id: string;
@@ -207,6 +237,9 @@ export function ContextPanel({
   search?: (q: string) => Promise<Item[]>;
   claim?: (id: string, claimer: string) => Promise<unknown>;
   act?: (id: string, action: string) => Promise<unknown>;
+  similar?: (id: string) => Promise<ScoredItem[]>;
+  // onGo runs a node page action: go to a view (graph, activity with an actor) or 'scope' to scope to id.
+  onGo?: (view: string, params?: Record<string, string>) => void;
   // me is the caller /api/whoami names, who Grab this item claims for.
   me?: string;
 }) {
@@ -228,6 +261,7 @@ export function ContextPanel({
   const { data: known, error: peopleErr } = useLoad(people, [people]);
   // History is secondary: a failed load leaves it empty and the packet still renders.
   const events = useLoad(() => history(id).catch((): ChangeEvent[] => []), [id, history, rev], true).data ?? [];
+  const sim = useLoad(() => similar(id), [id, similar]);
 
   // The link target is picked by searching titles and ids, not typed from memory.
   useEffect(() => {
@@ -271,6 +305,7 @@ export function ContextPanel({
   const me = caller || localStorage.getItem('rice.me') || '';
   const forge = it.url ? (/github/i.test(it.url) ? 'GitHub' : /gitlab/i.test(it.url) ? 'GitLab' : it.source || 'source') : '';
   const incident = it.kind === 'Incident';
+  const page = NODE_PAGES[it.kind];
 
   // The typed assignee resolves to an existing Person or Team (by id, by title, or as person/<name>, the
   // authz id convention); only a name matching none creates a Person. Assign waits for the list, so an
@@ -292,20 +327,33 @@ export function ContextPanel({
     ) : (
       <span {...stylex.props(x.muted)}>[] none</span>
     );
-  const relatedRow = (r: Related) => (
-    <li key={r.dir + r.rel + r.item.id} {...stylex.props(s.li)}>
-      <button type="button" onClick={() => onOpen?.(r.item)} {...stylex.props(s.link)}>
-        <span {...stylex.props(s.rel)}>{r.rel}</span>
+  const linkRow = (key: string, label: string, item: Item, meta: string) => (
+    <li key={key} {...stylex.props(s.li)}>
+      <button type="button" onClick={() => onOpen?.(item)} {...stylex.props(s.link)}>
+        <span {...stylex.props(s.rel)}>{label}</span>
         <span {...stylex.props(s.lt)}>
-          <Icon name={kindIcon(r.item.kind)} />
-          <span {...stylex.props(x.mono)}>{shortId(r.item.id)}</span>
-          <span {...stylex.props(x.truncate)}>{r.item.title}</span>
+          <Icon name={kindIcon(item.kind)} />
+          <span {...stylex.props(x.mono)}>{shortId(item.id)}</span>
+          <span {...stylex.props(x.truncate)}>{item.title}</span>
         </span>
         <span {...stylex.props(s.ls)}>
-          {statusOf(r.item).word} · {r.dir === 'in' ? 'incoming' : 'outgoing'}
+          {statusOf(item).word} · {meta}
         </span>
       </button>
     </li>
+  );
+  const relatedRow = (r: Related) => linkRow(r.dir + r.rel + r.item.id, r.rel, r.item, r.dir === 'in' ? 'incoming' : 'outgoing');
+  // Similar items by embedding cosine (GET /api/similar); a deployment with no embedding backend says so.
+  const similarBody = sim.error ? (
+    <p {...stylex.props(s.note)}>
+      {/503/.test(sim.error) ? 'Similarity is off: this deployment has no embedding backend.' : `Similar items did not load (${sim.error.replace(/^Error: /, '')}).`}
+    </p>
+  ) : !sim.data ? (
+    <Skeleton rows={2} label="Loading similar items" />
+  ) : sim.data.length ? (
+    <ul {...stylex.props(s.links)}>{sim.data.map((h) => linkRow('sim' + h.item.id, `${Math.round(h.score * 100)}%`, h.item, h.item.kind))}</ul>
+  ) : (
+    <p {...stylex.props(s.note)}>Nothing similar yet.</p>
   );
   const section = (title: string, n: React.ReactNode, body: React.ReactNode) => (
     <section {...stylex.props(s.pk)} aria-label={title}>
@@ -315,7 +363,7 @@ export function ContextPanel({
       {body}
     </section>
   );
-  const fields: [string, React.ReactNode][] = [
+  const allFields: [string, React.ReactNode][] = [
     ['id', <span {...stylex.props(x.mono)}>{it.id}</span>],
     ['kind', it.kind],
     ['title', it.title],
@@ -329,6 +377,8 @@ export function ContextPanel({
     ...Object.entries(ctx.health ?? {}).map(([k, v]): [string, React.ReactNode] => [k, k === 'up' ? (v ? 'yes' : 'no') : `${Math.round(Number(v) * 100)}%`]),
     ...(ctx.agent?.running ? ([['agent', `${ctx.agent.running}${ctx.agent.drift ? ` (wants ${ctx.agent.desired})` : ''}`]] as [string, React.ReactNode][]) : []),
   ];
+
+  const fields = page ? allFields.filter(([k]) => !WORK_FIELDS.has(k)) : allFields;
 
   return (
     <div>
@@ -360,7 +410,11 @@ export function ContextPanel({
         ))}
       </dl>
 
-      {section(
+      {page ? (
+        byRelation(ctx.related).map(([k, rs]) => <div key={k}>{section(k, rs.length, <ul {...stylex.props(s.links)}>{rs.map(relatedRow)}</ul>)}</div>)
+      ) : (
+        <>
+          {section(
         'Next steps',
         steps.length,
         <ol {...stylex.props(s.steps)}>
@@ -411,6 +465,10 @@ export function ContextPanel({
         ctx.related.length,
         ctx.related.length ? <ul {...stylex.props(s.links)}>{ctx.related.map(relatedRow)}</ul> : <p {...stylex.props(s.note)}>No links yet.</p>,
       )}
+        </>
+      )}
+      {page && ctx.related.length === 0 && section('Linked', 0, <p {...stylex.props(s.note)}>No links yet.</p>)}
+      {section('Similar', sim.data?.length ?? '', similarBody)}
 
       <pre {...stylex.props(s.api)} aria-label="MCP, API and CLI">
         <b {...stylex.props(s.apiB)}>mcp</b>
@@ -422,7 +480,15 @@ export function ContextPanel({
       </pre>
 
       <div {...stylex.props(s.dact)}>
-        {incident ? (
+        {page ? (
+          <>
+            <Button variant="primary" onClick={() => onGo?.('graph')}>
+              Open in graph
+            </Button>
+            {page.scope && <Button onClick={() => onGo?.('scope', { id: it.id })}>Scope to this</Button>}
+            {page.activity && <Button onClick={() => onGo?.('activity', { actor: it.id })}>See activity</Button>}
+          </>
+        ) : incident ? (
           (INCIDENT_NEXT[it.status] ?? []).map(([a, label], i) => (
             <Button key={a} variant={i === 0 ? 'primary' : 'default'} onClick={() => run(act(it.id, a))}>
               {label}

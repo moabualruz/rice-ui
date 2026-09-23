@@ -165,3 +165,13 @@ test('before anything is typed it lists the suggested ready items, with the firs
   fireEvent.click(first);
   expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'iss:1' }));
 });
+
+test('with a query typed, the last Items row opens every result on the search page', async () => {
+  const onSeeAll = vi.fn();
+  const onOpenChange = vi.fn();
+  render(<Palette open onOpenChange={onOpenChange} commands={[]} search={async () => []} onSeeAll={onSeeAll} />);
+  fireEvent.change(screen.getByPlaceholderText(/Search items/), { target: { value: ' webhook ' } });
+  fireEvent.click(await screen.findByText('See all results for "webhook"'));
+  expect(onSeeAll).toHaveBeenCalledWith('webhook');
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+});
