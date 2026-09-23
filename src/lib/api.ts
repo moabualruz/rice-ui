@@ -37,6 +37,9 @@ export type DepStatus = S['Status'];
 // ChangeEvent is one change-log entry: actor is the Person that made it (absent for the system), nodes
 // are the node ids it touched.
 export type ChangeEvent = S['Event'];
+// Relation is an edge relation mutate writes (the contract's Relation enum, service.MutateRels); any
+// other is refused with a 400, so a list of relations to offer is typed by it.
+export type Relation = S['Relation'];
 // Mutation narrows the contract's free-text op to the ops the server accepts (service.Mutation).
 export type Mutation = S['Mutation'] & {
   op: 'upsert-node' | 'add-edge' | 'remove-edge' | 'set-status' | 'merge-payload';

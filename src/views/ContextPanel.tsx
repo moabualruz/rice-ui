@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { color, space, font, text, radius } from '../tokens/tokens.stylex';
-import { getContext, getEvents, getKind, isDone, mutate, type ChangeEvent, type Context, type Item, type Mutation } from '../lib/api';
+import { getContext, getEvents, getKind, isDone, mutate, type ChangeEvent, type Context, type Item, type Mutation, type Relation } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 
 const styles = stylex.create({
@@ -70,8 +70,9 @@ function nextStep(ctx: Context): string {
 
 const STATUSES = ['open', 'in-progress', 'in-review', 'blocked', 'done', 'closed'];
 const PRIORITIES = ['P0', 'P1', 'P2', 'P3'];
-// The CONTRACT relation vocabulary (docs/design/od/unified/DESIGN.md section 4).
-const RELATIONS = ['blocks', 'depends-on', 'implements', 'decides', 'supersedes', 'documents', 'references', 'part-of', 'targets', 'runs-on', 'owns', 'authored-by', 'assigned-to', 'mirrors'];
+// The relations the panel offers: a subset of the vocabulary mutate writes, typed by the contract so an
+// invented relation fails the type check (docs/design/od/unified/DESIGN.md section 4).
+const RELATIONS: Relation[] = ['blocks', 'depends-on', 'implements', 'decides', 'supersedes', 'documents', 'references', 'part-of', 'targets', 'runs-on', 'owns', 'authored-by', 'assigned-to', 'mirrors'];
 
 // nodeHistory is the node's own change log (who changed what on it), newest first.
 const nodeHistory = (id: string) => getEvents(20, { node: id });
@@ -104,7 +105,7 @@ export function ContextPanel({
   // keyboard step, which must not write a mutation per arrow press.
   const [status, setStatus] = useState<string | null>(null);
   const [priority, setPriority] = useState<string | null>(null);
-  const [rel, setRel] = useState(RELATIONS[0]);
+  const [rel, setRel] = useState<Relation>(RELATIONS[0]);
   const [target, setTarget] = useState('');
 
   // keep: after a write the packet stays on screen while it reloads (no Loading flash per action); the
@@ -252,7 +253,7 @@ export function ContextPanel({
               </>
             )}
             <label {...stylex.props(styles.dt)} htmlFor="act-rel">Relation</label>
-            <select id="act-rel" {...stylex.props(styles.input)} value={rel} onChange={(e) => setRel(e.target.value)}>
+            <select id="act-rel" {...stylex.props(styles.input)} value={rel} onChange={(e) => setRel(e.target.value as Relation)}>
               {/* The source owns a mirrored item's assignment and provenance too; the server refuses both. */}
               {RELATIONS.filter((r) => !ctx.source || (r !== 'assigned-to' && r !== 'mirrors')).map((r) => (
                 <option key={r}>{r}</option>
