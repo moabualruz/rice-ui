@@ -45,6 +45,7 @@ import { MachineFacts } from './views/FleetTables';
 import { SaveView, baseOf, boardNav, loadBoards, loadViews, viewNav } from './views/SavedViews';
 import { DeclareIncident, NewItem } from './views/Create';
 import { Access } from './views/Access';
+import { SearchView } from './views/Search';
 
 // The unified information architecture (docs/design/od/unified/DESIGN.md section 1): top bar, left rail
 // (scope tree + nav groups with counts), center view, right context drawer, bottom fleet strip, on one
@@ -149,18 +150,25 @@ export const NAV: Nav[] = [
   entity('Plan', 'Plans', 'Entities'),
   entity('Research', 'Research', 'Entities'),
   entity('Dependency', 'Dependencies', 'Entities', 'k-deps'),
+  entity('Spec', 'Specs', 'Entities'),
+  entity('Project', 'Projects', 'Entities'),
+  entity('Workspace', 'Workspaces', 'Entities'),
   { id: 'releases', label: 'Releases', group: 'Entities', icon: 'k-Release', load: getReleases, empty: 'No releases', kind: 'Release' },
   { id: 'failures', label: 'Failures', group: 'Signals', icon: 'k-Failure', load: getFailures, empty: 'No failures', kind: 'Failure' },
   { id: 'incidents', label: 'Incidents', group: 'Signals', icon: 'k-Incident', load: getIncidents, empty: 'No incidents', kind: 'Incident' },
   entity('Runner', 'Runners', 'Fleet'),
   entity('Machine', 'Machines', 'Fleet'),
   entity('Pipeline', 'Pipelines', 'Fleet'),
+  entity('Job', 'Jobs', 'Fleet'),
+  entity('Deployment', 'Deployments', 'Fleet'),
+  entity('Person', 'People', 'People'),
+  entity('Team', 'Teams', 'People'),
   { id: 'adapters', label: 'Adapters', group: 'System', icon: 'k-Adapter', load: getAdapters, empty: 'No adapters registered', kind: 'Adapter' },
   { id: 'activity', label: 'Activity', group: 'System', icon: 'i-activity' },
   { id: 'access', label: 'Access', group: 'System', icon: 'k-Team' },
   { id: 'config', label: 'Config', group: 'System', icon: 'i-config' },
 ];
-const GROUPS = ['Views', 'Entities', 'Signals', 'Fleet', 'System'];
+const GROUPS = ['Views', 'Entities', 'Signals', 'Fleet', 'People', 'System'];
 
 // "All workspaces" (level 1), each Workspace (2) with its Repositories (3), then any Repository under no
 // Workspace (2).
@@ -203,7 +211,13 @@ export function crumbsOf(tree: ScopeRow[], scope: string): Crumb[] {
 // The open work in a scope: what the tree's counts tally.
 export const openWorkOf = (st: Stats) => st.openWork.reduce((a, c) => a + c.n, 0);
 
-const viewFromHash = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'frontier';
+// The route is #/<view>[?<query>]: the search page reads q, Activity reads actor.
+const routeFromHash = () => {
+  const h = location.hash.replace(/^#\/?/, '');
+  const i = h.indexOf('?');
+  return { view: decodeURIComponent(i < 0 ? h : h.slice(0, i)) || 'frontier', query: i < 0 ? '' : h.slice(i + 1) };
+};
+const viewFromHash = () => routeFromHash().view;
 const loadExpanded = () => {
   try {
     const v = JSON.parse(localStorage.getItem('rice.open') ?? 'null');
@@ -222,6 +236,8 @@ export default function App() {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [railOpen, setRailOpen] = useState(false);
   const [view, setView] = useState(viewFromHash);
+  const [query, setQuery] = useState(() => routeFromHash().query);
+  const param = (k: string) => new URLSearchParams(query).get(k) ?? '';
   const [selected, setSelected] = useState<Item | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -259,7 +275,11 @@ export default function App() {
 
   // The view is in the URL (#/<view>), so every view is linkable and Back returns to the last one.
   useEffect(() => {
-    const onHash = () => setView(viewFromHash());
+    const onHash = () => {
+      const r = routeFromHash();
+      setView(r.view);
+      setQuery(r.query);
+    };
     window.addEventListener('popstate', onHash);
     window.addEventListener('hashchange', onHash);
     return () => {
@@ -282,9 +302,12 @@ export default function App() {
     setRailOpen(false);
   };
   const go = useCallback(
-    (id: string) => {
-      if (viewFromHash() !== id) history.pushState(null, '', `#/${encodeURIComponent(id)}`);
+    (id: string, params: Record<string, string> = {}) => {
+      const q = new URLSearchParams(params).toString();
+      const r = routeFromHash();
+      if (r.view !== id || r.query !== q) history.pushState(null, '', `#/${encodeURIComponent(id)}${q ? `?${q}` : ''}`);
       setView(id);
+      setQuery(q);
       setRailOpen(false);
       // The graph centers on the open item, so going there keeps the selection.
       if (id !== 'graph') open(null);
@@ -408,7 +431,9 @@ export default function App() {
     body = <FleetView kind={view} fleet={fleet.data} error={fleet.error} scope={scope} onOpen={(it) => open(it)} selectedId={selected?.id} />;
   else if (view === 'config') body = <Config />;
   else if (view === 'access') body = <Access scope={scope} scopeTitle={scopeTitle} me={me} />;
-  else if (view === 'activity') body = <Activity reload={live} onOpen={(it) => open(it)} />;
+  else if (view === 'activity') body = <Activity key={param('actor')} reload={live} onOpen={(it) => open(it)} actor={param('actor')} />;
+  else if (view === 'search')
+    body = <SearchView key={param('q')} q={param('q')} onQuery={(q) => go('search', { q })} search={search} scopeTitle={scopeTitle} selectedId={selected?.id} onSelect={open} />;
   else if (view === 'order') body = <Order scope={scope} onSelect={(it) => open(it)} />;
   else if (load)
     body = (
@@ -452,7 +477,14 @@ export default function App() {
       <ReleaseView key={selected.id} id={selected.id} onOpen={(it) => open(it)} />
     ) : (
       <>
-        <ContextPanel key={selected.id} id={selected.id} onOpen={(it) => open(it)} me={me?.person ?? ''} />
+        <ContextPanel
+          key={selected.id}
+          id={selected.id}
+          onOpen={(it) => open(it)}
+          me={me?.person ?? ''}
+          // A node page action: scope to the node, or go to a view (the graph keeps the selection).
+          onGo={(v, params) => (v === 'scope' ? changeScope(params?.id ?? '') : go(v, params))}
+        />
         {selectedMachine && <MachineFacts m={selectedMachine} />}
       </>
     )
@@ -463,7 +495,7 @@ export default function App() {
   return (
     <div {...stylex.props(s.app, pref.theme === 'terminal' && s.withStatus)}>
       <IconSprite />
-      <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} search={search} onPick={(it) => open(it)} scopes={tree} onScope={changeScope} suggest={suggest} />
+      <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} search={search} onPick={(it) => open(it)} scopes={tree} onScope={changeScope} suggest={suggest} onSeeAll={(q) => go('search', { q })} />
       <TopBar
         crumbs={crumbsOf(tree, scope)}
         onScope={changeScope}
@@ -486,7 +518,7 @@ export default function App() {
         onScope={changeScope}
         nav={railNav}
         groups={GROUPS}
-        view={nav.id}
+        view={view === 'search' ? '' : nav.id}
         onGo={go}
       />
       {railOpen && <button type="button" aria-label="Close navigation" tabIndex={-1} onClick={() => setRailOpen(false)} {...stylex.props(s.scrim, s.scrimNarrow)} />}

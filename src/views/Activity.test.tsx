@@ -72,3 +72,10 @@ test('an empty log, loading and a failed load with retry read as such', async ()
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await screen.findByText('No activity yet');
 });
+
+test('an actor preset (a Person page) loads that actor trail first and offers it', async () => {
+  const load = vi.fn(async () => []);
+  render(<Activity load={load} now={NOW} actor="person/ana" />);
+  await waitFor(() => expect(load).toHaveBeenCalledWith(50, { actor: 'person/ana' }));
+  expect(screen.getByLabelText('Actor')).toHaveValue('person/ana');
+});

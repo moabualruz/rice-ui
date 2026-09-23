@@ -87,6 +87,7 @@ export function Palette({
   scopes = [],
   onScope,
   suggest,
+  onSeeAll,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -99,6 +100,8 @@ export function Palette({
   onScope?: (id: string) => void;
   // suggest lists items to show before anything is typed (the design opens on the ready work).
   suggest?: () => Promise<Item[]>;
+  // onSeeAll opens the search results page for the typed query (the last row of Items).
+  onSeeAll?: (q: string) => void;
 }) {
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<Item[]>([]);
@@ -145,7 +148,9 @@ export function Palette({
   const people = items.filter((it) => it.kind === 'Person' || it.kind === 'Team');
   const work = items.filter((it) => it.kind !== 'Person' && it.kind !== 'Team');
   // The marked row is the keyboard selection, or the first row until the arrows move it.
-  const keys = [...work.map((it) => `item ${it.id}`), ...(onScope ? scopes.map((sc) => `scope ${sc.title} ${sc.id}`) : []), ...people.map((it) => `person ${it.id}`), ...commands.map((c) => c.label)];
+  const q = query.trim();
+  const seeAll = onSeeAll && q ? `all ${q}` : null;
+  const keys = [...work.map((it) => `item ${it.id}`), ...(seeAll ? [seeAll] : []), ...(onScope ? scopes.map((sc) => `scope ${sc.title} ${sc.id}`) : []), ...people.map((it) => `person ${it.id}`), ...commands.map((c) => c.label)];
   const selected = keys.includes(value) ? value : (keys[0] ?? '');
   const row = (key: string, icon: string, name: string, group: string, onSelect: () => void, keywords?: string[]) => (
     <Command.Item key={key} value={key} keywords={keywords} onSelect={onSelect} {...stylex.props(s.item, selected === key && s.on)}>
@@ -169,9 +174,10 @@ export function Palette({
       <Command.Input {...stylex.props(s.input)} placeholder="Search items, repos, people, or go to a view" value={query} onValueChange={setQuery} autoFocus />
       <Command.List {...stylex.props(s.list)}>
         <Command.Empty {...stylex.props(s.empty)}>No match. Try an id like iss:138, a title word, or a repository name.</Command.Empty>
-        {work.length > 0 && (
+        {(work.length > 0 || seeAll) && (
           <Command.Group heading="Items" {...stylex.props(s.group)}>
             {work.map((it) => row(`item ${it.id}`, kindIcon(it.kind), it.title, `${it.kind} · ${shortId(it.id)}${it.repository ? ` · ${it.repository}` : ''}`, done(() => onPick?.(it)), [query]))}
+            {seeAll && row(seeAll, 'i-search', `See all results for "${q}"`, 'Search', done(() => onSeeAll?.(q)), [query])}
           </Command.Group>
         )}
         {scopes.length > 0 && onScope && (

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { ContextPanel, nextSteps } from './ContextPanel';
+import { ContextPanel, byRelation, nextSteps } from './ContextPanel';
 import type { ChangeEvent, Context, Item, Mutation } from '../lib/api';
 
 afterEach(() => {
@@ -26,7 +26,7 @@ const ctx: Context = {
 const people = async () => [it_('person/mkh', 'Person', 'mkh', 'active'), it_('person/ana', 'Person', 'Ana', 'active')];
 const noHistory = async (): Promise<ChangeEvent[]> => [];
 const panel = (over: Partial<React.ComponentProps<typeof ContextPanel>> = {}) => (
-  <ContextPanel id="iss/1" load={async () => ctx} people={people} history={noHistory} search={async () => []} {...over} />
+  <ContextPanel id="iss/1" load={async () => ctx} people={people} history={noHistory} search={async () => []} similar={async () => []} {...over} />
 );
 const section = (name: string) => screen.getByRole('region', { name });
 
@@ -309,4 +309,77 @@ test('Grab this item claims for the caller the server names, without asking', as
   render(panel({ load: async () => ({ ...ctx, item: it_('r', 'Issue', 'ready one'), related: [], blockers: [] }), claim, me: 'person/mkh' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Grab this item' }));
   await waitFor(() => expect(claim).toHaveBeenCalledWith('r', 'person/mkh'));
+});
+
+test('Similar lists the nearest items by score and opens one; no backend and a failure say so', async () => {
+  const onOpen = vi.fn();
+  const { unmount } = render(panel({ onOpen, similar: async () => [{ item: it_('iss/9', 'Issue', 'a near twin'), score: 0.914 }] }));
+  const sim = await screen.findByRole('region', { name: 'Similar' });
+  await waitFor(() => expect(sim).toHaveTextContent('91%'));
+  fireEvent.click(within(sim).getByRole('button', { name: /a near twin/ }));
+  expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'iss/9' }));
+  unmount();
+  const r = render(panel({ similar: async () => Promise.reject(new Error('similar request failed: 503')) }));
+  await waitFor(() => expect(section('Similar')).toHaveTextContent('Similarity is off: this deployment has no embedding backend.'));
+  r.unmount();
+  render(panel({ similar: async () => Promise.reject(new Error('similar request failed: 500')) }));
+  await waitFor(() => expect(section('Similar')).toHaveTextContent('Similar items did not load (similar request failed: 500).'));
+});
+
+test('Similar with nothing near says so', async () => {
+  render(panel());
+  await waitFor(() => expect(section('Similar')).toHaveTextContent('Nothing similar yet.'));
+});
+
+test('byRelation groups edges by relation and direction in first-seen order', () => {
+  expect(byRelation(ctx.related).map(([k, rs]) => [k, rs.length])).toEqual([
+    ['blocks (incoming)', 1],
+    ['blocks', 1],
+    ['depends-on', 1],
+    ['assigned-to', 1],
+  ]);
+});
+
+// The node pages: one panel, per-kind sections and actions.
+const nodeCtx = (kind: string, id: string): Context => ({
+  item: it_(id, kind, `the ${kind}`, 'active', { assignee: 'mkh', priority: 'P1' }),
+  blockers: [],
+  related: [
+    { rel: 'part-of', dir: 'in', item: it_('repo/web', 'Repository', 'web') },
+    { rel: 'part-of', dir: 'in', item: it_('repo/api', 'Repository', 'api') },
+    { rel: 'assigned-to', dir: 'in', item: it_('iss/4', 'Issue', 'fix it') },
+  ],
+  links: [],
+  steps: [],
+  gather: [],
+});
+
+test.each([
+  ['Spec', 'spec/1', ['Open in graph']],
+  ['Project', 'proj/1', ['Open in graph', 'Scope to this']],
+  ['Workspace', 'ws/1', ['Open in graph', 'Scope to this']],
+  ['Job', 'job/1', ['Open in graph']],
+  ['Deployment', 'dep/1', ['Open in graph']],
+  ['Person', 'person/ana', ['Open in graph', 'See activity']],
+  ['Team', 'team/core', ['Open in graph']],
+])('a %s page shows its fields, its edges by relation, and its actions', async (kind, id, actions) => {
+  const onGo = vi.fn();
+  const onOpen = vi.fn();
+  render(panel({ id, load: async () => nodeCtx(kind, id), onGo, onOpen }));
+  const fields = await screen.findByLabelText('Item fields');
+  expect(within(fields).getAllByRole('term').map((t) => t.textContent)).toEqual(['id', 'kind', 'title', 'status']);
+  expect(screen.queryByRole('region', { name: 'Next steps' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Grab this item/ })).toBeNull();
+  expect(within(section('part-of (incoming)')).getAllByRole('button')).toHaveLength(2);
+  fireEvent.click(within(section('assigned-to (incoming)')).getByRole('button', { name: /fix it/ }));
+  expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'iss/4' }));
+  for (const a of actions) fireEvent.click(screen.getByRole('button', { name: a }));
+  expect(onGo.mock.calls).toEqual(
+    actions.map((a) => (a === 'Open in graph' ? ['graph'] : a === 'Scope to this' ? ['scope', { id }] : ['activity', { actor: id }])),
+  );
+});
+
+test('a node page with no edges says so', async () => {
+  render(panel({ id: 'team/x', load: async () => ({ ...nodeCtx('Team', 'team/x'), related: [] }) }));
+  await waitFor(() => expect(section('Linked')).toHaveTextContent('No links yet.'));
 });

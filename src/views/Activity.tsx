@@ -37,18 +37,21 @@ export function Activity({
   reload = 0,
   onOpen,
   now = Date.now(),
+  actor: initialActor = '',
 }: {
   load?: (limit?: number, filter?: { actor?: string }) => Promise<ChangeEvent[]>;
   reload?: number;
   onOpen?: (it: Item) => void;
   now?: number;
+  // actor presets the actor filter (#/activity?actor=, a Person page's See activity).
+  actor?: string;
 }) {
   const [limit, setLimit] = useState(PAGE);
-  const [actor, setActor] = useState('');
+  const [actor, setActor] = useState(initialActor);
   const [kind, setKind] = useState('');
   const [rev, setRev] = useState(0);
   // Actors seen so far stay offered after filtering to one of them.
-  const [actors, setActors] = useState<string[]>([]);
+  const [actors, setActors] = useState<string[]>(initialActor ? [initialActor] : []);
   const { data: events, error } = useLoad(
     () =>
       load(limit, actor ? { actor } : {}).then((es) => {

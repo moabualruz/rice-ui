@@ -185,6 +185,7 @@ export function ItemView({
   me: known = '',
   grab: grabNext = grabTop,
   actions,
+  kindFacets = false,
 }: {
   load: () => Promise<Item[]>;
   title?: string;
@@ -207,6 +208,8 @@ export function ItemView({
   grab?: (scope: string, claimer: string) => Promise<{ item: Item }>;
   // actions are the view's own head actions (New item, Declare incident), beside Grab on the frontier.
   actions?: React.ReactNode;
+  // kindFacets shows the kind filter as segments with a count per kind (the search results page).
+  kindFacets?: boolean;
 }) {
   const [rev, setRev] = useState(0);
   // keep: a live refetch (a new load) keeps the rows on screen; App keys ItemView on view and scope, so
@@ -380,7 +383,15 @@ export function ItemView({
           onChange={(v) => setFilter(v === 'all' ? null : v)}
           options={[{ value: 'all', label: 'All', count: ofKind.length }, ...words.map((w) => ({ value: w, label: w, count: ofKind.filter((r) => r.st.word === w).length }))]}
         />
-        {(frontier || kinds.length > 1) && (
+        {kindFacets ? (
+          <Seg
+            label="Filter by kind"
+            value={kind}
+            onChange={setKind}
+            options={[{ value: 'all', label: 'All kinds', count: all.length }, ...kinds.map((k) => ({ value: k, label: k, count: all.filter((r) => r.it.kind === k).length }))]}
+          />
+        ) : (
+          (frontier || kinds.length > 1) && (
           <select aria-label="Filter by kind" value={kind} onChange={(e) => setKind(e.target.value)} {...stylex.props(x.select)}>
             <option value="all">All kinds</option>
             {kinds.map((k) => (
@@ -390,6 +401,7 @@ export function ItemView({
             ))}
             <option value="deps">Has blockers</option>
           </select>
+          )
         )}
       </div>
       {work && (

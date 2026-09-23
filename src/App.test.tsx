@@ -38,6 +38,8 @@ function stubApi() {
       const url = pathOf(input);
       urls.push(url);
       if (url === '/api/fleet') return emptyFleet();
+      // No embedding backend: the packet's Similar section says similarity is off.
+      if (url.startsWith('/api/similar')) return new Response('off', { status: 503 });
       if (url.startsWith('/api/config')) return new Response(JSON.stringify({ mode: 'solo', isolation: 'shared', addr: ':8799', storePath: 'x.db', sources: [] }));
       // The first row of each list starts selected, so its packet (or release plan) is fetched too.
       const it = (id: string, kind = 'Issue') => ({ id, kind, title: `${id} packet`, status: 'open', blockedBy: 0, unblocks: 0 });
@@ -632,4 +634,67 @@ test('the Runners and Machines screens read the fleet, and a machine drawer show
   const machines = await screen.findByRole('table', { name: 'Machines' });
   fireEvent.click(within(machines).getAllByRole('row')[1]);
   expect(await screen.findByRole('region', { name: 'Machine facts' })).toHaveTextContent('linux/amd64 · Ryzen · 32 cores');
+});
+
+test('the palette sees all results on the search page, which searches the scope and keeps the query in the URL', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  fireEvent.click(await treeitem('Workspace one'));
+  fireEvent.keyDown(window, { key: '/' });
+  const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
+  fireEvent.change(within(dialog).getByPlaceholderText(/Search items/), { target: { value: 'found it' } });
+  fireEvent.click(await within(dialog).findByText('See all results for "found it"'));
+  await screen.findByRole('heading', { level: 1, name: 'Results for "found it"' });
+  expect(location.hash).toBe('#/search?q=found+it');
+  await screen.findByText('found item');
+  expect(urls).toContain('/api/search?q=found%20it&scope=workspace%2F1');
+  // The results page is no rail entry.
+  expect(nav('Ready frontier')).not.toHaveAttribute('aria-current');
+  // A new query from the page's own field moves the URL.
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: 'other' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+  await screen.findByRole('heading', { level: 1, name: 'Results for "other"' });
+  expect(location.hash).toBe('#/search?q=other');
+});
+
+test('a search link opens the results page from the URL', async () => {
+  history.replaceState(null, '', '#/search?q=found');
+  recordingApi();
+  render(<App />);
+  await screen.findByRole('heading', { level: 1, name: 'Results for "found"' });
+  await screen.findByText('found item');
+});
+
+test('node pages: People lists Persons, and a Person page scopes, graphs and filters Activity to them', async () => {
+  recordingApi();
+  // A context packet takes its kind from the id's prefix (person/1 is a Person).
+  const base = fetch;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      if (url.startsWith('/api/context/')) {
+        const id = decodeURIComponent(url.slice('/api/context/'.length));
+        const kind = id[0].toUpperCase() + id.slice(1, id.indexOf('/'));
+        return new Response(JSON.stringify({ item: { id, kind, title: `ctx ${id}`, status: 'active', blockedBy: 0, unblocks: 0 }, blockers: [], related: [], links: [] }));
+      }
+      return base(input);
+    }),
+  );
+  render(<App />);
+  for (const label of ['Specs', 'Projects', 'Workspaces', 'Jobs', 'Deployments', 'People', 'Teams']) expect(nav(label)).toBeInTheDocument();
+  fireEvent.click(nav('People'));
+  fireEvent.click(await screen.findByText('Person one'));
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx person/1'));
+  fireEvent.click(within(drawer()).getByRole('button', { name: 'See activity' }));
+  await waitFor(() => expect(location.hash).toBe('#/activity?actor=person%2F1'));
+  await waitFor(() => expect(screen.getByLabelText('Actor')).toHaveValue('person/1'));
+  fireEvent.click(nav('Workspaces'));
+  fireEvent.click(await screen.findByText('Workspace one', { selector: '[data-testid=item-title]' }));
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx workspace/1'));
+  fireEvent.click(within(drawer()).getByRole('button', { name: 'Open in graph' }));
+  await waitFor(() => expect(location.hash).toBe('#/graph'));
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx workspace/1'));
+  fireEvent.click(within(drawer()).getByRole('button', { name: 'Scope to this' }));
+  await waitFor(() => expect(localStorage.getItem('rice.scope')).toBe('workspace/1'));
 });
