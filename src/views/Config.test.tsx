@@ -125,7 +125,7 @@ test('adding a source sends the typed token once, clears it at once, and lists t
   expect(add).toHaveBeenCalledWith({ name: 'gl', kind: 'gitlab', repo: 'grp/proj', endpoint: 'https://gl.example' }, 'glpat-typed', 'k');
   expect(tokenField).toHaveValue('');
   answer({ name: 'gl', kind: 'gitlab', repo: 'grp/proj', token: 'bao://kv/rice/gl#token' });
-  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Added gl; its token is kept in the vault. It syncs after the next restart.'));
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Added gl; its token is kept in the vault. It syncs on the next sync, no restart needed.'));
   const row = within(screen.getByRole('table', { name: 'Sources' })).getByRole('cell', { name: 'gl' }).closest('tr')!;
   expect(row).toHaveTextContent('in vault');
   expect(document.body.textContent).not.toContain('glpat-typed');

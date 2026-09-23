@@ -146,7 +146,7 @@ export function Config({
     setSrcMsg(null);
     addSrc(newSource, typed, token)
       .then((saved) => {
-        srcDone(`Added ${saved.name}${saved.token ? '; its token is kept in the vault' : ''}. It syncs after the next restart.`, [...cfg.sources, saved]);
+        srcDone(`Added ${saved.name}${saved.token ? '; its token is kept in the vault' : ''}. It syncs on the next sync, no restart needed.`, [...cfg.sources, saved]);
         setAdd(blank);
       })
       .catch(fail(setSrcMsg));
