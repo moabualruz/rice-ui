@@ -5,6 +5,7 @@ import {
   addSource,
   removeSource,
   claim,
+  reportProgress,
   declareIncident,
   enroll,
   gate,
@@ -216,6 +217,15 @@ test('a refused write names every reason the server gave, before its generic det
   await expect(mutate([{ op: 'add-edge', src: 'a', dst: 'b', rel: 'blocks' }])).rejects.toThrow('mutate failed: 400 cycle: a blocks b blocks a');
   expect(reason({ detail: 'mutation failed', errors: [] })).toBe('mutation failed');
   expect(reason(undefined)).toBe(undefined);
+});
+
+test('reportProgress posts the status and note, and surfaces a refusal', async () => {
+  const calls = stubFetch({ item: { id: 'iss:1', status: 'open' }, writeBack: [] });
+  expect(await reportProgress('iss:1', { status: 'open' })).toMatchObject({ item: { status: 'open' } });
+  expect(calls[0].path).toBe('/api/progress');
+  expect(await calls[0].req?.json()).toEqual({ id: 'iss:1', status: 'open' });
+  stubFetch({ status: 400, detail: 'progress failed', errors: [{ message: 'owned by gitea' }] }, 400);
+  await expect(reportProgress('iss:1', { status: 'open' })).rejects.toThrow('progress failed: 400 owned by gitea');
 });
 
 test('claim leases an item to the claimer and surfaces a refusal', async () => {
