@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { enroll as enrollMachine, getKind, type FleetHealth, type Item } from '../lib/api';
+import { enroll as enrollMachine, getPipelineRuns, type FleetHealth, type Item, type PipelineRuns } from '../lib/api';
 import { ago, shortId, statusOf } from '../lib/status';
 import { gib } from './FleetTables';
 import { useLoad } from '../lib/useLoad';
@@ -13,7 +13,7 @@ import { Badge, Button, Empty, Failed, Legend, LegendItem, LegendTitle, Skeleton
 // FleetView is the fleet's own pages (DESIGN.md nav group Fleet), not the work table: Machines with
 // health meters, runners, queue, agent version and drift and the machine's measured facts, plus the
 // Enroll dialog; Runners with their machine, state, queue, current job and pool; Pipelines with their
-// state and the latest-run counts. Every row opens its packet in the drawer. Numbers the API does not
+// state, their recent runs and the latest-run counts. Every row opens its packet in the drawer. Numbers the API does not
 // serve say so.
 type Machine = FleetHealth['machines'] extends (infer M)[] | null | undefined ? M : never;
 
@@ -46,6 +46,8 @@ const s = stylex.create({
   alert: { color: t.danger, fontSize: t.fs1, marginTop: t.sp4, marginBottom: 0 },
   icon: { color: t.fg3 },
   cell: { display: 'flex', alignItems: 'center', gap: t.sp3, minWidth: 0 },
+  runs: { display: 'flex', gap: t.sp2, margin: 0, padding: 0, listStyle: 'none' },
+  run: { display: 'inline-flex' },
 });
 
 const pct = (v?: number) => (v === undefined ? undefined : Math.round(v * 100));
@@ -342,17 +344,14 @@ function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpe
   );
 }
 
-function Pipelines({ fleet, scope, onOpen, selectedId, load }: { fleet: FleetHealth; scope: string; onOpen?: (it: Item) => void; selectedId?: string; load: (kind: string, scope: string) => Promise<Item[]> }) {
+function Pipelines({ fleet, scope, onOpen, selectedId, runs }: { fleet: FleetHealth; scope: string; onOpen?: (it: Item) => void; selectedId?: string; runs: (scope: string) => Promise<PipelineRuns[]> }) {
   const [rev, setRev] = useState(0);
-  const { data, error } = useLoad(() => load('Pipeline', scope), [scope, load, rev], true);
+  const { data, error } = useLoad(() => runs(scope), [scope, runs, rev], true);
   const p = fleet.pipelines;
   const finished = p.passed + p.failed;
   return (
     <>
-      <ViewHead
-        title="Pipelines"
-        sub={`Latest run of each workflow: ${p.running} running, ${p.passed} passed, ${p.failed} failed${finished ? ` (${Math.round((p.passed / finished) * 100)}% pass)` : ''}. Per-run history is not served by the API yet.`}
-      />
+      <ViewHead title="Pipelines" sub={`Latest run of each workflow: ${p.running} running, ${p.passed} passed, ${p.failed} failed${finished ? ` (${Math.round((p.passed / finished) * 100)}% pass)` : ''}.`} />
       {error ? (
         <Failed what="pipelines" error={error} retry={() => setRev((r) => r + 1)} />
       ) : !data ? (
@@ -367,6 +366,7 @@ function Pipelines({ fleet, scope, onOpen, selectedId, load }: { fleet: FleetHea
                 [
                   ['Pipeline'],
                   ['Status'],
+                  ['Recent runs', tb.hideSm],
                   ['Repository', tb.hideSm],
                 ] as const
               ).map(([h, hide]) => (
@@ -377,19 +377,33 @@ function Pipelines({ fleet, scope, onOpen, selectedId, load }: { fleet: FleetHea
             </tr>
           </thead>
           <tbody>
-            {data.map((it) => {
+            {data.map((pl) => {
+              const it = (pl.runs ?? [])[0];
+              if (!it) return null;
               const st = statusOf(it);
               return (
                 <tr key={it.id} tabIndex={0} aria-selected={it.id === selectedId} onClick={() => onOpen?.(it)} onKeyDown={(e) => e.key === 'Enter' && onOpen?.(it)} {...stylex.props(tb.row, it.id === selectedId && tb.on)}>
                   <td {...stylex.props(tb.td)}>
                     <div {...stylex.props(s.cell, tb.t1)}>
                       <Icon name="k-Pipeline" xstyle={s.icon} />
-                      {it.title}
+                      {pl.title}
                     </div>
                     <div {...stylex.props(tb.t2, x.mono)}>{shortId(it.id)}</div>
                   </td>
                   <td {...stylex.props(tb.td)}>
                     <Status tone={st.tone} word={st.word} />
+                  </td>
+                  <td {...stylex.props(tb.td, tb.hideSm)}>
+                    <ul {...stylex.props(s.runs)} aria-label={`${pl.title} recent runs`}>
+                      {(pl.runs ?? []).map((r) => {
+                        const rs = statusOf(r);
+                        return (
+                          <li key={r.id} aria-label={`${shortId(r.id)} ${rs.word}`} {...stylex.props(s.run)}>
+                            <Status tone={rs.tone} word={rs.word} wordStyle={x.sr} />
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </td>
                   <td {...stylex.props(tb.td, tb.hideSm)}>{it.repository ? <Badge icon="k-Repository">{it.repository}</Badge> : <span {...stylex.props(x.muted)}>-</span>}</td>
                 </tr>
@@ -410,7 +424,7 @@ export function FleetView({
   onOpen,
   selectedId,
   now = Date.now(),
-  load = getKind,
+  runs = getPipelineRuns,
   enroll = enrollMachine,
 }: {
   kind: 'Machine' | 'Runner' | 'Pipeline';
@@ -420,7 +434,7 @@ export function FleetView({
   onOpen?: (it: Item) => void;
   selectedId?: string;
   now?: number;
-  load?: (kind: string, scope: string) => Promise<Item[]>;
+  runs?: (scope: string) => Promise<PipelineRuns[]>;
   enroll?: typeof enrollMachine;
 }) {
   const title = { Machine: 'Machines', Runner: 'Runners', Pipeline: 'Pipelines' }[kind];
@@ -440,5 +454,5 @@ export function FleetView({
     );
   if (kind === 'Machine') return <Machines fleet={fleet} onOpen={onOpen} selectedId={selectedId} now={now} enroll={enroll} />;
   if (kind === 'Runner') return <Runners fleet={fleet} onOpen={onOpen} selectedId={selectedId} now={now} />;
-  return <Pipelines fleet={fleet} scope={scope} onOpen={onOpen} selectedId={selectedId} load={load} />;
+  return <Pipelines fleet={fleet} scope={scope} onOpen={onOpen} selectedId={selectedId} runs={runs} />;
 }

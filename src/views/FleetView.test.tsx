@@ -94,24 +94,34 @@ test('Runners lists every runner with its machine, state, queue, job, pool and l
   expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'agent:mkh-pc/r2' }));
 });
 
-test('Pipelines lists the Pipeline nodes in scope with their state and the latest-run counts', async () => {
-  const load = vi.fn(async () => [{ ...item('pl:1', 'CI control-plane', 'open', 'Pipeline'), repository: 'control-plane' }, item('pl:2', 'nightly', 'failed', 'Pipeline')]);
-  render(<FleetView kind="Pipeline" fleet={fleet} scope="ws:curaos" load={load} now={NOW} />);
+test('Pipelines lists each pipeline in scope with its latest state, recent runs and the latest-run counts', async () => {
+  const runs = vi.fn(async () => [
+    { title: 'CI control-plane', parent: 'repo/cp', runs: [{ ...item('pl:3', 'CI control-plane', 'open', 'Pipeline'), repository: 'control-plane' }, item('pl:2', 'CI control-plane', 'failed', 'Pipeline'), item('pl:1', 'CI control-plane', 'resolved', 'Pipeline')] },
+    { title: 'nightly', runs: [item('pl:9', 'nightly', 'failed', 'Pipeline')] },
+  ]);
+  const open = vi.fn();
+  render(<FleetView kind="Pipeline" fleet={fleet} scope="ws:curaos" runs={runs} onOpen={open} now={NOW} />);
   expect(screen.getByText(/1 running, 3 passed, 1 failed \(75% pass\)/)).toBeInTheDocument();
   const table = await screen.findByRole('table', { name: 'Pipelines' });
-  expect(load).toHaveBeenCalledWith('Pipeline', 'ws:curaos');
-  expect(table).toHaveTextContent(/CI control-planepl:1Running/);
-  expect(table).toHaveTextContent(/nightlypl:2Failing/);
+  expect(runs).toHaveBeenCalledWith('ws:curaos');
+  const rows = within(table).getAllByRole('row').slice(1);
+  expect(rows).toHaveLength(2);
+  expect(rows[0]).toHaveTextContent(/CI control-planepl:3Running/);
+  expect(within(rows[0]).getByRole('list', { name: 'CI control-plane recent runs' })).toBeInTheDocument();
+  expect(within(rows[0]).getAllByRole('listitem').map((li) => li.getAttribute('aria-label'))).toEqual(['pl:3 Running', 'pl:2 Failing', 'pl:1 Passed']);
+  expect(rows[1]).toHaveTextContent(/nightlypl:9Failing/);
+  fireEvent.click(rows[0]);
+  expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'pl:3' }));
 });
 
 test('Pipelines: an empty list and a failed load read as such', async () => {
   let fail = true;
-  const load = vi.fn(async () => {
-    if (fail) throw new Error('order request failed: 500');
+  const runs = vi.fn(async () => {
+    if (fail) throw new Error('pipeline runs request failed: 500');
     return [];
   });
-  render(<FleetView kind="Pipeline" fleet={fleet} load={load} now={NOW} />);
-  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('order request failed: 500'));
+  render(<FleetView kind="Pipeline" fleet={fleet} runs={runs} now={NOW} />);
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('pipeline runs request failed: 500'));
   fail = false;
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await screen.findByText('No pipelines');
