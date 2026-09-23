@@ -86,6 +86,7 @@ export function Palette({
   onPick,
   scopes = [],
   onScope,
+  suggest,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -96,6 +97,8 @@ export function Palette({
   onPick?: (it: Item) => void;
   scopes?: PaletteScope[];
   onScope?: (id: string) => void;
+  // suggest lists items to show before anything is typed (the design opens on the ready work).
+  suggest?: () => Promise<Item[]>;
 }) {
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<Item[]>([]);
@@ -115,18 +118,25 @@ export function Palette({
   }, [open]);
 
   useEffect(() => {
-    if (!search || !query.trim()) {
+    const find = query.trim() ? search && (() => search(query)) : open && suggest ? () => suggest().then((r) => r.slice(0, 8)) : undefined;
+    if (!find) {
       setItems([]);
       return;
     }
     let live = true; // drop a slower, older response that lands after a newer query
-    search(query)
+    find()
       .then((r) => live && setItems(r))
       .catch(() => live && setItems([]));
     return () => {
       live = false;
     };
-  }, [query, search]);
+  }, [query, search, suggest, open]);
+
+  // New results start the selection on their first item, as the design opens with the first row marked.
+  useEffect(() => {
+    const first = items.find((it) => it.kind !== 'Person' && it.kind !== 'Team');
+    if (first) setValue(`item ${first.id}`);
+  }, [items]);
 
   const done = (f: () => void) => () => {
     f();
@@ -134,8 +144,11 @@ export function Palette({
   };
   const people = items.filter((it) => it.kind === 'Person' || it.kind === 'Team');
   const work = items.filter((it) => it.kind !== 'Person' && it.kind !== 'Team');
+  // The marked row is the keyboard selection, or the first row until the arrows move it.
+  const keys = [...work.map((it) => `item ${it.id}`), ...(onScope ? scopes.map((sc) => `scope ${sc.title} ${sc.id}`) : []), ...people.map((it) => `person ${it.id}`), ...commands.map((c) => c.label)];
+  const selected = keys.includes(value) ? value : (keys[0] ?? '');
   const row = (key: string, icon: string, name: string, group: string, onSelect: () => void, keywords?: string[]) => (
-    <Command.Item key={key} value={key} keywords={keywords} onSelect={onSelect} {...stylex.props(s.item, value === key && s.on)}>
+    <Command.Item key={key} value={key} keywords={keywords} onSelect={onSelect} {...stylex.props(s.item, selected === key && s.on)}>
       <Icon name={icon} xstyle={s.icon} />
       <span {...stylex.props(s.nm)}>{name}</span>
       <span {...stylex.props(s.g)}>{group}</span>

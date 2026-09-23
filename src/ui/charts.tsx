@@ -42,7 +42,8 @@ export const LEVEL_TONE: Record<Level, Tone> = { ok: 'ready', warn: 'review', ba
 
 // Gauge is the design's arc gauge: a 240 degree track, the value arc coloured by level, threshold ticks
 // at 70 and 85, the value and its label in the middle.
-export function Gauge({ value, label, size = 84 }: { value: number; label: string; size?: number }) {
+// A null value draws the empty track and a dash: the metric is not reported.
+export function Gauge({ value, label, size = 84 }: { value: number | null; label: string; size?: number }) {
   const r = size * 0.4;
   const c = size / 2;
   const a0 = -120;
@@ -56,10 +57,10 @@ export function Gauge({ value, label, size = 84 }: { value: number; label: strin
     const [x1, y1] = pt(to);
     return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
   };
-  const v = Math.max(0, Math.min(100, Math.round(value)));
+  const v = value === null ? 0 : Math.max(0, Math.min(100, Math.round(value)));
   const lv = level(v);
   return (
-    <svg width={size} height={size * 0.9} viewBox={`0 0 ${size} ${size * 0.9}`} role="img" aria-label={`${label} ${v} percent, ${LEVEL_WORD[lv]}`}>
+    <svg width={size} height={size * 0.9} viewBox={`0 0 ${size} ${size * 0.9}`} role="img" aria-label={value === null ? `${label} not reported` : `${label} ${v} percent, ${LEVEL_WORD[lv]}`}>
       <path d={arc(a0, a1)} {...stylex.props(s.track)} />
       {v > 0 && <path d={arc(a0, a0 + ((a1 - a0) * v) / 100)} {...stylex.props(s.arc, lv === 'ok' ? s.svgOk : lv === 'warn' ? s.svgWarn : s.svgBad)} />}
       {[70, 85].map((th) => {
@@ -70,7 +71,7 @@ export function Gauge({ value, label, size = 84 }: { value: number; label: strin
       })}
       {/* The value and label scale with the gauge, so neither crosses the arc at small sizes. */}
       <text x={c} y={c + size * 0.06} textAnchor="middle" fontSize={Math.round(size / 4.3)} {...stylex.props(s.gv)}>
-        {v}%
+        {value === null ? '-' : `${v}%`}
       </text>
       <text x={c} y={c + size * 0.24} textAnchor="middle" fontSize={Math.max(9, Math.round(size / 8.5))} {...stylex.props(s.gl)}>
         {label}

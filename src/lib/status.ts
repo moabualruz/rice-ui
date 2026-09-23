@@ -69,9 +69,6 @@ export function ago(ts: string | undefined, now: number): string {
   return `${Math.floor(s / 86_400)}d ago`;
 }
 
-// bytes renders a byte count in GB (or TB past 1000 GB).
-export const bytes = (n: number) => (n >= 1e12 ? `${(n / 1e12).toFixed(1)} TB` : `${Math.round(n / 1e9)} GB`);
-
 // ageDays renders whole days since createdAt ("" when unknown).
 export function ageDays(createdAt: string | undefined, now: number): string {
   const t = createdAt ? Date.parse(createdAt) : NaN;

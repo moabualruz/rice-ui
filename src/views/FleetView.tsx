@@ -3,7 +3,8 @@ import { useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { enroll as enrollMachine, getKind, type FleetHealth, type Item } from '../lib/api';
-import { ago, bytes, shortId, statusOf } from '../lib/status';
+import { ago, shortId, statusOf } from '../lib/status';
+import { gib } from './FleetTables';
 import { useLoad } from '../lib/useLoad';
 import { LEVEL_TONE, LEVEL_WORD, Meter, level } from '../ui/charts';
 import { Icon } from '../ui/Icon';
@@ -222,7 +223,7 @@ function Machines({ fleet, onOpen, selectedId, now, enroll }: { fleet: FleetHeal
                     {f ? (
                       <span title={f.cpuModel}>
                         <div {...stylex.props(s.nowrap)}>
-                          {f.cores} cores · {bytes(f.memoryBytes)}
+                          {f.cores} cores · {gib(f.memoryBytes)}
                         </div>
                         <div {...stylex.props(tb.t2, s.nowrap)}>
                           {f.os}/{f.arch}
@@ -320,7 +321,7 @@ function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpe
                     {info?.pool || info?.tier ? (
                       <>
                         <div {...stylex.props(x.mono)}>{[info.tier, info.pool].filter(Boolean).join(' / ')}</div>
-                        {info.disk && <div {...stylex.props(tb.t2)}>{bytes(info.disk.freeBytes)} free</div>}
+                        {info.disk && <div {...stylex.props(tb.t2)}>{gib(info.disk.freeBytes)} free</div>}
                       </>
                     ) : (
                       <span {...stylex.props(x.muted)}>-</span>

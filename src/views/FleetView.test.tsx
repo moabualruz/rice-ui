@@ -40,7 +40,7 @@ test('Machines lists each machine with its state, health meters, runners, agent 
   expect(rows[0]).toHaveTextContent('1/2');
   expect(rows[0]).toHaveTextContent('2 queued');
   expect(rows[0]).toHaveTextContent('wants 0.4.2');
-  expect(rows[0]).toHaveTextContent('16 cores · 64 GB');
+  expect(rows[0]).toHaveTextContent('16 cores · 59.6 GiB');
   expect(rows[0]).toHaveTextContent('2m ago');
   expect(rows[1]).toHaveTextContent('Down');
   expect(rows[1]).toHaveTextContent('no metrics');
@@ -84,7 +84,7 @@ test('Runners lists every runner with its machine, state, queue, job, pool and l
   expect(rows[0]).toHaveTextContent('Busy');
   expect(rows[0]).toHaveTextContent('web-ci');
   expect(rows[0]).toHaveTextContent('curaos/web');
-  expect(rows[0]).toHaveTextContent('200 GB free');
+  expect(rows[0]).toHaveTextContent('186.3 GiB free');
   expect(rows[0]).toHaveTextContent('linux, x64');
   expect(rows[0]).toHaveTextContent('30s ago');
   expect(within(rows[0]).getByRole('img', { name: 'mkh-pc/r1 2 jobs queued' })).toBeInTheDocument();

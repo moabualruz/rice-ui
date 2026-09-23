@@ -151,3 +151,17 @@ test('Cmd or Ctrl+K toggles the palette', () => {
   fireEvent.keyDown(window, { key: 'k' });
   expect(screen.getByText('closed')).toBeInTheDocument();
 });
+
+test('before anything is typed it lists the suggested ready items, with the first row marked', async () => {
+  const suggest = vi.fn(async () => [
+    { id: 'iss:1', kind: 'Issue', title: 'first ready', status: 'open', blockedBy: 0, unblocks: 0, repository: 'web' },
+    { id: 'iss:2', kind: 'Issue', title: 'second ready', status: 'open', blockedBy: 0, unblocks: 0 },
+  ]);
+  const onPick = vi.fn();
+  render(<Palette open onOpenChange={() => {}} commands={[{ id: 'c', label: 'Go to Config', run: () => {} }]} suggest={suggest} onPick={onPick} />);
+  const first = await screen.findByRole('option', { name: /first ready/ });
+  expect(first).toHaveTextContent('Issue · iss:1 · web');
+  expect(first.className).not.toBe(screen.getByRole('option', { name: /second ready/ }).className);
+  fireEvent.click(first);
+  expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'iss:1' }));
+});

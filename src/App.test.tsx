@@ -36,6 +36,11 @@ function stubApi() {
       urls.push(url);
       if (url === '/api/fleet') return emptyFleet();
       if (url.startsWith('/api/config')) return new Response(JSON.stringify({ mode: 'solo', isolation: 'shared', addr: ':8799', storePath: 'x.db', sources: [] }));
+      // The first row of each list starts selected, so its packet (or release plan) is fetched too.
+      const it = (id: string, kind = 'Issue') => ({ id, kind, title: `${id} packet`, status: 'open', blockedBy: 0, unblocks: 0 });
+      if (url.startsWith('/api/context/')) return new Response(JSON.stringify({ item: it(decodeURIComponent(url.slice(13))), blockers: [], related: [], links: [] }));
+      if (url.startsWith('/api/release/'))
+        return new Response(JSON.stringify({ release: it(decodeURIComponent(url.slice(13)), 'Release'), status: 'active', total: 0, done: 0, open: 0, shippable: false, remaining: [], contents: [], notes: [] }));
       const op = url.replace('/api/', '');
       return new Response(JSON.stringify({ items: [{ id: op, kind: 'Issue', title: `${op} item`, status: 'open', blockedBy: 0, unblocks: 0 }] }));
     }),
@@ -544,4 +549,45 @@ test('a view saved before the configured views load stays in the rail beside the
   fireEvent.click(within(views).getByRole('link', { name: /^My frontier/ }));
   expect(location.hash).toBe('#/view%3Amy-frontier');
   expect(await screen.findByRole('heading', { level: 1, name: 'My frontier' })).toBeInTheDocument();
+});
+
+test('the Runners and Machines screens read the fleet, and a machine drawer shows its facts', async () => {
+  const machine = { id: 'agent:mkh-pc', kind: 'Machine', title: 'mkh-pc', status: 'up', blockedBy: 0, unblocks: 0 };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      if (url === '/api/fleet')
+        return new Response(
+          JSON.stringify({
+            machines: [
+              {
+                machine,
+                runners: [{ id: 'agent:mkh-pc-nvme-1', kind: 'Runner', title: 'mkh-pc-nvme-1', status: 'busy', blockedBy: 0, unblocks: 0 }],
+                capabilities: [],
+                health: {},
+                healthy: true,
+                queued: {},
+                runnerState: { 'agent:mkh-pc-nvme-1': { tier: 'big', pool: 'nvme', labels: [], job: { repo: 'o/r' }, disk: null } },
+                facts: { os: 'linux', arch: 'amd64', cpuModel: 'Ryzen', cores: 32, memoryBytes: 0, cpuSingle: 1, cpuMulti: 2, disks: [], measuredAt: 't0' },
+              },
+            ],
+            queueDepth: 0,
+            unhealthy: [],
+            pipelines: { running: 0, passed: 0, failed: 0 },
+          }),
+        );
+      if (url.startsWith('/api/context/')) return new Response(JSON.stringify({ item: machine, blockers: [], related: [], links: [] }));
+      return new Response(JSON.stringify({ items: [] }));
+    }),
+  );
+  render(<App />);
+  fireEvent.click(nav('Runners'));
+  const runners = await screen.findByRole('table', { name: 'Runners' });
+  expect(runners).toHaveTextContent('big / nvme');
+  expect(runners).toHaveTextContent('o/r');
+  fireEvent.click(nav('Machines'));
+  const machines = await screen.findByRole('table', { name: 'Machines' });
+  fireEvent.click(within(machines).getAllByRole('row')[1]);
+  expect(await screen.findByRole('region', { name: 'Machine facts' })).toHaveTextContent('linux/amd64 · Ryzen · 32 cores');
 });

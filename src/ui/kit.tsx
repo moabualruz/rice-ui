@@ -165,6 +165,16 @@ export function IconButton({ icon, label, xstyle, ...rest }: ButtonHTMLAttribute
   );
 }
 
+const kb = stylex.create({
+  // .btn kbd: on a button the key is outlined in the button's own colour, not filled.
+  inButton: { backgroundColor: 'transparent', color: 'inherit', boxShadow: 'inset 0 0 0 1px currentColor', opacity: 0.85 },
+});
+
+// Kbd is a key cap (the base kbd rule in themes.css); inButton outlines it for a button face.
+export function Kbd({ children, inButton }: { children: ReactNode; inButton?: boolean }) {
+  return <kbd {...stylex.props(inButton && kb.inButton)}>{children}</kbd>;
+}
+
 const sg = stylex.create({
   seg: {
     display: 'inline-flex',
@@ -277,11 +287,12 @@ export function Badge({ icon, children }: { icon?: string; children: ReactNode }
 
 // Status is the design's status mark: shape plus colour plus word, so colour is never the only cue
 // (circle ready, half circle in progress, diamond in review, square blocked, ring done).
-export function Status({ tone, word }: { tone: Tone; word: string }) {
+// wordStyle styles the word (a table hides it on phones, keeping it for assistive tech).
+export function Status({ tone, word, wordStyle }: { tone: Tone; word: string; wordStyle?: stylex.StyleXStyles }) {
   return (
-    <span {...stylex.props(st.st, st[tone])} data-tone={tone}>
+    <span {...stylex.props(st.st, st[tone])} data-tone={tone} title={word}>
       <Icon name={`s-${tone}`} size={10} />
-      {word}
+      {wordStyle ? <span {...stylex.props(wordStyle)}>{word}</span> : word}
     </span>
   );
 }
@@ -304,15 +315,14 @@ const initials = (name: string) =>
     .toUpperCase() || '?';
 
 // Who is an assignee: a round avatar for a person, a square one for an agent, or Unassigned.
-// compact styles the name (a table hides it on narrow columns, keeping it for assistive tech).
-export function Who({ name, compact }: { name?: string; compact?: stylex.StyleXStyles }) {
+export function Who({ name }: { name?: string }) {
   const bot = !!name && /agent/i.test(name);
   return (
     <span {...stylex.props(st.who, !name && st.none)} title={name ?? 'Unassigned'}>
       <i {...stylex.props(st.avatar, bot && st.bot)} aria-hidden="true">
         {name ? initials(name) : '?'}
       </i>
-      <span {...stylex.props(x.truncate, compact)}>{name ?? 'Unassigned'}</span>
+      <span {...stylex.props(x.truncate)}>{name ?? 'Unassigned'}</span>
     </span>
   );
 }

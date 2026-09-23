@@ -115,3 +115,30 @@ test('with no root it asks for one instead of loading a placeholder id', () => {
   expect(load).not.toHaveBeenCalled();
   expect(screen.getByText('Pick an item to explore')).toBeInTheDocument();
 });
+
+test('Link items draws an edge from the centre to a searched item by the chosen relation, and shows a refusal', async () => {
+  let refuse = true;
+  const write = vi.fn(async () => {
+    if (refuse) throw new Error('mutate failed: 400 edge would make a cycle');
+    return { applied: 1 };
+  });
+  const load = vi.fn(async () => sample);
+  const search = vi.fn(async () => [node('iss:9', { title: 'the target' })]);
+  const { container } = render(<GraphExplorer rootId="issue/1" load={load} write={write} search={search} />);
+  await screen.findByTestId('graph-canvas');
+  fireEvent.click(screen.getByRole('button', { name: 'Link items' }));
+  const form = screen.getByRole('form', { name: 'Link two items' });
+  fireEvent.change(screen.getByLabelText('Draw edges as'), { target: { value: 'depends-on' } });
+  fireEvent.change(within(form).getByLabelText('depends-on to'), { target: { value: 'target' } });
+  await waitFor(() => expect(container.querySelector('#graph-link-targets option[value="iss:9"]')).not.toBeNull());
+  fireEvent.change(within(form).getByLabelText('depends-on to'), { target: { value: 'iss:9' } });
+  fireEvent.click(within(form).getByRole('button', { name: 'Link' }));
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('edge would make a cycle'));
+  expect(write).toHaveBeenCalledWith([{ op: 'add-edge', src: 'issue/1', dst: 'iss:9', rel: 'depends-on' }]);
+  refuse = false;
+  fireEvent.change(within(form).getByLabelText('From'), { target: { value: 'issue/2' } });
+  fireEvent.change(within(form).getByLabelText('depends-on to'), { target: { value: 'iss:9' } });
+  fireEvent.click(within(form).getByRole('button', { name: 'Link' }));
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  expect(write).toHaveBeenLastCalledWith([{ op: 'add-edge', src: 'issue/2', dst: 'iss:9', rel: 'depends-on' }]);
+});

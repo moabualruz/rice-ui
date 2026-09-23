@@ -39,6 +39,7 @@ import { Dashboards } from './views/Dashboards';
 import { ReleaseView } from './views/ReleaseView';
 import { FleetStrip, fleetToCards } from './views/FleetStrip';
 import { FleetView } from './views/FleetView';
+import { MachineFacts } from './views/FleetTables';
 import { SaveView, baseOf, boardNav, loadBoards, loadViews, viewNav } from './views/SavedViews';
 import { DeclareIncident, NewItem } from './views/Create';
 
@@ -336,6 +337,8 @@ export default function App() {
   }, [nav, scope, live]);
 
   const search = useCallback((q: string) => searchItems(q, scope), [scope]);
+  // The palette opens on the scope's ready work, as the design does.
+  const suggest = useCallback(() => getFrontier(scope), [scope]);
   const commands: PaletteCommand[] = allNav.map((n) => ({ id: n.id, label: `Go to ${n.label}`, run: () => go(n.id) }));
   const scopeRow = tree.find((r) => r.id === scope);
   const scopeTitle = scopeRow?.title ?? (scope || 'All workspaces');
@@ -393,7 +396,7 @@ export default function App() {
           onFilterChange={setFilter}
           groupByRepository={scopeRow?.kind !== 'Repository'}
           frontier={view === 'frontier'}
-          autoSelect={wide}
+          autoSelect
           actions={createFor(view)}
         />
         {!nav.board && (
@@ -408,12 +411,17 @@ export default function App() {
     );
 
   const railNav: NavEntry[] = allNav.map((n) => ({ id: n.id, label: n.label, group: n.group, icon: n.icon, count: countFor(n) }));
+  // A machine's packet also lists its measured facts (platform, disks, live IO) from the fleet op.
+  const selectedMachine = selected?.kind === 'Machine' ? fleet.data?.machines?.find((m) => m.machine.id === selected.id) : undefined;
   const packet = selected ? (
     // Keyed by id: another item starts the drawer clean, with no draft carried over.
     selected.kind === 'Release' ? (
       <ReleaseView key={selected.id} id={selected.id} onOpen={(it) => open(it)} />
     ) : (
-      <ContextPanel key={selected.id} id={selected.id} onOpen={(it) => open(it)} />
+      <>
+        <ContextPanel key={selected.id} id={selected.id} onOpen={(it) => open(it)} />
+        {selectedMachine && <MachineFacts m={selectedMachine} />}
+      </>
     )
   ) : (
     <Empty title="No item selected">Select a row to see what to do, how, and what to gather.</Empty>
@@ -422,7 +430,7 @@ export default function App() {
   return (
     <div {...stylex.props(s.app)}>
       <IconSprite />
-      <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} search={search} onPick={(it) => open(it)} scopes={tree} onScope={changeScope} />
+      <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} search={search} onPick={(it) => open(it)} scopes={tree} onScope={changeScope} suggest={suggest} />
       <TopBar
         crumbs={crumbsOf(tree, scope)}
         onScope={changeScope}

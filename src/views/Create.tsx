@@ -47,7 +47,11 @@ export function NewItem({ kind, scope = '', onCreated, create = scaffold }: { ki
   const [title, setTitle] = useState('');
   const [id, setId] = useState('');
   const [err, setErr] = useState<string | null>(null);
-  const autoId = `${kind.toLowerCase()}:${slug(title)}`;
+  // A Release is named by its version; its title defaults to the version.
+  const [version, setVersion] = useState('');
+  const release = kind === 'Release';
+  const name = release ? title.trim() || version.trim() : title.trim();
+  const autoId = `${kind.toLowerCase()}:${slug(release ? version : title)}`;
   const finalId = id.trim() || autoId;
   return (
     <Panel label={`New ${kind}`} open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)}>
@@ -57,26 +61,33 @@ export function NewItem({ kind, scope = '', onCreated, create = scaffold }: { ki
           onSubmit={(e) => {
             e.preventDefault();
             setErr(null);
-            create({ id: finalId, kind, title: title.trim(), ...(scope ? { project: scope } : {}) })
+            create({ id: finalId, kind, title: name, ...(scope ? { project: scope } : {}) })
               .then(() => {
                 onCreated?.(finalId);
                 setTitle('');
+                setVersion('');
                 setId('');
                 close();
               })
               .catch((er) => setErr(String(er).replace(/^Error: /, '')));
           }}
         >
+          {release && (
+            <label {...stylex.props(s.field)}>
+              Version
+              <input autoFocus value={version} placeholder="v1.2.0" onChange={(e) => setVersion(e.target.value)} {...stylex.props(x.input, x.mono)} />
+            </label>
+          )}
           <label {...stylex.props(s.field)}>
-            Title
-            <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} {...stylex.props(x.input)} />
+            {release ? 'Title (defaults to the version)' : 'Title'}
+            <input autoFocus={!release} value={title} onChange={(e) => setTitle(e.target.value)} {...stylex.props(x.input)} />
           </label>
           <label {...stylex.props(s.field)}>
             Id
             <input value={id} placeholder={autoId} onChange={(e) => setId(e.target.value)} {...stylex.props(x.input, x.mono)} />
           </label>
           <div {...stylex.props(s.row)}>
-            <Button type="submit" variant="primary" disabled={!title.trim()}>
+            <Button type="submit" variant="primary" disabled={!name}>
               Create {kind}
             </Button>
             <Button variant="ghost" onClick={close}>

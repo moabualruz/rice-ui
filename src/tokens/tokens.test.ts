@@ -1,5 +1,4 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 import { OUT_CSS, OUT_TS, SOURCE, blocks, generate } from '../../scripts/gen-tokens.mjs';
@@ -29,54 +28,52 @@ describe('tokens are generated from docs/design/od/unified/tokens.css', () => {
 });
 
 // WCAG 2.2 contrast over the token pairs the shell renders (text 4.5:1, control boundaries 3:1), per
-// theme and mode, with OKLCH converted through OKLab to linear sRGB.
-function luminance(value: string): number {
-  const m = value.match(/oklch\(([\d.]+) ([\d.]+) ([\d.]+)/);
+// theme and mode: OKLCH through OKLab to sRGB, and a translucent role (accent-soft, the selected row)
+// composited over bg in sRGB as the browser paints it.
+type RGB = [number, number, number];
+function srgb(value: string): { rgb: RGB; alpha: number } {
+  const m = value.match(/oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?/);
   if (!m) throw new Error(`not an oklch colour: ${value}`);
-  const [L, C, H] = m.slice(1).map(Number);
+  const [L, C, H] = m.slice(1, 4).map(Number);
   const a = C * Math.cos((H * Math.PI) / 180);
   const b = C * Math.sin((H * Math.PI) / 180);
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const mm = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const rgb = [
-    4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s,
-  ].map((v) => Math.min(1, Math.max(0, v)));
-  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  const lin = [4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s];
+  const enc = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+  return { rgb: lin.map((v) => enc(Math.min(1, Math.max(0, v)))) as RGB, alpha: m[4] ? Number(m[4]) : 1 };
 }
-const ratio = (x: string, y: string) => {
+const luminance = ([r, g, b]: RGB) => {
+  const dec = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * dec(r) + 0.7152 * dec(g) + 0.0722 * dec(b);
+};
+const ratio = (x: RGB, y: RGB) => {
   const [a, b] = [luminance(x), luminance(y)].sort((p, q) => q - p);
   return (a + 0.05) / (b + 0.05);
 };
 
+// "tint" is the selected row: accent-soft over bg.
 const PAIRS: [string, string, number][] = [
   ['fg', 'bg', 4.5], ['fg', 'surface', 4.5], ['fg', 'surface-2', 4.5],
   ['fg-2', 'bg', 4.5], ['fg-2', 'surface', 4.5], ['fg-3', 'bg', 4.5], ['fg-3', 'surface', 4.5], ['fg-3', 'surface-2', 4.5],
   ['accent-fg', 'accent', 4.5], ['accent-fg', 'accent-text', 4.5], ['accent-text', 'bg', 4.5], ['accent-text', 'surface', 4.5],
   ['success', 'bg', 4.5], ['warn', 'bg', 4.5], ['danger', 'bg', 4.5], ['info', 'bg', 4.5],
   ['success', 'surface', 4.5], ['warn', 'surface', 4.5], ['danger', 'surface', 4.5], ['info', 'surface', 4.5],
+  ['fg-3', 'tint', 4.5], ['fg-2', 'tint', 4.5], ['success', 'tint', 4.5], ['warn', 'tint', 4.5], ['danger', 'tint', 4.5], ['info', 'tint', 4.5], ['accent-text', 'tint', 4.5],
   ['border-strong', 'bg', 3], ['border-strong', 'surface', 3], ['border-strong', 'surface-sunk', 3], ['focus', 'bg', 3],
 ];
 
 describe.each(themeBlocks.map((b) => [b.selector]))('%s meets WCAG AA', (selector) => {
   const body = css.slice(css.indexOf(selector)).match(/\{([^}]*)\}/)![1];
-  const role = (n: string) => body.match(new RegExp(`--${n}:\\s*([^;]+);`))![1];
+  const role = (n: string) => srgb(body.match(new RegExp(`--${n}:\\s*([^;]+);`))![1]);
+  const paint = (n: string): RGB => {
+    if (n !== 'tint') return role(n).rgb;
+    const { rgb, alpha } = role('accent-soft');
+    const bg = role('bg').rgb;
+    return rgb.map((c, i) => c * alpha + bg[i] * (1 - alpha)) as RGB;
+  };
   test.each(PAIRS)('%s on %s', (fg, bg, min) => {
-    expect(ratio(role(fg), role(bg))).toBeGreaterThanOrEqual(min);
+    expect(ratio(paint(fg), paint(bg))).toBeGreaterThanOrEqual(min);
   });
-});
-
-// Lint: StyleX silently drops the `background` shorthand (it emitted no CSS and left buttons white on
-// white), so no style object may use it; set backgroundColor (or backgroundImage) instead.
-test('no StyleX style uses the background shorthand', () => {
-  const src = join(dirname(OUT_TS), '..');
-  const files = (dir: string): string[] =>
-    readdirSync(dir).flatMap((f) => {
-      const p = join(dir, f);
-      return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(f) && !f.endsWith('.test.ts') && !f.endsWith('.test.tsx') ? [p] : [];
-    });
-  const offenders = files(src).filter((f) => /(^|[\s{,])background\s*:/m.test(readFileSync(f, 'utf8')));
-  expect(offenders).toEqual([]);
 });

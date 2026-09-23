@@ -251,6 +251,23 @@ export function GraphExplorer({
   const [rev, setRev] = useState(0);
   const [writeErr, setWriteErr] = useState<string | null>(null);
   const [found, setFound] = useState<Item[]>([]);
+  const [linking, setLinking] = useState(false);
+  const [linkFrom, setLinkFrom] = useState('');
+  const [linkTo, setLinkTo] = useState('');
+  const [linkFound, setLinkFound] = useState<Item[]>([]);
+
+  // The link target is searched too.
+  useEffect(() => {
+    const q = linkTo.trim();
+    if (q.length < 2) return setLinkFound([]);
+    let live = true;
+    search(q)
+      .then((r) => live && setLinkFound(r.slice(0, 8)))
+      .catch(() => live && setLinkFound([]));
+    return () => {
+      live = false;
+    };
+  }, [linkTo, search]);
 
   // The centre is picked by searching titles and ids.
   useEffect(() => {
@@ -310,7 +327,42 @@ export function GraphExplorer({
             ))}
           </select>
         </label>
+        <Button onClick={() => setLinking((o) => !o)} aria-expanded={linking}>
+          <Icon name="i-link" />
+          Link items
+        </Button>
       </form>
+      {linking && (
+        // The keyboard way to draw an edge: the centre (or any id) to a searched item, by the relation above.
+        <form
+          aria-label="Link two items"
+          {...stylex.props(s.bar)}
+          onSubmit={(e) => {
+            e.preventDefault();
+            connect({ source: linkFrom.trim() || id, target: linkTo.trim(), sourceHandle: null, targetHandle: null });
+            setLinkTo('');
+          }}
+        >
+          <label {...stylex.props(s.field)}>
+            From
+            <input value={linkFrom} placeholder={id || 'an id'} onChange={(e) => setLinkFrom(e.target.value)} list="graph-roots" {...stylex.props(x.input)} />
+          </label>
+          <label {...stylex.props(s.field)}>
+            {draw} to
+            <input value={linkTo} placeholder="Search a title or id" onChange={(e) => setLinkTo(e.target.value)} list="graph-link-targets" {...stylex.props(x.input, s.input)} />
+          </label>
+          <datalist id="graph-link-targets">
+            {linkFound.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.kind}: {f.title}
+              </option>
+            ))}
+          </datalist>
+          <Button type="submit" variant="primary" disabled={!linkTo.trim() || !(linkFrom.trim() || id)}>
+            Link
+          </Button>
+        </form>
+      )}
       {present.length > 1 && (
         <Seg
           label="Relations"

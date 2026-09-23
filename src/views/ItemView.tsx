@@ -8,7 +8,7 @@ import { ageDays, priorityRank, shortId, statusOf, type Status } from '../lib/st
 import { useLoad } from '../lib/useLoad';
 import { useMedia } from '../lib/useMedia';
 import { Icon, kindIcon } from '../ui/Icon';
-import { Button, Empty, Failed, Hints, Legend, LegendItem, LegendTitle, Pri, Seg, Skeleton, Status as StatusMark, ViewHead, Who, x } from '../ui/kit';
+import { Button, Empty, Failed, Hints, Kbd, Legend, LegendItem, LegendTitle, Pri, Seg, Skeleton, Status as StatusMark, ViewHead, Who, x } from '../ui/kit';
 
 // ItemView is the shared list screen for every Item[]-returning op (the Ready frontier, entity kinds,
 // failures, incidents, adapters, releases): one component with an injectable loader, so each screen is
@@ -20,7 +20,6 @@ import { Button, Empty, Failed, Hints, Legend, LegendItem, LegendTitle, Pri, Seg
 
 const s = stylex.create({
   toolbar: { display: 'flex', alignItems: 'center', gap: t.sp6, flexWrap: 'wrap', marginBottom: t.sp5 },
-  legend: { paddingTop: 0 },
   sw: {
     display: 'inline-grid',
     placeItems: 'center',
@@ -87,16 +86,16 @@ const s = stylex.create({
     backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface } },
   },
   rowOn: { backgroundColor: { default: t.accentSoft, [bp.hover]: { default: t.accentSoft, ':hover': t.accentSoft } } },
-  colW: (w: string, dense: string, sm: string) => ({ width: { default: w, [bp.dense]: dense, [bp.small]: sm } }),
-  // Visually hidden under 1680px, still read by assistive tech.
-  denseHide: {
-    position: { default: null, [bp.dense]: 'absolute' },
-    width: { default: null, [bp.dense]: '1px' },
-    height: { default: null, [bp.dense]: '1px' },
-    overflow: { default: null, [bp.dense]: 'hidden' },
-    clip: { default: null, [bp.dense]: 'rect(0 0 0 0)' },
+  colW: (w: string, sm: string) => ({ width: { default: w, [bp.small]: sm } }),
+  // On phones Kind and Status show their marks only; the word stays for assistive tech.
+  phoneHide: {
+    position: { default: null, [bp.small]: 'absolute' },
+    width: { default: null, [bp.small]: '1px' },
+    height: { default: null, [bp.small]: '1px' },
+    overflow: { default: null, [bp.small]: 'hidden' },
+    clip: { default: null, [bp.small]: 'rect(0 0 0 0)' },
   },
-  hideMd: { display: { default: null, [bp.narrow]: 'none' } },
+  hideMd: { display: { default: null, [bp.hideMd]: 'none' } },
   hideSm: { display: { default: null, [bp.small]: 'none' } },
   kind: { display: 'inline-flex', alignItems: 'center', gap: t.sp3, fontSize: t.fs1, color: t.fg2, whiteSpace: 'nowrap', minWidth: 0, maxWidth: '100%' },
   kindIcon: { color: t.fg3 },
@@ -135,19 +134,19 @@ const WORK_WORDS = ['Ready', 'In progress', 'In review', 'Blocked'];
 const WORK_KINDS = new Set(['Ready', 'In progress', 'In review', 'Blocked', 'Done', 'Claimed']);
 
 type Col = 'kind' | 'item' | 'status' | 'priority' | 'blockers' | 'unblocks' | 'assignee' | 'age';
-// Width in px (ITEM takes the rest), then the width under 1680px, where KIND and ASSIGNEE shrink to
-// their icon and avatar (the name stays in the accessible text) so ITEM stays readable beside the
-// standing drawer, then the width on phones (600px and under); right-aligned; the breakpoint that
-// hides the column (the design's hide-md at 900px, hide-sm at 600px; KIND also goes on phones).
-const COLS: [Col, string, number | null, number | null, number | null, boolean, 'md' | 'sm' | null][] = [
-  ['kind', 'Kind', 132, 48, 48, false, 'sm'],
-  ['item', 'Item', null, null, null, false, null],
-  ['status', 'Status', 124, 112, 112, false, null],
-  ['priority', 'Priority', 84, 92, 92, false, 'sm'],
-  ['blockers', 'Blockers', 92, 88, 64, true, null],
-  ['unblocks', 'Unblocks', 92, 92, 92, true, 'sm'],
-  ['assignee', 'Assignee', 150, 52, 52, false, 'md'],
-  ['age', 'Age', 60, 52, 52, true, 'md'],
+// The design's columns (control-plane.html colgroup): width in px (ITEM takes the rest), the width on
+// phones (600px and under, where Kind and Status show their marks only), right-aligned, and the rule
+// that hides the column: hide-md (Assignee, Age) at 1100px and under and beside the standing drawer
+// (1440 to 1799px), hide-sm (Priority, Unblocks) on phones.
+const COLS: [Col, string, number | null, number | null, boolean, 'md' | 'sm' | null][] = [
+  ['kind', 'Kind', 132, 44, false, null],
+  ['item', 'Item', null, null, false, null],
+  ['status', 'Status', 124, 44, false, null],
+  ['priority', 'Priority', 78, 78, false, 'sm'],
+  ['blockers', 'Blockers', 92, 56, true, null],
+  ['unblocks', 'Unblocks', 92, 92, true, 'sm'],
+  ['assignee', 'Assignee', 150, 150, false, 'md'],
+  ['age', 'Age', 60, 60, true, 'md'],
 ];
 const px = (n: number | null) => `${n}px`;
 
@@ -216,7 +215,7 @@ export function ItemView({
   const [asking, setAsking] = useState(false);
   const [grabErr, setGrabErr] = useState<string | null>(null);
   const body = useRef<HTMLTableSectionElement>(null);
-  const md = useMedia('(max-width: 900px)');
+  const md = useMedia('(max-width: 1100px), (min-width: 1440px) and (max-width: 1799px)');
   const sm = useMedia('(max-width: 600px)');
   const setFilter = (f: string | null) => {
     setFilterState(f);
@@ -243,7 +242,8 @@ export function ItemView({
     : sorted;
   const ready = all.filter((r) => r.st.word === 'Ready');
 
-  // At 1440px and wider the drawer is a standing column: it shows the first row until one is picked.
+  // The first row starts selected, as in the design: at 1440px and wider its packet fills the standing
+  // drawer column; below, the overlay stays shut and the highlight marks where the arrow keys start.
   const first = rows[0]?.it;
   useEffect(() => {
     if (autoSelect && !selectedId && first) onSelect?.(first, false);
@@ -303,7 +303,7 @@ export function ItemView({
     </form>
   ) : (
     <Button variant="primary" onClick={() => grab()} disabled={ready.length === 0} title={me ? `Claims as ${me}` : undefined}>
-      Grab next ready <kbd>G</kbd>
+      Grab next ready <Kbd inButton>G</Kbd>
     </Button>
   );
 
@@ -362,7 +362,7 @@ export function ItemView({
   };
   const tabRow = rows.some((r) => r.it.id === selectedId) ? selectedId : rows[0]?.it.id;
   // The group row spans the columns on screen: a span past them adds phantom columns that take width.
-  const span = COLS.filter(([, , , , , , h]) => !(h === 'md' && md) && !(h && sm)).length;
+  const span = COLS.filter(([, , , , , h]) => !(h === 'md' && md) && !(h === 'sm' && sm)).length;
   const hide = (h: 'md' | 'sm' | null) => (h === 'md' ? s.hideMd : h === 'sm' ? s.hideSm : null);
 
   return (
@@ -388,7 +388,7 @@ export function ItemView({
         )}
       </div>
       {work && (
-        <Legend label="How to read the table" xstyle={s.legend}>
+        <Legend label="How to read the table">
           <LegendTitle>Status</LegendTitle>
           <LegendItem>
             <StatusMark tone="ready" word="Ready: nothing blocks it" />
@@ -431,18 +431,18 @@ export function ItemView({
         ) : (
           <table {...stylex.props(s.table)} aria-label={title} onKeyDown={onKeyDown}>
             <colgroup>
-              {COLS.map(([c, , w, dw, sw, , h]) => (
-                <col key={c} {...stylex.props(w !== null && s.colW(px(w), px(dw), px(sw)), hide(h))} />
+              {COLS.map(([c, , w, sw, , h]) => (
+                <col key={c} {...stylex.props(w !== null && s.colW(px(w), px(sw)), hide(h))} />
               ))}
             </colgroup>
             <thead>
               <tr>
-                {COLS.map(([c, label, , , , right, h]) => {
+                {COLS.map(([c, label, , , right, h]) => {
                   const on = sort?.col === c;
                   return (
                     <th key={c} scope="col" aria-sort={on ? (sort.desc ? 'descending' : 'ascending') : undefined} {...stylex.props(s.th, hide(h))}>
                       <button type="button" onClick={() => setSort(on && sort.desc ? null : { col: c, desc: on })} {...stylex.props(s.thBtn, right && s.thR, on && s.thOn)}>
-                        <span {...stylex.props((c === 'kind' || c === 'assignee') && s.denseHide)}>{label}</span>
+                        <span {...stylex.props((c === 'kind' || c === 'status') && s.phoneHide)}>{label}</span>
                         <Icon name="i-chev" size={10} xstyle={[s.sortIcon, on && s.sortOn, on && sort.desc && s.sortDesc]} />
                       </button>
                     </th>
@@ -472,10 +472,10 @@ export function ItemView({
                       </tr>
                     )}
                     <tr data-id={it.id} tabIndex={it.id === tabRow ? 0 : -1} aria-selected={on} onClick={() => onSelect?.(it, true)} {...stylex.props(s.row, on && s.rowOn)}>
-                      <td {...stylex.props(s.td, s.hideSm)}>
+                      <td {...stylex.props(s.td)}>
                         <span {...stylex.props(s.kind)}>
                           <Icon name={kindIcon(it.kind)} size={15} xstyle={s.kindIcon} />
-                          <span {...stylex.props(x.truncate, s.denseHide)}>{it.kind}</span>
+                          <span {...stylex.props(x.truncate, s.phoneHide)}>{it.kind}</span>
                         </span>
                       </td>
                       <td {...stylex.props(s.td)}>
@@ -490,7 +490,7 @@ export function ItemView({
                         </div>
                       </td>
                       <td {...stylex.props(s.td)}>
-                        <StatusMark tone={st.tone} word={st.word} />
+                        <StatusMark tone={st.tone} word={st.word} wordStyle={s.phoneHide} />
                       </td>
                       <td {...stylex.props(s.td, s.hideSm)}>
                         <Pri p={it.priority} />
@@ -498,7 +498,7 @@ export function ItemView({
                       <td {...stylex.props(s.td, s.r, s.numCell, it.blockedBy > 0 ? s.bad : s.zero)}>{it.blockedBy}</td>
                       <td {...stylex.props(s.td, s.r, s.numCell, s.hideSm, it.unblocks > 0 ? s.good : s.zero)}>{it.unblocks}</td>
                       <td {...stylex.props(s.td, s.hideMd)}>
-                        <Who name={it.assignee} compact={s.denseHide} />
+                        <Who name={it.assignee} />
                       </td>
                       <td {...stylex.props(s.td, s.r, s.age, s.hideMd)}>{ageDays(it.createdAt, now)}</td>
                     </tr>

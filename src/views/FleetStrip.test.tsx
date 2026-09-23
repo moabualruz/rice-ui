@@ -93,7 +93,9 @@ test('a machine card draws its CPU gauge and memory and disk meters, with the wo
   expect(within(card).getByRole('img', { name: 'mkh-pc Disk 48 percent, Healthy' })).toBeInTheDocument();
   expect(card).toHaveTextContent('Watch');
   expect(card).toHaveTextContent('ci-runner');
-  expect(card).toHaveTextContent('1/2');
+  expect(card).toHaveTextContent('1 of 2 runners online.');
+  // Its runners and their queues are listed in the card.
+  expect(within(card).getByRole('img', { name: 'r1 0 jobs queued' })).toBeInTheDocument();
 });
 
 test('IO stands in for disk; a down machine reads Down; a machine with no metrics says why and links the fix', () => {
@@ -111,8 +113,11 @@ test('IO stands in for disk; a down machine reads Down; a machine with no metric
   const dark = screen.getByRole('region', { name: 'Machine dark' });
   expect(dark).toHaveTextContent('Down');
   expect(dark).toHaveTextContent('No CPU, memory or disk yet');
-  expect(dark).toHaveTextContent('1 runner.');
-  expect(within(dark).getByRole('link', { name: 'Configure metrics' })).toHaveAttribute('href', '#/config');
+  expect(dark).toHaveTextContent('1 of 1 runners online.');
+  // No metrics still draws the design's gauge and meters, marked not reported.
+  expect(within(dark).getByRole('img', { name: 'CPU not reported' })).toBeInTheDocument();
+  expect(within(dark).getByRole('img', { name: 'dark Mem not reported' })).toBeInTheDocument();
+  expect(within(dark).getByRole('link', { name: 'configure metrics' })).toHaveAttribute('href', '#/config');
 });
 
 test('an unhealthy machine with health still reads by its status; a healthy one with no metrics reads Up', () => {
@@ -120,7 +125,7 @@ test('an unhealthy machine with health still reads by its status; a healthy one 
   render(<FleetStrip cards={cards} />);
   expect(screen.getByRole('region', { name: 'Machine stale' })).toHaveTextContent('Stale');
   expect(screen.getByRole('region', { name: 'Machine fresh' })).toHaveTextContent('Up');
-  expect(screen.getByRole('region', { name: 'Machine fresh' })).toHaveTextContent('0 runners.');
+  expect(screen.getByRole('region', { name: 'Machine fresh' })).toHaveTextContent('0 of 0 runners online.');
 });
 
 test('the queues card bars each runner, counts who is online and names the offline ones', () => {

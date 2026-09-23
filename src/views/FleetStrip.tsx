@@ -86,6 +86,8 @@ const s = stylex.create({
   foot: { fontSize: t.fs1, color: t.fg3, marginTop: t.sp3, marginBottom: 0 },
   msg: { backgroundColor: t.surface, paddingBlock: t.sp5, paddingInline: t.sp6, color: t.fg2, fontSize: t.fs1, gridColumn: '1 / -1' },
   bad: { color: t.danger },
+  // A meter track with nothing reported: the empty bar the design draws.
+  empty: { display: 'block', height: '6px', borderRadius: t.rPill, backgroundColor: t.surfaceSunk, boxShadow: `inset 0 0 0 1px ${t.border}`, minWidth: '40px' },
 });
 
 const pct = (v: number | undefined) => (v === undefined ? undefined : Math.round(v * 100));
@@ -106,37 +108,43 @@ function MachineCard({ c }: { c: Extract<FleetCard, { type: 'machine' }> }) {
           {!c.healthy ? <Status tone="blocked" word={statusOf(c.m.machine).word} /> : known.length ? <Status tone={LEVEL_TONE[lv]} word={LEVEL_WORD[lv]} /> : <Status tone="ready" word="Up" />}
         </span>
       </div>
-      {known.length ? (
-        <div {...stylex.props(s.gaugeRow)}>
-          {cpu !== undefined && <Gauge value={cpu} label="CPU" size={72} />}
-          <div {...stylex.props(s.meters)}>
-            {(
-              [
-                ['Mem', mem],
-                [h.disk !== undefined ? 'Disk' : 'IO', disk],
-              ] as const
-            ).map(([l, v]) =>
-              v === undefined ? null : (
-                <span key={l} style={{ display: 'contents' }}>
-                  <span>{l}</span>
-                  <Meter value={v} label={`${c.label} ${l} ${v} percent, ${LEVEL_WORD[level(v)]}`} />
-                  <b {...stylex.props(s.mv)}>{v}%</b>
-                </span>
-              ),
-            )}
-            <span>Runners</span>
-            <span />
-            <b {...stylex.props(s.mv)}>
-              {runners.filter((r) => r.status !== 'offline').length}/{runners.length}
-            </b>
-          </div>
+      {/* The design's shape either way: a metric the backend does not report reads as a dash. */}
+      <div {...stylex.props(s.gaugeRow)}>
+        <Gauge value={cpu ?? null} label="CPU" size={72} />
+        <div {...stylex.props(s.meters)}>
+          {(
+            [
+              ['Mem', mem],
+              [h.disk !== undefined ? 'Disk' : 'IO', disk],
+            ] as const
+          ).map(([l, v]) => (
+            <span key={l} style={{ display: 'contents' }}>
+              <span>{l}</span>
+              {v === undefined ? <span {...stylex.props(s.empty)} role="img" aria-label={`${c.label} ${l} not reported`} /> : <Meter value={v} label={`${c.label} ${l} ${v} percent, ${LEVEL_WORD[level(v)]}`} />}
+              <b {...stylex.props(s.mv)}>{v === undefined ? '-' : `${v}%`}</b>
+            </span>
+          ))}
+          {/* Its runners and their queues: the runner-queues card, per machine. */}
+          {runners.slice(0, 3).map((r) => (
+            <span key={r.id} style={{ display: 'contents' }}>
+              <span {...stylex.props(x.mono, x.truncate, r.status === 'offline' && s.bad)} title={`${r.title}: ${statusOf(r).word}`}>
+                {r.title.replace(`${c.label}/`, '')}
+              </span>
+              <Meter value={((c.m.queued?.[r.id] ?? 0) / 4) * 100} label={`${r.title} ${c.m.queued?.[r.id] ?? 0} jobs queued`} flat />
+              <b {...stylex.props(s.mv)}>{c.m.queued?.[r.id] ?? 0}</b>
+            </span>
+          ))}
         </div>
-      ) : (
-        <p {...stylex.props(s.foot)}>
-          No CPU, memory or disk yet: health comes from the metrics backend. <a href="#/config" {...stylex.props(s.link)}>Configure metrics</a>. {runners.length} runner
-          {runners.length === 1 ? '' : 's'}.
-        </p>
-      )}
+      </div>
+      <p {...stylex.props(s.foot)}>
+        {runners.filter((r) => r.status !== 'offline').length} of {runners.length} runners online{runners.length > 3 ? `, ${runners.length - 3} more in Runners` : ''}.
+        {!known.length && (
+          <>
+            {' '}
+            No CPU, memory or disk yet: <a href="#/config" {...stylex.props(s.link)}>configure metrics</a>.
+          </>
+        )}
+      </p>
     </section>
   );
 }

@@ -3,18 +3,30 @@ import { expect, test, vi } from 'vitest';
 
 import { DeclareIncident, NewItem } from './Create';
 
-test('New Release creates through scaffold with a slug id, part-of the scope, and reports the id', async () => {
+test('New Release asks for the version, names and ids the release by it, part-of the scope', async () => {
   const create = vi.fn(async () => ({ applied: 2 }));
   const created = vi.fn();
   render(<NewItem kind="Release" scope="ws:curaos" create={create} onCreated={created} />);
   fireEvent.click(screen.getByRole('button', { name: 'New Release' }));
   const panel = screen.getByRole('region', { name: 'New Release' });
-  fireEvent.change(within(panel).getByLabelText('Title'), { target: { value: 'v0.4: MCP packets' } });
-  expect(within(panel).getByLabelText('Id')).toHaveAttribute('placeholder', 'release:v0-4-mcp-packets');
+  expect(within(panel).getByRole('button', { name: 'Create Release' })).toBeDisabled();
+  fireEvent.change(within(panel).getByLabelText('Version'), { target: { value: 'v0.4.0' } });
+  expect(within(panel).getByLabelText('Id')).toHaveAttribute('placeholder', 'release:v0-4-0');
   fireEvent.click(within(panel).getByRole('button', { name: 'Create Release' }));
-  await waitFor(() => expect(created).toHaveBeenCalledWith('release:v0-4-mcp-packets'));
-  expect(create).toHaveBeenCalledWith({ id: 'release:v0-4-mcp-packets', kind: 'Release', title: 'v0.4: MCP packets', project: 'ws:curaos' });
+  await waitFor(() => expect(created).toHaveBeenCalledWith('release:v0-4-0'));
+  expect(create).toHaveBeenCalledWith({ id: 'release:v0-4-0', kind: 'Release', title: 'v0.4.0', project: 'ws:curaos' });
   expect(screen.queryByRole('region', { name: 'New Release' })).toBeNull();
+});
+
+test('a Release title, when given, wins over the version', async () => {
+  const create = vi.fn(async () => ({ applied: 2 }));
+  render(<NewItem kind="Release" create={create} />);
+  fireEvent.click(screen.getByRole('button', { name: 'New Release' }));
+  const panel = screen.getByRole('region', { name: 'New Release' });
+  fireEvent.change(within(panel).getByLabelText('Version'), { target: { value: 'v0.4.0' } });
+  fireEvent.change(within(panel).getByLabelText(/^Title/), { target: { value: 'v0.4: MCP packets' } });
+  fireEvent.click(within(panel).getByRole('button', { name: 'Create Release' }));
+  await waitFor(() => expect(create).toHaveBeenCalledWith({ id: 'release:v0-4-0', kind: 'Release', title: 'v0.4: MCP packets' }));
 });
 
 test('a typed id wins, no scope sends no project, and a refusal shows the reason', async () => {

@@ -182,9 +182,10 @@ export function Rail({
           );
         })}
       </ul>
-      {groups.map((g) => (
+      {/* As the design's .rail-h:first-child, the first nav heading sits right under the tree. */}
+      {groups.map((g, gi) => (
         <div key={g} role="group" aria-label={g}>
-          <h2 {...stylex.props(x.caps, s.h)}>{g}</h2>
+          <h2 {...stylex.props(x.caps, s.h, gi === 0 && s.first)}>{g}</h2>
           <ul {...stylex.props(s.list)}>
             {nav
               .filter((n) => n.group === g)
