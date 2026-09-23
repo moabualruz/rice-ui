@@ -85,11 +85,12 @@ const s = stylex.create({
   },
   cmdkText: { flexGrow: 1, textAlign: 'start', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   field: { display: { default: 'flex', [bp.narrow]: 'none' }, alignItems: 'center' },
-  // The identity chip: the avatar alone on narrow screens.
+  // The identity chip: the avatar alone on narrow screens. Fixed width, so the bar does not shift with
+  // the length of the caller's name.
   me: {
     display: 'flex',
     alignItems: 'center',
-    maxWidth: { default: '160px', [bp.narrow]: '36px' },
+    width: { default: '160px', [bp.narrow]: '36px' },
     height: '34px',
     paddingInline: t.sp3,
     borderWidth: 0,

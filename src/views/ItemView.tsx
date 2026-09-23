@@ -459,7 +459,7 @@ export function ItemView({
                   return (
                     <th key={c} scope="col" aria-sort={on ? (sort.desc ? 'descending' : 'ascending') : undefined} {...stylex.props(s.th, hide(h))}>
                       <button type="button" onClick={() => setSort(on && sort.desc ? null : { col: c, desc: on })} {...stylex.props(s.thBtn, right && s.thR, on && s.thOn)}>
-                        <span {...stylex.props((c === 'kind' || c === 'status') && s.phoneHide)}>{label}</span>
+                        <span>{label}</span>
                         <Icon name="i-chev" size={10} xstyle={[s.sortIcon, on && s.sortOn, on && sort.desc && s.sortDesc]} />
                       </button>
                     </th>
