@@ -254,6 +254,22 @@ test('history lists the node changes; a failed people list turns Assign off with
   expect(await screen.findByRole('alert')).toHaveTextContent('Assign is off: the people list did not load');
 });
 
+test('a runner packet says why it is offline beside its status', async () => {
+  const rn: Context = { ...ctx, item: it_('rn:h1', 'Runner', 'runner-h1', 'offline'), blockers: [], related: [] };
+  render(panel({ id: 'rn:h1', load: async () => rn, why: 'machine down' }));
+  const fields = await screen.findByLabelText('Item fields');
+  expect(within(fields).getByText('machine down')).toHaveAttribute('title', 'Offline: machine down');
+});
+
+test("history shows a sync's field diffs on this node, old to new", async () => {
+  const history = async (): Promise<ChangeEvent[]> => [
+    { id: 2, ts: '2026-09-22T10:11:12Z', kind: 'sync', summary: 'sync', nodes: ['iss/1', 'iss/9'], changes: { 'iss/1': { status: { old: 'idle', new: 'offline' }, reason: { old: null, new: 'listener down' } }, 'iss/9': { title: { old: 'a', new: 'b' } } } },
+  ];
+  render(panel({ history }));
+  const diff = await screen.findByRole('list', { name: 'Field changes' });
+  expect(within(diff).getAllByRole('listitem').map((l) => l.textContent)).toEqual(['status idle → offline', 'reason none → listener down']);
+});
+
 test('a failed packet is a readable error with a retry; a late answer never replaces the current packet', async () => {
   let n = 0;
   const load = vi.fn(async () => {

@@ -236,6 +236,8 @@ const st = stylex.create({
     whiteSpace: 'nowrap',
   },
   st: { display: 'inline-flex', alignItems: 'center', gap: t.sp3, fontSize: t.fs1, fontWeight: t.fwEmph, whiteSpace: 'nowrap' },
+  why: { display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: t.sp3, rowGap: t.sp1 },
+  whyText: { fontSize: t.fs1 },
   ready: { color: t.success },
   progress: { color: t.info },
   review: { color: t.warn },
@@ -287,12 +289,23 @@ export function Badge({ icon, children }: { icon?: string; children: ReactNode }
 
 // Status is the design's status mark: shape plus colour plus word, so colour is never the only cue
 // (circle ready, half circle in progress, diamond in review, square blocked, ring done).
-// wordStyle styles the word (a table hides it on phones, keeping it for assistive tech).
-export function Status({ tone, word, wordStyle }: { tone: Tone; word: string; wordStyle?: stylex.StyleXStyles }) {
-  return (
-    <span {...stylex.props(st.st, st[tone])} data-tone={tone} title={word}>
+// wordStyle styles the word (a table hides it on phones, keeping it for assistive tech). why is the
+// reason behind the state (a runner's offlineReason): muted beside the mark, and in both tooltips.
+export function Status({ tone, word, wordStyle, why }: { tone: Tone; word: string; wordStyle?: stylex.StyleXStyles; why?: string | null }) {
+  const tip = why ? `${word}: ${why}` : word;
+  const mark = (
+    <span {...stylex.props(st.st, st[tone])} data-tone={tone} title={tip}>
       <Icon name={`s-${tone}`} size={10} />
       {wordStyle ? <span {...stylex.props(wordStyle)}>{word}</span> : word}
+    </span>
+  );
+  if (!why) return mark;
+  return (
+    <span {...stylex.props(st.why)}>
+      {mark}
+      <span title={tip} {...stylex.props(x.muted, st.whyText)}>
+        {why}
+      </span>
     </span>
   );
 }

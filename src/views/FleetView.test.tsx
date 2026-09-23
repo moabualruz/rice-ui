@@ -17,6 +17,8 @@ const fleet: FleetHealth = {
       queued: { 'agent:mkh-pc/r1': 2 },
       runnerState: {
         'agent:mkh-pc/r1': { job: { name: 'web-ci', repo: 'curaos/web', runId: '7' }, pool: 'nvme', disk: { name: 'nvme', path: '/w', freeBytes: 2e11, sizeBytes: 1e12 }, labels: ['linux', 'x64'], lastSeen: '2026-09-23T11:59:30Z' },
+        // The API serves job and disk null for an idle or offline runner (CONTRACT.md RunnerInfo).
+        'agent:mkh-pc/r2': { job: null as never, disk: null as never, labels: [], unit: 'r2.service', offlineReason: 'listener down' },
       },
       lastSeen: '2026-09-23T11:58:00Z',
       agent: { running: '0.4.1', desired: '0.4.2', drift: true },
@@ -90,6 +92,9 @@ test('Runners lists every runner with its machine, state, queue, job, pool and l
   expect(within(rows[0]).getByRole('img', { name: 'mkh-pc/r1 2 jobs queued' })).toBeInTheDocument();
   expect(rows[1]).toHaveTextContent('Offline');
   expect(rows[1]).toHaveTextContent('idle');
+  // An offline runner says why, muted beside its status and as the tooltip; a running one has no reason.
+  expect(within(rows[1]).getByText('listener down')).toHaveAttribute('title', 'Offline: listener down');
+  expect(within(rows[0]).getByText('Busy')).toHaveAttribute('title', 'Busy');
   fireEvent.click(rows[1]);
   expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'agent:mkh-pc/r2' }));
 });

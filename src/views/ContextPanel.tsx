@@ -151,7 +151,13 @@ const s = stylex.create({
   wide: { gridColumn: '2 / -1' },
   hist: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: t.sp3, fontSize: t.fs1 },
   histMeta: { color: t.fg3, fontFamily: t.fontMono },
+  diff: { listStyle: 'none', marginTop: t.sp2, marginBottom: 0, paddingInlineStart: t.sp5, display: 'grid', gap: t.sp1 },
+  old: { color: t.fg2 },
+  new: { color: t.fg, textDecoration: 'none' },
 });
+
+// shown is a field value as the history prints it: an absent one reads "none".
+const shown = (v: unknown) => (v === null || v === undefined || v === '' ? 'none' : String(v));
 
 // Knowledge kinds a worker should read before starting: listed as the gather checklist.
 const KNOWLEDGE = new Set(['ADR', 'Research', 'Plan', 'Spec']);
@@ -227,6 +233,7 @@ export function ContextPanel({
   similar = getSimilar,
   onGo,
   me: caller = '',
+  why,
 }: {
   id: string;
   onOpen?: (it: Item) => void;
@@ -242,6 +249,8 @@ export function ContextPanel({
   onGo?: (view: string, params?: Record<string, string>) => void;
   // me is the caller /api/whoami names, who Grab this item claims for.
   me?: string;
+  // why is the reason behind its state the fleet op serves (a runner's offlineReason).
+  why?: string | null;
 }) {
   const [rev, setRev] = useState(0);
   const [actErr, setActErr] = useState<string | null>(null);
@@ -367,7 +376,7 @@ export function ContextPanel({
     ['id', <span {...stylex.props(x.mono)}>{it.id}</span>],
     ['kind', it.kind],
     ['title', it.title],
-    ['status', <Status tone={st.tone} word={st.word} />],
+    ['status', <Status tone={st.tone} word={st.word} why={why} />],
     ['blockedBy', idList(blockedBy)],
     ['unblocks', unblocks.length || !it.unblocks ? idList(unblocks) : String(it.unblocks)],
     ...(it.repository ? ([['repository', <span {...stylex.props(x.mono)}>{it.repository}</span>]] as [string, React.ReactNode][]) : []),
@@ -633,14 +642,27 @@ export function ContextPanel({
             <p {...stylex.props(s.note)}>No recorded changes.</p>
           ) : (
             <ol aria-label="History" {...stylex.props(s.hist)}>
-              {events.map((e) => (
-                <li key={e.id}>
-                  <span {...stylex.props(s.histMeta)}>
-                    {e.ts.replace('T', ' ').slice(0, 16)} {e.actor || 'system'}
-                  </span>{' '}
-                  {e.summary || e.kind}
-                </li>
-              ))}
+              {events.map((e) => {
+                // The fields a sync changed on this node, each old to new.
+                const diff = Object.entries(e.changes?.[id] ?? {});
+                return (
+                  <li key={e.id}>
+                    <span {...stylex.props(s.histMeta)}>
+                      {e.ts.replace('T', ' ').slice(0, 16)} {e.actor || 'system'}
+                    </span>{' '}
+                    {e.summary || e.kind}
+                    {diff.length > 0 && (
+                      <ul aria-label="Field changes" {...stylex.props(s.diff)}>
+                        {diff.map(([k, c]) => (
+                          <li key={k}>
+                            <span {...stylex.props(s.histMeta)}>{k}</span> <del {...stylex.props(s.old)}>{shown(c.old)}</del> → <ins {...stylex.props(s.new)}>{shown(c.new)}</ins>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           ),
         )}

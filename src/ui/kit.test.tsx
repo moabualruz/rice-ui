@@ -74,6 +74,14 @@ test('Status is shape plus word; Pri, Badge and Who render their parts', () => {
   expect(screen.getByText('Unassigned')).toBeInTheDocument();
 });
 
+test('Status with a why shows the reason muted beside the mark, and both carry it as a tooltip', () => {
+  render(<Status tone="blocked" word="Offline" why="listener down" />);
+  const why = screen.getByText('listener down');
+  expect(why).toHaveAttribute('title', 'Offline: listener down');
+  expect(screen.getByText('Offline')).toHaveAttribute('title', 'Offline: listener down');
+  expect(why.parentElement).toHaveTextContent('Offlinelistener down');
+});
+
 test('Empty, Failed and Skeleton are the designed empty, error and loading states', () => {
   const retry = vi.fn();
   render(

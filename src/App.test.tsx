@@ -595,8 +595,9 @@ test('a view saved before the configured views load stays in the rail beside the
   expect(await screen.findByRole('heading', { level: 1, name: 'My frontier' })).toBeInTheDocument();
 });
 
-test('the Runners and Machines screens read the fleet, and a machine drawer shows its facts', async () => {
+test('the Runners and Machines screens read the fleet; a runner drawer says why it is offline, a machine drawer shows its facts', async () => {
   const machine = { id: 'agent:mkh-pc', kind: 'Machine', title: 'mkh-pc', status: 'up', blockedBy: 0, unblocks: 0 };
+  const down = { id: 'agent:mkh-pc-2', kind: 'Runner', title: 'mkh-pc-2', status: 'offline', blockedBy: 0, unblocks: 0 };
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
@@ -607,12 +608,15 @@ test('the Runners and Machines screens read the fleet, and a machine drawer show
             machines: [
               {
                 machine,
-                runners: [{ id: 'agent:mkh-pc-nvme-1', kind: 'Runner', title: 'mkh-pc-nvme-1', status: 'busy', blockedBy: 0, unblocks: 0 }],
+                runners: [{ id: 'agent:mkh-pc-nvme-1', kind: 'Runner', title: 'mkh-pc-nvme-1', status: 'busy', blockedBy: 0, unblocks: 0 }, down],
                 capabilities: [],
                 health: {},
                 healthy: true,
                 queued: {},
-                runnerState: { 'agent:mkh-pc-nvme-1': { tier: 'big', pool: 'nvme', labels: [], job: { repo: 'o/r' }, disk: null } },
+                runnerState: {
+                  'agent:mkh-pc-nvme-1': { tier: 'big', pool: 'nvme', labels: [], job: { repo: 'o/r' }, disk: null },
+                  'agent:mkh-pc-2': { unit: 'r2.service', labels: [], job: null, disk: null, offlineReason: 'machine down' },
+                },
                 facts: { os: 'linux', arch: 'amd64', cpuModel: 'Ryzen', cores: 32, memoryBytes: 0, cpuSingle: 1, cpuMulti: 2, disks: [], measuredAt: 't0' },
               },
             ],
@@ -621,7 +625,7 @@ test('the Runners and Machines screens read the fleet, and a machine drawer show
             pipelines: { running: 0, passed: 0, failed: 0 },
           }),
         );
-      if (url.startsWith('/api/context/')) return new Response(JSON.stringify({ item: machine, blockers: [], related: [], links: [] }));
+      if (url.startsWith('/api/context/')) return new Response(JSON.stringify({ item: url.endsWith(encodeURIComponent(down.id)) ? down : machine, blockers: [], related: [], links: [] }));
       return new Response(JSON.stringify({ items: [] }));
     }),
   );
@@ -630,6 +634,8 @@ test('the Runners and Machines screens read the fleet, and a machine drawer show
   const runners = await screen.findByRole('table', { name: 'Runners' });
   expect(runners).toHaveTextContent('big / nvme');
   expect(runners).toHaveTextContent('o/r');
+  fireEvent.click(within(runners).getAllByRole('row')[2]);
+  await waitFor(() => expect(within(screen.getByLabelText('Item fields')).getByText('machine down')).toHaveAttribute('title', 'Offline: machine down'));
   fireEvent.click(nav('Machines'));
   const machines = await screen.findByRole('table', { name: 'Machines' });
   fireEvent.click(within(machines).getAllByRole('row')[1]);

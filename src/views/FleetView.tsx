@@ -305,7 +305,7 @@ function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpe
                     <span {...stylex.props(x.mono)}>{m.machine.title}</span>
                   </td>
                   <td {...stylex.props(tb.td)}>
-                    <Status tone={st.tone} word={st.word} />
+                    <Status tone={st.tone} word={st.word} why={info?.offlineReason} />
                   </td>
                   <td {...stylex.props(tb.td)}>
                     <span {...stylex.props(s.meter)}>
