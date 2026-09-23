@@ -281,8 +281,9 @@ export default function App() {
     Promise.all([getKind('Workspace'), getKind('Repository')])
       .then(async ([ws, repos]) => setTree(scopeTree(ws, repos, await Promise.all(ws.map((w) => getKind('Repository', w.id))))))
       .catch(() => setTree([ALL]));
+    // Merged, not replaced: a view saved before this answer lands stays listed.
     loadViews()
-      .then(setViews)
+      .then((vs) => setViews((saved) => [...vs.filter((v) => !saved.some((x) => x.id === v.id)), ...saved]))
       .catch(() => setViews([]));
     loadBoards()
       .then(setBoards)

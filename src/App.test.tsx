@@ -429,3 +429,31 @@ test('after a scope change the rail and Dashboards never show the previous scope
   expect(screen.queryByText('Ready', { selector: 'dt' })).toBeNull();
   expect(nav('Issues')).not.toHaveTextContent('5');
 });
+
+// The configured views load once at startup. A view saved before that answer lands must survive it:
+// the answer adds the configured views, it does not replace the rail's list.
+test('a view saved before the configured views load stays in the rail beside them, and opens', async () => {
+  recordingApi();
+  const ok = fetch;
+  let answer!: () => void;
+  const configAnswered = new Promise<void>((r) => (answer = r));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      if (!pathOf(input).startsWith('/api/config')) return ok(input);
+      await configAnswered;
+      const views = [{ id: 'configured', title: 'Configured view', op: 'frontier' }];
+      return new Response(JSON.stringify({ mode: 'solo', isolation: 'shared', addr: ':1', storePath: 'x.db', sources: [], slos: [], views }));
+    }),
+  );
+  render(<App />);
+  fireEvent.change(screen.getByLabelText('View name'), { target: { value: 'My frontier' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save view' }));
+  const views = screen.getByRole('group', { name: 'Views' });
+  await within(views).findByRole('button', { name: 'My frontier' });
+
+  answer();
+  await within(views).findByRole('button', { name: 'Configured view' });
+  fireEvent.click(within(views).getByRole('button', { name: 'My frontier' }));
+  expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('All workspaces / My frontier');
+});
