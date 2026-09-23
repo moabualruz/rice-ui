@@ -329,3 +329,12 @@ test('a refused grab shows the reason, and with nothing ready the button is off'
   fireEvent.keyDown(window, { key: 'G' });
   expect(claim).toHaveBeenCalledTimes(1);
 });
+
+test("the view's own head actions render beside the title, on plain lists and beside Grab on the frontier", async () => {
+  const { unmount } = render(<ItemView load={async () => items} title="Releases" actions={<button>New Release</button>} />);
+  expect(await screen.findByRole('button', { name: 'New Release' })).toBeInTheDocument();
+  unmount();
+  render(<ItemView load={async () => items} frontier actions={<button>Declare incident</button>} />);
+  expect(await screen.findByRole('button', { name: 'Declare incident' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Grab next ready/ })).toBeInTheDocument();
+});

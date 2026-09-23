@@ -1,41 +1,154 @@
 import * as stylex from '@stylexjs/stylex';
+import { useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { getEvents, type ChangeEvent } from '../lib/api';
+import { bp } from '../ui/media.stylex';
+import { getEvents, type ChangeEvent, type Item } from '../lib/api';
+import { ago, shortId } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
+import { Badge, Button, Empty, Failed, Skeleton, ViewHead, Who, tb, x } from '../ui/kit';
 
-const styles = stylex.create({
-  list: { listStyle: 'none', margin: 0, padding: 0, fontFamily: t.fontBody, fontSize: t.fs2, color: t.fg },
-  row: {
-    display: 'grid',
-    gridTemplateColumns: '12rem 8rem 10rem 1fr',
-    gap: t.sp5,
-    paddingBlock: t.sp4,
-    borderBottomWidth: '1px',
-    borderBottomStyle: 'solid',
-    borderBottomColor: t.border,
+// Activity is the change log, newest first (the server orders it): who changed what, when, on which
+// nodes. The actor filter refetches that actor's trail (J9: filter Activity by an agent); the kind
+// filter narrows what is loaded. reload bumps on each live /api/watch event. load is injectable.
+const s = stylex.create({
+  bar: { display: 'flex', flexWrap: 'wrap', gap: t.sp5, alignItems: 'center', marginBottom: t.sp5 },
+  chips: { display: 'flex', flexWrap: 'wrap', gap: t.sp2 },
+  chip: {
+    borderWidth: 0,
+    paddingBlock: '1px',
+    paddingInline: t.sp3,
+    borderRadius: t.rXs,
+    backgroundColor: { default: t.surface2, [bp.hover]: { default: t.surface2, ':hover': t.border } },
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
+    fontFamily: t.fontMono,
+    fontSize: '11.5px',
+    color: t.fg,
+    cursor: 'pointer',
   },
-  muted: { color: t.fg2, fontFamily: t.fontMono },
+  time: { color: t.fg3, fontSize: t.fs1, whiteSpace: 'nowrap' },
+  more: { marginTop: t.sp5 },
 });
 
-// Activity lists the change log newest first (the server already orders it). reload bumps on each live
-// /api/watch event so the list stays current. load is injectable for tests.
-export function Activity({ load = getEvents, reload = 0 }: { load?: () => Promise<ChangeEvent[]>; reload?: number }) {
-  const { data: events, error } = useLoad(load, [load, reload], true);
+const PAGE = 50;
 
-  if (error) return <p role="alert">{error}</p>;
-  if (!events) return <p>Loading activity...</p>;
-  if (events.length === 0) return <p {...stylex.props(styles.muted)}>No activity yet.</p>;
+export function Activity({
+  load = getEvents,
+  reload = 0,
+  onOpen,
+  now = Date.now(),
+}: {
+  load?: (limit?: number, filter?: { actor?: string }) => Promise<ChangeEvent[]>;
+  reload?: number;
+  onOpen?: (it: Item) => void;
+  now?: number;
+}) {
+  const [limit, setLimit] = useState(PAGE);
+  const [actor, setActor] = useState('');
+  const [kind, setKind] = useState('');
+  const [rev, setRev] = useState(0);
+  // Actors seen so far stay offered after filtering to one of them.
+  const [actors, setActors] = useState<string[]>([]);
+  const { data: events, error } = useLoad(
+    () =>
+      load(limit, actor ? { actor } : {}).then((es) => {
+        setActors((a) => [...new Set([...a, ...es.map((e) => e.actor).filter((v): v is string => !!v)])].sort());
+        return es;
+      }),
+    [load, reload, limit, actor, rev],
+    true,
+  );
+
+  const head = <ViewHead title="Activity" sub={events ? `${events.length} changes, newest first${actor ? `, by ${actor}` : ''}.` : 'Every change to the graph, newest first.'} />;
+  if (error)
+    return (
+      <>
+        {head}
+        <Failed what="activity" error={error} retry={() => setRev((r) => r + 1)} />
+      </>
+    );
+  if (!events)
+    return (
+      <>
+        {head}
+        <Skeleton label="Loading activity" />
+      </>
+    );
+
+  const kinds = [...new Set(events.map((e) => e.kind))].sort();
+  const rows = kind ? events.filter((e) => e.kind === kind) : events;
+  const open = (id: string) => onOpen?.({ id, kind: '', title: id, status: '', blockedBy: 0, unblocks: 0 });
+
   return (
-    <ol aria-label="Activity" {...stylex.props(styles.list)}>
-      {events.map((e) => (
-        <li key={e.id} {...stylex.props(styles.row)}>
-          <span {...stylex.props(styles.muted)}>{e.ts}</span>
-          <span {...stylex.props(styles.muted)}>{e.kind}</span>
-          <span {...stylex.props(styles.muted)}>{e.actor || 'system'}</span>
-          <span>{e.summary}</span>
-        </li>
-      ))}
-    </ol>
+    <>
+      {head}
+      <div {...stylex.props(s.bar)}>
+        <select aria-label="Actor" value={actor} onChange={(e) => setActor(e.target.value)} {...stylex.props(x.select)}>
+          <option value="">Anyone</option>
+          {actors.map((a) => (
+            <option key={a}>{a}</option>
+          ))}
+        </select>
+        <select aria-label="Change kind" value={kind} onChange={(e) => setKind(e.target.value)} {...stylex.props(x.select)}>
+          <option value="">All changes</option>
+          {kinds.map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+      </div>
+      {rows.length === 0 ? (
+        <Empty title="No activity yet">Changes from syncs, agents and people show here as they happen.</Empty>
+      ) : (
+        <table {...stylex.props(tb.table)} aria-label="Activity">
+          <thead>
+            <tr>
+              {(
+                [
+                  ['When'],
+                  ['Change'],
+                  ['Who', tb.hideSm],
+                  ['Summary'],
+                  ['Nodes', tb.hideMd],
+                ] as const
+              ).map(([h, hide]) => (
+                <th key={h} scope="col" {...stylex.props(tb.th, hide)}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((e) => (
+              <tr key={e.id}>
+                <td {...stylex.props(tb.td, s.time)} title={e.ts}>
+                  {ago(e.ts, now) || e.ts}
+                </td>
+                <td {...stylex.props(tb.td)}>
+                  <Badge>{e.kind}</Badge>
+                </td>
+                <td {...stylex.props(tb.td, tb.hideSm)}>
+                  <Who name={e.actor || 'system'} />
+                </td>
+                <td {...stylex.props(tb.td, tb.t1)}>{e.summary}</td>
+                <td {...stylex.props(tb.td, tb.hideMd)}>
+                  <span {...stylex.props(s.chips)}>
+                    {(e.nodes ?? []).map((n) => (
+                      <button key={n} type="button" title={n} onClick={() => open(n)} {...stylex.props(s.chip)}>
+                        {shortId(n)}
+                      </button>
+                    ))}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {events.length >= limit && (
+        <Button xstyle={s.more} onClick={() => setLimit((l) => l + PAGE)}>
+          Load more
+        </Button>
+      )}
+    </>
   );
 }

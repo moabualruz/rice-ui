@@ -40,6 +40,7 @@ import { ReleaseView } from './views/ReleaseView';
 import { FleetStrip, fleetToCards } from './views/FleetStrip';
 import { FleetView } from './views/FleetView';
 import { SaveView, baseOf, boardNav, loadBoards, loadViews, viewNav } from './views/SavedViews';
+import { DeclareIncident, NewItem } from './views/Create';
 
 // The unified information architecture (docs/design/od/unified/DESIGN.md section 1): top bar, left rail
 // (scope tree + nav groups with counts), center view, right context drawer, bottom fleet strip, on one
@@ -340,6 +341,17 @@ export default function App() {
   const scopeTitle = scopeRow?.title ?? (scope || 'All workspaces');
   const expandedSet = expanded ?? new Set(tree.filter((r) => r.kind === 'Workspace').map((r) => r.id));
 
+  // The lists that can make a new node: Releases, the authored work kinds, and Incidents (declared).
+  const created = () => setLive((n) => n + 1);
+  const createFor = (v: string) =>
+    v === 'releases' ? (
+      <NewItem kind="Release" scope={scope} onCreated={created} />
+    ) : v === 'Issue' || v === 'Plan' || v === 'ADR' ? (
+      <NewItem kind={v} scope={scope} onCreated={created} />
+    ) : v === 'incidents' ? (
+      <DeclareIncident scope={scope} onDeclared={created} />
+    ) : undefined;
+
   let body;
   // The graph opens centred on the selection, else the scope, else the first Workspace; a scope change
   // starts it afresh (keyed), while opening a node's packet from it leaves the centre where it is.
@@ -362,7 +374,7 @@ export default function App() {
   else if (view === 'Machine' || view === 'Runner' || view === 'Pipeline')
     body = <FleetView kind={view} fleet={fleet.data} error={fleet.error} scope={scope} onOpen={(it) => open(it)} selectedId={selected?.id} />;
   else if (view === 'config') body = <Config />;
-  else if (view === 'activity') body = <Activity reload={live} />;
+  else if (view === 'activity') body = <Activity reload={live} onOpen={(it) => open(it)} />;
   else if (view === 'order') body = <Order scope={scope} onSelect={(it) => open(it)} />;
   else if (load)
     body = (
@@ -382,6 +394,7 @@ export default function App() {
           groupByRepository={scopeRow?.kind !== 'Repository'}
           frontier={view === 'frontier'}
           autoSelect={wide}
+          actions={createFor(view)}
         />
         {!nav.board && (
           <SaveView
@@ -398,7 +411,7 @@ export default function App() {
   const packet = selected ? (
     // Keyed by id: another item starts the drawer clean, with no draft carried over.
     selected.kind === 'Release' ? (
-      <ReleaseView key={selected.id} id={selected.id} onBack={() => open(null)} />
+      <ReleaseView key={selected.id} id={selected.id} onOpen={(it) => open(it)} />
     ) : (
       <ContextPanel key={selected.id} id={selected.id} onOpen={(it) => open(it)} />
     )

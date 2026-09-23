@@ -3,6 +3,10 @@ import { afterEach, expect, test, vi } from 'vitest';
 import {
   MetricsNotConfigured,
   claim,
+  declareIncident,
+  enroll,
+  gate,
+  scaffold,
   incident,
   reason,
   getContext,
@@ -218,4 +222,34 @@ test('incident posts one lifecycle action and surfaces a refusal', async () => {
   expect(await calls[0].req?.json()).toEqual({ id: 'inc:1', action: 'ack' });
   stubFetch({ status: 400, detail: 'bad', errors: [{ message: 'already resolved' }] }, 400);
   await expect(incident('inc:1', 'resolve')).rejects.toThrow('incident resolve failed: 400 already resolved');
+});
+
+test('scaffold, declareIncident, gate and enroll post their bodies and surface the refusal reason', async () => {
+  let calls = stubFetch({ applied: 2 });
+  expect(await scaffold({ id: 'rel:v1', kind: 'Release', title: 'v1', project: 'ws:a' })).toEqual({ applied: 2 });
+  expect(calls[0].path).toBe('/api/scaffold');
+  expect(await calls[0].req?.json()).toEqual({ id: 'rel:v1', kind: 'Release', title: 'v1', project: 'ws:a' });
+  stubFetch({ status: 409, detail: 'create failed', errors: [{ message: 'rel:v1 exists' }] }, 409);
+  await expect(scaffold({ id: 'rel:v1', title: 'v1' })).rejects.toThrow('create failed: 409 rel:v1 exists');
+
+  calls = stubFetch({ id: 'incident:x', kind: 'Incident', title: 'x', status: 'open', blockedBy: 0, unblocks: 0 });
+  expect(await declareIncident({ id: 'incident:x', title: 'x', severity: 'page' })).toMatchObject({ id: 'incident:x' });
+  expect(await calls[0].req?.json()).toEqual({ action: 'declare', id: 'incident:x', title: 'x', severity: 'page' });
+  stubFetch({ status: 400, detail: 'bad', errors: [{ message: 'needs occursIn' }] }, 400);
+  await expect(declareIncident({ id: 'i', title: 'x', severity: 'page' })).rejects.toThrow('declare failed: 400 needs occursIn');
+
+  calls = stubFetch({ decision: 'promote' });
+  expect(await gate('rel:v1', 1, 1)).toEqual({ decision: 'promote' });
+  expect(await calls[0].req?.json()).toEqual({ release: 'rel:v1', health: 1, minHealth: 1 });
+  stubFetch({ status: 404, detail: 'no release' }, 404);
+  await expect(gate('rel:v9', 1, 1)).rejects.toThrow('gate failed: 404 no release');
+
+  calls = stubFetch({ machine: 'agent:m', token: 't', expiresAt: 'x', person: 'p', serves: '' });
+  expect(await enroll('m')).toMatchObject({ token: 't' });
+  expect(await calls[0].req?.json()).toEqual({ machine: 'm' });
+  calls = stubFetch({ machine: 'agent:m', token: 't', expiresAt: 'x', person: 'p', serves: 'ws:a' });
+  await enroll('m', 'ws:a');
+  expect(await calls[0].req?.json()).toEqual({ machine: 'm', serves: 'ws:a' });
+  stubFetch({ status: 403, detail: 'forbidden' }, 403);
+  await expect(enroll('m')).rejects.toThrow('enroll failed: 403 forbidden');
 });

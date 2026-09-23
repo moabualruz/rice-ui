@@ -184,6 +184,7 @@ export function ItemView({
   frontier = false,
   autoSelect = false,
   claim = claimItem,
+  actions,
 }: {
   load: () => Promise<Item[]>;
   title?: string;
@@ -201,6 +202,8 @@ export function ItemView({
   frontier?: boolean;
   autoSelect?: boolean;
   claim?: (id: string, claimer: string) => Promise<unknown>;
+  // actions are the view's own head actions (New item, Declare incident), beside Grab on the frontier.
+  actions?: React.ReactNode;
 }) {
   const [rev, setRev] = useState(0);
   // keep: a live refetch (a new load) keeps the rows on screen; App keys ItemView on view and scope, so
@@ -309,8 +312,9 @@ export function ItemView({
       title={title}
       sub={items ? sub : undefined}
       actions={
-        grabber && (
+        (grabber || actions) && (
           <div {...stylex.props(s.act)}>
+            {actions}
             {grabber}
             {grabErr && (
               <p role="alert" {...stylex.props(s.msg)}>

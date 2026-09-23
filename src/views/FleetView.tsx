@@ -226,6 +226,7 @@ function Machines({ fleet, onOpen, selectedId, now, enroll }: { fleet: FleetHeal
                         </div>
                         <div {...stylex.props(tb.t2, s.nowrap)}>
                           {f.os}/{f.arch}
+                          {f.cpuMulti ? ` · CPU ${f.cpuMulti}` : ''}
                         </div>
                       </span>
                     ) : (
@@ -290,6 +291,7 @@ function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpe
                       <Icon name="k-Runner" xstyle={s.icon} />
                       <span {...stylex.props(x.mono)}>{r.title}</span>
                     </div>
+                    {info?.unit && <div {...stylex.props(tb.t2, x.mono)}>{info.unit}</div>}
                     {info?.labels?.length ? <div {...stylex.props(tb.t2)}>{info.labels.join(', ')}</div> : null}
                   </td>
                   <td {...stylex.props(tb.td, tb.hideSm)}>
@@ -305,19 +307,19 @@ function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpe
                     </span>
                   </td>
                   <td {...stylex.props(tb.td, tb.hideMd)}>
-                    {info?.job?.name ? (
+                    {info?.job?.name || info?.job?.repo ? (
                       <>
-                        <div>{info.job.name}</div>
-                        <div {...stylex.props(tb.t2)}>{info.job.repo}</div>
+                        <div>{info.job.repo}</div>
+                        <div {...stylex.props(tb.t2)}>{[info.job.name, info.job.runId && `run ${info.job.runId}`].filter(Boolean).join(' · ')}</div>
                       </>
                     ) : (
                       <span {...stylex.props(x.muted)}>idle</span>
                     )}
                   </td>
                   <td {...stylex.props(tb.td, tb.hideMd)}>
-                    {info?.pool ? (
+                    {info?.pool || info?.tier ? (
                       <>
-                        <div {...stylex.props(x.mono)}>{info.pool}</div>
+                        <div {...stylex.props(x.mono)}>{[info.tier, info.pool].filter(Boolean).join(' / ')}</div>
                         {info.disk && <div {...stylex.props(tb.t2)}>{bytes(info.disk.freeBytes)} free</div>}
                       </>
                     ) : (

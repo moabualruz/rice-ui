@@ -1,35 +1,53 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
 
 import { Activity } from './Activity';
+import type { ChangeEvent } from '../lib/api';
 
-test('lists events newest first as served', async () => {
-  render(
-    <Activity
-      load={async () => [
-        { id: 2, ts: '2026-09-22T10:01:00Z', kind: 'set-status', summary: 'set-status iss/1 = done' },
-        { id: 1, ts: '2026-09-22T10:00:00Z', kind: 'upsert-node', summary: 'upsert-node iss/1' },
-      ]}
-    />,
-  );
-  const list = await screen.findByRole('list', { name: 'Activity' });
-  const rows = within(list).getAllByRole('listitem');
-  expect(rows[0]).toHaveTextContent('set-status iss/1 = done');
-  expect(rows[1]).toHaveTextContent('upsert-node iss/1');
+const NOW = Date.parse('2026-09-22T10:05:00Z');
+const events: ChangeEvent[] = [
+  { id: 2, ts: '2026-09-22T10:01:00Z', kind: 'set-status', summary: 'set-status iss/1 = done', actor: 'person/claude', nodes: ['github:o/r:issue/7'] },
+  { id: 1, ts: '2026-09-22T10:00:00Z', kind: 'upsert-node', summary: 'upsert-node iss/1' },
+];
+const rows = () => within(screen.getByRole('table', { name: 'Activity' })).getAllByRole('row').slice(1);
+
+test('lists changes newest first as served, with when, kind, who and the nodes', async () => {
+  const open = vi.fn();
+  render(<Activity load={async () => events} onOpen={open} now={NOW} />);
+  await screen.findByRole('table', { name: 'Activity' });
+  expect(screen.getByRole('heading', { level: 1, name: 'Activity' })).toBeInTheDocument();
+  expect(rows()[0]).toHaveTextContent('4m ago');
+  expect(rows()[0]).toHaveTextContent('set-status iss/1 = done');
+  expect(rows()[0]).toHaveTextContent('person/claude');
+  // A change with no actor is the system's.
+  expect(rows()[1]).toHaveTextContent('system');
+  fireEvent.click(within(rows()[0]).getByRole('button', { name: '#7' }));
+  expect(open).toHaveBeenCalledWith({ id: 'github:o/r:issue/7', kind: '', title: 'github:o/r:issue/7', status: '', blockedBy: 0, unblocks: 0 });
 });
 
-test('shows who made each change; a change with no actor is the system', async () => {
-  render(
-    <Activity
-      load={async () => [
-        { id: 2, ts: 't2', kind: 'merge-payload', summary: 'merge-payload iss/1 priority', actor: 'person/ana', nodes: ['iss/1'] },
-        { id: 1, ts: 't1', kind: 'drill', summary: 'drill ok' },
-      ]}
-    />,
-  );
-  const rows = within(await screen.findByRole('list', { name: 'Activity' })).getAllByRole('listitem');
-  expect(rows[0]).toHaveTextContent('person/ana');
-  expect(rows[1]).toHaveTextContent('system');
+test('the actor filter refetches that actor trail; the kind filter narrows what is loaded', async () => {
+  const load = vi.fn(async (_limit?: number, f: { actor?: string } = {}) => (f.actor ? events.slice(0, 1) : events));
+  render(<Activity load={load} now={NOW} />);
+  await screen.findByRole('table', { name: 'Activity' });
+  expect(load).toHaveBeenCalledWith(50, {});
+  fireEvent.change(screen.getByLabelText('Actor'), { target: { value: 'person/claude' } });
+  await waitFor(() => expect(load).toHaveBeenLastCalledWith(50, { actor: 'person/claude' }));
+  await waitFor(() => expect(rows()).toHaveLength(1));
+  // The actor stays offered after filtering to it.
+  expect(screen.getByRole('option', { name: 'person/claude' })).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Actor'), { target: { value: '' } });
+  await waitFor(() => expect(rows()).toHaveLength(2));
+  fireEvent.change(screen.getByLabelText('Change kind'), { target: { value: 'upsert-node' } });
+  expect(rows()).toHaveLength(1);
+  expect(rows()[0]).toHaveTextContent('upsert-node iss/1');
+});
+
+test('Load more raises the limit by a page when a full page came back', async () => {
+  const page = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i, ts: 'x', kind: 'k', summary: `e${i}` }));
+  const load = vi.fn(async (limit = 50) => page(limit));
+  render(<Activity load={load} now={NOW} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Load more' }));
+  await waitFor(() => expect(load).toHaveBeenLastCalledWith(100, {}));
 });
 
 test('refetches when reload bumps', async () => {
@@ -41,13 +59,16 @@ test('refetches when reload bumps', async () => {
   await waitFor(() => expect(screen.getByText('event 2')).toBeInTheDocument());
 });
 
-test('shows an alert when events fail', async () => {
-  render(
-    <Activity
-      load={async () => {
-        throw new Error('events request failed: 500');
-      }}
-    />,
-  );
-  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('500'));
+test('an empty log, loading and a failed load with retry read as such', async () => {
+  let fail = true;
+  const load = vi.fn(async () => {
+    if (fail) throw new Error('events request failed: 500');
+    return [];
+  });
+  render(<Activity load={load} />);
+  expect(screen.getByRole('status', { name: 'Loading activity' })).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('events request failed: 500'));
+  fail = false;
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await screen.findByText('No activity yet');
 });

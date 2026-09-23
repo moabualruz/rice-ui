@@ -15,6 +15,8 @@ const FLEET_STATUS: Record<string, Status> = {
   down: { word: 'Down', tone: 'blocked', rank: 3 },
   stale: { word: 'Stale', tone: 'blocked', rank: 3 },
   offline: { word: 'Offline', tone: 'blocked', rank: 3 },
+  // A runner the manager keeps off on purpose: not a fault, so it reads as settled, not blocked.
+  stopped: { word: 'Stopped', tone: 'done', rank: 4 },
 };
 
 // Incidents follow their response lifecycle (ADR-0017): an open one needs a responder and sorts first,

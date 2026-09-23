@@ -97,7 +97,7 @@ test('shows the frontier by default and switches screens via the rail, keeping t
   expect(location.hash).toBe('#/incidents');
   expect(nav('Incidents')).toHaveAttribute('aria-current', 'page');
   fireEvent.click(nav('Config'));
-  await screen.findByText('solo');
+  await screen.findByDisplayValue('solo');
 });
 
 test('a linked view opens from the URL, and Back returns to the previous view', async () => {
@@ -317,7 +317,7 @@ test('opening another item starts the drawer clean: no draft carries over from t
   fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
   fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
 
-  fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'PullRequest' } });
+  fireEvent.click(within(screen.getByRole('group', { name: 'Kind' })).getByRole('button', { name: 'PullRequest' }));
   fireEvent.click(await screen.findByText('PullRequest one'));
   await waitFor(() => expect(drawer()).toHaveTextContent('ctx pullrequest/1'));
   expect(screen.getByLabelText('Status')).toHaveValue('open');
@@ -381,7 +381,7 @@ test('an Order row opens the drawer: a Release opens its plan, any other kind it
   fireEvent.click(nav('Order'));
   fireEvent.click(await screen.findByText('Issue one'));
   await waitFor(() => expect(drawer()).toHaveTextContent('ctx issue/1'));
-  fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'Release' } });
+  fireEvent.click(within(screen.getByRole('group', { name: 'Kind' })).getByRole('button', { name: 'Release' }));
   fireEvent.click(await screen.findByText('Release one'));
   await waitFor(() => expect(drawer()).toHaveTextContent('release plan title'));
   expect(urls).toContain('/api/release/release%2F1');

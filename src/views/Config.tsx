@@ -2,45 +2,43 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { getConfig, getDeps, putConfig, type DepStatus, type Settings } from '../lib/api';
+import { getConfig, getDeps, putConfig, type DepStatus, type Settings, type SourceInfo } from '../lib/api';
+import { Button, Empty, Failed, Skeleton, Status, ViewHead, tb, x } from '../ui/kit';
 
-const styles = stylex.create({
-  root: { fontFamily: t.fontBody, fontSize: t.fs2, color: t.fg },
-  row: {
-    display: 'flex',
-    gap: t.sp5,
-    paddingBlock: t.sp4,
-    borderBottomWidth: '1px',
-    borderBottomStyle: 'solid',
-    borderBottomColor: t.border,
-  },
-  key: { fontWeight: t.fwEmph, minWidth: '8rem' },
-  h: { fontSize: t.fs2, fontWeight: t.fwAnnounce, marginTop: t.sp8, marginBottom: t.sp4 },
-  input: {
-    fontFamily: t.fontBody,
-    fontSize: t.fs2,
-    paddingBlock: t.sp2,
-    paddingInline: t.sp4,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: t.border,
-    borderRadius: t.rSm,
-    backgroundColor: t.bg,
-    color: t.fg,
-  },
+// Config is the running configuration (no secret values) as sections: the admin key every write needs,
+// Runtime (mode, isolation, address, store), Sources (list, remove, add), Capabilities (which backend
+// each capability uses), SLOs and Saved views. Writes go through PUT /api/config, which patches only the
+// keys sent and is guarded by RICE_ADMIN_TOKEN; the key lives in component state only, never in
+// storage. The server does not hot-reload, so saved runtime fields and sources apply on the next restart.
+// load, loadDeps and save are injectable so tests make no network calls.
+const s = stylex.create({
+  section: { marginTop: t.sp8 },
+  h2: { marginTop: 0, marginBottom: t.sp3, fontFamily: t.fontDisplay, fontSize: t.fs3, fontWeight: t.fwAnnounce },
+  p: { marginTop: 0, marginBottom: t.sp5, color: t.fg2, fontSize: t.fs1, maxWidth: t.measure },
+  form: { display: 'flex', flexWrap: 'wrap', gap: t.sp5, alignItems: 'flex-end' },
+  field: { display: 'grid', gap: t.sp2, fontSize: t.fs1, color: t.fg2 },
+  hint: { color: t.fg3, fontSize: t.fs0 },
+  ok: { color: t.success, fontSize: t.fs1, marginTop: t.sp4, marginBottom: 0 },
+  bad: { color: t.danger, fontSize: t.fs1, marginTop: t.sp4, marginBottom: 0 },
 });
 
-const EDITABLE = [
+const RUNTIME = [
   ['mode', 'Mode'],
   ['isolation', 'Isolation'],
   ['addr', 'Address'],
   ['storePath', 'Store'],
 ] as const;
+const KINDS = ['github', 'gitlab', 'vikunja', 'declarative', 'gitea', 'forgejo'];
+const blank = { name: '', kind: 'github', repo: '', endpoint: '', tokenEnv: '' };
 
-// Config shows the running configuration (no secret values) and an edit form that saves the edited keys
-// through PUT /api/config, guarded by the admin key (RICE_ADMIN_TOKEN, never the ingest token); saved
-// values apply on the next restart. The key lives in component state only, never in storage. load and
-// save are injectable so tests make no network calls.
+type Msg = { ok: boolean; text: string } | null;
+const note = (m: Msg) =>
+  m && (
+    <p role={m.ok ? 'status' : 'alert'} {...stylex.props(m.ok ? s.ok : s.bad)}>
+      {m.text}
+    </p>
+  );
+
 export function Config({
   load = getConfig,
   loadDeps = getDeps,
@@ -53,11 +51,15 @@ export function Config({
   const [cfg, setCfg] = useState<Settings | null>(null);
   const [draft, setDraft] = useState<Settings | null>(null);
   const [token, setToken] = useState('');
-  const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [runMsg, setRunMsg] = useState<Msg>(null);
+  const [srcMsg, setSrcMsg] = useState<Msg>(null);
+  const [add, setAdd] = useState(blank);
   const [deps, setDeps] = useState<DepStatus[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [rev, setRev] = useState(0);
 
   useEffect(() => {
+    setError(null);
     load()
       .then((c) => {
         setCfg(c);
@@ -67,76 +69,265 @@ export function Config({
     loadDeps()
       .then(setDeps)
       .catch(() => setDeps([])); // the capability report is supplementary; config still renders
-  }, [load, loadDeps]);
+  }, [load, loadDeps, rev]);
 
-  if (error) return <p role="alert">{error}</p>;
-  if (!cfg || !draft) return <p>Loading configuration...</p>;
+  const head = <ViewHead title="Config" sub="The running configuration, without secret values. Writes patch the config file." />;
+  if (error)
+    return (
+      <>
+        {head}
+        <Failed what="the configuration" error={error} retry={() => setRev((r) => r + 1)} />
+      </>
+    );
+  if (!cfg || !draft)
+    return (
+      <>
+        {head}
+        <Skeleton label="Loading configuration" />
+      </>
+    );
 
-  const submit = (e: React.FormEvent) => {
+  const fail = (set: (m: Msg) => void) => (e: unknown) => set({ ok: false, text: String(e).replace(/^Error: /, '') });
+  // Send only what was edited: echoing the served (possibly env-overridden) values back would write them.
+  const saveRuntime = (e: React.FormEvent) => {
     e.preventDefault();
-    setSaveMsg(null);
-    // Send only what was edited: PUT patches the file, and echoing the served (possibly env-overridden)
-    // values back would write them into it.
-    const patch = Object.fromEntries(EDITABLE.filter(([k]) => draft[k] !== cfg[k]).map(([k]) => [k, draft[k]]));
+    setRunMsg(null);
+    const patch = Object.fromEntries(RUNTIME.filter(([k]) => draft[k] !== cfg[k]).map(([k]) => [k, draft[k]]));
     save(patch, token)
-      .then(() => setSaveMsg({ ok: true, text: 'Saved; applies on the next restart.' }))
-      .catch((err) => setSaveMsg({ ok: false, text: String(err) }));
+      .then(() => {
+        setCfg(draft);
+        setRunMsg({ ok: true, text: 'Saved; runtime fields apply on the next restart.' });
+      })
+      .catch(fail(setRunMsg));
   };
-
-  const rows: [string, string][] = [
-    ['Mode', cfg.mode],
-    ['Isolation', cfg.isolation],
-    ['Address', cfg.addr],
-    ['Store', cfg.storePath],
-    ['Sources', (cfg.sources ?? []).map((s) => `${s.name} (${s.kind}: ${s.repo || s.endpoint || ''})`).join(', ') || 'none'],
-  ];
+  // The sources list is replaced whole: PUT takes the list it is sent.
+  const saveSources = (sources: SourceInfo[]) => {
+    setSrcMsg(null);
+    return save({ sources }, token)
+      .then(() => {
+        setCfg({ ...cfg, sources });
+        setDraft({ ...draft, sources });
+        setSrcMsg({ ok: true, text: 'Saved; sources apply on the next restart (the server does not reload them live yet).' });
+        return true;
+      })
+      .catch((e) => {
+        fail(setSrcMsg)(e);
+        return false;
+      });
+  };
+  const newSource: SourceInfo = {
+    name: add.name.trim(),
+    kind: add.kind,
+    repo: add.repo.trim(),
+    ...(add.endpoint.trim() && { endpoint: add.endpoint.trim() }),
+    ...(add.tokenEnv.trim() && { tokenEnv: add.tokenEnv.trim() }),
+  };
+  const locked = !token;
+  const lockHint = locked ? 'Enter the admin key first' : undefined;
 
   return (
-    <div {...stylex.props(styles.root)}>
-      <dl>
-        {rows.map(([k, v]) => (
-          <div key={k} {...stylex.props(styles.row)}>
-            <dt {...stylex.props(styles.key)}>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <h3 {...stylex.props(styles.h)}>Edit</h3>
-      <form aria-label="Edit configuration" onSubmit={submit}>
-        {EDITABLE.map(([k, label]) => (
-          <label key={k} {...stylex.props(styles.row)}>
-            <span {...stylex.props(styles.key)}>{label}</span>
-            <input {...stylex.props(styles.input)} value={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} />
-          </label>
-        ))}
-        <label {...stylex.props(styles.row)}>
-          <span {...stylex.props(styles.key)}>Admin key</span>
-          <input
-            type="password"
-            autoComplete="off"
-            {...stylex.props(styles.input)}
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-          />
+    <>
+      {head}
+      <section {...stylex.props(x.frame)} aria-labelledby="cfg-key">
+        <h2 id="cfg-key" {...stylex.props(s.h2)}>
+          Admin key
+        </h2>
+        <p {...stylex.props(s.p)}>Every write goes through PUT /api/config with the deployment's RICE_ADMIN_TOKEN. The key stays on this page only; it is never stored.</p>
+        <label {...stylex.props(s.field)}>
+          Admin key
+          <input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} {...stylex.props(x.input)} />
         </label>
-        <button type="submit" {...stylex.props(styles.input)} disabled={!token}>
-          Save
-        </button>
-        {saveMsg && <p role={saveMsg.ok ? 'status' : 'alert'}>{saveMsg.text}</p>}
-      </form>
-      {deps.length > 0 && (
-        <>
-          <h3 {...stylex.props(styles.h)}>Capabilities</h3>
-          <dl aria-label="Capabilities">
-            {deps.map((d) => (
-              <div key={d.capability} {...stylex.props(styles.row)}>
-                <dt {...stylex.props(styles.key)}>{d.capability}</dt>
-                <dd>{`${d.chosen || 'unavailable'} (${d.mode}): ${d.reason}`}</dd>
-              </div>
-            ))}
-          </dl>
-        </>
-      )}
-    </div>
+      </section>
+
+      <section {...stylex.props(s.section)} aria-labelledby="cfg-run">
+        <h2 id="cfg-run" {...stylex.props(s.h2)}>
+          Runtime
+        </h2>
+        <p {...stylex.props(s.p)}>Only the fields you change are sent. They apply on the next restart.</p>
+        <form aria-label="Edit runtime" onSubmit={saveRuntime} {...stylex.props(s.form)}>
+          {RUNTIME.map(([k, label]) => (
+            <label key={k} {...stylex.props(s.field)}>
+              {label}
+              <input value={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} {...stylex.props(x.input)} />
+            </label>
+          ))}
+          <Button type="submit" variant="primary" disabled={locked} title={lockHint}>
+            Save runtime
+          </Button>
+        </form>
+        {note(runMsg)}
+      </section>
+
+      <section {...stylex.props(s.section)} aria-labelledby="cfg-src">
+        <h2 id="cfg-src" {...stylex.props(s.h2)}>
+          Sources
+        </h2>
+        <p {...stylex.props(s.p)}>Where rice-observe syncs work from. Tokens are named by environment variable; their values never go in the config.</p>
+        {cfg.sources.length === 0 ? (
+          <Empty title="No sources configured">Add a forge or tracker below to start syncing its issues and pull requests.</Empty>
+        ) : (
+          <table {...stylex.props(tb.table)} aria-label="Sources">
+            <thead>
+              <tr>
+                {['Name', 'Kind', 'Repository or endpoint', 'Token env', 'Webhook secret env', 'Scope', ''].map((h, i) => (
+                  <th key={i} scope="col" {...stylex.props(tb.th, i > 2 && i < 6 && tb.hideMd)}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {cfg.sources.map((src) => (
+                <tr key={src.name}>
+                  <td {...stylex.props(tb.td, x.mono)}>{src.name}</td>
+                  <td {...stylex.props(tb.td)}>{src.kind}</td>
+                  <td {...stylex.props(tb.td, x.mono)}>{src.repo || src.endpoint || '-'}</td>
+                  <td {...stylex.props(tb.td, tb.hideMd, x.mono)}>{src.tokenEnv || '-'}</td>
+                  <td {...stylex.props(tb.td, tb.hideMd, x.mono)}>{src.webhookSecretEnv || '-'}</td>
+                  <td {...stylex.props(tb.td, tb.hideMd, x.mono)}>{src.scope || '-'}</td>
+                  <td {...stylex.props(tb.td, tb.r)}>
+                    <Button small variant="danger" disabled={locked} title={lockHint} aria-label={`Remove ${src.name}`} onClick={() => void saveSources(cfg.sources.filter((o) => o.name !== src.name))}>
+                      Remove
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <form
+          aria-label="Add source"
+          {...stylex.props(s.form, s.section)}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void saveSources([...cfg.sources, newSource]).then((ok) => ok && setAdd(blank));
+          }}
+        >
+          <label {...stylex.props(s.field)}>
+            Name
+            <input value={add.name} onChange={(e) => setAdd({ ...add, name: e.target.value })} {...stylex.props(x.input)} />
+          </label>
+          <label {...stylex.props(s.field)}>
+            Kind
+            <select value={add.kind} onChange={(e) => setAdd({ ...add, kind: e.target.value })} {...stylex.props(x.select)}>
+              {KINDS.map((k) => (
+                <option key={k}>{k}</option>
+              ))}
+            </select>
+          </label>
+          <label {...stylex.props(s.field)}>
+            Repository
+            <input value={add.repo} placeholder="owner/name or base URL" onChange={(e) => setAdd({ ...add, repo: e.target.value })} {...stylex.props(x.input)} />
+          </label>
+          <label {...stylex.props(s.field)}>
+            Endpoint (optional)
+            <input value={add.endpoint} onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} />
+          </label>
+          <label {...stylex.props(s.field)}>
+            Token env (optional)
+            <input value={add.tokenEnv} placeholder="RICE_SOURCE_NAME_TOKEN" onChange={(e) => setAdd({ ...add, tokenEnv: e.target.value })} {...stylex.props(x.input)} />
+            <span {...stylex.props(s.hint)}>The variable's name only; set its value on the server.</span>
+          </label>
+          <Button type="submit" variant="primary" disabled={locked || !newSource.name || cfg.sources.some((o) => o.name === newSource.name)} title={lockHint}>
+            Add source
+          </Button>
+        </form>
+        {note(srcMsg)}
+      </section>
+
+      <section {...stylex.props(s.section)} aria-labelledby="cfg-cap">
+        <h2 id="cfg-cap" {...stylex.props(s.h2)}>
+          Capabilities
+        </h2>
+        {deps.length === 0 ? (
+          <Empty title="No capability report">The dependency report (rice-observe doctor) did not load.</Empty>
+        ) : (
+          <table {...stylex.props(tb.table)} aria-label="Capabilities">
+            <thead>
+              <tr>
+                {['Capability', 'Backend', 'Mode', 'Why'].map((h, i) => (
+                  <th key={h} scope="col" {...stylex.props(tb.th, i > 1 && tb.hideSm)}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {deps.map((d) => (
+                <tr key={d.capability}>
+                  <td {...stylex.props(tb.td, x.mono)}>{d.capability}</td>
+                  <td {...stylex.props(tb.td)}>{d.chosen && !d.failed ? <Status tone="ready" word={d.chosen} /> : <Status tone="blocked" word={d.chosen || 'unavailable'} />}</td>
+                  <td {...stylex.props(tb.td, tb.hideSm)}>{d.mode}</td>
+                  <td {...stylex.props(tb.td, tb.hideSm)}>{d.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section {...stylex.props(s.section)} aria-labelledby="cfg-slo">
+        <h2 id="cfg-slo" {...stylex.props(s.h2)}>
+          SLOs
+        </h2>
+        {cfg.slos.length === 0 ? (
+          <Empty title="No SLOs">Add objectives under slos: in the config file; each rolls an error budget onto its target.</Empty>
+        ) : (
+          <table {...stylex.props(tb.table)} aria-label="SLOs">
+            <thead>
+              <tr>
+                {['SLO', 'Target', 'Objective', 'Window'].map((h) => (
+                  <th key={h} scope="col" {...stylex.props(tb.th)}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {cfg.slos.map((o) => (
+                <tr key={o.id}>
+                  <td {...stylex.props(tb.td, x.mono)}>{o.id}</td>
+                  <td {...stylex.props(tb.td, x.mono)}>{o.target}</td>
+                  <td {...stylex.props(tb.td)}>{o.objective}</td>
+                  <td {...stylex.props(tb.td)}>{o.window}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section {...stylex.props(s.section)} aria-labelledby="cfg-views">
+        <h2 id="cfg-views" {...stylex.props(s.h2)}>
+          Saved views
+        </h2>
+        {cfg.views.length === 0 ? (
+          <Empty title="No saved views">Save any list with "Save as view" below it; it joins the rail under Views.</Empty>
+        ) : (
+          <table {...stylex.props(tb.table)} aria-label="Saved views">
+            <thead>
+              <tr>
+                {['View', 'Op', 'Kind', 'Scope', 'Status'].map((h) => (
+                  <th key={h} scope="col" {...stylex.props(tb.th)}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {cfg.views.map((v) => (
+                <tr key={v.id}>
+                  <td {...stylex.props(tb.td)}>{v.title}</td>
+                  <td {...stylex.props(tb.td, x.mono)}>{v.op}</td>
+                  <td {...stylex.props(tb.td)}>{v.kind || '-'}</td>
+                  <td {...stylex.props(tb.td, x.mono)}>{v.scope || '-'}</td>
+                  <td {...stylex.props(tb.td)}>{v.status || '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </>
   );
 }

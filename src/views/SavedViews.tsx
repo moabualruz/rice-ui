@@ -3,25 +3,18 @@ import { useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { getConfig, getContext, getKind, listOp, saveView, type Item, type ListOp, type SavedView } from '../lib/api';
+import { Button, x } from '../ui/kit';
 
 // Saved views are config (`views:`, research 22; a board is a saved View, ADR-0006): each runs one list
 // op, optionally pinned to a scope and kind, and opens with its status filter preset. The rail lists
 // them under Views after the built-ins; SaveView saves the open list as one.
 const styles = stylex.create({
-  root: { marginTop: t.sp8, fontFamily: t.fontBody, fontSize: t.fs2, color: t.fg2 },
-  form: { display: 'flex', gap: t.sp4, alignItems: 'center', flexWrap: 'wrap', marginTop: t.sp4 },
-  input: {
-    fontFamily: t.fontBody,
-    fontSize: t.fs2,
-    paddingBlock: t.sp2,
-    paddingInline: t.sp4,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: t.border,
-    borderRadius: t.rSm,
-    backgroundColor: t.bg,
-    color: t.fg,
-  },
+  root: { marginTop: t.sp8, color: t.fg2, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: t.border, paddingTop: t.sp5 },
+  summary: { cursor: 'pointer' },
+  form: { display: 'flex', gap: t.sp4, alignItems: 'center', flexWrap: 'wrap', marginTop: t.sp5 },
+  label: { display: 'flex', alignItems: 'center', gap: t.sp4, fontSize: t.fs1 },
+  msg: { margin: 0, fontSize: t.fs1, color: t.success },
+  bad: { color: t.danger },
 });
 
 export const loadViews = async (): Promise<SavedView[]> => (await getConfig()).views ?? [];
@@ -115,16 +108,20 @@ export function SaveView({
 
   return (
     <details {...stylex.props(styles.root)}>
-      <summary>Save as view</summary>
+      <summary {...stylex.props(x.caps, styles.summary)}>Save as view</summary>
       <form aria-label="Save view" onSubmit={submit} {...stylex.props(styles.form)}>
-        <label>
-          View name{' '}
-          <input {...stylex.props(styles.input)} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <label {...stylex.props(styles.label)}>
+          View name
+          <input {...stylex.props(x.input)} value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
-        <button type="submit" {...stylex.props(styles.input)} disabled={!slug(title)}>
+        <Button type="submit" variant="primary" disabled={!slug(title)}>
           Save view
-        </button>
-        {msg && <p role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+        </Button>
+        {msg && (
+          <p role={msg.ok ? 'status' : 'alert'} {...stylex.props(styles.msg, !msg.ok && styles.bad)}>
+            {msg.text.replace(/^Error: /, '')}
+          </p>
+        )}
       </form>
     </details>
   );

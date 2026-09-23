@@ -202,6 +202,29 @@ export async function mutate(mutations: Mutation[]): Promise<{ applied: number }
   return { applied: body.applied };
 }
 
+// scaffold creates one work node (an Issue unless kind says otherwise), optionally part-of a project or
+// workspace, implementing a plan or targeting a release; a refused request throws with the reason.
+export async function scaffold(req: S['ScaffoldRequest']): Promise<S['MutateResult']> {
+  const { data: body, error, response } = await client.POST('/api/scaffold', { body: req });
+  if (!body) throw new Error(`create failed: ${response.status} ${reason(error)}`);
+  return body;
+}
+
+// declareIncident opens an Incident (what is degraded, a severity, the affected nodes).
+export async function declareIncident(req: { id: string; title: string; severity: string; occursIn?: string[] }): Promise<Item> {
+  const { data: body, error, response } = await client.POST('/api/incidents', { body: { action: 'declare', ...req } });
+  if (!body) throw new Error(`declare failed: ${response.status} ${reason(error)}`);
+  return body;
+}
+
+// gate asks the release gate whether a Release may be promoted at a health scalar: promote when health
+// is at or above minHealth, else rollback.
+export async function gate(release: string, health: number, minHealth: number): Promise<S['GateResult']> {
+  const { data: body, error, response } = await client.POST('/api/release/gate', { body: { release, health, minHealth } });
+  if (!body) throw new Error(`gate failed: ${response.status} ${reason(error)}`);
+  return body;
+}
+
 // enroll mints a machine's one-time agent enrollment token (and its metrics key), optionally serving a
 // project or workspace; re-enrolling revokes the old token.
 export async function enroll(machine: string, serves = ''): Promise<S['EnrollResult']> {
