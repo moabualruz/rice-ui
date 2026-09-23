@@ -110,6 +110,30 @@ test('each source shows its sync health and where its token lives', async () => 
   expect(await row('none')).toHaveTextContent('not synced yet');
 });
 
+test('each forge identity shows a read-only budget line: what is left, when it resets, and why its sources wait', async () => {
+  const identities = [
+    { identity: 'installation:139399798', limit: 12500, remaining: 12000, reset: '2026-09-23T12:30:00Z', usedThisHour: 7, low: false },
+    { identity: 'installation:164184857', limit: 5000, remaining: 200, reset: '2026-09-23T12:10:00Z', usedThisHour: 0, low: true },
+    { identity: 'token:RICE_GITHUB_TOKEN', limit: 5000, remaining: 4000, backoffUntil: '2026-09-23T12:00:45Z', usedThisHour: 0, low: true },
+    { identity: 'anonymous', limit: 0, remaining: -1, usedThisHour: 0, low: false },
+  ];
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={async () => ({ ...(await health()), identities })} now={now} />);
+  const list = await screen.findByRole('list', { name: 'Rate budgets' });
+  const lines = within(list).getAllByRole('listitem').map((li) => li.textContent);
+  expect(lines).toEqual([
+    'installation:139399798 12000 of 12500 left, resets in 30m',
+    'installation:164184857 200 of 5000 left, resets in 10m; low: its sources wait for the reset',
+    'token:RICE_GITHUB_TOKEN 4000 of 5000 left; backed off for 45s',
+    'anonymous not reported yet',
+  ]);
+});
+
+test('no identity reported means no budget list', async () => {
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} now={now} />);
+  await screen.findByRole('table', { name: 'Sources' });
+  expect(screen.queryByRole('list', { name: 'Rate budgets' })).toBeNull();
+});
+
 test('adding a source sends the typed token once, clears it at once, and lists the saved entry by its vault reference', async () => {
   let answer: (v: unknown) => void = () => {};
   const add = vi.fn(() => new Promise<never>((res) => (answer = res as (v: unknown) => void)));
