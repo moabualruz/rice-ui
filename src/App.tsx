@@ -39,6 +39,7 @@ import { GraphExplorer } from './views/GraphExplorer';
 import { Dashboards } from './views/Dashboards';
 import { ReleaseView } from './views/ReleaseView';
 import { FleetStrip, fleetToCards } from './views/FleetStrip';
+import { StatusLine } from './shell/StatusLine';
 import { FleetView } from './views/FleetView';
 import { MachineFacts } from './views/FleetTables';
 import { SaveView, baseOf, boardNav, loadBoards, loadViews, viewNav } from './views/SavedViews';
@@ -101,6 +102,8 @@ const s = stylex.create({
   scrimWide: { display: { default: 'none', [bp.belowWide]: 'block' } },
   scrimNarrow: { display: { default: 'none', [bp.narrow]: 'block' } },
   fleet: { gridColumn: '1 / -1', minWidth: 0, backgroundColor: t.border },
+  // The terminal theme adds its status line under the fleet strip.
+  withStatus: { gridTemplateRows: `${t.topH} minmax(0, 1fr) auto auto` },
   stale: {
     display: 'flex',
     alignItems: 'center',
@@ -458,7 +461,7 @@ export default function App() {
   );
 
   return (
-    <div {...stylex.props(s.app)}>
+    <div {...stylex.props(s.app, pref.theme === 'terminal' && s.withStatus)}>
       <IconSprite />
       <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} search={search} onPick={(it) => open(it)} scopes={tree} onScope={changeScope} suggest={suggest} />
       <TopBar
@@ -514,6 +517,7 @@ export default function App() {
       <footer aria-label="Fleet" {...stylex.props(s.fleet)}>
         <FleetStrip cards={fleet.data && fleetToCards(fleet.data)} error={fleet.error} links={fleet.data?.links} />
       </footer>
+      {pref.theme === 'terminal' && <StatusLine mode={paletteOpen ? 'SEARCH' : 'NORMAL'} ready={st?.frontierSize} blocked={st?.blocked} selected={selected?.id} />}
     </div>
   );
 }

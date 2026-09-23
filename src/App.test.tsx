@@ -126,6 +126,22 @@ test('a linked view opens from the URL, and Back returns to the previous view', 
   expect(location.hash).toBe('#/adapters');
 });
 
+test('the terminal theme adds its status line with the scope counts and mode; other themes do not', async () => {
+  recordingApi();
+  const { unmount } = render(<App />);
+  await screen.findByRole('treeitem', { name: /Workspace one/ });
+  expect(screen.queryByRole('status', { name: 'Status line' })).toBeNull();
+  unmount();
+  localStorage.setItem('rice.theme', 'terminal');
+  recordingApi();
+  render(<App />);
+  const bar = await screen.findByRole('status', { name: 'Status line' });
+  await waitFor(() => expect(bar).toHaveTextContent('NORMALfrontier 2 ready · 0 blocked'));
+  fireEvent.keyDown(window, { key: '/' });
+  await waitFor(() => expect(bar).toHaveTextContent('SEARCH'));
+  localStorage.removeItem('rice.theme');
+});
+
 test('the shell has the unified regions and nav groups', async () => {
   recordingApi();
   render(<App />);
