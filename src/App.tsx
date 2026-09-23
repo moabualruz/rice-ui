@@ -17,6 +17,7 @@ import {
   watch,
   saveScope,
   searchItems,
+  whoami,
   type Item,
   type SavedView,
   type Stats,
@@ -24,7 +25,7 @@ import {
 import { applyTheme, loadThemePref, type ThemePref } from './lib/theme';
 import { useLoad } from './lib/useLoad';
 import { useMedia } from './lib/useMedia';
-import { IconSprite } from './ui/Icon';
+import { Icon, IconSprite } from './ui/Icon';
 import { Empty, IconButton } from './ui/kit';
 import { TopBar, type Crumb } from './shell/TopBar';
 import { Rail, type NavEntry, type ScopeRow } from './shell/Rail';
@@ -42,6 +43,7 @@ import { FleetView } from './views/FleetView';
 import { MachineFacts } from './views/FleetTables';
 import { SaveView, baseOf, boardNav, loadBoards, loadViews, viewNav } from './views/SavedViews';
 import { DeclareIncident, NewItem } from './views/Create';
+import { Access } from './views/Access';
 
 // The unified information architecture (docs/design/od/unified/DESIGN.md section 1): top bar, left rail
 // (scope tree + nav groups with counts), center view, right context drawer, bottom fleet strip, on one
@@ -99,6 +101,21 @@ const s = stylex.create({
   scrimWide: { display: { default: 'none', [bp.belowWide]: 'block' } },
   scrimNarrow: { display: { default: 'none', [bp.narrow]: 'block' } },
   fleet: { gridColumn: '1 / -1', minWidth: 0, backgroundColor: t.border },
+  stale: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: t.sp4,
+    marginTop: t.sp6,
+    marginBottom: 0,
+    paddingBlock: t.sp4,
+    paddingInline: t.sp5,
+    borderRadius: t.rMd,
+    backgroundColor: t.warnSoft,
+    boxShadow: `inset 0 0 0 1px ${t.warn}`,
+    color: t.fg,
+    fontSize: t.fs1,
+  },
+  staleLink: { color: t.accentText },
 });
 
 // A rail entry. kind names the node kind the entry lists, which is also what its count tallies.
@@ -137,6 +154,7 @@ export const NAV: Nav[] = [
   entity('Pipeline', 'Pipelines', 'Fleet'),
   { id: 'adapters', label: 'Adapters', group: 'System', icon: 'k-Adapter', load: getAdapters, empty: 'No adapters registered', kind: 'Adapter' },
   { id: 'activity', label: 'Activity', group: 'System', icon: 'i-activity' },
+  { id: 'access', label: 'Access', group: 'System', icon: 'k-Team' },
   { id: 'config', label: 'Config', group: 'System', icon: 'i-config' },
 ];
 const GROUPS = ['Views', 'Entities', 'Signals', 'Fleet', 'System'];
@@ -323,6 +341,8 @@ export default function App() {
   }, [tree, live]);
 
   const fleet = useLoad(getFleetHealth, [live], true);
+  // Who the server attributes this session's writes to (GET /api/whoami).
+  const me = useLoad(whoami, [], true).data;
   // Graph counts for the scope: the rail's counts and the Dashboards tiles. A live refresh keeps the
   // counts on screen; a scope change drops them, since each answer is tagged with its scope.
   const stats = useLoad(() => getStats(scope).then((d) => ({ scope, d })), [scope, live], true);
@@ -366,7 +386,7 @@ export default function App() {
         error={stats.error}
         fleet={fleet.data}
         scopeTitle={scopeTitle}
-        scoped={!!scope}
+        scope={scope}
         onOpen={(it) => open(it)}
         onDrill={(v, f) => {
           setDrill(f ? { view: v, filter: f } : null);
@@ -377,6 +397,7 @@ export default function App() {
   else if (view === 'Machine' || view === 'Runner' || view === 'Pipeline')
     body = <FleetView kind={view} fleet={fleet.data} error={fleet.error} scope={scope} onOpen={(it) => open(it)} selectedId={selected?.id} />;
   else if (view === 'config') body = <Config />;
+  else if (view === 'access') body = <Access scope={scope} scopeTitle={scopeTitle} me={me} />;
   else if (view === 'activity') body = <Activity reload={live} onOpen={(it) => open(it)} />;
   else if (view === 'order') body = <Order scope={scope} onSelect={(it) => open(it)} />;
   else if (load)
@@ -397,6 +418,8 @@ export default function App() {
           groupByRepository={scopeRow?.kind !== 'Repository'}
           frontier={view === 'frontier'}
           autoSelect
+          scope={scope}
+          me={me?.person ?? ''}
           actions={createFor(view)}
         />
         {!nav.board && (
@@ -419,7 +442,7 @@ export default function App() {
       <ReleaseView key={selected.id} id={selected.id} onOpen={(it) => open(it)} />
     ) : (
       <>
-        <ContextPanel key={selected.id} id={selected.id} onOpen={(it) => open(it)} />
+        <ContextPanel key={selected.id} id={selected.id} onOpen={(it) => open(it)} me={me?.person ?? ''} />
         {selectedMachine && <MachineFacts m={selectedMachine} />}
       </>
     )
@@ -440,6 +463,8 @@ export default function App() {
         railOpen={railOpen}
         onRail={() => setRailOpen((o) => !o)}
         onHome={() => go('frontier')}
+        me={me}
+        onMe={() => go('access')}
       />
       <Rail
         open={railOpen}
@@ -456,7 +481,22 @@ export default function App() {
       />
       {railOpen && <button type="button" aria-label="Close navigation" tabIndex={-1} onClick={() => setRailOpen(false)} {...stylex.props(s.scrim, s.scrimNarrow)} />}
 
-      <main {...stylex.props(s.main)}>{body}</main>
+      <main {...stylex.props(s.main)}>
+        {/* A source whose last sync failed or aged out: its items may be out of date, so every view says so. */}
+        {!!st?.staleSources?.length && (
+          <p role="status" {...stylex.props(s.stale)}>
+            <Icon name="i-alert" />
+            <span>
+              Sync is stale for {st.staleSources.join(', ')}: what it mirrors may be out of date.{' '}
+              <a href="#/config" {...stylex.props(s.staleLink)}>
+                See its sync health in Config
+              </a>
+              .
+            </span>
+          </p>
+        )}
+        {body}
+      </main>
 
       {drawerOpen && <button type="button" aria-label="Close packet overlay" tabIndex={-1} onClick={() => setDrawerOpen(false)} {...stylex.props(s.scrim, s.scrimWide)} />}
       <aside aria-label="Context packet" inert={!wide && !drawerOpen} {...stylex.props(s.drawer, drawerOpen && s.drawerOpen)}>

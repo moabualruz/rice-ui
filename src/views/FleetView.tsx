@@ -81,12 +81,16 @@ function machineState(m: Machine) {
   return <Status tone={LEVEL_TONE[lv]} word={LEVEL_WORD[lv]} />;
 }
 
-function EnrollPanel({ onClose, enroll }: { onClose: () => void; enroll: (machine: string, serves: string) => Promise<{ token: string; machine: string; expiresAt: string; metricsKey?: string }> }) {
+function EnrollPanel({ onClose, enroll }: { onClose: () => void; enroll: (machine: string, serves: string) => Promise<{ token: string; machine: string; expiresAt: string; metricsKey?: string; install?: string }> }) {
   const [machine, setMachine] = useState('');
   const [serves, setServes] = useState('');
-  const [result, setResult] = useState<{ token: string; machine: string; expiresAt: string; metricsKey?: string } | null>(null);
+  const [result, setResult] = useState<{ token: string; machine: string; expiresAt: string; metricsKey?: string; install?: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const install = result
+  // The server's own install command (it knows its public URL and the metrics wiring); a server that
+  // sends none gets the documented shape.
+  const install = result?.install
+    ? result.install
+    : result
     ? `rice-observe agent install --server ${location.origin} --machine ${machine.trim()} --token file:/dev/stdin${result.metricsKey ? ` \\\n  --metrics-key ${result.metricsKey}` : ''} \\\n  --dep node_exporter --dep vmagent`
     : '';
   return (

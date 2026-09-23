@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { Dashboards, daily } from './Dashboards';
-import { MetricsNotConfigured, type FleetHealth, type Stats, type VMMatrix } from '../lib/api';
+import { Dashboards, column, weekOf } from './Dashboards';
+import type { FleetHealth, Series, Stats } from '../lib/api';
 
 afterEach(() => localStorage.clear());
 
@@ -38,15 +38,15 @@ const fleet: FleetHealth = {
   unhealthy: ['mc:b'],
   pipelines: { running: 1, passed: 9, failed: 1 },
 };
-// A daily series ending on a value: n points, one per day.
-const matrix = (values: number[]): VMMatrix => ({ data: { result: [{ metric: {}, values: values.map((v, i) => [1_780_000_000 + i * 86_400, String(v)] as [number, string]) }] } });
-const noMetrics = async (): Promise<VMMatrix> => {
-  throw new MetricsNotConfigured();
-};
+// A weekly history: one bucket per value, newest last.
+type B = NonNullable<Series['buckets']>[number];
+const bucket = (i: number, over: Partial<B> = {}): B => ({ start: new Date(Date.UTC(2026, 6, 6 + i * 7)).toISOString(), opened: 3, closed: 4 + i, merged: 2 + i, pipelinesPassed: 5, pipelinesFailed: i % 2, incidents: 0, ...over });
+const series = (n: number, over: (i: number) => Partial<B> = () => ({})): Series => ({ scope: '', weeks: 12, buckets: Array.from({ length: n }, (_, i) => bucket(i, over(i))), summary: { throughput: 5.5, ciPassRate: 0.9, mttaSeconds: 0, fleetUtilisation: 0 } });
+const noSeries = async (): Promise<Series> => ({ scope: '', weeks: 12, buckets: [], summary: { throughput: 0, ciPassRate: 0, mttaSeconds: 0, fleetUtilisation: 0 } });
 
 test('the stat strip shows the five tiles and each drills into its list', () => {
   const drill = vi.fn();
-  render(<Dashboards stats={stats} fleet={fleet} onDrill={drill} range={noMetrics} />);
+  render(<Dashboards stats={stats} fleet={fleet} onDrill={drill} load={noSeries} />);
   const strip = screen.getByRole('region', { name: 'Headline numbers' });
   const tile = (name: RegExp) => within(strip).getByRole('button', { name });
   expect(tile(/^Ready/)).toHaveTextContent('Ready7');
@@ -64,61 +64,16 @@ test('the stat strip shows the five tiles and each drills into its list', () => 
 });
 
 test('before the fleet arrives and before any finished run the fleet tiles say so', () => {
-  render(<Dashboards stats={stats} range={noMetrics} />);
+  render(<Dashboards stats={stats} load={noSeries} />);
   const strip = screen.getByRole('region', { name: 'Headline numbers' });
   expect(within(strip).getByRole('button', { name: /^Runners online/ })).toHaveTextContent('loading fleet');
   expect(within(strip).getByRole('button', { name: /^Pipeline pass/ })).toHaveTextContent('no runs');
 });
 
-test('with no metrics backend the history charts say what is missing and link the fix', async () => {
-  render(<Dashboards stats={stats} fleet={fleet} range={noMetrics} />);
-  const chart = await screen.findByRole('figure', { name: 'Ready frontier size' });
-  await waitFor(() => expect(chart).toHaveTextContent('No metrics backend is configured'));
-  expect(within(chart).getByRole('link', { name: /RICE_VM_URL/ })).toHaveAttribute('href', '#/config');
-  // Charts the API cannot feed at all say so too.
-  expect(screen.getByRole('figure', { name: 'Throughput' })).toHaveTextContent('Not available yet');
-  expect(screen.getByRole('figure', { name: 'Dependency edges by relation, per Repository' })).toHaveTextContent('Not available yet');
-});
-
-test('with history the frontier and open charts draw, and Ready gets its delta and sparkline', async () => {
-  const range = vi.fn(async (q = '') => (q.includes('frontier') ? matrix([5, 5, 6, 6, 7, 6, 6, 7, 9]) : matrix([20, 22, 21, 25, 24, 23, 22, 21, 20])));
-  render(<Dashboards stats={stats} fleet={fleet} range={range} />);
-  await screen.findByRole('img', { name: 'Ready frontier size per day' });
-  expect(screen.getByRole('img', { name: 'Open items per day' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /^Ready/ })).toHaveTextContent('+4 vs last wk');
-  // Twelve weeks by default, one sample per day, keeping a day that had any sample.
-  expect(range).toHaveBeenCalledWith('last_over_time(rice_observe_frontier_size[1d])', 84 * 86_400, 86_400);
-});
-
-test('the range control switches the window, persists, and a scoped view explains the fleet-wide history', async () => {
-  const range = vi.fn(async () => matrix([1, 2, 3]));
-  const { rerender } = render(<Dashboards stats={stats} fleet={fleet} range={range} />);
-  fireEvent.click(screen.getByRole('button', { name: '4w' }));
-  await waitFor(() => expect(range).toHaveBeenCalledWith(expect.any(String), 28 * 86_400, 86_400));
-  expect(localStorage.getItem('rice.weeks')).toBe('4');
-  rerender(<Dashboards stats={stats} fleet={fleet} range={range} scoped scopeTitle="curaos" />);
-  expect(screen.getByRole('figure', { name: 'Ready frontier size' })).toHaveTextContent('does not follow the scope (curaos)');
-});
-
-test('too few samples, and a failing history request, read as such', async () => {
-  let fail = true;
-  const range = vi.fn(async () => {
-    if (fail) throw new Error('metrics request failed: 502');
-    return matrix([4]);
-  });
-  render(<Dashboards stats={stats} fleet={fleet} range={range} />);
-  const chart = screen.getByRole('figure', { name: 'Ready frontier size' });
-  await waitFor(() => expect(within(chart).getByRole('alert')).toHaveTextContent('metrics request failed: 502'));
-  fail = false;
-  fireEvent.click(within(chart).getByRole('button', { name: 'Try again' }));
-  await waitFor(() => expect(chart).toHaveTextContent('fewer than two daily samples'));
-});
-
 test('fleet charts: queue bars, pass and fail, meters and gauges; a machine mark opens its packet', () => {
   const open = vi.fn();
-  render(<Dashboards stats={stats} fleet={fleet} onOpen={open} range={noMetrics} />);
+  render(<Dashboards stats={stats} fleet={fleet} onOpen={open} load={noSeries} />);
   expect(screen.getByRole('img', { name: 'Queued jobs per machine' })).toHaveTextContent('mkh-pc');
-  expect(screen.getByRole('img', { name: 'Pipeline passes and failures' })).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'mkh-pc Mem 90 percent, At limit' })).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'worst 90 percent, At limit' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'mkh-pc: open its packet' }));
@@ -128,16 +83,15 @@ test('fleet charts: queue bars, pass and fail, meters and gauges; a machine mark
 });
 
 test('with no machines or runs the fleet charts explain what is missing', () => {
-  render(<Dashboards stats={stats} fleet={{ machines: [], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }} range={noMetrics} />);
+  render(<Dashboards stats={stats} fleet={{ machines: [], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }} load={noSeries} />);
   expect(screen.getByRole('figure', { name: 'Runner queue depth per Machine' })).toHaveTextContent('No machines are enrolled');
-  expect(screen.getByRole('figure', { name: 'Pipeline pass and fail' })).toHaveTextContent('No pipeline run has finished yet');
   expect(screen.getByRole('figure', { name: 'Machine CPU, memory, disk' })).toHaveTextContent('Not available yet');
   expect(screen.getByRole('figure', { name: 'Machine health' })).toHaveTextContent('No machine reports health yet');
 });
 
 test('incidents and SLOs: counts, response times, on-call and the budget left, each drilling in', () => {
   const drill = vi.fn();
-  render(<Dashboards stats={stats} fleet={fleet} onDrill={drill} range={noMetrics} />);
+  render(<Dashboards stats={stats} fleet={fleet} onDrill={drill} load={noSeries} />);
   const panel = screen.getByRole('region', { name: 'Incidents and SLOs' });
   expect(panel).toHaveTextContent('Open incidents1');
   expect(panel).toHaveTextContent('MTTA5m');
@@ -149,16 +103,59 @@ test('incidents and SLOs: counts, response times, on-call and the budget left, e
 });
 
 test('with no SLOs the budget says how to add one; a stats error and loading read as such', () => {
-  const { rerender } = render(<Dashboards stats={{ ...stats, errorBudgets: [], onCall: '', mttaSeconds: 0 }} range={noMetrics} />);
+  const { rerender } = render(<Dashboards stats={{ ...stats, errorBudgets: [], onCall: '', mttaSeconds: 0 }} load={noSeries} />);
   expect(screen.getByRole('region', { name: 'Incidents and SLOs' })).toHaveTextContent('No SLOs are configured');
   expect(screen.getByRole('region', { name: 'Incidents and SLOs' })).toHaveTextContent('On callnobody');
-  rerender(<Dashboards stats={null} error="Error: stats request failed: 500" range={noMetrics} />);
+  rerender(<Dashboards stats={null} error="Error: stats request failed: 500" load={noSeries} />);
   expect(screen.getAllByRole('alert')[0]).toHaveTextContent('stats request failed: 500');
-  rerender(<Dashboards stats={null} range={noMetrics} />);
+  rerender(<Dashboards stats={null} load={noSeries} />);
   expect(screen.getByRole('status', { name: 'Loading dashboards' })).toBeInTheDocument();
 });
 
-test('daily maps a range answer to day labels and whole values', () => {
-  expect(daily(matrix([1.4, 2.6]))).toEqual({ labels: ['28 May', '29 May'], values: [1, 3] });
-  expect(daily({ data: { result: [] } })).toEqual({ labels: [], values: [] });
+test('with history the tiles get deltas and sparklines and the history charts draw, per scope and range', async () => {
+  const load = vi.fn(async () => series(6, (i) => ({ frontierSize: 5 + i, blocked: 4 - (i % 3), ciPassRate: 0.8 + i * 0.02 })));
+  render(<Dashboards stats={stats} fleet={fleet} load={load} scope="ws:curaos" />);
+  await screen.findByRole('img', { name: 'Items closed and PullRequests merged per week' });
+  expect(load).toHaveBeenCalledWith('ws:curaos', 12);
+  expect(screen.getByRole('img', { name: 'Items opened and blocked per week' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Ready frontier size per week' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Pipeline passes and failures' })).toHaveTextContent('week of');
+  expect(screen.getByRole('button', { name: /^Ready/ })).toHaveTextContent('+1 vs last wk');
+  expect(screen.getByRole('button', { name: /^Pipeline pass/ })).toHaveTextContent('90%');
+  expect(screen.getByRole('button', { name: /^Open PullRequests/ })).toHaveTextContent('7 merged last wk');
+  expect(screen.getByRole('figure', { name: 'Throughput' })).toHaveTextContent('5.5 on average');
+  fireEvent.click(screen.getByRole('button', { name: '4w' }));
+  await waitFor(() => expect(load).toHaveBeenCalledWith('ws:curaos', 4));
+  expect(localStorage.getItem('rice.weeks')).toBe('4');
 });
+
+test('snapshot history missing on a scope, too little history, and a failing request each read as such', async () => {
+  let fail = true;
+  const load = vi.fn(async () => {
+    if (fail) throw new Error('series request failed: 500');
+    return series(3);
+  });
+  render(<Dashboards stats={stats} fleet={fleet} load={load} scope="ws:curaos" scopeTitle="curaos" />);
+  const chart = screen.getByRole('figure', { name: 'Ready frontier size' });
+  await waitFor(() => expect(within(chart).getByRole('alert')).toHaveTextContent('series request failed: 500'));
+  fail = false;
+  fireEvent.click(within(chart).getByRole('button', { name: 'Try again' }));
+  await waitFor(() => expect(chart).toHaveTextContent('recorded for All workspaces only, not per scope (curaos)'));
+  expect(screen.getByRole('figure', { name: 'Throughput' })).not.toHaveTextContent('Not available yet');
+});
+
+test('an unscoped range with snapshots too recent, and one with no history at all', async () => {
+  const { rerender } = render(<Dashboards stats={stats} fleet={fleet} load={async () => series(3)} />);
+  const chart = await screen.findByRole('figure', { name: 'Ready frontier size' });
+  await waitFor(() => expect(chart).toHaveTextContent('hourly snapshots began too recently'));
+  rerender(<Dashboards stats={stats} fleet={fleet} load={noSeries} />);
+  await waitFor(() => expect(screen.getByRole('figure', { name: 'Throughput' })).toHaveTextContent('Fewer than two weeks of history'));
+  expect(screen.getByRole('figure', { name: 'Pipeline pass and fail' })).toHaveTextContent('No pipeline run finished in this range');
+});
+
+test('column reads a field across weeks, empty when any week lacks it; weekOf labels the week', () => {
+  expect(column([bucket(0, { frontierSize: 2.4 }), bucket(1, { frontierSize: 3.6 })], (b) => b.frontierSize)).toEqual([2, 4]);
+  expect(column([bucket(0, { frontierSize: 2 }), bucket(1)], (b) => b.frontierSize)).toEqual([]);
+  expect(weekOf(bucket(0))).toBe('6 Jul');
+});
+

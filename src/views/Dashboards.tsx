@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
-import { countOf, getMetricsRange, MetricsNotConfigured, type FleetHealth, type Item, type Stats, type VMMatrix } from '../lib/api';
+import { countOf, getSeries, type FleetHealth, type Item, type Series, type Stats } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 import { BarChart, Gauge, LEVEL_TONE, LEVEL_WORD, LineChart, Meter, Spark, level } from '../ui/charts';
 import { Icon } from '../ui/Icon';
@@ -12,8 +12,9 @@ import { Failed, Hints, Legend, LegendItem, Seg, Skeleton, Status, ViewHead, x }
 // Dashboards (docs/design/od/unified/DESIGN.md section 6, dashboards.html): the hairline stat strip
 // (Ready, Blocked, Runners online, Pipeline pass, Open PullRequests), each with its delta and sparkline
 // where history exists; the 4w/12w/26w range; the eight charts; then the incident and SLO numbers.
-// Graph counts and the fleet come from /api/stats and /api/fleet (no metrics backend needed); history
-// comes from the VictoriaMetrics range API over the /metrics gauges. A chart whose data the API does
+// Graph counts and the fleet come from /api/stats and /api/fleet; the weekly history (tile deltas and
+// sparklines, throughput, opened vs blocked, frontier size, pipeline runs) from /api/stats/series,
+// scoped (no metrics backend needed). A chart whose data the API does
 // not serve says so, names what is missing, and links the fix, instead of drawing nothing. Tiles and
 // machine marks drill into the matching list or packet.
 const s = stylex.create({
@@ -107,29 +108,16 @@ const RANGES = [
   { value: '26', label: '26w' },
 ] as const;
 type Weeks = (typeof RANGES)[number]['value'];
-const DAY = 86_400;
+type Bucket = NonNullable<Series['buckets']>[number];
 
-// A range query's first series as day labels and values (a missing series is empty).
-export function daily(m: VMMatrix): { labels: string[]; values: number[] } {
-  const r = m.data?.result?.[0];
-  const fmt = (ts: number) => new Date(ts * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  return { labels: (r?.values ?? []).map(([ts]) => fmt(ts)), values: (r?.values ?? []).map(([, v]) => Math.round(Number(v))) };
-}
+// weekOf labels a bucket by its week's start ("7 Sep").
+export const weekOf = (b: Bucket) => new Date(b.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
-// History is fetched per range: the frontier size and the open work count, daily, as the /metrics
-// gauges were scraped. last_over_time keeps a day that has any sample, so sparse scraping still draws.
-// Both are fleet-wide gauges, so they show for All workspaces only.
-type History = { frontier: ReturnType<typeof daily>; open: ReturnType<typeof daily> } | 'unconfigured';
-const FRONTIER = 'last_over_time(rice_observe_frontier_size[1d])';
-const OPEN = 'sum(last_over_time(rice_observe_nodes_by_status{status=~"open|in-progress|in-review|claimed|blocked"}[1d]))';
-async function loadHistory(weeks: number, range: typeof getMetricsRange): Promise<History> {
-  try {
-    const [f, o] = await Promise.all([range(FRONTIER, weeks * 7 * DAY, DAY), range(OPEN, weeks * 7 * DAY, DAY)]);
-    return { frontier: daily(f), open: daily(o) };
-  } catch (e) {
-    if (e instanceof MetricsNotConfigured) return 'unconfigured';
-    throw e;
-  }
+// column reads one field across the buckets; a field a bucket lacks (the snapshot fields before the
+// hourly snapshots began, or on a scoped view) leaves the column empty rather than zero.
+export function column(bs: Bucket[], f: (b: Bucket) => number | undefined): number[] {
+  const vs = bs.map(f);
+  return vs.every((v) => v !== undefined) ? (vs as number[]).map((v) => Math.round(v)) : [];
 }
 
 function Chart({ id, title, question, wide, children, legend }: { id: string; title: string; question: string; wide?: boolean; children: React.ReactNode; legend?: React.ReactNode }) {
@@ -176,19 +164,19 @@ export function Dashboards({
   error,
   fleet,
   scopeTitle = 'All workspaces',
-  scoped = false,
+  scope = '',
   onDrill,
   onOpen,
-  range = getMetricsRange,
+  load = getSeries,
 }: {
   stats: Stats | null;
   error?: string | null;
   fleet?: FleetHealth | null;
   scopeTitle?: string;
-  scoped?: boolean;
+  scope?: string;
   onDrill?: (view: string, filter?: string) => void;
   onOpen?: (it: Item) => void;
-  range?: typeof getMetricsRange;
+  load?: (scope: string, weeks: 4 | 12 | 26) => Promise<Series>;
 }) {
   const [weeks, setWeeksState] = useState<Weeks>(() => (localStorage.getItem('rice.weeks') as Weeks) || '12');
   const setWeeks = (w: Weeks) => {
@@ -196,8 +184,12 @@ export function Dashboards({
     setWeeksState(w);
   };
   const [rev, setRev] = useState(0);
-  const hist = useLoad(() => loadHistory(Number(weeks), range), [weeks, range, rev], true);
-  const h = hist.data && hist.data !== 'unconfigured' ? hist.data : null;
+  // The weekly history for the scope (GET /api/stats/series): throughput, pipelines and incidents per
+  // week everywhere; frontier size and blocked from the hourly snapshots, unscoped only.
+  const hist = useLoad(() => load(scope, Number(weeks) as 4 | 12 | 26), [scope, weeks, load, rev], true);
+  const bs = hist.data?.buckets ?? [];
+  const labels = bs.map(weekOf);
+  const col = (f: (b: Bucket) => number | undefined) => column(bs, f);
 
   const machines = fleet?.machines ?? [];
   const runners = machines.flatMap((m) => m.runners ?? []);
@@ -207,10 +199,14 @@ export function Dashboards({
   const withHealth = machines.filter((m) => Object.keys(m.health ?? {}).length > 0);
   const pct = (v?: number) => (v === undefined ? undefined : Math.round(v * 100));
 
-  // Ready's delta and sparkline come from the frontier history (fleet-wide, so unscoped only).
-  const fr = !scoped && h ? h.frontier.values : [];
-  const weekAgo = fr.length > 7 ? fr[fr.length - 1] - fr[fr.length - 8] : null;
-  const delta = (v: number | null, goodUp: boolean, unit = 'vs last wk') =>
+  // Each tile's delta is the last week against the one before, and its sparkline the range's weeks.
+  const fr = col((b) => b.frontierSize);
+  const bl = col((b) => b.blocked);
+  const pass = col((b) => (b.ciPassRate === undefined ? undefined : b.ciPassRate * 100));
+  const merged = col((b) => b.merged);
+  const change = (vs: number[]) => (vs.length > 1 ? vs[vs.length - 1] - vs[vs.length - 2] : null);
+  const passNow = hist.data?.summary?.ciPassRate;
+  const delta =(v: number | null, goodUp: boolean, unit = 'vs last wk') =>
     v === null ? (
       <span {...stylex.props(s.delta, s.flat)}>no history yet</span>
     ) : (
@@ -221,8 +217,8 @@ export function Dashboards({
     );
   const tiles: { id: string; label: string; value: React.ReactNode; row: React.ReactNode; drill: () => void }[] = st
     ? [
-        { id: 'ready', label: 'Ready', value: st.frontierSize, row: <>{delta(weekAgo, true)}<Spark values={fr.slice(-14)} /></>, drill: () => onDrill?.('frontier') },
-        { id: 'blocked', label: 'Blocked', value: st.blocked, row: delta(null, false), drill: () => onDrill?.('Issue', 'Blocked') },
+        { id: 'ready', label: 'Ready', value: st.frontierSize, row: <>{delta(change(fr), true)}<Spark values={fr} /></>, drill: () => onDrill?.('frontier') },
+        { id: 'blocked', label: 'Blocked', value: st.blocked, row: <>{delta(change(bl), false)}<Spark values={bl} /></>, drill: () => onDrill?.('Issue', 'Blocked') },
         {
           id: 'runners',
           label: 'Runners online',
@@ -240,26 +236,52 @@ export function Dashboards({
         {
           id: 'pass',
           label: 'Pipeline pass',
-          value: finished ? `${Math.round((p!.passed / finished) * 100)}%` : 'no runs',
-          row: <span {...stylex.props(s.delta, s.flat)}>latest run per workflow</span>,
+          value: passNow !== undefined ? `${Math.round(passNow * 100)}%` : finished ? `${Math.round((p!.passed / finished) * 100)}%` : 'no runs',
+          row: pass.length ? (
+            <>
+              {delta(change(pass), true, 'pt vs last wk')}
+              <Spark values={pass} />
+            </>
+          ) : (
+            <span {...stylex.props(s.delta, s.flat)}>latest run per workflow</span>
+          ),
           drill: () => onDrill?.('Pipeline'),
         },
-        { id: 'prs', label: 'Open PullRequests', value: countOf(st.openWork, 'PullRequest'), row: delta(null, false), drill: () => onDrill?.('PullRequest') },
+        {
+          id: 'prs',
+          label: 'Open PullRequests',
+          value: countOf(st.openWork, 'PullRequest'),
+          row: merged.length ? (
+            <>
+              <span {...stylex.props(s.delta, s.flat)}>{merged[merged.length - 1]} merged last wk</span>
+              <Spark values={merged} />
+            </>
+          ) : (
+            delta(null, false)
+          ),
+          drill: () => onDrill?.('PullRequest'),
+        },
       ]
     : [];
 
-  const vmMissing = hist.data === 'unconfigured';
-  const historyState = (draw: () => React.ReactNode) =>
-    scoped ? (
-      <NotAvailable why={`History is recorded for All workspaces only; it does not follow the scope (${scopeTitle}) yet.`} fix="Needs scoped history series from the backend." />
-    ) : vmMissing ? (
-      <NotAvailable why="No metrics backend is configured, so no history is recorded." fix="Set RICE_VM_URL to a VictoriaMetrics URL" href="#/config" />
-    ) : hist.error ? (
+  // A history chart: its error, loading and missing-data states, then the chart. values are the
+  // columns it needs; snapshot columns are empty on a scoped view or before the snapshots began.
+  const historyState = (values: number[][], snapshot: boolean, draw: () => React.ReactNode) =>
+    hist.error ? (
       <Failed what="history" error={hist.error} retry={() => setRev((r) => r + 1)} />
-    ) : !h ? (
+    ) : !hist.data ? (
       <Skeleton rows={4} label="Loading history" />
-    ) : h.frontier.values.length < 2 ? (
-      <NotAvailable why="The metrics backend has fewer than two daily samples in this range." fix="History fills in as the /metrics gauges are scraped." />
+    ) : values.some((v) => v.length < 2) ? (
+      <NotAvailable
+        why={
+          snapshot && scope
+            ? `Frontier and blocked history are recorded for All workspaces only, not per scope (${scopeTitle}).`
+            : snapshot
+              ? 'The hourly snapshots began too recently to cover two weeks of this range.'
+              : 'Fewer than two weeks of history in this range.'
+        }
+        fix="History fills in week by week."
+      />
     ) : (
       draw()
     );
@@ -287,20 +309,61 @@ export function Dashboards({
         actions={<Seg label="Time range" value={weeks} onChange={setWeeks} options={RANGES.map((r) => ({ value: r.value, label: r.label }))} />}
       />
       <div {...stylex.props(s.charts)}>
-        <Chart id="throughput" title="Throughput" question="Items closed per week. Is delivery speeding up?">
-          <NotAvailable why="The API serves no closed-per-week series: item close times are not snapshotted." fix="Needs a stats-history op (closed per week) from the backend." />
+        <Chart
+          id="throughput"
+          title="Throughput"
+          question={`Items closed per week${hist.data?.summary ? `, ${hist.data.summary.throughput.toFixed(1)} on average` : ''}. Is delivery speeding up?`}
+          legend={
+            bs.length > 1 && (
+              <Legend label="Throughput legend">
+                <LegendItem>{swatch('var(--cat-1)', 'line')}Items closed</LegendItem>
+                <LegendItem>{swatch('var(--cat-2)', 'line')}PullRequests merged</LegendItem>
+              </Legend>
+            )
+          }
+        >
+          {historyState([col((b) => b.closed), merged], false, () => (
+            <LineChart
+              label="Items closed and PullRequests merged per week"
+              labels={labels}
+              series={[
+                { name: 'closed', values: col((b) => b.closed), color: 'var(--cat-1)', area: true },
+                { name: 'merged', values: merged, color: 'var(--cat-2)' },
+              ]}
+              yTitle="items per week"
+              xTitle="week of"
+            />
+          ))}
         </Chart>
         <Chart
           id="openblocked"
-          title="Open vs blocked"
-          question="All open items, daily. Blocked history is not recorded yet."
-          legend={h && !scoped && h.open.values.length > 1 && <Legend label="Open vs blocked legend"><LegendItem>{swatch('var(--info)', 'line')}Open</LegendItem></Legend>}
+          title="Opened vs blocked"
+          question="Items opened each week against the blocked count at week's end."
+          legend={
+            bs.length > 1 && (
+              <Legend label="Opened vs blocked legend">
+                <LegendItem>{swatch('var(--info)', 'line')}Opened</LegendItem>
+                <LegendItem>{swatch('var(--danger)', 'dash')}Blocked (dashed)</LegendItem>
+              </Legend>
+            )
+          }
         >
-          {historyState(() => (h!.open.values.length > 1 ? <LineChart label="Open items per day" labels={h!.open.labels} series={[{ name: 'open', values: h!.open.values, color: 'var(--info)' }]} yTitle="items" xTitle="day" /> : <NotAvailable why="No open-work samples in this range." />))}
+          {historyState([col((b) => b.opened), bl], true, () => (
+            <LineChart
+              label="Items opened and blocked per week"
+              labels={labels}
+              series={[
+                { name: 'opened', values: col((b) => b.opened), color: 'var(--info)' },
+                { name: 'blocked', values: bl, color: 'var(--danger)', dash: true },
+              ]}
+              yTitle="items"
+              xTitle="week of"
+            />
+          ))}
         </Chart>
-        <Chart id="frontier" title="Ready frontier size" question="Items with zero open blockers, daily.">
-          {historyState(() => (
-            <LineChart label="Ready frontier size per day" labels={h!.frontier.labels} series={[{ name: 'ready', values: h!.frontier.values, color: 'var(--success)', area: true }]} yTitle="ready items" xTitle="day" />
+        <Chart id="frontier" title="Ready frontier size" question="Items with zero open blockers, at each week's end.">
+          {historyState([fr], true, () => (
+            <LineChart label="Ready frontier size per week" labels={labels} series={[{ name: 'ready', values: fr, color: 'var(--success)', area: true }]} yTitle="ready items" xTitle="week of" />
           ))}
         </Chart>
         <Chart
@@ -324,9 +387,9 @@ export function Dashboards({
         <Chart
           id="pipes"
           title="Pipeline pass and fail"
-          question="Latest run of each workflow: passes above the line, failures below."
+          question="Runs per week: passes above the line, failures below."
           legend={
-            finished > 0 && (
+            bs.some((b) => b.pipelinesPassed + b.pipelinesFailed > 0) && (
               <Legend label="Pipeline legend">
                 <LegendItem>{swatch('var(--success)')}Pass (above zero)</LegendItem>
                 <LegendItem>{swatch('var(--danger)')}Fail (below zero)</LegendItem>
@@ -334,20 +397,24 @@ export function Dashboards({
             )
           }
         >
-          {finished > 0 ? (
+          {hist.error ? (
+            <Failed what="history" error={hist.error} retry={() => setRev((r) => r + 1)} />
+          ) : !hist.data ? (
+            <Skeleton rows={4} label="Loading history" />
+          ) : bs.some((b) => b.pipelinesPassed + b.pipelinesFailed > 0) ? (
             <BarChart
               mode="diverge"
               label="Pipeline passes and failures"
-              labels={['latest']}
+              labels={labels}
               series={[
-                { name: 'pass', values: [p!.passed], color: 'var(--success)' },
-                { name: 'fail', values: [p!.failed], color: 'var(--danger)' },
+                { name: 'pass', values: bs.map((b) => b.pipelinesPassed), color: 'var(--success)' },
+                { name: 'fail', values: bs.map((b) => b.pipelinesFailed), color: 'var(--danger)' },
               ]}
               yTitle="runs"
-              xTitle="per-day runs are not recorded yet"
+              xTitle="week of"
             />
           ) : (
-            <NotAvailable why="No pipeline run has finished yet, and per-day run history is not served." fix="CI reports arrive through /api/ingest/ci." />
+            <NotAvailable why="No pipeline run finished in this range." fix="CI reports arrive through /api/ingest/ci or a forge sync." />
           )}
         </Chart>
         <Chart id="edges" title="Dependency edges by relation, per Repository" question="Which repositories carry the most coupling?">

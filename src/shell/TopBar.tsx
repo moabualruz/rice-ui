@@ -4,7 +4,8 @@ import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
 import { THEMES, type ThemePref, type Theme } from '../lib/theme';
 import { Icon } from '../ui/Icon';
-import { IconButton, x } from '../ui/kit';
+import { IconButton, Who, x } from '../ui/kit';
+import type { Whoami } from '../lib/api';
 
 // TopBar is the design's .top: the rail toggle (900px and under), the wordmark, the scope breadcrumb
 // (a button per level, each re-scoping), the search field that opens the palette, the theme select and
@@ -84,6 +85,20 @@ const s = stylex.create({
   },
   cmdkText: { flexGrow: 1, textAlign: 'start', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   field: { display: { default: 'flex', [bp.narrow]: 'none' }, alignItems: 'center' },
+  // The identity chip: the avatar alone on narrow screens.
+  me: {
+    display: 'flex',
+    alignItems: 'center',
+    maxWidth: { default: '160px', [bp.narrow]: '36px' },
+    height: '34px',
+    paddingInline: t.sp3,
+    borderWidth: 0,
+    borderRadius: t.rMd,
+    backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface2 } },
+    cursor: 'pointer',
+    overflow: 'hidden',
+    flexShrink: 0,
+  },
 });
 
 export type Crumb = { id: string; title: string };
@@ -97,6 +112,8 @@ export function TopBar({
   railOpen,
   onRail,
   onHome,
+  me,
+  onMe,
 }: {
   crumbs: Crumb[];
   onScope: (id: string) => void;
@@ -106,6 +123,9 @@ export function TopBar({
   railOpen: boolean;
   onRail: () => void;
   onHome: () => void;
+  // me is the caller (GET /api/whoami), shown as an avatar that opens Access.
+  me?: Whoami | null;
+  onMe?: () => void;
 }) {
   return (
     <header {...stylex.props(s.top)}>
@@ -161,6 +181,17 @@ export function TopBar({
         aria-pressed={pref.mode === 'light'}
         onClick={() => onPref({ ...pref, mode: pref.mode === 'dark' ? 'light' : 'dark' })}
       />
+      {me && (
+        <button
+          type="button"
+          onClick={onMe}
+          aria-label={me.person ? `Signed in as ${me.title || me.person}` : 'Not signed in'}
+          title={me.person ? `Signed in as ${me.title || me.person} (${me.via})` : me.signIn || 'Not signed in'}
+          {...stylex.props(s.me)}
+        >
+          <Who name={me.person ? me.title || me.person : undefined} />
+        </button>
+      )}
     </header>
   );
 }

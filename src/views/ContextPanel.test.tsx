@@ -20,6 +20,8 @@ const ctx: Context = {
     { rel: 'assigned-to', dir: 'out', item: it_('person/mkh', 'Person', 'mkh', 'active') },
   ],
   links: [{ url: 'https://wiki.example/runbook', title: 'Runbook', source: 'outline' }],
+  steps: [],
+  gather: [],
 };
 const people = async () => [it_('person/mkh', 'Person', 'mkh', 'active'), it_('person/ana', 'Person', 'Ana', 'active')];
 const noHistory = async (): Promise<ChangeEvent[]> => [];
@@ -49,7 +51,7 @@ test('blockedBy and unblocks are id chips that open the item', async () => {
 });
 
 test('with no edges the chips read none, and an unblocks count without edges is printed', async () => {
-  const bare: Context = { item: it_('x', 'Issue', 'bare', 'open', { unblocks: 3 }), blockers: [], related: [], links: [] };
+  const bare: Context = { item: it_('x', 'Issue', 'bare', 'open', { unblocks: 3 }), blockers: [], related: [], links: [], steps: [], gather: [] };
   render(panel({ load: async () => bare }));
   const fields = await screen.findByLabelText('Item fields');
   expect(within(fields).getByText('[] none')).toBeInTheDocument();
@@ -99,7 +101,7 @@ test('Copy packet JSON copies the six contract fields', async () => {
 
 test('a ready item can be grabbed by the known user; a blocked one says why not', async () => {
   const claim = vi.fn(async () => ({}));
-  const ready: Context = { item: it_('r', 'Issue', 'ready one'), blockers: [], related: [], links: [] };
+  const ready: Context = { item: it_('r', 'Issue', 'ready one'), blockers: [], related: [], links: [], steps: [], gather: [] };
   const { unmount } = render(panel({ load: async () => ready, claim }));
   expect(await screen.findByRole('button', { name: 'Grab this item' })).toBeDisabled();
   unmount();
@@ -121,7 +123,7 @@ test('an incident offers its lifecycle actions, and a refused one shows the reas
   const act_ = vi.fn(async () => {
     throw new Error('incident ack failed: 400 already acknowledged');
   });
-  const inc: Context = { item: it_('inc/1', 'Incident', 'api down'), blockers: [], related: [], links: [] };
+  const inc: Context = { item: it_('inc/1', 'Incident', 'api down'), blockers: [], related: [], links: [], steps: [], gather: [] };
   render(panel({ load: async () => inc, act: act_ }));
   await screen.findByText('api down', { selector: 'h2' });
   expect(screen.queryByLabelText('Status')).toBeNull();
@@ -134,7 +136,7 @@ test('an incident offers its lifecycle actions, and a refused one shows the reas
 
 test('a resolved incident can start its postmortem or reopen', async () => {
   const act_ = vi.fn(async () => ({}));
-  render(panel({ load: async () => ({ item: it_('inc/1', 'Incident', 'api down', 'resolved'), blockers: [], related: [], links: [] }), act: act_ }));
+  render(panel({ load: async () => ({ item: it_('inc/1', 'Incident', 'api down', 'resolved'), blockers: [], related: [], links: [], steps: [], gather: [] }), act: act_ }));
   fireEvent.click(await screen.findByRole('button', { name: 'Reopen' }));
   await waitFor(() => expect(act_).toHaveBeenCalledWith('inc/1', 'declare'));
 });
@@ -226,7 +228,7 @@ test('a mirrored item leaves its own fields to the source, offering only links',
 });
 
 test('a machine packet shows its health and agent version drift', async () => {
-  const m: Context = { item: it_('agent:mkh-pc', 'Machine', 'mkh-pc', 'up'), blockers: [], related: [], links: [], health: { up: 1, cpu: 0.62 }, agent: { running: '0.4.1', desired: '0.5.0', drift: true } };
+  const m: Context = { item: it_('agent:mkh-pc', 'Machine', 'mkh-pc', 'up'), blockers: [], related: [], links: [], steps: [], gather: [], health: { up: 1, cpu: 0.62 }, agent: { running: '0.4.1', desired: '0.5.0', drift: true } };
   render(panel({ load: async () => m }));
   const fields = await screen.findByLabelText('Item fields');
   expect(fields).toHaveTextContent('upyes');
@@ -272,4 +274,39 @@ test('a failed packet is a readable error with a retry; a late answer never repl
   await act(async () => pending['iss/a'](packet('iss/a', 'chosen first')));
   expect(screen.getByText('chosen second', { selector: 'h2' })).toBeInTheDocument();
   expect(screen.queryByText('chosen first', { selector: 'h2' })).toBeNull();
+});
+
+test('the served packet leads: the Open in GitHub link, author and body, authored steps with done ones marked, and the gather list', async () => {
+  const served: Context = {
+    ...ctx,
+    item: { ...ctx.item, url: 'https://github.com/acme/web/issues/7', source: 'github' },
+    author: 'ana',
+    body: 'Webhooks arrive twice.',
+    steps: [
+      { text: 'Reproduce with the replay tool', done: true },
+      { text: 'Add an idempotency key', done: false },
+    ],
+    gather: [
+      { id: 'adr:12', kind: 'ADR', title: 'Idempotent ingest', inGraph: true, rel: 'references' },
+      { id: '', kind: 'Doc', title: 'Vendor retry policy', inGraph: false, rel: 'references' },
+    ],
+  };
+  render(panel({ load: async () => served }));
+  expect(await screen.findByRole('link', { name: /Open in GitHub/ })).toHaveAttribute('href', 'https://github.com/acme/web/issues/7');
+  expect(screen.getByText(/by ana/)).toBeInTheDocument();
+  expect(screen.getByText('Webhooks arrive twice.')).toBeInTheDocument();
+  const steps = section('Next steps');
+  expect(steps).toHaveTextContent('Reproduce with the replay tool (done)');
+  expect(steps).toHaveTextContent('Add an idempotency key');
+  const gather = section('Gather first');
+  expect(gather).toHaveTextContent('1 of 3 in graph');
+  expect(gather).toHaveTextContent('ADR adr:12: Idempotent ingestin graph');
+  expect(gather).toHaveTextContent('Vendor retry policyto gather');
+});
+
+test('Grab this item claims for the caller the server names, without asking', async () => {
+  const claim = vi.fn(async () => ({}));
+  render(panel({ load: async () => ({ ...ctx, item: it_('r', 'Issue', 'ready one'), related: [], blockers: [] }), claim, me: 'person/mkh' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Grab this item' }));
+  await waitFor(() => expect(claim).toHaveBeenCalledWith('r', 'person/mkh'));
 });

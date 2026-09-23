@@ -56,7 +56,7 @@ test('Enroll machine shows the one-time token and the install command, and repor
   let refuse = true;
   const enroll = vi.fn(async (machine: string) => {
     if (refuse) throw new Error('enroll failed: 403 not an admin');
-    return { machine: `agent:${machine}`, token: 'tok-123', expiresAt: '2026-10-23T00:00:00Z', metricsKey: 'mk-1', person: 'person/mkh', serves: '' };
+    return { machine: `agent:${machine}`, token: 'tok-123', expiresAt: '2026-10-23T00:00:00Z', metricsKey: 'mk-1', person: 'person/mkh', serves: '', install: 'rice-observe agent install --server https://observe.example --machine laptop --token file:/dev/stdin --metrics-key mk-1' };
   });
   render(<FleetView kind="Machine" fleet={fleet} now={NOW} enroll={enroll} />);
   fireEvent.click(screen.getByRole('button', { name: 'Enroll machine' }));

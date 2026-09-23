@@ -98,7 +98,14 @@ export const isDone = (status: string) => DONE_STATUSES.includes(status.toLowerC
 // linked neighbours (deps/ADRs/plans) - the "what to do, what blocks it, what to gather" view.
 export async function getContext(id: string): Promise<Context> {
   const body = await data(client.GET('/api/context/{id}', { params: { path: { id } } }), 'context');
-  return { ...body, blockers: body.blockers ?? [], related: body.related ?? [], links: body.links ?? [] };
+  return {
+    ...body,
+    blockers: body.blockers ?? [],
+    related: body.related ?? [],
+    links: body.links ?? [],
+    steps: body.steps ?? [],
+    gather: body.gather ?? [],
+  };
 }
 
 // searchItems runs the full-text search op (title or id), optionally within a scope, for the palette.
@@ -151,6 +158,7 @@ export async function getStats(scope = ''): Promise<Stats> {
     byKind: body.byKind ?? [],
     byStatus: body.byStatus ?? [],
     errorBudgets: body.errorBudgets ?? [],
+    staleSources: body.staleSources ?? [],
   };
 }
 
@@ -224,6 +232,33 @@ export async function gate(release: string, health: number, minHealth: number): 
   if (!body) throw new Error(`gate failed: ${response.status} ${reason(error)}`);
   return body;
 }
+
+export type Whoami = S['Whoami'];
+export type Series = S['Series'];
+export type Access = S['Access'];
+export type SourcesReport = S['SourcesReport'];
+
+// whoami names the caller: the person every write is attributed to, how it was established, and the
+// scopes it belongs to.
+export const whoami = () => data(client.GET('/api/whoami'), 'whoami');
+
+// grab claims the top ready item in scope for the caller (solo mode may name the claimer) and returns
+// it with its lease; nothing ready is a 404.
+export async function grab(scope = '', claimer = ''): Promise<S['GrabResult']> {
+  const { data: body, error, response } = await client.POST('/api/grab', { body: { ...(scope ? { scope } : {}), ...(claimer ? { claimer } : {}) } });
+  if (response.status === 404) throw new Error('Nothing is ready to grab in this scope.');
+  if (!body) throw new Error(`grab failed: ${response.status} ${reason(error)}`);
+  return body;
+}
+
+// getSeries is the dashboards' weekly history (4, 12 or 26 weeks) for a scope.
+export const getSeries = (scope = '', weeks: 4 | 12 | 26 = 12) => data(client.GET('/api/stats/series', { params: { query: { ...scoped(scope), weeks } } }), 'series');
+
+// getAccess lists the grants and teams on a scope the caller may see.
+export const getAccess = (scope = '') => data(client.GET('/api/access', { params: { query: scoped(scope) } }), 'access');
+
+// getSources reports each configured source's sync health and the shared forge hit budget.
+export const getSources = () => data(client.GET('/api/sources'), 'sources');
 
 // enroll mints a machine's one-time agent enrollment token (and its metrics key), optionally serving a
 // project or workspace; re-enrolling revokes the old token.

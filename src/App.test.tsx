@@ -50,7 +50,7 @@ function stubApi() {
 
 // A fetch stub that records every URL and answers order-by-kind with one row per kind (so the tree has
 // "Workspace one" with "Repository one" under it), stats per scope, graph, release, context and search.
-function recordingApi() {
+function recordingApi(stale: string[] = []) {
   const urls: string[] = [];
   vi.stubGlobal(
     'fetch',
@@ -61,7 +61,7 @@ function recordingApi() {
       if (url.startsWith('/api/stats')) {
         const scoped = url.includes('scope=');
         const openWork = scoped ? [{ label: 'Issue', n: 3 }] : [{ label: 'Issue', n: 5 }, { label: 'PullRequest', n: 1 }];
-        return new Response(JSON.stringify({ scope: '', total: 9, frontierSize: scoped ? 1 : 2, blocked: 0, openWork, byKind: [{ label: 'Issue', n: scoped ? 3 : 5 }], byStatus: [] }));
+        return new Response(JSON.stringify({ scope: '', total: 9, frontierSize: scoped ? 1 : 2, blocked: 0, openWork, byKind: [{ label: 'Issue', n: scoped ? 3 : 5 }], byStatus: [], staleSources: stale }));
       }
       if (url === '/api/frontier?scope=workspace%2F1') {
         const row = (id: string, title: string, repository?: string) => ({ id, kind: 'Issue', title, status: 'open', blockedBy: 0, unblocks: 0, repository });
@@ -132,6 +132,14 @@ test('the shell has the unified regions and nav groups', async () => {
   expect(drawer()).toHaveTextContent('No item selected');
   expect(screen.getByRole('contentinfo', { name: 'Fleet' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'rice-observe' })).toHaveAttribute('href', '#/frontier');
+});
+
+test('a stale forge sync warns above every view and links to its health in Config', async () => {
+  recordingApi(['github']);
+  render(<App />);
+  const banner = await screen.findByText(/Sync is stale for github/);
+  expect(banner).toHaveTextContent('may be out of date');
+  expect(screen.getByRole('link', { name: 'See its sync health in Config' })).toHaveAttribute('href', '#/config');
 });
 
 test('the scope tree nests each Repository under its Workspace and is keyboard operable', async () => {

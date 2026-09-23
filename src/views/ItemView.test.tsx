@@ -283,51 +283,61 @@ test('the frontier head sums up the scope, shows the legend and keyboard hints',
   expect(screen.getByLabelText('Keyboard shortcuts')).toHaveTextContent('G grab next ready');
 });
 
-test('Grab next ready asks who you are once, then claims the top unassigned ready item and opens it', async () => {
+test('Grab next ready asks who is grabbing when the server names nobody, then grabs in the scope and opens the item', async () => {
   const rows: Item[] = [
     { id: 'taken', kind: 'Issue', title: 'taken', status: 'open', blockedBy: 0, unblocks: 9, assignee: 'ana' },
     { id: 'free', kind: 'Issue', title: 'free', status: 'open', blockedBy: 0, unblocks: 1 },
   ];
-  const claim = vi.fn(async () => ({}));
+  const grab = vi.fn(async () => ({ item: { ...rows[1], status: 'claimed' } }));
   const load = vi.fn(async () => rows);
-  render(<Harness load={load} frontier claim={claim} />);
+  render(<Harness load={load} frontier grab={grab} scope="ws:curaos" />);
   await screen.findByRole('table');
   fireEvent.click(screen.getByRole('button', { name: /Grab next ready/ }));
   const form = screen.getByRole('form', { name: 'Claim as' });
   expect(within(form).getByRole('button', { name: 'Grab' })).toBeDisabled();
   fireEvent.change(within(form).getByLabelText('Your name'), { target: { value: ' mkh ' } });
   fireEvent.submit(form);
-  await waitFor(() => expect(claim).toHaveBeenCalledWith('free', 'mkh'));
+  await waitFor(() => expect(grab).toHaveBeenCalledWith('ws:curaos', 'mkh'));
   expect(localStorage.getItem('rice.me')).toBe('mkh');
   await waitFor(() => expect(screen.getByLabelText('opened')).toHaveTextContent('free'));
   await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
 
   // G grabs again without asking; a text field keeps its G.
   fireEvent.keyDown(window, { key: 'g' });
-  await waitFor(() => expect(claim).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(grab).toHaveBeenCalledTimes(2));
   const input = document.createElement('input');
   document.body.appendChild(input);
   fireEvent.keyDown(input, { key: 'g' });
   fireEvent.keyDown(window, { key: 'g', metaKey: true });
   input.remove();
-  expect(claim).toHaveBeenCalledTimes(2);
+  expect(grab).toHaveBeenCalledTimes(2);
+});
+
+test('when /api/whoami names the caller, Grab asks nothing and lets the server attribute the claim', async () => {
+  const grab = vi.fn(async () => ({ item: mixed[2] }));
+  render(<ItemView load={async () => [mixed[2]]} frontier grab={grab} me="person/mkh" />);
+  await screen.findByText('ready high');
+  expect(screen.getByRole('button', { name: /Grab next ready/ })).toHaveAttribute('title', 'Claims as person/mkh');
+  fireEvent.click(screen.getByRole('button', { name: /Grab next ready/ }));
+  await waitFor(() => expect(grab).toHaveBeenCalledWith('', ''));
+  expect(screen.queryByRole('form', { name: 'Claim as' })).toBeNull();
 });
 
 test('a refused grab shows the reason, and with nothing ready the button is off', async () => {
   localStorage.setItem('rice.me', 'mkh');
-  const claim = vi.fn(async () => {
-    throw new Error('claim failed: 409 held by ana');
+  const grab = vi.fn(async () => {
+    throw new Error('Nothing is ready to grab in this scope.');
   });
-  const { unmount } = render(<ItemView load={async () => [mixed[2]]} frontier claim={claim} />);
+  const { unmount } = render(<ItemView load={async () => [mixed[2]]} frontier grab={grab} />);
   await screen.findByText('ready high');
   fireEvent.click(screen.getByRole('button', { name: /Grab next ready/ }));
-  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('claim failed: 409 held by ana'));
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Nothing is ready to grab in this scope.'));
   unmount();
-  render(<ItemView load={async () => [mixed[0]]} frontier claim={claim} />);
+  render(<ItemView load={async () => [mixed[0]]} frontier grab={grab} />);
   await screen.findByText('blocked one');
   expect(screen.getByRole('button', { name: /Grab next ready/ })).toBeDisabled();
   fireEvent.keyDown(window, { key: 'G' });
-  expect(claim).toHaveBeenCalledTimes(1);
+  expect(grab).toHaveBeenCalledTimes(1);
 });
 
 test("the view's own head actions render beside the title, on plain lists and beside Grab on the frontier", async () => {

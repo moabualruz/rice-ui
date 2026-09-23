@@ -63,8 +63,8 @@ test('getOrder sends kind then scope and fills null lists', async () => {
 
 test('getContext encodes the id into the path and fills null lists', async () => {
   const item = { id: 'iss/1', kind: 'Issue', title: 't', status: 'open', blockedBy: 0, unblocks: 0 };
-  const calls = stubFetch({ item, blockers: null, related: null, links: null });
-  expect(await getContext('iss/1')).toEqual({ item, blockers: [], related: [], links: [] });
+  const calls = stubFetch({ item, blockers: null, related: null, links: null, steps: null, gather: null });
+  expect(await getContext('iss/1')).toEqual({ item, blockers: [], related: [], links: [], steps: [], gather: [] });
   expect(calls[0].path).toBe('/api/context/iss%2F1');
 });
 

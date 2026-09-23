@@ -3,7 +3,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
-import { claim as claimItem, type Item } from '../lib/api';
+import { grab as grabTop, type Item } from '../lib/api';
 import { ageDays, priorityRank, shortId, statusOf, type Status } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
 import { useMedia } from '../lib/useMedia';
@@ -164,9 +164,8 @@ const byCol: Record<Col, (a: Row, b: Row) => number> = {
 };
 const designOrder = (a: Row, b: Row) => a.st.rank - b.st.rank || priorityRank(a.it.priority) - priorityRank(b.it.priority) || b.it.unblocks - a.it.unblocks;
 
-// The person grabbing work in solo mode, where the server takes the claimer as given (team mode names
-// the signed-in person itself and ignores it).
-// ponytail: localStorage identity until the backend serves GET /api/whoami.
+// The person grabbing work when the server names nobody (solo mode with no configured owner): asked
+// once and kept. Otherwise /api/whoami names the caller and the server attributes the claim itself.
 const ME_KEY = 'rice.me';
 
 export function ItemView({
@@ -182,7 +181,9 @@ export function ItemView({
   groupByRepository = false,
   frontier = false,
   autoSelect = false,
-  claim = claimItem,
+  scope = '',
+  me: known = '',
+  grab: grabNext = grabTop,
   actions,
 }: {
   load: () => Promise<Item[]>;
@@ -200,7 +201,10 @@ export function ItemView({
   groupByRepository?: boolean;
   frontier?: boolean;
   autoSelect?: boolean;
-  claim?: (id: string, claimer: string) => Promise<unknown>;
+  scope?: string;
+  // me is the caller /api/whoami names; empty asks once who is grabbing.
+  me?: string;
+  grab?: (scope: string, claimer: string) => Promise<{ item: Item }>;
   // actions are the view's own head actions (New item, Declare incident), beside Grab on the frontier.
   actions?: React.ReactNode;
 }) {
@@ -211,7 +215,8 @@ export function ItemView({
   const [filter, setFilterState] = useState<string | null>(initialFilter);
   const [kind, setKind] = useState('all');
   const [sort, setSort] = useState<{ col: Col; desc: boolean } | null>(null);
-  const [me, setMe] = useState(() => localStorage.getItem(ME_KEY) ?? '');
+  const [typed, setMe] = useState(() => localStorage.getItem(ME_KEY) ?? '');
+  const me = known || typed;
   const [asking, setAsking] = useState(false);
   const [grabErr, setGrabErr] = useState<string | null>(null);
   const body = useRef<HTMLTableSectionElement>(null);
@@ -249,16 +254,16 @@ export function ItemView({
     if (autoSelect && !selectedId && first) onSelect?.(first, false);
   }, [autoSelect, selectedId, first?.id]);
 
-  // Grab next ready: claim the top ready row for the user and open its packet (DESIGN.md section 3).
+  // Grab next ready: the server claims the top ready item in scope for the caller (POST /api/grab) and
+  // the packet opens on it (DESIGN.md section 3).
   const grab = (who = me) => {
-    const top = ready.find((r) => !r.it.assignee) ?? ready[0];
-    if (!top) return;
+    if (!ready.length) return;
     if (!who) return setAsking(true);
     setGrabErr(null);
-    claim(top.it.id, who)
-      .then(() => {
-        onSelect?.(top.it, true);
-        setRev((r) => r + 1);
+    grabNext(scope, known ? '' : who)
+      .then((r) => {
+        onSelect?.(r.item, true);
+        setRev((n) => n + 1);
       })
       .catch((e) => setGrabErr(String(e).replace(/^Error: /, '')));
   };
@@ -287,7 +292,7 @@ export function ItemView({
       aria-label="Claim as"
       onSubmit={(e) => {
         e.preventDefault();
-        const who = me.trim();
+        const who = typed.trim();
         localStorage.setItem(ME_KEY, who);
         setAsking(false);
         grab(who);
@@ -295,9 +300,9 @@ export function ItemView({
     >
       <label>
         <span {...stylex.props(x.sr)}>Your name</span>
-        <input autoFocus placeholder="Claim as (your name)" value={me} onChange={(e) => setMe(e.target.value)} {...stylex.props(x.input)} />
+        <input autoFocus placeholder="Claim as (your name)" value={typed} onChange={(e) => setMe(e.target.value)} {...stylex.props(x.input)} />
       </label>
-      <Button type="submit" variant="primary" disabled={!me.trim()}>
+      <Button type="submit" variant="primary" disabled={!typed.trim()}>
         Grab
       </Button>
     </form>

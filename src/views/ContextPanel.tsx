@@ -94,6 +94,8 @@ const s = stylex.create({
     boxShadow: `inset 0 0 0 1px ${t.borderStrong}`,
   },
   stepT: { paddingTop: '2px', overflowWrap: 'anywhere' },
+  stepDone: { color: t.success, boxShadow: `inset 0 0 0 1px ${t.success}` },
+  body: { marginTop: t.sp5, marginBottom: 0, color: t.fg2, maxWidth: t.measure, whiteSpace: 'pre-line', overflowWrap: 'anywhere', maxHeight: '12em', overflowY: 'auto' },
   gather: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: t.sp4 },
   gi: { display: 'grid', gridTemplateColumns: '16px minmax(0, 1fr) auto', gap: t.sp4, alignItems: 'start', lineHeight: t.lhSnug },
   ok: { color: t.success, marginTop: '1px' },
@@ -154,7 +156,7 @@ const KNOWLEDGE = new Set(['ADR', 'Research', 'Plan', 'Spec']);
 
 // nextSteps are the packet's numbered steps, derived from the graph: wait for each open blocker, read
 // the linked knowledge, then take the item and say what finishing it frees.
-// ponytail: derived until the backend serves authored nextSteps (the issue's task list or its Plan).
+// Used when the API serves no authored steps for the item.
 export function nextSteps(ctx: Context): string[] {
   const open = ctx.blockers.filter((b) => !isDone(b.status));
   const knowledge = ctx.related.filter((r) => KNOWLEDGE.has(r.item.kind));
@@ -194,6 +196,7 @@ export function ContextPanel({
   search = searchItems,
   claim = claimItem,
   act = incidentAction,
+  me: caller = '',
 }: {
   id: string;
   onOpen?: (it: Item) => void;
@@ -204,6 +207,8 @@ export function ContextPanel({
   search?: (q: string) => Promise<Item[]>;
   claim?: (id: string, claimer: string) => Promise<unknown>;
   act?: (id: string, action: string) => Promise<unknown>;
+  // me is the caller /api/whoami names, who Grab this item claims for.
+  me?: string;
 }) {
   const [rev, setRev] = useState(0);
   const [actErr, setActErr] = useState<string | null>(null);
@@ -254,9 +259,17 @@ export function ContextPanel({
   // Direct blockers are incoming blocks edges; what it unblocks are its outgoing ones.
   const blockedBy = ctx.related.filter((r) => r.rel === 'blocks' && r.dir === 'in').map((r) => r.item);
   const unblocks = ctx.related.filter((r) => r.rel === 'blocks' && r.dir === 'out').map((r) => r.item);
-  const gather = ctx.related.filter((r, i, all) => KNOWLEDGE.has(r.item.kind) && all.findIndex((o) => o.item.id === r.item.id) === i);
-  const steps = nextSteps(ctx);
-  const me = localStorage.getItem('rice.me') ?? '';
+  // The packet's own steps and gather list when the API serves them (the issue's task list, its linked
+  // knowledge); otherwise derived from the graph.
+  const steps = ctx.steps?.length ? ctx.steps : nextSteps(ctx).map((text) => ({ text, done: false }));
+  const gather = ctx.gather?.length
+    ? ctx.gather
+    : ctx.related
+        .filter((r, i, all) => KNOWLEDGE.has(r.item.kind) && all.findIndex((o) => o.item.id === r.item.id) === i)
+        .map((r) => ({ id: r.item.id, kind: r.item.kind, title: r.item.title, inGraph: true, rel: r.rel }));
+  const inGraph = gather.filter((g) => g.inGraph).length;
+  const me = caller || localStorage.getItem('rice.me') || '';
+  const forge = it.url ? (/github/i.test(it.url) ? 'GitHub' : /gitlab/i.test(it.url) ? 'GitLab' : it.source || 'source') : '';
   const incident = it.kind === 'Incident';
 
   // The typed assignee resolves to an existing Person or Team (by id, by title, or as person/<name>, the
@@ -327,6 +340,17 @@ export function ContextPanel({
         </span>
       </div>
       <h2 {...stylex.props(s.h2)}>{it.title}</h2>
+      {(it.url || ctx.author) && (
+        <p {...stylex.props(s.note)}>
+          {ctx.author && <>by {ctx.author}. </>}
+          {it.url && (
+            <a href={it.url} target="_blank" rel="noopener noreferrer" {...stylex.props(s.a)}>
+              <Icon name="i-external" size={13} /> Open in {forge}
+            </a>
+          )}
+        </p>
+      )}
+      {ctx.body && <p {...stylex.props(s.body)}>{ctx.body}</p>}
       <dl {...stylex.props(s.props)} aria-label="Item fields">
         {fields.map(([k, v]) => (
           <div key={k} style={{ display: 'contents' }}>
@@ -341,29 +365,33 @@ export function ContextPanel({
         steps.length,
         <ol {...stylex.props(s.steps)}>
           {steps.map((step, i) => (
-            <li key={step} {...stylex.props(s.step)}>
-              <span {...stylex.props(s.stepN)} aria-hidden="true">
-                {i + 1}
+            <li key={step.text + i} {...stylex.props(s.step)}>
+              <span {...stylex.props(s.stepN, step.done && s.stepDone)} aria-hidden="true">
+                {step.done ? <Icon name="i-check" size={12} /> : i + 1}
               </span>
-              <span {...stylex.props(s.stepT)}>{step}</span>
+              <span {...stylex.props(s.stepT, step.done && x.muted)}>
+                {step.text}
+                {step.done && <span {...stylex.props(x.sr)}> (done)</span>}
+              </span>
             </li>
           ))}
         </ol>,
       )}
       {section(
         'Gather first',
-        `${gather.length} of ${gather.length + ctx.links.length} in graph`,
+        `${inGraph} of ${gather.length + ctx.links.length} in graph`,
         gather.length + ctx.links.length === 0 ? (
           <p {...stylex.props(s.note)}>No linked ADRs, research, plans, specs or documents. Link one from Edit below.</p>
         ) : (
           <ul {...stylex.props(s.gather)} data-gather>
-            {gather.map((r) => (
-              <li key={'g' + r.item.id} {...stylex.props(s.gi)}>
-                <Icon name="i-check" xstyle={s.ok} />
+            {gather.map((g) => (
+              <li key={'g' + (g.id || g.title)} {...stylex.props(s.gi)}>
+                <Icon name={g.inGraph ? 'i-check' : 'i-open'} xstyle={g.inGraph ? s.ok : s.todo} />
                 <span>
-                  {r.item.kind} {shortId(r.item.id)}: {r.item.title}
+                  {g.id ? `${g.kind} ${shortId(g.id)}: ` : ''}
+                  {g.title}
                 </span>
-                <em {...stylex.props(s.em)}>in graph</em>
+                <em {...stylex.props(s.em)}>{g.inGraph ? 'in graph' : 'to gather'}</em>
               </li>
             ))}
             {ctx.links.map((l) => (
