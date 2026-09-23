@@ -1,5 +1,5 @@
 import { act, render, screen, waitFor, fireEvent, within } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import App, { crumbsOf, openWorkOf, scopeTree } from './App';
 import { pathOf } from './test/fetch';
@@ -10,6 +10,9 @@ const tree = () => screen.getByRole('tree', { name: 'Workspace and repository' }
 const treeitem = (name: string) => within(tree()).findByRole('treeitem', { name: new RegExp(`^${name}\\b`) });
 const drawer = () => screen.getByRole('complementary', { name: 'Context packet' });
 const crumbs = () => screen.getByRole('navigation', { name: 'Active scope' });
+
+// Most tests start where a returning user who chose All workspaces does; the first-visit default has its own test.
+beforeEach(() => localStorage.setItem('rice.scope', ''));
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -140,6 +143,21 @@ test('a stale forge sync warns above every view and links to its health in Confi
   const banner = await screen.findByText(/Sync is stale for github/);
   expect(banner).toHaveTextContent('may be out of date');
   expect(screen.getByRole('link', { name: 'See its sync health in Config' })).toHaveAttribute('href', '#/config');
+});
+
+test('a first visit opens on the first Workspace; All workspaces stays chosen once picked', async () => {
+  localStorage.removeItem('rice.scope');
+  const urls = recordingApi();
+  const { unmount } = render(<App />);
+  await waitFor(() => expect(crumbs()).toHaveTextContent('Workspace one'));
+  await waitFor(() => expect(urls).toContain('/api/frontier?scope=workspace%2F1'));
+  unmount();
+  localStorage.setItem('rice.scope', '');
+  recordingApi();
+  render(<App />);
+  await screen.findByRole('treeitem', { name: /Workspace one/ });
+  expect(crumbs()).toHaveTextContent('All workspaces');
+  expect(crumbs()).not.toHaveTextContent('Workspace one');
 });
 
 test('the scope tree nests each Repository under its Workspace and is keyboard operable', async () => {

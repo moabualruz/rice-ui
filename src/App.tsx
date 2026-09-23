@@ -317,7 +317,14 @@ export default function App() {
   // any Repository under no Workspace.
   useEffect(() => {
     Promise.all([getKind('Workspace'), getKind('Repository')])
-      .then(async ([ws, repos]) => setTree(scopeTree(ws, repos, await Promise.all(ws.map((w) => getKind('Repository', w.id))))))
+      .then(async ([ws, repos]) => {
+        const t = scopeTree(ws, repos, await Promise.all(ws.map((w) => getKind('Repository', w.id))));
+        setTree(t);
+        // A first visit (no scope chosen yet) opens on the first Workspace, as the design does; choosing
+        // All workspaces is remembered like any other scope.
+        const first = t.find((r) => r.kind === 'Workspace');
+        if (first && localStorage.getItem('rice.scope') === null) setScope(first.id);
+      })
       .catch(() => setTree([ALL]));
     // Merged, not replaced: a view saved before this answer lands stays listed.
     loadViews()

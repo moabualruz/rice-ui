@@ -21,7 +21,7 @@ test('toFlow draws the centre, a custom node per item and a themed edge per rela
   expect(nodes.every((n) => n.type === 'gnode')).toBe(true);
   expect(nodes.find((n) => n.id === 'issue/1')!.data.center).toBe(true);
   const blocks = edges.find((e) => e.label === 'blocks')!;
-  expect(blocks).toMatchObject({ source: 'issue/1', target: 'issue/2' });
+  expect(blocks).toMatchObject({ source: 'issue/1', target: 'issue/2', type: 'straight' });
   expect(blocks.style).toMatchObject({ stroke: 'var(--danger)' });
   expect(edges.find((e) => e.label === 'decides')!.style).toMatchObject({ stroke: 'var(--cat-2)' });
 });

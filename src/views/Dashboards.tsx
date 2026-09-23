@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
-import { countOf, getSeries, type FleetHealth, type Item, type Series, type Stats } from '../lib/api';
+import { countOf, getScopeGraph, getSeries, type FleetHealth, type Graph, type Item, type Series, type Stats } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 import { BarChart, Gauge, LEVEL_TONE, LEVEL_WORD, LineChart, Meter, Spark, level } from '../ui/charts';
 import { Icon } from '../ui/Icon';
@@ -159,6 +159,26 @@ const swatch = (color: string, kind: 'line' | 'dash' | 'bar' = 'bar') => (
 
 const minutes = (sec: number) => (sec > 0 ? (sec < 3600 ? `${Math.round(sec / 60)}m` : `${(sec / 3600).toFixed(1)}h`) : '-');
 
+// REL are the dependency relations the edges chart stacks, bottom first (the mock's order).
+export const REL = ['blocks', 'depends-on', 'implements', 'decides', 'documents'] as const;
+const scopeEdges = (scope: string) => getScopeGraph(scope, [...REL]);
+// edgesByRepo counts each relation's edges per Repository, attributing an edge to its source's
+// Repository (a Repository node is its own); edges from outside any Repository are left out. Busiest
+// Repository first.
+export function edgesByRepo(g: Graph): { repos: string[]; counts: number[][] } {
+  const repoOf = new Map(g.nodes.map((n) => [n.id, n.kind === 'Repository' ? n.title : n.repository]));
+  const by = new Map<string, number[]>();
+  for (const e of g.edges) {
+    const repo = repoOf.get(e.src);
+    const j = REL.indexOf(e.rel as (typeof REL)[number]);
+    if (!repo || j < 0) continue;
+    if (!by.has(repo)) by.set(repo, REL.map(() => 0));
+    by.get(repo)![j]++;
+  }
+  const repos = [...by.keys()].sort((a, b) => by.get(b)!.reduce((x, y) => x + y) - by.get(a)!.reduce((x, y) => x + y) || a.localeCompare(b));
+  return { repos, counts: REL.map((_, j) => repos.map((r) => by.get(r)![j])) };
+}
+
 export function Dashboards({
   stats: st,
   error,
@@ -168,6 +188,7 @@ export function Dashboards({
   onDrill,
   onOpen,
   load = getSeries,
+  loadEdges = scopeEdges,
 }: {
   stats: Stats | null;
   error?: string | null;
@@ -177,6 +198,7 @@ export function Dashboards({
   onDrill?: (view: string, filter?: string) => void;
   onOpen?: (it: Item) => void;
   load?: (scope: string, weeks: 4 | 12 | 26) => Promise<Series>;
+  loadEdges?: (scope: string) => Promise<Graph>;
 }) {
   const [weeks, setWeeksState] = useState<Weeks>(() => (localStorage.getItem('rice.weeks') as Weeks) || '12');
   const setWeeks = (w: Weeks) => {
@@ -188,6 +210,9 @@ export function Dashboards({
   // week everywhere; frontier size and blocked from the hourly snapshots, unscoped only.
   const hist = useLoad(() => load(scope, Number(weeks) as 4 | 12 | 26), [scope, weeks, load, rev], true);
   const bs = hist.data?.buckets ?? [];
+  // Edges by relation per Repository, counted client-side from the scope overview graph.
+  const graph = useLoad(() => loadEdges(scope), [scope, loadEdges, rev], true);
+  const edges = graph.data && edgesByRepo(graph.data);
   const labels = bs.map(weekOf);
   const col = (f: (b: Bucket) => number | undefined) => column(bs, f);
 
@@ -417,8 +442,40 @@ export function Dashboards({
             <NotAvailable why="No pipeline run finished in this range." fix="CI reports arrive through /api/ingest/ci or a forge sync." />
           )}
         </Chart>
-        <Chart id="edges" title="Dependency edges by relation, per Repository" question="Which repositories carry the most coupling?">
-          <NotAvailable why="The API serves no edge counts by relation and Repository." fix="Needs an edges-by-relation breakdown in /api/stats from the backend." />
+        <Chart
+          id="edges"
+          title="Dependency edges by relation, per Repository"
+          question="Stacked edge counts; which repositories carry the most coupling?"
+          legend={
+            !!edges?.repos.length && (
+              <Legend label="Edges legend">
+                {REL.map((r, j) => (
+                  <LegendItem key={r}>
+                    {swatch(`var(--cat-${j + 1})`, 'bar')}
+                    {r}
+                    {j === 0 ? ' (bottom)' : ''}
+                  </LegendItem>
+                ))}
+              </Legend>
+            )
+          }
+        >
+          {graph.error ? (
+            <Failed what="the dependency graph" error={graph.error} retry={() => setRev((r) => r + 1)} />
+          ) : !edges ? (
+            <Skeleton rows={4} label="Loading edges" />
+          ) : edges.repos.length ? (
+            <BarChart
+              mode="stack"
+              label="Dependency edges by relation per Repository"
+              labels={edges.repos}
+              series={REL.map((r, j) => ({ name: r, values: edges.counts[j], color: `var(--cat-${j + 1})` }))}
+              yTitle="edges"
+              xTitle="Repository"
+            />
+          ) : (
+            <NotAvailable why={`No dependency edges between items of a Repository in ${scopeTitle}.`} fix="Link items (blocks, depends-on, implements) in the Graph view or sync a forge." />
+          )}
         </Chart>
         <Chart
           id="machines"

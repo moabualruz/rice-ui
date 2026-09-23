@@ -212,6 +212,8 @@ export function toFlow(g: Graph, rels: string[] = [], expanded: Set<string> = ne
       const [color, dash] = relStyle(e.rel);
       return {
         id: `e${i}`,
+        // Straight, as the terminal and atelier mocks draw them.
+        type: 'straight',
         source: e.src,
         target: e.dst,
         // A busy graph drops the text labels; colour and dash (see the legend) still name the relation.
