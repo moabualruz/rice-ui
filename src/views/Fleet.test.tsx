@@ -54,3 +54,14 @@ test('with no metrics backend it explains how to configure one instead of errori
   await waitFor(() => expect(screen.getByText(/RICE_VM_URL/)).toBeInTheDocument());
   expect(screen.queryByRole('alert')).toBeNull();
 });
+
+test('a failed metrics request shows its error (only a missing backend is explained instead)', async () => {
+  render(
+    <Fleet
+      load={async () => {
+        throw new Error('metrics request failed: 502');
+      }}
+    />,
+  );
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('metrics request failed: 502'));
+});

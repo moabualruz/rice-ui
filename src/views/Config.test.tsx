@@ -78,3 +78,16 @@ test('lists each capability with its backend, mode and the reason it was chosen'
   expect(screen.getByText('victoriametrics (auto): victoriametrics configured and healthy')).toBeInTheDocument();
   expect(screen.getByText('unavailable (ntfy): forced, but ntfy is not configured')).toBeInTheDocument();
 });
+
+test('a failing capability report still shows the configuration', async () => {
+  render(
+    <Config
+      load={async () => settings}
+      loadDeps={async () => {
+        throw new Error('deps request failed: 500');
+      }}
+    />,
+  );
+  await waitFor(() => expect(screen.getByText('solo')).toBeInTheDocument());
+  expect(screen.queryByRole('alert')).toBeNull();
+});

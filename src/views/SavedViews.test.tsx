@@ -142,3 +142,15 @@ test('a board without a readable project opens empty', async () => {
   );
   expect(await load()).toEqual([]);
 });
+
+test('a refused save shows the server error and lists nothing', async () => {
+  const save = vi.fn(async () => {
+    throw new Error('view save failed: 409 view ready exists');
+  });
+  const onSaved = vi.fn();
+  render(<SaveView base={{ op: 'frontier' }} scope="" filter={null} save={save} onSaved={onSaved} />);
+  fireEvent.change(screen.getByLabelText('View name'), { target: { value: 'Ready' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save view' }));
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('409 view ready exists'));
+  expect(onSaved).not.toHaveBeenCalled();
+});

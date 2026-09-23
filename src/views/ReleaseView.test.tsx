@@ -97,3 +97,12 @@ test('renders the release notes grouped by section: shipped Issues, then the Pul
   expect(added).toHaveTextContent('webhook receiver');
   expect(added).toHaveTextContent('add the receiver');
 });
+
+test('a refused Mark released shows the server error', async () => {
+  const write = vi.fn(async () => {
+    throw new Error('mutate failed: 403 not allowed to write rel/1');
+  });
+  render(<ReleaseView id="rel/1" onBack={() => {}} load={async () => plan} write={write} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Mark released' }));
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('mutate failed: 403 not allowed to write rel/1'));
+});

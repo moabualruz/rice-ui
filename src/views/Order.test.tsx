@@ -23,3 +23,15 @@ test('keeps the served order, lists cycles, and refetches per chosen kind', asyn
   await waitFor(() => expect(screen.getByText('t r1')).toBeInTheDocument());
   expect(load).toHaveBeenCalledWith('Release', 'ws/1');
 });
+
+test('a failed load shows its error, and a kind with no rows says there is nothing to order', async () => {
+  const load = vi.fn(async (kind: string) => {
+    if (kind === 'Issue') throw new Error('Issue request failed: 500');
+    return { ordered: [], cyclic: [] };
+  });
+  render(<Order load={load} />);
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Issue request failed: 500'));
+  fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'Release' } });
+  await screen.findByText('Nothing to order.');
+  expect(screen.queryByRole('alert')).toBeNull();
+});

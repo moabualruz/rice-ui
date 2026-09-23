@@ -1,6 +1,19 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { getContext, getFrontier, getMetricsRange, getOrder, getReleasePlan, mutate, putConfig, saveView, searchItems, watch } from './api';
+import {
+  MetricsNotConfigured,
+  getContext,
+  getFrontier,
+  getGraph,
+  getMetricsRange,
+  getOrder,
+  getReleasePlan,
+  mutate,
+  putConfig,
+  saveView,
+  searchItems,
+  watch,
+} from './api';
 import { pathOf } from '../test/fetch';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -154,4 +167,27 @@ test('searchItems queries /api/search with the scope and tolerates a null item l
   const calls = stubFetch({ items: null });
   expect(await searchItems('web hook', 'ws:1')).toEqual([]);
   expect(calls[0].path).toBe('/api/search?q=web%20hook&scope=ws%3A1');
+});
+
+test('getGraph names a missing node on 404, fails on any other error, and fills null lists', async () => {
+  stubFetch('not found', 404);
+  await expect(getGraph('iss/404')).rejects.toThrow('No node with id "iss/404".');
+  stubFetch('boom', 500);
+  await expect(getGraph('iss/1')).rejects.toThrow('graph request failed: 500');
+  const calls = stubFetch({ root: 'iss/1', depth: 2, nodes: null, edges: null });
+  expect(await getGraph('iss/1', 2)).toEqual({ root: 'iss/1', depth: 2, nodes: [], edges: [] });
+  expect(calls[0].path).toBe('/api/graph?id=iss%2F1&depth=2');
+});
+
+test('getMetricsRange tells an unconfigured backend (503) apart from a failed request', async () => {
+  stubFetch('metrics backend not configured', 503);
+  await expect(getMetricsRange()).rejects.toBeInstanceOf(MetricsNotConfigured);
+  stubFetch('bad gateway', 502);
+  await expect(getMetricsRange()).rejects.toThrow('metrics request failed: 502');
+});
+
+test('saveView returns the view as the server stored it', async () => {
+  const v = { id: 'ready', title: 'Ready', op: 'frontier' };
+  stubFetch(v, 201);
+  expect(await saveView(v)).toEqual(v);
 });

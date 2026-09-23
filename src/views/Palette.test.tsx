@@ -81,3 +81,21 @@ test('typing searches items, and picking one opens it (ADR-0008: palette wired t
   expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'iss:138' }));
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });
+
+test('a failing search clears the earlier results instead of leaving them listed', async () => {
+  let down = false;
+  const search = vi.fn(async (q: string) => {
+    if (down) throw new Error('search request failed: 503');
+    return [{ id: 'iss:1', kind: 'Issue', title: `hit for ${q}`, status: 'open', blockedBy: 0, unblocks: 0 }];
+  });
+  render(<Palette open onOpenChange={() => {}} commands={[]} search={search} />);
+  const input = screen.getByPlaceholderText(/Jump to a screen/);
+  fireEvent.change(input, { target: { value: 'web' } });
+  await screen.findByText('hit for web');
+
+  // Backspacing to a query the earlier hit still matches: a stale list would keep showing it.
+  down = true;
+  fireEvent.change(input, { target: { value: 'we' } });
+  await screen.findByText('No matching commands or items.');
+  expect(screen.queryByText(/hit for/)).toBeNull();
+});

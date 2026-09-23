@@ -130,6 +130,9 @@ function recordingApi() {
         const item = { id, kind: 'Issue', title: 'ctx title', status: 'open', blockedBy: 0, unblocks: 0 };
         return new Response(JSON.stringify({ item, blockers: [], related: [], links: [] }));
       }
+      if (url.startsWith('/api/search')) {
+        return new Response(JSON.stringify({ items: [{ id: 'issue/9', kind: 'Issue', title: 'found item', status: 'open', blockedBy: 0, unblocks: 0 }] }));
+      }
       return new Response(JSON.stringify({ items: [] }));
     }),
   );
@@ -165,6 +168,15 @@ test('the scope tree nests each Repository under its Workspace and is keyboard o
   fireEvent.keyDown(tree, { key: 'Enter' });
   expect(repo).toHaveAttribute('aria-selected', 'true');
   expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('Repository one / Ready frontier');
+
+  fireEvent.keyDown(tree, { key: 'Home' });
+  expect(all).toHaveFocus();
+  fireEvent.keyDown(tree, { key: 'ArrowUp' }); // already first: focus stays
+  expect(all).toHaveFocus();
+  fireEvent.keyDown(tree, { key: 'End' });
+  expect(repo).toHaveFocus();
+  // Keys the tree does not own pass through, so Tab still leaves it.
+  expect(fireEvent.keyDown(tree, { key: 'Tab' })).toBe(true);
 });
 
 test('with a saved scope no longer in the tree, the tree is still reachable by Tab', async () => {
@@ -315,6 +327,9 @@ test('an Order row opens the drawer: a Release opens its plan, any other kind it
   fireEvent.click(await screen.findByText('Release one'));
   await waitFor(() => expect(drawer()).toHaveTextContent('release plan title'));
   expect(urls).toContain('/api/release/release%2F1');
+
+  fireEvent.click(within(drawer()).getByRole('button', { name: /back/i }));
+  expect(screen.queryByRole('complementary', { name: 'Context packet' })).toBeNull();
 });
 
 test('Dashboards draws the graph-count tiles and bars from stats and fleet with no metrics backend', async () => {
@@ -428,6 +443,71 @@ test('after a scope change the rail and Dashboards never show the previous scope
   await screen.findByRole('alert');
   expect(screen.queryByText('Ready', { selector: 'dt' })).toBeNull();
   expect(nav('Issues')).not.toHaveTextContent('5');
+});
+
+test('the Releases and Adapters entries list their own ops', async () => {
+  const urls = stubApi();
+  render(<App />);
+  fireEvent.click(nav('Releases'));
+  await waitFor(() => expect(screen.getByText('releases item')).toBeInTheDocument());
+  fireEvent.click(nav('Adapters'));
+  await waitFor(() => expect(screen.getByText('adapters item')).toBeInTheDocument());
+  expect(urls).toEqual(expect.arrayContaining(['/api/releases', '/api/adapters']));
+});
+
+test('the Search button opens the palette, which searches the chosen scope; a found item opens in the drawer until Back', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'Workspace one' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Search (Cmd+K)' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
+  fireEvent.change(within(dialog).getByPlaceholderText(/Jump to a screen/), { target: { value: 'found' } });
+  fireEvent.click(await within(dialog).findByText('found item'));
+  // The palette is modal: the page behind it is inert until it has closed.
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+  const drawer = await screen.findByRole('complementary', { name: 'Context packet' });
+  await waitFor(() => expect(drawer).toHaveTextContent('ctx title'));
+  expect(urls).toContain('/api/search?q=found&scope=workspace%2F1');
+  expect(urls).toContain('/api/context/issue%2F9');
+
+  fireEvent.click(within(drawer).getByRole('button', { name: /back/i }));
+  expect(screen.queryByRole('complementary', { name: 'Context packet' })).toBeNull();
+});
+
+test('a palette command moves to its screen and closes the palette', async () => {
+  recordingApi();
+  render(<App />);
+  fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+  const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
+  fireEvent.click(within(dialog).getByText('Go to Activity'));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(screen.getByRole('navigation', { name: 'Scope breadcrumb' })).toHaveTextContent('All workspaces / Activity');
+});
+
+// Saved views (config) and mirrored boards are extras on the rail: when either request fails the
+// built-in entries and the open list still work.
+test('when saved views and boards fail to load, the rail and the open list still work', async () => {
+  const urls = recordingApi();
+  const ok = fetch;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      if (url.startsWith('/api/config') || url === '/api/order?kind=View') {
+        urls.push(`failed:${url}`);
+        return new Response('down', { status: 500 });
+      }
+      return ok(input);
+    }),
+  );
+  render(<App />);
+  await waitFor(() => expect(urls).toEqual(expect.arrayContaining(['failed:/api/config', 'failed:/api/order?kind=View'])));
+  fireEvent.click(nav('Issues'));
+  await waitFor(() => expect(screen.getByText('Issue one')).toBeInTheDocument());
+  expect(within(screen.getByRole('group', { name: 'Views' })).getAllByRole('button').map((b) => b.textContent)).toEqual(
+    expect.arrayContaining(['Graph', 'Dashboards']),
+  );
 });
 
 // The configured views load once at startup. A view saved before that answer lands must survive it:

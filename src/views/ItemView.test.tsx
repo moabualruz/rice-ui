@@ -82,7 +82,7 @@ test('rows sort by status then unblocks, and each status shows its word', async 
 });
 
 test('the status filter narrows rows, and the empty state resets it', async () => {
-  render(<ItemView load={async () => mixed} />);
+  const { rerender } = render(<ItemView load={async () => mixed} />);
   await waitFor(() => expect(screen.getByText('ready high')).toBeInTheDocument());
   expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'Blocked' }));
@@ -91,6 +91,16 @@ test('the status filter narrows rows, and the empty state resets it', async () =
   // The chosen filter is announced, not shown by colour alone.
   expect(screen.getByRole('button', { name: 'Blocked' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(screen.getByRole('button', { name: 'All' }));
+  expect(screen.getAllByTestId('item-title')).toHaveLength(mixed.length);
+
+  // A refetch can leave no row in the chosen status: the list says so and offers the way back.
+  fireEvent.click(screen.getByRole('button', { name: 'Blocked' }));
+  rerender(<ItemView load={async () => mixed.filter((r) => r.id !== 'b')} />);
+  await screen.findByText(/No rows match this filter/);
+  fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  expect(screen.getAllByTestId('item-title')).toHaveLength(mixed.length - 1);
+  expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('a refetch (new loader, same view) keeps the chosen filter and the rows on screen', async () => {
@@ -154,6 +164,12 @@ test('arrow keys move the focused row and Enter opens it', async () => {
   fireEvent.keyDown(table, { key: 'ArrowDown' }); // second row
   fireEvent.keyDown(table, { key: 'Enter' });
   expect(opened).toEqual(['r1']);
+  fireEvent.keyDown(table, { key: 'ArrowUp' }); // first row
+  fireEvent.keyDown(table, { key: 'ArrowUp' }); // already first: stays
+  fireEvent.keyDown(table, { key: 'Enter' });
+  expect(opened).toEqual(['r1', 'r2']);
+  // Keys the table does not own pass through, so Tab still leaves it.
+  expect(fireEvent.keyDown(table, { key: 'Tab' })).toBe(true);
 });
 
 test('priority, assignee and age columns; priority breaks status ties before unblocks', async () => {
