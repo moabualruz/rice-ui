@@ -65,7 +65,8 @@ const s = stylex.create({
 
 // FleetStrip pages the cards. cards is null while the first fleet request is in flight; error reports a
 // failed request so an outage never reads as an empty fleet.
-// links are the configured status page and dashboards, shown beside the pager when present.
+// links are the configured fleet.links (name to URL, e.g. a Gatus status page and Grafana dashboards),
+// shown beside the pager by name when present.
 export function FleetStrip({
   cards,
   error,
@@ -133,18 +134,15 @@ export function FleetStrip({
       <button {...stylex.props(s.pager)} aria-label="Next fleet cards" onClick={() => step(1)}>
         &gt;
       </button>
-      {(links?.status || links?.dashboards) && (
+      {links && Object.keys(links).length > 0 && (
         <span {...stylex.props(s.links)}>
-          {links.status && (
-            <a {...stylex.props(s.link)} href={links.status} target="_blank" rel="noreferrer">
-              Status page
-            </a>
-          )}
-          {links.dashboards && (
-            <a {...stylex.props(s.link)} href={links.dashboards} target="_blank" rel="noreferrer">
-              Dashboards
-            </a>
-          )}
+          {Object.entries(links)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([name, url]) => (
+              <a key={name} {...stylex.props(s.link)} href={url} target="_blank" rel="noreferrer">
+                {name}
+              </a>
+            ))}
         </span>
       )}
     </div>

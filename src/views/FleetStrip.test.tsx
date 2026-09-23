@@ -48,10 +48,10 @@ test('when the fleet shrinks under the current page, the pager clamps to the las
   expect(screen.getByText('mkh-pc')).toBeInTheDocument();
 });
 
-test('links out to the configured status page and dashboards', () => {
-  render(<FleetStrip cards={cards} links={{ status: 'https://status.example' }} />);
-  expect(screen.getByRole('link', { name: 'Status page' })).toHaveAttribute('href', 'https://status.example');
-  expect(screen.queryByRole('link', { name: 'Dashboards' })).toBeNull();
+test('links out to the configured status page and dashboards, by name', () => {
+  render(<FleetStrip cards={cards} links={{ gatus: 'https://status.example' }} />);
+  expect(screen.getByRole('link', { name: 'gatus' })).toHaveAttribute('href', 'https://status.example');
+  expect(screen.getAllByRole('link')).toHaveLength(1);
 });
 
 test('filters machines by contribution kind and by health, keeping the summary cards and resetting the pager', () => {
