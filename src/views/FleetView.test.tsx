@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { expect, test, vi } from 'vitest';
 
 import { FleetView } from './FleetView';
-import type { FleetHealth, Item } from '../lib/api';
+import type { FleetHealth, Item, Whoami } from '../lib/api';
 
 const NOW = Date.parse('2026-09-23T12:00:00Z');
 const item = (id: string, title: string, status: string, kind: string): Item => ({ id, kind, title, status, blockedBy: 0, unblocks: 0 });
@@ -87,6 +87,26 @@ test('Enroll machine shows the one-time token and the install command, and repor
   expect(within(panel).getByLabelText('Install command')).toHaveTextContent('--metrics-key mk-1');
   fireEvent.click(within(panel).getByRole('button', { name: 'Done' }));
   expect(screen.queryByRole('region', { name: 'Enroll a machine' })).toBeNull();
+});
+
+test('a member is not offered Enroll and reads why; an admin or owner, or solo, is', () => {
+  const who = (mode: string, role: string): Whoami => ({
+    person: 'person/m',
+    authenticated: true,
+    via: 'proxy',
+    mode,
+    memberships: [{ scope: 'tenant/acme', kind: 'Tenant', title: 'acme', role }],
+  });
+  const { rerender } = render(<FleetView kind="Machine" fleet={fleet} now={NOW} me={who('team', 'member')} />);
+  expect(screen.queryByRole('button', { name: 'Enroll machine' })).toBeNull();
+  expect(screen.getByText('Enrolling is for admins')).toBeInTheDocument();
+  expect(screen.getByText(/This team deployment lets admins and owners enroll machines and onboard projects/)).toBeInTheDocument();
+  expect(screen.getByRole('table', { name: 'Machines' })).toBeInTheDocument(); // the fleet itself still reads
+  for (const me of [who('saas', 'admin'), who('team', 'owner'), who('solo', 'member')]) {
+    rerender(<FleetView kind="Machine" fleet={fleet} now={NOW} me={me} />);
+    expect(screen.getByRole('button', { name: 'Enroll machine' })).toBeInTheDocument();
+    expect(screen.queryByText('Enrolling is for admins')).toBeNull();
+  }
 });
 
 test('Runners lists every runner with its machine, state, queue, job, pool and last seen', () => {

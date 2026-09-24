@@ -435,7 +435,7 @@ export default function App() {
       />
     );
   else if (view === 'Machine' || view === 'Runner' || view === 'Pipeline')
-    body = <FleetView kind={view} fleet={fleet.data} error={fleet.error} scope={scope} onOpen={(it) => open(it)} selectedId={selected?.id} />;
+    body = <FleetView kind={view} fleet={fleet.data} error={fleet.error} scope={scope} onOpen={(it) => open(it)} selectedId={selected?.id} me={me} />;
   else if (view === 'config') body = <Config />;
   else if (view === 'access') body = <Access scope={scope} scopeTitle={scopeTitle} me={me} />;
   else if (view === 'activity') body = <Activity key={param('actor')} reload={live} onOpen={(it) => open(it)} actor={param('actor')} />;

@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { enroll as enrollMachine, getKind, getPipelineRuns, type FleetHealth, type Item, type PipelineRuns } from '../lib/api';
+import { enroll as enrollMachine, getKind, getPipelineRuns, type FleetHealth, type Item, type PipelineRuns, type Whoami } from '../lib/api';
 import { ago, shortId, statusOf } from '../lib/status';
 import { gib } from './FleetTables';
 import { useLoad } from '../lib/useLoad';
@@ -190,6 +190,7 @@ function Machines({
   now,
   enroll,
   places,
+  me,
 }: {
   fleet: FleetHealth;
   onOpen?: (it: Item) => void;
@@ -197,8 +198,12 @@ function Machines({
   now: number;
   enroll: typeof enrollMachine;
   places: () => Promise<Item[]>;
+  me?: Whoami | null;
 }) {
   const [enrolling, setEnrolling] = useState(false);
+  // Enrolling mints a machine token, so in team and saas only an admin or owner may (CONTRACT.md role
+  // matrix); the server refuses anyone else, so a member is shown why instead of a button that fails.
+  const mayEnroll = !me || me.mode === 'solo' || (me.memberships ?? []).some((m) => m.role === 'admin' || m.role === 'owner');
   const machines = fleet.machines ?? [];
   const up = machines.filter((m) => m.healthy).length;
   return (
@@ -207,12 +212,19 @@ function Machines({
         title="Machines"
         sub={`${machines.length} machines, ${up} up. CPU, memory and disk come from the metrics backend; facts from the fleet agent.`}
         actions={
-          <Button variant="primary" onClick={() => setEnrolling(true)}>
-            <Icon name="i-plus" />
-            Enroll machine
-          </Button>
+          mayEnroll && (
+            <Button variant="primary" onClick={() => setEnrolling(true)}>
+              <Icon name="i-plus" />
+              Enroll machine
+            </Button>
+          )
         }
       />
+      {!mayEnroll && (
+        <Empty title="Enrolling is for admins">
+          This {me?.mode} deployment lets admins and owners enroll machines and onboard projects, since both mint credentials. Ask one of them to enroll a machine.
+        </Empty>
+      )}
       {enrolling && <EnrollPanel onClose={() => setEnrolling(false)} enroll={enroll} places={places} />}
       {machines.length === 0 ? (
         <Empty title="No machines enrolled">Enroll a machine and install the fleet agent on it; it reports its health, runners and facts here.</Empty>
@@ -469,6 +481,7 @@ export function FleetView({
   runs = getPipelineRuns,
   enroll = enrollMachine,
   places = loadPlaces,
+  me,
 }: {
   kind: 'Machine' | 'Runner' | 'Pipeline';
   fleet: FleetHealth | null | undefined;
@@ -480,6 +493,8 @@ export function FleetView({
   runs?: (scope: string) => Promise<PipelineRuns[]>;
   enroll?: typeof enrollMachine;
   places?: () => Promise<Item[]>;
+  // me is the caller (GET /api/whoami): a member is not offered Enroll. Unknown offers it; the server decides.
+  me?: Whoami | null;
 }) {
   const title = { Machine: 'Machines', Runner: 'Runners', Pipeline: 'Pipelines' }[kind];
   if (error)
@@ -496,7 +511,7 @@ export function FleetView({
         <Skeleton label={`Loading ${title.toLowerCase()}`} />
       </>
     );
-  if (kind === 'Machine') return <Machines fleet={fleet} onOpen={onOpen} selectedId={selectedId} now={now} enroll={enroll} places={places} />;
+  if (kind === 'Machine') return <Machines fleet={fleet} onOpen={onOpen} selectedId={selectedId} now={now} enroll={enroll} places={places} me={me} />;
   if (kind === 'Runner') return <Runners fleet={fleet} onOpen={onOpen} selectedId={selectedId} now={now} />;
   return <Pipelines fleet={fleet} scope={scope} onOpen={onOpen} selectedId={selectedId} runs={runs} />;
 }
