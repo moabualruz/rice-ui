@@ -383,7 +383,9 @@ export function GraphExplorer({
           </Button>
         </form>
       )}
-      {present.length > 1 && (
+      {/* Whenever a graph is drawn, over the relations its edges carry (one relation included: the live
+          overview is often all documents). */}
+      {present.length > 0 && (
         <Seg
           label="Relations"
           value={rels.length === 1 ? rels[0] : 'all'}

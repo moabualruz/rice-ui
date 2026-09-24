@@ -122,6 +122,17 @@ test('with no root it draws the scope overview, not a placeholder id', async () 
   expect(screen.getByText(/3 most connected nodes and 2 edges/)).toBeInTheDocument();
 });
 
+// The live overview (e747657) drew 369 edges of one relation, documents, and the filter was missing:
+// it showed only for two or more relations. Whenever a graph is drawn it lists the relations in view.
+test('the overview offers the relation filter, even over a single relation', async () => {
+  const one: Graph = { ...sample, root: 'ws/1', depth: 0, edges: [sample.edges[0], { src: 'issue/2', dst: 'adr/1', rel: 'blocks' }] };
+  render(<GraphExplorer overview={async () => one} scope="ws/1" search={async () => []} />);
+  const rels = await screen.findByRole('group', { name: 'Relations' });
+  expect(within(rels).getAllByRole('button')).toHaveLength(2);
+  expect(within(rels).getByRole('button', { name: 'All relations' })).toHaveAttribute('aria-pressed', 'true');
+  expect(within(rels).getByRole('button', { name: 'blocks 2' })).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('toFlow draws every node of an overview, whose root (the scope) is not one of them', () => {
   const { nodes, edges } = toFlow({ ...sample, root: '' });
   expect(nodes.map((n) => n.id).sort()).toEqual(['adr/1', 'issue/1', 'issue/2']);

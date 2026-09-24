@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import App, { crumbsOf, openWorkOf, scopeTree } from './App';
@@ -66,7 +67,9 @@ function recordingApi(stale: string[] = []) {
       if (url.startsWith('/api/stats')) {
         const scoped = url.includes('scope=');
         const openWork = scoped ? [{ label: 'Issue', n: 3 }] : [{ label: 'Issue', n: 5 }, { label: 'PullRequest', n: 1 }];
-        return new Response(JSON.stringify({ scope: '', total: 9, frontierSize: scoped ? 1 : 2, blocked: 0, openWork, byKind: [{ label: 'Issue', n: scoped ? 3 : 5 }], byStatus: [], staleSources: stale }));
+        // The unscoped rollup carries every scope's open work (byScope): the tree's counts.
+        const byScope = scoped ? [] : [{ label: 'repository/1', n: 2 }, { label: 'workspace/1', n: 3 }];
+        return new Response(JSON.stringify({ scope: '', total: 9, frontierSize: scoped ? 1 : 2, blocked: 0, openWork, byScope, byKind: [{ label: 'Issue', n: scoped ? 3 : 5 }], byStatus: [], staleSources: stale }));
       }
       if (url === '/api/frontier?scope=workspace%2F1') {
         const row = (id: string, title: string, repository?: string) => ({ id, kind: 'Issue', title, status: 'open', blockedBy: 0, unblocks: 0, repository });
@@ -275,10 +278,21 @@ test('rail entries and tree rows show their counts for the scope; a crumb re-sco
   expect(localStorage.getItem('rice.scope')).toBe('');
 });
 
+// One stats call counts every tree row (byScope). A request per row flooded the browser's connections
+// on the live store (298 rows, again on every change event) and the drawer's packet waited behind them
+// for seconds (e747657, feature/search: Enter showed no packet in time).
+test('the tree reads every row count from one stats call, not one per row', async () => {
+  const urls = recordingApi();
+  render(<App />);
+  await waitFor(async () => expect(await treeitem('Repository one')).toHaveTextContent(/2$/));
+  expect(await treeitem('Workspace one')).toHaveTextContent('WS3');
+  expect(urls.filter((u) => u.startsWith('/api/stats?scope=repository'))).toEqual([]);
+});
+
 test('failed tree counts leave the rows without numbers', async () => {
   recordingApi();
   const ok = fetch;
-  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => (pathOf(input).startsWith('/api/stats?scope=') ? new Response('down', { status: 500 }) : ok(input))));
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => (pathOf(input) === '/api/stats' ? new Response('down', { status: 500 }) : ok(input))));
   render(<App />);
   const ws = await treeitem('Workspace one');
   await waitFor(() => expect(ws).toHaveTextContent(/^Workspace oneWS$/));
@@ -695,6 +709,68 @@ test('a search link opens the results page from the URL', async () => {
   render(<App />);
   await screen.findByRole('heading', { level: 1, name: 'Results for "found"' });
   await screen.findByText('found item');
+});
+
+// The kind vocabulary, read from DESIGN.md section 4 (TestDesignListsTheVocabulary holds it equal to the
+// Go vocabulary), and a forge-shaped id per kind: colons and slashes, as github:o/r:pipeline/31867609156.
+const KINDS = readFileSync('../docs/design/od/unified/DESIGN.md', 'utf8') // vitest runs in web/
+  .match(/\*\*Kinds:\*\*(.*)/)![1]
+  .replace(/\.\s*$/, '')
+  .split(',')
+  .map((k) => k.trim());
+const kindRow = (kind: string) => ({ id: `github:o/r:${kind.toLowerCase()}/31867609156`, kind, title: `${kind} hit`, status: 'open', blockedBy: 0, unblocks: 0 });
+
+// searchKinds answers search with one result per given kind, and each packet with that kind.
+function searchKinds(kinds: string[]) {
+  recordingApi();
+  const base = fetch;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      if (url.startsWith('/api/search')) return new Response(JSON.stringify({ items: kinds.map(kindRow) }));
+      if (url.startsWith('/api/context/')) {
+        const id = decodeURIComponent(url.slice('/api/context/'.length));
+        return new Response(JSON.stringify({ item: kindRow(kinds.find((k) => kindRow(k).id === id)!), blockers: [], related: [], links: [] }));
+      }
+      return base(input);
+    }),
+  );
+}
+const drawerShows = (id: string) => [...drawer().querySelectorAll('[title]')].some((e) => e.getAttribute('title') === id);
+
+test('every kind in the vocabulary opens from search in the drawer', async () => {
+  expect(KINDS).toContain('Pipeline');
+  searchKinds(KINDS);
+  history.replaceState(null, '', '#/search?q=hit');
+  render(<App />);
+  await screen.findByText('Pipeline hit');
+  for (const kind of KINDS) {
+    const id = kindRow(kind).id;
+    fireEvent.click(document.querySelector(`main tbody tr[data-id="${CSS.escape(id)}"]`)!);
+    await waitFor(() => expect(drawerShows(id), `${kind} packet in the drawer`).toBe(true));
+  }
+}, 30_000); // one packet per kind (28): about 0.7 s alone, several seconds under the coverage run's load
+
+// e747657 feature/search: ArrowDown from the field, ArrowDown again onto a Pipeline, Enter opens its packet.
+// Below 1440px the arrows only move the selection; Enter is what slides the packet in.
+test('Enter on a Pipeline search result opens its packet in the drawer', async () => {
+  searchKinds(['Runner', 'Pipeline', 'Issue']);
+  history.replaceState(null, '', '#/search?q=hit');
+  render(<App />);
+  const field = await screen.findByRole('searchbox', { name: 'Search' });
+  const rows = () => [...document.querySelectorAll<HTMLElement>('main tbody tr[aria-selected]')];
+  const pipe = kindRow('Pipeline').id;
+  await waitFor(() => expect(rows().map((r) => r.dataset.id)).toContain(pipe));
+  const at = rows().findIndex((r) => r.dataset.id === pipe);
+  const was = rows().findIndex((r) => r.getAttribute('aria-selected') === 'true');
+  fireEvent.keyDown(field, { key: 'ArrowDown' });
+  for (let i = was + 1; i < at; i++) fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+  await waitFor(() => expect((document.activeElement as HTMLElement).dataset.id).toBe(pipe));
+  expect(drawer()).toHaveAttribute('inert');
+  fireEvent.keyDown(document.activeElement!, { key: 'Enter' });
+  expect(drawer()).not.toHaveAttribute('inert');
+  await waitFor(() => expect(drawerShows(pipe)).toBe(true));
 });
 
 test('node pages: People lists Persons, and a Person page scopes, graphs and filters Activity to them', async () => {

@@ -12,6 +12,7 @@ const stats: Stats = {
   frontierSize: 7,
   blocked: 3,
   openWork: [{ label: 'PullRequest', n: 4 }],
+  byScope: [],
   byKind: [],
   byStatus: [],
   errorBudgets: [{ slo: 'api-latency', target: '99.9%', remaining: 0.4 }],

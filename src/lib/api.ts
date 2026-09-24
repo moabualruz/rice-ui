@@ -178,6 +178,7 @@ export async function getStats(scope = ''): Promise<Stats> {
   return {
     ...body,
     openWork: body.openWork ?? [],
+    byScope: body.byScope ?? [],
     byKind: body.byKind ?? [],
     byStatus: body.byStatus ?? [],
     errorBudgets: body.errorBudgets ?? [],

@@ -362,11 +362,15 @@ export default function App() {
       .catch(() => setBoards([]));
   }, []);
 
-  // Each tree row's open-work count (one stats lookup per row), refreshed on live changes.
-  // ponytail: one request per scope row; a batched stats-by-scope op when trees reach hundreds of repos.
+  // Each tree row's open-work count, all from one unscoped rollup (byScope), refreshed on live changes.
+  // A request per row flooded the browser's connections at hundreds of repos and starved the drawer.
   useEffect(() => {
     let current = true;
-    Promise.all(tree.map((r) => getStats(r.id).then((st) => [r.id, openWorkOf(st)] as const)))
+    getStats()
+      .then((st) => {
+        const by = new Map(st.byScope.map((c) => [c.label, c.n]));
+        return tree.map((r) => [r.id, r.id ? (by.get(r.id) ?? 0) : openWorkOf(st)] as const);
+      })
       .then((pairs) => current && setCounts(Object.fromEntries(pairs)))
       .catch(() => current && setCounts({}));
     return () => {
