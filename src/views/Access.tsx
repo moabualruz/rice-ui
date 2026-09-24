@@ -7,8 +7,8 @@ import { useLoad } from '../lib/useLoad';
 import { Icon, kindIcon } from '../ui/Icon';
 import { Badge, Empty, Failed, Skeleton, ViewHead, Who, tb, x } from '../ui/kit';
 
-// Access (J7): who you are (GET /api/whoami), then the teams and the role grants on the scope the caller
-// may see (GET /api/access). A grant mirrored from a team source is edited there, and says so.
+// Access (J7): who you are (GET /api/whoami), then the teams and the role grants on the scopes the caller
+// manages as admin or owner (GET /api/access; a caller who manages none reads a notice instead). A grant mirrored from a team source is edited there, and says so.
 const s = stylex.create({
   panel: { marginTop: t.sp8 },
   // A long scope or team name breaks rather than widening the page at 390 (the Source column, a
@@ -67,6 +67,11 @@ export function Access({ scope = '', scopeTitle = 'All workspaces', me, load = g
         <Failed what="access" error={error} retry={() => setRev((r) => r + 1)} />
       ) : !data ? (
         <Skeleton label="Loading access" />
+      ) : data.restricted ? (
+        // A viewer or member manages no scope, so it is shown no grant (CONTRACT.md role matrix).
+        <section {...stylex.props(s.panel)}>
+          <Empty title="Access is for admins">Teams and role grants are shown to the admins and owners of a scope; you manage none. Ask one of them to change a role.</Empty>
+        </section>
       ) : (
         <>
           <section {...stylex.props(s.panel)} aria-labelledby="h-teams">

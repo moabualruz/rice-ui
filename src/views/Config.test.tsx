@@ -41,6 +41,15 @@ test('empty sources, SLOs and views say where to add them; a missing capability 
   expect(screen.getByText('No capability report')).toBeInTheDocument();
 });
 
+test('a caller who may not read the config reads a notice, not empty sections', async () => {
+  const restricted: Settings = { ...settings, mode: 'team', addr: '', storePath: '', sources: [], slos: [], defaultWorkspaces: [], restricted: true };
+  render(<Config load={async () => restricted} loadDeps={async () => []} loadHealth={async () => ({ sources: [] })} />);
+  expect(await screen.findByText('Config is for admins')).toBeInTheDocument();
+  expect(screen.getByText(/This team deployment shows its configuration to admins and owners of a tenant/)).toBeInTheDocument();
+  expect(screen.queryByLabelText('Mode')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('Admin key', { selector: 'input' })).not.toBeInTheDocument();
+});
+
 test('a failed load reads as such and retries', async () => {
   let fail = true;
   const load = vi.fn(async () => {

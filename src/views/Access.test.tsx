@@ -53,3 +53,11 @@ test('team mode with no grants, loading, and a failed load with retry', async ()
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByText('Nobody holds a role on curaos yet.')).toBeInTheDocument();
 });
+
+test('a caller who manages no scope reads a notice, not an empty grant table', async () => {
+  render(<Access me={{ ...me, mode: 'team', memberships: [{ scope: 'tenant:acme', title: 'acme', kind: 'Tenant', role: 'viewer' }] }} load={async () => ({ mode: 'team', scope: '', teams: [], grants: [], restricted: true })} />);
+  expect(await screen.findByText('Access is for admins')).toBeInTheDocument();
+  expect(screen.queryByRole('table', { name: 'Roles' })).not.toBeInTheDocument();
+  expect(screen.queryByText('No teams')).not.toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'You' })).toHaveTextContent('acme · viewer');
+});
