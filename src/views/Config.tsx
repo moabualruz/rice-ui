@@ -148,6 +148,18 @@ export function Config({
         <Skeleton label="Loading configuration" />
       </>
     );
+  // A caller whose role may not read the deployment config (team: not an admin or owner of a tenant;
+  // saas: no admin key) is served mode and isolation only, so the view says so instead of showing empty
+  // sections it could not fill (CONTRACT.md role matrix).
+  if (cfg.restricted)
+    return (
+      <>
+        {head}
+        <Empty title="Config is for admins">
+          This {cfg.mode} deployment shows its configuration to admins and owners of a tenant. Ask one of them, or send the admin key.
+        </Empty>
+      </>
+    );
 
   const fail = (set: (m: Msg) => void) => (e: unknown) => set({ ok: false, text: String(e).replace(/^Error: /, '') });
   // Send only what was edited: echoing the served (possibly env-overridden) values back would write them.
