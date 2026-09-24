@@ -34,7 +34,7 @@ const RUNTIME = [
   ['storePath', 'Store'],
 ] as const;
 const KINDS = ['github', 'gitlab', 'vikunja', 'declarative', 'gitea', 'forgejo'];
-const blank = { name: '', kind: 'github', repo: '', endpoint: '', priority: '' };
+const blank = { name: '', kind: 'github', repo: '', endpoint: '', priority: '', releaseNotes: true };
 const blankWs = { name: '', repos: '', superproject: '', tenant: '' };
 // wsMembers reads a workspace's members for the table: its repository globs, then its superproject.
 const wsMembers = (w: WorkspaceDef) => [...(w.repos ?? []), ...(w.superproject ? [`${w.superproject} and its submodules`] : [])].join(', ');
@@ -173,6 +173,7 @@ export function Config({
     repo: add.repo.trim(),
     ...(add.endpoint.trim() && { endpoint: add.endpoint.trim() }),
     ...(add.priority.trim() && { priorityLabels: labelMap(add.priority) }),
+    ...(add.kind === 'github' && !add.releaseNotes && { releaseNotes: false }),
   };
   const addOne = (e: React.FormEvent) => {
     e.preventDefault();
@@ -370,6 +371,14 @@ export function Config({
             <input value={add.priority} placeholder="bug=P1, needs-triage=P3" onChange={(e) => setAdd({ ...add, priority: e.target.value })} {...stylex.props(x.input)} />
             <span {...stylex.props(s.hint)}>This source's labels that mean P0 to P3, for items without a P0-P3 label.</span>
           </label>
+          {add.kind === 'github' && (
+            <label {...stylex.props(s.field)}>
+              <span>
+                <input type="checkbox" checked={add.releaseNotes} onChange={(e) => setAdd({ ...add, releaseNotes: e.target.checked })} /> Release bodies as notes
+              </span>
+              <span {...stylex.props(s.hint)}>Keeps each release's body as its notes (on by default); off stores none.</span>
+            </label>
+          )}
           <label {...stylex.props(s.field)}>
             Token (optional)
             <input type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} {...stylex.props(x.input)} />

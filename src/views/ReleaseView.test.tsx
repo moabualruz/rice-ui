@@ -58,6 +58,38 @@ test('release notes are grouped by section', async () => {
   expect(added).toHaveTextContent('add the receiver');
 });
 
+test("a mirrored release's body entries list under their Keep a Changelog headings, and its contents open", async () => {
+  const open = vi.fn();
+  const pr = it('github:o/r:pr/12', 'PullRequest', 'feat: the release drawer', 'resolved');
+  const mirrored = {
+    ...plan,
+    status: 'released',
+    remaining: [],
+    contents: [pr],
+    body: '### Added\n- the release drawer',
+    notes: [
+      { section: 'Added' as const, items: [], entries: ['the release drawer'] },
+      { section: 'Security' as const, items: [], entries: ['signed archives'] },
+    ],
+  };
+  render(<ReleaseView id="rel/1" load={async () => mirrored} onOpen={open} />);
+  const region = await screen.findByRole('region', { name: 'Release notes' });
+  expect(within(region).getByRole('heading', { level: 3, name: 'Security' })).toBeInTheDocument();
+  expect(within(region).getByRole('list', { name: 'Added' })).toHaveTextContent('the release drawer');
+  expect(screen.queryByRole('region', { name: 'Notes as published' })).toBeNull();
+  const contents = screen.getByRole('region', { name: 'Contents' });
+  fireEvent.click(within(contents).getByRole('button', { name: /the release drawer/ }));
+  expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'github:o/r:pr/12' }));
+});
+
+test('a body without Keep a Changelog headings shows as the notes as published', async () => {
+  const raw = { ...plan, body: "## What's Changed\n* Release/v0.6.0 beta by @dev" };
+  render(<ReleaseView id="rel/1" load={async () => raw} />);
+  const notes = await screen.findByRole('region', { name: 'Notes as published' });
+  expect(notes).toHaveTextContent("What's Changed");
+  expect(notes).toHaveTextContent('Release/v0.6.0 beta by @dev');
+});
+
 test('Ship is held with a reason until the plan is shippable, and opening the release writes nothing', async () => {
   const write = vi.fn(async (_m: Mutation[]) => ({ applied: 1 }));
   render(<ReleaseView id="rel/1" load={async () => plan} write={write} />);

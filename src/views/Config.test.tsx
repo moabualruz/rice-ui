@@ -254,6 +254,24 @@ test('Add source sends the priority labels typed as label=P pairs', async () => 
   expect(add).toHaveBeenCalledWith({ name: 'gh2', kind: 'github', repo: 'acme/web', priorityLabels: { bug: 'P1', 'needs-triage': 'P3' } }, '', 'k');
 });
 
+// Release bodies are kept as a GitHub release's notes by default (sources[].releaseNotes, ADR-0029):
+// the box starts checked and sends nothing; unchecked, the source is added with releaseNotes false.
+test('Add source keeps release bodies unless unchecked, a github extra only', async () => {
+  const add = vi.fn(async () => ({ name: 'gh2', kind: 'github', repo: 'acme/web' }));
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} add={add} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'gh2' } });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme/web' } });
+  const box = within(form).getByRole('checkbox', { name: /release bodies as notes/i });
+  expect(box).toBeChecked();
+  fireEvent.click(box);
+  fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
+  expect(add).toHaveBeenCalledWith({ name: 'gh2', kind: 'github', repo: 'acme/web', releaseNotes: false }, '', 'k');
+  fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: 'gitlab' } });
+  expect(within(form).queryByRole('checkbox', { name: /release bodies as notes/i })).toBeNull();
+});
+
 // With none declared the Workspaces table shows the per-owner defaults, which cannot be removed; the
 // first declared one is saved alone (the workspaces key, whole) and replaces them; removing a declared
 // one saves the list without it.

@@ -89,14 +89,16 @@ test('getReleasePlan returns the served release notes (null lists read as empty)
     notes: [
       { section: 'Added', items: [note] },
       { section: 'Fixed', items: null },
+      { section: 'Security', items: null, entries: ['signed archives'] },
     ],
     supersedes: null,
     changelog: '',
   });
   const plan = await getReleasePlan('rel:v0.1');
   expect(plan.notes).toEqual([
-    { section: 'Added', items: [note] },
-    { section: 'Fixed', items: [] },
+    { section: 'Added', items: [note], entries: [] },
+    { section: 'Fixed', items: [], entries: [] },
+    { section: 'Security', items: [], entries: ['signed archives'] },
   ]);
   expect(plan.remaining).toEqual([]);
   expect(plan.supersedes).toEqual([]);

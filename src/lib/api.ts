@@ -21,7 +21,8 @@ export type DocLink = S['DocLink'];
 export type Context = Filled<S['Context']>;
 export type GraphEdge = S['GraphEdge'];
 export type Graph = Filled<S['Graph']>;
-// NoteSection is one Keep a Changelog section of release notes (Added, Changed, Fixed).
+// NoteSection is one Keep a Changelog section of release notes: the shipped items filed under it, or
+// the entries a mirrored release's body lists under that heading.
 export type NoteSection = Filled<S['NoteSection']>;
 export type ReleasePlan = Omit<Filled<S['ReleasePlan']>, 'notes'> & { notes: NoteSection[] };
 export type Stats = Filled<S['Stats']>;
@@ -199,7 +200,7 @@ export async function getReleasePlan(id: string): Promise<ReleasePlan> {
     ...body,
     remaining: body.remaining ?? [],
     contents: body.contents ?? [],
-    notes: (body.notes ?? []).map((n) => ({ ...n, items: n.items ?? [] })),
+    notes: (body.notes ?? []).map((n) => ({ ...n, items: n.items ?? [], entries: n.entries ?? [] })),
     supersedes: body.supersedes ?? [],
   };
 }
