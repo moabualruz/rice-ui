@@ -2,12 +2,13 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { addSource, getConfig, getDeps, getSources, putConfig, removeSource, sourceRepos, type DepStatus, type Settings, type SourceInfo, type SourcesReport } from '../lib/api';
+import { addSource, getConfig, getDeps, getSources, putConfig, removeSource, sourceRepos, type DepStatus, type Settings, type SourceInfo, type SourcesReport, type WorkspaceDef } from '../lib/api';
 import { ago } from '../lib/status';
 import { Button, Empty, Failed, Skeleton, Status, ViewHead, tb, x } from '../ui/kit';
 
 // Config is the running configuration (no secret values) as sections: the admin key every write needs,
-// Runtime (mode, isolation, address, store), Sources (sync health, remove, add), Capabilities (which
+// Runtime (mode, isolation, address, store), Sources (sync health, remove, add), Workspaces (declared,
+// else the per-owner defaults; add, remove), Capabilities (which
 // backend each capability uses), SLOs and Saved views. Runtime writes go through PUT /api/config, which
 // patches only the keys sent; sources through POST and DELETE /api/sources. All take RICE_ADMIN_TOKEN,
 // which lives in component state only, never in storage. A typed source token goes only into its add
@@ -34,6 +35,9 @@ const RUNTIME = [
 ] as const;
 const KINDS = ['github', 'gitlab', 'vikunja', 'declarative', 'gitea', 'forgejo'];
 const blank = { name: '', kind: 'github', repo: '', endpoint: '', priority: '' };
+const blankWs = { name: '', repos: '', superproject: '', tenant: '' };
+// wsMembers reads a workspace's members for the table: its repository globs, then its superproject.
+const wsMembers = (w: WorkspaceDef) => [...(w.repos ?? []), ...(w.superproject ? [`${w.superproject} and its submodules`] : [])].join(', ');
 // labelMap reads "bug=P1, needs-triage=P3" as a source's priorityLabels; the server validates the values.
 const labelMap = (text: string) =>
   Object.fromEntries(
@@ -98,6 +102,8 @@ export function Config({
   const [token, setToken] = useState('');
   const [runMsg, setRunMsg] = useState<Msg>(null);
   const [srcMsg, setSrcMsg] = useState<Msg>(null);
+  const [wsMsg, setWsMsg] = useState<Msg>(null);
+  const [addWs, setAddWs] = useState(blankWs);
   const [add, setAdd] = useState(blank);
   const [secret, setSecret] = useState('');
   // The account's repositories to pick from (sources repos, J1 import selection), once listed.
@@ -198,6 +204,30 @@ export function Config({
       )
       .catch(fail(setSrcMsg));
   };
+  // Workspaces are saved whole (PUT patches the workspaces key): the declared list with one added or
+  // removed. The first declared one replaces the per-owner defaults.
+  const saveWorkspaces = (next: WorkspaceDef[], text: string) => {
+    setWsMsg(null);
+    save({ workspaces: next }, token)
+      .then(() => {
+        setCfg({ ...cfg, workspaces: next });
+        setWsMsg({ ok: true, text });
+      })
+      .catch(fail(setWsMsg));
+  };
+  const newWs: WorkspaceDef = {
+    name: addWs.name.trim(),
+    ...(addWs.repos.trim() && { repos: addWs.repos.split(',').map((g) => g.trim()).filter(Boolean) }),
+    ...(addWs.superproject.trim() && { superproject: addWs.superproject.trim() }),
+    ...(addWs.tenant.trim() && { tenant: addWs.tenant.trim() }),
+  };
+  const addOneWs = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveWorkspaces([...cfg.workspaces, newWs], `Added workspace ${newWs.name}; its repositories joined it.`);
+    setAddWs(blankWs);
+  };
+  const declared = cfg.workspaces.length > 0;
+  const shownWs = declared ? cfg.workspaces : cfg.defaultWorkspaces;
   const locked = !token;
   const lockHint = locked ? 'Enter the admin key first' : undefined;
 
@@ -350,6 +380,86 @@ export function Config({
           </Button>
         </form>
         {note(srcMsg)}
+      </section>
+
+      <section {...stylex.props(s.section)} aria-labelledby="cfg-ws">
+        <h2 id="cfg-ws" {...stylex.props(s.h2)}>
+          Workspaces
+        </h2>
+        <p {...stylex.props(s.p)}>
+          {declared
+            ? 'The workspaces the scope picker offers. Each sync places the repositories its members select in it; one removed here leaves the graph.'
+            : 'None declared, so each forge owner is a workspace of its repositories (below). Declaring one replaces these defaults.'}
+        </p>
+        {shownWs.length === 0 ? (
+          <Empty title="No workspaces">Add a github or gitlab source for its owner's workspace, or declare one below.</Empty>
+        ) : (
+          <table {...stylex.props(tb.table)} aria-label="Workspaces">
+            <thead>
+              <tr>
+                {['Workspace', 'Members', 'Tenant', ''].map((h, i) => (
+                  <th key={i} scope="col" {...stylex.props(tb.th, i === 2 && tb.hideSm)}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {shownWs.map((w) => (
+                <tr key={w.name}>
+                  <td {...stylex.props(tb.td, x.mono)}>{w.name}</td>
+                  <td {...stylex.props(tb.td, x.mono)}>{wsMembers(w)}</td>
+                  <td {...stylex.props(tb.td, tb.hideSm, x.mono)}>{w.tenant || '-'}</td>
+                  <td {...stylex.props(tb.td, tb.r)}>
+                    {declared ? (
+                      <Button
+                        small
+                        variant="danger"
+                        disabled={locked}
+                        title={lockHint}
+                        aria-label={`Remove workspace ${w.name}`}
+                        onClick={() => saveWorkspaces(cfg.workspaces.filter((o) => o.name !== w.name), `Removed workspace ${w.name}.`)}
+                      >
+                        Remove
+                      </Button>
+                    ) : (
+                      <span {...stylex.props(s.hint)}>default</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <form aria-label="Add workspace" {...stylex.props(s.form, s.section)} onSubmit={addOneWs}>
+          <label {...stylex.props(s.field)}>
+            Name
+            <input value={addWs.name} onChange={(e) => setAddWs({ ...addWs, name: e.target.value })} {...stylex.props(x.input)} />
+          </label>
+          <label {...stylex.props(s.field)}>
+            Repositories
+            <input value={addWs.repos} placeholder="Cura-OS/*, moabualruz/dotfiles" onChange={(e) => setAddWs({ ...addWs, repos: e.target.value })} {...stylex.props(x.input)} />
+            <span {...stylex.props(s.hint)}>Globs over owner/name, comma separated; github: or gitlab: picks the forge.</span>
+          </label>
+          <label {...stylex.props(s.field)}>
+            Superproject (optional)
+            <input value={addWs.superproject} placeholder="Cura-OS/curaos" onChange={(e) => setAddWs({ ...addWs, superproject: e.target.value })} {...stylex.props(x.input)} />
+            <span {...stylex.props(s.hint)}>It and every submodule it declares.</span>
+          </label>
+          <label {...stylex.props(s.field)}>
+            Tenant (optional)
+            <input value={addWs.tenant} placeholder="tenant:acme" onChange={(e) => setAddWs({ ...addWs, tenant: e.target.value })} {...stylex.props(x.input)} />
+          </label>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={locked || !newWs.name || !(newWs.repos || newWs.superproject) || cfg.workspaces.some((o) => o.name === newWs.name)}
+            title={lockHint}
+          >
+            Add workspace
+          </Button>
+        </form>
+        {note(wsMsg)}
       </section>
 
       <section {...stylex.props(s.section)} aria-labelledby="cfg-cap">

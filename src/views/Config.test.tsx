@@ -12,6 +12,8 @@ const settings: Settings = {
   sources: [{ name: 'gh', kind: 'github', repo: 'acme/app', tokenEnv: 'RICE_GITHUB_TOKEN' }],
   slos: [{ id: 'api-latency', target: 'repo:api', objective: 0.999, window: '30d', sliQuery: 'q' }],
   views: [{ id: 'mine', title: 'Mine', op: 'frontier', scope: 'ws:a', status: 'Ready' }],
+  workspaces: [],
+  defaultWorkspaces: [{ name: 'acme', repos: ['github:acme/*'] }],
 };
 const deps: DepStatus[] = [
   { capability: 'search', chosen: 'fts5', mode: 'auto', reason: 'built in', external: false, failed: false },
@@ -250,4 +252,31 @@ test('Add source sends the priority labels typed as label=P pairs', async () => 
   fireEvent.change(within(form).getByLabelText(/^Priority labels/), { target: { value: ' bug = P1, needs-triage=P3 ,' } });
   fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
   expect(add).toHaveBeenCalledWith({ name: 'gh2', kind: 'github', repo: 'acme/web', priorityLabels: { bug: 'P1', 'needs-triage': 'P3' } }, '', 'k');
+});
+
+// With none declared the Workspaces table shows the per-owner defaults, which cannot be removed; the
+// first declared one is saved alone (the workspaces key, whole) and replaces them; removing a declared
+// one saves the list without it.
+test('workspaces show the defaults until one is declared, then add and remove save the list whole', async () => {
+  const save = vi.fn(async () => settings);
+  render(<Config load={async () => settings} loadDeps={async () => []} save={save} />);
+  const table = await screen.findByRole('table', { name: 'Workspaces' });
+  expect(table).toHaveTextContent('acmegithub:acme/*');
+  expect(within(table).getByText('default')).toBeInTheDocument();
+  fireEvent.change(key(), { target: { value: 'k' } });
+  const form = screen.getByRole('form', { name: 'Add workspace' });
+  const add = within(form).getByRole('button', { name: 'Add workspace' });
+  fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'curaos' } });
+  expect(add).toBeDisabled(); // a workspace names its members
+  fireEvent.change(within(form).getByLabelText(/Superproject/), { target: { value: 'Cura-OS/curaos' } });
+  fireEvent.change(within(form).getByLabelText(/Repositories/), { target: { value: 'Cura-OS/*, moabualruz/dotfiles' } });
+  fireEvent.change(within(form).getByLabelText(/Tenant/), { target: { value: 'tenant:acme' } });
+  fireEvent.click(add);
+  const curaos = { name: 'curaos', repos: ['Cura-OS/*', 'moabualruz/dotfiles'], superproject: 'Cura-OS/curaos', tenant: 'tenant:acme' };
+  await waitFor(() => expect(save).toHaveBeenCalledWith({ workspaces: [curaos] }, 'k'));
+  expect(await screen.findByRole('status')).toHaveTextContent('Added workspace curaos');
+  const row = within(screen.getByRole('table', { name: 'Workspaces' })).getByRole('cell', { name: 'curaos' }).closest('tr')!;
+  expect(row).toHaveTextContent('Cura-OS/curaos and its submodules');
+  fireEvent.click(within(row).getByRole('button', { name: 'Remove workspace curaos' }));
+  await waitFor(() => expect(save).toHaveBeenLastCalledWith({ workspaces: [] }, 'k'));
 });

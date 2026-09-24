@@ -32,6 +32,9 @@ export type PipelineRuns = S['PipelineRuns'];
 // hand-written copy that lagged the Go side would drop fields on save. Sources carry every field.
 export type SourceInfo = S['Source'];
 export type Settings = Filled<S['Settings']>;
+// WorkspaceDef is one config `workspaces:` entry (ADR-0028): a name, repository globs and/or a
+// superproject, an optional tenant.
+export type WorkspaceDef = S['Workspace'];
 // SavedView is one config `views:` entry: a list op with an optional pinned scope and kind and a preset
 // status filter (research 22: saved views are config).
 export type SavedView = S['View'];
@@ -210,6 +213,8 @@ const filledSettings = (body: S['Settings']): Settings => ({
   sources: body.sources ?? [],
   slos: body.slos ?? [],
   views: body.views ?? [],
+  workspaces: body.workspaces ?? [],
+  defaultWorkspaces: body.defaultWorkspaces ?? [],
 });
 
 // getDeps fetches which backend each capability uses (the same report as `rice-observe doctor`).
