@@ -77,5 +77,6 @@ test('an actor preset (a Person page) loads that actor trail first and offers it
   const load = vi.fn(async () => []);
   render(<Activity load={load} now={NOW} actor="person/ana" />);
   await waitFor(() => expect(load).toHaveBeenCalledWith(50, { actor: 'person/ana' }));
-  expect(screen.getByLabelText('Actor')).toHaveValue('person/ana');
+  // The filters render once the load resolves, not when it is called: a loaded host sees the gap.
+  expect(await screen.findByLabelText('Actor')).toHaveValue('person/ana');
 });
