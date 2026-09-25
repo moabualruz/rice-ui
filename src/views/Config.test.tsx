@@ -263,6 +263,23 @@ test('Add source sends the priority labels typed as label=P pairs', async () => 
   expect(add).toHaveBeenCalledWith({ name: 'gh2', kind: 'github', repo: 'acme/web', priorityLabels: { bug: 'P1', 'needs-triage': 'P3' } }, '', 'k');
 });
 
+test('Add source configures an npm registry and names its token env without storing a token value', async () => {
+  const add = vi.fn(async () => ({ name: 'gh2', kind: 'github', repo: 'acme/web' }));
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} add={add} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'gh2' } });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme/web' } });
+  fireEvent.change(within(form).getByLabelText('npm registry endpoint'), { target: { value: 'https://registry.example/npm' } });
+  fireEvent.change(within(form).getByLabelText('npm registry token env'), { target: { value: 'RICE_SOURCE_GH2_NPM_REGISTRY_TOKEN' } });
+  fireEvent.change(within(form).getByLabelText('npm registry requests per day'), { target: { value: '250' } });
+  fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
+  expect(add).toHaveBeenCalledWith({
+    name: 'gh2', kind: 'github', repo: 'acme/web',
+    npmRegistry: { endpoint: 'https://registry.example/npm', tokenEnv: 'RICE_SOURCE_GH2_NPM_REGISTRY_TOKEN', requestsPerDay: 250 },
+  }, '', 'k');
+});
+
 // Release bodies are kept as a GitHub release's notes by default (sources[].releaseNotes, ADR-0029):
 // the box starts checked and sends nothing; unchecked, the source is added with releaseNotes false.
 test('Add source keeps release bodies unless unchecked, a github extra only', async () => {

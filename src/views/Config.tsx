@@ -34,7 +34,7 @@ const RUNTIME = [
   ['storePath', 'Store'],
 ] as const;
 const KINDS = ['github', 'gitlab', 'vikunja', 'declarative', 'gitea', 'forgejo'];
-const blank = { name: '', kind: 'github', repo: '', endpoint: '', priority: '', releaseNotes: true };
+const blank = { name: '', kind: 'github', repo: '', endpoint: '', priority: '', releaseNotes: true, npmRegistryEndpoint: '', npmRegistryTokenEnv: '', npmRegistryRequestsPerDay: '' };
 const blankWs = { name: '', repos: '', superproject: '', tenant: '' };
 // wsMembers reads a workspace's members for the table: its repository globs, then its superproject.
 const wsMembers = (w: WorkspaceDef) => [...(w.repos ?? []), ...(w.superproject ? [`${w.superproject} and its submodules`] : [])].join(', ');
@@ -186,6 +186,13 @@ export function Config({
     ...(add.endpoint.trim() && { endpoint: add.endpoint.trim() }),
     ...(add.priority.trim() && { priorityLabels: labelMap(add.priority) }),
     ...(add.kind === 'github' && !add.releaseNotes && { releaseNotes: false }),
+    ...(add.kind === 'github' && add.npmRegistryEndpoint.trim() && {
+      npmRegistry: {
+        endpoint: add.npmRegistryEndpoint.trim(),
+        ...(add.npmRegistryTokenEnv.trim() && { tokenEnv: add.npmRegistryTokenEnv.trim() }),
+        ...(add.npmRegistryRequestsPerDay.trim() && { requestsPerDay: Number(add.npmRegistryRequestsPerDay) }),
+      },
+    }),
   };
   const addOne = (e: React.FormEvent) => {
     e.preventDefault();
@@ -384,12 +391,29 @@ export function Config({
             <span {...stylex.props(s.hint)}>This source's labels that mean P0 to P3, for items without a P0-P3 label.</span>
           </label>
           {add.kind === 'github' && (
-            <label {...stylex.props(s.field)}>
-              <span>
-                <input type="checkbox" checked={add.releaseNotes} onChange={(e) => setAdd({ ...add, releaseNotes: e.target.checked })} /> Release bodies as notes
-              </span>
-              <span {...stylex.props(s.hint)}>Keeps each release's body as its notes (on by default); off stores none.</span>
-            </label>
+            <>
+              <label {...stylex.props(s.field)}>
+                <span>
+                  <input type="checkbox" checked={add.releaseNotes} onChange={(e) => setAdd({ ...add, releaseNotes: e.target.checked })} /> Release bodies as notes
+                </span>
+                <span {...stylex.props(s.hint)}>Keeps each release's body as its notes (on by default); off stores none.</span>
+              </label>
+              <label {...stylex.props(s.field)}>
+                npm registry endpoint (optional)
+                <input aria-label="npm registry endpoint" value={add.npmRegistryEndpoint} onChange={(e) => setAdd({ ...add, npmRegistryEndpoint: e.target.value })} {...stylex.props(x.input)} />
+                <span {...stylex.props(s.hint)}>Enables version-matched npm source hints. Use a private registry to resolve private packages.</span>
+              </label>
+              <label {...stylex.props(s.field)}>
+                npm registry token env (optional)
+                <input aria-label="npm registry token env" value={add.npmRegistryTokenEnv} disabled={!add.npmRegistryEndpoint.trim()} onChange={(e) => setAdd({ ...add, npmRegistryTokenEnv: e.target.value })} {...stylex.props(x.input)} />
+                <span {...stylex.props(s.hint)}>Name only, for example RICE_SOURCE_GH_NPM_REGISTRY_TOKEN. The token stays in the environment.</span>
+              </label>
+              <label {...stylex.props(s.field)}>
+                npm registry requests per day (optional)
+                <input aria-label="npm registry requests per day" type="number" min="1" max="1000" value={add.npmRegistryRequestsPerDay} disabled={!add.npmRegistryEndpoint.trim()} onChange={(e) => setAdd({ ...add, npmRegistryRequestsPerDay: e.target.value })} {...stylex.props(x.input)} />
+                <span {...stylex.props(s.hint)}>Maximum 1000 per source per day; default 1000.</span>
+              </label>
+            </>
           )}
           <label {...stylex.props(s.field)}>
             Token (optional)
