@@ -92,6 +92,7 @@ test('the relation filter lists the relations present, with counts', async () =>
 
 test('the legend names every relation style and the node marks', async () => {
   render(<GraphExplorer rootId="issue/1" load={async () => sample} search={async () => []} />);
+  await screen.findByTestId('graph-canvas');
   const legend = screen.getByRole('group', { name: 'Graph legend' });
   for (const w of ['blocks', 'depends-on', 'implements', 'decides', 'documents', 'other', 'centre', 'ready', 'blocked']) expect(legend).toHaveTextContent(w);
 });
@@ -114,12 +115,19 @@ test('shows a readable error with a retry when the loader fails', async () => {
 // drew a single node (ticket 68, J4).
 test('with no root it draws the scope overview, not a placeholder id', async () => {
   const load = vi.fn(async () => sample);
-  const overview = vi.fn(async () => ({ ...sample, root: 'ws/1', depth: 0 }));
-  render(<GraphExplorer load={load} overview={overview} scope="ws/1" search={async () => []} />);
+  const overviewGraph: Graph = {
+    root: 'ws/1',
+    depth: 0,
+    nodes: Array.from({ length: 50 }, (_, i) => node(`item/${i}`)),
+    edges: Array.from({ length: 56 }, (_, i) => ({ src: `item/${i % 50}`, dst: `item/${(i + 1) % 50}`, rel: 'part-of' })),
+  };
+  const overview = vi.fn(async () => overviewGraph);
+  const { container } = render(<GraphExplorer load={load} overview={overview} scope="ws/1" search={async () => []} />);
   await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeInTheDocument());
   expect(load).not.toHaveBeenCalled();
   expect(overview).toHaveBeenCalledWith('ws/1');
-  expect(screen.getByText(/3 most connected nodes and 2 edges/)).toBeInTheDocument();
+  expect(screen.getByText(/50 most connected nodes and 56 edges/)).toBeInTheDocument();
+  await waitFor(() => expect(container.querySelectorAll('.react-flow__node').length).toBeGreaterThan(1));
 });
 
 // The live overview (e747657) drew 369 edges of one relation, documents, and the filter was missing:

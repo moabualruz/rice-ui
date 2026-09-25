@@ -185,7 +185,7 @@ export function Config({
     repo: add.repo.trim(),
     ...(add.endpoint.trim() && { endpoint: add.endpoint.trim() }),
     ...(add.priority.trim() && { priorityLabels: labelMap(add.priority) }),
-    ...(add.kind === 'github' && !add.releaseNotes && { releaseNotes: false }),
+    ...((add.kind === 'github' || add.kind === 'gitlab') && !add.releaseNotes && { releaseNotes: false }),
   };
   const addOne = (e: React.FormEvent) => {
     e.preventDefault();
@@ -383,7 +383,7 @@ export function Config({
             <input value={add.priority} placeholder="bug=P1, needs-triage=P3" onChange={(e) => setAdd({ ...add, priority: e.target.value })} {...stylex.props(x.input)} />
             <span {...stylex.props(s.hint)}>This source's labels that mean P0 to P3, for items without a P0-P3 label.</span>
           </label>
-          {add.kind === 'github' && (
+          {(add.kind === 'github' || add.kind === 'gitlab') && (
             <label {...stylex.props(s.field)}>
               <span>
                 <input type="checkbox" checked={add.releaseNotes} onChange={(e) => setAdd({ ...add, releaseNotes: e.target.checked })} /> Release bodies as notes
