@@ -36,8 +36,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     // `npm run test:coverage` (web-ci, so `just ci`) fails when any file under src drops below 85%
-    // statements. V8 AST remapping counts statements as Istanbul does. Excluded: test helpers, and
-    // generated types (schema.d.ts, via the default *.d.ts).
+    // statements. Vitest 4 makes AST-aware V8 remapping the default. Exclude test helpers and generated
+    // types (schema.d.ts, via the default *.d.ts).
     coverage: {
       provider: 'v8',
       include: ['src/**'],
