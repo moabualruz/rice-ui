@@ -25,8 +25,10 @@ test('lists changes newest first as served, with when, kind, who and the nodes',
   expect(open).toHaveBeenCalledWith({ id: 'github:o/r:issue/7', kind: '', title: 'github:o/r:issue/7', status: '', blockedBy: 0, unblocks: 0 });
 });
 
-test('the actor filter refetches that actor trail; the kind filter narrows what is loaded', async () => {
-  const load = vi.fn(async (_limit?: number, f: { actor?: string } = {}) => (f.actor ? events.slice(0, 1) : events));
+test('the actor and kind filters refetch matching events from the server', async () => {
+  const load = vi.fn(async (_limit?: number, f: { actor?: string; kind?: string } = {}) =>
+    events.filter((event) => (!f.actor || event.actor === f.actor) && (!f.kind || event.kind === f.kind)),
+  );
   render(<Activity load={load} now={NOW} />);
   await screen.findByRole('table', { name: 'Activity' });
   expect(load).toHaveBeenCalledWith(50, {});
@@ -38,7 +40,8 @@ test('the actor filter refetches that actor trail; the kind filter narrows what 
   fireEvent.change(screen.getByLabelText('Actor'), { target: { value: '' } });
   await waitFor(() => expect(rows()).toHaveLength(2));
   fireEvent.change(screen.getByLabelText('Change kind'), { target: { value: 'upsert-node' } });
-  expect(rows()).toHaveLength(1);
+  await waitFor(() => expect(load).toHaveBeenLastCalledWith(50, { kind: 'upsert-node' }));
+  await waitFor(() => expect(rows()).toHaveLength(1));
   expect(rows()[0]).toHaveTextContent('upsert-node iss/1');
 });
 
