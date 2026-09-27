@@ -291,10 +291,10 @@ export default function App() {
 
   usePaletteHotkey(setPaletteOpen);
 
-  // open selects an item for the drawer; show also slides the overlay in below 1440px.
+  // show=false updates the standing selection without changing overlay visibility.
   const open = useCallback((it: Item | null, show = true) => {
     setSelected(it);
-    setDrawerOpen(show && !!it);
+    if (show) setDrawerOpen(!!it);
   }, []);
   const changeScope = (sc: string) => {
     setScope(sc);
