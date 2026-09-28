@@ -14,6 +14,7 @@ import {
   incident,
   reason,
   getContext,
+  getPublicStatus,
   getFrontier,
   getGraph,
   getMetricsRange,
@@ -50,6 +51,12 @@ test('getFrontier unwraps the items array', async () => {
   expect(calls.map((c) => c.path)).toEqual(['/api/frontier']);
 });
 
+test('getPublicStatus reads only the anonymous status endpoint and fills empty lists', async () => {
+  const calls = stubFetch({ services: [{ title: 'Public API', status: 'operational' }], incidents: null });
+  expect(await getPublicStatus()).toEqual({ services: [{ title: 'Public API', status: 'operational' }], incidents: [] });
+  expect(calls[0].path).toBe('/api/status/public');
+});
+
 test('getFrontier scopes the query and defaults missing items to empty', async () => {
   const calls = stubFetch({});
   expect(await getFrontier('ws/main')).toEqual([]);
@@ -70,7 +77,7 @@ test('getOrder sends kind then scope and fills null lists', async () => {
 test('getContext encodes the id into the path and fills null lists', async () => {
   const item = { id: 'iss/1', kind: 'Issue', title: 't', status: 'open', blockedBy: 0, unblocks: 0 };
   const calls = stubFetch({ item, blockers: null, related: null, links: null, steps: null, gather: null });
-  expect(await getContext('iss/1')).toEqual({ item, blockers: [], related: [], links: [], steps: [], gather: [] });
+  expect(await getContext('iss/1')).toEqual({ item, blockers: [], related: [], links: [], steps: [], gather: [], enrichments: [] });
   expect(calls[0].path).toBe('/api/context/iss%2F1');
 });
 

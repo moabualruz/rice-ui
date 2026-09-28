@@ -26,6 +26,10 @@ export type Graph = Filled<S['Graph']>;
 export type NoteSection = Filled<S['NoteSection']>;
 export type ReleasePlan = Omit<Filled<S['ReleasePlan']>, 'notes'> & { notes: NoteSection[] };
 export type Stats = Filled<S['Stats']>;
+export type PublicStatus = Omit<S['PublicStatus'], 'services' | 'incidents'> & {
+  services: NonNullable<S['PublicStatus']['services']>;
+  incidents: NonNullable<S['PublicStatus']['incidents']>;
+};
 export type FleetHealth = S['FleetHealth'];
 // PipelineRuns is one CI workflow's recent history: its latest runs, newest first.
 export type PipelineRuns = S['PipelineRuns'];
@@ -56,6 +60,12 @@ async function data<T>(call: Promise<{ data?: T; response: Response }>, what: st
   const { data, response } = await call;
   if (!response.ok || data === undefined) throw new Error(`${what} request failed: ${response.status}`);
   return data;
+}
+
+// getPublicStatus fetches the anonymous, operator-allowlisted status view.
+export async function getPublicStatus(): Promise<PublicStatus> {
+  const status = await data(client.GET('/api/status/public', {}), 'public status');
+  return { ...status, services: status.services ?? [], incidents: status.incidents ?? [] };
 }
 
 // scoped is the optional scope query: an empty scope means everything and is left off the URL.
@@ -111,6 +121,7 @@ export async function getContext(id: string): Promise<Context> {
     links: body.links ?? [],
     steps: body.steps ?? [],
     gather: body.gather ?? [],
+    enrichments: body.enrichments ?? [],
   };
 }
 
