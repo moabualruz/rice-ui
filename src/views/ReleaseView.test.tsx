@@ -145,3 +145,14 @@ test('a failed load reads as an error with a retry, and loading as a skeleton', 
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('heading', { level: 2, name: 'v0.2' })).toBeInTheDocument();
 });
+
+test('reload refetches the same release', async () => {
+  const load = vi.fn(async () => plan);
+  const { rerender } = render(<ReleaseView id="rel/1" load={load} reload={0} />);
+  expect(await screen.findByRole('heading', { level: 2, name: 'v0.2' })).toBeInTheDocument();
+
+  rerender(<ReleaseView id="rel/1" load={load} reload={1} />);
+
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  expect(screen.getByRole('heading', { level: 2, name: 'v0.2' })).toBeInTheDocument();
+});

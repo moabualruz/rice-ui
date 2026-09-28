@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { Activity } from './Activity';
 import type { ChangeEvent } from '../lib/api';
+import { publishLiveMessage } from '../lib/live';
 
 const NOW = Date.parse('2026-09-22T10:05:00Z');
 const events: ChangeEvent[] = [
@@ -53,13 +54,55 @@ test('Load more raises the limit by a page when a full page came back', async ()
   await waitFor(() => expect(load).toHaveBeenLastCalledWith(100, {}));
 });
 
-test('refetches when reload bumps', async () => {
+test('refetches when a snapshot reconciliation is requested', async () => {
   let n = 0;
   const load = async () => [{ id: ++n, ts: 't', kind: 'k', summary: `event ${n}` }];
-  const { rerender } = render(<Activity load={load} reload={0} />);
+  const { rerender } = render(<Activity load={load} reconcile={0} />);
   await screen.findByText('event 1');
-  rerender(<Activity load={load} reload={1} />);
+  rerender(<Activity load={load} reconcile={1} />);
   await waitFor(() => expect(screen.getByText('event 2')).toBeInTheDocument());
+});
+
+test('inserts a pushed event without refetching the activity query', async () => {
+  const load = vi.fn(async () => events);
+  render(<Activity load={load} now={NOW} />);
+  await screen.findByRole('table', { name: 'Activity' });
+
+  act(() => publishLiveMessage({
+    schemaVersion: 1,
+    cursor: 3,
+    id: 3,
+    ts: '2026-09-22T10:04:00Z',
+    kind: 'machine_health',
+    summary: 'machine health updated',
+    actor: '',
+    nodes: ['agent:mkh-pc'],
+  }));
+
+  expect(await screen.findByText('machine health updated')).toBeInTheDocument();
+  expect(load).toHaveBeenCalledTimes(1);
+  expect(rows()[0]).toHaveTextContent('machine_health');
+});
+
+test('inserts a pushed title update without refetching the activity query', async () => {
+  const load = vi.fn(async () => events);
+  render(<Activity load={load} now={NOW} />);
+  await screen.findByRole('table', { name: 'Activity' });
+
+  act(() => publishLiveMessage({
+    schemaVersion: 1,
+    cursor: 4,
+    id: 4,
+    ts: '2026-09-22T10:05:00Z',
+    kind: 'title_update',
+    summary: 'workspace title changed',
+    actor: 'person/alice',
+    nodes: ['workspace/1'],
+  }));
+
+  expect(await screen.findByText('workspace title changed')).toBeInTheDocument();
+  expect(load).toHaveBeenCalledTimes(1);
+  expect(rows()[0]).toHaveTextContent('title_update');
 });
 
 test('an empty log, loading and a failed load with retry read as such', async () => {

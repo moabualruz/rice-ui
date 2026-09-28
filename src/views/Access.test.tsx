@@ -61,3 +61,15 @@ test('a caller who manages no scope reads a notice, not an empty grant table', a
   expect(screen.queryByText('No teams')).not.toBeInTheDocument();
   expect(screen.getByRole('region', { name: 'You' })).toHaveTextContent('acme · viewer');
 });
+
+test('reload refetches access for the current scope', async () => {
+  const load = vi.fn(async () => report);
+  const props = { scope: 'ws:curaos', scopeTitle: 'curaos', me, load };
+  const { rerender } = render(<Access {...props} reload={0} />);
+  expect(await screen.findByText('2 grants on curaos')).toBeInTheDocument();
+
+  rerender(<Access {...props} reload={1} />);
+
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  expect(screen.getByText('2 grants on curaos')).toBeInTheDocument();
+});

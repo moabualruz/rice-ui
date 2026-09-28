@@ -64,3 +64,18 @@ test('the top hit replaces a selection left over from another view; a hit alread
   await screen.findAllByTestId('item-title');
   expect(onSelect).not.toHaveBeenCalled();
 });
+
+test('reload repeats the search and preserves the typed field and kind filter', async () => {
+  const search = vi.fn(async () => hits);
+  const props = { q: 'webhook', onQuery: () => {}, search };
+  const { rerender } = render(<SearchView {...props} reload={0} />);
+  await screen.findAllByTestId('item-title');
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: 'webhook retries' } });
+  fireEvent.click(within(screen.getByRole('group', { name: 'Filter by kind' })).getByRole('button', { name: 'Spec 1' }));
+
+  rerender(<SearchView {...props} reload={1} />);
+
+  await waitFor(() => expect(search).toHaveBeenCalledTimes(2));
+  expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue('webhook retries');
+  expect(within(screen.getByRole('group', { name: 'Filter by kind' })).getByRole('button', { name: 'Spec 1' })).toHaveAttribute('aria-pressed', 'true');
+});

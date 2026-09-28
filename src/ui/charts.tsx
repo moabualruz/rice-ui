@@ -63,7 +63,7 @@ export function Gauge({ value, label, size = 84 }: { value: number | null; label
   return (
     <svg width={size} height={size * 0.9} viewBox={`0 0 ${size} ${size * 0.9}`} role="img" aria-label={value === null ? `${label} not reported` : `${label} ${v} percent, ${LEVEL_WORD[lv]}`}>
       <path d={arc(a0, a1)} {...stylex.props(s.track)} />
-      {v > 0 && <path d={arc(a0, a0 + ((a1 - a0) * v) / 100)} {...stylex.props(s.arc, lv === 'ok' ? s.svgOk : lv === 'warn' ? s.svgWarn : s.svgBad)} />}
+      {v > 0 && <path data-plot-data d={arc(a0, a0 + ((a1 - a0) * v) / 100)} {...stylex.props(s.arc, lv === 'ok' ? s.svgOk : lv === 'warn' ? s.svgWarn : s.svgBad)} />}
       {[70, 85].map((th) => {
         const a = a0 + ((a1 - a0) * th) / 100;
         const [x1, y1] = pt(a, r - 6);
@@ -72,7 +72,7 @@ export function Gauge({ value, label, size = 84 }: { value: number | null; label
       })}
       {/* The value and label scale with the gauge, so neither crosses the arc at small sizes. */}
       <text x={c} y={c + size * 0.06} textAnchor="middle" fontSize={Math.round(size / 4.3)} {...stylex.props(s.gv)}>
-        {value === null ? '-' : `${v}%`}
+        {value === null ? '-' : <tspan data-dynamic-value>{`${v}%`}</tspan>}
       </text>
       <text x={c} y={c + size * 0.24} textAnchor="middle" fontSize={Math.max(9, Math.round(size / 8.5))} {...stylex.props(s.gl)}>
         {label}
@@ -87,7 +87,7 @@ export function Meter({ value, label, flat }: { value: number; label: string; fl
   const lv = level(v);
   return (
     <span {...stylex.props(s.bar)} role="img" aria-label={label}>
-      <i {...stylex.props(s.fill, flat ? s.cat1 : s[lv])} style={{ width: `${v}%` }} />
+    <i data-plot-data {...stylex.props(s.fill, flat ? s.cat1 : s[lv])} style={{ width: `${v}%` }} />
     </span>
   );
 }
@@ -124,7 +124,7 @@ function Axes({ top, y, yTitle, xTitle }: { top: number; y: (v: number) => numbe
       {[0, 0.25, 0.5, 0.75, 1].map((f) => (
         <g key={f}>
           <line x1={M.l} x2={CW - M.r} y1={y(top * f)} y2={y(top * f)} {...stylex.props(f ? ax.grid : ax.base)} />
-          <text x={M.l - 6} y={y(top * f) + 4} textAnchor="end" {...stylex.props(ax.tick)}>
+          <text data-axis-value x={M.l - 6} y={y(top * f) + 4} textAnchor="end" {...stylex.props(ax.tick)}>
             {Math.round(top * f)}
           </text>
         </g>
@@ -166,15 +166,15 @@ export function LineChart({ labels, series, yTitle, xTitle, label }: { labels: s
         const d = q.values.map((v, i) => `${i ? 'L' : 'M'}${xOf(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
         return (
           <g key={q.name}>
-            {q.area && <path d={`${d}L${xOf(n - 1)} ${y(0)}L${xOf(0)} ${y(0)}Z`} style={{ fill: q.color, opacity: 0.16 }} />}
-            <path d={d} style={{ fill: 'none', stroke: q.color, strokeWidth: 2, strokeLinejoin: 'round', strokeDasharray: q.dash ? '5 4' : undefined }} />
-            <circle cx={xOf(n - 1)} cy={y(q.values[n - 1] ?? 0)} r={3.5} style={{ fill: q.color, stroke: 'var(--surface)', strokeWidth: 2 }} />
+            {q.area && <path data-plot-data d={`${d}L${xOf(n - 1)} ${y(0)}L${xOf(0)} ${y(0)}Z`} style={{ fill: q.color, opacity: 0.16 }} />}
+            <path data-plot-data d={d} style={{ fill: 'none', stroke: q.color, strokeWidth: 2, strokeLinejoin: 'round', strokeDasharray: q.dash ? '5 4' : undefined }} />
+            <circle data-plot-data cx={xOf(n - 1)} cy={y(q.values[n - 1] ?? 0)} r={3.5} style={{ fill: q.color, stroke: 'var(--surface)', strokeWidth: 2 }} />
           </g>
         );
       })}
       {ends.map(({ q, yy }) => (
         <text key={q.name} x={CW - M.r + 10} y={yy + 4} {...stylex.props(ax.dl)}>
-          {q.values[n - 1]}{' '}
+          <tspan data-dynamic-value>{q.values[n - 1]}</tspan>{' '}
           <tspan {...stylex.props(ax.tick)}>{q.name}</tspan>
         </text>
       ))}
@@ -211,7 +211,7 @@ export function BarChart({ labels, series, yTitle, xTitle, label, mode = 'group'
           <g key={v}>
             <line x1={M.l} x2={CW - M.r} y1={y(v)} y2={y(v)} {...stylex.props(ax.grid)} />
             <text x={M.l - 6} y={y(v) + 4} textAnchor="end" {...stylex.props(ax.tick)}>
-              {Math.abs(v)}
+              <tspan data-axis-value>{Math.abs(v)}</tspan>
             </text>
           </g>
         ))}
@@ -253,7 +253,7 @@ export function BarChart({ labels, series, yTitle, xTitle, label, mode = 'group'
                 x = x0 + j * (w + 2);
                 [y0, h] = [y(v), z - y(v)];
               }
-              return <rect key={q.name} x={x.toFixed(1)} y={y0.toFixed(1)} width={w.toFixed(1)} height={Math.max(h, 0).toFixed(1)} rx={1.5} style={{ fill: q.color }} />;
+              return <rect data-plot-data key={q.name} x={x.toFixed(1)} y={y0.toFixed(1)} width={w.toFixed(1)} height={Math.max(h, 0).toFixed(1)} rx={1.5} style={{ fill: q.color }} />;
             })}
             <text x={x0 + inner / 2} y={CH - M.b + 16} textAnchor="middle" {...stylex.props(ax.tick)}>
               {l}

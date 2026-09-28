@@ -294,10 +294,10 @@ export function ContextPanel({
   // keep: after a write the packet stays on screen while it reloads (no Loading flash per action); the
   // shell remounts the panel per id, so a kept packet is always this item's.
   const { data: ctx, error } = useLoad(() => load(id), [id, load, rev, reload], true);
-  const { data: known, error: peopleErr } = useLoad(people, [people]);
+  const { data: known, error: peopleErr } = useLoad(people, [people, reload]);
   // History is secondary: a failed load leaves it empty and the packet still renders.
-  const events = useLoad(() => history(id).catch((): ChangeEvent[] => []), [id, history, rev], true).data ?? [];
-  const sim = useLoad(() => similar(id), [id, similar]);
+  const events = useLoad(() => history(id).catch((): ChangeEvent[] => []), [id, history, rev, reload], true).data ?? [];
+  const sim = useLoad(() => similar(id), [id, similar, reload]);
   const log = useLoad(() => (ctx?.item.kind === 'ADR' ? decisionLog(ctx, load) : Promise.resolve(null)), [ctx, load]).data;
 
   // The link target is picked by searching titles and ids, not typed from memory.
@@ -311,7 +311,7 @@ export function ContextPanel({
     return () => {
       live = false;
     };
-  }, [target, search, id]);
+  }, [target, search, id, reload]);
 
   const run = (p: Promise<unknown>) => {
     setActErr(null);

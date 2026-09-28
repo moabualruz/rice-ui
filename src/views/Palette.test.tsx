@@ -198,3 +198,17 @@ test('with no item hit the marked row is the selection Enter runs', async () => 
   fireEvent.keyDown(screen.getByPlaceholderText(/Search items/), { key: 'Enter' });
   expect(onSeeAll).toHaveBeenCalledWith('zzz');
 });
+
+test('reload repeats the typed search and preserves the palette query', async () => {
+  const search = vi.fn(async (q: string) => [{ id: 'iss:1', kind: 'Issue', title: `hit for ${q}`, status: 'open', blockedBy: 0, unblocks: 0 }]);
+  const props = { open: true, onOpenChange: () => {}, commands: [], search };
+  const { rerender } = render(<Palette {...props} reload={0} />);
+  const input = screen.getByPlaceholderText(/Search items/);
+  fireEvent.change(input, { target: { value: 'webhook' } });
+  await screen.findByText('hit for webhook');
+
+  rerender(<Palette {...props} reload={1} />);
+
+  await waitFor(() => expect(search).toHaveBeenCalledTimes(2));
+  expect(screen.getByPlaceholderText(/Search items/)).toHaveValue('webhook');
+});

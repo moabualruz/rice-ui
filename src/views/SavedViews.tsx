@@ -38,7 +38,8 @@ export function viewNav(v: SavedView) {
 // visible ones (the order op is read-scoped) after the config views, and each opens its project's
 // issues. The project is read from the board's context packet when it opens (one request), not for
 // every board at startup. A board with no readable project opens empty, never on every issue.
-// ponytail: boards load once per page load; a board synced since shows after a reload.
+// Live-event reconciliation reruns this loader, so remotely synced boards appear without a page
+// reload. Exact board invalidation remains part of issue 80; events currently use the shared refresh.
 export const loadBoards = () => getKind('View');
 
 export function boardNav(b: Item) {

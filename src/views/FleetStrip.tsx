@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
 import type { FleetHealth, Item } from '../lib/api';
-import { statusOf } from '../lib/status';
+import { ago, statusOf } from '../lib/status';
 import { Gauge, LEVEL_TONE, LEVEL_WORD, Meter, level } from '../ui/charts';
 import { Icon } from '../ui/Icon';
 import { IconButton, Status, x } from '../ui/kit';
+import { useTimeLabelClock } from './useMetricFreshnessClock';
 
 // The bottom fleet strip (DESIGN.md section 1, docs/design/requirements.md): a paged viewport of at most
 // two cards, one per contributing machine plus the runner-queues and pipelines cards, advancing two at
@@ -66,6 +67,8 @@ const s = stylex.create({
   muted: { color: t.fg3, fontSize: t.fs1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
   st: { marginInlineStart: 'auto', flexShrink: 0 },
   gaugeRow: { display: 'flex', alignItems: 'center', gap: t.sp5 },
+  cpu: { display: 'grid', justifyItems: 'center', gap: t.sp1 },
+  metricName: { display: 'grid', gap: t.sp1 },
   meters: {
     display: 'grid',
     gridTemplateColumns: 'auto 1fr auto',
@@ -78,6 +81,8 @@ const s = stylex.create({
     flexGrow: 1,
   },
   mv: { color: t.fg, fontWeight: t.fwEmph, textAlign: 'end', fontVariantNumeric: 'tabular-nums' },
+  age: { color: t.fg3, fontSize: t.fs1, whiteSpace: 'nowrap' },
+  ageStale: { color: t.danger, fontSize: t.fs1, fontWeight: t.fwEmph, whiteSpace: 'nowrap' },
   qd: { display: 'grid', gridTemplateColumns: 'minmax(64px, auto) 1fr 28px', rowGap: t.sp3, columnGap: t.sp4, alignItems: 'center', fontSize: t.fs1, color: t.fg2 },
   qn: { fontSize: t.fs2, color: t.fg, textAlign: 'end', fontWeight: t.fwAnnounce, fontVariantNumeric: 'tabular-nums' },
   pstat: { display: 'flex', alignItems: 'flex-end', gap: t.sp5, marginBottom: t.sp4 },
@@ -91,10 +96,28 @@ const s = stylex.create({
 });
 
 const pct = (v: number | undefined) => (v === undefined ? undefined : Math.round(v * 100));
+const METRIC_STALE_AFTER = 2 * 60 * 1000;
 
-function MachineCard({ c }: { c: Extract<FleetCard, { type: 'machine' }> }) {
+function MetricAge({ label, value, observedAt, now }: { label: string; value: number | undefined; observedAt?: string; now: number }) {
+  if (value === undefined) return null;
+  const sampleMs = observedAt ? Date.parse(observedAt) : NaN;
+  if (!Number.isFinite(sampleMs)) return <span {...stylex.props(s.age)} title={`${label} sample time unavailable`}>time unknown</span>;
+  const stale = now - sampleMs > METRIC_STALE_AFTER;
+  return (
+    <time
+      dateTime={new Date(sampleMs).toISOString()}
+      title={`${label} sample observed at ${new Date(sampleMs).toISOString()}`}
+      {...stylex.props(stale ? s.ageStale : s.age)}
+    >
+      {stale ? 'Stale · ' : ''}{ago(observedAt, now)}
+    </time>
+  );
+}
+
+function MachineCard({ c, now }: { c: Extract<FleetCard, { type: 'machine' }>; now: number }) {
   const h = c.m.health ?? {};
   const [cpu, mem, disk] = [pct(h.cpu), pct(h.mem), pct(h.disk ?? h.io)];
+  const diskKey = h.disk !== undefined ? 'disk' : 'io';
   const known = [cpu, mem, disk].filter((v): v is number => v !== undefined);
   const lv = level(Math.max(0, ...known));
   const runners = c.m.runners ?? [];
@@ -110,16 +133,22 @@ function MachineCard({ c }: { c: Extract<FleetCard, { type: 'machine' }> }) {
       </div>
       {/* The design's shape either way: a metric the backend does not report reads as a dash. */}
       <div {...stylex.props(s.gaugeRow)}>
-        <Gauge value={cpu ?? null} label="CPU" size={72} />
+        <div {...stylex.props(s.cpu)}>
+          <Gauge value={cpu ?? null} label="CPU" size={72} />
+          <MetricAge label="CPU" value={cpu} observedAt={c.m.healthObservedAt?.cpu} now={now} />
+        </div>
         <div {...stylex.props(s.meters)}>
           {(
             [
-              ['Mem', mem],
-              [h.disk !== undefined ? 'Disk' : 'IO', disk],
+              ['Mem', mem, 'mem'],
+              [h.disk !== undefined ? 'Disk' : 'IO', disk, diskKey],
             ] as const
-          ).map(([l, v]) => (
+          ).map(([l, v, keyName]) => (
             <span key={l} style={{ display: 'contents' }}>
-              <span>{l}</span>
+              <span {...stylex.props(s.metricName)}>
+                {l}
+                <MetricAge label={l} value={v} observedAt={c.m.healthObservedAt?.[keyName]} now={now} />
+              </span>
               {v === undefined ? <span {...stylex.props(s.empty)} role="img" aria-label={`${c.label} ${l} not reported`} /> : <Meter value={v} label={`${c.label} ${l} ${v} percent, ${LEVEL_WORD[level(v)]}`} />}
               <b {...stylex.props(s.mv)}>{v === undefined ? '-' : `${v}%`}</b>
             </span>
@@ -223,6 +252,8 @@ export function FleetStrip({ cards, error, links }: { cards: FleetCard[] | null;
   const [page, setPage] = useState(0);
   const [kind, setKind] = useState('all');
   const [health, setHealth] = useState('all');
+  const samples = cards?.flatMap((card) => card.type === 'machine' ? Object.values(card.m.healthObservedAt ?? {}) : []) ?? [];
+  const now = useTimeLabelClock(samples, undefined, [], samples);
   if (error)
     return (
       <div {...stylex.props(s.strip)}>
@@ -295,7 +326,7 @@ export function FleetStrip({ cards, error, links }: { cards: FleetCard[] | null;
         )}
       </div>
       {visible.map((c) =>
-        c.type === 'machine' ? <MachineCard key={c.id} c={c} /> : c.type === 'queues' ? <QueuesCard key={c.id} c={c} /> : <PipelinesCard key={c.id} c={c} />,
+        c.type === 'machine' ? <MachineCard key={c.id} c={c} now={now} /> : c.type === 'queues' ? <QueuesCard key={c.id} c={c} /> : <PipelinesCard key={c.id} c={c} />,
       )}
       {visible.length < PAGE_SIZE && <div {...stylex.props(s.card)} />}
     </div>

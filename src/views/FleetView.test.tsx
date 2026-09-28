@@ -12,7 +12,8 @@ const fleet: FleetHealth = {
       machine: item('agent:mkh-pc', 'mkh-pc', 'up', 'Machine'),
       runners: [item('agent:mkh-pc/r1', 'mkh-pc/r1', 'busy', 'Runner'), item('agent:mkh-pc/r2', 'mkh-pc/r2', 'offline', 'Runner')],
       capabilities: ['ci-runner'],
-      health: { cpu: 0.62, mem: 0.91 },
+      health: { cpu: 0.62, mem: 0.91, disk: 0.3 },
+      healthObservedAt: { cpu: '2026-09-23T11:59:00Z', mem: '2026-09-23T11:56:00Z', disk: '2026-09-23T11:58:00Z' },
       healthy: true,
       queued: { 'agent:mkh-pc/r1': 2 },
       runnerState: {
@@ -43,6 +44,10 @@ test('Machines lists each machine with its state, health meters, runners, agent 
   expect(within(rows[0]).getByRole('img', { name: 'mkh-pc Mem 91 percent, At limit' })).toBeInTheDocument();
   expect(rows[0]).toHaveTextContent('1/2');
   expect(rows[0]).toHaveTextContent('2 queued');
+  expect(within(rows[0]).getByText('1m ago')).toHaveAttribute('dateTime', '2026-09-23T11:59:00.000Z');
+  expect(within(rows[0]).getByText('2m ago', { selector: 'time' })).toHaveAttribute('dateTime', '2026-09-23T11:58:00.000Z');
+  expect(within(rows[0]).getByText('Stale · 4m ago')).toHaveAttribute('dateTime', '2026-09-23T11:56:00.000Z');
+  expect(within(rows[0]).getByRole('cell', { name: '2m ago' })).toBeInTheDocument(); // heartbeat age remains separate
   expect(rows[0]).toHaveTextContent('wants 0.4.2');
   expect(rows[0]).toHaveTextContent('16 cores · 59.6 GiB');
   expect(rows[0]).toHaveTextContent('2m ago');
@@ -87,6 +92,33 @@ test('Enroll machine shows the one-time token and the install command, and repor
   expect(within(panel).getByLabelText('Install command')).toHaveTextContent('--metrics-key mk-1');
   fireEvent.click(within(panel).getByRole('button', { name: 'Done' }));
   expect(screen.queryByRole('region', { name: 'Enroll a machine' })).toBeNull();
+});
+
+test('a live change refreshes pipeline runs and open machine enrollment options', async () => {
+  let runCalls = 0;
+  const runs = vi.fn(async () => {
+    const title = ++runCalls === 1 ? 'old workflow' : 'new workflow';
+    return [{ title, runs: [item('pl:1', title, 'open', 'Pipeline')] }];
+  });
+  const pipelineView = (reload: number) => <FleetView kind="Pipeline" fleet={fleet} runs={runs} reload={reload} now={NOW} />;
+  const { rerender, unmount } = render(pipelineView(0));
+  await screen.findByText('old workflow');
+  rerender(pipelineView(1));
+  await screen.findByText('new workflow');
+  expect(runs).toHaveBeenCalledTimes(2);
+  unmount();
+
+  let placeCalls = 0;
+  const places = vi.fn(async () => [item('proj:cp', 'Control plane', 'open', 'Project'), ...(++placeCalls > 1 ? [item('ws:new', 'new workspace', 'open', 'Workspace')] : [])]);
+  const machineView = (reload: number) => <FleetView kind="Machine" fleet={fleet} now={NOW} places={places} reload={reload} />;
+  const machine = render(machineView(0));
+  fireEvent.click(screen.getByRole('button', { name: 'Enroll machine' }));
+  const panel = screen.getByRole('region', { name: 'Enroll a machine' });
+  const serves = within(panel).getByRole('combobox', { name: 'Serves' });
+  await waitFor(() => expect(within(serves).getAllByRole('option').map((o) => o.textContent)).toEqual(['Nothing yet', 'Project: Control plane']));
+  machine.rerender(machineView(1));
+  await waitFor(() => expect(within(serves).getAllByRole('option').map((o) => o.textContent)).toEqual(['Nothing yet', 'Project: Control plane', 'Workspace: new workspace']));
+  expect(places).toHaveBeenCalledTimes(2);
 });
 
 test('a member is not offered Enroll and reads why; an admin or owner, or solo, is', () => {

@@ -1,10 +1,12 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { addSource, getConfig, getDeps, getSources, putConfig, removeSource, sourceRepos, type DepStatus, type Settings, type SourceInfo, type SourcesReport, type WorkspaceDef } from '../lib/api';
+import { subscribeLiveMessages } from '../lib/live';
 import { ago } from '../lib/status';
 import { Button, Empty, Failed, Skeleton, Status, ViewHead, tb, x } from '../ui/kit';
+import { useTimeLabelClock } from './useMetricFreshnessClock';
 
 // Config is the running configuration (no secret values) as sections: the admin key every write needs,
 // Runtime (mode, isolation, address, store), Sources (sync health, remove, add), Workspaces (declared,
@@ -84,6 +86,9 @@ const note = (m: Msg) =>
   );
 
 export function Config({
+  reload = 0,
+  sourcesReload = 0,
+  sourcesConfigReload = 0,
   load = getConfig,
   loadDeps = getDeps,
   save = putConfig,
@@ -91,8 +96,11 @@ export function Config({
   add: addSrc = addSource,
   remove: removeSrc = removeSource,
   repos: listRepos = sourceRepos,
-  now = Date.now(),
+  now: nowOverride,
 }: {
+  reload?: number;
+  sourcesReload?: number;
+  sourcesConfigReload?: number;
   load?: () => Promise<Settings>;
   loadDeps?: () => Promise<DepStatus[]>;
   save?: (patch: Partial<Settings>, token: string) => Promise<unknown>;
@@ -119,25 +127,52 @@ export function Config({
   const [deps, setDeps] = useState<DepStatus[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [rev, setRev] = useState(0);
+  const [viewsLive, setViewsLive] = useState(0);
+  const baseline = useRef<string | null>(null);
+  const now = useTimeLabelClock(
+    health.map((source) => source.lastSuccess),
+    nowOverride,
+    rates.flatMap((rate) => [rate.reset, rate.backoffUntil]),
+  );
+
+  useEffect(() => subscribeLiveMessages((event) => {
+    if (event.kind === 'view') setViewsLive((n) => n + 1);
+  }), []);
 
   useEffect(() => {
     setError(null);
     load()
       .then((c) => {
+        const previous = baseline.current;
+        const previousSettings = previous ? (JSON.parse(previous) as Settings) : null;
+        const next = JSON.stringify(c);
         setCfg(c);
-        setDraft(c);
+        setDraft((current) => {
+          if (!current || !previousSettings) return c;
+          const edits = Object.fromEntries(
+            Object.entries(current).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(previousSettings[key as keyof Settings])),
+          );
+          return { ...c, ...edits };
+        });
+        baseline.current = next;
       })
       .catch((e) => setError(String(e)));
+  }, [load, rev, reload, viewsLive, sourcesConfigReload]);
+
+  useEffect(() => {
     loadDeps()
       .then(setDeps)
       .catch(() => setDeps([])); // the capability report is supplementary; config still renders
+  }, [loadDeps, rev, reload]);
+
+  useEffect(() => {
     loadHealth()
       .then((r) => {
         setHealth(r.sources ?? []);
         setRates(r.identities ?? []);
       })
       .catch(() => setHealth([])); // so is sync health
-  }, [load, loadDeps, loadHealth, rev]);
+  }, [loadHealth, rev, reload, sourcesReload]);
 
   const head = <ViewHead title="Config" sub="The running configuration, without secret values. Writes patch the config file." />;
   if (error)
@@ -175,7 +210,10 @@ export function Config({
     const patch = Object.fromEntries(RUNTIME.filter(([k]) => draft[k] !== cfg[k]).map(([k]) => [k, draft[k]]));
     save(patch, token)
       .then(() => {
-        setCfg({ ...cfg, ...patch });
+        const next = { ...cfg, ...patch };
+        setCfg(next);
+        setDraft(next);
+        baseline.current = JSON.stringify(next);
         setRunMsg({ ok: true, text: 'Saved; runtime fields apply on the next restart.' });
       })
       .catch(fail(setRunMsg));
@@ -187,14 +225,18 @@ export function Config({
     setRetMsg(null);
     save({ retention }, token)
       .then(() => {
-        setCfg({ ...cfg, retention });
+        const next = { ...cfg, retention };
+        setCfg(next);
+        baseline.current = JSON.stringify(next);
         setRetMsg({ ok: true, text: 'Saved retention.' });
       })
       .catch(fail(setRetMsg));
   };
   const srcDone = (text: string, sources: SourceInfo[]) => {
-    setCfg({ ...cfg, sources });
+    const next = { ...cfg, sources };
+    setCfg(next);
     setDraft({ ...draft, sources });
+    baseline.current = JSON.stringify(next);
     setSrcMsg({ ok: true, text });
   };
   const newSource: SourceInfo = {
@@ -249,7 +291,10 @@ export function Config({
     setWsMsg(null);
     save({ workspaces: next }, token)
       .then(() => {
-        setCfg({ ...cfg, workspaces: next });
+        const updated = { ...cfg, workspaces: next };
+        setCfg(updated);
+        setDraft((current) => current ? { ...current, workspaces: next } : current);
+        baseline.current = JSON.stringify(updated);
         setWsMsg({ ok: true, text });
       })
       .catch(fail(setWsMsg));

@@ -6,6 +6,7 @@ import { enroll as enrollMachine, getKind, getPipelineRuns, type FleetHealth, ty
 import { ago, shortId, statusOf } from '../lib/status';
 import { gib } from './FleetTables';
 import { useLoad } from '../lib/useLoad';
+import { useTimeLabelClock } from './useMetricFreshnessClock';
 import { LEVEL_TONE, LEVEL_WORD, Meter, level } from '../ui/charts';
 import { Icon } from '../ui/Icon';
 import { Badge, Button, Empty, Failed, Legend, LegendItem, LegendTitle, Skeleton, Status, ViewHead, tb, x } from '../ui/kit';
@@ -19,7 +20,8 @@ type Machine = FleetHealth['machines'] extends (infer M)[] | null | undefined ? 
 
 const s = stylex.create({
   meter: { display: 'grid', gridTemplateColumns: 'minmax(40px, 1fr) 38px', gap: t.sp3, alignItems: 'center', fontSize: t.fs1 },
-  health: { display: 'grid', gridTemplateColumns: '30px minmax(48px, 1fr) 36px', rowGap: t.sp1, columnGap: t.sp3, alignItems: 'center', fontSize: t.fs1, color: t.fg2, minWidth: '150px' },
+  health: { display: 'grid', gridTemplateColumns: '30px minmax(48px, 1fr) 36px minmax(64px, auto)', rowGap: t.sp1, columnGap: t.sp3, alignItems: 'center', fontSize: t.fs1, color: t.fg2, minWidth: '220px' },
+  sampleStale: { color: t.danger, fontWeight: t.fwEmph, whiteSpace: 'nowrap' },
   nowrap: { whiteSpace: 'nowrap' },
   mv: { color: t.fg, textAlign: 'end', fontVariantNumeric: 'tabular-nums', fontWeight: t.fwEmph },
   drift: { color: t.warn, fontSize: t.fs1 },
@@ -51,25 +53,37 @@ const s = stylex.create({
 });
 
 const pct = (v?: number) => (v === undefined ? undefined : Math.round(v * 100));
+// Two rollup periods tolerate one missed 1m collection; vmagent scrapes every 30s.
+const METRIC_STALE_AFTER = 2 * 60 * 1000;
 
 // HealthCell stacks CPU, memory and disk (or IO) meters in one cell; a metric not reported reads "-".
-function HealthCell({ m }: { m: Machine }) {
+function HealthCell({ m, now }: { m: Machine; now: number }) {
   const h = m.health ?? {};
   const rows = [
-    ['CPU', pct(h.cpu)],
-    ['Mem', pct(h.mem)],
-    [h.disk !== undefined ? 'Disk' : 'IO', pct(h.disk ?? h.io)],
+    ['CPU', pct(h.cpu), 'cpu'],
+    ['Mem', pct(h.mem), 'mem'],
+    [h.disk !== undefined ? 'Disk' : 'IO', pct(h.disk ?? h.io), h.disk !== undefined ? 'disk' : 'io'],
   ] as const;
   if (rows.every(([, v]) => v === undefined)) return <span {...stylex.props(x.muted)}>no metrics</span>;
   return (
     <span {...stylex.props(s.health)}>
-      {rows.map(([l, v]) => (
-        <span key={l} style={{ display: 'contents' }}>
-          <span>{l}</span>
-          {v === undefined ? <span /> : <Meter value={v} label={`${m.machine.title} ${l} ${v} percent, ${LEVEL_WORD[level(v)]}`} />}
-          <b {...stylex.props(s.mv)}>{v === undefined ? '-' : `${v}%`}</b>
-        </span>
-      ))}
+      {rows.map(([l, v, key]) => {
+        const observedAt = m.healthObservedAt?.[key];
+        const sampleMs = observedAt ? Date.parse(observedAt) : NaN;
+        const stale = v !== undefined && Number.isFinite(sampleMs) && now - sampleMs > METRIC_STALE_AFTER;
+        return (
+          <span key={l} style={{ display: 'contents' }}>
+            <span>{l}</span>
+            {v === undefined ? <span /> : <Meter value={v} label={`${m.machine.title} ${l} ${v} percent, ${LEVEL_WORD[level(v)]}`} />}
+            <b {...stylex.props(s.mv)}>{v === undefined ? '-' : `${v}%`}</b>
+            {v === undefined ? <span /> : observedAt && Number.isFinite(sampleMs) ? (
+              <time dateTime={new Date(sampleMs).toISOString()} title={`Metric sample observed at ${new Date(sampleMs).toISOString()}`} {...stylex.props(stale ? s.sampleStale : x.muted)}>
+                {stale ? 'Stale · ' : ''}{ago(observedAt, now)}
+              </time>
+            ) : <span {...stylex.props(x.muted)} title="Metric sample time unavailable">time unknown</span>}
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -93,16 +107,18 @@ function EnrollPanel({
   onClose,
   enroll,
   places,
+  reload,
 }: {
   onClose: () => void;
   enroll: (machine: string, serves: string) => Promise<{ token: string; machine: string; expiresAt: string; metricsKey?: string; install?: string }>;
   places: () => Promise<Item[]>;
+  reload: number;
 }) {
   const [machine, setMachine] = useState('');
   const [serves, setServes] = useState('');
   const [result, setResult] = useState<{ token: string; machine: string; expiresAt: string; metricsKey?: string; install?: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const { data: options } = useLoad(places, [places]);
+  const { data: options } = useLoad(places, [places, reload]);
   // The server's own install command once enrolled (it knows its public URL and the metrics wiring);
   // before that, and from a server that sends none, the documented shape.
   const install =
@@ -191,6 +207,7 @@ function Machines({
   enroll,
   places,
   me,
+  reload,
 }: {
   fleet: FleetHealth;
   onOpen?: (it: Item) => void;
@@ -199,6 +216,7 @@ function Machines({
   enroll: typeof enrollMachine;
   places: () => Promise<Item[]>;
   me?: Whoami | null;
+  reload: number;
 }) {
   const [enrolling, setEnrolling] = useState(false);
   // Enrolling mints a machine token, so in team and saas only an admin or owner may (CONTRACT.md role
@@ -225,7 +243,7 @@ function Machines({
           This {me?.mode} deployment lets admins and owners enroll machines and onboard projects, since both mint credentials. Ask one of them to enroll a machine.
         </Empty>
       )}
-      {enrolling && <EnrollPanel onClose={() => setEnrolling(false)} enroll={enroll} places={places} />}
+      {enrolling && <EnrollPanel onClose={() => setEnrolling(false)} enroll={enroll} places={places} reload={reload} />}
       {machines.length === 0 ? (
         <Empty title="No machines enrolled">Enroll a machine and install the fleet agent on it; it reports its health, runners and facts here.</Empty>
       ) : (
@@ -269,7 +287,7 @@ function Machines({
                   <td {...stylex.props(tb.td, tb.hideMd)}>{names(m.serves) || <span {...stylex.props(x.muted)}>nothing yet</span>}</td>
                   <td {...stylex.props(tb.td, s.nowrap)}>{machineState(m)}</td>
                   <td {...stylex.props(tb.td, tb.hideSm)}>
-                    <HealthCell m={m} />
+                    <HealthCell m={m} now={now} />
                   </td>
                   <td {...stylex.props(tb.td, tb.r, tb.num)}>
                     {rs.filter((r) => r.status !== 'offline').length}/{rs.length}
@@ -398,9 +416,9 @@ function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpe
   );
 }
 
-function Pipelines({ fleet, scope, onOpen, selectedId, runs }: { fleet: FleetHealth; scope: string; onOpen?: (it: Item) => void; selectedId?: string; runs: (scope: string) => Promise<PipelineRuns[]> }) {
+function Pipelines({ fleet, scope, onOpen, selectedId, runs, reload }: { fleet: FleetHealth; scope: string; onOpen?: (it: Item) => void; selectedId?: string; runs: (scope: string) => Promise<PipelineRuns[]>; reload: number }) {
   const [rev, setRev] = useState(0);
-  const { data, error } = useLoad(() => runs(scope), [scope, runs, rev], true);
+  const { data, error } = useLoad(() => runs(scope), [scope, runs, rev, reload], true);
   const p = fleet.pipelines;
   const finished = p.passed + p.failed;
   return (
@@ -477,11 +495,12 @@ export function FleetView({
   scope = '',
   onOpen,
   selectedId,
-  now = Date.now(),
+  now: nowOverride,
   runs = getPipelineRuns,
   enroll = enrollMachine,
   places = loadPlaces,
   me,
+  reload = 0,
 }: {
   kind: 'Machine' | 'Runner' | 'Pipeline';
   fleet: FleetHealth | null | undefined;
@@ -495,8 +514,16 @@ export function FleetView({
   places?: () => Promise<Item[]>;
   // me is the caller (GET /api/whoami): a member is not offered Enroll. Unknown offers it; the server decides.
   me?: Whoami | null;
+  reload?: number;
 }) {
   const title = { Machine: 'Machines', Runner: 'Runners', Pipeline: 'Pipelines' }[kind];
+  const metricTimes = kind === 'Machine' ? fleet?.machines?.flatMap((machine) => Object.values(machine.healthObservedAt ?? {})) ?? [] : [];
+  const ageTimes = fleet?.machines?.flatMap((machine) => [
+    machine.lastSeen,
+    ...Object.values(machine.healthObservedAt ?? {}),
+    ...(machine.runners ?? []).map((runner) => machine.runnerState?.[runner.id]?.lastSeen),
+  ]) ?? [];
+  const now = useTimeLabelClock(ageTimes, nowOverride, [], metricTimes);
   if (error)
     return (
       <>
@@ -511,7 +538,7 @@ export function FleetView({
         <Skeleton label={`Loading ${title.toLowerCase()}`} />
       </>
     );
-  if (kind === 'Machine') return <Machines fleet={fleet} onOpen={onOpen} selectedId={selectedId} now={now} enroll={enroll} places={places} me={me} />;
+  if (kind === 'Machine') return <Machines fleet={fleet} onOpen={onOpen} selectedId={selectedId} now={now} enroll={enroll} places={places} me={me} reload={reload} />;
   if (kind === 'Runner') return <Runners fleet={fleet} onOpen={onOpen} selectedId={selectedId} now={now} />;
-  return <Pipelines fleet={fleet} scope={scope} onOpen={onOpen} selectedId={selectedId} runs={runs} />;
+  return <Pipelines fleet={fleet} scope={scope} onOpen={onOpen} selectedId={selectedId} runs={runs} reload={reload} />;
 }

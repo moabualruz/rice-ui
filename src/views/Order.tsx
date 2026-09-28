@@ -68,10 +68,10 @@ function Rows({ items, label, onSelect }: { items: Item[]; label: string; onSele
   );
 }
 
-export function Order({ scope = '', load = getOrder, onSelect }: { scope?: string; load?: (kind: string, scope: string) => Promise<OrderResult>; onSelect?: (it: Item) => void }) {
+export function Order({ scope = '', load = getOrder, onSelect, reload = 0 }: { scope?: string; load?: (kind: string, scope: string) => Promise<OrderResult>; onSelect?: (it: Item) => void; reload?: number }) {
   const [kind, setKind] = useState<Kind>('Issue');
   const [rev, setRev] = useState(0);
-  const { data: res, error } = useLoad(() => load(kind, scope), [kind, scope, load, rev]);
+  const { data: res, error } = useLoad(() => load(kind, scope), [kind, scope, load, rev, reload]);
 
   return (
     <>

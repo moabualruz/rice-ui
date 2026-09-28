@@ -1,7 +1,5 @@
-// Typed OpenAPI client generated from the served contract. schema.d.ts is produced by
-// `npm run gen:api` off `rice-observe openapi` (the single source of truth, ADR-0002), so the client
-// and the Go routes can never silently drift. The helpers in ../api.ts call it and alias their types
-// to these generated schemas.
+// Typed OpenAPI client over the served contract. `npm run gen:api` generates schema.d.ts; this file
+// owns the shared fetch policy. Helpers in ../api.ts alias their types to those generated schemas.
 import createClient from 'openapi-fetch';
 
 import type { paths, components } from './schema';
@@ -14,5 +12,5 @@ export type { components };
 // global is honoured.
 export const client = createClient<paths>({
   baseUrl: globalThis.location?.origin ?? '',
-  fetch: (req) => globalThis.fetch(req),
+  fetch: (req) => globalThis.fetch(req, req.method === 'GET' ? { cache: 'no-store' } : undefined),
 });

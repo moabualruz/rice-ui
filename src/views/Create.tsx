@@ -47,8 +47,8 @@ function Panel({ label, open, onOpen, onClose, children }: { label: string; open
 const openWork = async (scope: string) => (await Promise.all([getKind('Issue', scope), getKind('PullRequest', scope)])).flat();
 
 // Targets picks a new Release's contents from the open work in scope (J5); they target it in the same write.
-function Targets({ scope, work, value, onChange }: { scope: string; work: (scope: string) => Promise<Item[]>; value: string[]; onChange: (ids: string[]) => void }) {
-  const { data: items } = useLoad(() => work(scope), [work, scope]);
+function Targets({ scope, work, value, onChange, reload }: { scope: string; work: (scope: string) => Promise<Item[]>; value: string[]; onChange: (ids: string[]) => void; reload: number }) {
+  const { data: items } = useLoad(() => work(scope), [work, scope, reload]);
   return (
     <label {...stylex.props(s.field)}>
       Targets (the work it ships)
@@ -70,12 +70,14 @@ export function NewItem({
   onCreated,
   create = scaffold,
   work = openWork,
+  reload = 0,
 }: {
   kind: string;
   scope?: string;
   onCreated?: (id: string) => void;
   create?: typeof scaffold;
   work?: (scope: string) => Promise<Item[]>;
+  reload?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -118,7 +120,7 @@ export function NewItem({
             {release ? 'Title (defaults to the version)' : 'Title'}
             <input autoFocus={!release} value={title} onChange={(e) => setTitle(e.target.value)} {...stylex.props(x.input)} />
           </label>
-          {release && <Targets scope={scope} work={work} value={targets} onChange={setTargets} />}
+          {release && <Targets scope={scope} work={work} value={targets} onChange={setTargets} reload={reload} />}
           <label {...stylex.props(s.field)}>
             Id
             <input value={id} placeholder={autoId} onChange={(e) => setId(e.target.value)} {...stylex.props(x.input, x.mono)} />

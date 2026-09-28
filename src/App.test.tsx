@@ -432,8 +432,24 @@ test('opening Graph with nothing selected draws the scope, or at All workspaces 
   await waitFor(() => expect(urls).toContain('/api/graph?id=workspace%2F1&depth=2'));
 });
 
-test('a /api/watch change event refetches the open list and the fleet strip', async () => {
+test('graph changes refresh derived fleet aggregates without rereading unrelated shared data', async () => {
   const urls = recordingApi();
+  const baseFetch = fetch;
+  let frontierReads = 0;
+  let frontierTitle = 'frontier 1';
+  let fleetReads = 0;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const response = await baseFetch(input);
+    if (pathOf(input) === '/api/fleet') {
+      fleetReads++;
+      const body = await response.json();
+      return new Response(JSON.stringify({ ...body, pipelines: { running: fleetReads, passed: 0, failed: 0 } }));
+    }
+    if (pathOf(input) !== '/api/frontier') return response;
+    const body = await response.json();
+    frontierReads++;
+    return new Response(JSON.stringify({ ...body, items: [{ id: 'issue/1', kind: 'Issue', title: frontierTitle, status: 'open', blockedBy: 0, unblocks: 0 }] }));
+  }));
   let source: { onmessage: ((e: unknown) => void) | null } | undefined;
   vi.stubGlobal(
     'EventSource',
@@ -447,11 +463,966 @@ test('a /api/watch change event refetches the open list and the fleet strip', as
     },
   );
   render(<App />);
-  await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(1));
+  expect(await screen.findByText('frontier 1')).toBeInTheDocument();
+  const pipelineCard = () => within(screen.getByRole('region', { name: 'Pipelines' }));
+  await waitFor(() => expect(pipelineCard().getByText('1')).toBeInTheDocument());
   expect(urls).toContain('sse:/api/watch');
-  act(() => source!.onmessage!({ data: '{"kind":"set-status"}' }));
-  await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(2));
-  expect(urls.filter((u) => u === '/api/fleet')).toHaveLength(2);
+  const count = (path: string) => urls.filter((url) => url === path).length;
+  const countTree = () => urls.filter((url) => url.startsWith('/api/order?kind=Workspace') || url.startsWith('/api/order?kind=Repository')).length;
+  await waitFor(() => {
+    expect(count('/api/stats')).toBe(3);
+    expect(count('/api/whoami')).toBe(1);
+    expect(count('/api/fleet')).toBe(1);
+    expect(count('/api/config')).toBe(1);
+    expect(countTree()).toBe(3);
+  });
+  const before = { stats: count('/api/stats'), whoami: count('/api/whoami'), fleet: count('/api/fleet'), config: count('/api/config'), frontier: count('/api/frontier'), boards: count('/api/order?kind=View'), tree: countTree() };
+  frontierTitle = 'frontier title refetched';
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-26T10:00:00Z', kind: 'title_update', summary: 'title changed',
+    nodeCount: 1, nodes: ['issue/1'],
+  }) }));
+  expect(await screen.findByText('frontier title refetched')).toBeInTheDocument();
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(count('/api/frontier')).toBe(before.frontier + 1);
+  expect(count('/api/stats')).toBe(before.stats);
+  expect(count('/api/order?kind=View')).toBe(before.boards);
+  expect(count('/api/whoami')).toBe(before.whoami);
+  expect(count('/api/fleet')).toBe(before.fleet);
+  expect(count('/api/config')).toBe(before.config);
+  expect(countTree()).toBe(before.tree);
+
+  frontierTitle = 'frontier 2';
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 2, id: 2, ts: '2026-09-26T10:00:01Z', kind: 'set-status', summary: 'status changed',
+  }) }));
+  expect(await screen.findByText('frontier 2')).toBeInTheDocument();
+  await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(before.frontier + 2));
+  await waitFor(() => expect(count('/api/stats')).toBe(before.stats + 2));
+  await waitFor(() => expect(count('/api/fleet')).toBe(before.fleet + 1));
+  await waitFor(() => expect(pipelineCard().getByText('2')).toBeInTheDocument());
+  expect(count('/api/whoami')).toBe(before.whoami);
+  expect(count('/api/config')).toBe(before.config);
+  const afterStatus = {
+    stats: count('/api/stats'), whoami: count('/api/whoami'), fleet: count('/api/fleet'),
+    config: count('/api/config'), boards: count('/api/order?kind=View'), tree: countTree(),
+  };
+
+  fireEvent.click(screen.getByText('frontier 2'));
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx issue/1'));
+  const packetReads = count('/api/context/issue%2F1');
+  frontierTitle = 'frontier 3';
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 3, id: 3, ts: '2026-09-26T10:00:02Z', kind: 'future_graph_change', summary: 'new event kind',
+    nodeCount: 1, nodes: ['issue/1'],
+  }) }));
+  expect(await screen.findByText('frontier 3')).toBeInTheDocument();
+  await waitFor(() => expect(urls.filter((u) => u === '/api/frontier')).toHaveLength(before.frontier + 3));
+  await waitFor(() => expect(count('/api/context/issue%2F1')).toBe(packetReads + 1));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(count('/api/stats')).toBe(afterStatus.stats);
+  expect(count('/api/fleet')).toBe(afterStatus.fleet);
+  expect(count('/api/whoami')).toBe(afterStatus.whoami);
+  expect(count('/api/config')).toBe(afterStatus.config);
+  expect(count('/api/order?kind=View')).toBe(afterStatus.boards);
+  expect(countTree()).toBe(afterStatus.tree);
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 4, id: 4, ts: '2026-09-26T10:00:03Z', kind: 'view', summary: 'saved view added',
+  }) }));
+  await waitFor(() => expect(count('/api/config')).toBe(afterStatus.config + 1));
+  expect(count('/api/fleet')).toBe(afterStatus.fleet);
+  expect(count('/api/whoami')).toBe(afterStatus.whoami);
+});
+
+test('caller identity refreshes when a pushed graph change touches the caller', async () => {
+  const urls = recordingApi();
+  const recordedFetch = fetch;
+  let callerTitle = 'Caller One';
+  let membershipTitle = 'Workspace one';
+  let membershipRole = 'owner';
+  let membershipVisible = true;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const response = await recordedFetch(input);
+    if (pathOf(input) === '/api/whoami') {
+      return new Response(JSON.stringify({ person: 'person/mkh', title: callerTitle, authenticated: true, via: 'owner', mode: 'solo', memberships: membershipVisible ? [{ scope: 'workspace/1', kind: 'Workspace', title: membershipTitle, role: membershipRole }] : [] }));
+    }
+    return response;
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  render(<App />);
+  expect(await screen.findByRole('button', { name: 'Signed in as Caller One' })).toBeInTheDocument();
+  fireEvent.click(nav('Access'));
+  expect(await screen.findByText('Workspace one · owner')).toBeInTheDocument();
+  const countWhoami = () => urls.filter((url) => url === '/api/whoami').length;
+  callerTitle = 'Caller Two';
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T00:00:00Z', kind: 'title_update', summary: 'caller title changed',
+    nodeCount: 1, nodes: ['person/mkh'],
+  }) }));
+  expect(await screen.findByRole('button', { name: 'Signed in as Caller Two' })).toBeInTheDocument();
+  await waitFor(() => expect(countWhoami()).toBe(2));
+  membershipTitle = 'Workspace renamed';
+  membershipRole = 'member';
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 2, id: 2, ts: '2026-09-27T00:00:01Z', kind: 'add-edge', summary: 'caller membership changed',
+    nodeCount: 2, nodes: ['person/mkh', 'workspace/1'],
+  }) }));
+  expect(await screen.findByText('Workspace renamed · member')).toBeInTheDocument();
+  await waitFor(() => expect(countWhoami()).toBe(3));
+
+  callerTitle = 'Caller Three';
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 3, id: 3, ts: '2026-09-27T00:00:02Z', kind: 'release-claim', summary: 'claim expired',
+    nodeCount: 2, nodes: ['issue/1', 'person/mkh'],
+  }) }));
+  expect(await screen.findByRole('button', { name: 'Signed in as Caller Three' })).toBeInTheDocument();
+  await waitFor(() => expect(countWhoami()).toBe(4));
+
+  membershipVisible = false;
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 4, id: 4, ts: '2026-09-27T00:00:03Z', kind: 'remove-edge', summary: 'membership changed',
+  }) }));
+  await waitFor(() => expect(countWhoami()).toBe(5));
+  await waitFor(() => expect(screen.queryByText('Workspace renamed · member')).not.toBeInTheDocument());
+});
+
+test('caller identity refreshes when a graph event arrives during its first load', async () => {
+  let whoamiCalls = 0;
+  let releaseInitial: ((response: Response) => void) | undefined;
+  const recordedFetch = fetch;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    if (pathOf(input) !== '/api/whoami') return recordedFetch(input);
+    whoamiCalls++;
+    if (whoamiCalls === 1) return await new Promise<Response>((resolve) => { releaseInitial = resolve; });
+    return new Response(JSON.stringify({ person: 'person/mkh', title: 'Fresh caller', authenticated: true, via: 'owner', mode: 'solo', memberships: [] }));
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  render(<App />);
+  await waitFor(() => expect(whoamiCalls).toBe(1));
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T00:00:00Z', kind: 'title_update', summary: 'caller updated',
+    nodeCount: 1, nodes: ['person/mkh'],
+  }) }));
+  expect(await screen.findByRole('button', { name: 'Signed in as Fresh caller' })).toBeInTheDocument();
+  await waitFor(() => expect(whoamiCalls).toBe(2));
+
+  await act(async () => releaseInitial!(new Response(JSON.stringify({ person: 'person/mkh', title: 'Stale caller', authenticated: true, via: 'owner', mode: 'solo', memberships: [] }))));
+  expect(screen.getByRole('button', { name: 'Signed in as Fresh caller' })).toBeInTheDocument();
+});
+
+test('stats snapshots and machine health pushes do not reload the scope tree', async () => {
+  const urls = recordingApi();
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  render(<App />);
+  const treeReads = () => urls.filter((url) => url.startsWith('/api/order?kind=Workspace') || url.startsWith('/api/order?kind=Repository')).length;
+  await waitFor(() => expect(treeReads()).toBe(3));
+  const before = treeReads();
+  const push = (message: object) => act(() => source!.onmessage!({ data: JSON.stringify(message) }));
+  push({ schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T00:00:00Z', kind: 'stats_snapshot', summary: 'hourly sample' });
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(treeReads()).toBe(before);
+  fireEvent.keyDown(window, { key: 'Escape' });
+  push({
+    schemaVersion: 1, cursor: 2, id: 2, ts: '2026-09-27T00:00:01Z', kind: 'machine_health', summary: 'machine sample',
+    nodeCount: 1, nodes: ['machine/1'], changes: { 'machine/1': { 'health.cpu': { old: 0.1, new: 0.2 } } },
+  });
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(treeReads()).toBe(before);
+});
+
+test('an open context refreshes derived lists after an unrelated graph mutation', async () => {
+  const urls = stubApi();
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor(public url: string) {
+      urls.push(`sse:${url}`);
+      source = this;
+    }
+    close() {}
+  });
+  render(<App />);
+  fireEvent.click(await screen.findByText('frontier item'));
+  await waitFor(() => expect(urls.some((url) => url.startsWith('/api/context/'))).toBe(true));
+  const contextReads = () => urls.filter((url) => url.startsWith('/api/context/')).length;
+  const before = contextReads();
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T00:00:00Z', kind: 'set-status', summary: 'another item changed',
+    nodeCount: 1, nodes: ['person/new'],
+  }) }));
+
+  await waitFor(() => expect(contextReads()).toBe(before + 1));
+});
+
+test('an ADR decision log refreshes when an intermediate supersedes edge changes', async () => {
+  wide();
+  const urls: string[] = [];
+  let chainUpdated = false;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const url = pathOf(input);
+    urls.push(url);
+    if (url === '/api/fleet') return emptyFleet();
+    if (url.startsWith('/api/stats')) return new Response(JSON.stringify({ scope: '', total: 0, frontierSize: 0, blocked: 0, openWork: [], byScope: [], byKind: [], byStatus: [] }));
+    if (url.startsWith('/api/order?kind=ADR')) return new Response(JSON.stringify({ ordered: [{ id: 'adr/0', kind: 'ADR', title: 'decision adr/0', status: 'resolved', blockedBy: 0, unblocks: 0 }], cyclic: [] }));
+    if (url.startsWith('/api/context/')) {
+      const id = decodeURIComponent(url.slice('/api/context/'.length));
+      const item = { id, kind: 'ADR', title: `decision ${id}`, status: 'resolved', blockedBy: 0, unblocks: 0 };
+      const related = id === 'adr/0'
+        ? [{ rel: 'supersedes', dir: 'in', item: { id: 'adr/1', kind: 'ADR', title: 'decision adr/1', status: 'resolved', blockedBy: 0, unblocks: 0 } }]
+        : id === 'adr/1'
+          ? [
+              ...(chainUpdated ? [{ rel: 'supersedes', dir: 'in', item: { id: 'adr/2', kind: 'ADR', title: 'decision adr/2', status: 'resolved', blockedBy: 0, unblocks: 0 } }] : []),
+              { rel: 'supersedes', dir: 'out', item: { id: 'adr/0', kind: 'ADR', title: 'decision adr/0', status: 'resolved', blockedBy: 0, unblocks: 0 } },
+            ]
+          : [];
+      return new Response(JSON.stringify({ item, blockers: [], related, links: [] }));
+    }
+    if (url.startsWith('/api/events')) return new Response(JSON.stringify({ events: [] }));
+    return new Response(JSON.stringify({ items: [] }));
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+
+  render(<App />);
+  fireEvent.click(nav('ADRs'));
+  fireEvent.click(await screen.findByText('decision adr/0'));
+  const log = await within(drawer()).findByRole('region', { name: 'Decision log' });
+  expect(within(log).getAllByRole('listitem')).toHaveLength(2);
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(drawer()).not.toHaveAttribute('inert'); // the wide layout keeps its standing packet visible
+
+  chainUpdated = true;
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T00:00:00Z', kind: 'add-edge', summary: 'intermediate ADR supersedes prior decision',
+    nodeCount: 2, nodes: ['adr/2', 'adr/1'],
+  }) }));
+
+  expect(await within(log).findByText(/decision adr\/2/)).toBeInTheDocument();
+  expect(urls.filter((url) => url === '/api/context/adr%2F0')).toHaveLength(2);
+});
+
+test('complete graph field changes patch loaded boards while incomplete and structural events reconcile them', async () => {
+  const urls = recordingApi();
+  const baseFetch = fetch;
+  let boardReads = 0;
+  let newViewExists = false;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const response = await baseFetch(input);
+    if (pathOf(input) !== '/api/order?kind=View') return response;
+    const body = await response.json();
+    boardReads++;
+    return new Response(JSON.stringify({ ...body, ordered: [
+      { id: 'view/1', kind: 'View', title: `View GET ${boardReads}`, status: 'open', blockedBy: 0, unblocks: 0 },
+      ...(newViewExists ? [{ id: 'view/2', kind: 'View', title: 'New view', status: 'open', blockedBy: 0, unblocks: 0 }] : []),
+    ] }));
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor(public url: string) {
+      urls.push(`sse:${url}`);
+      source = this;
+    }
+    close() {}
+  });
+
+  render(<App />);
+  expect(await screen.findByRole('link', { name: 'View GET 1' })).toBeInTheDocument();
+  const boardReadsNow = () => urls.filter((url) => url === '/api/order?kind=View').length;
+  const event = (kind: string, cursor: number, extra: Record<string, unknown> = {}) => ({
+    schemaVersion: 1, cursor, id: cursor, ts: `2026-09-26T10:00:0${cursor}Z`, kind, summary: kind, ...extra,
+  });
+
+  act(() => source!.onmessage!({ data: JSON.stringify(event('upsert-node', 1, {
+    nodeCount: 1,
+    nodes: ['view/1'],
+    changes: { 'view/1': { title: { old: 'View GET 1', new: 'View pushed' }, status: { old: 'open', new: 'done' } } },
+  })) }));
+  expect(await screen.findByRole('link', { name: 'View pushed' })).toBeInTheDocument();
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(boardReadsNow()).toBe(1);
+
+  act(() => source!.onmessage!({ data: JSON.stringify(event('upsert-node', 2, {
+    nodeCount: 1,
+    nodes: ['issue/1'],
+    changes: { 'issue/1': { status: { old: 'open', new: 'in-progress' } } },
+  })) }));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(boardReadsNow()).toBe(1);
+
+  newViewExists = true;
+  act(() => source!.onmessage!({ data: JSON.stringify(event('upsert-node', 3, {
+    nodeCount: 1,
+    nodes: ['view/2'],
+    changes: { 'view/2': {
+      id: { old: null, new: 'view/2' },
+      kind: { old: null, new: 'View' },
+      title: { old: null, new: 'New view' },
+      status: { old: null, new: 'open' },
+    } },
+  })) }));
+  await waitFor(() => expect(boardReadsNow()).toBe(2));
+  expect(await screen.findByRole('link', { name: 'View GET 2' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'New view' })).toBeInTheDocument();
+
+  act(() => source!.onmessage!({ data: JSON.stringify(event('set-status', 4, { nodeCount: 1, nodes: ['view/1'] })) }));
+  await waitFor(() => expect(boardReadsNow()).toBe(3));
+  expect(await screen.findByRole('link', { name: 'View GET 3' })).toBeInTheDocument();
+
+  act(() => source!.onmessage!({ data: JSON.stringify(event('future_graph_change', 5, {
+    nodeCount: 1, nodes: ['issue/other'], changes: { 'issue/other': { kind: { old: null, new: 'Issue' } } },
+  })) }));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(boardReadsNow()).toBe(3);
+
+  act(() => source!.onmessage!({ data: JSON.stringify(event('future_graph_change', 6, {
+    nodeCount: 1, nodes: ['view/1'],
+  })) }));
+  await waitFor(() => expect(boardReadsNow()).toBe(4));
+
+  act(() => source!.onmessage!({ data: JSON.stringify(event('add-edge', 7, {
+    nodeCount: 2, nodes: ['view/1', 'project/1'],
+  })) }));
+  await waitFor(() => expect(boardReadsNow()).toBe(5));
+  expect(await screen.findByRole('link', { name: 'View GET 5' })).toBeInTheDocument();
+});
+
+test('SLO budget events push loaded dashboard rows and reconcile only stats for an unknown target', async () => {
+  history.replaceState(null, '', '#/dashboards');
+  const urls = recordingApi();
+  const baseFetch = fetch;
+  let budgets = [{ slo: 'api-availability', target: 'release:api', remaining: 0.8, observedAt: '2026-09-26T10:00:00Z', sampleTimeStatus: 'valid' }];
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const response = await baseFetch(input);
+    if (!pathOf(input).startsWith('/api/stats')) return response;
+    const body = await response.json();
+    return new Response(JSON.stringify({ ...body, errorBudgets: budgets }));
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor(public url: string) {
+      urls.push(`sse:${url}`);
+      source = this;
+    }
+    close() {}
+  });
+
+  render(<App />);
+  expect(await screen.findByText('80% left')).toBeInTheDocument();
+  const count = (path: string) => urls.filter((url) => url === path).length;
+  await waitFor(() => expect(count('/api/stats')).toBeGreaterThan(0));
+  const before = { stats: count('/api/stats'), frontier: count('/api/frontier'), fleet: count('/api/fleet'), config: count('/api/config') };
+  const event = (cursor: number, target: string, old: number | null, next: number | null) => ({
+    schemaVersion: 1,
+    cursor,
+    id: cursor,
+    ts: `2026-09-26T10:00:0${cursor}Z`,
+    kind: 'slo_error_budget',
+    summary: next === null ? 'SLO error budget cleared' : 'SLO error budget updated',
+    nodeCount: 1,
+    nodes: [target],
+    changes: {
+      [target]: {
+        'health.errorBudget': { old, new: next },
+        'healthObservedAt.errorBudget': { old: '2026-09-26T10:00:00Z', new: next === null ? null : `2026-09-26T10:00:0${cursor}Z` },
+      },
+    },
+  });
+
+  act(() => source!.onmessage!({ data: JSON.stringify(event(1, 'release:api', 0.8, 0.42)) }));
+  expect(await screen.findByText('42% left')).toBeInTheDocument();
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(count('/api/stats')).toBe(before.stats);
+  expect(count('/api/frontier')).toBe(before.frontier);
+  expect(count('/api/fleet')).toBe(before.fleet);
+  expect(count('/api/config')).toBe(before.config);
+
+  budgets = [
+    { slo: 'api-availability', target: 'release:api', remaining: 0.42, observedAt: '2026-09-26T10:01:00Z', sampleTimeStatus: 'valid' },
+    { slo: 'worker-latency', target: 'release:worker', remaining: 0.9, observedAt: '2026-09-26T10:00:00Z', sampleTimeStatus: 'valid' },
+  ];
+  act(() => source!.onmessage!({ data: JSON.stringify(event(2, 'release:worker', null, 0.9)) }));
+  expect(await screen.findByText('90% left')).toBeInTheDocument();
+  await waitFor(() => expect(count('/api/stats')).toBe(before.stats + 1));
+  expect(count('/api/frontier')).toBe(before.frontier);
+  expect(count('/api/fleet')).toBe(before.fleet);
+  expect(count('/api/config')).toBe(before.config);
+
+  act(() => source!.onmessage!({ data: JSON.stringify(event(3, 'release:worker', 0.9, null)) }));
+  expect(screen.queryByText('90% left')).toBeNull();
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(count('/api/stats')).toBe(before.stats + 1);
+});
+
+test('a malformed or truncated SLO event reconciles only the authorized stats projection', async () => {
+  history.replaceState(null, '', '#/dashboards');
+  const urls = recordingApi();
+  const baseFetch = fetch;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const response = await baseFetch(input);
+    if (!pathOf(input).startsWith('/api/stats')) return response;
+    const body = await response.json();
+    return new Response(JSON.stringify({ ...body, errorBudgets: [
+      { slo: 'api-availability', target: 'release:api', remaining: 0.8, observedAt: '2026-09-26T10:00:00Z', sampleTimeStatus: 'valid' },
+    ] }));
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor(public url: string) {
+      urls.push(`sse:${url}`);
+      source = this;
+    }
+    close() {}
+  });
+
+  render(<App />);
+  expect(await screen.findByText('80% left')).toBeInTheDocument();
+  const count = (path: string) => urls.filter((url) => url === path).length;
+  const before = { stats: count('/api/stats'), frontier: count('/api/frontier'), fleet: count('/api/fleet'), config: count('/api/config') };
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T10:00:00Z', kind: 'slo_error_budget', summary: 'SLO sample changed',
+    truncated: true, nodeCount: 2, nodes: ['release:api', 'release:other'],
+    changes: { 'release:api': { 'health.errorBudget': { old: 0.8, new: 0.4 } } },
+  }) }));
+
+  await waitFor(() => expect(count('/api/stats')).toBe(before.stats + 1));
+  expect(count('/api/frontier')).toBe(before.frontier);
+  expect(count('/api/fleet')).toBe(before.fleet);
+  expect(count('/api/config')).toBe(before.config);
+});
+
+test('unknown graph events introducing scope and fleet nodes refresh those projections', async () => {
+  const urls = recordingApi();
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor(public url: string) {
+      urls.push(`sse:${url}`);
+      source = this;
+    }
+    close() {}
+  });
+  render(<App />);
+  await screen.findByRole('heading', { level: 1, name: 'Ready frontier' });
+  await treeitem('Workspace one');
+  const scopeReads = () => urls.filter((url) => /^\/api\/order\?kind=(Workspace|Repository)(?:&|$)/.test(url)).length;
+  const fleetReads = () => urls.filter((url) => url === '/api/fleet').length;
+  const graphEvent = (cursor: number, id: string, kind: string) => ({
+    schemaVersion: 1, cursor, id: cursor, ts: '2026-09-27T10:00:00Z', kind: 'future_graph_change', summary: 'new resource',
+    nodeCount: 1, nodes: [id], changes: { [id]: { kind: { old: null, new: kind } } },
+  });
+
+  for (const [cursor, id, kind] of [
+    [1, 'workspace/new', 'Workspace'],
+    [2, 'repository/new', 'Repository'],
+  ] as const) {
+    const before = scopeReads();
+    act(() => source!.onmessage!({ data: JSON.stringify(graphEvent(cursor, id, kind)) }));
+    await waitFor(() => expect(scopeReads()).toBe(before + 3));
+  }
+
+  for (const [cursor, id, kind] of [
+    [3, 'pipeline/new', 'Pipeline'],
+    [4, 'job/new', 'Job'],
+  ] as const) {
+    const before = fleetReads();
+    act(() => source!.onmessage!({ data: JSON.stringify(graphEvent(cursor, id, kind)) }));
+    await waitFor(() => expect(fleetReads()).toBe(before + 1));
+  }
+
+  const beforeTruncated = fleetReads();
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 5, id: 5, ts: '2026-09-27T10:00:00Z', kind: 'future_graph_change', summary: 'truncated resources',
+    truncated: true, nodeCount: 300, nodes: [],
+  }) }));
+  await waitFor(() => expect(fleetReads()).toBe(beforeTruncated + 1));
+});
+
+test('an unknown graph event with non-kind/status changes reconciles bounded shared projections', async () => {
+  const urls = recordingApi();
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor(public url: string) {
+      urls.push(`sse:${url}`);
+      source = this;
+    }
+    close() {}
+  });
+  render(<App />);
+  await screen.findByRole('heading', { level: 1, name: 'Ready frontier' });
+  const reads = (path: string) => urls.filter((url) => url === path).length;
+  const scopeReads = () => urls.filter((url) => /^\/api\/order\?kind=(Workspace|Repository)(?:&|$)/.test(url)).length;
+  const before = { stats: reads('/api/stats'), whoami: reads('/api/whoami'), fleet: reads('/api/fleet'), scope: scopeReads() };
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T10:00:00Z', kind: 'future_graph_change', summary: 'unclassified node',
+    nodeCount: 1, nodes: ['workspace/1'], changes: { 'workspace/1': { description: { old: null, new: 'updated' } } },
+  }) }));
+
+  await waitFor(() => expect(reads('/api/stats')).toBe(before.stats + 1));
+  await waitFor(() => expect(reads('/api/whoami')).toBe(before.whoami + 1));
+  await waitFor(() => expect(reads('/api/fleet')).toBe(before.fleet + 1));
+  await waitFor(() => expect(scopeReads()).toBe(before.scope + 3));
+});
+
+test('machine-health events leave an unrelated active list alone while status changes reload it', async () => {
+  const urls = recordingApi();
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor(public url: string) {
+      urls.push(`sse:${url}`);
+      source = this;
+    }
+    close() {}
+  });
+  render(<App />);
+  fireEvent.click(nav('Issues'));
+  fireEvent.click(await screen.findByText('Issue one'));
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx issue/1'));
+  fireEvent.keyDown(window, { key: '/' });
+  await screen.findByRole('dialog', { name: 'Command palette' });
+  const listReads = () => urls.filter((url) => url === '/api/order?kind=Issue').length;
+  const contextReads = () => urls.filter((url) => url.startsWith('/api/context/')).length;
+  const suggestionReads = () => urls.filter((url) => url === '/api/frontier').length;
+  const fleetReads = () => urls.filter((url) => url === '/api/fleet').length;
+  const before = { list: listReads(), context: contextReads(), suggestions: suggestionReads(), fleet: fleetReads() };
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T10:00:00Z', kind: 'machine_health', summary: 'machine sample',
+    nodeCount: 1, nodes: ['machine/other'], changes: { 'machine/other': { 'health.cpu': { old: null, new: 0.4 } } },
+  }) }));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(listReads()).toBe(before.list);
+  expect(contextReads()).toBe(before.context);
+  expect(suggestionReads()).toBe(before.suggestions);
+  expect(fleetReads()).toBe(before.fleet + 1);
+
+  const fleetBeforeNonFleetKind = fleetReads();
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 2, id: 2, ts: '2026-09-27T10:00:01Z', kind: 'upsert-node', summary: 'issue added',
+    nodeCount: 1, nodes: ['issue/new'], changes: { 'issue/new': { kind: { old: null, new: 'Issue' } } },
+  }) }));
+  await waitFor(() => expect(listReads()).toBe(before.list + 1));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(fleetReads()).toBe(fleetBeforeNonFleetKind);
+
+  const beforeStatus = listReads();
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 3, id: 3, ts: '2026-09-27T10:00:02Z', kind: 'set-status', summary: 'work status changed',
+    nodeCount: 1, nodes: ['issue/other'], changes: { 'issue/other': { status: { old: 'open', new: 'done' } } },
+  }) }));
+  await waitFor(() => expect(listReads()).toBe(beforeStatus + 1));
+});
+
+test('source configuration events refresh config sources without reloading dependencies or unrelated projections', async () => {
+  history.replaceState(null, '', '#/config');
+  const urls = recordingApi();
+  const baseFetch = fetch;
+  let sourceAdded = false;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const url = pathOf(input);
+    const response = await baseFetch(input);
+    if (url === '/api/config') {
+      const body = await response.json();
+      return new Response(JSON.stringify({
+        ...body,
+        sources: sourceAdded ? [{ name: 'github:acme/app', kind: 'github', repo: 'acme/app' }] : [],
+      }));
+    }
+    return response;
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor(public url: string) {
+      urls.push(`sse:${url}`);
+      source = this;
+    }
+    close() {}
+  });
+
+  render(<App />);
+  await screen.findByRole('heading', { level: 1, name: 'Config' });
+  const count = (path: string) => urls.filter((url) => url === path).length;
+  const countPrefix = (prefix: string) => urls.filter((url) => url.startsWith(prefix)).length;
+  await waitFor(() => expect(count('/api/config')).toBeGreaterThan(0));
+  const before = {
+    config: count('/api/config'),
+    sources: count('/api/sources'),
+    deps: count('/api/deps'),
+    stats: countPrefix('/api/stats'),
+    fleet: count('/api/fleet'),
+  };
+  sourceAdded = true;
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T10:00:00Z', kind: 'source_config', summary: 'source configuration changed',
+  }) }));
+
+  expect(await screen.findByText('github:acme/app')).toBeInTheDocument();
+  await waitFor(() => expect(count('/api/config')).toBe(before.config + 1));
+  expect(count('/api/sources')).toBe(before.sources + 1);
+  expect(count('/api/deps')).toBe(before.deps);
+  expect(countPrefix('/api/stats')).toBe(before.stats);
+  expect(count('/api/fleet')).toBe(before.fleet);
+});
+
+test('source status and forge rate events refresh only their affected live projections', async () => {
+  history.replaceState(null, '', '#/config');
+  const urls = recordingApi(['github:acme/app']);
+  const baseFetch = fetch;
+  let sourceHealthy = false;
+  let rateRemaining = 1;
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = pathOf(input);
+      const response = await baseFetch(input);
+      if (url === '/api/config') {
+        const body = await response.json();
+        return new Response(JSON.stringify({ ...body, sources: [{ name: 'gh', kind: 'github', repo: 'acme/app' }] }));
+      }
+      if (url === '/api/sources') {
+        return new Response(JSON.stringify({
+          sources: [{
+            name: 'github:acme/app', config: 'gh', failing: !sourceHealthy, stale: !sourceHealthy,
+            hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0,
+            ...(sourceHealthy ? { lastSuccess: '2026-09-26T10:00:00Z' } : { lastError: 'temporary sync error' }),
+          }],
+          identities: [{ identity: 'installation:1', limit: 10, remaining: rateRemaining, low: false }],
+        }));
+      }
+      if (url.startsWith('/api/stats')) {
+        const body = await response.json();
+        return new Response(JSON.stringify({ ...body, staleSources: sourceHealthy ? [] : ['github:acme/app'] }));
+      }
+      return response;
+    }),
+  );
+  vi.stubGlobal(
+    'EventSource',
+    class {
+      onmessage: ((e: { data: string }) => void) | null = null;
+      constructor(public url: string) {
+        urls.push(`sse:${url}`);
+        source = this;
+      }
+      close() {}
+    },
+  );
+
+  render(<App />);
+  expect(await screen.findByText('failing')).toBeInTheDocument();
+  expect(await screen.findByText('1 of 10 left')).toBeInTheDocument();
+  expect(await screen.findByText(/Sync is stale for github:acme\/app/)).toBeInTheDocument();
+  const count = (path: string) => urls.filter((url) => url === path).length;
+  const countPrefix = (prefix: string) => urls.filter((url) => url.startsWith(prefix)).length;
+  const beforeStatus = {
+    sources: count('/api/sources'), stats: count('/api/stats'), config: count('/api/config'),
+    deps: count('/api/deps'), fleet: count('/api/fleet'), frontier: count('/api/frontier'),
+  };
+
+  sourceHealthy = true;
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-26T10:00:00Z', kind: 'source_status',
+    summary: 'source run recorded', nodes: ['github:acme/app'],
+  }) }));
+  expect(await screen.findByText(/synced /)).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByText(/Sync is stale for github:acme\/app/)).toBeNull());
+  expect(count('/api/sources')).toBe(beforeStatus.sources + 1);
+  expect(count('/api/stats')).toBe(beforeStatus.stats + 1);
+  expect(count('/api/config')).toBe(beforeStatus.config);
+  expect(count('/api/deps')).toBe(beforeStatus.deps);
+  expect(count('/api/fleet')).toBe(beforeStatus.fleet);
+  expect(count('/api/frontier')).toBe(beforeStatus.frontier);
+
+  rateRemaining = 5;
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 2, id: 2, ts: '2026-09-26T10:00:01Z', kind: 'forge_rates', summary: 'forge rates updated',
+  }) }));
+  expect(await screen.findByText('5 of 10 left')).toBeInTheDocument();
+  expect(count('/api/sources')).toBe(beforeStatus.sources + 2);
+  expect(count('/api/stats')).toBe(beforeStatus.stats + 1);
+  expect(count('/api/config')).toBe(beforeStatus.config);
+  expect(count('/api/deps')).toBe(beforeStatus.deps);
+  expect(count('/api/fleet')).toBe(beforeStatus.fleet);
+  expect(count('/api/frontier')).toBe(beforeStatus.frontier);
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 3, id: 3, ts: '2026-09-26T10:00:02Z', kind: 'forge_hits',
+    summary: 'github:acme/app 1 1 128',
+  }) }));
+  await waitFor(() => expect(count('/api/sources')).toBe(beforeStatus.sources + 3));
+  expect(count('/api/config')).toBe(beforeStatus.config);
+  expect(count('/api/deps')).toBe(beforeStatus.deps);
+  expect(countPrefix('/api/stats')).toBe(beforeStatus.stats + 1);
+  expect(count('/api/fleet')).toBe(beforeStatus.fleet);
+  expect(count('/api/frontier')).toBe(beforeStatus.frontier);
+
+  fireEvent.click(nav('Dashboards'));
+  await screen.findByRole('heading', { level: 1, name: 'Dashboards' });
+  const beforeInactiveConfig = {
+    sources: count('/api/sources'), stats: count('/api/stats'), fleet: count('/api/fleet'), frontier: count('/api/frontier'),
+  };
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 4, id: 4, ts: '2026-09-26T10:00:03Z', kind: 'forge_hits',
+    summary: 'github:acme/app 1 1 128',
+  }) }));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(count('/api/sources')).toBe(beforeInactiveConfig.sources);
+  expect(count('/api/stats')).toBe(beforeInactiveConfig.stats);
+  expect(count('/api/fleet')).toBe(beforeInactiveConfig.fleet);
+  expect(count('/api/frontier')).toBe(beforeInactiveConfig.frontier);
+
+  fireEvent.click(nav('Ready frontier'));
+  await screen.findByRole('heading', { level: 1, name: 'Ready frontier' });
+  const beforeInactiveFrontier = {
+    sources: count('/api/sources'), stats: count('/api/stats'), fleet: count('/api/fleet'), frontier: count('/api/frontier'),
+  };
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 5, id: 5, ts: '2026-09-26T10:00:04Z', kind: 'forge_rates', summary: 'forge rates updated',
+  }) }));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(count('/api/sources')).toBe(beforeInactiveFrontier.sources);
+  expect(count('/api/stats')).toBe(beforeInactiveFrontier.stats);
+  expect(count('/api/fleet')).toBe(beforeInactiveFrontier.fleet);
+  expect(count('/api/frontier')).toBe(beforeInactiveFrontier.frontier);
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 6, id: 6, ts: '2026-09-26T10:00:05Z', kind: 'source_status',
+    summary: 'source run recorded', nodes: ['github:acme/app'],
+  }) }));
+  await waitFor(() => expect(count('/api/stats')).toBe(beforeInactiveConfig.stats + 1));
+  expect(count('/api/sources')).toBe(beforeInactiveConfig.sources);
+  expect(count('/api/fleet')).toBe(beforeInactiveConfig.fleet);
+  expect(count('/api/frontier')).toBe(beforeInactiveFrontier.frontier);
+});
+
+test('progress events refresh only the matching open packet', async () => {
+  const urls = stubApi();
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor(public url: string) {
+      urls.push(`sse:${url}`);
+      source = this;
+    }
+    close() {}
+  });
+  render(<App />);
+  await screen.findByRole('heading', { level: 1, name: 'Ready frontier' });
+  fireEvent.click(await screen.findByText('frontier item'));
+  await waitFor(() => expect(urls).toContain('/api/context/frontier'));
+  const count = (path: string) => urls.filter((url) => url === path).length;
+  const beforeContext = count('/api/context/frontier');
+  await waitFor(() => {
+    expect(count('/api/fleet')).toBeGreaterThan(0);
+    expect(count('/api/whoami')).toBeGreaterThan(0);
+    expect(count('/api/order?kind=View')).toBeGreaterThan(0);
+  });
+  const before = {
+    fleet: count('/api/fleet'), whoami: count('/api/whoami'), views: count('/api/order?kind=View'),
+    frontier: count('/api/frontier'), stats: count('/api/stats'),
+  };
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T00:00:00Z', kind: 'progress',
+    summary: 'unrelated progress', nodes: ['issue/other'], nodeCount: 1,
+  }) }));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(count('/api/frontier')).toBe(before.frontier);
+  expect(count('/api/stats')).toBe(before.stats);
+  expect(count('/api/context/frontier')).toBe(beforeContext);
+  expect(count('/api/fleet')).toBe(before.fleet);
+  expect(count('/api/whoami')).toBe(before.whoami);
+  expect(count('/api/order?kind=View')).toBe(before.views);
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 2, id: 2, ts: '2026-09-27T00:00:01Z', kind: 'progress',
+    summary: 'selected item progress', nodes: ['frontier'], nodeCount: 1,
+  }) }));
+  await waitFor(() => expect(count('/api/context/frontier')).toBe(beforeContext + 1));
+  expect(count('/api/frontier')).toBe(before.frontier);
+  expect(count('/api/stats')).toBe(before.stats);
+  expect(count('/api/fleet')).toBe(before.fleet);
+  expect(count('/api/whoami')).toBe(before.whoami);
+  expect(count('/api/order?kind=View')).toBe(before.views);
+});
+
+test('Activity renders pushed events without refetching and reconciles after EventSource recovery', async () => {
+  history.replaceState(null, '', '#/activity');
+  const urls = recordingApi();
+  let source: { onmessage: ((e: { data: string }) => void) | null; onerror: (() => void) | null; onopen: (() => void) | null } | undefined;
+  vi.stubGlobal(
+    'EventSource',
+    class {
+      onmessage: ((e: { data: string }) => void) | null = null;
+      onerror: (() => void) | null = null;
+      onopen: (() => void) | null = null;
+      constructor(public url: string) {
+        urls.push(`sse:${url}`);
+        source = this;
+      }
+      close() {}
+    },
+  );
+  render(<App />);
+  await waitFor(() => expect(urls.filter((u) => u === '/api/events?limit=50')).toHaveLength(1));
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1,
+    cursor: 1,
+    id: 1,
+    ts: '2026-09-26T10:00:00Z',
+    kind: 'incident',
+    summary: 'incident opened',
+  }) }));
+  expect(await screen.findByText('incident opened')).toBeInTheDocument();
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(urls.filter((u) => u === '/api/events?limit=50')).toHaveLength(1);
+
+  const sourcesBeforeTelemetry = urls.filter((u) => u === '/api/sources').length;
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1,
+    cursor: 2,
+    id: 2,
+    ts: '2026-09-26T10:00:01Z',
+    kind: 'forge_hits',
+    summary: 'github:o/r 1 0 0',
+  }) }));
+  expect(await screen.findByText('github:o/r 1 0 0')).toBeInTheDocument();
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(urls.filter((u) => u === '/api/sources')).toHaveLength(sourcesBeforeTelemetry);
+
+  act(() => source!.onopen!());
+  act(() => source!.onerror!());
+  act(() => source!.onopen!());
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(urls.filter((u) => u === '/api/events?limit=50')).toHaveLength(2);
+});
+
+test('a watch reset refreshes the active snapshots, clears pushed Activity rows, and keeps the document open', async () => {
+  const urls = recordingApi();
+  const baseFetch = fetch;
+  let frontierReads = 0;
+  let eventReads = 0;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const url = pathOf(input);
+    if (url === '/api/frontier') {
+      frontierReads++;
+      urls.push(url);
+      return new Response(JSON.stringify({ items: [{ id: 'issue/1', kind: 'Issue', title: `frontier snapshot ${frontierReads}`, status: 'open', blockedBy: 0, unblocks: 0 }] }));
+    }
+    if (url === '/api/events?limit=50') {
+      eventReads++;
+      urls.push(url);
+      return new Response(JSON.stringify({ events: [] }));
+    }
+    return baseFetch(input);
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal(
+    'EventSource',
+    class {
+      onmessage: ((e: { data: string }) => void) | null = null;
+      constructor(public url: string) {
+        urls.push(`sse:${url}`);
+        source = this;
+      }
+      close() {}
+    },
+  );
+  let beforeUnload = 0;
+  const onBeforeUnload = () => beforeUnload++;
+  window.addEventListener('beforeunload', onBeforeUnload);
+  render(<App />);
+  await screen.findByText('frontier snapshot 1');
+  act(() => source!.onmessage!({ data: JSON.stringify({ schemaVersion: 1, cursor: 1, id: 1, ts: 't', kind: 'reset', summary: '' }) }));
+  await screen.findByText('frontier snapshot 2');
+  expect(frontierReads).toBe(2);
+
+  fireEvent.click(nav('Activity'));
+  await screen.findByText('No activity yet');
+  expect(eventReads).toBe(1);
+  act(() => source!.onmessage!({ data: JSON.stringify({ schemaVersion: 1, cursor: 2, id: 2, ts: 't', kind: 'incident', summary: 'pushed before reset' }) }));
+  expect(await screen.findByText('pushed before reset')).toBeInTheDocument();
+  act(() => source!.onmessage!({ data: JSON.stringify({ schemaVersion: 1, cursor: 0, id: 0, ts: 't', kind: 'reset', summary: '' }) }));
+  await waitFor(() => expect(eventReads).toBe(2));
+  await screen.findByText('No activity yet');
+  expect(screen.getByRole('heading', { level: 1, name: 'Activity' })).toBeInTheDocument();
+  expect(beforeUnload).toBe(0);
+  window.removeEventListener('beforeunload', onBeforeUnload);
+});
+
+test('the watch bootstrap replaces an in-flight initial snapshot without a page refresh', async () => {
+  const urls = stubApi();
+  const baseFetch = fetch;
+  const resolveFrontier: ((response: Response) => void)[] = [];
+  vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
+    const url = pathOf(input);
+    if (url === '/api/frontier') {
+      urls.push(url);
+      return new Promise<Response>((resolve) => resolveFrontier.push(resolve));
+    }
+    return baseFetch(input);
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor(public url: string) {
+      urls.push(`sse:${url}`);
+      source = this;
+    }
+    close() {}
+  });
+  let beforeUnload = 0;
+  const onBeforeUnload = () => beforeUnload++;
+  window.addEventListener('beforeunload', onBeforeUnload);
+  render(<App />);
+  await waitFor(() => expect(resolveFrontier).toHaveLength(1));
+
+  act(() => source!.onmessage!({ data: JSON.stringify({ schemaVersion: 1, cursor: 1, id: 1, ts: '', kind: 'bootstrap' }) }));
+  await waitFor(() => expect(resolveFrontier).toHaveLength(2));
+  await act(async () => resolveFrontier[1](new Response(JSON.stringify({ items: [
+    { id: 'issue/fresh', kind: 'Issue', title: 'fresh snapshot', status: 'open', blockedBy: 0, unblocks: 0 },
+  ] }))));
+  expect(await screen.findByText('fresh snapshot')).toBeInTheDocument();
+
+  await act(async () => resolveFrontier[0](new Response(JSON.stringify({ items: [
+    { id: 'issue/stale', kind: 'Issue', title: 'stale snapshot', status: 'open', blockedBy: 0, unblocks: 0 },
+  ] }))));
+  expect(screen.getByText('fresh snapshot')).toBeInTheDocument();
+  expect(screen.queryByText('stale snapshot')).toBeNull();
+  expect(urls.filter((url) => url === '/api/frontier')).toHaveLength(2);
+  expect(beforeUnload).toBe(0);
+  window.removeEventListener('beforeunload', onBeforeUnload);
 });
 
 test('a failing fleet request shows an error in the strip, not an empty fleet', async () => {
@@ -530,6 +1501,45 @@ test('scopeTree lists each Repository once, under the innermost Workspace listin
   expect(crumbsOf(rows, 'repo/t').map((c) => c.id)).toEqual(['', 'repo/t']);
   expect(crumbsOf(rows, 'gone').map((c) => c.id)).toEqual(['']);
   expect(openWorkOf({ openWork: [{ label: 'Issue', n: 2 }, { label: 'Plan', n: 1 }] } as Parameters<typeof openWorkOf>[0])).toBe(3);
+});
+
+test('a value-free Workspace title invalidation refetches the scope tree', async () => {
+  const urls = recordingApi();
+  let workspaceTitle = 'Workspace one';
+  const recordedFetch = fetch;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const response = await recordedFetch(input);
+    if (!pathOf(input).startsWith('/api/order?kind=Workspace')) return response;
+    const body = await response.json();
+    return new Response(JSON.stringify({ ...body, ordered: body.ordered.map((row: { title: string }) => ({ ...row, title: workspaceTitle })) }));
+  }));
+  let source: { onmessage: ((e: unknown) => void) | null } | undefined;
+  vi.stubGlobal(
+    'EventSource',
+    class {
+      onmessage: ((e: unknown) => void) | null = null;
+      constructor(public url: string) {
+        source = this;
+      }
+      close() {}
+    },
+  );
+  render(<App />);
+  await treeitem('Workspace one');
+  fireEvent.click(nav('Issues'));
+  await waitFor(() => expect(location.hash).toContain('Issue'));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  const scopeReads = () => urls.filter((url) => /^\/api\/order\?kind=(Workspace|Repository)(?:&|$)/.test(url)).length;
+  const before = scopeReads();
+  workspaceTitle = 'Workspace live';
+
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T10:00:00Z', kind: 'title_update', summary: 'Workspace title changed',
+    nodeCount: 1, nodes: ['workspace/1'],
+  }) }));
+  await treeitem('Workspace live');
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(scopeReads()).toBe(before + 3);
 });
 
 test('after a scope change the rail never shows the previous scope counts', async () => {
@@ -646,13 +1656,20 @@ test('a view saved before the configured views load stays in the rail beside the
 });
 
 test('the Runners and Machines screens read the fleet; a runner drawer says why it is offline, a machine drawer shows its facts', async () => {
+  let fleetReads = 0;
   const machine = { id: 'agent:mkh-pc', kind: 'Machine', title: 'mkh-pc', status: 'up', blockedBy: 0, unblocks: 0 };
   const down = { id: 'agent:mkh-pc-2', kind: 'Runner', title: 'mkh-pc-2', status: 'offline', blockedBy: 0, unblocks: 0 };
+  // Keep this on the healthy SSE path; without EventSource the fallback deliberately reconciles every second.
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    close() {}
+  });
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
       const url = pathOf(input);
-      if (url === '/api/fleet')
+      if (url === '/api/fleet') {
+        fleetReads++;
         return new Response(
           JSON.stringify({
             machines: [
@@ -675,6 +1692,7 @@ test('the Runners and Machines screens read the fleet; a runner drawer says why 
             pipelines: { running: 0, passed: 0, failed: 0 },
           }),
         );
+      }
       if (url.startsWith('/api/context/')) return new Response(JSON.stringify({ item: url.endsWith(encodeURIComponent(down.id)) ? down : machine, blockers: [], related: [], links: [] }));
       return new Response(JSON.stringify({ items: [] }));
     }),
@@ -688,8 +1706,10 @@ test('the Runners and Machines screens read the fleet; a runner drawer says why 
   await waitFor(() => expect(within(screen.getByLabelText('Item fields')).getByText('machine down')).toHaveAttribute('title', 'Offline: machine down'));
   fireEvent.click(nav('Machines'));
   const machines = await screen.findByRole('table', { name: 'Machines' });
+  const fleetReadsBeforeSelection = fleetReads;
   fireEvent.click(within(machines).getAllByRole('row')[1]);
   expect(await screen.findByRole('region', { name: 'Machine facts' })).toHaveTextContent('linux/amd64 · Ryzen · 32 cores');
+  await waitFor(() => expect(fleetReads).toBe(fleetReadsBeforeSelection + 1));
 });
 
 test('the palette sees all results on the search page, which searches the scope and keeps the query in the URL', async () => {
@@ -719,6 +1739,46 @@ test('a search link opens the results page from the URL', async () => {
   render(<App />);
   await screen.findByRole('heading', { level: 1, name: 'Results for "found"' });
   await screen.findByText('found item');
+});
+
+test('a pushed matching mutation refreshes the open Search query without a page reload', async () => {
+  history.replaceState(null, '', '#/search?q=needle');
+  const urls = recordingApi();
+  const baseFetch = fetch;
+  let resultTitle = 'needle result before';
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const url = pathOf(input);
+    if (!url.startsWith('/api/search')) return baseFetch(input);
+    urls.push(url);
+    return new Response(JSON.stringify({ items: [{ id: 'issue/matching', kind: 'Issue', title: resultTitle, status: 'open', blockedBy: 0, unblocks: 0 }] }));
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor(public url: string) {
+      urls.push(`sse:${url}`);
+      source = this;
+    }
+    close() {}
+  });
+  let beforeUnload = 0;
+  const onBeforeUnload = () => beforeUnload++;
+  window.addEventListener('beforeunload', onBeforeUnload);
+
+  render(<App />);
+  await screen.findByText('needle result before');
+  const searchReadsBefore = urls.filter((url) => url.startsWith('/api/search')).length;
+  resultTitle = 'needle result pushed';
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T10:00:00Z', kind: 'title_update', summary: 'matching result changed',
+    nodeCount: 1, nodes: ['issue/matching'],
+  }) }));
+
+  expect(await screen.findByText('needle result pushed')).toBeInTheDocument();
+  await waitFor(() => expect(urls.filter((url) => url.startsWith('/api/search'))).toHaveLength(searchReadsBefore + 1));
+  expect(location.hash).toBe('#/search?q=needle');
+  expect(beforeUnload).toBe(0);
+  window.removeEventListener('beforeunload', onBeforeUnload);
 });
 
 // The kind vocabulary, read from DESIGN.md section 4 (TestDesignListsTheVocabulary holds it equal to the
@@ -815,4 +1875,40 @@ test('node pages: People lists Persons, and a Person page scopes, graphs and fil
   await waitFor(() => expect(drawer()).toHaveTextContent('ctx workspace/1'));
   fireEvent.click(within(drawer()).getByRole('button', { name: 'Scope to this' }));
   await waitFor(() => expect(localStorage.getItem('rice.scope')).toBe('workspace/1'));
+});
+
+test('claim and holder release refresh the frontier, aggregate counts and fleet', async () => {
+  const urls = recordingApi();
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  render(<App />);
+  const count = (path: string) => urls.filter((url) => url === path).length;
+  await waitFor(() => {
+    expect(count('/api/frontier')).toBeGreaterThan(0);
+    expect(count('/api/stats')).toBeGreaterThan(0);
+    expect(count('/api/fleet')).toBeGreaterThan(0);
+  });
+  const before = { frontier: count('/api/frontier'), stats: count('/api/stats'), fleet: count('/api/fleet') };
+  const push = (cursor: number, kind: 'claim' | 'release-claim') => act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor, id: cursor, ts: '2026-09-27T00:00:00Z', kind, summary: kind,
+    nodeCount: 2, nodes: ['issue/1', 'person/alice'],
+  }) }));
+
+  push(1, 'claim');
+  await waitFor(() => {
+    expect(count('/api/frontier')).toBe(before.frontier + 1);
+    expect(count('/api/stats')).toBe(before.stats + 3);
+    expect(count('/api/fleet')).toBe(before.fleet + 1);
+  });
+  const afterClaim = { frontier: count('/api/frontier'), stats: count('/api/stats'), fleet: count('/api/fleet') };
+  push(2, 'release-claim');
+  await waitFor(() => {
+    expect(count('/api/frontier')).toBe(afterClaim.frontier + 1);
+    expect(count('/api/stats')).toBe(afterClaim.stats + 2);
+    expect(count('/api/fleet')).toBe(afterClaim.fleet + 1);
+  });
 });
