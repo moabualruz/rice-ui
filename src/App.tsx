@@ -157,6 +157,7 @@ export const NAV: Nav[] = [
   entity('Spec', 'Specs', 'Entities'),
   entity('Project', 'Projects', 'Entities'),
   entity('Workspace', 'Workspaces', 'Entities'),
+  entity('Source', 'Sources', 'Entities'),
   { id: 'releases', label: 'Releases', group: 'Entities', icon: 'k-Release', load: getReleases, empty: 'No releases', kind: 'Release' },
   { id: 'failures', label: 'Failures', group: 'Signals', icon: 'k-Failure', load: getFailures, empty: 'No failures', kind: 'Failure' },
   { id: 'incidents', label: 'Incidents', group: 'Signals', icon: 'k-Incident', load: getIncidents, empty: 'No incidents', kind: 'Incident' },
@@ -165,6 +166,8 @@ export const NAV: Nav[] = [
   entity('Pipeline', 'Pipelines', 'Fleet'),
   entity('Job', 'Jobs', 'Fleet'),
   entity('Deployment', 'Deployments', 'Fleet'),
+  entity('AgentSlot', 'Agent slots', 'Fleet'),
+  entity('AgentRunner', 'Agent runners', 'Fleet'),
   entity('Person', 'People', 'People'),
   entity('Team', 'Teams', 'People'),
   { id: 'adapters', label: 'Adapters', group: 'System', icon: 'k-Adapter', load: getAdapters, empty: 'No adapters registered', kind: 'Adapter' },
@@ -919,6 +922,7 @@ function ConsoleApp() {
           onOpen={(it) => open(it)}
           me={me?.person ?? ''}
           why={runnerWhy}
+          fleet={fleet.data}
           reload={packetLive}
           // A node page action: scope to the node, or go to a view (the graph keeps the selection).
           onGo={(v, params) => (v === 'scope' ? changeScope(params?.id ?? '') : go(v, params))}

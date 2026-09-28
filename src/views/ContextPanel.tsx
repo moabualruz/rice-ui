@@ -9,6 +9,7 @@ import {
   getEvents,
   getKind,
   getSimilar,
+  getSources,
   incident as incidentAction,
   isDone,
   mutate,
@@ -16,6 +17,7 @@ import {
   searchItems,
   type ChangeEvent,
   type Context,
+  type FleetHealth,
   type Item,
   type Mutation,
   type Related,
@@ -190,16 +192,17 @@ const INCIDENT_NEXT: Record<string, [string, string][]> = {
   resolved: [['postmortem', 'Start postmortem'], ['declare', 'Reopen']],
 };
 
-// Node pages: the kinds that are not work to grab (Spec, Project, Workspace, Job, Deployment, Person,
-// Team). The same panel serves them with their fields, their edges grouped by relation in place of the
-// packet sections, and the actions each kind has: open it in the graph, scope to it (the kinds a scope
-// can be), or see what a person did.
+// Node pages: kinds that are not work to grab. The same panel serves them with their fields, their
+// edges grouped by relation in place of the packet sections, and the actions each kind has.
 const NODE_PAGES: Record<string, { scope?: boolean; activity?: boolean }> = {
   Spec: {},
   Project: { scope: true },
   Workspace: { scope: true },
   Job: {},
   Deployment: {},
+  Source: {},
+  AgentSlot: {},
+  AgentRunner: {},
   Person: { activity: true },
   Team: {},
 };
@@ -252,10 +255,12 @@ export function ContextPanel({
   claim = claimItem,
   act = incidentAction,
   similar = getSimilar,
+  sourceReport = getSources,
   progress = reportProgress,
   onGo,
   me: caller = '',
   why,
+  fleet = null,
   reload = 0,
 }: {
   id: string;
@@ -268,6 +273,7 @@ export function ContextPanel({
   claim?: (id: string, claimer: string) => Promise<unknown>;
   act?: (id: string, action: string) => Promise<unknown>;
   similar?: (id: string) => Promise<ScoredItem[]>;
+  sourceReport?: typeof getSources;
   progress?: (id: string, req: { status?: string; note?: string }) => Promise<unknown>;
   // onGo runs a node page action: go to a view (graph, activity with an actor) or 'scope' to scope to id.
   onGo?: (view: string, params?: Record<string, string>) => void;
@@ -275,6 +281,8 @@ export function ContextPanel({
   me?: string;
   // why is the reason behind its state the fleet op serves (a runner's offlineReason).
   why?: string | null;
+  // fleet is the shell's existing fleet read, reused for agent runner state.
+  fleet?: FleetHealth | null;
   // reload changes on every live change (the watch stream): the packet refetches in place, so a claim
   // made elsewhere, or a Grab of the item already open, shows at once.
   reload?: number;
@@ -299,6 +307,7 @@ export function ContextPanel({
   const events = useLoad(() => history(id).catch((): ChangeEvent[] => []), [id, history, rev, reload], true).data ?? [];
   const sim = useLoad(() => similar(id), [id, similar, reload]);
   const log = useLoad(() => (ctx?.item.kind === 'ADR' ? decisionLog(ctx, load) : Promise.resolve(null)), [ctx, load]).data;
+  const sources = useLoad(() => (ctx?.item.kind === 'Source' ? sourceReport() : undefined), [ctx?.item.id, ctx?.item.kind, sourceReport, reload]);
 
   // The link target is picked by searching titles and ids, not typed from memory.
   useEffect(() => {
@@ -343,6 +352,34 @@ export function ContextPanel({
   const forge = it.url ? (/github/i.test(it.url) ? 'GitHub' : /gitlab/i.test(it.url) ? 'GitLab' : it.source || 'source') : '';
   const incident = it.kind === 'Incident';
   const page = NODE_PAGES[it.kind];
+  const sourceHealth = it.kind === 'Source' ? sources.data?.sources?.find((s) => s.name === it.id) : undefined;
+  const syncStatus = sourceHealth ? (sourceHealth.failing ? 'failing' : sourceHealth.stale ? 'stale' : 'healthy') : sources.error ? 'unavailable' : sources.data ? 'not reported' : 'loading';
+  const rateBudget = [
+    typeof sourceHealth?.rateLimitRemaining === 'number'
+      ? `${sourceHealth.rateLimitRemaining} source requests remaining${sourceHealth.rateLimitReset ? ` (resets ${sourceHealth.rateLimitReset})` : ''}`
+      : '',
+    ...(sources.data?.budget
+      ? [
+          sources.data.budget.perHour > 0 ? `${sources.data.budget.usedLastHour}/${sources.data.budget.perHour} shared requests this hour` : 'uncapped hourly budget',
+          sources.data.budget.perRun > 0 ? `${sources.data.budget.perRun} per run` : 'uncapped per run',
+        ]
+      : []),
+    ...(sources.data?.identities ?? []).map((i) =>
+      `${i.identity} ${i.remaining < 0 ? 'not reported' : `${i.remaining}/${i.limit} remaining`}${i.low ? ' (low)' : ''}${i.reset ? ` (resets ${i.reset})` : ''}${i.backoffUntil ? ` (backoff until ${i.backoffUntil})` : ''}`,
+    ),
+  ].filter(Boolean).join('; ') || (sources.error ? `unavailable (${sources.error.replace(/^Error: /, '')})` : sources.data ? 'not reported' : 'loading');
+  const agentPage = it.kind === 'AgentSlot' || it.kind === 'AgentRunner';
+  const fleetMachine = agentPage
+    ? fleet?.machines?.find((m) => m.runnerState?.[it.id] || m.runners?.some((r) => r.id === it.id))
+    : undefined;
+  const runnerState = fleetMachine?.runnerState?.[it.id];
+  const machine = ctx.related.find((r) => r.rel === 'runs-on' && r.dir === 'out' && r.item.kind === 'Machine')?.item ?? fleetMachine?.machine;
+  const linkedJob = ctx.related.find((r) => r.rel === 'runs-on' && r.dir === 'in' && r.item.kind === 'Job')?.item;
+  const currentJob = runnerState?.job
+    ? `${runnerState.job.repo}${runnerState.job.runId ? ` #${runnerState.job.runId}` : ''}${runnerState.job.name ? ` · ${runnerState.job.name}` : ''}`
+    : linkedJob
+      ? `${linkedJob.id} · ${linkedJob.title}`
+      : 'none';
 
   // The typed assignee resolves to an existing Person or Team (by id, by title, or as person/<name>, the
   // authz id convention); only a name matching none creates a Person. Assign waits for the list, so an
@@ -404,13 +441,28 @@ export function ContextPanel({
     ['id', <span {...stylex.props(x.mono)}>{it.id}</span>],
     ['kind', it.kind],
     ['title', it.title],
-    ['status', <Status tone={st.tone} word={st.word} why={why} />],
+    [agentPage ? 'state' : 'status', <Status tone={st.tone} word={st.word} why={why} />],
     ['blockedBy', idList(blockedBy)],
     ['unblocks', unblocks.length || !it.unblocks ? idList(unblocks) : String(it.unblocks)],
     ...(it.repository ? ([['repository', <span {...stylex.props(x.mono)}>{it.repository}</span>]] as [string, React.ReactNode][]) : []),
     ['priority', <Pri p={it.priority} />],
     ['assigned-to', <Who name={it.assignee} />],
     ...(ctx.source ? ([['source', `owned by ${ctx.source}`]] as [string, React.ReactNode][]) : []),
+    ...(it.kind === 'Source'
+      ? ([
+          ['syncStatus', syncStatus],
+          ['lastRun', sourceHealth?.lastRun || 'never'],
+          ['lastError', sourceHealth?.lastError || (sources.error ? `unavailable: ${sources.error.replace(/^Error: /, '')}` : 'none')],
+          ['rateBudget', rateBudget],
+        ] as [string, React.ReactNode][])
+      : []),
+    ...(agentPage
+      ? ([
+          ['machine', machine?.title ?? 'none'],
+          ['currentJob', currentJob],
+          ['lease', ctx.lease ? `${ctx.lease.claimer} until ${ctx.lease.expiresAt}` : 'none'],
+        ] as [string, React.ReactNode][])
+      : []),
     ...Object.entries(ctx.health ?? {}).map(([k, v]): [string, React.ReactNode] => [k, k === 'up' ? (v ? 'yes' : 'no') : `${Math.round(Number(v) * 100)}%`]),
     ...(ctx.agent?.running ? ([['agent', `${ctx.agent.running}${ctx.agent.drift ? ` (wants ${ctx.agent.desired})` : ''}`]] as [string, React.ReactNode][]) : []),
   ];
