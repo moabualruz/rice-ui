@@ -42,6 +42,10 @@ test('a configured saved view appears in the rail and applies its filter', async
       if (url.startsWith('/api/order?kind=Issue')) {
         return new Response(JSON.stringify({ ordered: [row('iss/stuck', 'blocked'), row('iss/free', 'open')], cyclic: [] }));
       }
+      if (url.startsWith('/api/context/')) {
+        const id = decodeURIComponent(url.slice('/api/context/'.length));
+        return new Response(JSON.stringify({ item: row(id, id === 'iss/stuck' ? 'blocked' : 'open'), related: [] }));
+      }
       return new Response(JSON.stringify({ items: [] }));
     }),
   );
@@ -54,6 +58,7 @@ test('a configured saved view appears in the rail and applies its filter', async
   });
   fireEvent.click(entry);
   await waitFor(() => expect(screen.getByText('iss/stuck title')).toBeInTheDocument());
+  expect(await screen.findByRole('heading', { name: 'iss/stuck title' })).toBeInTheDocument();
   expect(urls).toContain('/api/order?kind=Issue');
   expect(screen.queryByText('iss/free title')).not.toBeInTheDocument();
 

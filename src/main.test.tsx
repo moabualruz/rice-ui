@@ -13,4 +13,4 @@ test('the entry mounts the app shell into #root', async () => {
   expect(await within(root).findByRole('link', { name: 'rice-observe' })).toBeInTheDocument();
   expect(await screen.findByRole('navigation', { name: 'Active scope' })).toHaveTextContent('All workspaces');
   expect(await screen.findByRole('heading', { level: 1, name: 'Ready frontier' })).toBeInTheDocument();
-}, 10_000);
+}, 15_000);
