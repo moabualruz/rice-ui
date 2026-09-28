@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { Config } from './Config';
@@ -268,9 +268,57 @@ test('Add source lists an account\'s repositories to pick from; the pick fills t
   expect(within(form).getByLabelText('Repository')).toHaveValue('acme/web');
   expect(within(form).getByLabelText('Name')).toHaveValue('web');
   expect(within(form).getByLabelText(/^Token/)).toHaveValue('tkn');
-  fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: 'gitlab' } });
+  fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: 'vikunja' } });
   expect(within(form).queryByRole('combobox', { name: 'Pick a repository' })).toBeNull();
   expect(list).toBeDisabled();
+});
+
+test('Add source lists GitLab group projects through subgroups and picks the full namespace', async () => {
+  const repos = vi.fn(async () => ['acme/platform/app', 'acme/platform/infra/db']);
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} repos={repos} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: 'gitlab' } });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme/platform' } });
+  fireEvent.change(within(form).getByLabelText(/^Token/), { target: { value: 'tkn' } });
+
+  const list = within(form).getByRole('button', { name: 'List repositories' });
+  expect(list).toBeEnabled();
+  fireEvent.click(list);
+  const pick = await within(form).findByRole('combobox', { name: 'Pick a repository' });
+  expect(repos).toHaveBeenLastCalledWith({ kind: 'gitlab', owner: 'acme/platform', token: 'tkn' }, 'k');
+  expect(within(pick).getAllByRole('option').map((o) => o.textContent)).toEqual([
+    '2 repositories of acme/platform',
+    'acme/platform/app',
+    'acme/platform/infra/db',
+  ]);
+  fireEvent.change(pick, { target: { value: 'acme/platform/infra/db' } });
+  expect(within(form).getByLabelText('Repository')).toHaveValue('acme/platform/infra/db');
+  expect(within(form).getByLabelText('Name')).toHaveValue('db');
+});
+
+test('a GitHub repository response arriving after switching to GitLab is ignored', async () => {
+  let finishGitHub: (repositories: string[]) => void = () => {};
+  const repos = vi.fn(({ kind }: { kind: string }) =>
+    kind === 'github'
+      ? new Promise<string[]>((resolve) => (finishGitHub = resolve))
+      : Promise.resolve(['acme/platform/gitlab']),
+  );
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} repos={repos} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme' } });
+  fireEvent.change(within(form).getByLabelText(/^Token/), { target: { value: 'tkn' } });
+  fireEvent.click(within(form).getByRole('button', { name: 'List repositories' }));
+  expect(repos).toHaveBeenCalledWith({ kind: 'github', owner: 'acme', token: 'tkn' }, 'k');
+
+  fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: 'gitlab' } });
+  await act(async () => {
+    finishGitHub(['acme/github-only']);
+  });
+
+  expect(within(form).queryByRole('combobox', { name: 'Pick a repository' })).toBeNull();
+  expect(within(form).queryByRole('option', { name: 'acme/github-only' })).toBeNull();
 });
 
 // A source's own label convention sets its items' priority (sources[].priorityLabels): the live GitHub
