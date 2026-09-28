@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { ContextPanel, byRelation, nextSteps } from './ContextPanel';
-import type { ChangeEvent, Context, Item, Mutation } from '../lib/api';
+import type { ChangeEvent, Context, FleetHealth, Item, Mutation } from '../lib/api';
 
 afterEach(() => {
   localStorage.clear();
@@ -261,6 +261,81 @@ test('history lists the node changes; a failed people list turns Assign off with
   );
   await waitFor(() => expect(within(screen.getByRole('list', { name: 'History' })).getByRole('listitem')).toHaveTextContent('2026-09-22 10:11 system set-status'));
   expect(await screen.findByRole('alert')).toHaveTextContent('Assign is off: the people list did not load');
+});
+
+test('a Source page shows sync health, rate budgets, and mirrored items', async () => {
+  const source: Context = {
+    ...ctx,
+    item: it_('github:acme/web', 'Source', 'github:acme/web', 'up'),
+    related: [{ rel: 'mirrors', dir: 'in', item: it_('github:acme/web:issue/7', 'Issue', 'Palette focus ring') }],
+  };
+  const sourceReport = vi.fn(async () => ({
+    sources: [{
+      name: 'github:acme/web', lastRun: '2026-09-27T10:00:00Z', lastSuccess: '2026-09-27T09:30:00Z',
+      lastError: 'upstream timeout', lastErrorAt: '2026-09-27T10:00:00Z', failing: true, stale: true,
+      items: 4, hits: 12, notModified: 3, charged: 9, bytes: 1024, rateLimitRemaining: 850,
+      rateLimitReset: '2026-09-27T11:00:00Z', dependencies: '',
+    }],
+    budget: { perRun: 20, perHour: 500, usedLastHour: 120 },
+    identities: [{ identity: 'installation:42', limit: 5000, remaining: 4700, reset: '2026-09-27T11:00:00Z', backoffUntil: '', usedThisHour: 300, low: false }],
+  }));
+  render(panel({ id: source.item.id, load: async () => source, sourceReport }));
+  const fields = await screen.findByLabelText('Item fields');
+  await waitFor(() => expect(fields).toHaveTextContent('lastErrorupstream timeout'));
+  expect(fields).toHaveTextContent('syncStatusfailing');
+  expect(fields).toHaveTextContent('lastRun2026-09-27T10:00:00Z');
+  expect(fields).toHaveTextContent('850 source requests remaining');
+  expect(fields).toHaveTextContent('120/500 shared requests this hour');
+  expect(fields).toHaveTextContent('20 per run');
+  expect(fields).toHaveTextContent('installation:42 4700/5000 remaining');
+  expect(section('mirrors (incoming)')).toHaveTextContent('Palette focus ring');
+  expect(sourceReport).toHaveBeenCalledTimes(1);
+});
+
+test.each(['AgentSlot', 'AgentRunner'] as const)('%s page shows state, machine, current job, and lease', async (kind) => {
+  const id = `agent:mac-mini/${kind === 'AgentSlot' ? 'slot-codex' : 'runner-codex'}`;
+  const machine = it_('agent:mac-mini', 'Machine', 'mac-mini', 'up');
+  const item = it_(id, kind, kind === 'AgentSlot' ? 'agent-slot-codex' : 'agent-runner-codex', 'busy');
+  const agent: Context = {
+    ...ctx,
+    item,
+    related: [
+      { rel: 'runs-on', dir: 'out', item: machine },
+      ...(kind === 'AgentSlot' ? [{ rel: 'runs-on', dir: 'in' as const, item: it_('job:agent-slot', 'Job', 'agent slot job') }] : []),
+    ],
+    lease: { id, claimer: 'person/claude', expiresAt: '2099-01-01T00:00:00Z' },
+  };
+  const fleet: FleetHealth = {
+    machines: [{
+      machine,
+      runners: [item],
+      capabilities: ['agent-execution'],
+      health: {},
+      healthy: true,
+      queued: { [id]: 1 },
+      runnerState: {
+        [id]: {
+          unit: 'agent-codex.service', tier: 'agent-execution', pool: 'fast', path: '/work/agent', labels: ['agent-execution'],
+          job: { repo: 'rice-observe/rice-observe', runId: '42', name: 'agent-execution' }, lastSeen: '2026-09-28T11:00:00Z',
+          disk: { name: 'fast', path: '/work/agent', freeBytes: 1000, sizeBytes: 2000 },
+        },
+      },
+    }],
+    queueDepth: 1,
+    unhealthy: [],
+    pipelines: { running: 0, passed: 0, failed: 0 },
+  };
+  render(panel({ id, load: async () => agent, fleet }));
+  const fields = await screen.findByLabelText('Item fields');
+  expect(fields).toHaveTextContent(/busy/i);
+  expect(fields).toHaveTextContent('machine');
+  expect(fields).toHaveTextContent('mac-mini');
+  expect(fields).toHaveTextContent('currentJob');
+  expect(fields).toHaveTextContent('rice-observe/rice-observe');
+  expect(fields).toHaveTextContent('agent-execution');
+  expect(fields).toHaveTextContent('lease');
+  expect(fields).toHaveTextContent('person/claude');
+  expect(fields).toHaveTextContent('2099-01-01T00:00:00Z');
 });
 
 test('a runner packet says why it is offline beside its status', async () => {
