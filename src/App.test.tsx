@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import App, { crumbsOf, openWorkOf, scopeTree } from './App';
+import type { Item } from './lib/api';
 import { pathOf } from './test/fetch';
 
 // nav finds a rail entry (a link) by its label; entries with a count read "<label> <n>".
@@ -56,7 +57,7 @@ function stubApi() {
 
 // A fetch stub that records every URL and answers order-by-kind with one row per kind (so the tree has
 // "Workspace one" with "Repository one" under it), stats per scope, graph, release, context and search.
-function recordingApi(stale: string[] = []) {
+function recordingApi(stale: string[] = [], adapters: Item[] = []) {
   const urls: string[] = [];
   vi.stubGlobal(
     'fetch',
@@ -94,6 +95,7 @@ function recordingApi(stale: string[] = []) {
         return new Response(JSON.stringify({ item: { id, kind: 'Issue', title: `ctx ${id}`, status: 'open', blockedBy: 0, unblocks: 0 }, blockers: [], related: [], links: [] }));
       }
       if (url.startsWith('/api/search')) return new Response(JSON.stringify({ items: [{ id: 'issue/9', kind: 'Issue', title: 'found item', status: 'open', blockedBy: 0, unblocks: 0 }] }));
+      if (url.startsWith('/api/adapters')) return new Response(JSON.stringify({ items: adapters }));
       return new Response(JSON.stringify({ items: [] }));
     }),
   );
@@ -129,6 +131,51 @@ test('a linked view opens from the URL, and Back returns to the previous view', 
   // Going where the URL already points adds no history entry.
   fireEvent.click(nav('Adapters'));
   expect(location.hash).toBe('#/adapters');
+});
+
+test('catalog adapter rows show their served manifest without requesting a node packet', async () => {
+  history.replaceState(null, '', '#/adapters');
+  const urls = recordingApi([], [
+    {
+      id: 'adapter-kind:argocd',
+      kind: 'Adapter',
+      title: 'Argo CD',
+      status: 'available',
+      blockedBy: 0,
+      unblocks: 0,
+      manifest: { kind: 'argocd', version: '1.2.3', capabilities: ['deployments'], configSchema: { type: 'object', properties: { server: { type: 'string' } } } },
+    },
+  ]);
+  render(<App />);
+
+  const panel = await screen.findByRole('region', { name: 'Adapter manifest' });
+  expect(panel).toHaveTextContent('Argo CD');
+  expect(panel).toHaveTextContent('argocd');
+  expect(panel).toHaveTextContent('1.2.3');
+  expect(panel).toHaveTextContent('deployments');
+  expect(within(panel).getByRole('heading', { name: 'Configuration schema' })).toBeInTheDocument();
+  expect(panel).toHaveTextContent('"server"');
+  expect(urls.some((url) => url.startsWith('/api/context/'))).toBe(false);
+});
+
+test('registered Tier 3 adapter rows open their node packet', async () => {
+  history.replaceState(null, '', '#/adapters');
+  const urls = recordingApi([], [
+    {
+      id: 'adapter:jira-sidecar',
+      kind: 'Adapter',
+      title: 'Jira sidecar',
+      status: 'active',
+      blockedBy: 0,
+      unblocks: 0,
+      manifest: { kind: 'external', version: '2.3.0', capabilities: ['issues'], configSchema: { type: 'object' } },
+    },
+  ]);
+  render(<App />);
+
+  expect(await within(drawer()).findByRole('heading', { name: 'ctx adapter:jira-sidecar' })).toBeInTheDocument();
+  expect(urls).toContain('/api/context/adapter%3Ajira-sidecar');
+  expect(screen.queryByRole('region', { name: 'Adapter manifest' })).toBeNull();
 });
 
 test('the terminal theme adds its status line with the scope counts and mode; other themes do not', async () => {
@@ -339,16 +386,16 @@ test('selecting a row slides the packet in; its close button, the scrim and Esc 
   render(<App />);
   expect(drawer()).toHaveAttribute('inert');
   fireEvent.click(nav('Issues'));
-  fireEvent.click(await screen.findByText('Issue one'));
+  fireEvent.click(await within(screen.getByRole('main')).findByText('Issue one'));
   await waitFor(() => expect(drawer()).toHaveTextContent('ctx issue/1'));
   expect(drawer()).not.toHaveAttribute('inert');
-  expect(screen.getByText('Issue one')).toBeInTheDocument(); // the list stays in the main view
+  expect(within(screen.getByRole('main')).getByText('Issue one')).toBeInTheDocument(); // the list stays in the main view
   fireEvent.click(within(drawer()).getByRole('button', { name: 'Close packet' }));
   expect(drawer()).toHaveAttribute('inert');
-  fireEvent.click(screen.getByText('Issue one'));
+  fireEvent.click(within(screen.getByRole('main')).getByText('Issue one'));
   fireEvent.click(screen.getByRole('button', { name: 'Close packet overlay' }));
   expect(drawer()).toHaveAttribute('inert');
-  fireEvent.click(screen.getByText('Issue one'));
+  fireEvent.click(within(screen.getByRole('main')).getByText('Issue one'));
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(drawer()).toHaveAttribute('inert');
 });

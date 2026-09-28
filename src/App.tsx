@@ -484,6 +484,26 @@ export default function App() {
     // Keyed by id: another item starts the drawer clean, with no draft carried over.
     selected.kind === 'Release' ? (
       <ReleaseView key={selected.id} id={selected.id} onOpen={(it) => open(it)} />
+    ) : selected.id.startsWith('adapter-kind:') ? (
+      <section aria-label="Adapter manifest" key={selected.id}>
+        <h2>{selected.title}</h2>
+        {selected.manifest ? (
+          <>
+            <dl>
+              <dt>Kind</dt>
+              <dd>{selected.manifest.kind}</dd>
+              <dt>Version</dt>
+              <dd>{selected.manifest.version}</dd>
+              <dt>Capabilities</dt>
+              <dd>{selected.manifest.capabilities?.join(', ') || 'None'}</dd>
+            </dl>
+            <h3>Configuration schema</h3>
+            <pre>{JSON.stringify(selected.manifest.configSchema, null, 2)}</pre>
+          </>
+        ) : (
+          <p role="status">Adapter manifest is unavailable.</p>
+        )}
+      </section>
     ) : (
       <>
         <ContextPanel
