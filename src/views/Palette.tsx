@@ -87,6 +87,7 @@ export function Palette({
   scopes = [],
   onScope,
   suggest,
+  reload = 0,
   onSeeAll,
 }: {
   open: boolean;
@@ -100,6 +101,7 @@ export function Palette({
   onScope?: (id: string) => void;
   // suggest lists items to show before anything is typed (the design opens on the ready work).
   suggest?: () => Promise<Item[]>;
+  reload?: number;
   // onSeeAll opens the search results page for the typed query (the last row of Items).
   onSeeAll?: (q: string) => void;
 }) {
@@ -133,7 +135,7 @@ export function Palette({
     return () => {
       live = false;
     };
-  }, [query, search, suggest, open]);
+  }, [query, search, suggest, open, reload]);
 
   // New results start the selection on their first item, as the design opens with the first row marked.
   useEffect(() => {

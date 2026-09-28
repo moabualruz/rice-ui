@@ -38,6 +38,10 @@ test('a configured saved view appears in the rail and applies its filter', async
       if (url === '/api/fleet') {
         return new Response(JSON.stringify({ machines: [], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }));
       }
+      if (url.startsWith('/api/context/')) {
+        const id = decodeURIComponent(url.slice('/api/context/'.length));
+        return new Response(JSON.stringify({ item: row(id, 'open'), blockers: [], links: [], related: [] }));
+      }
       // Only the Issue listing has rows: the scope tree's Workspace and Repository lookups stay empty.
       if (url.startsWith('/api/order?kind=Issue')) {
         return new Response(JSON.stringify({ ordered: [row('iss/stuck', 'blocked'), row('iss/free', 'open')], cyclic: [] }));

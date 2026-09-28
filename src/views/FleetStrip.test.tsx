@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
 
 import type { FleetHealth } from '../lib/api';
 import { FleetStrip, fleetToCards, type FleetCard } from './FleetStrip';
@@ -96,6 +96,27 @@ test('a machine card draws its CPU gauge and memory and disk meters, with the wo
   expect(card).toHaveTextContent('1 of 2 runners online.');
   // Its runners and their queues are listed in the card.
   expect(within(card).getByRole('img', { name: 'r1 0 jobs queued' })).toBeInTheDocument();
+});
+
+test('machine metric ages turn stale after two minutes while the strip is mounted', () => {
+  const observedAt = '2026-09-26T12:00:00.000Z';
+  vi.useFakeTimers();
+  vi.setSystemTime(Date.parse(observedAt) + 2 * 60 * 1000 - 1);
+  try {
+    const m = machine('mkh-pc', {
+      health: { cpu: 0.62, mem: 0.71, disk: 0.48 },
+      healthObservedAt: { cpu: observedAt, mem: observedAt, disk: observedAt },
+    });
+    render(<FleetStrip cards={fleetToCards(fleet([m]))} />);
+    const card = screen.getByRole('region', { name: 'Machine mkh-pc' });
+    expect(within(card).getAllByText('2m ago')).toHaveLength(3);
+    expect(within(card).queryByText('Stale · 2m ago')).toBeNull();
+
+    act(() => { vi.advanceTimersByTime(2); });
+    expect(within(card).getAllByText('Stale · 2m ago')).toHaveLength(3);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('IO stands in for disk; a down machine reads Down; a machine with no metrics says why and links the fix', () => {

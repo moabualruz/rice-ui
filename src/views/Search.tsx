@@ -19,6 +19,7 @@ export function SearchView({
   q,
   onQuery,
   search,
+  reload = 0,
   scopeTitle,
   selectedId,
   onSelect,
@@ -26,6 +27,7 @@ export function SearchView({
   q: string;
   // onQuery puts a new query in the URL, which renders this page again with it.
   onQuery: (q: string) => void;
+  reload?: number;
   search: (q: string) => Promise<Item[]>;
   scopeTitle?: string;
   selectedId?: string;
@@ -33,7 +35,7 @@ export function SearchView({
 }) {
   const [typed, setTyped] = useState(q);
   const query = q.trim();
-  const load = useCallback(() => (query ? search(query) : Promise.resolve([])), [query, search]);
+  const load = useCallback(() => (query ? search(query) : Promise.resolve([])), [query, search, reload]);
   const form = (
     <form
       role="search"

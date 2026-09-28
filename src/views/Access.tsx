@@ -23,9 +23,9 @@ const s = stylex.create({
   note: { marginTop: t.sp4, marginBottom: 0, color: t.fg2, fontSize: t.fs1 },
 });
 
-export function Access({ scope = '', scopeTitle = 'All workspaces', me, load = getAccess }: { scope?: string; scopeTitle?: string; me?: Whoami | null; load?: (scope: string) => Promise<AccessReport> }) {
+export function Access({ scope = '', scopeTitle = 'All workspaces', me, load = getAccess, reload = 0 }: { scope?: string; scopeTitle?: string; me?: Whoami | null; load?: (scope: string) => Promise<AccessReport>; reload?: number }) {
   const [rev, setRev] = useState(0);
-  const { data, error } = useLoad(() => load(scope), [scope, load, rev], true);
+  const { data, error } = useLoad(() => load(scope), [scope, load, rev, reload], true);
   const teams = data?.teams ?? [];
   const grants = data?.grants ?? [];
 

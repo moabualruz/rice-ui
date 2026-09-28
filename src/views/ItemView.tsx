@@ -1,11 +1,12 @@
 import * as stylex from '@stylexjs/stylex';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
 import { grab as grabTop, type Item } from '../lib/api';
 import { ageDays, priorityRank, shortId, statusOf, type Status } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
+import { useTimeLabelClock } from './useMetricFreshnessClock';
 import { useMedia } from '../lib/useMedia';
 import { Icon, kindIcon } from '../ui/Icon';
 import { Button, Empty, Failed, Hints, Kbd, Legend, LegendItem, LegendTitle, Pri, Seg, Skeleton, Status as StatusMark, ViewHead, Who, x } from '../ui/kit';
@@ -180,7 +181,7 @@ export function ItemView({
   onSelect,
   initialFilter = null,
   onFilterChange,
-  now = Date.now(),
+  now: nowOverride,
   groupByRepository = false,
   frontier = false,
   autoSelect = false,
@@ -222,6 +223,7 @@ export function ItemView({
   // keep: a live refetch (a new load) keeps the rows on screen; App keys ItemView on view and scope, so
   // moving to another list starts fresh.
   const { data: items, error } = useLoad(load, [load, rev], true);
+  const now = useTimeLabelClock(items?.map((item) => item.createdAt) ?? [], nowOverride);
   const [filter, setFilterState] = useState<string | null>(initialFilter);
   const [kind, setKind] = useState('all');
   const [sort, setSort] = useState<{ col: Col; desc: boolean } | null>(null);
@@ -263,7 +265,7 @@ export function ItemView({
   // The first row starts selected, as in the design: at 1440px and wider its packet fills the standing
   // drawer column; below, the overlay stays shut and the highlight marks where the arrow keys start.
   const first = rows[0]?.it;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (autoSelect && !selectedId && first) onSelect?.(first, false);
   }, [autoSelect, selectedId, first?.id]);
   useEffect(() => {

@@ -50,3 +50,17 @@ test('a failed load shows its error with a retry, and a kind with no rows says t
   await screen.findByText('Nothing to order');
   expect(screen.queryByRole('alert')).toBeNull();
 });
+
+test('reload refetches the selected kind and preserves that selection', async () => {
+  const load = vi.fn(async (kind: string) => ({ ordered: [it(kind === 'Release' ? 'r1' : 'i1', { kind })], cyclic: [] }));
+  const { rerender } = render(<Order load={load} reload={0} />);
+  await screen.findByText('t i1');
+  fireEvent.click(within(screen.getByRole('group', { name: 'Kind' })).getByRole('button', { name: 'Release' }));
+  await screen.findByText('t r1');
+
+  rerender(<Order load={load} reload={1} />);
+
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(3));
+  expect(load).toHaveBeenLastCalledWith('Release', '');
+  expect(screen.getByText('t r1')).toBeInTheDocument();
+});

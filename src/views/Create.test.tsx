@@ -36,6 +36,23 @@ test('New Release offers the open work in scope as its targets and sends the pic
   await waitFor(() => expect(create).toHaveBeenCalledWith({ id: 'release:v1', kind: 'Release', title: 'v1', project: 'ws:a', targets: ['iss:1', 'pr:3'] }));
 });
 
+test('a live change refreshes the target options in an open Release form', async () => {
+  const item = (id: string, title: string) => ({ id, kind: 'Issue', title, status: 'open', blockedBy: 0, unblocks: 0 });
+  let workCalls = 0;
+  const work = vi.fn(async () => [item('iss:1', ++workCalls === 1 ? 'old issue' : 'new issue')]);
+  const view = (reload: number) => <NewItem kind="Release" scope="ws:a" work={work} reload={reload} />;
+  const { rerender } = render(view(0));
+  fireEvent.click(screen.getByRole('button', { name: 'New Release' }));
+  const panel = screen.getByRole('region', { name: 'New Release' });
+  const targets = within(panel).getByRole('listbox', { name: /^Targets/ });
+  await waitFor(() => expect(within(targets).getByRole('option').textContent).toBe('Issue: old issue'));
+
+  rerender(view(1));
+  await waitFor(() => expect(within(targets).getByRole('option').textContent).toBe('Issue: new issue'));
+  expect(work).toHaveBeenCalledTimes(2);
+  expect(work).toHaveBeenLastCalledWith('ws:a');
+});
+
 test('a Release title, when given, wins over the version', async () => {
   const create = vi.fn(async () => ({ applied: 2 }));
   render(<NewItem kind="Release" create={create} />);
