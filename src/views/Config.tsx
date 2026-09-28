@@ -107,7 +107,7 @@ export function Config({
   const [add, setAdd] = useState(blank);
   const [secret, setSecret] = useState('');
   // The account's repositories to pick from (sources repos, J1 import selection), once listed.
-  const [found, setFound] = useState<{ owner: string; repos: string[] } | null>(null);
+  const [found, setFound] = useState<{ kind: string; owner: string; repos: string[] } | null>(null);
   const [health, setHealth] = useState<Health[]>([]);
   const [rates, setRates] = useState<Rate[]>([]);
   const [deps, setDeps] = useState<DepStatus[]>([]);
@@ -206,11 +206,12 @@ export function Config({
       })
       .catch(fail(setSrcMsg));
   };
-  const owner = add.repo.trim().split('/')[0];
+  const canListRepos = add.kind === 'github' || add.kind === 'gitlab';
+  const owner = add.kind === 'gitlab' ? add.repo.trim() : add.repo.trim().split('/')[0];
   const listOne = () => {
     setSrcMsg(null);
     listRepos({ kind: add.kind, owner, ...(add.endpoint.trim() && { endpoint: add.endpoint.trim() }), ...(secret && { token: secret }) }, token)
-      .then((repos) => setFound({ owner, repos }))
+      .then((repos) => setFound({ kind: add.kind, owner, repos }))
       .catch(fail(setSrcMsg));
   };
   const removeOne = (name: string) => {
@@ -356,19 +357,19 @@ export function Config({
           </label>
           <label {...stylex.props(s.field)}>
             Repository
-            <input value={add.repo} placeholder="owner/name or base URL" onChange={(e) => setAdd({ ...add, repo: e.target.value })} {...stylex.props(x.input)} />
+            <input value={add.repo} placeholder={add.kind === 'gitlab' ? 'group, subgroup, or username' : 'owner/name or base URL'} onChange={(e) => setAdd({ ...add, repo: e.target.value })} {...stylex.props(x.input)} />
           </label>
-          <Button disabled={locked || add.kind !== 'github' || !owner} title={lockHint} onClick={listOne}>
+          <Button disabled={locked || !canListRepos || !owner} title={lockHint} onClick={listOne}>
             List repositories
           </Button>
-          {found && add.kind === 'github' && (
+          {found && canListRepos && found.kind === add.kind && found.owner === owner && (
             <label {...stylex.props(s.field)}>
               Pick a repository
               <select
                 value=""
                 onChange={(e) => {
                   const repo = e.target.value;
-                  setAdd({ ...add, repo, name: add.name || repo.split('/')[1] });
+                  setAdd({ ...add, repo, name: add.name || repo.split('/').pop() || '' });
                 }}
                 {...stylex.props(x.select)}
               >
