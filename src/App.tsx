@@ -46,6 +46,7 @@ import { SaveView, baseOf, boardNav, loadBoards, loadViews, viewNav } from './vi
 import { DeclareIncident, NewItem } from './views/Create';
 import { Access } from './views/Access';
 import { SearchView } from './views/Search';
+import { PublicStatusPage } from './PublicStatusPage';
 
 // The unified information architecture (docs/design/od/unified/DESIGN.md section 1): top bar, left rail
 // (scope tree + nav groups with counts), center view, right context drawer, bottom fleet strip, on one
@@ -228,7 +229,7 @@ const loadExpanded = () => {
   }
 };
 
-export default function App() {
+function ConsoleApp() {
   const [pref, setPref] = useState<ThemePref>(loadThemePref);
   const [scope, setScope] = useState(loadScope);
   const [tree, setTree] = useState<ScopeRow[]>([ALL]);
@@ -564,4 +565,9 @@ export default function App() {
       {pref.theme === 'terminal' && <StatusLine mode={paletteOpen ? 'SEARCH' : 'NORMAL'} ready={st?.frontierSize} blocked={st?.blocked} selected={selected?.id} />}
     </div>
   );
+}
+
+export default function App() {
+  if (window.location.pathname.replace(/\/+$/, '') === '/status') return <PublicStatusPage />;
+  return <ConsoleApp />;
 }

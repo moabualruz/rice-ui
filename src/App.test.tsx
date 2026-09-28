@@ -39,6 +39,7 @@ function stubApi() {
       const url = pathOf(input);
       urls.push(url);
       if (url === '/api/fleet') return emptyFleet();
+      if (url === '/api/status/public') return new Response(JSON.stringify({ services: [{ title: 'Public API', status: 'operational' }], incidents: [] }));
       // No embedding backend: the packet's Similar section says similarity is off.
       if (url.startsWith('/api/similar')) return new Response('off', { status: 503 });
       if (url.startsWith('/api/config')) return new Response(JSON.stringify({ mode: 'solo', isolation: 'shared', addr: ':8799', storePath: 'x.db', sources: [] }));
@@ -111,6 +112,15 @@ test('shows the frontier by default and switches screens via the rail, keeping t
   expect(nav('Incidents')).toHaveAttribute('aria-current', 'page');
   fireEvent.click(nav('Config'));
   await screen.findByDisplayValue('solo');
+});
+
+test('the public status route does not load authenticated console data', async () => {
+  history.replaceState(null, '', '/status');
+  const urls = stubApi();
+  render(<App />);
+  await screen.findByRole('heading', { level: 1, name: 'Service status' });
+  expect(screen.getByText('Public API')).toBeInTheDocument();
+  expect(urls).toEqual(['/api/status/public']);
 });
 
 test('a linked view opens from the URL, and Back returns to the previous view', async () => {
