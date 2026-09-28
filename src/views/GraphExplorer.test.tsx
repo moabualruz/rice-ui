@@ -174,3 +174,34 @@ test('Link items draws an edge from the centre to a searched item by the chosen 
   await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
   expect(write).toHaveBeenLastCalledWith([{ op: 'add-edge', src: 'issue/2', dst: 'iss:9', rel: 'depends-on' }]);
 });
+
+test('reload refetches the graph and preserves the relation filter', async () => {
+  const load = vi.fn(async () => sample);
+  const { rerender } = render(<GraphExplorer rootId="issue/1" load={load} search={async () => []} reload={0} />);
+  const rels = await screen.findByRole('group', { name: 'Relations' });
+  fireEvent.click(within(rels).getByRole('button', { name: 'decides 1' }));
+
+  rerender(<GraphExplorer rootId="issue/1" load={load} search={async () => []} reload={1} />);
+
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  expect(within(screen.getByRole('group', { name: 'Relations' })).getByRole('button', { name: 'decides 1' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('reload refreshes link targets while the typed query stays the same', async () => {
+  let targetExists = false;
+  const search = vi.fn(async () => (targetExists ? [node('issue/9', { title: 'new target' })] : []));
+  const props = (reload: number) => ({ rootId: 'issue/1', load: async () => sample, search, reload });
+  const { container, rerender } = render(<GraphExplorer {...props(0)} />);
+  await screen.findByTestId('graph-canvas');
+  fireEvent.click(screen.getByRole('button', { name: 'Link items' }));
+  const form = screen.getByRole('form', { name: 'Link two items' });
+  fireEvent.change(within(form).getByLabelText('blocks to'), { target: { value: 'target' } });
+  await waitFor(() => expect(search).toHaveBeenCalledTimes(1));
+  expect(container.querySelector('#graph-link-targets option[value="issue/9"]')).toBeNull();
+
+  targetExists = true;
+  rerender(<GraphExplorer {...props(1)} />);
+
+  await waitFor(() => expect(container.querySelector('#graph-link-targets option[value="issue/9"]')).not.toBeNull());
+  expect(search).toHaveBeenCalledTimes(2);
+});

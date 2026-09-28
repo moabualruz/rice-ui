@@ -3,6 +3,7 @@
 // schema, so any Go-side route or shape change breaks tsc until the client is regenerated (ADR-0002).
 // No helper uses raw fetch; only the SSE watch stream bypasses the client, because EventSource reads it.
 import { client, type components } from './api/client';
+import { setLiveConnected } from './live';
 
 type S = components['schemas'];
 // Filled drops the contract's `| null` from list fields (Go encodes an empty slice as null); the helpers
@@ -43,6 +44,8 @@ export type DepStatus = S['Status'];
 // ChangeEvent is one change-log entry: actor is the Person that made it (absent for the system), nodes
 // are the node ids it touched.
 export type ChangeEvent = S['Event'];
+// WatchMessage is one versioned durable event flattened into GET /api/watch's SSE frame.
+export type WatchMessage = ChangeEvent & { schemaVersion: number; cursor: number };
 // Relation is an edge relation mutate writes (the contract's Relation enum, service.MutateRels); any
 // other is refused with a 400, so a list of relations to offer is typed by it.
 export type Relation = S['Relation'];
@@ -122,10 +125,20 @@ export async function searchItems(q: string, scope = ''): Promise<Item[]> {
 
 // ScoredItem is one similar-op hit: the item and its cosine score (-1 to 1).
 export type ScoredItem = S['ScoredItem'];
+export class SimilarityNotConfigured extends Error {
+  readonly retryable = false;
+
+  constructor() {
+    super('similar request failed: 503');
+  }
+}
+
 // getSimilar lists the k items most semantically similar to a node (GET /api/similar). It fails with
 // a 503 when the deployment has no embedding backend.
 export async function getSimilar(id: string, k = 8): Promise<ScoredItem[]> {
-  const body = await data(client.GET('/api/similar', { params: { query: { id, k } } }), 'similar');
+  const { data: body, response } = await client.GET('/api/similar', { params: { query: { id, k } } });
+  if (response.status === 503) throw new SimilarityNotConfigured();
+  if (!response.ok || body === undefined) throw new Error(`similar request failed: ${response.status}`);
   return body.items ?? [];
 }
 
@@ -394,24 +407,104 @@ export async function saveView(v: SavedView): Promise<SavedView> {
   return body;
 }
 
-// TELEMETRY are change-log kinds that record no graph change: forge_hits is one sync's forge request
-// count, several a second on a live fleet, and refetching every open view on each starved them.
-const TELEMETRY = new Set(['forge_hits']);
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
 
-// watch subscribes to the server's change stream (GET /api/watch, Server-Sent Events) and calls onEvent
-// for every change-log event but telemetry. Events are unnamed (the kind is inside the data), so one
-// onmessage handler sees every kind, including ones added later. No-op where EventSource is missing
-// (tests).
-export function watch(onEvent: () => void): () => void {
-  if (typeof EventSource === 'undefined') return () => {};
-  const es = new EventSource('/api/watch');
-  es.onmessage = (e: MessageEvent) => {
-    try {
-      if (TELEMETRY.has(JSON.parse(e.data).kind)) return;
-    } catch {
-      // an event we cannot read may still be a change
-    }
-    onEvent();
+function isFieldChanges(value: unknown): value is NonNullable<WatchMessage['changes']> {
+  if (!isRecord(value)) return false;
+  return Object.values(value).every((fields) => isRecord(fields) && Object.values(fields).every((change) =>
+    isRecord(change) && Object.hasOwn(change, 'old') && Object.hasOwn(change, 'new'),
+  ));
+}
+
+// watch subscribes to the server's change stream (GET /api/watch, Server-Sent Events) and passes its
+// pushed field deltas through. A null message asks callers to reconcile because its shape is unknown.
+// Events are unnamed, so one onmessage handler sees every kind, including ones added later.
+export function watch(onEvent: (event: WatchMessage | null) => void): () => void {
+  let stopped = false;
+  let disconnected = false;
+  let delay = 1000;
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  let es: EventSource | undefined;
+  let opened = false;
+  const onVisible = () => {
+    if (disconnected && document.visibilityState === 'visible') onEvent(null);
   };
-  return () => es.close();
+  const onPageShow = () => {
+    if (disconnected) onEvent(null);
+  };
+  document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('pageshow', onPageShow);
+
+  const retrySnapshot = () => {
+    if (stopped || !disconnected) return;
+    retryTimer = setTimeout(() => {
+      retryTimer = undefined;
+      if (stopped || !disconnected) return;
+      onEvent(null);
+      delay = Math.min(delay * 2, 30_000);
+      retrySnapshot();
+    }, delay);
+  };
+  const disconnect = () => {
+    if (disconnected) return;
+    disconnected = true;
+    setLiveConnected(false);
+    onEvent(null);
+    retrySnapshot();
+  };
+  const reconnect = () => {
+    const wasOpened = opened;
+    opened = true;
+    setLiveConnected(true);
+    if (disconnected) {
+      disconnected = false;
+      clearTimeout(retryTimer);
+      retryTimer = undefined;
+      delay = 1000;
+    }
+    if (wasOpened) onEvent(null);
+  };
+  if (typeof EventSource !== 'undefined') {
+    es = new EventSource('/api/watch');
+    es.onerror = disconnect;
+    es.onopen = reconnect;
+  } else {
+    // Keep snapshots fresh in browsers without EventSource; healthy EventSource clients never poll.
+    disconnect();
+  }
+  if (es) {
+    es.onmessage = (e: MessageEvent) => {
+      let event: unknown;
+      try {
+        event = JSON.parse(e.data);
+      } catch {
+        onEvent(null);
+        return;
+      }
+      if (!event || typeof event !== 'object') {
+        onEvent(null);
+        return;
+      }
+      const message = event as Partial<WatchMessage>;
+      if (
+        message.schemaVersion !== 1 || !Number.isFinite(message.cursor) || !Number.isFinite(message.id) ||
+        message.id !== message.cursor || typeof message.kind !== 'string' || typeof message.ts !== 'string' ||
+        typeof message.summary !== 'string' || (message.changes !== undefined && !isFieldChanges(message.changes))
+      ) {
+        onEvent(null);
+        return;
+      }
+      onEvent(message as WatchMessage);
+    };
+  }
+  return () => {
+    stopped = true;
+    setLiveConnected(false);
+    clearTimeout(retryTimer);
+    document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('pageshow', onPageShow);
+    es?.close();
+  };
 }

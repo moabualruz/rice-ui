@@ -239,6 +239,7 @@ const scopeOverview = (scope: string) => getScopeGraph(scope, [], OVERVIEW);
 export function GraphExplorer({
   rootId = '',
   scope = '',
+  reload = 0,
   load = getGraph,
   overview = scopeOverview,
   onOpen,
@@ -246,6 +247,7 @@ export function GraphExplorer({
   search = searchItems,
 }: {
   rootId?: string;
+  reload?: number;
   // scope is drawn as its most connected nodes (overview) until an id is centred.
   scope?: string;
   load?: (id: string, depth?: number) => Promise<Graph>;
@@ -279,7 +281,7 @@ export function GraphExplorer({
     return () => {
       live = false;
     };
-  }, [linkTo, search]);
+  }, [linkTo, search, reload]);
 
   // The centre is picked by searching titles and ids.
   useEffect(() => {
@@ -292,9 +294,9 @@ export function GraphExplorer({
     return () => {
       live = false;
     };
-  }, [query, search, id]);
+  }, [query, search, id, reload]);
 
-  const { data: graph, error } = useLoad(() => (id ? load(id, Number(depth)) : overview(scope)), [id, depth, load, overview, scope, rev]);
+  const { data: graph, error } = useLoad(() => (id ? load(id, Number(depth)) : overview(scope)), [id, depth, load, overview, scope, rev, reload]);
   const present = graph ? [...new Set(graph.edges.map((e) => e.rel))].sort() : [];
   const flow = graph ? toFlow(graph, rels, expanded) : { nodes: [], edges: [] };
   const connect = (c: Connection) => {

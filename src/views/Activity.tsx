@@ -1,16 +1,19 @@
 import * as stylex from '@stylexjs/stylex';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
 import { getEvents, type ChangeEvent, type Item } from '../lib/api';
+import { subscribeLiveMessages } from '../lib/live';
 import { ago, shortId } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
 import { Badge, Button, Empty, Failed, Skeleton, ViewHead, Who, tb, x } from '../ui/kit';
+import { useTimeLabelClock } from './useMetricFreshnessClock';
 
 // Activity is the change log, newest first (the server orders it): who changed what, when, on which
 // nodes. The actor filter refetches that actor's trail (J9: filter Activity by an agent); the kind
-// filter narrows what is loaded. reload bumps on each live /api/watch event. load is injectable.
+// filter narrows what is loaded. reconcile bumps when the event stream needs a snapshot refresh.
+// load is injectable.
 const s = stylex.create({
   bar: { display: 'flex', flexWrap: 'wrap', gap: t.sp5, alignItems: 'center', marginBottom: t.sp5 },
   chips: { display: 'flex', flexWrap: 'wrap', gap: t.sp2 },
@@ -34,13 +37,13 @@ const PAGE = 50;
 
 export function Activity({
   load = getEvents,
-  reload = 0,
+  reconcile = 0,
   onOpen,
-  now = Date.now(),
+  now: nowOverride,
   actor: initialActor = '',
 }: {
   load?: (limit?: number, filter?: { actor?: string }) => Promise<ChangeEvent[]>;
-  reload?: number;
+  reconcile?: number;
   onOpen?: (it: Item) => void;
   now?: number;
   // actor presets the actor filter (#/activity?actor=, a Person page's See activity).
@@ -52,17 +55,42 @@ export function Activity({
   const [rev, setRev] = useState(0);
   // Actors seen so far stay offered after filtering to one of them.
   const [actors, setActors] = useState<string[]>(initialActor ? [initialActor] : []);
+  const [pushed, setPushed] = useState<{ actor: string; events: ChangeEvent[] }>({ actor: initialActor, events: [] });
+  useEffect(
+    () => subscribeLiveMessages((event) => {
+      if (event.kind === 'bootstrap' || event.kind === 'reset') {
+        setPushed({ actor, events: [] });
+        return;
+      }
+      if (actor && event.actor !== actor) return;
+      const eventActor = event.actor;
+      if (eventActor) setActors((current) => [...new Set([...current, eventActor])].sort());
+      setPushed((current) => {
+        const previous = current.actor === actor ? current.events : [];
+        if (previous.some((item) => item.id === event.id)) return current;
+        return { actor, events: [event, ...previous].sort((a, b) => b.id - a.id).slice(0, limit) };
+      });
+    }),
+    [actor, limit],
+  );
   const { data: events, error } = useLoad(
     () =>
       load(limit, actor ? { actor } : {}).then((es) => {
         setActors((a) => [...new Set([...a, ...es.map((e) => e.actor).filter((v): v is string => !!v)])].sort());
         return es;
       }),
-    [load, reload, limit, actor, rev],
+    [load, reconcile, limit, actor, rev],
     true,
   );
+  const recent = pushed.actor === actor ? pushed.events : [];
+  const currentEvents = events
+    ? [...new Map([...events, ...recent].map((event) => [event.id, event])).values()]
+        .sort((a, b) => b.id - a.id)
+        .slice(0, limit)
+    : null;
+  const now = useTimeLabelClock(currentEvents?.map((event) => event.ts) ?? [], nowOverride);
 
-  const head = <ViewHead title="Activity" sub={events ? `${events.length} changes, newest first${actor ? `, by ${actor}` : ''}.` : 'Every change to the graph, newest first.'} />;
+  const head = <ViewHead title="Activity" sub={currentEvents ? `${currentEvents.length} changes, newest first${actor ? `, by ${actor}` : ''}.` : 'Every change to the graph, newest first.'} />;
   if (error)
     return (
       <>
@@ -70,7 +98,7 @@ export function Activity({
         <Failed what="activity" error={error} retry={() => setRev((r) => r + 1)} />
       </>
     );
-  if (!events)
+  if (!currentEvents)
     return (
       <>
         {head}
@@ -78,8 +106,8 @@ export function Activity({
       </>
     );
 
-  const kinds = [...new Set(events.map((e) => e.kind))].sort();
-  const rows = kind ? events.filter((e) => e.kind === kind) : events;
+  const kinds = [...new Set(currentEvents.map((e) => e.kind))].sort();
+  const rows = kind ? currentEvents.filter((e) => e.kind === kind) : currentEvents;
   const open = (id: string) => onOpen?.({ id, kind: '', title: id, status: '', blockedBy: 0, unblocks: 0 });
 
   return (
@@ -147,7 +175,7 @@ export function Activity({
           </tbody>
         </table>
       )}
-      {events.length >= limit && (
+      {currentEvents.length >= limit && (
         <Button xstyle={s.more} onClick={() => setLimit((l) => l + PAGE)}>
           Load more
         </Button>

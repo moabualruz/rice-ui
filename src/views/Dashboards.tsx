@@ -1,10 +1,13 @@
 import * as stylex from '@stylexjs/stylex';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
-import { countOf, getScopeGraph, getSeries, type FleetHealth, type Graph, type Item, type Series, type Stats } from '../lib/api';
+import { countOf, getScopeGraph, getSeries, type FleetHealth, type Graph, type Item, type Series, type Stats, type WatchMessage } from '../lib/api';
+import { subscribeLiveMessages } from '../lib/live';
+import { ago } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
+import { useTimeLabelClock } from './useMetricFreshnessClock';
 import { BarChart, Gauge, LEVEL_TONE, LEVEL_WORD, LineChart, Meter, Spark, level } from '../ui/charts';
 import { Icon } from '../ui/Icon';
 import { Failed, Hints, Legend, LegendItem, Seg, Skeleton, Status, ViewHead, x } from '../ui/kit';
@@ -49,6 +52,8 @@ const s = stylex.create({
   good: { color: t.success },
   bad: { color: t.danger },
   flat: { color: t.fg3 },
+  sample: { display: 'block', marginTop: t.sp1, color: t.fg3, fontSize: t.fs1 },
+  sampleStale: { display: 'block', marginTop: t.sp1, color: t.danger, fontSize: t.fs1, fontWeight: t.fwEmph },
   charts: { display: 'grid', gridTemplateColumns: { default: 'repeat(2, minmax(0, 1fr))', [bp.mid]: 'minmax(0, 1fr)' }, gap: t.sp8, marginTop: t.sp8 },
   chart: { margin: 0, minWidth: 0 },
   wide: { gridColumn: '1 / -1' },
@@ -109,6 +114,61 @@ const RANGES = [
 ] as const;
 type Weeks = (typeof RANGES)[number]['value'];
 type Bucket = NonNullable<Series['buckets']>[number];
+type Machine = FleetHealth['machines'] extends (infer M)[] | null | undefined ? M : never;
+// Two rollup periods tolerate one missed 1m collection; vmagent scrapes every 30s.
+const METRIC_STALE_AFTER = 2 * 60 * 1000;
+const SNAPSHOT_STALE_AFTER = 2 * 60 * 60 * 1000;
+
+type SnapshotSample = NonNullable<WatchMessage['statsSnapshot']>;
+
+function isStatsSnapshotSample(value: unknown): value is SnapshotSample {
+  if (!value || typeof value !== 'object') return false;
+  const sample = value as Record<string, unknown>;
+  return typeof sample.at === 'string' && Number.isFinite(Date.parse(sample.at)) &&
+    ['frontierSize', 'blocked', 'openPullRequests', 'runnersOnline'].every((key) => typeof sample[key] === 'number' && Number.isFinite(sample[key])) &&
+    (sample.fleetUtilisation === null || typeof sample.fleetUtilisation === 'number' && Number.isFinite(sample.fleetUtilisation));
+}
+
+function applySnapshotSample(buckets: Bucket[], sample: SnapshotSample): Bucket[] {
+  const at = Date.parse(sample.at);
+  const index = buckets.findIndex((bucket, i) => {
+    const start = Date.parse(bucket.start);
+    const nextStart = buckets[i + 1] ? Date.parse(buckets[i + 1].start) : Number.POSITIVE_INFINITY;
+    return Number.isFinite(start) && start <= at && at < nextStart;
+  });
+  if (index < 0) return buckets;
+  return buckets.map((bucket, i) => i === index ? {
+    ...bucket,
+    frontierSize: sample.frontierSize,
+    blocked: sample.blocked,
+    openPullRequests: sample.openPullRequests,
+    runnersOnline: sample.runnersOnline,
+    fleetUtilisation: sample.fleetUtilisation ?? undefined,
+  } : bucket);
+}
+
+function metricFreshness(m: Machine, now: number) {
+  const metrics = [
+    ['CPU', 'cpu', m.health?.cpu],
+    ['Mem', 'mem', m.health?.mem],
+    [m.health?.disk !== undefined ? 'Disk' : 'IO', m.health?.disk !== undefined ? 'disk' : 'io', m.health?.disk ?? m.health?.io],
+  ] as const;
+  const samples = metrics.filter(([, , value]) => value !== undefined).map(([name, key]) => {
+    const at = m.healthObservedAt?.[key];
+    return { name, at, ms: at ? Date.parse(at) : NaN };
+  });
+  const stale = samples.filter((sample) => Number.isFinite(sample.ms) && now - sample.ms > METRIC_STALE_AFTER).sort((a, b) => a.ms - b.ms)[0];
+  if (stale?.at && Number.isFinite(stale.ms)) {
+    return { label: `Metrics stale · ${stale.name} ${ago(stale.at, now)}`, title: `Oldest metric sample: ${stale.name} at ${new Date(stale.ms).toISOString()}`, stale: true };
+  }
+  const missing = samples.filter((sample) => !sample.at || !Number.isFinite(sample.ms));
+  if (missing.length) {
+    return { label: 'Metric sample time unknown', title: `No valid sample time for ${missing.map((sample) => sample.name).join(', ')}`, stale: false };
+  }
+  const oldest = samples.sort((a, b) => a.ms - b.ms)[0];
+  if (!oldest?.at) return { label: 'Metric sample time unknown', title: 'No metric sample time available', stale: false };
+  return { label: `Metrics current · ${oldest.name} ${ago(oldest.at, now)}`, title: `Oldest metric sample: ${oldest.name} at ${new Date(oldest.ms).toISOString()}`, stale: false };
+}
 
 // weekOf labels a bucket by its week's start ("7 Sep").
 export const weekOf = (b: Bucket) => new Date(b.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -185,6 +245,8 @@ export function Dashboards({
   fleet,
   scopeTitle = 'All workspaces',
   scope = '',
+  reload = 0,
+  now: nowOverride,
   onDrill,
   onOpen,
   load = getSeries,
@@ -195,6 +257,8 @@ export function Dashboards({
   fleet?: FleetHealth | null;
   scopeTitle?: string;
   scope?: string;
+  reload?: number;
+  now?: number;
   onDrill?: (view: string, filter?: string) => void;
   onOpen?: (it: Item) => void;
   load?: (scope: string, weeks: 4 | 12 | 26) => Promise<Series>;
@@ -206,12 +270,68 @@ export function Dashboards({
     setWeeksState(w);
   };
   const [rev, setRev] = useState(0);
+  const [snapshotRev, setSnapshotRev] = useState(0);
+  const [pushedSnapshot, setPushedSnapshot] = useState<{ scope: string; weeks: Weeks; cursor: number; sample: SnapshotSample } | null>(null);
+  const hist = useLoad(() => load(scope, Number(weeks) as 4 | 12 | 26), [scope, weeks, load, rev, reload, snapshotRev], true);
+  const hasCurrentHistory = hist.data?.scope === scope && hist.data.weeks === Number(weeks);
+  const lastSnapshotCursor = useRef(0);
+  const pendingSnapshotReconcile = useRef<{ scope: string; weeks: Weeks; at: string } | null>(null);
+  useEffect(() => {
+    const pending = pendingSnapshotReconcile.current;
+    if (hasCurrentHistory && hist.data && pending !== null) {
+      pendingSnapshotReconcile.current = null;
+      if (scope === '' && pending.scope === scope && pending.weeks === weeks && pending.at === hist.data.latestSnapshotAt) {
+        setSnapshotRev((current) => current + 1);
+      }
+    }
+    return subscribeLiveMessages((event) => {
+      if (scope !== '' || event.kind !== 'stats_snapshot') return;
+      if (event.cursor <= lastSnapshotCursor.current) return;
+      lastSnapshotCursor.current = event.cursor;
+      const sample = event.statsSnapshot;
+      if (!isStatsSnapshotSample(sample)) {
+        setSnapshotRev((current) => current + 1);
+        return;
+      }
+      setPushedSnapshot((current) => {
+        if (current?.scope === scope && current.weeks === weeks && current.cursor >= event.cursor) return current;
+        return { scope, weeks, cursor: event.cursor, sample };
+      });
+      if (hasCurrentHistory && hist.data?.latestSnapshotAt === sample.at) setSnapshotRev((current) => current + 1);
+      else if (!hasCurrentHistory) {
+        const pending = pendingSnapshotReconcile.current;
+        if (pending === null || pending.scope !== scope || pending.weeks !== weeks || Date.parse(sample.at) >= Date.parse(pending.at)) {
+          pendingSnapshotReconcile.current = { scope, weeks, at: sample.at };
+        }
+      }
+    });
+  }, [scope, weeks, hist.data, hasCurrentHistory]);
   // The weekly history for the scope (GET /api/stats/series): throughput, pipelines and incidents per
   // week everywhere; frontier size and blocked from the hourly snapshots, unscoped only.
-  const hist = useLoad(() => load(scope, Number(weeks) as 4 | 12 | 26), [scope, weeks, load, rev], true);
-  const bs = hist.data?.buckets ?? [];
+  const baseBuckets = hist.data?.buckets ?? [];
+  const currentPushedSnapshot = scope === '' && pushedSnapshot?.scope === scope && pushedSnapshot.weeks === weeks ? pushedSnapshot : null;
+  const pushedAtMs = currentPushedSnapshot ? Date.parse(currentPushedSnapshot.sample.at) : NaN;
+  const baseSnapshotMs = hist.data?.latestSnapshotAt ? Date.parse(hist.data.latestSnapshotAt) : NaN;
+  const pushedIsNewer = hist.data?.weeks === Number(weeks) && Number.isFinite(pushedAtMs) && (!Number.isFinite(baseSnapshotMs) || pushedAtMs > baseSnapshotMs);
+  const bs = pushedIsNewer ? applySnapshotSample(baseBuckets, currentPushedSnapshot!.sample) : baseBuckets;
+  const latestSnapshotAt = pushedIsNewer ? currentPushedSnapshot!.sample.at : hist.data?.latestSnapshotAt ?? null;
+  const metricSamples = fleet?.machines?.flatMap((machine) => Object.values(machine.healthObservedAt ?? {})) ?? [];
+  const sloSamples = st?.errorBudgets.map((budget) => budget.observedAt).filter((sample): sample is string => Boolean(sample)) ?? [];
+  const metricAndSloSamples = [...metricSamples, ...sloSamples];
+  const now = useTimeLabelClock([...metricAndSloSamples, latestSnapshotAt ?? undefined], nowOverride, [], metricSamples);
+  const latestSnapshotMs = latestSnapshotAt ? Date.parse(latestSnapshotAt) : NaN;
+  const latestSnapshotStale = Number.isFinite(latestSnapshotMs) && now - latestSnapshotMs > SNAPSHOT_STALE_AFTER;
+  const [, tickSnapshotFreshness] = useState(0);
+  useEffect(() => {
+    if (!latestSnapshotAt || !Number.isFinite(latestSnapshotMs) || latestSnapshotStale) return;
+    const timeout = window.setTimeout(
+      () => tickSnapshotFreshness((value) => value + 1),
+      Math.max(0, latestSnapshotMs + SNAPSHOT_STALE_AFTER - now + 1),
+    );
+    return () => window.clearTimeout(timeout);
+  }, [latestSnapshotAt, latestSnapshotMs, latestSnapshotStale, now]);
   // Edges by relation per Repository, counted client-side from the scope overview graph.
-  const graph = useLoad(() => loadEdges(scope), [scope, loadEdges, rev], true);
+  const graph = useLoad(() => loadEdges(scope), [scope, loadEdges, rev, reload], true);
   const edges = graph.data && edgesByRepo(graph.data);
   const labels = bs.map(weekOf);
   const col = (f: (b: Bucket) => number | undefined) => column(bs, f);
@@ -347,6 +467,18 @@ export function Dashboards({
         sub={`${scopeTitle} · last ${weeks} weeks. Every tile opens its list; machine marks open their packet.`}
         actions={<Seg label="Time range" value={weeks} onChange={setWeeks} options={RANGES.map((r) => ({ value: r.value, label: r.label }))} />}
       />
+      {hist.data && (
+        <p
+          title={latestSnapshotAt && Number.isFinite(latestSnapshotMs) ? `Latest global snapshot at ${new Date(latestSnapshotMs).toISOString()}` : undefined}
+          {...stylex.props(latestSnapshotStale ? s.sampleStale : s.sample, s.wide)}
+        >
+          {scope
+            ? 'Snapshot history unavailable for this scope.'
+            : !latestSnapshotAt || !Number.isFinite(latestSnapshotMs)
+              ? 'No global snapshot sample available.'
+              : `${latestSnapshotStale ? 'Global snapshot stale' : 'Latest global sample'} · ${ago(latestSnapshotAt, now)}`}
+        </p>
+      )}
       <div {...stylex.props(s.charts)}>
         <Chart
           id="throughput"
@@ -508,24 +640,30 @@ export function Dashboards({
         >
           {withHealth.length ? (
             <div>
-              {withHealth.map((m) => (
-                <button key={m.machine.id} type="button" onClick={() => onOpen?.(m.machine)} {...stylex.props(s.mrow)} aria-label={`${m.machine.title}: open its packet`}>
-                  <b {...stylex.props(x.mono)}>{m.machine.title}</b>
-                  {(
-                    [
-                      ['CPU', pct(m.health?.cpu)],
-                      ['Mem', pct(m.health?.mem)],
-                      [m.health?.disk !== undefined ? 'Disk' : 'IO', pct(m.health?.disk ?? m.health?.io)],
-                    ] as const
-                  ).map(([l, v]) => (
-                    <span key={l} {...stylex.props(s.meters)}>
-                      <span>{l}</span>
-                      {v === undefined ? <span>-</span> : <Meter value={v} label={`${m.machine.title} ${l} ${v} percent, ${LEVEL_WORD[level(v)]}`} />}
-                      <b {...stylex.props(s.mv)}>{v === undefined ? '' : `${v}%`}</b>
+              {withHealth.map((m) => {
+                const freshness = metricFreshness(m, now);
+                return (
+                  <button key={m.machine.id} type="button" onClick={() => onOpen?.(m.machine)} {...stylex.props(s.mrow)} aria-label={`${m.machine.title}: ${freshness.label}; open its packet`}>
+                    <span>
+                      <b {...stylex.props(x.mono)}>{m.machine.title}</b>
+                      <small title={freshness.title} {...stylex.props(freshness.stale ? s.sampleStale : s.sample)}>{freshness.label}</small>
                     </span>
-                  ))}
-                </button>
-              ))}
+                    {(
+                      [
+                        ['CPU', pct(m.health?.cpu)],
+                        ['Mem', pct(m.health?.mem)],
+                        [m.health?.disk !== undefined ? 'Disk' : 'IO', pct(m.health?.disk ?? m.health?.io)],
+                      ] as const
+                    ).map(([l, v]) => (
+                      <span key={l} {...stylex.props(s.meters)}>
+                        <span>{l}</span>
+                        {v === undefined ? <span>-</span> : <Meter value={v} label={`${m.machine.title} ${l} ${v} percent, ${LEVEL_WORD[level(v)]}`} />}
+                        <b data-dynamic-value {...stylex.props(s.mv)}>{v === undefined ? '' : `${v}%`}</b>
+                      </span>
+                    ))}
+                  </button>
+                );
+              })}
             </div>
           ) : (
             <NotAvailable why="No machine reports CPU, memory or disk: health comes from the metrics backend's collector." fix="Configure metrics" href="#/config" />
@@ -538,14 +676,18 @@ export function Dashboards({
                 const worst = Math.max(...[m.health?.cpu, m.health?.mem, m.health?.disk ?? m.health?.io].filter((v): v is number => v !== undefined).map((v) => Math.round(v * 100)));
                 const lv = level(worst);
                 const rs = m.runners ?? [];
+                const freshness = metricFreshness(m, now);
                 return (
-                  <button key={m.machine.id} type="button" onClick={() => onOpen?.(m.machine)} {...stylex.props(s.gauge)} aria-label={`${m.machine.title} health: open its packet`}>
+                  <button key={m.machine.id} type="button" onClick={() => onOpen?.(m.machine)} {...stylex.props(s.gauge)} aria-label={`${m.machine.title} health, ${freshness.label}: open its packet`}>
                     <Gauge value={worst} label="worst" size={108} />
                     <span>
                       <Status tone={m.healthy ? LEVEL_TONE[lv] : 'blocked'} word={m.healthy ? LEVEL_WORD[lv] : 'Down'} />
                       <ul {...stylex.props(s.gaugeList)}>
                         <li>
                           <b {...stylex.props(x.mono)}>{m.machine.title}</b>
+                        </li>
+                        <li title={freshness.title} {...stylex.props(freshness.stale ? s.sampleStale : s.sample)}>
+                          {freshness.label}
                         </li>
                         <li>{(m.capabilities ?? []).join(', ') || 'observe only'}</li>
                         <li>
@@ -592,10 +734,21 @@ export function Dashboards({
           ) : (
             st.errorBudgets.map((b) => {
               const left = Math.round(b.remaining * 100);
+              const sampleTime = b.observedAt && Number.isFinite(Date.parse(b.observedAt)) ? b.observedAt : undefined;
               return (
                 <div key={b.slo} {...stylex.props(s.slo)}>
                   <span>
                     <b {...stylex.props(x.mono)}>{b.slo}</b> target {b.target}
+                    <small
+                      title={sampleTime ? `Error budget sample observed at ${new Date(sampleTime).toISOString()}` : undefined}
+                      {...stylex.props(s.sample)}
+                    >
+                      {b.sampleTimeStatus === 'invalid'
+                        ? 'Invalid sample time'
+                        : !sampleTime
+                          ? 'Sample time unavailable'
+                          : `SLO sample · ${ago(sampleTime, now)}`}
+                    </small>
                   </span>
                   <Meter value={100 - left} label={`${b.slo} error budget ${left} percent left`} />
                   <b {...stylex.props(s.mv)}>{left}% left</b>

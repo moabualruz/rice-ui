@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { t } from './tokens/tokens.stylex';
 import { bp } from './ui/media.stylex';
@@ -21,9 +21,11 @@ import {
   type Item,
   type SavedView,
   type Stats,
+  type WatchMessage,
 } from './lib/api';
 import { applyTheme, loadThemePref, type ThemePref } from './lib/theme';
-import { useLoad } from './lib/useLoad';
+import { canSkipEventReload, isConfigSourcesEvent, publishLiveMessage } from './lib/live';
+import { applyPushedChanges, useLoad } from './lib/useLoad';
 import { useMedia } from './lib/useMedia';
 import { Icon, IconSprite } from './ui/Icon';
 import { Empty, IconButton } from './ui/kit';
@@ -171,6 +173,80 @@ export const NAV: Nav[] = [
 ];
 const GROUPS = ['Views', 'Entities', 'Signals', 'Fleet', 'People', 'System'];
 
+// These mutation kinds are emitted by the graph write path and need fresh aggregates and active views.
+const GRAPH_ITEM_EVENTS = new Set(['upsert-node', 'title_update', 'set-status', 'merge-payload', 'add-edge', 'remove-edge']);
+const GRAPH_ENTITY_KINDS = new Set([
+  'Issue', 'PullRequest', 'Project', 'Pipeline', 'Job', 'Deployment', 'Commit', 'Release', 'Research', 'ADR', 'Plan',
+  'Spec', 'Workspace', 'Folder', 'Repository', 'View', 'Machine', 'Runner', 'Dependency', 'Person', 'Tenant', 'Team',
+  'Failure', 'Incident', 'AgentSlot', 'AgentRunner',
+]);
+const FLEET_RESOURCE_KINDS = new Set(['Machine', 'Runner', 'Pipeline', 'Job', 'Deployment', 'Incident']);
+const GRAPH_FIELD_EVENTS = new Set(['upsert-node', 'title_update', 'set-status', 'merge-payload']);
+const IDENTITY_GRAPH_EVENTS = new Set(['upsert-node', 'title_update', 'add-edge', 'remove-edge']);
+const FLEET_EVENTS = new Set(['machine_health', 'incident', 'fleet', 'forget', 'schedule', 'claim', 'release-claim', 'enroll']);
+// Known event kinds have targeted routing below; unknown kinds reconcile conservatively.
+const NON_GRAPH_EVENTS = new Set([
+  'machine_health', 'stats_snapshot', 'source_config', 'knowledge', 'incident', 'oncall', 'progress', 'error', 'failure',
+  'fleet', 'forget', 'schedule', 'claim', 'release-claim', 'enroll', 'quality', 'release', 'outbox_link',
+  'search_index', 'drill',
+]);
+const RESET_EVENTS = new Set(['bootstrap', 'reset', 'sync']);
+
+function hasCompleteGraphFieldChanges(event: WatchMessage) {
+  if (!GRAPH_FIELD_EVENTS.has(event.kind) || event.truncated || event.nodeCount !== 1 || event.nodes?.length !== 1) return false;
+  const [id] = event.nodes;
+  const fields = event.changes?.[id];
+  return Object.keys(event.changes ?? {}).length === 1 && !!fields && Object.keys(fields).length > 0;
+}
+
+function explicitlyNonFleetKinds(event: WatchMessage) {
+  const nodes = event.nodes ?? [];
+  if (!GRAPH_ITEM_EVENTS.has(event.kind) || event.truncated || event.nodeCount !== nodes.length || nodes.length === 0) return false;
+  return nodes.every((id) => {
+    const kind = event.changes?.[id]?.kind;
+    return !!kind && typeof kind.new === 'string' && !FLEET_RESOURCE_KINDS.has(kind.new) &&
+      (kind.old == null || typeof kind.old === 'string' && !FLEET_RESOURCE_KINDS.has(kind.old));
+  });
+}
+
+function isSingleTitleUpdate(event: WatchMessage) {
+  if ((event.kind !== 'upsert-node' && event.kind !== 'title_update') || event.truncated || event.nodeCount !== 1 || event.nodes?.length !== 1) return false;
+  if (event.kind === 'title_update') return Object.keys(event.changes ?? {}).length === 0;
+  const [id] = event.nodes;
+  const fields = event.changes?.[id];
+  const title = fields?.title;
+  return Object.keys(event.changes ?? {}).length === 1 && Object.keys(fields ?? {}).length === 1 &&
+    typeof title?.old === 'string' && typeof title.new === 'string' && title.old !== title.new;
+}
+
+function mayChangeScopeTree(event: WatchMessage, scopeIDs: Set<string>) {
+  if (event.kind === 'sync' || event.kind === 'reset' || event.kind === 'bootstrap' || event.kind === 'add-edge' || event.kind === 'remove-edge') return true;
+  if (GRAPH_FIELD_EVENTS.has(event.kind)) {
+    const nodes = event.nodes ?? [];
+    if (event.truncated || event.nodeCount !== nodes.length) return true;
+    if (nodes.some((id) => scopeIDs.has(id))) return true;
+    return !isSingleTitleUpdate(event);
+  }
+  return !NON_GRAPH_EVENTS.has(event.kind);
+}
+
+function sloBudgetTarget(event: WatchMessage) {
+  if (event.kind !== 'slo_error_budget' || event.truncated || event.nodeCount !== 1 || event.nodes?.length !== 1) return undefined;
+  const [target] = event.nodes;
+  if (!target || target.length > 512 || Object.keys(event.changes ?? {}).length !== 1) return undefined;
+  const changes = event.changes?.[target];
+  if (!changes || Object.keys(changes).length === 0 || Object.keys(changes).length > 2) return undefined;
+  const budget = changes['health.errorBudget'];
+  if (!budget) return undefined;
+  const validBudget = (value: unknown) => value == null || (typeof value === 'number' && Number.isFinite(value));
+  if (!validBudget(budget.old) || !validBudget(budget.new)) return undefined;
+  const observed = changes['healthObservedAt.errorBudget'];
+  const validTime = (value: unknown) => value == null || (typeof value === 'string' && value.length <= 64);
+  if (observed && (!validTime(observed.old) || !validTime(observed.new))) return undefined;
+  if (Object.keys(changes).some((path) => path !== 'health.errorBudget' && path !== 'healthObservedAt.errorBudget')) return undefined;
+  return target;
+}
+
 // "All workspaces" (level 1), each Workspace (2) with its Repositories (3), then any Repository under no
 // Workspace (2).
 const ALL: ScopeRow = { id: '', title: 'All workspaces', kind: '', level: 1 };
@@ -232,6 +308,8 @@ export default function App() {
   const [pref, setPref] = useState<ThemePref>(loadThemePref);
   const [scope, setScope] = useState(loadScope);
   const [tree, setTree] = useState<ScopeRow[]>([ALL]);
+  const scopeTreeIDs = useRef(new Set<string>());
+  scopeTreeIDs.current = new Set(tree.map((row) => row.id));
   // null until the user toggles a Workspace: every Workspace starts expanded.
   const [expanded, setExpanded] = useState<Set<string> | null>(loadExpanded);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -242,10 +320,39 @@ export default function App() {
   const [selected, setSelected] = useState<Item | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  // live bumps on /api/watch change events so the open list, the counts and the fleet strip refetch.
+  const [fleetSelectionRevision, setFleetSelectionRevision] = useState(0);
+  const lastSelectedMachine = useRef<string | null>(null);
+  const liveUi = useRef({ view, drawerOpen, paletteOpen, selectedId: selected?.id, selectedKind: selected?.kind });
+  liveUi.current = { view, drawerOpen, paletteOpen, selectedId: selected?.id, selectedKind: selected?.kind };
+  // live reconciles derived queries after /api/watch; useLoad applies pushed field deltas immediately.
   const [live, setLive] = useState(0);
+  const [scopeTreeLive, setScopeTreeLive] = useState(0);
+  const [aggregateLive, setAggregateLive] = useState(0);
+  const [sharedLive, setSharedLive] = useState(0);
+  const [identityLive, setIdentityLive] = useState(0);
+  const identityNodeIDs = useRef(new Set<string>());
+  const identityLoaded = useRef(false);
+  const [fleetLive, setFleetLive] = useState(0);
+  const [packetLive, setPacketLive] = useState(0);
+  const [paletteLive, setPaletteLive] = useState(0);
+  const [savedViewsLive, setSavedViewsLive] = useState(0);
+  const [boardsLive, setBoardsLive] = useState(0);
+  const [sloStatsLive, setSloStatsLive] = useState(0);
+  const knownSloBudgetTargets = useRef({ scope, ids: new Set<string>() });
+  const boardsReady = useRef(false);
+  const boardLoadsPending = useRef(0);
+  const knownBoardIDs = useRef(new Set<string>());
+  const knownFleetIDs = useRef(new Set<string>());
+  const [configSourcesRevision, setConfigSourcesRevision] = useState(0);
+  const [sourceConfigRevision, setSourceConfigRevision] = useState(0);
+  const [sourceStatusRevision, setSourceStatusRevision] = useState(0);
+  const [activityReconcile, setActivityReconcile] = useState(0);
   // Saved views (config views:) join the rail's Views group; filter is the open list's status filter.
   const [views, setViews] = useState<SavedView[]>([]);
+  const knownSavedViewIDs = useRef(new Set<string>());
+  knownSavedViewIDs.current = new Set(views.map((savedView) => savedView.id));
+  const viewWriteRevision = useRef(0);
+  const viewWrites = useRef(new Map<string, { revision: number; view: SavedView }>());
   const [boards, setBoards] = useState<Item[]>([]);
   const [filter, setFilter] = useState<string | null>(null);
   // A drilldown (a Dashboards tile) opens a list with its status filter preset.
@@ -262,15 +369,255 @@ export default function App() {
   // ponytail: fixed 250ms window; make it adaptive if refetch cost ever dominates.
   useEffect(() => {
     let pending: ReturnType<typeof setTimeout> | undefined;
-    const stop = watch(() => {
-      pending ??= setTimeout(() => {
-        pending = undefined;
-        setLive((n) => n + 1);
+    let scopeTreePending: ReturnType<typeof setTimeout> | undefined;
+    let aggregatePending: ReturnType<typeof setTimeout> | undefined;
+    let sharedPending: ReturnType<typeof setTimeout> | undefined;
+    let identityPending: ReturnType<typeof setTimeout> | undefined;
+    let fleetPending: ReturnType<typeof setTimeout> | undefined;
+    let packetPending: ReturnType<typeof setTimeout> | undefined;
+    let palettePending: ReturnType<typeof setTimeout> | undefined;
+    let savedViewsPending: ReturnType<typeof setTimeout> | undefined;
+    let boardsPending: ReturnType<typeof setTimeout> | undefined;
+    let sloStatsPending: ReturnType<typeof setTimeout> | undefined;
+    let activityPending: ReturnType<typeof setTimeout> | undefined;
+    let configSourcesPending: ReturnType<typeof setTimeout> | undefined;
+    let sourceStatusPending: ReturnType<typeof setTimeout> | undefined;
+    let sourceConfigPending = false;
+    const reconcileActivity = () => {
+      activityPending ??= setTimeout(() => {
+        activityPending = undefined;
+        setActivityReconcile((n) => n + 1);
       }, 250);
+    };
+    const stop = watch((event) => {
+      const knownEvent = !!event && (GRAPH_ITEM_EVENTS.has(event.kind) || NON_GRAPH_EVENTS.has(event.kind));
+      const unknownEvent = !!event && !knownEvent && !RESET_EVENTS.has(event.kind);
+      const unknownGraphChange = unknownEvent && Object.values(event.changes ?? {}).some((fields) =>
+        Object.hasOwn(fields, 'kind') || Object.hasOwn(fields, 'status'));
+      const unknownGraphFieldChange = unknownEvent && Object.values(event.changes ?? {}).some((fields) =>
+        Object.keys(fields).some((field) => field !== 'kind' && field !== 'status'));
+      let unclassifiedUnknownEvent = false;
+      let refreshShared = !knownEvent;
+      let refreshFleet = !knownEvent;
+      let refreshPacket = !knownEvent;
+      let refreshPalette = !knownEvent;
+      let refreshSavedViews = !knownEvent;
+      let refreshBoards = !knownEvent;
+      if (event) {
+        publishLiveMessage(event);
+        const singleTitleUpdate = isSingleTitleUpdate(event);
+        const nodes = event.nodes ?? [];
+        const unknownNodeIDs = new Set([
+          ...scopeTreeIDs.current,
+          ...identityNodeIDs.current,
+          ...knownFleetIDs.current,
+          ...knownSavedViewIDs.current,
+          ...knownBoardIDs.current,
+          ...(liveUi.current.selectedId ? [liveUi.current.selectedId] : []),
+        ]);
+        unclassifiedUnknownEvent = !!unknownEvent && (
+          unknownGraphFieldChange || event.truncated === true || event.nodeCount !== nodes.length || nodes.length === 0 ||
+          nodes.some((id) => !unknownNodeIDs.has(id) && !GRAPH_ENTITY_KINDS.has(String(event.changes?.[id]?.kind?.new)))
+        );
+        if (event.kind === 'progress') {
+          if (liveUi.current.selectedId && (nodes.includes(liveUi.current.selectedId) || event.truncated === true)) {
+            packetPending ??= setTimeout(() => {
+              packetPending = undefined;
+              setPacketLive((n) => n + 1);
+            }, 250);
+          }
+          return;
+        }
+        setTree((current) => applyPushedChanges(current, event));
+        setViews((current) => applyPushedChanges(current, event));
+        setBoards((current) => applyPushedChanges(current, event));
+        setSelected((current) => (current ? applyPushedChanges(current, event) : current));
+        if (event.kind === 'bootstrap' || event.kind === 'reset' || (singleTitleUpdate && liveUi.current.view === 'activity')) reconcileActivity();
+        if (event.kind === 'stats_snapshot' || event.kind === 'drill') return;
+        if (isConfigSourcesEvent(event)) {
+          if (liveUi.current.view === 'config') {
+            if (event.kind === 'source_config') sourceConfigPending = true;
+            configSourcesPending ??= setTimeout(() => {
+              configSourcesPending = undefined;
+              setConfigSourcesRevision((n) => n + 1);
+              if (sourceConfigPending) {
+                sourceConfigPending = false;
+                setSourceConfigRevision((n) => n + 1);
+              }
+            }, 250);
+          }
+          if (event.kind === 'source_status') {
+            sourceStatusPending ??= setTimeout(() => {
+              sourceStatusPending = undefined;
+              setSourceStatusRevision((n) => n + 1);
+            }, 250);
+          }
+          return;
+        }
+        if (event.kind === 'view') {
+          savedViewsPending ??= setTimeout(() => {
+            savedViewsPending = undefined;
+            setSavedViewsLive((n) => n + 1);
+          }, 250);
+          return;
+        }
+        const budgetTarget = sloBudgetTarget(event);
+        if (event.kind === 'slo_error_budget' && !budgetTarget) {
+          sloStatsPending ??= setTimeout(() => {
+            sloStatsPending = undefined;
+            setSloStatsLive((n) => n + 1);
+          }, 250);
+          return;
+        }
+        if (budgetTarget) {
+          const budgetWasLoaded = knownSloBudgetTargets.current.ids.has(budgetTarget);
+          if (event.changes?.[budgetTarget]?.['health.errorBudget'].new == null) {
+            knownSloBudgetTargets.current.ids.delete(budgetTarget);
+          }
+          if (liveUi.current.selectedId === budgetTarget) {
+            packetPending ??= setTimeout(() => {
+              packetPending = undefined;
+              setPacketLive((n) => n + 1);
+            }, 250);
+          }
+          if (!budgetWasLoaded) {
+            sloStatsPending ??= setTimeout(() => {
+              sloStatsPending = undefined;
+              setSloStatsLive((n) => n + 1);
+            }, 250);
+          }
+          return;
+        }
+        const titleChangedNode = singleTitleUpdate ? event.nodes?.[0] : undefined;
+        const addsScopeResource = nodes.some((id) =>
+          event.changes?.[id]?.kind?.new === 'Workspace' || event.changes?.[id]?.kind?.new === 'Repository');
+        const scopeTreeNeedsRefresh = unknownEvent
+          ? unclassifiedUnknownEvent || event.truncated === true || addsScopeResource || nodes.some((id) => scopeTreeIDs.current.has(id))
+          : titleChangedNode
+            ? scopeTreeIDs.current.has(titleChangedNode)
+            : mayChangeScopeTree(event, scopeTreeIDs.current);
+        if (scopeTreeNeedsRefresh) {
+          scopeTreePending ??= setTimeout(() => {
+            scopeTreePending = undefined;
+            setScopeTreeLive((n) => n + 1);
+          }, 250);
+        }
+        const assignmentIdentityChanged = (event.kind === 'claim' || event.kind === 'release-claim') &&
+          (!identityLoaded.current || nodes.some((id) => identityNodeIDs.current.has(id)));
+        if (assignmentIdentityChanged || IDENTITY_GRAPH_EVENTS.has(event.kind) &&
+          (!identityLoaded.current || event.truncated || event.nodeCount !== nodes.length || nodes.some((id) => identityNodeIDs.current.has(id)))) {
+          identityPending ??= setTimeout(() => {
+            identityPending = undefined;
+            setIdentityLive((n) => n + 1);
+          }, 250);
+        }
+        if (unknownEvent) {
+          refreshShared = unclassifiedUnknownEvent;
+          const addsFleetResource = nodes.some((id) =>
+            ['Machine', 'Runner', 'Pipeline', 'Job', 'Deployment', 'Incident'].includes(String(event.changes?.[id]?.kind?.new)));
+          refreshFleet = unclassifiedUnknownEvent || event.truncated === true || addsFleetResource || nodes.some((id) => knownFleetIDs.current.has(id));
+          refreshPacket = !!liveUi.current.selectedId &&
+            (nodes.includes(liveUi.current.selectedId) || event.truncated === true || unclassifiedUnknownEvent && liveUi.current.drawerOpen);
+          refreshPalette = liveUi.current.paletteOpen;
+          refreshSavedViews = unclassifiedUnknownEvent || nodes.some((id) => knownSavedViewIDs.current.has(id));
+          refreshBoards = unclassifiedUnknownEvent || nodes.some((id) => knownBoardIDs.current.has(id));
+          if (unclassifiedUnknownEvent || event.truncated === true || nodes.some((id) => identityNodeIDs.current.has(id))) {
+            identityPending ??= setTimeout(() => {
+              identityPending = undefined;
+              setIdentityLive((n) => n + 1);
+            }, 250);
+          }
+        }
+        if (canSkipEventReload(event, liveUi.current)) return;
+        if (NON_GRAPH_EVENTS.has(event.kind)) {
+          refreshFleet = FLEET_EVENTS.has(event.kind);
+          refreshPacket = event.kind !== 'machine_health' && !!liveUi.current.selectedId &&
+            (liveUi.current.drawerOpen || nodes.includes(liveUi.current.selectedId));
+          refreshPalette = event.kind !== 'machine_health' && liveUi.current.paletteOpen;
+        }
+        if (GRAPH_ITEM_EVENTS.has(event.kind)) {
+          refreshShared = false;
+          const changedNode = nodes[0] ?? '';
+          refreshFleet = !explicitlyNonFleetKinds(event) && (!singleTitleUpdate || ['dashboards', 'Machine', 'Runner', 'Pipeline'].includes(liveUi.current.view) ||
+            singleTitleUpdate && knownFleetIDs.current.has(changedNode) ||
+            nodes.includes(liveUi.current.selectedId ?? '') && ['Machine', 'Runner', 'Pipeline'].includes(liveUi.current.selectedKind ?? ''));
+          const adrChainChanged = liveUi.current.selectedKind === 'ADR' && (event.kind === 'add-edge' || event.kind === 'remove-edge');
+          refreshPacket = !!liveUi.current.selectedId && (liveUi.current.drawerOpen || (event.nodes?.includes(liveUi.current.selectedId) ?? false) || adrChainChanged);
+          refreshPalette = liveUi.current.paletteOpen;
+          refreshSavedViews = false;
+          refreshBoards = singleTitleUpdate
+            ? boardLoadsPending.current > 0 || knownBoardIDs.current.has(changedNode)
+            : !hasCompleteGraphFieldChanges(event) || !changedNode || event.changes?.[changedNode]?.kind?.new === 'View' ||
+              !boardsReady.current || boardLoadsPending.current > 0;
+        }
+      } else {
+        reconcileActivity();
+      }
+      if (!event || event.kind !== 'machine_health') {
+        pending ??= setTimeout(() => {
+          pending = undefined;
+          setLive((n) => n + 1);
+        }, 250);
+      }
+      if (event?.kind !== 'machine_health' && (!unknownEvent || unknownGraphChange || unclassifiedUnknownEvent) && (!event || event.kind !== 'title_update')) {
+        aggregatePending ??= setTimeout(() => {
+          aggregatePending = undefined;
+          setAggregateLive((n) => n + 1);
+        }, 250);
+      }
+      if (refreshShared) {
+        sharedPending ??= setTimeout(() => {
+          sharedPending = undefined;
+          setSharedLive((n) => n + 1);
+        }, 250);
+      }
+      if (refreshFleet) {
+        fleetPending ??= setTimeout(() => {
+          fleetPending = undefined;
+          setFleetLive((n) => n + 1);
+        }, 250);
+      }
+      if (refreshPacket) {
+        packetPending ??= setTimeout(() => {
+          packetPending = undefined;
+          setPacketLive((n) => n + 1);
+        }, 250);
+      }
+      if (refreshPalette) {
+        palettePending ??= setTimeout(() => {
+          palettePending = undefined;
+          setPaletteLive((n) => n + 1);
+        }, 250);
+      }
+      if (refreshSavedViews) {
+        savedViewsPending ??= setTimeout(() => {
+          savedViewsPending = undefined;
+          setSavedViewsLive((n) => n + 1);
+        }, 250);
+      }
+      if (refreshBoards) {
+        boardsPending ??= setTimeout(() => {
+          boardsPending = undefined;
+          setBoardsLive((n) => n + 1);
+        }, 250);
+      }
     });
     return () => {
       stop();
       clearTimeout(pending);
+      clearTimeout(scopeTreePending);
+      clearTimeout(aggregatePending);
+      clearTimeout(sharedPending);
+      clearTimeout(identityPending);
+      clearTimeout(fleetPending);
+      clearTimeout(packetPending);
+      clearTimeout(palettePending);
+      clearTimeout(savedViewsPending);
+      clearTimeout(boardsPending);
+      clearTimeout(sloStatsPending);
+      clearTimeout(activityPending);
+      clearTimeout(configSourcesPending);
+      clearTimeout(sourceStatusPending);
     };
   }, []);
 
@@ -295,6 +642,12 @@ export default function App() {
   const open = useCallback((it: Item | null, show = true) => {
     setSelected(it);
     setDrawerOpen(show && !!it);
+    if (it?.kind === 'Machine') {
+      if (lastSelectedMachine.current !== it.id) setFleetSelectionRevision((revision) => revision + 1);
+      lastSelectedMachine.current = it.id;
+    } else {
+      lastSelectedMachine.current = null;
+    }
   }, []);
   const changeScope = (sc: string) => {
     setScope(sc);
@@ -343,27 +696,64 @@ export default function App() {
   // The scope tree: every Workspace with the Repositories part-of it (one scoped lookup each), then
   // any Repository under no Workspace.
   useEffect(() => {
+    let current = true;
     Promise.all([getKind('Workspace'), getKind('Repository')])
       .then(async ([ws, repos]) => {
         const t = scopeTree(ws, repos, await Promise.all(ws.map((w) => getKind('Repository', w.id))));
+        if (!current) return;
         setTree(t);
         // A first visit (no scope chosen yet) opens on the first Workspace, as the design does; choosing
         // All workspaces is remembered like any other scope.
         const first = t.find((r) => r.kind === 'Workspace');
         if (first && localStorage.getItem('rice.scope') === null) setScope(first.id);
       })
-      .catch(() => setTree([ALL]));
-    // Merged, not replaced: a view saved before this answer lands stays listed.
+      .catch(() => current && setTree([ALL]));
+    return () => {
+      current = false;
+    };
+  }, [scopeTreeLive]);
+
+  useEffect(() => {
+    let current = true;
+    const requestedAt = viewWriteRevision.current;
     loadViews()
-      .then((vs) => setViews((saved) => [...vs.filter((v) => !saved.some((x) => x.id === v.id)), ...saved]))
-      .catch(() => setViews([]));
+      .then((vs) => {
+        if (!current) return;
+        const writes = [...viewWrites.current.values()].filter((write) => write.revision > requestedAt);
+        setViews(writes.length ? [...new Map([...vs, ...writes.map((write) => write.view)].map((view) => [view.id, view])).values()] : vs);
+      })
+      .catch(() => current && setViews([]));
+    return () => {
+      current = false;
+    };
+  }, [savedViewsLive]);
+
+  useEffect(() => {
+    let current = true;
+    boardLoadsPending.current++;
     loadBoards()
-      .then(setBoards)
-      .catch(() => setBoards([]));
-  }, []);
+      .then((bs) => {
+        if (!current) return;
+        knownBoardIDs.current = new Set(bs.map((board) => board.id));
+        boardsReady.current = true;
+        setBoards(bs);
+      })
+      .catch(() => {
+        if (!current) return;
+        boardsReady.current = false;
+        setBoards([]);
+      })
+      .finally(() => {
+        boardLoadsPending.current--;
+      });
+    return () => {
+      current = false;
+    };
+  }, [boardsLive]);
 
   // Each tree row's open-work count, all from one unscoped rollup (byScope), refreshed on live changes.
   // A request per row flooded the browser's connections at hundreds of repos and starved the drawer.
+  const treeScopeIDs = JSON.stringify(tree.map((row) => row.id));
   useEffect(() => {
     let current = true;
     getStats()
@@ -376,15 +766,26 @@ export default function App() {
     return () => {
       current = false;
     };
-  }, [tree, live]);
+  }, [treeScopeIDs, aggregateLive]);
 
-  const fleet = useLoad(getFleetHealth, [live], true);
+  const fleet = useLoad(getFleetHealth, [sharedLive, fleetLive, fleetSelectionRevision], true);
+  knownFleetIDs.current = new Set((fleet.data?.machines ?? []).flatMap(({ machine, runners, runnerState }) => [
+    machine.id,
+    ...(runners ?? []).map((runner) => runner.id),
+    ...Object.keys(runnerState),
+  ]));
   // Who the server attributes this session's writes to (GET /api/whoami).
-  const me = useLoad(whoami, [], true).data;
+  const me = useLoad(whoami, [sharedLive, identityLive], true).data;
+  identityNodeIDs.current = new Set([me?.person, ...(me?.memberships ?? []).map((membership) => membership.scope)].filter((id): id is string => !!id));
+  identityLoaded.current = me !== null;
   // Graph counts for the scope: the rail's counts and the Dashboards tiles. A live refresh keeps the
   // counts on screen; a scope change drops them, since each answer is tagged with its scope.
-  const stats = useLoad(() => getStats(scope).then((d) => ({ scope, d })), [scope, live], true);
+  const stats = useLoad(() => getStats(scope).then((d) => ({ scope, d })), [scope, aggregateLive, sourceStatusRevision, sloStatsLive], true);
   const st = stats.data?.scope === scope ? stats.data.d : null;
+  if (knownSloBudgetTargets.current.scope !== scope) {
+    knownSloBudgetTargets.current = { scope, ids: new Set() };
+  }
+  for (const budget of st?.errorBudgets ?? []) knownSloBudgetTargets.current.ids.add(budget.target);
   const countFor = (n: Nav) => (n.id === 'frontier' ? st?.frontierSize : n.kind && st ? countOf(st.byKind, n.kind) : undefined);
 
   const nav = allNav.find((n) => n.id === view) ?? NAV[0];
@@ -406,9 +807,9 @@ export default function App() {
   const created = () => setLive((n) => n + 1);
   const createFor = (v: string) =>
     v === 'releases' ? (
-      <NewItem kind="Release" scope={scope} onCreated={created} />
+      <NewItem kind="Release" scope={scope} reload={live} onCreated={created} />
     ) : v === 'Issue' || v === 'Plan' || v === 'ADR' ? (
-      <NewItem kind={v} scope={scope} onCreated={created} />
+      <NewItem kind={v} scope={scope} reload={live} onCreated={created} />
     ) : v === 'incidents' ? (
       <DeclareIncident scope={scope} onDeclared={created} />
     ) : undefined;
@@ -418,7 +819,7 @@ export default function App() {
   // workspaces, on the most connected nodes (never one arbitrary first Workspace or Repository, which on a
   // live graph was often isolated); a scope change starts it afresh (keyed), while opening a node's
   // packet from it leaves the centre where it is.
-  if (view === 'graph') body = <GraphExplorer key={scope} rootId={selected?.id ?? scope} scope={scope} onOpen={(it) => open(it)} />;
+  if (view === 'graph') body = <GraphExplorer key={scope} rootId={selected?.id ?? scope} scope={scope} reload={live} onOpen={(it) => open(it)} />;
   else if (view === 'dashboards')
     body = (
       <Dashboards
@@ -427,6 +828,7 @@ export default function App() {
         fleet={fleet.data}
         scopeTitle={scopeTitle}
         scope={scope}
+        reload={live}
         onOpen={(it) => open(it)}
         onDrill={(v, f) => {
           setDrill(f ? { view: v, filter: f } : null);
@@ -435,13 +837,13 @@ export default function App() {
       />
     );
   else if (view === 'Machine' || view === 'Runner' || view === 'Pipeline')
-    body = <FleetView kind={view} fleet={fleet.data} error={fleet.error} scope={scope} onOpen={(it) => open(it)} selectedId={selected?.id} me={me} />;
-  else if (view === 'config') body = <Config />;
-  else if (view === 'access') body = <Access scope={scope} scopeTitle={scopeTitle} me={me} />;
-  else if (view === 'activity') body = <Activity key={param('actor')} reload={live} onOpen={(it) => open(it)} actor={param('actor')} />;
+    body = <FleetView kind={view} fleet={fleet.data} error={fleet.error} scope={scope} reload={live} onOpen={(it) => open(it)} selectedId={selected?.id} me={me} />;
+  else if (view === 'config') body = <Config reload={live} sourcesReload={configSourcesRevision} sourcesConfigReload={sourceConfigRevision} />;
+  else if (view === 'access') body = <Access scope={scope} scopeTitle={scopeTitle} me={me} reload={live} />;
+  else if (view === 'activity') body = <Activity key={param('actor')} reconcile={activityReconcile} onOpen={(it) => open(it)} actor={param('actor')} />;
   else if (view === 'search')
-    body = <SearchView key={param('q')} q={param('q')} onQuery={(q) => go('search', { q })} search={search} scopeTitle={scopeTitle} selectedId={selected?.id} onSelect={open} />;
-  else if (view === 'order') body = <Order scope={scope} onSelect={(it) => open(it)} />;
+    body = <SearchView key={param('q')} q={param('q')} reload={live} onQuery={(q) => go('search', { q })} search={search} scopeTitle={scopeTitle} selectedId={selected?.id} onSelect={open} />;
+  else if (view === 'order') body = <Order scope={scope} reload={live} onSelect={(it) => open(it)} />;
   else if (load)
     body = (
       // Keyed by view and scope: moving there starts fresh (filter, keyboard row); a live refresh
@@ -469,7 +871,11 @@ export default function App() {
             base={baseOf(nav.id, nav.view)}
             scope={nav.view?.scope ?? scope}
             filter={filter}
-            onSaved={(v) => setViews((vs) => [...vs.filter((x) => x.id !== v.id), v])}
+            onSaved={(v) => {
+              const revision = ++viewWriteRevision.current;
+              viewWrites.current.set(v.id, { revision, view: v });
+              setViews((vs) => [...vs.filter((x) => x.id !== v.id), v]);
+            }}
           />
         )}
       </>
@@ -483,7 +889,7 @@ export default function App() {
   const packet = selected ? (
     // Keyed by id: another item starts the drawer clean, with no draft carried over.
     selected.kind === 'Release' ? (
-      <ReleaseView key={selected.id} id={selected.id} onOpen={(it) => open(it)} />
+      <ReleaseView key={selected.id} id={selected.id} reload={packetLive} onOpen={(it) => open(it)} />
     ) : (
       <>
         <ContextPanel
@@ -492,7 +898,7 @@ export default function App() {
           onOpen={(it) => open(it)}
           me={me?.person ?? ''}
           why={runnerWhy}
-          reload={live}
+          reload={packetLive}
           // A node page action: scope to the node, or go to a view (the graph keeps the selection).
           onGo={(v, params) => (v === 'scope' ? changeScope(params?.id ?? '') : go(v, params))}
         />
@@ -506,7 +912,7 @@ export default function App() {
   return (
     <div {...stylex.props(s.app, pref.theme === 'terminal' && s.withStatus)}>
       <IconSprite />
-      <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} search={search} onPick={(it) => open(it)} scopes={tree} onScope={changeScope} suggest={suggest} onSeeAll={(q) => go('search', { q })} />
+      <Palette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} search={search} onPick={(it) => open(it)} scopes={tree} onScope={changeScope} suggest={suggest} reload={paletteLive} onSeeAll={(q) => go('search', { q })} />
       <TopBar
         crumbs={crumbsOf(tree, scope)}
         onScope={changeScope}

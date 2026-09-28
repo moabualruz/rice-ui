@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import {
   MetricsNotConfigured,
+  SimilarityNotConfigured,
   addSource,
   removeSource,
   sourceRepos,
@@ -33,11 +34,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 // stubFetch answers every call with body (JSON) and status, recording the path+query and the request.
 function stubFetch(body: unknown, status = 200) {
-  const calls: { path: string; req: Request | undefined }[] = [];
+  const calls: { path: string; req: Request | undefined; init?: RequestInit }[] = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      calls.push({ path: pathOf(input), req: input instanceof Request ? input : new Request(`http://localhost${pathOf(input)}`, init) });
+      calls.push({ path: pathOf(input), req: input instanceof Request ? input : new Request(`http://localhost${pathOf(input)}`, init), init });
       return new Response(typeof body === 'string' ? body : JSON.stringify(body), { status });
     }),
   );
@@ -48,6 +49,7 @@ test('getFrontier unwraps the items array', async () => {
   const calls = stubFetch({ items: [{ id: 'a' }] });
   expect(await getFrontier()).toEqual([{ id: 'a' }]);
   expect(calls.map((c) => c.path)).toEqual(['/api/frontier']);
+  expect(calls[0].init?.cache).toBe('no-store');
 });
 
 test('getFrontier scopes the query and defaults missing items to empty', async () => {
@@ -144,18 +146,27 @@ test('saveView posts the one view as the signed-in user, with no key, and surfac
   expect(await calls[0].req?.json()).toEqual(v);
 });
 
-// forge_hits is sync telemetry (a request count, about two a second on a live fleet of 294 sources), not
-// a graph change: letting it through refetched every open view and restarted a loading drawer forever.
-test('watch fires on every change event (any kind but forge_hits telemetry) and is a no-op without EventSource', () => {
+// forge_hits is high-volume sync telemetry. It reaches Activity directly without refetching every view.
+test('watch passes versioned pushed data including forge_hits, reconciles unknown messages, and closes', () => {
   expect(typeof EventSource).toBe('undefined');
-  expect(watch(() => {})).toBeTypeOf('function');
+  const unsupported = vi.fn();
+  const stopUnsupported = watch(unsupported);
+  expect(stopUnsupported).toBeTypeOf('function');
+  expect(unsupported).toHaveBeenCalledWith(null);
+  stopUnsupported();
 
-  let source: { onmessage: ((e: unknown) => void) | null } | undefined;
+  let source: {
+    onmessage: ((e: unknown) => void) | null;
+    onopen: (() => void) | null;
+    onerror: (() => void) | null;
+  } | undefined;
   const close = vi.fn();
   vi.stubGlobal(
     'EventSource',
     class {
       onmessage: ((e: unknown) => void) | null = null;
+      onopen: (() => void) | null = null;
+      onerror: (() => void) | null = null;
       constructor() {
         source = this;
       }
@@ -164,13 +175,139 @@ test('watch fires on every change event (any kind but forge_hits telemetry) and 
   );
   const onEvent = vi.fn();
   const stop = watch(onEvent);
-  source!.onmessage!({ data: '{"kind":"set-status"}' });
-  source!.onmessage!({ data: '{"kind":"a-kind-added-later"}' });
-  source!.onmessage!({ data: '{"kind":"forge_hits","summary":"github:o/r 1 0 0"}' });
+  source!.onopen!(); // the first healthy connection needs no extra snapshot
+  const change = { schemaVersion: 1, cursor: 7, id: 7, ts: '2026-09-26T00:00:00Z', kind: 'set-status', summary: 'status changed', changes: { 'iss/1': { status: { old: 'open', new: 'resolved' } } } };
+  source!.onmessage!({ data: JSON.stringify(change) });
+  source!.onmessage!({ data: JSON.stringify({ ...change, cursor: 8, id: 8, kind: 'a-kind-added-later' }) });
+  const telemetry = { schemaVersion: 1, cursor: 9, id: 9, ts: '2026-09-26T00:00:01Z', kind: 'forge_hits', summary: 'github:o/r 1 0 0' };
+  source!.onmessage!({ data: JSON.stringify(telemetry) });
   source!.onmessage!({ data: 'not json' });
-  expect(onEvent).toHaveBeenCalledTimes(3);
+  source!.onmessage!({ data: JSON.stringify({ ...change, cursor: 10, id: 10, changes: { 'iss/1': { status: null } } }) });
+  source!.onerror!();
+  source!.onerror!(); // one reconciliation per disconnected period
+  source!.onopen!(); // EventSource reconnects and replays from Last-Event-ID
+  expect(onEvent).toHaveBeenCalledTimes(7);
+  expect(onEvent).toHaveBeenNthCalledWith(1, change);
+  expect(onEvent).toHaveBeenNthCalledWith(2, expect.objectContaining({ kind: 'a-kind-added-later' }));
+  expect(onEvent).toHaveBeenNthCalledWith(3, telemetry);
+  expect(onEvent).toHaveBeenNthCalledWith(4, null);
+  expect(onEvent).toHaveBeenNthCalledWith(5, null);
+  expect(onEvent).toHaveBeenNthCalledWith(6, null);
+  expect(onEvent).toHaveBeenNthCalledWith(7, null);
   stop();
   expect(close).toHaveBeenCalled();
+});
+
+test('snapshot recovery backs off only while the event stream is disconnected', async () => {
+  vi.useFakeTimers();
+  try {
+    let source: { onopen: (() => void) | null; onerror: (() => void) | null } | undefined;
+    vi.stubGlobal(
+      'EventSource',
+      class {
+        onopen: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        onmessage: ((e: unknown) => void) | null = null;
+        constructor() {
+          source = this;
+        }
+        close() {}
+      },
+    );
+    const onEvent = vi.fn();
+    const stop = watch(onEvent);
+
+    source!.onopen!(); // healthy initial connection does not poll
+    expect(onEvent).not.toHaveBeenCalled();
+    source!.onerror!();
+    source!.onerror!(); // repeated browser retries do not reset the backoff
+    expect(onEvent).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(999);
+    expect(onEvent).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(onEvent).toHaveBeenCalledTimes(2);
+
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(onEvent).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(onEvent).toHaveBeenCalledTimes(3);
+
+    source!.onopen!(); // reconnect resumes push and cancels fallback reads
+    expect(onEvent).toHaveBeenCalledTimes(4);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(onEvent).toHaveBeenCalledTimes(4);
+    stop();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('watch reconciles on a later open even when EventSource did not report an error', () => {
+  let source: { onopen: (() => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onopen: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    onmessage: ((e: unknown) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  const onEvent = vi.fn();
+  const stop = watch(onEvent);
+
+  source!.onopen!();
+  expect(onEvent).not.toHaveBeenCalled();
+  source!.onopen!();
+  expect(onEvent).toHaveBeenCalledExactlyOnceWith(null);
+
+  stop();
+});
+
+test('watch skips focus and resume reconciliation while healthy, and keeps it while disconnected', () => {
+  let source: { onopen: (() => void) | null; onerror: (() => void) | null } | undefined;
+  const documentListeners = new Map<string, EventListener>();
+  const windowListeners = new Map<string, EventListener>();
+  vi.stubGlobal('document', {
+    visibilityState: 'hidden',
+    addEventListener: vi.fn((type: string, listener: EventListener) => documentListeners.set(type, listener)),
+    removeEventListener: vi.fn((type: string) => documentListeners.delete(type)),
+  });
+  vi.stubGlobal('window', {
+    addEventListener: vi.fn((type: string, listener: EventListener) => windowListeners.set(type, listener)),
+    removeEventListener: vi.fn((type: string) => windowListeners.delete(type)),
+  });
+  vi.stubGlobal('EventSource', class {
+    onopen: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    onmessage: ((e: unknown) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  const onEvent = vi.fn();
+  const stop = watch(onEvent);
+  source!.onopen!();
+  expect(onEvent).not.toHaveBeenCalled();
+
+  expect(documentListeners.get('visibilitychange')).toBeTypeOf('function');
+  expect(windowListeners.get('pageshow')).toBeTypeOf('function');
+  documentListeners.get('visibilitychange')!(new Event('visibilitychange'));
+  expect(onEvent).not.toHaveBeenCalled();
+  (document as unknown as { visibilityState: string }).visibilityState = 'visible';
+  documentListeners.get('visibilitychange')!(new Event('visibilitychange'));
+  windowListeners.get('pageshow')!(new Event('pageshow'));
+  expect(onEvent).not.toHaveBeenCalled();
+
+  source!.onerror!();
+  documentListeners.get('visibilitychange')!(new Event('visibilitychange'));
+  windowListeners.get('pageshow')!(new Event('pageshow'));
+  expect(onEvent).toHaveBeenCalledTimes(3);
+  expect(onEvent).toHaveBeenNthCalledWith(1, null);
+  expect(onEvent).toHaveBeenNthCalledWith(2, null);
+  expect(onEvent).toHaveBeenNthCalledWith(3, null);
+
+  stop();
+  expect(document.removeEventListener).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
+  expect(window.removeEventListener).toHaveBeenCalledWith('pageshow', expect.any(Function));
 });
 
 test('getMetricsRange asks for an explicit window ending now', async () => {
@@ -193,7 +330,7 @@ test('getSimilar asks /api/similar by id, tolerates a null list, and names a 503
   expect(await getSimilar('iss/1', 5)).toEqual([]);
   expect(calls[0].path).toBe('/api/similar?id=iss%2F1&k=5');
   stubFetch('off', 503);
-  await expect(getSimilar('iss/1')).rejects.toThrow('similar request failed: 503');
+  await expect(getSimilar('iss/1')).rejects.toBeInstanceOf(SimilarityNotConfigured);
 });
 
 test('getGraph names a missing node on 404, fails on any other error, and fills null lists', async () => {

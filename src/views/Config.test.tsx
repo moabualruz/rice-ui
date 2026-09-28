@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { Config } from './Config';
 import type { DepStatus, Settings } from '../lib/api';
+import { publishLiveMessage } from '../lib/live';
 
 const settings: Settings = {
   mode: 'solo',
@@ -87,6 +88,44 @@ test('a refused runtime save shows the server reason', async () => {
   fireEvent.change(key(), { target: { value: 'k' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('config save failed: 401 bad key'));
+});
+
+test('a live refresh keeps edited runtime fields and applies unrelated server changes', async () => {
+  const remote = { ...settings, addr: ':8181', isolation: 'isolated' };
+  const load = vi.fn().mockResolvedValueOnce(settings).mockResolvedValueOnce(remote);
+  const loadDeps = vi.fn(async () => deps);
+  const loadHealth = vi.fn(async () => ({ sources: [] }));
+  const props = { load, loadDeps, loadHealth };
+  const { rerender } = render(<Config {...props} reload={0} />);
+
+  const address = await screen.findByLabelText('Address');
+  fireEvent.change(address, { target: { value: ':9090' } });
+  rerender(<Config {...props} reload={1} />);
+
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  expect(screen.getByLabelText('Address')).toHaveValue(':9090');
+  expect(screen.getByLabelText('Isolation')).toHaveValue('isolated');
+});
+
+test('a pushed saved-view change refreshes the configuration view list', async () => {
+  const remote: Settings = { ...settings, views: [...settings.views, { id: 'team', title: 'Team', op: 'frontier', scope: 'ws:b', status: 'Ready' }] };
+  const load = vi.fn().mockResolvedValueOnce(settings).mockResolvedValueOnce(remote);
+  render(<Config load={load} loadDeps={async () => []} />);
+  await screen.findByRole('table', { name: 'Saved views' });
+
+  act(() => publishLiveMessage({
+    schemaVersion: 1,
+    cursor: 5,
+    id: 5,
+    ts: '2026-09-26T10:00:00Z',
+    kind: 'view',
+    summary: 'saved view changed',
+    actor: 'person/alice',
+    nodes: ['view/team'],
+  }));
+
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  expect(await screen.findByRole('table', { name: 'Saved views' })).toHaveTextContent('Teamfrontier');
 });
 
 const health = async () => ({

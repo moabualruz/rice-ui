@@ -448,3 +448,40 @@ test('a live change reloads the open packet in place', async () => {
   await waitFor(() => expect(screen.getByLabelText('Item fields')).toHaveTextContent('Claimed'));
   expect(load).toHaveBeenCalledTimes(2);
 });
+
+test('a live change refreshes history, people and similar items inside the open packet', async () => {
+  let historyCalls = 0;
+  const history = vi.fn(async (): Promise<ChangeEvent[]> => {
+    historyCalls++;
+    return historyCalls === 1 ? [] : [{ id: 2, ts: '2026-09-23T10:11:12Z', kind: 'set-status', actor: 'ana', nodes: ['iss/1'], summary: '' }];
+  });
+  let peopleCalls = 0;
+  const people = vi.fn(async () => [
+    it_('person/mkh', 'Person', 'mkh', 'active'),
+    it_('person/ana', 'Person', 'Ana', 'active'),
+    ...(++peopleCalls > 1 ? [it_('person/zoe', 'Person', 'Zoe', 'active')] : []),
+  ]);
+  let similarCalls = 0;
+  const similar = vi.fn(async () => [{ item: it_('iss/9', 'Issue', ++similarCalls === 1 ? 'old match' : 'new match'), score: 0.9 }]);
+  const write = vi.fn(async (_m: Mutation[]) => ({}));
+  const view = (reload: number) => panel({ reload, history, people, similar, write });
+  const { rerender } = render(view(0));
+  await screen.findByText('old match');
+  expect(within(section('History')).getByText('No recorded changes.')).toBeInTheDocument();
+
+  rerender(view(1));
+  await screen.findByText('new match');
+  await waitFor(() => expect(within(screen.getByRole('list', { name: 'History' })).getByRole('listitem')).toHaveTextContent('ana set-status'));
+  expect(history).toHaveBeenCalledTimes(2);
+  expect(people).toHaveBeenCalledTimes(2);
+  expect(similar).toHaveBeenCalledTimes(2);
+
+  fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'zoe' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Assign' }));
+  await waitFor(() =>
+    expect(write).toHaveBeenCalledWith([
+      { op: 'remove-edge', src: 'iss/1', dst: 'person/mkh', rel: 'assigned-to' },
+      { op: 'add-edge', src: 'iss/1', dst: 'person/zoe', rel: 'assigned-to' },
+    ]),
+  );
+});
