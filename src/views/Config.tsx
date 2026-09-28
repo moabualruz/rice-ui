@@ -33,6 +33,11 @@ const RUNTIME = [
   ['addr', 'Address'],
   ['storePath', 'Store'],
 ] as const;
+const RETENTION = [
+  ['snapshots', 'Snapshots'],
+  ['events', 'Events'],
+  ['metrics', 'Metrics'],
+] as const;
 const KINDS = ['github', 'gitlab', 'vikunja', 'declarative', 'gitea', 'forgejo'];
 const blank = { name: '', kind: 'github', repo: '', endpoint: '', priority: '', releaseNotes: true, npmRegistryEndpoint: '', npmRegistryTokenEnv: '', npmRegistryRequestsPerDay: '' };
 const blankWs = { name: '', repos: '', superproject: '', tenant: '' };
@@ -101,6 +106,7 @@ export function Config({
   const [draft, setDraft] = useState<Settings | null>(null);
   const [token, setToken] = useState('');
   const [runMsg, setRunMsg] = useState<Msg>(null);
+  const [retMsg, setRetMsg] = useState<Msg>(null);
   const [srcMsg, setSrcMsg] = useState<Msg>(null);
   const [wsMsg, setWsMsg] = useState<Msg>(null);
   const [addWs, setAddWs] = useState(blankWs);
@@ -169,10 +175,22 @@ export function Config({
     const patch = Object.fromEntries(RUNTIME.filter(([k]) => draft[k] !== cfg[k]).map(([k]) => [k, draft[k]]));
     save(patch, token)
       .then(() => {
-        setCfg(draft);
+        setCfg({ ...cfg, ...patch });
         setRunMsg({ ok: true, text: 'Saved; runtime fields apply on the next restart.' });
       })
       .catch(fail(setRunMsg));
+  };
+  const saveRetention = (e: React.FormEvent) => {
+    e.preventDefault();
+    const retention = draft.retention;
+    if (!retention) return;
+    setRetMsg(null);
+    save({ retention }, token)
+      .then(() => {
+        setCfg({ ...cfg, retention });
+        setRetMsg({ ok: true, text: 'Saved retention.' });
+      })
+      .catch(fail(setRetMsg));
   };
   const srcDone = (text: string, sources: SourceInfo[]) => {
     setCfg({ ...cfg, sources });
@@ -250,6 +268,7 @@ export function Config({
   const shownWs = declared ? cfg.workspaces : cfg.defaultWorkspaces;
   const locked = !token;
   const lockHint = locked ? 'Enter the admin key first' : undefined;
+  const retention = draft.retention;
 
   return (
     <>
@@ -283,6 +302,26 @@ export function Config({
         </form>
         {note(runMsg)}
       </section>
+
+      {retention && (
+        <section {...stylex.props(s.section)} aria-labelledby="cfg-retention">
+          <h2 id="cfg-retention" {...stylex.props(s.h2)}>
+            Retention
+          </h2>
+          <form aria-label="Edit retention" onSubmit={saveRetention} {...stylex.props(s.form)}>
+            {RETENTION.map(([key, label]) => (
+              <label key={key} {...stylex.props(s.field)}>
+                {label}
+                <input value={retention[key]} onChange={(e) => setDraft({ ...draft, retention: { ...retention, [key]: e.target.value } })} {...stylex.props(x.input)} />
+              </label>
+            ))}
+            <Button type="submit" variant="primary" disabled={locked} title={lockHint}>
+              Save retention
+            </Button>
+          </form>
+          {note(retMsg)}
+        </section>
+      )}
 
       <section {...stylex.props(s.section)} aria-labelledby="cfg-src">
         <h2 id="cfg-src" {...stylex.props(s.h2)}>

@@ -18,7 +18,9 @@ export type Related = S['Related'];
 export type DocLink = S['DocLink'];
 // Context.source names the Source a mirrored item syncs from; it owns the item's title, status,
 // priority and assignee, so those are edited there, not here (ADR-0018). Absent for items rice-observe owns.
-export type Context = Filled<S['Context']>;
+export type Context = Filled<S['Context']> & {
+  stackTrace: NonNullable<S['Context']['stackTrace']>;
+};
 export type GraphEdge = S['GraphEdge'];
 export type Graph = Filled<S['Graph']>;
 // NoteSection is one Keep a Changelog section of release notes: the shipped items filed under it, or
@@ -111,6 +113,7 @@ export async function getContext(id: string): Promise<Context> {
     links: body.links ?? [],
     steps: body.steps ?? [],
     gather: body.gather ?? [],
+    stackTrace: (body as Context).stackTrace ?? [],
   };
 }
 

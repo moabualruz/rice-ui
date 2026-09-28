@@ -438,6 +438,25 @@ export function ContextPanel({
         </p>
       )}
       {ctx.body && <p {...stylex.props(s.body)}>{ctx.body}</p>}
+      {it.kind === 'Failure' && ctx.stackTrace.length > 0 && (
+        <section {...stylex.props(s.pk)} aria-label="Stack trace">
+          <h3 {...stylex.props(x.caps, s.h3)}>
+            Stack trace <span {...stylex.props(x.n, s.h3n)}>{ctx.stackTrace.length}</span>
+          </h3>
+          <ol aria-label="Stack frames" {...stylex.props(s.steps)}>
+            {ctx.stackTrace.map((frame, i) => (
+              <li key={`${frame.filename}:${frame.line}:${i}`} {...stylex.props(s.step)}>
+                <span {...stylex.props(s.stepN)} aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span {...stylex.props(s.stepT)}>
+                  <code {...stylex.props(x.mono)}>{frame.function}</code> at <code {...stylex.props(x.mono)}>{frame.filename}:{frame.line}</code>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       <dl {...stylex.props(s.props)} aria-label="Item fields">
         {fields.map(([k, v]) => (
           <div key={k} style={{ display: 'contents' }}>

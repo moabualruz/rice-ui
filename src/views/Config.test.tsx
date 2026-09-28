@@ -14,6 +14,7 @@ const settings: Settings = {
   views: [{ id: 'mine', title: 'Mine', op: 'frontier', scope: 'ws:a', status: 'Ready' }],
   workspaces: [],
   defaultWorkspaces: [{ name: 'acme', repos: ['github:acme/*'] }],
+  retention: { snapshots: '27w', events: 'off', metrics: '90d' },
 };
 const deps: DepStatus[] = [
   { capability: 'search', chosen: 'fts5', mode: 'auto', reason: 'built in', external: false, failed: false },
@@ -42,11 +43,12 @@ test('empty sources, SLOs and views say where to add them; a missing capability 
 });
 
 test('a caller who may not read the config reads a notice, not empty sections', async () => {
-  const restricted: Settings = { ...settings, mode: 'team', addr: '', storePath: '', sources: [], slos: [], defaultWorkspaces: [], restricted: true };
+  const restricted: Settings = { ...settings, mode: 'team', addr: '', storePath: '', sources: [], slos: [], defaultWorkspaces: [], retention: undefined, restricted: true };
   render(<Config load={async () => restricted} loadDeps={async () => []} loadHealth={async () => ({ sources: [] })} />);
   expect(await screen.findByText('Config is for admins')).toBeInTheDocument();
   expect(screen.getByText(/This team deployment shows its configuration to admins and owners of a tenant/)).toBeInTheDocument();
   expect(screen.queryByLabelText('Mode')).not.toBeInTheDocument();
+  expect(screen.queryByRole('form', { name: 'Edit retention' })).not.toBeInTheDocument();
   expect(screen.queryByLabelText('Admin key', { selector: 'input' })).not.toBeInTheDocument();
 });
 
@@ -76,6 +78,28 @@ test('saves only the changed runtime keys with the admin key, which is never sto
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('apply on the next restart'));
   expect(save).toHaveBeenCalledWith({ addr: ':9090' }, 'k3y');
   expect(JSON.stringify(localStorage)).not.toContain('k3y');
+});
+
+test('retention periods are editable and saved as one admin-only settings patch', async () => {
+  const save = vi.fn(async () => settings);
+  render(<Config load={async () => settings} loadDeps={async () => []} save={save} />);
+  const form = await screen.findByRole('form', { name: 'Edit retention' });
+  const snapshots = within(form).getByLabelText('Snapshots');
+  const events = within(form).getByLabelText('Events');
+  const metrics = within(form).getByLabelText('Metrics');
+  expect(snapshots).toHaveValue('27w');
+  expect(events).toHaveValue('off');
+  expect(metrics).toHaveValue('90d');
+  const saveButton = within(form).getByRole('button', { name: 'Save retention' });
+  expect(saveButton).toBeDisabled();
+
+  fireEvent.change(key(), { target: { value: 'admin-key' } });
+  fireEvent.change(snapshots, { target: { value: '12w' } });
+  fireEvent.change(events, { target: { value: '14d' } });
+  fireEvent.change(metrics, { target: { value: '120d' } });
+  fireEvent.click(saveButton);
+  await waitFor(() => expect(save).toHaveBeenCalledWith({ retention: { snapshots: '12w', events: '14d', metrics: '120d' } }, 'admin-key'));
+  expect(await screen.findByRole('status')).toHaveTextContent('Saved retention.');
 });
 
 test('a refused runtime save shows the server reason', async () => {
@@ -261,6 +285,7 @@ test('Add source sends the priority labels typed as label=P pairs', async () => 
   fireEvent.change(within(form).getByLabelText(/^Priority labels/), { target: { value: ' bug = P1, needs-triage=P3 ,' } });
   fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
   expect(add).toHaveBeenCalledWith({ name: 'gh2', kind: 'github', repo: 'acme/web', priorityLabels: { bug: 'P1', 'needs-triage': 'P3' } }, '', 'k');
+  await screen.findByRole('status');
 });
 
 test('Add source configures an npm registry and names its token env without storing a token value', async () => {
@@ -278,6 +303,7 @@ test('Add source configures an npm registry and names its token env without stor
     name: 'gh2', kind: 'github', repo: 'acme/web',
     npmRegistry: { endpoint: 'https://registry.example/npm', tokenEnv: 'RICE_SOURCE_GH2_NPM_REGISTRY_TOKEN', requestsPerDay: 250 },
   }, '', 'k');
+  await screen.findByRole('status');
 });
 
 // Release bodies are kept as forge release notes by default (sources[].releaseNotes, ADR-0029):
@@ -297,6 +323,7 @@ test.each([
   if (!keepNotes) fireEvent.click(box);
   fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
   expect(add).toHaveBeenCalledWith({ name: 'gh2', kind, repo: 'acme/web', ...(!keepNotes && { releaseNotes: false }) }, '', 'k');
+  await screen.findByRole('status');
   fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: 'vikunja' } });
   expect(within(form).queryByRole('checkbox', { name: /release bodies as notes/i })).toBeNull();
 });

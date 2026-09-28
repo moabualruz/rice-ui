@@ -22,6 +22,7 @@ const ctx: Context = {
   links: [{ url: 'https://wiki.example/runbook', title: 'Runbook', source: 'outline' }],
   steps: [],
   gather: [],
+  stackTrace: [],
 };
 const people = async () => [it_('person/mkh', 'Person', 'mkh', 'active'), it_('person/ana', 'Person', 'Ana', 'active')];
 const noHistory = async (): Promise<ChangeEvent[]> => [];
@@ -41,6 +42,28 @@ test('the packet leads with its kind, id and title, then the contract fields by 
   expect(fields).toHaveTextContent('P1');
 });
 
+test('a Failure packet renders its visible stack frames', async () => {
+  const failure: Context = {
+    item: it_('fail/1', 'Failure', 'go test failed'),
+    blockers: [],
+    related: [],
+    links: [],
+    steps: [],
+    gather: [],
+    stackTrace: [
+      { filename: 'internal/sentry/stack.go', function: 'runFailure', line: 42 },
+      { filename: 'runtime/asm_arm64.s', function: 'goexit', line: 123 },
+    ],
+  };
+  render(panel({ id: 'fail/1', load: async () => failure }));
+  const frames = await screen.findByRole('region', { name: 'Stack trace' });
+  expect(within(frames).getAllByRole('listitem')).toHaveLength(2);
+  expect(frames).toHaveTextContent('runFailure');
+  expect(frames).toHaveTextContent('internal/sentry/stack.go:42');
+  expect(frames).toHaveTextContent('goexit');
+  expect(frames).toHaveTextContent('runtime/asm_arm64.s:123');
+});
+
 test('blockedBy and unblocks are id chips that open the item', async () => {
   const onOpen = vi.fn();
   render(panel({ onOpen }));
@@ -51,7 +74,7 @@ test('blockedBy and unblocks are id chips that open the item', async () => {
 });
 
 test('with no edges the chips read none, and an unblocks count without edges is printed', async () => {
-  const bare: Context = { item: it_('x', 'Issue', 'bare', 'open', { unblocks: 3 }), blockers: [], related: [], links: [], steps: [], gather: [] };
+  const bare: Context = { item: it_('x', 'Issue', 'bare', 'open', { unblocks: 3 }), blockers: [], related: [], links: [], steps: [], gather: [], stackTrace: [] };
   render(panel({ load: async () => bare }));
   const fields = await screen.findByLabelText('Item fields');
   expect(within(fields).getByText('[] none')).toBeInTheDocument();
@@ -101,7 +124,7 @@ test('Copy packet JSON copies the six contract fields', async () => {
 
 test('a ready item can be grabbed by the known user; a blocked one says why not', async () => {
   const claim = vi.fn(async () => ({}));
-  const ready: Context = { item: it_('r', 'Issue', 'ready one'), blockers: [], related: [], links: [], steps: [], gather: [] };
+  const ready: Context = { item: it_('r', 'Issue', 'ready one'), blockers: [], related: [], links: [], steps: [], gather: [], stackTrace: [] };
   const { unmount } = render(panel({ load: async () => ready, claim }));
   expect(await screen.findByRole('button', { name: 'Grab this item' })).toBeDisabled();
   unmount();
@@ -123,7 +146,7 @@ test('an incident offers its lifecycle actions, and a refused one shows the reas
   const act_ = vi.fn(async () => {
     throw new Error('incident ack failed: 400 already acknowledged');
   });
-  const inc: Context = { item: it_('inc/1', 'Incident', 'api down'), blockers: [], related: [], links: [], steps: [], gather: [] };
+  const inc: Context = { item: it_('inc/1', 'Incident', 'api down'), blockers: [], related: [], links: [], steps: [], gather: [], stackTrace: [] };
   render(panel({ load: async () => inc, act: act_ }));
   await screen.findByText('api down', { selector: 'h2' });
   expect(screen.queryByLabelText('Status')).toBeNull();
@@ -136,14 +159,14 @@ test('an incident offers its lifecycle actions, and a refused one shows the reas
 
 test('a resolved incident can start its postmortem or reopen', async () => {
   const act_ = vi.fn(async () => ({}));
-  render(panel({ load: async () => ({ item: it_('inc/1', 'Incident', 'api down', 'resolved'), blockers: [], related: [], links: [], steps: [], gather: [] }), act: act_ }));
+  render(panel({ load: async () => ({ item: it_('inc/1', 'Incident', 'api down', 'resolved'), blockers: [], related: [], links: [], steps: [], gather: [], stackTrace: [] }), act: act_ }));
   fireEvent.click(await screen.findByRole('button', { name: 'Reopen' }));
   await waitFor(() => expect(act_).toHaveBeenCalledWith('inc/1', 'declare'));
 });
 
 test('a done item reviewed here can be reopened through progress; a mirrored one too, written back', async () => {
   const progress = vi.fn(async () => ({}));
-  const done: Context = { item: it_('iss/9', 'Issue', 'finished', 'done'), blockers: [], related: [], links: [], steps: [], gather: [] };
+  const done: Context = { item: it_('iss/9', 'Issue', 'finished', 'done'), blockers: [], related: [], links: [], steps: [], gather: [], stackTrace: [] };
   render(panel({ load: async () => ({ ...done, source: 'github' }), progress }));
   fireEvent.click(await screen.findByRole('button', { name: 'Reopen' }));
   await waitFor(() => expect(progress).toHaveBeenCalledWith('iss/9', { status: 'open' }));
@@ -237,7 +260,7 @@ test('a mirrored item leaves its own fields to the source, offering only links',
 });
 
 test('a machine packet shows its health and agent version drift', async () => {
-  const m: Context = { item: it_('agent:mkh-pc', 'Machine', 'mkh-pc', 'up'), blockers: [], related: [], links: [], steps: [], gather: [], health: { up: 1, cpu: 0.62 }, agent: { running: '0.4.1', desired: '0.5.0', drift: true } };
+  const m: Context = { item: it_('agent:mkh-pc', 'Machine', 'mkh-pc', 'up'), blockers: [], related: [], links: [], steps: [], gather: [], stackTrace: [], health: { up: 1, cpu: 0.62 }, agent: { running: '0.4.1', desired: '0.5.0', drift: true } };
   render(panel({ load: async () => m }));
   const fields = await screen.findByLabelText('Item fields');
   expect(fields).toHaveTextContent('upyes');
@@ -377,6 +400,7 @@ const nodeCtx = (kind: string, id: string): Context => ({
   links: [],
   steps: [],
   gather: [],
+  stackTrace: [],
 });
 
 test.each([
@@ -410,7 +434,7 @@ test('a node page with no edges says so', async () => {
 });
 
 test("an ADR's Decision log walks its supersedes chain, newest first, marking this one", async () => {
-  const adr = (id: string, rel: Context['related']): Context => ({ item: it_(id, 'ADR', `decision ${id}`, 'resolved'), blockers: [], related: rel, links: [], steps: [], gather: [] });
+  const adr = (id: string, rel: Context['related']): Context => ({ item: it_(id, 'ADR', `decision ${id}`, 'resolved'), blockers: [], related: rel, links: [], steps: [], gather: [], stackTrace: [] });
   const chain: Record<string, Context> = {
     'adr/2': adr('adr/2', [{ rel: 'supersedes', dir: 'out', item: it_('adr/1', 'ADR', 'decision adr/1', 'resolved') }]),
     'adr/1': adr('adr/1', [
