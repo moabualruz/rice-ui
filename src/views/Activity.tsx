@@ -9,8 +9,8 @@ import { useLoad } from '../lib/useLoad';
 import { Badge, Button, Empty, Failed, Skeleton, ViewHead, Who, tb, x } from '../ui/kit';
 
 // Activity is the change log, newest first (the server orders it): who changed what, when, on which
-// nodes. The actor filter refetches that actor's trail (J9: filter Activity by an agent); the kind
-// filter narrows what is loaded. reload bumps on each live /api/watch event. load is injectable.
+// nodes. The actor and kind filters refetch the server's matching trail. reload bumps on each live
+// /api/watch event. load is injectable.
 const s = stylex.create({
   bar: { display: 'flex', flexWrap: 'wrap', gap: t.sp5, alignItems: 'center', marginBottom: t.sp5 },
   chips: { display: 'flex', flexWrap: 'wrap', gap: t.sp2 },
@@ -39,7 +39,7 @@ export function Activity({
   now = Date.now(),
   actor: initialActor = '',
 }: {
-  load?: (limit?: number, filter?: { actor?: string }) => Promise<ChangeEvent[]>;
+  load?: (limit?: number, filter?: { actor?: string; kind?: string }) => Promise<ChangeEvent[]>;
   reload?: number;
   onOpen?: (it: Item) => void;
   now?: number;
@@ -54,11 +54,11 @@ export function Activity({
   const [actors, setActors] = useState<string[]>(initialActor ? [initialActor] : []);
   const { data: events, error } = useLoad(
     () =>
-      load(limit, actor ? { actor } : {}).then((es) => {
+      load(limit, { ...(actor ? { actor } : {}), ...(kind ? { kind } : {}) }).then((es) => {
         setActors((a) => [...new Set([...a, ...es.map((e) => e.actor).filter((v): v is string => !!v)])].sort());
         return es;
       }),
-    [load, reload, limit, actor, rev],
+    [load, reload, limit, actor, kind, rev],
     true,
   );
 
@@ -79,7 +79,7 @@ export function Activity({
     );
 
   const kinds = [...new Set(events.map((e) => e.kind))].sort();
-  const rows = kind ? events.filter((e) => e.kind === kind) : events;
+  const rows = events;
   const open = (id: string) => onOpen?.({ id, kind: '', title: id, status: '', blockedBy: 0, unblocks: 0 });
 
   return (

@@ -326,9 +326,14 @@ export async function reportProgress(id: string, req: Omit<S['ProgressRequest'],
   return body;
 }
 
-// getEvents fetches the change log, newest first, optionally one node's history or one actor's trail.
-export async function getEvents(limit = 50, filter: { node?: string; actor?: string } = {}): Promise<ChangeEvent[]> {
-  const query = { limit, ...(filter.node ? { node: filter.node } : {}), ...(filter.actor ? { actor: filter.actor } : {}) };
+// getEvents fetches the change log, newest first, optionally one node's history, actor trail or event kind.
+export async function getEvents(limit = 50, filter: { node?: string; actor?: string; kind?: string } = {}): Promise<ChangeEvent[]> {
+  const query = {
+    limit,
+    ...(filter.node ? { node: filter.node } : {}),
+    ...(filter.actor ? { actor: filter.actor } : {}),
+    ...(filter.kind ? { kind: filter.kind } : {}),
+  };
   return (await data(client.GET('/api/events', { params: { query } }), 'events')).events ?? [];
 }
 
