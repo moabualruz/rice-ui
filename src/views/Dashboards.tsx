@@ -46,7 +46,7 @@ const s = stylex.create({
   inset: { marginInline: 0, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: t.border },
   capsBlock: { display: 'block' },
   v: { display: 'flex', alignItems: 'baseline', gap: t.sp4, marginTop: t.sp2 },
-  vb: { fontSize: t.fs5, lineHeight: 1, fontWeight: t.fwAnnounce, letterSpacing: t.trackDisplay, fontVariantNumeric: 'tabular-nums' },
+  vb: { minWidth: 0, overflowWrap: 'anywhere', fontSize: t.fs5, lineHeight: 1, fontWeight: t.fwAnnounce, letterSpacing: t.trackDisplay, fontVariantNumeric: 'tabular-nums' },
   row2: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: t.sp4, marginTop: t.sp3, minHeight: '24px' },
   delta: { fontSize: t.fs1, fontWeight: t.fwEmph, whiteSpace: 'nowrap' },
   good: { color: t.success },
