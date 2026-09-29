@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-import { OUT_CSS, OUT_TS, SOURCE, blocks, generate } from '../../scripts/gen-tokens.mjs';
+import { FONTS_DIR, FONT_FILES, OUT_CSS, OUT_TS, SOURCE, blocks, generate } from '../../scripts/gen-tokens.mjs';
 
 const css = readFileSync(SOURCE, 'utf8');
 const themeBlocks = blocks(css).filter((b) => b.selector.includes('data-theme'));
@@ -11,6 +12,14 @@ describe('tokens are generated from docs/design/od/unified/tokens.css', () => {
     const { themesCss, tokensTs } = generate(css);
     expect(readFileSync(OUT_CSS, 'utf8')).toBe(themesCss);
     expect(readFileSync(OUT_TS, 'utf8')).toBe(tokensTs);
+  });
+
+  test('the design ships the npm fonts it names, byte for byte, so text measures the same on every OS', () => {
+    for (const [pkg, from, to] of FONT_FILES)
+      expect(readFileSync(join(FONTS_DIR, to)).equals(readFileSync(join(dirname(OUT_CSS), '../../node_modules', pkg, from))), to).toBe(true);
+    for (const f of css.matchAll(/url\(fonts\/([^)]+)\)/g)) expect(FONT_FILES.map((x) => x[2]), f[1]).toContain(f[1]);
+    expect(css).toMatch(/--font-body: "Inter Variable", system-ui/);
+    expect(css).toMatch(/--font-mono: "JetBrains Mono Variable", ui-monospace/);
   });
 
   test('every scale is carried over: type, space, radius, weight, tracking, motion and shell geometry', () => {
