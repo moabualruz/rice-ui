@@ -133,25 +133,33 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
   const retryDelay = useRef(firstRetryDelayMs);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const automaticRetryDeps = useRef<DependencyList | null>(null);
+  const mounted = useRef(false);
   const asked = useRef(0); // requests started
   const shown = useRef(0); // the request whose answer is on screen
 
   // Patch loaded data immediately, and retain bounded deltas for snapshots already in flight. This
   // avoids cancelling slow or unrelated requests while still preventing an old snapshot from losing a push.
-  useEffect(() => subscribeLiveMessages((event) => {
-    liveEventVersion.current++;
-    if (!event.changes || Object.keys(event.changes).length === 0) return;
-    for (const pending of pendingDeltas.current.values()) {
-      if (pending.events.length < maxPendingDeltas) pending.events.push(event);
-      else pending.overflowed = true;
-    }
-    const current = currentData.current;
-    if (current === null) return;
-    const next = applyPushedChanges(current, event);
-    if (next === current) return;
-    currentData.current = next;
-    setData(next);
-  }), []);
+  useEffect(() => {
+    mounted.current = true;
+    const unsubscribe = subscribeLiveMessages((event) => {
+      liveEventVersion.current++;
+      if (!event.changes || Object.keys(event.changes).length === 0) return;
+      for (const pending of pendingDeltas.current.values()) {
+        if (pending.events.length < maxPendingDeltas) pending.events.push(event);
+        else pending.overflowed = true;
+      }
+      const current = currentData.current;
+      if (current === null) return;
+      const next = applyPushedChanges(current, event);
+      if (next === current) return;
+      currentData.current = next;
+      setData(next);
+    });
+    return () => {
+      mounted.current = false;
+      unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     const n = ++asked.current;
@@ -177,6 +185,7 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
       ?.then((d) => {
         const pending = pendingDeltas.current.get(n);
         pendingDeltas.current.delete(n);
+        if (!mounted.current) return;
         if (pending?.overflowed) {
           if (n === asked.current) retryDelay.current = firstRetryDelayMs;
           if (n === asked.current) setReconcile((value) => value + 1);
@@ -191,9 +200,9 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
       })
       .catch((e) => {
         pendingDeltas.current.delete(n);
-        if (n !== asked.current) return;
+        if (!mounted.current || n !== asked.current) return;
         setError(String(e));
-        if (isAutomaticRetry || !isRetryableLoadError(e) || (isLiveConnected() && liveEventVersion.current <= requestEventVersion && !eventInvalidated)) return;
+        if (!isRetryableLoadError(e) || (!isAutomaticRetry && isLiveConnected() && liveEventVersion.current <= requestEventVersion && !eventInvalidated)) return;
         lastRequestEventVersion.current = liveEventVersion.current;
         const delay = retryDelay.current;
         retryDelay.current = Math.min(delay * 2, maxRetryDelayMs);

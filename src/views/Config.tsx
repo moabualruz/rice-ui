@@ -121,7 +121,12 @@ export function Config({
   const [add, setAdd] = useState(blank);
   const [secret, setSecret] = useState('');
   // The account's repositories to pick from (sources repos, J1 import selection), once listed.
-  const [found, setFound] = useState<{ kind: string; owner: string; repos: string[] } | null>(null);
+  const [found, setFound] = useState<{ key: string; owner: string; repos: string[] } | null>(null);
+  const repoRequest = useRef(0);
+  const instanceForge = add.kind === 'gitea' || add.kind === 'forgejo';
+  const canListRepos = add.kind === 'github' || add.kind === 'gitlab' || instanceForge;
+  const owner = add.kind === 'gitlab' ? add.repo.trim() : add.repo.trim().split('/')[0];
+  const pickerKey = JSON.stringify([add.kind, owner, add.endpoint.trim()]);
   const [health, setHealth] = useState<Health[]>([]);
   const [rates, setRates] = useState<Rate[]>([]);
   const [deps, setDeps] = useState<DepStatus[]>([]);
@@ -134,6 +139,12 @@ export function Config({
     nowOverride,
     rates.flatMap((rate) => [rate.reset, rate.backoffUntil]),
   );
+
+  useEffect(() => {
+    repoRequest.current++;
+    setFound(null);
+    setSrcMsg((current) => current?.ok ? current : null);
+  }, [pickerKey, secret, token]);
 
   useEffect(() => subscribeLiveMessages((event) => {
     if (event.kind === 'view') setViewsLive((n) => n + 1);
@@ -242,8 +253,8 @@ export function Config({
   const newSource: SourceInfo = {
     name: add.name.trim(),
     kind: add.kind,
-    repo: add.repo.trim(),
-    ...(add.endpoint.trim() && { endpoint: add.endpoint.trim() }),
+    repo: instanceForge ? add.endpoint.trim() : add.repo.trim(),
+    ...(instanceForge ? { repos: [add.repo.trim()] } : add.endpoint.trim() && { endpoint: add.endpoint.trim() }),
     ...(add.priority.trim() && { priorityLabels: labelMap(add.priority) }),
     ...((add.kind === 'github' || add.kind === 'gitlab') && !add.releaseNotes && { releaseNotes: false }),
     ...(add.kind === 'github' && add.npmRegistryEndpoint.trim() && {
@@ -266,13 +277,16 @@ export function Config({
       })
       .catch(fail(setSrcMsg));
   };
-  const canListRepos = add.kind === 'github' || add.kind === 'gitlab';
-  const owner = add.kind === 'gitlab' ? add.repo.trim() : add.repo.trim().split('/')[0];
   const listOne = () => {
+    const request = ++repoRequest.current;
     setSrcMsg(null);
     listRepos({ kind: add.kind, owner, ...(add.endpoint.trim() && { endpoint: add.endpoint.trim() }), ...(secret && { token: secret }) }, token)
-      .then((repos) => setFound({ kind: add.kind, owner, repos }))
-      .catch(fail(setSrcMsg));
+      .then((repos) => {
+        if (request === repoRequest.current) setFound({ key: pickerKey, owner, repos });
+      })
+      .catch((e) => {
+        if (request === repoRequest.current) fail(setSrcMsg)(e);
+      });
   };
   const removeOne = (name: string) => {
     setSrcMsg(null);
@@ -441,12 +455,18 @@ export function Config({
           </label>
           <label {...stylex.props(s.field)}>
             Repository
-            <input value={add.repo} placeholder={add.kind === 'gitlab' ? 'group, subgroup, or username' : 'owner/name or base URL'} onChange={(e) => setAdd({ ...add, repo: e.target.value })} {...stylex.props(x.input)} />
+            <input value={add.repo} placeholder={add.kind === 'gitlab' ? 'group, subgroup, or username' : instanceForge ? 'owner/name or owner/*' : 'owner/name or base URL'} onChange={(e) => setAdd({ ...add, repo: e.target.value })} {...stylex.props(x.input)} />
           </label>
-          <Button disabled={locked || !canListRepos || !owner} title={lockHint} onClick={listOne}>
+          {instanceForge && (
+            <label {...stylex.props(s.field)}>
+              Instance URL
+              <input type="url" required value={add.endpoint} placeholder="https://forge.example" onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} />
+            </label>
+          )}
+          <Button disabled={locked || !canListRepos || !owner || (instanceForge && (!add.endpoint.trim() || !secret))} title={lockHint} onClick={listOne}>
             List repositories
           </Button>
-          {found && canListRepos && found.kind === add.kind && found.owner === owner && (
+          {found && canListRepos && found.key === pickerKey && (
             <label {...stylex.props(s.field)}>
               Pick a repository
               <select
@@ -466,10 +486,12 @@ export function Config({
               </select>
             </label>
           )}
-          <label {...stylex.props(s.field)}>
-            Endpoint (optional)
-            <input value={add.endpoint} onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} />
-          </label>
+          {!instanceForge && (
+            <label {...stylex.props(s.field)}>
+              Endpoint (optional)
+              <input value={add.endpoint} onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} />
+            </label>
+          )}
           <label {...stylex.props(s.field)}>
             Priority labels (optional)
             <input value={add.priority} placeholder="bug=P1, needs-triage=P3" onChange={(e) => setAdd({ ...add, priority: e.target.value })} {...stylex.props(x.input)} />
@@ -505,9 +527,9 @@ export function Config({
           <label {...stylex.props(s.field)}>
             Token (optional)
             <input type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} {...stylex.props(x.input)} />
-            <span {...stylex.props(s.hint)}>Kept in the vault, never shown again. Empty uses the shared forge token.</span>
+            <span {...stylex.props(s.hint)}>Kept in the vault, never shown again. {instanceForge ? 'Empty syncs public repositories anonymously; listing requires a token.' : 'Empty uses the shared forge token.'}</span>
           </label>
-          <Button type="submit" variant="primary" disabled={locked || !newSource.name || cfg.sources.some((o) => o.name === newSource.name)} title={lockHint}>
+          <Button type="submit" variant="primary" disabled={locked || !newSource.name || (instanceForge && (!add.endpoint.trim() || !add.repo.trim().includes('/'))) || cfg.sources.some((o) => o.name === newSource.name)} title={lockHint}>
             Add source
           </Button>
         </form>

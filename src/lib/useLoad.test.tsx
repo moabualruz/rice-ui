@@ -116,12 +116,13 @@ test('a retryable read failure on a healthy stream stays visible without retryin
   }
 });
 
-test('a transient failure of an event-invalidated read retries once on a healthy stream', async () => {
+test('an event-invalidated read backs off through transient failures until success on a healthy stream', async () => {
   vi.useFakeTimers();
   setLiveConnected(true);
   try {
     const load = vi.fn()
       .mockResolvedValueOnce(['stale'])
+      .mockRejectedValueOnce(new Error('frontier request failed: 503'))
       .mockRejectedValueOnce(new Error('frontier request failed: 503'))
       .mockResolvedValueOnce(['fresh']);
     const { result, rerender } = renderHook(({ rev }) => useLoad(load, [rev], true), { initialProps: { rev: 0 } });
@@ -146,8 +147,16 @@ test('a transient failure of an event-invalidated read retries once on a healthy
       await vi.advanceTimersByTimeAsync(500);
     });
     expect(load).toHaveBeenCalledTimes(3);
+    expect(result.current.data).toEqual(['stale']);
+    expect(result.current.error).toContain('503');
+    await act(async () => { await vi.advanceTimersByTimeAsync(999); });
+    expect(load).toHaveBeenCalledTimes(3);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(load).toHaveBeenCalledTimes(4);
     expect(result.current.data).toEqual(['fresh']);
     expect(result.current.error).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(load).toHaveBeenCalledTimes(4);
   } finally {
     setLiveConnected(false);
     vi.useRealTimers();
@@ -188,7 +197,7 @@ test('an event during an in-flight read permits one retry after a transient fail
   }
 });
 
-test('events during the automatic retry do not start another retry', async () => {
+test('events during a failed automatic retry coalesce into one backed-off recovery', async () => {
   vi.useFakeTimers();
   setLiveConnected(true);
   try {
@@ -197,7 +206,8 @@ test('events during the automatic retry do not start another retry', async () =>
     const load = vi.fn()
       .mockResolvedValueOnce(['stale'])
       .mockRejectedValueOnce(new Error('frontier request failed: 503'))
-      .mockReturnValueOnce(retryRead);
+      .mockReturnValueOnce(retryRead)
+      .mockResolvedValueOnce(['fresh']);
     const { result, rerender } = renderHook(({ rev }) => useLoad(load, [rev], true), { initialProps: { rev: 0 } });
     await act(async () => {});
 
@@ -213,12 +223,117 @@ test('events during the automatic retry do not start another retry', async () =>
     });
     await act(async () => rejectRetry(new Error('frontier request failed: 503')));
     expect(result.current.error).toContain('503');
-    expect(vi.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(1);
 
-    await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(999); });
+    expect(load).toHaveBeenCalledTimes(3);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(load).toHaveBeenCalledTimes(4);
+    expect(result.current.data).toEqual(['fresh']);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(load).toHaveBeenCalledTimes(4);
+  } finally {
+    setLiveConnected(false);
+    vi.useRealTimers();
+  }
+});
+
+test('unmount during recovery prevents a late failure from scheduling another read', async () => {
+  vi.useFakeTimers();
+  setLiveConnected(true);
+  try {
+    let rejectRetry!: (error: Error) => void;
+    const retryRead = new Promise<string[]>((_, reject) => { rejectRetry = reject; });
+    const load = vi.fn()
+      .mockResolvedValueOnce(['stale'])
+      .mockRejectedValueOnce(new Error('frontier request failed: 503'))
+      .mockReturnValueOnce(retryRead);
+    const { rerender, unmount } = renderHook(({ rev }) => useLoad(load, [rev], true), { initialProps: { rev: 0 } });
+    await act(async () => {});
+    act(() => publishLiveMessage({ schemaVersion: 1, cursor: 8, id: 8, ts: '2026-09-27T00:00:00Z', kind: 'title_update', summary: 'projection invalidated' }));
+    rerender({ rev: 1 });
+    await act(async () => {});
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    expect(load).toHaveBeenCalledTimes(3);
+    unmount();
+    await act(async () => rejectRetry(new Error('frontier request failed: 503')));
+    expect(vi.getTimerCount()).toBe(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
     expect(load).toHaveBeenCalledTimes(3);
   } finally {
     setLiveConnected(false);
+    vi.useRealTimers();
+  }
+});
+
+test('unmount cancels a scheduled recovery read', async () => {
+  vi.useFakeTimers();
+  setLiveConnected(false);
+  try {
+    const load = vi.fn().mockRejectedValue(new Error('frontier request failed: 503'));
+    const { unmount } = renderHook(() => useLoad(load, [], true));
+    await act(async () => {});
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(load).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test.each([
+  ['forbidden', new Error('frontier request failed: 403')],
+  ['aborted', new DOMException('The operation was aborted', 'AbortError')],
+])('a %s automatic retry stops recovery and leaves manual retry available', async (_, terminalError) => {
+  vi.useFakeTimers();
+  setLiveConnected(false);
+  try {
+    const load = vi.fn()
+      .mockRejectedValueOnce(new Error('frontier request failed: 503'))
+      .mockRejectedValueOnce(terminalError)
+      .mockResolvedValueOnce(['fresh']);
+    const { result, rerender } = renderHook(({ rev }) => useLoad(load, [rev], true), { initialProps: { rev: 0 } });
+    await act(async () => {});
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(result.current.error).toContain(terminalError.message);
+    expect(vi.getTimerCount()).toBe(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(load).toHaveBeenCalledTimes(2);
+    rerender({ rev: 1 });
+    await act(async () => {});
+    expect(load).toHaveBeenCalledTimes(3);
+    expect(result.current.data).toEqual(['fresh']);
+    expect(result.current.error).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('ongoing transient failures cap recovery backoff at thirty seconds', async () => {
+  vi.useFakeTimers();
+  setLiveConnected(false);
+  try {
+    const delays = [500, 1_000, 2_000, 4_000, 8_000, 16_000, 30_000, 30_000];
+    const load = vi.fn().mockRejectedValue(new Error('frontier request failed: 503'));
+    const { result } = renderHook(() => useLoad(load, [], true));
+    await act(async () => {});
+    for (const [index, delay] of delays.entries()) {
+      await act(async () => { await vi.advanceTimersByTimeAsync(delay - 1); });
+      expect(load).toHaveBeenCalledTimes(index + 1);
+      expect(vi.getTimerCount()).toBe(1);
+      if (index === delays.length - 1) load.mockResolvedValueOnce(['fresh']);
+      await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+      expect(load).toHaveBeenCalledTimes(index + 2);
+    }
+    expect(result.current.data).toEqual(['fresh']);
+    expect(result.current.error).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(load).toHaveBeenCalledTimes(delays.length + 1);
+  } finally {
     vi.useRealTimers();
   }
 });

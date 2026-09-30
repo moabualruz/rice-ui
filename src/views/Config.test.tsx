@@ -360,6 +360,123 @@ test('a GitHub repository response arriving after switching to GitLab is ignored
   expect(within(form).queryByRole('option', { name: 'acme/github-only' })).toBeNull();
 });
 
+test.each(['gitea', 'forgejo'])('%s repository selection preserves the instance URL and saves repo selectors', async (kind) => {
+  const repos = vi.fn(async () => ['acme/app', 'acme/web']);
+  const add = vi.fn(async (source) => source);
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} repos={repos} add={add} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: kind } });
+  const instance = within(form).getByLabelText('Instance URL');
+  const list = within(form).getByRole('button', { name: 'List repositories' });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme' } });
+  expect(list).toBeDisabled();
+  fireEvent.change(instance, { target: { value: 'https://forge.example/base' } });
+  fireEvent.change(within(form).getByLabelText(/^Token/), { target: { value: 'tkn' } });
+  fireEvent.click(list);
+  const pick = await within(form).findByRole('combobox', { name: 'Pick a repository' });
+  expect(repos).toHaveBeenCalledWith({ kind, owner: 'acme', endpoint: 'https://forge.example/base', token: 'tkn' }, 'k');
+  fireEvent.change(pick, { target: { value: 'acme/web' } });
+  expect(instance).toHaveValue('https://forge.example/base');
+  expect(within(form).getByLabelText('Repository')).toHaveValue('acme/web');
+  fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
+  await waitFor(() => expect(add).toHaveBeenCalledWith({ name: 'web', kind, repo: 'https://forge.example/base', repos: ['acme/web'] }, 'tkn', 'k'));
+  expect(within(form).getByLabelText(/^Token/)).toHaveValue('');
+});
+
+test.each(['gitea', 'forgejo'])('%s picker discards stale results after changing instance or owner', async (kind) => {
+  let finish: (repos: string[]) => void = () => {};
+  const repos = vi.fn(() => new Promise<string[]>((resolve) => (finish = resolve)));
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} repos={repos} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.change(within(form).getByLabelText(/^Token/), { target: { value: 'tkn' } });
+  fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: kind } });
+  const instance = within(form).getByLabelText('Instance URL');
+  const owner = within(form).getByLabelText('Repository');
+  const list = within(form).getByRole('button', { name: 'List repositories' });
+  fireEvent.change(instance, { target: { value: 'https://one.example' } });
+  fireEvent.change(owner, { target: { value: 'acme' } });
+  fireEvent.click(list);
+  fireEvent.change(instance, { target: { value: 'https://two.example' } });
+  fireEvent.change(instance, { target: { value: 'https://one.example' } });
+  await act(async () => finish(['acme/old-instance']));
+  expect(within(form).queryByRole('combobox', { name: 'Pick a repository' })).toBeNull();
+
+  fireEvent.click(list);
+  await act(async () => finish(['acme/app']));
+  expect(within(form).getByRole('combobox', { name: 'Pick a repository' })).toBeInTheDocument();
+  fireEvent.change(owner, { target: { value: 'other' } });
+  expect(within(form).queryByRole('combobox', { name: 'Pick a repository' })).toBeNull();
+  fireEvent.change(owner, { target: { value: 'acme/*' } });
+  expect(within(form).queryByRole('combobox', { name: 'Pick a repository' })).toBeNull();
+});
+
+test.each(['gitea', 'forgejo'])('%s accepts an account selector without storing typed secrets in its source', async (kind) => {
+  const add = vi.fn(async (source) => source);
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} add={add} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: kind } });
+  fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'acme' } });
+  fireEvent.change(within(form).getByLabelText('Instance URL'), { target: { value: 'https://forge.example' } });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme/*' } });
+  fireEvent.change(within(form).getByLabelText(/^Token/), { target: { value: 'tkn' } });
+  fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
+  await waitFor(() => expect(add).toHaveBeenCalledWith({ name: 'acme', kind, repo: 'https://forge.example', repos: ['acme/*'] }, 'tkn', 'k'));
+  expect(within(form).getByLabelText(/^Token/)).toHaveValue('');
+});
+
+test.each([
+  ['forge token', 'replacement'], ['forge token', ''], ['admin key', 'replacement'], ['admin key', ''],
+])('picker ignores pending success and failure after changing %s to %j', async (credential, value) => {
+  let finish: (repos: string[]) => void = () => {};
+  let refuse: (error: Error) => void = () => {};
+  const repos = vi.fn(() => new Promise<string[]>((resolve, reject) => { finish = resolve; refuse = reject; }));
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} repos={repos} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  const forgeToken = within(form).getByLabelText(/^Token/);
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.change(forgeToken, { target: { value: 'tkn' } });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme' } });
+  const field = credential === 'admin key' ? key() : forgeToken;
+  const original = credential === 'admin key' ? 'k' : 'tkn';
+  const list = within(form).getByRole('button', { name: 'List repositories' });
+  fireEvent.click(list);
+  fireEvent.change(field, { target: { value } });
+  await act(async () => finish(['acme/previous-credentials']));
+  expect(within(form).queryByRole('combobox', { name: 'Pick a repository' })).toBeNull();
+
+  fireEvent.change(field, { target: { value: original } });
+  fireEvent.click(list);
+  fireEvent.change(field, { target: { value } });
+  await act(async () => refuse(new Error('previous credentials failed')));
+  expect(screen.queryByRole('alert')).toBeNull();
+
+  fireEvent.change(field, { target: { value: original } });
+  fireEvent.click(list);
+  await act(async () => finish(['acme/current']));
+  expect(within(form).getByRole('combobox', { name: 'Pick a repository' })).toBeInTheDocument();
+  fireEvent.change(field, { target: { value } });
+  expect(within(form).queryByRole('combobox', { name: 'Pick a repository' })).toBeNull();
+});
+
+test.each(['gitea', 'forgejo'])('%s explains anonymous sync and requires a typed token only for listing', async (kind) => {
+  const add = vi.fn(async (source) => source);
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={health} add={add} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  fireEvent.change(key(), { target: { value: 'k' } });
+  fireEvent.change(within(form).getByLabelText('Kind'), { target: { value: kind } });
+  fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'public' } });
+  fireEvent.change(within(form).getByLabelText('Instance URL'), { target: { value: 'https://forge.example' } });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme/public' } });
+  expect(within(form).getByText(/Empty syncs public repositories anonymously; listing requires a token/)).toBeInTheDocument();
+  expect(within(form).queryByText(/Empty uses the shared forge token/)).toBeNull();
+  expect(within(form).getByRole('button', { name: 'List repositories' })).toBeDisabled();
+  fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
+  await waitFor(() => expect(add).toHaveBeenCalledWith({ name: 'public', kind, repo: 'https://forge.example', repos: ['acme/public'] }, '', 'k'));
+});
+
 // A source's own label convention sets its items' priority (sources[].priorityLabels): the live GitHub
 // repos label needs-triage and bug, never P0-P3 (ticket 68, J3).
 test('Add source sends the priority labels typed as label=P pairs', async () => {
