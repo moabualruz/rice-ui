@@ -36,6 +36,14 @@ test('unrelated renders keep the nodes, new graph data remounts the canvas', asy
   expect(new Set(seen.map((s) => s.nodes)).size).toBe(1);
   expect(new Set(seen.map((s) => s.id)).size).toBe(1);
   const before = seen[seen.length - 1].id;
+  // A live reload that returns the same content as a new object must not remount: a remount resets the
+  // viewer's pan and zoom.
   rerender(<GraphExplorer rootId="a" load={load} reload={1} search={async () => []} />);
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  await new Promise((r) => setTimeout(r, 50));
+  expect(seen[seen.length - 1].id).toBe(before);
+  // New content does.
+  load.mockImplementation(async () => ({ ...g(), nodes: [node('a'), node('b'), node('c')] }));
+  rerender(<GraphExplorer rootId="a" load={load} reload={2} search={async () => []} />);
   await waitFor(() => expect(seen[seen.length - 1].id).not.toBe(before));
 });

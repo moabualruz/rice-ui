@@ -302,8 +302,12 @@ export function GraphExplorer({
   // React Flow v12 forgets a node's measured size when handed a new node object and only a fresh mount
   // measures it again: a live reload (or any render) with new objects left the canvas visibility:hidden
   // with no edges. So the flow is memoised on its inputs and the canvas remounts (key) when it changes.
+  // A live reload hands back a new graph object even when nothing changed, and a remount resets the
+  // viewer's pan and zoom, so the canvas follows the graph's content, not its identity.
+  const sig = useMemo(() => (graph ? JSON.stringify(graph) : ''), [graph]);
+  const stable = useMemo(() => (sig ? (JSON.parse(sig) as Graph) : undefined), [sig]);
   const gen = useRef(0);
-  const flow = useMemo(() => ({ ...(graph ? toFlow(graph, rels, expanded) : { nodes: [], edges: [] }), key: ++gen.current }), [graph, rels, expanded]);
+  const flow = useMemo(() => ({ ...(stable ? toFlow(stable, rels, expanded) : { nodes: [], edges: [] }), key: ++gen.current }), [stable, rels, expanded]);
   const connect = (c: Connection) => {
     setWriteErr(null);
     write([{ op: 'add-edge', src: c.source, dst: c.target, rel: draw }])
