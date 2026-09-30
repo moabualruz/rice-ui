@@ -297,7 +297,7 @@ export function GraphExplorer({
   }, [query, search, id, reload]);
 
   // keep: a live reload redraws in place instead of blanking the canvas while the fresh graph loads.
-  const { data: graph, error } = useLoad(() => (id ? load(id, Number(depth)) : overview(scope)), [id, depth, load, overview, scope, rev, reload], true);
+  const { data: graph, error } = useLoad(() => (id ? load(id, Number(depth)) : overview(scope)), [id, depth, load, overview, scope, rev, reload], true, [id, depth, load, overview, scope]);
   const present = graph ? [...new Set(graph.edges.map((e) => e.rel))].sort() : [];
   // React Flow v12 forgets a node's measured size when handed a new node object and only a fresh mount
   // measures it again: a live reload (or any render) with new objects left the canvas visibility:hidden

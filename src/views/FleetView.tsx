@@ -418,7 +418,7 @@ function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpe
 
 function Pipelines({ fleet, scope, onOpen, selectedId, runs, reload }: { fleet: FleetHealth; scope: string; onOpen?: (it: Item) => void; selectedId?: string; runs: (scope: string) => Promise<PipelineRuns[]>; reload: number }) {
   const [rev, setRev] = useState(0);
-  const { data, error } = useLoad(() => runs(scope), [scope, runs, rev, reload], true);
+  const { data, error } = useLoad(() => runs(scope), [scope, runs, rev, reload], true, [scope, runs]);
   const p = fleet.pipelines;
   const finished = p.passed + p.failed;
   return (

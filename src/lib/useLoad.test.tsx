@@ -18,7 +18,7 @@ function later<T>() {
 test('with keep, an overtaken answer still fills an empty view, and never replaces a newer one', async () => {
   const calls = [later<string>(), later<string>(), later<string>()];
   let n = 0;
-  const { result, rerender } = renderHook(({ rev }) => useLoad(() => calls[n++].p, [rev], true), { initialProps: { rev: 0 } });
+  const { result, rerender } = renderHook(({ rev }) => useLoad(() => calls[n++].p, [rev], true, []), { initialProps: { rev: 0 } });
   rerender({ rev: 1 });
   rerender({ rev: 2 });
   expect(n).toBe(3);
@@ -39,6 +39,59 @@ test('without keep, only the latest answer is shown', async () => {
   expect(result.current.data).toBeNull();
   await act(async () => calls[1].resolve('for b'));
   expect(result.current.data).toBe('for b');
+});
+
+test.each(['scope', 'provider'])('keep rejects an overtaken answer from an earlier query %s', async (identity) => {
+  const calls = [later<string>(), later<string>(), later<string>()];
+  let n = 0;
+  const get = vi.fn(() => calls[n++].p);
+  const replacement = vi.fn(() => calls[2].p);
+  const { result, rerender } = renderHook(({ scope, get, rev }) =>
+    useLoad(() => get(), [scope, get, rev], true, [scope, get]),
+  { initialProps: { scope: 'a', get, rev: 0 } });
+  await act(async () => calls[0].resolve('a shown'));
+  rerender({ scope: 'a', get, rev: 1 });
+  rerender({ scope: identity === 'scope' ? 'b' : 'a', get: identity === 'provider' ? replacement : get, rev: 1 });
+  await act(async () => calls[1].resolve('a delayed retry'));
+  expect(result.current.data).toBeNull();
+  await act(async () => calls[2].resolve('new query'));
+  expect(result.current.data).toBe('new query');
+});
+
+test('query replacement clears retained data while a new query is loading', async () => {
+  const next = later<string>();
+  const get = vi.fn().mockResolvedValueOnce('old scope').mockReturnValueOnce(next.p);
+  const { result, rerender } = renderHook(({ scope }) => useLoad(get, [scope], true), { initialProps: { scope: 'a' } });
+  await act(async () => {});
+  expect(result.current.data).toBe('old scope');
+  rerender({ scope: 'b' });
+  expect(result.current.data).toBeNull();
+});
+
+test('an earlier query retry failure cannot schedule recovery for its replacement', async () => {
+  vi.useFakeTimers();
+  setLiveConnected(false);
+  try {
+    let rejectRetry!: (error: Error) => void;
+    const retryRead = new Promise<string>((_, reject) => { rejectRetry = reject; });
+    const next = later<string>();
+    const get = vi.fn().mockResolvedValueOnce('scope a')
+      .mockRejectedValueOnce(new Error('request failed: 503')).mockReturnValueOnce(retryRead).mockReturnValueOnce(next.p);
+    const { result, rerender } = renderHook(({ scope, rev }) => useLoad(get, [scope, rev], true, [scope]), { initialProps: { scope: 'a', rev: 0 } });
+    await act(async () => {});
+    rerender({ scope: 'a', rev: 1 });
+    await act(async () => {});
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    rerender({ scope: 'b', rev: 1 });
+    await act(async () => rejectRetry(new Error('old request failed: 503')));
+    expect(result.current.error).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(get).toHaveBeenCalledTimes(4);
+  } finally {
+    setLiveConnected(false);
+    vi.useRealTimers();
+  }
 });
 
 test('a transient read failure retries with backoff until the automatic snapshot succeeds', async () => {
@@ -125,7 +178,7 @@ test('an event-invalidated read backs off through transient failures until succe
       .mockRejectedValueOnce(new Error('frontier request failed: 503'))
       .mockRejectedValueOnce(new Error('frontier request failed: 503'))
       .mockResolvedValueOnce(['fresh']);
-    const { result, rerender } = renderHook(({ rev }) => useLoad(load, [rev], true), { initialProps: { rev: 0 } });
+    const { result, rerender } = renderHook(({ rev }) => useLoad(load, [rev], true, []), { initialProps: { rev: 0 } });
     await act(async () => {});
     expect(result.current.data).toEqual(['stale']);
 
@@ -208,7 +261,7 @@ test('events during a failed automatic retry coalesce into one backed-off recove
       .mockRejectedValueOnce(new Error('frontier request failed: 503'))
       .mockReturnValueOnce(retryRead)
       .mockResolvedValueOnce(['fresh']);
-    const { result, rerender } = renderHook(({ rev }) => useLoad(load, [rev], true), { initialProps: { rev: 0 } });
+    const { result, rerender } = renderHook(({ rev }) => useLoad(load, [rev], true, []), { initialProps: { rev: 0 } });
     await act(async () => {});
 
     act(() => publishLiveMessage({ schemaVersion: 1, cursor: 3, id: 3, ts: '2026-09-27T00:00:00Z', kind: 'title_update', summary: 'projection invalidated' }));
@@ -248,7 +301,7 @@ test('unmount during recovery prevents a late failure from scheduling another re
       .mockResolvedValueOnce(['stale'])
       .mockRejectedValueOnce(new Error('frontier request failed: 503'))
       .mockReturnValueOnce(retryRead);
-    const { rerender, unmount } = renderHook(({ rev }) => useLoad(load, [rev], true), { initialProps: { rev: 0 } });
+    const { rerender, unmount } = renderHook(({ rev }) => useLoad(load, [rev], true, []), { initialProps: { rev: 0 } });
     await act(async () => {});
     act(() => publishLiveMessage({ schemaVersion: 1, cursor: 8, id: 8, ts: '2026-09-27T00:00:00Z', kind: 'title_update', summary: 'projection invalidated' }));
     rerender({ rev: 1 });
@@ -294,7 +347,7 @@ test.each([
       .mockRejectedValueOnce(new Error('frontier request failed: 503'))
       .mockRejectedValueOnce(terminalError)
       .mockResolvedValueOnce(['fresh']);
-    const { result, rerender } = renderHook(({ rev }) => useLoad(load, [rev], true), { initialProps: { rev: 0 } });
+    const { result, rerender } = renderHook(({ rev }) => useLoad(load, [rev], true, []), { initialProps: { rev: 0 } });
     await act(async () => {});
     await act(async () => { await vi.advanceTimersByTimeAsync(500); });
     expect(load).toHaveBeenCalledTimes(2);
@@ -347,23 +400,24 @@ test('a scope change before a fired retry effect keeps the new request retryable
       .mockRejectedValueOnce(new Error('frontier request failed: 503'))
       .mockRejectedValueOnce(new Error('frontier request failed: 503'))
       .mockResolvedValueOnce(['fresh']);
-    const { result, rerender } = renderHook(({ rev }) => useLoad(load, [rev], true), { initialProps: { rev: 0 } });
+    const { result, rerender } = renderHook(({ scope, rev }) => useLoad(load, [scope, rev], true, [scope]), { initialProps: { scope: 'a', rev: 0 } });
     await act(async () => {});
 
     act(() => publishLiveMessage({ schemaVersion: 1, cursor: 6, id: 6, ts: '2026-09-27T00:00:00Z', kind: 'title_update', summary: 'scope invalidated' }));
-    rerender({ rev: 1 });
+    rerender({ scope: 'a', rev: 1 });
     await act(async () => {});
     expect(load).toHaveBeenCalledTimes(2);
 
     await act(async () => {
       publishLiveMessage({ schemaVersion: 1, cursor: 7, id: 7, ts: '2026-09-27T00:00:01Z', kind: 'title_update', summary: 'new scope invalidated' });
       await vi.advanceTimersByTimeAsync(500);
-      rerender({ rev: 2 });
+      rerender({ scope: 'b', rev: 2 });
     });
     expect(load).toHaveBeenCalledTimes(3);
     expect(result.current.error).toContain('503');
+    expect(result.current.data).toBeNull();
 
-    await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
     expect(load).toHaveBeenCalledTimes(4);
     expect(result.current.data).toEqual(['fresh']);
   } finally {
@@ -395,7 +449,7 @@ test('backend-pushed field changes update loaded records before snapshot reconci
   const { result } = renderHook(({ rev }) => useLoad(async () => ({
     item: { id: 'iss/1', title: 'Old title', status: 'open' },
     related: [{ item: { id: 'iss/2', title: 'Related old title', status: 'open' } }],
-  }), [rev], true), { initialProps: { rev: 0 } });
+  }), [rev], true, []), { initialProps: { rev: 0 } });
   await act(async () => {});
 
   act(() => publishLiveMessage({
@@ -537,7 +591,7 @@ test('an in-flight snapshot applies a newer pushed field delta before display', 
   const first = later<{ id: string; status: string }>();
   const second = later<{ id: string; status: string }>();
   let request = 0;
-  const { result, rerender } = renderHook(({ rev }) => useLoad(() => [first, second][request++].p, [rev], true), { initialProps: { rev: 0 } });
+  const { result, rerender } = renderHook(({ rev }) => useLoad(() => [first, second][request++].p, [rev], true, []), { initialProps: { rev: 0 } });
 
   act(() => publishLiveMessage({
     schemaVersion: 1,
@@ -586,7 +640,7 @@ test('an unrelated event does not cancel an in-flight snapshot', async () => {
   const first = later<{ id: string; title: string }>();
   const second = later<{ id: string; title: string }>();
   let request = 0;
-  const { result, rerender } = renderHook(({ rev }) => useLoad(() => [first, second][request++].p, [rev], true), { initialProps: { rev: 0 } });
+  const { result, rerender } = renderHook(({ rev }) => useLoad(() => [first, second][request++].p, [rev], true, []), { initialProps: { rev: 0 } });
 
   await act(async () => first.resolve({ id: 'iss/1', title: 'current' }));
   rerender({ rev: 1 });

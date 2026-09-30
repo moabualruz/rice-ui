@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type DependencyList } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
@@ -186,6 +186,7 @@ export function ItemView({
   frontier = false,
   autoSelect = false,
   scope = '',
+  queryDeps = [load, scope],
   me: known = '',
   grab: grabNext = grabTop,
   actions,
@@ -208,6 +209,8 @@ export function ItemView({
   frontier?: boolean;
   autoSelect?: boolean;
   scope?: string;
+  // Semantic list identity when live refreshes recreate load; changing it clears retained rows.
+  queryDeps?: DependencyList;
   // me is the caller /api/whoami names; empty asks once who is grabbing.
   me?: string;
   grab?: (scope: string, claimer: string) => Promise<{ item: Item }>;
@@ -220,9 +223,8 @@ export function ItemView({
   selectFirst?: boolean;
 }) {
   const [rev, setRev] = useState(0);
-  // keep: a live refetch (a new load) keeps the rows on screen; App keys ItemView on view and scope, so
-  // moving to another list starts fresh.
-  const { data: items, error } = useLoad(load, [load, rev], true);
+  // Keep rows during refreshes; the caller's query identity clears them when the list changes.
+  const { data: items, error } = useLoad(load, [load, rev], true, queryDeps);
   const now = useTimeLabelClock(items?.map((item) => item.createdAt) ?? [], nowOverride);
   const [filter, setFilterState] = useState<string | null>(initialFilter);
   const [kind, setKind] = useState('all');

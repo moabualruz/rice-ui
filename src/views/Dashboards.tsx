@@ -272,7 +272,7 @@ export function Dashboards({
   const [rev, setRev] = useState(0);
   const [snapshotRev, setSnapshotRev] = useState(0);
   const [pushedSnapshot, setPushedSnapshot] = useState<{ scope: string; weeks: Weeks; cursor: number; sample: SnapshotSample } | null>(null);
-  const hist = useLoad(() => load(scope, Number(weeks) as 4 | 12 | 26), [scope, weeks, load, rev, reload, snapshotRev], true);
+  const hist = useLoad(() => load(scope, Number(weeks) as 4 | 12 | 26), [scope, weeks, load, rev, reload, snapshotRev], true, [scope, weeks, load]);
   const hasCurrentHistory = hist.data?.scope === scope && hist.data.weeks === Number(weeks);
   const lastSnapshotCursor = useRef(0);
   const pendingSnapshotReconcile = useRef<{ scope: string; weeks: Weeks; at: string } | null>(null);
@@ -331,7 +331,7 @@ export function Dashboards({
     return () => window.clearTimeout(timeout);
   }, [latestSnapshotAt, latestSnapshotMs, latestSnapshotStale, now]);
   // Edges by relation per Repository, counted client-side from the scope overview graph.
-  const graph = useLoad(() => loadEdges(scope), [scope, loadEdges, rev, reload], true);
+  const graph = useLoad(() => loadEdges(scope), [scope, loadEdges, rev, reload], true, [scope, loadEdges]);
   const edges = graph.data && edgesByRepo(graph.data);
   const labels = bs.map(weekOf);
   const col = (f: (b: Bucket) => number | undefined) => column(bs, f);

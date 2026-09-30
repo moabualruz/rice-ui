@@ -87,7 +87,7 @@ export function ReleaseView({
   const [rev, setRev] = useState(0);
   const [writeError, setWriteError] = useState<string | null>(null);
   // The drawer keys this view by release id, so a reload after Ship keeps the plan on screen.
-  const { data: plan, error } = useLoad(() => load(id), [id, load, rev, reload], rev > 0);
+  const { data: plan, error } = useLoad(() => load(id), [id, load, rev, reload], rev > 0, [id, load]);
   const share = plan && plan.total > 0 ? plan.done / plan.total : 0;
 
   if (error) return <Failed what="this release" error={error} retry={() => setRev((r) => r + 1)} />;

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { SearchView } from './Search';
@@ -78,4 +78,24 @@ test('reload repeats the search and preserves the typed field and kind filter', 
   await waitFor(() => expect(search).toHaveBeenCalledTimes(2));
   expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue('webhook retries');
   expect(within(screen.getByRole('group', { name: 'Filter by kind' })).getByRole('button', { name: 'Spec 1' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a scoped search provider replacement clears rows and rejects its delayed predecessor', async () => {
+  let resolveRefresh!: (value: Item[]) => void;
+  let resolveScope!: (value: Item[]) => void;
+  const refresh = new Promise<Item[]>((resolve) => { resolveRefresh = resolve; });
+  const next = new Promise<Item[]>((resolve) => { resolveScope = resolve; });
+  const search = vi.fn().mockResolvedValueOnce(hits).mockReturnValueOnce(refresh);
+  const replacement = vi.fn(() => next);
+  const props = { q: 'webhook', onQuery: () => {} };
+  const { rerender } = render(<SearchView {...props} search={search} reload={0} />);
+  await screen.findAllByTestId('item-title');
+  rerender(<SearchView {...props} search={search} reload={1} />);
+  expect(screen.getAllByTestId('item-title')).toHaveLength(3);
+  rerender(<SearchView {...props} search={replacement} reload={1} />);
+  expect(screen.queryByTestId('item-title')).not.toBeInTheDocument();
+  await act(async () => resolveRefresh(hits));
+  expect(screen.queryByTestId('item-title')).not.toBeInTheDocument();
+  await act(async () => resolveScope([it_('iss/new', 'Issue', 'new workspace')]));
+  expect(screen.getByTestId('item-title')).toHaveTextContent('new workspace');
 });

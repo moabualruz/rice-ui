@@ -81,6 +81,7 @@ export function Activity({
       }),
     [load, reconcile, limit, actor, kind, rev],
     true,
+    [load, limit, actor, kind],
   );
   const recent = pushed.actor === actor ? pushed.events : [];
   const currentEvents = events

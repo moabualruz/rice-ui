@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { Access } from './Access';
@@ -72,4 +72,24 @@ test('reload refetches access for the current scope', async () => {
 
   await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
   expect(screen.getByText('2 grants on curaos')).toBeInTheDocument();
+});
+
+test('changing scope clears grants and rejects a delayed refresh of the previous scope', async () => {
+  let resolveRefresh!: (value: AccessReport) => void;
+  let resolveScope!: (value: AccessReport) => void;
+  const refresh = new Promise<AccessReport>((resolve) => { resolveRefresh = resolve; });
+  const next = new Promise<AccessReport>((resolve) => { resolveScope = resolve; });
+  const load = vi.fn().mockResolvedValueOnce(report).mockReturnValueOnce(refresh).mockReturnValueOnce(next);
+  const props = { scopeTitle: 'curaos', me, load };
+  const { rerender } = render(<Access {...props} scope="ws:curaos" reload={0} />);
+  expect(await screen.findByText('2 grants on curaos')).toBeInTheDocument();
+  rerender(<Access {...props} scope="ws:curaos" reload={1} />);
+  expect(screen.getByText('2 grants on curaos')).toBeInTheDocument();
+  rerender(<Access {...props} scope="ws:other" reload={1} />);
+  expect(screen.queryByText('2 grants on curaos')).not.toBeInTheDocument();
+  expect(screen.queryByRole('table', { name: 'Roles' })).not.toBeInTheDocument();
+  await act(async () => resolveRefresh(report));
+  expect(screen.queryByText('2 grants on curaos')).not.toBeInTheDocument();
+  await act(async () => resolveScope({ ...report, scope: 'ws:other', summary: 'Other scope', grants: [] }));
+  expect(screen.getByText('Other scope')).toBeInTheDocument();
 });

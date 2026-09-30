@@ -257,16 +257,27 @@ test('arrow keys move the selection and focus, Home and End jump, Enter opens it
 });
 
 test('a refetch (new loader, same view) keeps the chosen filter and the rows on screen', async () => {
-  const { rerender } = render(<ItemView load={async () => mixed} />);
+  const { rerender } = render(<ItemView load={async () => mixed} queryDeps={['issues']} />);
   await screen.findByText('ready high');
   fireEvent.click(screen.getByRole('button', { name: 'Blocked 1' }));
   let resolve: (v: Item[]) => void = () => {};
-  rerender(<ItemView load={() => new Promise<Item[]>((r) => (resolve = r))} />);
+  rerender(<ItemView load={() => new Promise<Item[]>((r) => (resolve = r))} queryDeps={['issues']} />);
   expect(screen.queryByRole('status')).toBeNull();
   expect(screen.getByText('blocked one')).toBeInTheDocument();
   await act(async () => resolve([...mixed, { id: 'b2', kind: 'Issue', title: 'blocked two', status: 'blocked', blockedBy: 0, unblocks: 0 }]));
   expect(screen.getByText('blocked two')).toBeInTheDocument();
   expect(screen.queryByText('ready high')).toBeNull();
+});
+
+test('the same query accepts an overtaken snapshot despite new loader closures', async () => {
+  let first!: (value: Item[]) => void;
+  let next!: (value: Item[]) => void;
+  const { rerender } = render(<ItemView load={() => new Promise<Item[]>((resolve) => { first = resolve; })} queryDeps={['issues', 'ws:a']} />);
+  rerender(<ItemView load={() => new Promise<Item[]>((resolve) => { next = resolve; })} queryDeps={['issues', 'ws:a']} />);
+  await act(async () => first(items));
+  expect(screen.getByText('wire the adapter')).toBeInTheDocument();
+  await act(async () => next([{ ...items[0], title: 'latest snapshot' }]));
+  expect(screen.getByText('latest snapshot')).toBeInTheDocument();
 });
 
 test('a saved view presets its status filter and reports it', async () => {

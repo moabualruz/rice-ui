@@ -772,19 +772,19 @@ function ConsoleApp() {
     };
   }, [treeScopeIDs, aggregateLive]);
 
-  const fleet = useLoad(getFleetHealth, [sharedLive, fleetLive, fleetSelectionRevision], true);
+  const fleet = useLoad(getFleetHealth, [sharedLive, fleetLive, fleetSelectionRevision], true, []);
   knownFleetIDs.current = new Set((fleet.data?.machines ?? []).flatMap(({ machine, runners, runnerState }) => [
     machine.id,
     ...(runners ?? []).map((runner) => runner.id),
     ...Object.keys(runnerState),
   ]));
   // Who the server attributes this session's writes to (GET /api/whoami).
-  const me = useLoad(whoami, [sharedLive, identityLive], true).data;
+  const me = useLoad(whoami, [sharedLive, identityLive], true, []).data;
   identityNodeIDs.current = new Set([me?.person, ...(me?.memberships ?? []).map((membership) => membership.scope)].filter((id): id is string => !!id));
   identityLoaded.current = me !== null;
   // Graph counts for the scope: the rail's counts and the Dashboards tiles. A live refresh keeps the
   // counts on screen; a scope change drops them, since each answer is tagged with its scope.
-  const stats = useLoad(() => getStats(scope).then((d) => ({ scope, d })), [scope, aggregateLive, sourceStatusRevision, sloStatsLive], true);
+  const stats = useLoad(() => getStats(scope).then((d) => ({ scope, d })), [scope, aggregateLive, sourceStatusRevision, sloStatsLive], true, [scope]);
   const st = stats.data?.scope === scope ? stats.data.d : null;
   if (knownSloBudgetTargets.current.scope !== scope) {
     knownSloBudgetTargets.current = { scope, ids: new Set() };
@@ -858,6 +858,7 @@ function ConsoleApp() {
           title={nav.label}
           scopeTitle={scopeTitle}
           load={load}
+          queryDeps={[nav.id, scope, nav.view?.op, nav.view?.scope, nav.view?.kind]}
           empty={nav.empty ?? `No ${nav.label.toLowerCase()}`}
           selectedId={selected?.id}
           onSelect={open}

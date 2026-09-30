@@ -71,6 +71,7 @@ export function SearchView({
       title={query ? `Results for "${query}"` : 'Search'}
       scopeTitle={scopeTitle}
       load={load}
+      queryDeps={[query, search]}
       empty={query ? `No match for "${query}"` : 'Type a word to search'}
       selectedId={selectedId}
       onSelect={onSelect}

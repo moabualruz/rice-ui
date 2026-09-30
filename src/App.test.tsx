@@ -766,7 +766,7 @@ test('an ADR decision log refreshes when an intermediate supersedes edge changes
     nodeCount: 2, nodes: ['adr/2', 'adr/1'],
   }) }));
 
-  expect(await within(log).findByText(/decision adr\/2/)).toBeInTheDocument();
+  await waitFor(() => expect(within(within(drawer()).getByRole('region', { name: 'Decision log' })).getByText(/decision adr\/2/)).toBeInTheDocument());
   expect(urls.filter((url) => url === '/api/context/adr%2F0')).toHaveLength(2);
 });
 

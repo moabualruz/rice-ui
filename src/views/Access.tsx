@@ -25,7 +25,7 @@ const s = stylex.create({
 
 export function Access({ scope = '', scopeTitle = 'All workspaces', me, load = getAccess, reload = 0 }: { scope?: string; scopeTitle?: string; me?: Whoami | null; load?: (scope: string) => Promise<AccessReport>; reload?: number }) {
   const [rev, setRev] = useState(0);
-  const { data, error } = useLoad(() => load(scope), [scope, load, rev, reload], true);
+  const { data, error } = useLoad(() => load(scope), [scope, load, rev, reload], true, [scope, load]);
   const teams = data?.teams ?? [];
   const grants = data?.grants ?? [];
 

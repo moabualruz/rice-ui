@@ -117,11 +117,12 @@ function isRetryableLoadError(error: unknown) {
 
 // useLoad runs load whenever deps change. Without keep it shows only the latest request's answer (a
 // slow reply for an old id or scope never lands) and the loading state until it arrives. keep is for
-// live refreshes: the previous data stays on screen while a refetch is in flight, and any answer newer
-// than the one shown replaces it, so refetches that come faster than answers (a busy change stream)
+// live refreshes of the same query: the previous data stays on screen while a refetch is in flight,
+// and any answer newer than the one shown replaces it, so refetches faster than answers (a busy stream)
 // never starve the view; an answer older than the one shown is still dropped. load returning undefined
-// skips the fetch (nothing to load yet).
-export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyList, keep = false) {
+// skips the fetch (nothing to load yet). queryDeps separates query identity from reload dependencies;
+// by default every dependency change replaces the query and clears its data.
+export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyList, keep = false, queryDeps: DependencyList = deps) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reconcile, setReconcile] = useState(0);
@@ -136,6 +137,9 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
   const mounted = useRef(false);
   const asked = useRef(0); // requests started
   const shown = useRef(0); // the request whose answer is on screen
+  const currentQuery = useRef(queryDeps.slice());
+  const queryVersion = useRef(0);
+  const sameQuery = currentQuery.current.length === queryDeps.length && currentQuery.current.every((dep, i) => Object.is(dep, queryDeps[i]));
 
   // Patch loaded data immediately, and retain bounded deltas for snapshots already in flight. This
   // avoids cancelling slow or unrelated requests while still preventing an old snapshot from losing a push.
@@ -162,9 +166,18 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
   }, []);
 
   useEffect(() => {
+    if (!sameQuery) {
+      currentQuery.current = queryDeps.slice();
+      queryVersion.current++;
+      pendingDeltas.current.clear();
+      retryDelay.current = firstRetryDelayMs;
+      currentData.current = null;
+      setData(null);
+    }
+    const requestQuery = queryVersion.current;
     const n = ++asked.current;
     const retryDeps = automaticRetryDeps.current;
-    const isAutomaticRetry = retryDeps !== null && retryDeps.length === deps.length && retryDeps.every((dep, i) => Object.is(dep, deps[i]));
+    const isAutomaticRetry = sameQuery && retryDeps !== null && retryDeps.length === deps.length && retryDeps.every((dep, i) => Object.is(dep, deps[i]));
     automaticRetryDeps.current = null;
     const requestEventVersion = liveEventVersion.current;
     const eventInvalidated = requestEventVersion > lastRequestEventVersion.current;
@@ -185,7 +198,7 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
       ?.then((d) => {
         const pending = pendingDeltas.current.get(n);
         pendingDeltas.current.delete(n);
-        if (!mounted.current) return;
+        if (!mounted.current || requestQuery !== queryVersion.current) return;
         if (pending?.overflowed) {
           if (n === asked.current) retryDelay.current = firstRetryDelayMs;
           if (n === asked.current) setReconcile((value) => value + 1);
@@ -200,7 +213,7 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
       })
       .catch((e) => {
         pendingDeltas.current.delete(n);
-        if (!mounted.current || n !== asked.current) return;
+        if (!mounted.current || requestQuery !== queryVersion.current || n !== asked.current) return;
         setError(String(e));
         if (!isRetryableLoadError(e) || (!isAutomaticRetry && isLiveConnected() && liveEventVersion.current <= requestEventVersion && !eventInvalidated)) return;
         lastRequestEventVersion.current = liveEventVersion.current;
@@ -208,6 +221,7 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
         retryDelay.current = Math.min(delay * 2, maxRetryDelayMs);
         retryTimer.current = setTimeout(() => {
           retryTimer.current = undefined;
+          if (!mounted.current || requestQuery !== queryVersion.current || n !== asked.current) return;
           automaticRetryDeps.current = deps.slice();
           setRetry((value) => value + 1);
         }, delay);
@@ -215,7 +229,7 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
     return () => {
       clearTimeout(retryTimer.current);
     };
-  }, [...deps, reconcile, retry]);
+  }, [...deps, ...queryDeps, reconcile, retry]);
 
-  return { data, error };
+  return { data: sameQuery ? data : null, error: sameQuery ? error : null };
 }
