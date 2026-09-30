@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { Background, Controls, Handle, MarkerType, Position, ReactFlow, type Connection, type Edge, type Node, type NodeProps } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { getGraph, getScopeGraph, mutate, searchItems, type Graph, type Item, type Mutation, type Relation } from '../lib/api';
@@ -299,7 +299,11 @@ export function GraphExplorer({
   // keep: a live reload redraws in place instead of blanking the canvas while the fresh graph loads.
   const { data: graph, error } = useLoad(() => (id ? load(id, Number(depth)) : overview(scope)), [id, depth, load, overview, scope, rev, reload], true);
   const present = graph ? [...new Set(graph.edges.map((e) => e.rel))].sort() : [];
-  const flow = graph ? toFlow(graph, rels, expanded) : { nodes: [], edges: [] };
+  // React Flow v12 forgets a node's measured size when handed a new node object and only a fresh mount
+  // measures it again: a live reload (or any render) with new objects left the canvas visibility:hidden
+  // with no edges. So the flow is memoised on its inputs and the canvas remounts (key) when it changes.
+  const gen = useRef(0);
+  const flow = useMemo(() => ({ ...(graph ? toFlow(graph, rels, expanded) : { nodes: [], edges: [] }), key: ++gen.current }), [graph, rels, expanded]);
   const connect = (c: Connection) => {
     setWriteErr(null);
     write([{ op: 'add-edge', src: c.source, dst: c.target, rel: draw }])
@@ -411,6 +415,7 @@ export function GraphExplorer({
         ) : (
           <div {...stylex.props(s.frame)} data-testid="graph-canvas">
             <ReactFlow
+              key={flow.key}
               nodes={flow.nodes}
               edges={flow.edges}
               nodeTypes={nodeTypes}
