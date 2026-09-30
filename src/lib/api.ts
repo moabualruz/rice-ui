@@ -361,6 +361,19 @@ export async function getEvents(limit = 50, filter: { node?: string; actor?: str
   return (await data(client.GET('/api/events', { params: { query } }), 'events')).events ?? [];
 }
 
+// getNodeHistory is a node's own change log, newest first, minus telemetry-only events (every changed
+// field a health.* or healthObservedAt.* sample): a heartbeat lands every minute or so, so the newest
+// few events of a machine are all samples and a real change (status up to down) would fall out of the
+// window. It reads a wide slice, drops the samples, and keeps the newest n.
+const sample = /^health(ObservedAt)?\./;
+export async function getNodeHistory(id: string, n = 20): Promise<ChangeEvent[]> {
+  const isSample = (e: ChangeEvent) => {
+    const keys = Object.keys(e.changes?.[id] ?? {});
+    return keys.length > 0 && keys.every((k) => sample.test(k));
+  };
+  return (await getEvents(500, { node: id })).filter((e) => !isSample(e)).slice(0, n);
+}
+
 // putConfig persists settings through the admin-key-guarded PUT /api/config, which patches the file:
 // only the keys sent are replaced (the contract's SettingsPatch). The key (RICE_ADMIN_TOKEN) is passed
 // per call and never stored.

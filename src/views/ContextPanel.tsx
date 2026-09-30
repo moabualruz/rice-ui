@@ -6,7 +6,7 @@ import { bp } from '../ui/media.stylex';
 import {
   claim as claimItem,
   getContext,
-  getEvents,
+  getNodeHistory,
   getKind,
   getSimilar,
   getSources,
@@ -240,7 +240,7 @@ export async function decisionLog(ctx: Context, load: (id: string) => Promise<Co
 }
 
 // nodeHistory is the node's own change log (who changed what on it), newest first.
-const nodeHistory = (id: string) => getEvents(20, { node: id });
+const nodeHistory = (id: string) => getNodeHistory(id);
 // assignable lists who an item can be assigned-to: every Person and Team.
 const assignable = async () => (await Promise.all([getKind('Person'), getKind('Team')])).flat();
 

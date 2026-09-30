@@ -17,6 +17,7 @@ import {
   getContext,
   getPublicStatus,
   getFrontier,
+  getNodeHistory,
   getGraph,
   getMetricsRange,
   getOrder,
@@ -503,4 +504,16 @@ test('getPipelineRuns asks for the scope and run count and unwraps the list', as
   expect(calls[0].path).toBe('/api/pipelines/runs?scope=ws%3Aa&runs=3');
   stubFetch({ pipelines: null });
   expect(await getPipelineRuns()).toEqual([]);
+});
+
+test('getNodeHistory looks past telemetry-only events so a status change is not swamped by heartbeats', async () => {
+  const beat = (id: number) => ({ id, ts: 't', kind: 'machine_health', summary: '', nodes: ['n'], nodeCount: 1, changes: { n: { 'health.cpu': { old: 1, new: 2 } } } });
+  const flip = { id: 1, ts: 't', kind: 'sync', summary: '', nodes: ['n'], nodeCount: 1, changes: { n: { status: { old: 'up', new: 'down' } } } };
+  const noop = { id: 2, ts: 't', kind: 'sync', summary: '', nodes: ['n'], nodeCount: 1 };
+  const calls = stubFetch({ events: [...Array.from({ length: 60 }, (_, i) => beat(100 - i)), noop, flip] });
+  const h = await getNodeHistory('n');
+  expect(h.map((e) => e.id)).toEqual([2, 1]);
+  expect(calls[0].path).toContain('node=n');
+  expect(calls[0].path).toContain('limit=500');
+  expect((await getNodeHistory('n', 1)).map((e) => e.id)).toEqual([2]);
 });
