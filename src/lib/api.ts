@@ -28,7 +28,7 @@ export type Graph = Filled<S['Graph']>;
 // the entries a mirrored release's body lists under that heading.
 export type NoteSection = Filled<S['NoteSection']>;
 export type ReleasePlan = Omit<Filled<S['ReleasePlan']>, 'notes'> & { notes: NoteSection[] };
-export type Stats = Filled<S['Stats']>;
+export type Stats = Filled<Omit<S['Stats'], 'sourceExpiries'>> & Pick<S['Stats'], 'sourceExpiries'>;
 export type PublicStatus = Omit<S['PublicStatus'], 'services' | 'incidents'> & {
   services: NonNullable<S['PublicStatus']['services']>;
   incidents: NonNullable<S['PublicStatus']['incidents']>;
@@ -68,8 +68,8 @@ async function data<T>(call: Promise<{ data?: T; response: Response }>, what: st
 }
 
 // getPublicStatus fetches the anonymous, operator-allowlisted status view.
-export async function getPublicStatus(): Promise<PublicStatus> {
-  const status = await data(client.GET('/api/status/public', {}), 'public status');
+export async function getPublicStatus(signal?: AbortSignal): Promise<PublicStatus> {
+  const status = await data(client.GET('/api/status/public', { signal }), 'public status');
   return { ...status, services: status.services ?? [], incidents: status.incidents ?? [] };
 }
 
@@ -144,14 +144,15 @@ export class SimilarityNotConfigured extends Error {
 
   constructor() {
     super('similar request failed: 503');
+    this.name = 'SimilarityNotConfigured';
   }
 }
 
 // getSimilar lists the k items most semantically similar to a node (GET /api/similar). It fails with
 // a 503 when the deployment has no embedding backend.
 export async function getSimilar(id: string, k = 8): Promise<ScoredItem[]> {
-  const { data: body, response } = await client.GET('/api/similar', { params: { query: { id, k } } });
-  if (response.status === 503) throw new SimilarityNotConfigured();
+  const { data: body, error, response } = await client.GET('/api/similar', { params: { query: { id, k } } });
+  if (response.status === 503 && error?.detail === 'similar: embedding backend not configured') throw new SimilarityNotConfigured();
   if (!response.ok || body === undefined) throw new Error(`similar request failed: ${response.status}`);
   return body.items ?? [];
 }
@@ -456,27 +457,34 @@ function isFieldChanges(value: unknown): value is NonNullable<WatchMessage['chan
 export function watch(onEvent: (event: WatchMessage | null) => void): () => void {
   let stopped = false;
   let disconnected = false;
+  let terminal = false;
   let delay = 1000;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let es: EventSource | undefined;
   let opened = false;
+  let appliedCursor: number | undefined;
+  let probe: AbortController | undefined;
+  let probeTimer: ReturnType<typeof setTimeout> | undefined;
+  const watchURL = () => appliedCursor === undefined ? '/api/watch' : `/api/watch?after=${appliedCursor}`;
   const onVisible = () => {
-    if (disconnected && document.visibilityState === 'visible') onEvent(null);
+    if (disconnected && !terminal && document.visibilityState === 'visible') onEvent(null);
   };
   const onPageShow = () => {
-    if (disconnected) onEvent(null);
+    if (disconnected && !terminal) onEvent(null);
   };
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('pageshow', onPageShow);
 
   const retrySnapshot = () => {
-    if (stopped || !disconnected) return;
+    if (stopped || terminal || !disconnected) return;
     retryTimer = setTimeout(() => {
       retryTimer = undefined;
-      if (stopped || !disconnected) return;
+      if (stopped || terminal || !disconnected) return;
       onEvent(null);
       delay = Math.min(delay * 2, 30_000);
       retrySnapshot();
+      // CONNECTING already has the browser's retry; only a permanently closed transport needs us.
+      if (es?.readyState === 2 && !probe) void recoverClosed();
     }, delay);
   };
   const disconnect = () => {
@@ -498,16 +506,44 @@ export function watch(onEvent: (event: WatchMessage | null) => void): () => void
     }
     if (wasOpened) onEvent(null);
   };
-  if (typeof EventSource !== 'undefined') {
-    es = new EventSource('/api/watch');
-    es.onerror = disconnect;
-    es.onopen = reconnect;
-  } else {
-    // Keep snapshots fresh in browsers without EventSource; healthy EventSource clients never poll.
-    disconnect();
-  }
-  if (es) {
-    es.onmessage = (e: MessageEvent) => {
+  const recoverClosed = async () => {
+    const controller = new AbortController();
+    probe = controller;
+    const deadline = setTimeout(() => controller.abort(), 30_000);
+    probeTimer = deadline;
+    try {
+      // EventSource hides HTTP status. This authorized read distinguishes terminal auth errors from
+      // transient failures, and cancels its body before opening the replacement native stream.
+      const response = await fetch(watchURL(), { signal: controller.signal, cache: 'no-store' });
+      await response.body?.cancel();
+      controller.abort();
+      if (stopped || terminal || !disconnected) return;
+      if ((response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429) ||
+        (response.ok && !response.headers.get('Content-Type')?.includes('text/event-stream'))) {
+        terminal = true;
+        clearTimeout(retryTimer);
+        retryTimer = undefined;
+        return;
+      }
+      if (response.ok) {
+        es?.close();
+        openStream();
+      }
+    } catch {
+      // Failed probes share the already scheduled snapshot backoff; stopping aborts them too.
+    } finally {
+      clearTimeout(deadline);
+      if (probeTimer === deadline) probeTimer = undefined;
+      if (probe === controller) probe = undefined;
+    }
+  };
+  const openStream = () => {
+    const source = new EventSource(watchURL());
+    es = source;
+    source.onerror = () => { if (!stopped && es === source) disconnect(); };
+    source.onopen = () => { if (!stopped && es === source) reconnect(); };
+    source.onmessage = (e: MessageEvent) => {
+      if (stopped || es !== source) return;
       let event: unknown;
       try {
         event = JSON.parse(e.data);
@@ -521,20 +557,32 @@ export function watch(onEvent: (event: WatchMessage | null) => void): () => void
       }
       const message = event as Partial<WatchMessage>;
       if (
-        message.schemaVersion !== 1 || !Number.isFinite(message.cursor) || !Number.isFinite(message.id) ||
+        message.schemaVersion !== 1 || typeof message.cursor !== 'number' || !Number.isSafeInteger(message.cursor) || message.cursor < 0 || !Number.isSafeInteger(message.id) ||
         message.id !== message.cursor || typeof message.kind !== 'string' || typeof message.ts !== 'string' ||
         typeof message.summary !== 'string' || (message.changes !== undefined && !isFieldChanges(message.changes))
       ) {
         onEvent(null);
         return;
       }
-      onEvent(message as WatchMessage);
+      const pushed = message as WatchMessage;
+      const rebase = pushed.kind === 'reset' || pushed.kind === 'bootstrap';
+      if (!rebase && appliedCursor !== undefined && pushed.cursor <= appliedCursor) return;
+      appliedCursor = pushed.cursor;
+      onEvent(pushed);
     };
+  };
+  if (typeof EventSource !== 'undefined') {
+    openStream();
+  } else {
+    // Keep snapshots fresh in browsers without EventSource; healthy EventSource clients never poll.
+    disconnect();
   }
   return () => {
     stopped = true;
     setLiveConnected(false);
     clearTimeout(retryTimer);
+    probe?.abort();
+    clearTimeout(probeTimer);
     document.removeEventListener('visibilitychange', onVisible);
     window.removeEventListener('pageshow', onPageShow);
     es?.close();

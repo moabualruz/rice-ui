@@ -285,6 +285,12 @@ export function Dashboards({
       }
     }
     return subscribeLiveMessages((event) => {
+      if (event.kind === 'reset' || event.kind === 'bootstrap') {
+        lastSnapshotCursor.current = event.cursor;
+        pendingSnapshotReconcile.current = null;
+        setPushedSnapshot(null);
+        return;
+      }
       if (scope !== '' || event.kind !== 'stats_snapshot') return;
       if (event.cursor <= lastSnapshotCursor.current) return;
       lastSnapshotCursor.current = event.cursor;

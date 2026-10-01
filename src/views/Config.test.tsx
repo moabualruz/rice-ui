@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { expect, test, vi } from 'vitest';
 
 import { Config } from './Config';
-import type { DepStatus, Settings } from '../lib/api';
-import { publishLiveMessage } from '../lib/live';
+import type { DepStatus, Settings, SourcesReport } from '../lib/api';
+import { publishLiveMessage, setLiveConnected } from '../lib/live';
 
 const settings: Settings = {
   mode: 'solo',
@@ -22,6 +22,354 @@ const deps: DepStatus[] = [
   { capability: 'metrics', chosen: '', mode: 'auto', reason: 'RICE_VM_URL unset', external: true, failed: false },
 ];
 const key = () => screen.getByLabelText('Admin key', { selector: 'input' });
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+}
+
+test.each(['runtime', 'retention', 'workspaces', 'source add', 'source remove'])('config held %s acknowledgement preserves newer accepted settings and drafts', async (operation) => {
+  const held = deferred<unknown>();
+  const added = deferred<Settings['sources'][number]>();
+  const removed = deferred<{ secretDeleted: boolean; pruned: string[] }>();
+  const remoteSource = { name: 'remote', kind: 'github', repo: 'acme/remote' };
+  const fresh: Settings = { ...settings, isolation: 'isolated', sources: [...settings.sources, remoteSource],
+    views: [{ id: 'remote', title: 'Remote view', op: 'frontier' }], workspaces: [{ name: 'remote workspace', repos: ['acme/remote'] }] };
+  const load = vi.fn().mockResolvedValueOnce(settings).mockResolvedValueOnce(fresh);
+  const loadDeps = vi.fn(async () => deps);
+  const loadHealth = vi.fn(async () => ({ sources: [] }));
+  const save = vi.fn().mockReturnValueOnce(held.promise).mockResolvedValue({});
+  const add = vi.fn(() => added.promise);
+  const remove = vi.fn(() => removed.promise);
+  const props = { load, loadDeps, loadHealth, save, add, remove };
+  render(<Config {...props} />);
+  await screen.findByLabelText('Address');
+  fireEvent.change(key(), { target: { value: 'test-admin' } });
+  fireEvent.change(screen.getByLabelText('Address'), { target: { value: ':9090' } });
+  fireEvent.change(screen.getByLabelText('Snapshots'), { target: { value: '12w' } });
+  if (operation === 'runtime') fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+  else if (operation === 'retention') fireEvent.click(screen.getByRole('button', { name: 'Save retention' }));
+  else if (operation === 'workspaces') {
+    const form = screen.getByRole('form', { name: 'Add workspace' });
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'owned workspace' } });
+    fireEvent.change(within(form).getByLabelText(/Repositories/), { target: { value: 'acme/owned' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Add workspace' }));
+  } else if (operation === 'source add') {
+    const form = screen.getByRole('form', { name: 'Add source' });
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'added' } });
+    fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme/added' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
+  } else fireEvent.click(screen.getByRole('button', { name: 'Remove gh' }));
+  act(() => publishLiveMessage({ schemaVersion: 1, cursor: 31, id: 31, ts: '', kind: 'view', summary: 'newer settings' }));
+  await waitFor(() => expect(screen.getByLabelText('Isolation')).toHaveValue('isolated'));
+  await act(async () => {
+    if (operation === 'source add') added.resolve({ name: 'added', kind: 'github', repo: 'acme/added' });
+    else if (operation === 'source remove') removed.resolve({ secretDeleted: false, pruned: [] });
+    else held.resolve({});
+  });
+  expect(screen.getByLabelText('Isolation')).toHaveValue('isolated');
+  expect(screen.getByRole('table', { name: 'Saved views' })).toHaveTextContent('Remote view');
+  if (operation !== 'workspaces') expect(screen.getByRole('table', { name: 'Workspaces' })).toHaveTextContent('remote workspace');
+  else expect(screen.getByRole('table', { name: 'Workspaces' })).toHaveTextContent('owned workspace');
+  expect(screen.getByRole('table', { name: 'Sources' })).toHaveTextContent('acme/remote');
+  if (operation === 'source add') expect(within(screen.getByRole('table', { name: 'Sources' })).getAllByRole('cell', { name: 'added' })).toHaveLength(1);
+  if (operation === 'source remove') expect(screen.queryByRole('button', { name: 'Remove gh' })).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Address')).toHaveValue(':9090');
+  expect(screen.getByLabelText('Snapshots')).toHaveValue('12w');
+  fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+  await waitFor(() => expect(save).toHaveBeenLastCalledWith(operation === 'runtime' ? {} : { addr: ':9090' }, 'test-admin'));
+});
+
+test.each(['success', 'failure'])('config ignores an old-provider held save %s without changing replacement baseline or ledger', async (finish) => {
+  const oldSave = deferred<unknown>();
+  const oldRead = deferred<Settings>();
+  const newRead = deferred<Settings>();
+  const load = vi.fn().mockResolvedValueOnce(settings).mockReturnValueOnce(oldRead.promise);
+  const next: Settings = { ...settings, addr: ':8181', isolation: 'isolated', views: [{ id: 'next', title: 'Replacement view', op: 'frontier' }] };
+  const nextLoad = vi.fn().mockResolvedValueOnce(next).mockReturnValueOnce(newRead.promise);
+  const save = vi.fn(() => oldSave.promise);
+  const nextSave = vi.fn(async () => ({}));
+  const loadDeps = vi.fn(async () => deps);
+  const loadHealth = vi.fn(async () => ({ sources: [] }));
+  const common = { loadDeps, loadHealth };
+  const { rerender } = render(<Config {...common} load={load} save={save} reload={0} />);
+  await screen.findByLabelText('Address');
+  fireEvent.change(key(), { target: { value: 'test-admin' } });
+  fireEvent.change(screen.getByLabelText('Address'), { target: { value: ':9090' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+  rerender(<Config {...common} load={load} save={save} reload={1} />);
+  rerender(<Config {...common} load={nextLoad} save={nextSave} reload={1} />);
+  await waitFor(() => expect(screen.getByLabelText('Address')).toHaveValue(':8181'));
+  expect(screen.getByRole('button', { name: 'Save runtime' })).toBeEnabled();
+  fireEvent.change(screen.getByLabelText('Address'), { target: { value: ':8282' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+  await screen.findByText('Saved; runtime fields apply on the next restart.');
+  rerender(<Config {...common} load={nextLoad} save={nextSave} reload={2} />);
+  await act(async () => {
+    if (finish === 'success') oldSave.resolve({});
+    else oldSave.reject(new Error('old provider save refused'));
+    oldRead.resolve(settings);
+  });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Address')).toHaveValue(':8282');
+  expect(screen.getByLabelText('Isolation')).toHaveValue('isolated');
+  expect(screen.getByRole('table', { name: 'Saved views' })).toHaveTextContent('Replacement view');
+  expect(screen.getByText('Saved; runtime fields apply on the next restart.')).toBeInTheDocument();
+  await act(async () => newRead.resolve({ ...next, addr: ':8383' }));
+  expect(screen.getByLabelText('Address')).toHaveValue(':8383');
+  fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+  await waitFor(() => expect(nextSave).toHaveBeenLastCalledWith({}, 'test-admin'));
+});
+
+test.each(['runtime', 'retention'])('config held %s save preserves a later draft returned to its old baseline', async (operation) => {
+  const held = deferred<unknown>();
+  const fresh: Settings = { ...settings, isolation: 'isolated', views: [{ id: 'remote', title: 'Latest view', op: 'frontier' }] };
+  const load = vi.fn().mockResolvedValueOnce(settings).mockResolvedValueOnce(fresh);
+  const save = vi.fn().mockReturnValueOnce(held.promise).mockResolvedValue({});
+  const loadDeps = vi.fn(async () => []);
+  const loadHealth = vi.fn(async () => ({ sources: [] }));
+  render(<Config load={load} save={save} loadDeps={loadDeps} loadHealth={loadHealth} />);
+  await screen.findByLabelText('Address');
+  fireEvent.change(key(), { target: { value: 'test-admin' } });
+  const field = screen.getByLabelText(operation === 'runtime' ? 'Address' : 'Snapshots');
+  const before = operation === 'runtime' ? ':8080' : '27w';
+  const submitted = operation === 'runtime' ? ':9090' : '12w';
+  const button = screen.getByRole('button', { name: operation === 'runtime' ? 'Save runtime' : 'Save retention' });
+  fireEvent.change(field, { target: { value: submitted } });
+  fireEvent.click(button);
+  fireEvent.change(field, { target: { value: before } });
+  act(() => publishLiveMessage({ schemaVersion: 1, cursor: 32, id: 32, ts: '', kind: 'view', summary: 'unrelated newer settings' }));
+  await waitFor(() => expect(screen.getByLabelText('Isolation')).toHaveValue('isolated'));
+  await act(async () => held.resolve({}));
+  expect(field).toHaveValue(before);
+  expect(screen.getByLabelText('Isolation')).toHaveValue('isolated');
+  expect(screen.getByRole('table', { name: 'Saved views' })).toHaveTextContent('Latest view');
+  fireEvent.click(button);
+  await waitFor(() => expect(save).toHaveBeenLastCalledWith(operation === 'runtime' ? { addr: ':8080' } : { retention: settings.retention }, 'test-admin'));
+});
+
+test('config source add acknowledgement preserves form edits made after submission', async () => {
+  const held = deferred<Settings['sources'][number]>();
+  const add = vi.fn(() => held.promise);
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={async () => ({ sources: [] })} add={add} />);
+  const form = await screen.findByRole('form', { name: 'Add source' });
+  fireEvent.change(key(), { target: { value: 'test-admin' } });
+  fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'submitted' } });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme/submitted' } });
+  fireEvent.click(within(form).getByRole('button', { name: 'Add source' }));
+  expect(add).toHaveBeenCalledTimes(1);
+  fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'next draft' } });
+  fireEvent.change(within(form).getByLabelText('Repository'), { target: { value: 'acme/next' } });
+  await act(async () => held.resolve({ name: 'submitted', kind: 'github', repo: 'acme/submitted' }));
+  expect(within(form).getByLabelText('Name')).toHaveValue('next draft');
+  expect(within(form).getByLabelText('Repository')).toHaveValue('acme/next');
+  expect(screen.getByRole('table', { name: 'Sources' })).toHaveTextContent('acme/submitted');
+});
+
+test.each(['success', 'failure'])('config rejects an old held %s after the newer response and preserves its draft baseline', async (finish) => {
+  const old = deferred<Settings>();
+  const fresh: Settings = { ...settings, addr: ':8181', isolation: 'isolated' };
+  const load = vi.fn().mockResolvedValueOnce(settings).mockReturnValueOnce(old.promise).mockResolvedValueOnce(fresh);
+  const loadDeps = vi.fn(async () => deps);
+  const loadHealth = vi.fn(async () => ({ sources: [] }));
+  const save = vi.fn(async () => ({}));
+  const props = { load, loadDeps, loadHealth, save };
+  const { rerender } = render(<Config {...props} reload={0} />);
+  await screen.findByLabelText('Address');
+  fireEvent.change(screen.getByLabelText('Address'), { target: { value: ':9090' } });
+  fireEvent.change(screen.getByLabelText('Snapshots'), { target: { value: '12w' } });
+  fireEvent.change(key(), { target: { value: 'test-admin' } });
+  fireEvent.change(within(screen.getByRole('form', { name: 'Add source' })).getByLabelText('Name'), { target: { value: 'draft source' } });
+  fireEvent.change(within(screen.getByRole('form', { name: 'Add workspace' })).getByLabelText('Name'), { target: { value: 'draft workspace' } });
+  rerender(<Config {...props} reload={1} />);
+  rerender(<Config {...props} reload={2} />);
+  await waitFor(() => expect(screen.getByLabelText('Isolation')).toHaveValue('isolated'));
+  await act(async () => {
+    if (finish === 'success') old.resolve(settings);
+    else old.reject(new Error('config request failed: 403'));
+  });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Isolation')).toHaveValue('isolated');
+  expect(screen.getByLabelText('Address')).toHaveValue(':9090');
+  expect(screen.getByLabelText('Snapshots')).toHaveValue('12w');
+  expect(key()).toHaveValue('test-admin');
+  expect(within(screen.getByRole('form', { name: 'Add source' })).getByLabelText('Name')).toHaveValue('draft source');
+  expect(within(screen.getByRole('form', { name: 'Add workspace' })).getByLabelText('Name')).toHaveValue('draft workspace');
+  fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+  await waitFor(() => expect(save).toHaveBeenCalledWith({ addr: ':9090' }, 'test-admin'));
+});
+
+test('config recovers a healthy view event read after 503 with its draft still editable', async () => {
+  vi.useFakeTimers();
+  setLiveConnected(true);
+  try {
+    const next: Settings = { ...settings, isolation: 'isolated', views: [{ id: 'team', title: 'Team', op: 'frontier' }] };
+    const load = vi.fn().mockResolvedValueOnce(settings).mockRejectedValueOnce(new Error('config request failed: 503')).mockResolvedValueOnce(next);
+    const loadDeps = vi.fn(async () => deps);
+    const loadHealth = vi.fn(async () => ({ sources: [] }));
+    render(<Config load={load} loadDeps={loadDeps} loadHealth={loadHealth} />);
+    await act(async () => {});
+    fireEvent.change(screen.getByLabelText('Address'), { target: { value: ':9090' } });
+    fireEvent.change(key(), { target: { value: 'test-admin' } });
+    fireEvent.change(screen.getByLabelText('Snapshots'), { target: { value: '12w' } });
+    act(() => publishLiveMessage({ schemaVersion: 1, cursor: 3, id: 3, ts: '2026-09-27T00:00:00Z', kind: 'view', summary: 'saved view changed' }));
+    await act(async () => {});
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('alert')).toHaveTextContent('config request failed: 503');
+    expect(screen.getByLabelText('Address')).toHaveValue(':9090');
+    expect(screen.getByLabelText('Snapshots')).toHaveValue('12w');
+    expect(key()).toHaveValue('test-admin');
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    expect(load).toHaveBeenCalledTimes(3);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Isolation')).toHaveValue('isolated');
+    expect(screen.getByRole('table', { name: 'Saved views' })).toHaveTextContent('Team');
+    expect(screen.getByLabelText('Address')).toHaveValue(':9090');
+    expect(screen.getByLabelText('Snapshots')).toHaveValue('12w');
+    expect(key()).toHaveValue('test-admin');
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(load).toHaveBeenCalledTimes(3);
+    expect(loadDeps).toHaveBeenCalledTimes(1);
+    expect(loadHealth).toHaveBeenCalledTimes(1);
+  } finally {
+    setLiveConnected(false);
+    vi.useRealTimers();
+  }
+});
+
+test('config merges a held pre-save read without undoing writes or losing unrelated changes', async () => {
+  const old = deferred<Settings>();
+  const load = vi.fn().mockResolvedValueOnce(settings).mockReturnValueOnce(old.promise)
+    .mockResolvedValueOnce({ ...settings, addr: ':9292', isolation: 'isolated' });
+  const loadDeps = vi.fn(async () => deps);
+  const loadHealth = vi.fn(async () => ({ sources: [] }));
+  const save = vi.fn(async () => ({}));
+  const props = { load, loadDeps, loadHealth, save };
+  const { rerender } = render(<Config {...props} reload={0} />);
+  await screen.findByLabelText('Address');
+  rerender(<Config {...props} reload={1} />);
+  fireEvent.change(screen.getByLabelText('Address'), { target: { value: ':9090' } });
+  fireEvent.change(key(), { target: { value: 'test-admin' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+  await screen.findByText('Saved; runtime fields apply on the next restart.');
+  await act(async () => old.resolve({ ...settings, isolation: 'isolated' }));
+  expect(screen.getByLabelText('Address')).toHaveValue(':9090');
+  expect(screen.getByLabelText('Isolation')).toHaveValue('isolated');
+  expect(load).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+  await waitFor(() => expect(save).toHaveBeenLastCalledWith({}, 'test-admin'));
+  rerender(<Config {...props} reload={2} />);
+  await waitFor(() => expect(screen.getByLabelText('Address')).toHaveValue(':9292'));
+  fireEvent.change(screen.getByLabelText('Address'), { target: { value: ':9191' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+  await waitFor(() => expect(save).toHaveBeenLastCalledWith({ addr: ':9191' }, 'test-admin'));
+});
+
+const sourceObservation = (mark: string): SourcesReport => ({
+  sources: [{ name: 'github:acme/app', config: 'gh', failing: true, stale: false, hits: 1, charged: 1, items: 1, notModified: 0, bytes: 0, lastError: mark }],
+  identities: [{ identity: mark, limit: 100, remaining: 99, usedThisHour: 1, low: false }],
+});
+
+test.each(['dependencies', 'health'])('config rejects an old held %s report after its newer response', async (report) => {
+  const oldDeps = deferred<DepStatus[]>();
+  const oldHealth = deferred<SourcesReport>();
+  const load = vi.fn(async () => settings);
+  const loadDeps = report === 'dependencies'
+    ? vi.fn().mockResolvedValueOnce(deps).mockReturnValueOnce(oldDeps.promise).mockResolvedValueOnce([{ ...deps[0], chosen: 'latest backend' }])
+    : vi.fn(async () => deps);
+  const loadHealth = report === 'health'
+    ? vi.fn().mockResolvedValueOnce(sourceObservation('initial observation')).mockReturnValueOnce(oldHealth.promise).mockResolvedValueOnce(sourceObservation('latest observation'))
+    : vi.fn(async () => ({ sources: [] }));
+  const props = { load, loadDeps, loadHealth };
+  const { rerender } = render(<Config {...props} reload={0} />);
+  await screen.findByLabelText('Address');
+  rerender(<Config {...props} reload={1} />);
+  rerender(<Config {...props} reload={2} />);
+  if (report === 'dependencies') {
+    await screen.findByText('latest backend');
+    await act(async () => oldDeps.resolve(deps));
+    expect(screen.getByRole('table', { name: 'Capabilities' })).toHaveTextContent('latest backend');
+  } else {
+    await waitFor(() => expect(screen.getByRole('list', { name: 'Rate budgets' })).toHaveTextContent('latest observation'));
+    await act(async () => oldHealth.resolve(sourceObservation('old observation')));
+    expect(screen.getByRole('table', { name: 'Sources' })).toHaveTextContent('latest observation');
+    expect(screen.getByRole('list', { name: 'Rate budgets' })).toHaveTextContent('latest observation');
+    expect(screen.queryAllByText('old observation')).toHaveLength(0);
+  }
+});
+
+test('config replaces its provider without carrying the previous configuration or draft baseline', async () => {
+  const old = deferred<Settings>();
+  const replacement = deferred<Settings>();
+  const load = vi.fn().mockResolvedValueOnce(settings).mockReturnValueOnce(old.promise);
+  const nextLoad = vi.fn(() => replacement.promise);
+  const loadDeps = vi.fn(async () => deps);
+  const loadHealth = vi.fn(async () => ({ sources: [] }));
+  const save = vi.fn(async () => ({}));
+  const props = { loadDeps, loadHealth, save };
+  const { rerender } = render(<Config {...props} load={load} reload={0} />);
+  await screen.findByLabelText('Address');
+  fireEvent.change(screen.getByLabelText('Address'), { target: { value: ':9090' } });
+  fireEvent.change(key(), { target: { value: 'test-admin' } });
+  rerender(<Config {...props} load={load} reload={1} />);
+  rerender(<Config {...props} load={nextLoad} reload={1} />);
+  expect(screen.getByRole('status', { name: 'Loading configuration' })).toBeInTheDocument();
+  expect(screen.queryByLabelText('Address')).not.toBeInTheDocument();
+  await act(async () => old.resolve({ ...settings, addr: ':7777' }));
+  expect(screen.queryByLabelText('Address')).not.toBeInTheDocument();
+  await act(async () => replacement.resolve({ ...settings, addr: ':8181', isolation: 'isolated' }));
+  expect(screen.getByLabelText('Address')).toHaveValue(':8181');
+  expect(screen.getByLabelText('Isolation')).toHaveValue('isolated');
+  fireEvent.change(screen.getByLabelText('Address'), { target: { value: ':9191' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+  await waitFor(() => expect(save).toHaveBeenCalledWith({ addr: ':9191' }, 'test-admin'));
+});
+
+test.each(['dependencies', 'health'])('config recovers a healthy event %s read after 503 and retains its known report', async (report) => {
+  vi.useFakeTimers();
+  setLiveConnected(true);
+  try {
+    const load = vi.fn(async () => settings);
+    const loadDeps = report === 'dependencies'
+      ? vi.fn().mockResolvedValueOnce(deps).mockRejectedValueOnce(new Error('dependencies request failed: 503')).mockResolvedValueOnce([{ ...deps[0], chosen: 'latest backend' }])
+      : vi.fn(async () => deps);
+    const loadHealth = report === 'health'
+      ? vi.fn().mockResolvedValueOnce(sourceObservation('initial observation')).mockRejectedValueOnce(new Error('sources request failed: 503')).mockResolvedValueOnce(sourceObservation('latest observation'))
+      : vi.fn(async () => ({ sources: [] }));
+    const props = { load, loadDeps, loadHealth };
+    const view = (revision: number) => <Config {...props} reload={report === 'dependencies' ? revision : 0} sourcesReload={report === 'health' ? revision : 0} />;
+    const { rerender } = render(view(0));
+    await act(async () => {});
+    fireEvent.change(screen.getByLabelText('Address'), { target: { value: ':9090' } });
+    act(() => publishLiveMessage({ schemaVersion: 1, cursor: 4, id: 4, ts: '2026-09-27T00:00:00Z', kind: report === 'health' ? 'source_status' : 'config', summary: 'report changed' }));
+    rerender(view(1));
+    await act(async () => {});
+    expect(screen.getByRole('alert')).toHaveTextContent('request failed: 503');
+    expect(screen.getByLabelText('Address')).toHaveValue(':9090');
+    if (report === 'dependencies') expect(screen.getByRole('table', { name: 'Capabilities' })).toHaveTextContent('fts5');
+    else {
+      expect(screen.getByRole('table', { name: 'Sources' })).toHaveTextContent('initial observation');
+      expect(screen.getByRole('list', { name: 'Rate budgets' })).toHaveTextContent('initial observation');
+    }
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    if (report === 'dependencies') expect(screen.getByRole('table', { name: 'Capabilities' })).toHaveTextContent('latest backend');
+    else {
+      expect(screen.getByRole('table', { name: 'Sources' })).toHaveTextContent('latest observation');
+      expect(screen.getByRole('list', { name: 'Rate budgets' })).toHaveTextContent('latest observation');
+      expect(load).toHaveBeenCalledTimes(1);
+      expect(loadDeps).toHaveBeenCalledTimes(1);
+    }
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(report === 'dependencies' ? loadDeps : loadHealth).toHaveBeenCalledTimes(3);
+    expect(screen.getByLabelText('Address')).toHaveValue(':9090');
+  } finally {
+    setLiveConnected(false);
+    vi.useRealTimers();
+  }
+});
 
 test('renders every section from the running configuration', async () => {
   render(<Config load={async () => settings} loadDeps={async () => deps} />);
@@ -126,14 +474,16 @@ test('a live refresh keeps edited runtime fields and applies unrelated server ch
   fireEvent.change(address, { target: { value: ':9090' } });
   rerender(<Config {...props} reload={1} />);
 
-  await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(screen.getByLabelText('Isolation')).toHaveValue('isolated'));
+  expect(load).toHaveBeenCalledTimes(2);
   expect(screen.getByLabelText('Address')).toHaveValue(':9090');
   expect(screen.getByLabelText('Isolation')).toHaveValue('isolated');
 });
 
 test('a pushed saved-view change refreshes the configuration view list', async () => {
   const remote: Settings = { ...settings, views: [...settings.views, { id: 'team', title: 'Team', op: 'frontier', scope: 'ws:b', status: 'Ready' }] };
-  const load = vi.fn().mockResolvedValueOnce(settings).mockResolvedValueOnce(remote);
+  const response = deferred<Settings>();
+  const load = vi.fn().mockResolvedValueOnce(settings).mockReturnValueOnce(response.promise);
   render(<Config load={load} loadDeps={async () => []} />);
   await screen.findByRole('table', { name: 'Saved views' });
 
@@ -149,7 +499,15 @@ test('a pushed saved-view change refreshes the configuration view list', async (
   }));
 
   await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
-  expect(await screen.findByRole('table', { name: 'Saved views' })).toHaveTextContent('Teamfrontier');
+  expect(screen.getByRole('table', { name: 'Saved views' })).toHaveTextContent('Minefrontier');
+  expect(screen.getByRole('table', { name: 'Saved views' })).not.toHaveTextContent('Teamfrontier');
+  const release = setTimeout(() => response.resolve(remote), 50);
+  try {
+    await waitFor(() => expect(screen.getByRole('table', { name: 'Saved views' })).toHaveTextContent('Teamfrontier'));
+    expect(load).toHaveBeenCalledTimes(2);
+  } finally {
+    clearTimeout(release);
+  }
 });
 
 const health = async () => ({
@@ -174,7 +532,7 @@ test('each source shows its sync health and where its token lives', async () => 
   ];
   render(<Config load={async () => ({ ...settings, sources })} loadDeps={async () => []} loadHealth={health} now={now} />);
   const row = async (name: string) => (await screen.findByRole('cell', { name })).closest('tr')!;
-  await waitFor(async () => expect(await row('gh')).toHaveTextContent('synced 2h ago'));
+  await waitFor(async () => expect(await row('gh')).toHaveTextContent('stale, last 2h ago'));
   expect(await row('gh')).toHaveTextContent('env RICE_GITHUB_TOKEN');
   // The error is the failing mark's reason, which wraps: a live forge error is one long URL, and on one
   // line it widened Config to 1233px at 390 (ticket 68).
@@ -184,7 +542,7 @@ test('each source shows its sync health and where its token lives', async () => 
   expect(await row('gl')).toHaveTextContent('in vault');
   expect(await row('old')).toHaveTextContent('stale, last 3d ago');
   expect(await row('old')).toHaveTextContent('shared');
-  expect(await row('new')).toHaveTextContent('not synced yet');
+  expect(await row('new')).toHaveTextContent('stale, last never');
   expect(await row('none')).toHaveTextContent('not synced yet');
 });
 

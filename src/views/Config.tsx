@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { t } from '../tokens/tokens.stylex';
 import { addSource, getConfig, getDeps, getSources, putConfig, removeSource, sourceRepos, type DepStatus, type Settings, type SourceInfo, type SourcesReport, type WorkspaceDef } from '../lib/api';
 import { subscribeLiveMessages } from '../lib/live';
-import { ago } from '../lib/status';
+import { useLoad } from '../lib/useLoad';
+import { ago, sourceFreshUntil, sourceIsStale } from '../lib/status';
 import { Button, Empty, Failed, Skeleton, Status, ViewHead, tb, x } from '../ui/kit';
 import { useTimeLabelClock } from './useMetricFreshnessClock';
 
@@ -71,7 +72,7 @@ const syncCell = (h: Health | undefined, now: number) =>
     <Status tone="done" word="not synced yet" />
   ) : h.failing ? (
     <Status tone="blocked" word="failing" why={h.lastError} />
-  ) : h.stale ? (
+  ) : sourceIsStale(h, now) ? (
     <Status tone="review" word={`stale, last ${h.lastSuccess ? ago(h.lastSuccess, now) : 'never'}`} />
   ) : (
     <Status tone="ready" word={h.lastSuccess ? `synced ${ago(h.lastSuccess, now)}` : 'not synced yet'} />
@@ -127,17 +128,43 @@ export function Config({
   const canListRepos = add.kind === 'github' || add.kind === 'gitlab' || instanceForge;
   const owner = add.kind === 'gitlab' ? add.repo.trim() : add.repo.trim().split('/')[0];
   const pickerKey = JSON.stringify([add.kind, owner, add.endpoint.trim()]);
-  const [health, setHealth] = useState<Health[]>([]);
-  const [rates, setRates] = useState<Rate[]>([]);
-  const [deps, setDeps] = useState<DepStatus[]>([]);
-  const [error, setError] = useState<string | null>(null);
   const [rev, setRev] = useState(0);
+  const [depsRev, setDepsRev] = useState(0);
+  const [healthRev, setHealthRev] = useState(0);
   const [viewsLive, setViewsLive] = useState(0);
   const baseline = useRef<string | null>(null);
+  const saveScope = useRef(0);
+  const saveRevision = useRef(0);
+  const savedFields = useRef(new Map<string, { revision: number; value: unknown }>());
+  const rememberSave = (patch: Partial<Settings>, submitted?: Settings) => {
+    if (!baseline.current) return;
+    const previous = JSON.parse(baseline.current) as Settings;
+    const next = { ...previous, ...patch };
+    setCfg(next);
+    setDraft((current) => {
+      if (!current) return next;
+      const edits = Object.fromEntries(Object.entries(current).filter(
+        ([key, value]) => JSON.stringify(value) !== JSON.stringify(
+          (submitted && Object.hasOwn(patch, key) ? submitted : previous)[key as keyof Settings],
+        ),
+      ));
+      return { ...next, ...edits };
+    });
+    const revision = ++saveRevision.current;
+    for (const [key, value] of Object.entries(patch)) savedFields.current.set(key, { revision, value });
+    baseline.current = JSON.stringify(next);
+  };
+  const depsRead = useLoad(loadDeps, [loadDeps, rev, reload, depsRev], true, [loadDeps]);
+  const healthRead = useLoad(loadHealth, [loadHealth, rev, reload, sourcesReload, healthRev], true, [loadHealth]);
+  const deps = depsRead.data ?? [];
+  const health = healthRead.data?.sources ?? [];
+  const rates = healthRead.data?.identities ?? [];
   const now = useTimeLabelClock(
     health.map((source) => source.lastSuccess),
     nowOverride,
     rates.flatMap((rate) => [rate.reset, rate.backoffUntil]),
+    [],
+    health.map(sourceFreshUntil),
   );
 
   useEffect(() => {
@@ -151,42 +178,47 @@ export function Config({
   }), []);
 
   useEffect(() => {
-    setError(null);
-    load()
-      .then((c) => {
-        const previous = baseline.current;
-        const previousSettings = previous ? (JSON.parse(previous) as Settings) : null;
-        const next = JSON.stringify(c);
-        setCfg(c);
-        setDraft((current) => {
-          if (!current || !previousSettings) return c;
-          const edits = Object.fromEntries(
-            Object.entries(current).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(previousSettings[key as keyof Settings])),
-          );
-          return { ...c, ...edits };
-        });
-        baseline.current = next;
-      })
-      .catch((e) => setError(String(e)));
-  }, [load, rev, reload, viewsLive, sourcesConfigReload]);
+    const scope = ++saveScope.current;
+    setRunMsg(null);
+    setRetMsg(null);
+    setSrcMsg(null);
+    setWsMsg(null);
+    return () => { if (saveScope.current === scope) saveScope.current++; };
+  }, [load, save, addSrc, removeSrc]);
 
   useEffect(() => {
-    loadDeps()
-      .then(setDeps)
-      .catch(() => setDeps([])); // the capability report is supplementary; config still renders
-  }, [loadDeps, rev, reload]);
+    baseline.current = null;
+    savedFields.current.clear();
+    setCfg(null);
+    setDraft(null);
+  }, [load]);
 
+  const { data: read, error } = useLoad(() => {
+    const saved = saveRevision.current;
+    return load().then((settings) => ({ settings, saved }));
+  }, [load, rev, reload, viewsLive, sourcesConfigReload], true, [load]);
   useEffect(() => {
-    loadHealth()
-      .then((r) => {
-        setHealth(r.sources ?? []);
-        setRates(r.identities ?? []);
-      })
-      .catch(() => setHealth([])); // so is sync health
-  }, [loadHealth, rev, reload, sourcesReload]);
+    if (!read) return;
+    // A config event can start its read before the save's HTTP response. Keep completed writes in
+    // that snapshot, while still accepting unrelated server fields; later reads are authoritative.
+    const loaded = { ...read.settings, ...Object.fromEntries(
+      [...savedFields.current].filter(([, field]) => field.revision > read.saved).map(([key, field]) => [key, field.value]),
+    ) };
+    const previous = baseline.current;
+    const previousSettings = previous ? (JSON.parse(previous) as Settings) : null;
+    setCfg(loaded);
+    setDraft((current) => {
+      if (!current || !previousSettings) return loaded;
+      const edits = Object.fromEntries(
+        Object.entries(current).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(previousSettings[key as keyof Settings])),
+      );
+      return { ...loaded, ...edits };
+    });
+    baseline.current = JSON.stringify(loaded);
+  }, [read]);
 
   const head = <ViewHead title="Config" sub="The running configuration, without secret values. Writes patch the config file." />;
-  if (error)
+  if (error && !cfg)
     return (
       <>
         {head}
@@ -213,41 +245,41 @@ export function Config({
       </>
     );
 
-  const fail = (set: (m: Msg) => void) => (e: unknown) => set({ ok: false, text: String(e).replace(/^Error: /, '') });
+  const fail = (set: (m: Msg) => void, scope = saveScope.current) => (e: unknown) => {
+    if (scope === saveScope.current) set({ ok: false, text: String(e).replace(/^Error: /, '') });
+  };
   // Send only what was edited: echoing the served (possibly env-overridden) values back would write them.
   const saveRuntime = (e: React.FormEvent) => {
     e.preventDefault();
     setRunMsg(null);
+    const scope = saveScope.current;
     const patch = Object.fromEntries(RUNTIME.filter(([k]) => draft[k] !== cfg[k]).map(([k]) => [k, draft[k]]));
     save(patch, token)
       .then(() => {
-        const next = { ...cfg, ...patch };
-        setCfg(next);
-        setDraft(next);
-        baseline.current = JSON.stringify(next);
+        if (scope !== saveScope.current) return;
+        rememberSave(patch, draft);
         setRunMsg({ ok: true, text: 'Saved; runtime fields apply on the next restart.' });
       })
-      .catch(fail(setRunMsg));
+      .catch(fail(setRunMsg, scope));
   };
   const saveRetention = (e: React.FormEvent) => {
     e.preventDefault();
     const retention = draft.retention;
     if (!retention) return;
     setRetMsg(null);
+    const scope = saveScope.current;
     save({ retention }, token)
       .then(() => {
-        const next = { ...cfg, retention };
-        setCfg(next);
-        baseline.current = JSON.stringify(next);
+        if (scope !== saveScope.current) return;
+        rememberSave({ retention }, draft);
         setRetMsg({ ok: true, text: 'Saved retention.' });
       })
-      .catch(fail(setRetMsg));
+      .catch(fail(setRetMsg, scope));
   };
-  const srcDone = (text: string, sources: SourceInfo[]) => {
-    const next = { ...cfg, sources };
-    setCfg(next);
-    setDraft({ ...draft, sources });
-    baseline.current = JSON.stringify(next);
+  const srcDone = (text: string, update: (sources: SourceInfo[]) => SourceInfo[]) => {
+    if (!baseline.current) return;
+    const latest = JSON.parse(baseline.current) as Settings;
+    rememberSave({ sources: update(latest.sources) });
     setSrcMsg({ ok: true, text });
   };
   const newSource: SourceInfo = {
@@ -270,12 +302,15 @@ export function Config({
     const typed = secret;
     setSecret(''); // the token is never kept past its one request, whatever the answer
     setSrcMsg(null);
+    const scope = saveScope.current;
     addSrc(newSource, typed, token)
       .then((saved) => {
-        srcDone(`Added ${saved.name}${saved.token ? '; its token is kept in the vault' : ''}. It syncs on the next sync, no restart needed.`, [...cfg.sources, saved]);
-        setAdd(blank);
+        if (scope !== saveScope.current) return;
+        srcDone(`Added ${saved.name}${saved.token ? '; its token is kept in the vault' : ''}. It syncs on the next sync, no restart needed.`,
+          (sources) => [...sources.filter((source) => source.name !== saved.name), saved]);
+        setAdd((current) => current === add ? blank : current);
       })
-      .catch(fail(setSrcMsg));
+      .catch(fail(setSrcMsg, scope));
   };
   const listOne = () => {
     const request = ++repoRequest.current;
@@ -290,28 +325,29 @@ export function Config({
   };
   const removeOne = (name: string) => {
     setSrcMsg(null);
+    const scope = saveScope.current;
     removeSrc(name, token)
-      .then((r) =>
+      .then((r) => {
+        if (scope !== saveScope.current) return;
         srcDone(
           `Removed ${name}${r.secretDeleted ? ' and its vault token' : ''}${r.pruned.length ? `; pruned what it mirrored (${r.pruned.join(', ')})` : ''}.`,
-          cfg.sources.filter((o) => o.name !== name),
-        ),
-      )
-      .catch(fail(setSrcMsg));
+          (sources) => sources.filter((o) => o.name !== name),
+        );
+      })
+      .catch(fail(setSrcMsg, scope));
   };
   // Workspaces are saved whole (PUT patches the workspaces key): the declared list with one added or
   // removed. The first declared one replaces the per-owner defaults.
   const saveWorkspaces = (next: WorkspaceDef[], text: string) => {
     setWsMsg(null);
+    const scope = saveScope.current;
     save({ workspaces: next }, token)
       .then(() => {
-        const updated = { ...cfg, workspaces: next };
-        setCfg(updated);
-        setDraft((current) => current ? { ...current, workspaces: next } : current);
-        baseline.current = JSON.stringify(updated);
+        if (scope !== saveScope.current) return;
+        rememberSave({ workspaces: next });
         setWsMsg({ ok: true, text });
       })
-      .catch(fail(setWsMsg));
+      .catch(fail(setWsMsg, scope));
   };
   const newWs: WorkspaceDef = {
     name: addWs.name.trim(),
@@ -333,6 +369,7 @@ export function Config({
   return (
     <>
       {head}
+      {error && <Failed what="the configuration" error={error} retry={() => setRev((r) => r + 1)} />}
       <section {...stylex.props(x.frame)} aria-labelledby="cfg-key">
         <h2 id="cfg-key" {...stylex.props(s.h2)}>
           Admin key
@@ -388,6 +425,7 @@ export function Config({
           Sources
         </h2>
         <p {...stylex.props(s.p)}>Where rice-observe syncs work from. A token typed here is kept in the vault (OpenBao); the config holds only its reference.</p>
+        {healthRead.error && <Failed what="source health" error={healthRead.error} retry={() => setHealthRev((n) => n + 1)} />}
         {cfg.sources.length === 0 ? (
           <Empty title="No sources configured">Add a forge or tracker below to start syncing its issues and pull requests.</Empty>
         ) : (
@@ -620,6 +658,7 @@ export function Config({
         <h2 id="cfg-cap" {...stylex.props(s.h2)}>
           Capabilities
         </h2>
+        {depsRead.error && <Failed what="the capability report" error={depsRead.error} retry={() => setDepsRev((n) => n + 1)} />}
         {deps.length === 0 ? (
           <Empty title="No capability report">The dependency report (rice-observe doctor) did not load.</Empty>
         ) : (

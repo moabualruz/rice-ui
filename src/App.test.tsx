@@ -233,6 +233,26 @@ test('a stale banner over many sources names three and counts the rest', async (
   expect(screen.getByRole('link', { name: 'See its sync health in Config' })).toHaveAttribute('href', '#/config');
 });
 
+test('a stale banner preserves supplied stale order and appends only due Sources without duplicates', async () => {
+  const first = 'github:org/z', second = 'github:org/a', due = 'github:org/due', fresh = 'github:org/fresh';
+  recordingApi([first, second, first]);
+  const baseFetch = fetch;
+  const now = Date.now();
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const response = await baseFetch(input);
+    if (!pathOf(input).startsWith('/api/stats')) return response;
+    return new Response(JSON.stringify({ ...await response.json(), sourceExpiries: [
+      { name: first, freshUntil: new Date(now - 1).toISOString() },
+      { name: due, freshUntil: new Date(now - 1).toISOString() },
+      { name: fresh, freshUntil: new Date(now + 60_000).toISOString() },
+    ] }));
+  }));
+  render(<App />);
+  const banner = await screen.findByText(/Sync is stale for github:org\/z, github:org\/a, github:org\/due:/);
+  expect(banner).not.toHaveTextContent('more');
+  expect(banner).not.toHaveTextContent(fresh);
+});
+
 test('a first visit opens on the first Workspace; All workspaces stays chosen once picked', async () => {
   localStorage.removeItem('rice.scope');
   const urls = recordingApi();
@@ -1136,12 +1156,13 @@ test('source configuration events refresh config sources without reloading depen
   await waitFor(() => expect(count('/api/config')).toBe(before.config + 1));
   expect(count('/api/sources')).toBe(before.sources + 1);
   expect(count('/api/deps')).toBe(before.deps);
-  expect(countPrefix('/api/stats')).toBe(before.stats);
+  expect(countPrefix('/api/stats')).toBe(before.stats + 1);
   expect(count('/api/fleet')).toBe(before.fleet);
 });
 
 test('source status and forge rate events refresh only their affected live projections', async () => {
   history.replaceState(null, '', '#/config');
+  const lastSuccess = new Date().toISOString();
   const urls = recordingApi(['github:acme/app']);
   const baseFetch = fetch;
   let sourceHealthy = false;
@@ -1161,7 +1182,7 @@ test('source status and forge rate events refresh only their affected live proje
           sources: [{
             name: 'github:acme/app', config: 'gh', failing: !sourceHealthy, stale: !sourceHealthy,
             hits: 0, charged: 0, items: 0, notModified: 0, bytes: 0,
-            ...(sourceHealthy ? { lastSuccess: '2026-09-26T10:00:00Z' } : { lastError: 'temporary sync error' }),
+            ...(sourceHealthy ? { lastSuccess } : { lastError: 'temporary sync error' }),
           }],
           identities: [{ identity: 'installation:1', limit: 10, remaining: rateRemaining, low: false }],
         }));

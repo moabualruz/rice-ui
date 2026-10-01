@@ -317,6 +317,31 @@ test('an authorized snapshot patches the active unscoped chart without a series 
   expect(load).toHaveBeenCalledTimes(seriesCalls);
 });
 
+test.each([{ kind: 'reset', cursor: 0 }, { kind: 'reset', cursor: 2 }, { kind: 'bootstrap', cursor: 0 }])('dashboard discards pre-restore pushes on $kind $cursor and accepts lower chart cursors', async ({ kind, cursor }) => {
+  const history = (frontierSize: number, at: string): Series => ({
+    ...series(2),
+    buckets: [bucket(0, { start: '2026-09-12T12:00:00Z', frontierSize: 8 }), bucket(1, { start: '2026-09-19T12:00:00Z', frontierSize })],
+    latestSnapshotAt: at,
+  });
+  const load = vi.fn().mockResolvedValueOnce(history(12, '2026-09-26T11:00:00Z')).mockResolvedValue(history(5, '2026-09-26T10:00:00Z'));
+  const props = { stats, now: Date.parse('2026-09-26T12:02:00Z'), load, loadEdges: noEdges };
+  const { rerender } = render(<Dashboards {...props} reload={0} />);
+  await screen.findByRole('img', { name: 'Items closed and PullRequests merged per week' });
+  const sample = { at: '2026-09-26T12:01:00Z', frontierSize: 14, blocked: 1, openPullRequests: 7, runnersOnline: 4, fleetUtilisation: 0.5 };
+  act(() => publishLiveMessage({ schemaVersion: 1, cursor: 42, id: 42, ts: sample.at, kind: 'stats_snapshot', summary: 'before restore', statsSnapshot: sample }));
+  expect(screen.getByRole('img', { name: 'Ready frontier size per week' })).toHaveTextContent('19 Sept: ready 14');
+
+  act(() => publishLiveMessage({ schemaVersion: 1, cursor, id: cursor, ts: '', kind, summary: '' }));
+  rerender(<Dashboards {...props} reload={1} />); // App already owns reset/bootstrap snapshot reconciliation
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(screen.getByRole('img', { name: 'Ready frontier size per week' })).toHaveTextContent('19 Sept: ready 5'));
+  expect(screen.queryByText('Latest global sample · 1m ago')).not.toBeInTheDocument();
+
+  act(() => publishLiveMessage({ schemaVersion: 1, cursor: cursor + 1, id: cursor + 1, ts: '2026-09-26T10:01:00Z', kind: 'stats_snapshot', summary: 'after restore', statsSnapshot: { ...sample, at: '2026-09-26T10:01:00Z', frontierSize: 9 } }));
+  expect(screen.getByRole('img', { name: 'Ready frontier size per week' })).toHaveTextContent('19 Sept: ready 9');
+  expect(load).toHaveBeenCalledTimes(2);
+});
+
 test('newer snapshot cursor wins when the sample timestamp moves backwards', async () => {
   const load = vi.fn(async () => ({
     ...series(2),

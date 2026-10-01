@@ -1,7 +1,21 @@
-import { isDone, type Item } from './api';
+import { isDone, type Item, type SourcesReport } from './api';
 import type { Tone } from '../ui/kit';
 
 export type Status = { word: string; tone: Tone; rank: number };
+
+type SourceHealth = NonNullable<SourcesReport['sources']>[number];
+// Match internal/service/sources.go's explicit one-hour policy, independently of metric cadence.
+// A clean report remains fresh at the deadline itself; it becomes stale strictly afterward.
+const SOURCE_STALE_AFTER = 60 * 60 * 1000;
+export function sourceFreshUntil(source: Pick<SourceHealth, 'lastSuccess' | 'failing' | 'stale'>): number | undefined {
+  const last = source.lastSuccess ? Date.parse(source.lastSuccess) : NaN;
+  return !source.failing && !source.stale && Number.isFinite(last) ? last + SOURCE_STALE_AFTER : undefined;
+}
+
+export function sourceIsStale(source: Pick<SourceHealth, 'lastSuccess' | 'failing' | 'stale'>, now: number): boolean {
+  const until = sourceFreshUntil(source);
+  return until === undefined || now > until;
+}
 
 // statusOf maps an item onto the design's status set (DESIGN.md section 2): tone picks the colour and
 // the mark's shape, word is the label, rank the sort order (ready first). Fleet and people kinds keep
@@ -42,7 +56,7 @@ export function statusOf(it: Item): Status {
   if (s === 'claimed') return { word: 'Claimed', tone: 'progress', rank: 1 };
   if (s.includes('progress') || s === 'active') return { word: 'In progress', tone: 'progress', rank: 1 };
   if (s.includes('review')) return { word: 'In review', tone: 'review', rank: 2 };
-  if (s === 'failed') return { word: 'Failing', tone: 'blocked', rank: 3 };
+  if (s === 'failed' || (it.kind === 'Source' && s === 'failing')) return { word: 'Failing', tone: 'blocked', rank: 3 };
   if (s === 'blocked' || it.blockedBy > 0) return { word: 'Blocked', tone: 'blocked', rank: 3 };
   return { word: 'Ready', tone: 'ready', rank: 0 };
 }

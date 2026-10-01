@@ -1,7 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 
-import { getPublicStatus, type PublicStatus } from './lib/api';
+import type { PublicStatus } from './lib/api';
+import { subscribePublicStatus } from './lib/publicStatusLive';
 import { bp } from './ui/media.stylex';
 import { t } from './tokens/tokens.stylex';
 
@@ -50,17 +51,7 @@ export function PublicStatusPage() {
 
   useEffect(() => {
     document.title = 'Public status | rice-observe';
-    let active = true;
-    void getPublicStatus()
-      .then((result) => {
-        if (active) setStatus(result);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-    return () => {
-      active = false;
-    };
+    return subscribePublicStatus(setStatus, setFailed);
   }, []);
 
   return (
@@ -72,10 +63,11 @@ export function PublicStatusPage() {
           <p {...stylex.props(styles.description)}>Current status of operator-published services and incidents.</p>
         </header>
 
-        {failed ? (
+        {failed && (
           <p role="alert">Status information is temporarily unavailable.</p>
-        ) : status === null ? (
-          <p role="status" aria-busy="true">Loading status information...</p>
+        )}
+        {status === null ? (
+          !failed && <p role="status" aria-busy="true">Loading status information...</p>
         ) : (
           <div {...stylex.props(styles.groups)}>
             {[

@@ -49,6 +49,7 @@ import { DeclareIncident, NewItem } from './views/Create';
 import { Access } from './views/Access';
 import { SearchView } from './views/Search';
 import { PublicStatusPage } from './PublicStatusPage';
+import { useTimeLabelClock } from './views/useMetricFreshnessClock';
 
 // The unified information architecture (docs/design/od/unified/DESIGN.md section 1): top bar, left rail
 // (scope tree + nav groups with counts), center view, right context drawer, bottom fleet strip, on one
@@ -439,7 +440,7 @@ function ConsoleApp() {
         if (event.kind === 'bootstrap' || event.kind === 'reset' || (singleTitleUpdate && liveUi.current.view === 'activity')) reconcileActivity();
         if (event.kind === 'stats_snapshot' || event.kind === 'drill') return;
         if (isConfigSourcesEvent(event)) {
-          if (liveUi.current.view === 'config') {
+          if (event.kind === 'source_config' || liveUi.current.view === 'config' || liveUi.current.selectedKind === 'Source') {
             if (event.kind === 'source_config') sourceConfigPending = true;
             configSourcesPending ??= setTimeout(() => {
               configSourcesPending = undefined;
@@ -455,6 +456,12 @@ function ConsoleApp() {
               sourceStatusPending = undefined;
               setSourceStatusRevision((n) => n + 1);
             }, 250);
+            if (liveUi.current.paletteOpen) {
+              palettePending ??= setTimeout(() => {
+                palettePending = undefined;
+                setPaletteLive((n) => n + 1);
+              }, 250);
+            }
           }
           return;
         }
@@ -784,8 +791,14 @@ function ConsoleApp() {
   identityLoaded.current = me !== null;
   // Graph counts for the scope: the rail's counts and the Dashboards tiles. A live refresh keeps the
   // counts on screen; a scope change drops them, since each answer is tagged with its scope.
-  const stats = useLoad(() => getStats(scope).then((d) => ({ scope, d })), [scope, aggregateLive, sourceStatusRevision, sloStatsLive], true, [scope]);
+  const stats = useLoad(() => getStats(scope).then((d) => ({ scope, d })), [scope, aggregateLive, sourceConfigRevision, sourceStatusRevision, sloStatsLive], true, [scope]);
   const st = stats.data?.scope === scope ? stats.data.d : null;
+  const sourceExpiries = st?.sourceExpiries ?? [];
+  const sourceNow = useTimeLabelClock([], undefined, [], [], sourceExpiries.map((source) => Date.parse(source.freshUntil)));
+  const staleSources = [...new Set([
+    ...(st?.staleSources ?? []),
+    ...sourceExpiries.filter((source) => !Number.isFinite(Date.parse(source.freshUntil)) || sourceNow > Date.parse(source.freshUntil)).map((source) => source.name),
+  ])];
   if (knownSloBudgetTargets.current.scope !== scope) {
     knownSloBudgetTargets.current = { scope, ids: new Set() };
   }
@@ -793,11 +806,12 @@ function ConsoleApp() {
   const countFor = (n: Nav) => (n.id === 'frontier' ? st?.frontierSize : n.kind && st ? countOf(st.byKind, n.kind) : undefined);
 
   const nav = allNav.find((n) => n.id === view) ?? NAV[0];
+  const sourceListRevision = nav.kind === 'Source' || (nav.view?.op === 'order' && nav.view.kind === 'Source') ? sourceStatusRevision : 0;
   // Stable per (view, scope, live) so a list refetches on nav or scope change and on each change event.
   const load = useMemo(() => {
     const l = nav.load;
     return l ? () => l(scope) : undefined;
-  }, [nav, scope, live]);
+  }, [nav, scope, live, sourceListRevision]);
 
   const search = useCallback((q: string) => searchItems(q, scope), [scope]);
   // The palette opens on the scope's ready work, as the design does.
@@ -823,7 +837,7 @@ function ConsoleApp() {
   // workspaces, on the most connected nodes (never one arbitrary first Workspace or Repository, which on a
   // live graph was often isolated); a scope change starts it afresh (keyed), while opening a node's
   // packet from it leaves the centre where it is.
-  if (view === 'graph') body = <GraphExplorer key={scope} rootId={selected?.id ?? scope} scope={scope} reload={live} onOpen={(it) => open(it)} />;
+  if (view === 'graph') body = <GraphExplorer key={scope} rootId={selected?.id ?? scope} scope={scope} reload={live + sourceStatusRevision} onOpen={(it) => open(it)} />;
   else if (view === 'dashboards')
     body = (
       <Dashboards
@@ -846,7 +860,7 @@ function ConsoleApp() {
   else if (view === 'access') body = <Access scope={scope} scopeTitle={scopeTitle} me={me} reload={live} />;
   else if (view === 'activity') body = <Activity key={param('actor')} reconcile={activityReconcile} onOpen={(it) => open(it)} actor={param('actor')} />;
   else if (view === 'search')
-    body = <SearchView key={param('q')} q={param('q')} reload={live} onQuery={(q) => go('search', { q })} search={search} scopeTitle={scopeTitle} selectedId={selected?.id} onSelect={open} />;
+    body = <SearchView key={param('q')} q={param('q')} reload={live + sourceStatusRevision} onQuery={(q) => go('search', { q })} search={search} scopeTitle={scopeTitle} selectedId={selected?.id} onSelect={open} />;
   else if (view === 'order') body = <Order scope={scope} reload={live} onSelect={(it) => open(it)} />;
   else if (load)
     body = (
@@ -925,6 +939,8 @@ function ConsoleApp() {
           why={runnerWhy}
           fleet={fleet.data}
           reload={packetLive}
+          sourcesReload={configSourcesRevision}
+          sourceStatusReload={sourceStatusRevision}
           // A node page action: scope to the node, or go to a view (the graph keeps the selection).
           onGo={(v, params) => (v === 'scope' ? changeScope(params?.id ?? '') : go(v, params))}
         />
@@ -968,12 +984,12 @@ function ConsoleApp() {
 
       <main {...stylex.props(s.main)}>
         {/* A source whose last sync failed or aged out: its items may be out of date, so every view says so. */}
-        {!!st?.staleSources?.length && (
+        {!!staleSources.length && (
           <p role="status" {...stylex.props(s.stale)}>
             <Icon name="i-alert" />
             <span>
-              Sync is stale for {st.staleSources.slice(0, 3).join(', ')}
-              {st.staleSources.length > 3 && ` and ${st.staleSources.length - 3} more`}: what it mirrors may be out of date.{' '}
+              Sync is stale for {staleSources.slice(0, 3).join(', ')}
+              {staleSources.length > 3 && ` and ${staleSources.length - 3} more`}: what it mirrors may be out of date.{' '}
               <a href="#/config" {...stylex.props(s.staleLink)}>
                 See its sync health in Config
               </a>

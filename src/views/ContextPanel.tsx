@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
@@ -24,10 +24,11 @@ import {
   type Relation,
   type ScoredItem,
 } from '../lib/api';
-import { shortId, statusOf } from '../lib/status';
+import { shortId, sourceFreshUntil, sourceIsStale, statusOf } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
 import { Icon, kindIcon } from '../ui/Icon';
 import { Badge, Button, Failed, Pri, Skeleton, Status, Who, x } from '../ui/kit';
+import { useTimeLabelClock } from './useMetricFreshnessClock';
 
 // ContextPanel is the drawer's context packet (docs/design/od/unified/DESIGN.md section 5): the kind
 // badge and id, the title, the contract fields by their exact names (blockedBy and unblocks as id
@@ -262,6 +263,8 @@ export function ContextPanel({
   why,
   fleet = null,
   reload = 0,
+  sourcesReload = 0,
+  sourceStatusReload = 0,
 }: {
   id: string;
   onOpen?: (it: Item) => void;
@@ -286,6 +289,8 @@ export function ContextPanel({
   // reload changes on every live change (the watch stream): the packet refetches in place, so a claim
   // made elsewhere, or a Grab of the item already open, shows at once.
   reload?: number;
+  sourcesReload?: number;
+  sourceStatusReload?: number;
 }) {
   const [rev, setRev] = useState(0);
   const [actErr, setActErr] = useState<string | null>(null);
@@ -301,13 +306,34 @@ export function ContextPanel({
 
   // keep: after a write the packet stays on screen while it reloads (no Loading flash per action); the
   // shell remounts the panel per id, so a kept packet is always this item's.
-  const { data: ctx, error } = useLoad(() => load(id), [id, load, rev, reload], true, [id, load]);
+  // Tenant source events redact IDs. Reconcile the accepted packet when it contains a Source;
+  // an initial pending packet is unknown and must also reconcile if a source changes meanwhile.
+  const acceptedPacket = useRef<{ id: string; load: typeof load; ctx: Context } | null>(null);
+  const prior = acceptedPacket.current?.id === id && acceptedPacket.current.load === load ? acceptedPacket.current.ctx : null;
+  const sourceBearing = !prior || prior.item.kind === 'Source' || prior.related.some((r) => r.item.kind === 'Source') || prior.blockers.some((it) => it.kind === 'Source');
+  const sourceCoreReload = sourceBearing ? sourceStatusReload : 0;
+  const { data: ctx, error } = useLoad(() => load(id), [id, load, rev, reload, sourceCoreReload], true, [id, load]);
+  if (ctx) acceptedPacket.current = { id, load, ctx };
   const { data: known, error: peopleErr } = useLoad(people, [people, reload]);
-  // History is secondary: a failed load leaves it empty and the packet still renders.
-  const events = useLoad(() => history(id).catch((): ChangeEvent[] => []), [id, history, rev, reload], true, [id, history]).data ?? [];
-  const sim = useLoad(() => similar(id), [id, similar, reload]);
-  const log = useLoad(() => (ctx?.item.kind === 'ADR' ? decisionLog(ctx, load) : Promise.resolve(null)), [ctx, load]).data;
-  const sources = useLoad(() => (ctx?.item.kind === 'Source' ? sourceReport() : undefined), [ctx?.item.id, ctx?.item.kind, sourceReport, reload]);
+  const [historyRev, setHistoryRev] = useState(0);
+  // History is secondary; retain its last result and recover failed live reads without hiding the packet.
+  const historyRead = useLoad(() => history(id), [id, history, rev, reload, historyRev], true, [id, history]);
+  const events = historyRead.data ?? [];
+  // Similar can contain Sources absent from the core packet. Retain its accepted query identity
+  // and revision so an unknown result reconciles, while known results without Sources stay idle.
+  const acceptedSimilar = useRef<{ id: string; similar: typeof similar; data: ScoredItem[] } | null>(null);
+  const priorSimilar = acceptedSimilar.current?.id === id && acceptedSimilar.current.similar === similar ? acceptedSimilar.current.data : null;
+  const similarSourceRevision = useRef(sourceStatusReload);
+  if (!priorSimilar || priorSimilar.some((hit) => hit.item.kind === 'Source')) similarSourceRevision.current = sourceStatusReload;
+  const sim = useLoad(() => similar(id), [id, similar, reload, similarSourceRevision.current], true, [id, similar]);
+  if (sim.data) acceptedSimilar.current = { id, similar, data: sim.data };
+  // The log consumes the ADR itself and supersedes links. A Source relation's status cannot
+  // change that chain; ordinary packet writes/live revisions still refresh its descendants.
+  const decisionInputs = JSON.stringify(ctx?.item.kind === 'ADR' ? [ctx.item, ctx.related.filter((r) => r.rel === 'supersedes')] : null);
+  const log = useLoad(() => (ctx?.item.kind === 'ADR' ? decisionLog(ctx, load) : Promise.resolve(null)), [decisionInputs, load, rev, reload]).data;
+  const sources = useLoad(() => (ctx?.item.kind === 'Source' ? sourceReport() : undefined), [ctx?.item.id, ctx?.item.kind, sourceReport, reload, sourcesReload], true, [ctx?.item.id, ctx?.item.kind, sourceReport]);
+  const sourceHealth = ctx?.item.kind === 'Source' ? sources.data?.sources?.find((source) => source.name === ctx.item.id) : undefined;
+  const sourceNow = useTimeLabelClock([], undefined, [], [], sourceHealth ? [sourceFreshUntil(sourceHealth)] : []);
 
   // The link target is picked by searching titles and ids, not typed from memory.
   useEffect(() => {
@@ -352,8 +378,7 @@ export function ContextPanel({
   const forge = it.url ? (/github/i.test(it.url) ? 'GitHub' : /gitlab/i.test(it.url) ? 'GitLab' : it.source || 'source') : '';
   const incident = it.kind === 'Incident';
   const page = NODE_PAGES[it.kind];
-  const sourceHealth = it.kind === 'Source' ? sources.data?.sources?.find((s) => s.name === it.id) : undefined;
-  const syncStatus = sourceHealth ? (sourceHealth.failing ? 'failing' : sourceHealth.stale ? 'stale' : 'healthy') : sources.error ? 'unavailable' : sources.data ? 'not reported' : 'loading';
+  const syncStatus = sourceHealth ? (sourceHealth.failing ? 'failing' : sourceIsStale(sourceHealth, sourceNow) ? 'stale' : 'healthy') : sources.error ? 'unavailable' : sources.data ? 'not reported' : 'loading';
   const rateBudget = [
     typeof sourceHealth?.rateLimitRemaining === 'number'
       ? `${sourceHealth.rateLimitRemaining} source requests remaining${sourceHealth.rateLimitReset ? ` (resets ${sourceHealth.rateLimitReset})` : ''}`
@@ -418,16 +443,19 @@ export function ContextPanel({
   );
   const relatedRow = (r: Related) => linkRow(r.dir + r.rel + r.item.id, r.rel, r.item, r.dir === 'in' ? 'incoming' : 'outgoing');
   // Similar items by embedding cosine (GET /api/similar); a deployment with no embedding backend says so.
-  const similarBody = sim.error ? (
-    <p {...stylex.props(s.note)}>
-      {/503/.test(sim.error) ? 'Similarity is off: this deployment has no embedding backend.' : `Similar items did not load (${sim.error.replace(/^Error: /, '')}).`}
-    </p>
-  ) : !sim.data ? (
-    <Skeleton rows={2} label="Loading similar items" />
-  ) : sim.data.length ? (
-    <ul {...stylex.props(s.links)}>{sim.data.map((h) => linkRow('sim' + h.item.id, `${Math.round(h.score * 100)}%`, h.item, h.item.kind))}</ul>
-  ) : (
-    <p {...stylex.props(s.note)}>Nothing similar yet.</p>
+  const similarBody = (
+    <>
+      {sim.error && <p {...stylex.props(s.note)}>
+        {sim.error.startsWith('SimilarityNotConfigured: ') ? 'Similarity is off: this deployment has no embedding backend.' : `Similar items did not load (${sim.error.replace(/^Error: /, '')}).`}
+      </p>}
+      {!sim.data ? (
+        !sim.error && <Skeleton rows={2} label="Loading similar items" />
+      ) : sim.data.length ? (
+        <ul {...stylex.props(s.links)}>{sim.data.map((h) => linkRow('sim' + h.item.id, `${Math.round(h.score * 100)}%`, h.item, h.item.kind))}</ul>
+      ) : (
+        <p {...stylex.props(s.note)}>Nothing similar yet.</p>
+      )}
+    </>
   );
   const section = (title: string, n: React.ReactNode, body: React.ReactNode) => (
     <section {...stylex.props(s.pk)} aria-label={title}>
@@ -766,7 +794,11 @@ export function ContextPanel({
         {section(
           'History',
           events.length,
-          events.length === 0 ? (
+          <>
+          {historyRead.error && <p role="alert" {...stylex.props(s.note)}>{historyRead.error} <Button small onClick={() => setHistoryRev((n) => n + 1)}>Retry history</Button></p>}
+          {historyRead.data === null ? (
+            !historyRead.error && <p {...stylex.props(s.note)}>Loading history...</p>
+          ) : events.length === 0 ? (
             <p {...stylex.props(s.note)}>No recorded changes.</p>
           ) : (
             <ol aria-label="History" {...stylex.props(s.hist)}>
@@ -792,7 +824,8 @@ export function ContextPanel({
                 );
               })}
             </ol>
-          ),
+          )}
+          </>,
         )}
       </details>
     </div>

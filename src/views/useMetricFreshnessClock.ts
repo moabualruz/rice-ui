@@ -27,17 +27,20 @@ function nextCountdownChange(deadline: number, now: number) {
   return deadline - (nextSeconds + 0.5) * 1000;
 }
 
-// Re-render only when a visible age, countdown, or metric-freshness label changes.
+// Re-render only when a visible age, countdown, metric freshness, or explicit expiry changes.
+// Expiries are inclusive deadlines: their state changes one millisecond after the deadline.
 export function useTimeLabelClock(
   ages: (string | undefined)[],
   nowOverride?: number,
   countdowns: (string | undefined)[] = [],
   freshness: (string | undefined)[] = [],
+  expiries: (number | undefined)[] = [],
 ) {
-  const [, tick] = useState(0);
+  const [wake, tick] = useState(0);
   const ageKey = ages.join('\n');
   const countdownKey = countdowns.join('\n');
   const freshnessKey = freshness.join('\n');
+  const expiryKey = expiries.join('\n');
 
   useEffect(() => {
     if (nowOverride !== undefined) return;
@@ -47,12 +50,13 @@ export function useTimeLabelClock(
     const nextCountdown = countdownKey.split('\n').map(Date.parse).filter(Number.isFinite).map((deadline) => nextCountdownChange(deadline, now));
     const nextFreshness = freshnessKey.split('\n').map(Date.parse).filter(Number.isFinite)
       .map((sample) => sample + METRIC_STALE_AFTER).filter((at) => at > now);
-    const next = Math.min(...nextAge, ...nextCountdown, ...nextFreshness);
+    const nextExpiry = expiryKey.split('\n').filter(Boolean).map(Number).filter((at) => Number.isFinite(at) && at >= now);
+    const next = Math.min(...nextAge, ...nextCountdown, ...nextFreshness, ...nextExpiry);
     if (!Number.isFinite(next)) return;
     const delay = Math.min(MAX_TIMEOUT, Math.max(1, next - now + 1));
     const timeout = window.setTimeout(() => tick((value) => value + 1), delay);
     return () => window.clearTimeout(timeout);
-  }, [ageKey, countdownKey, freshnessKey, nowOverride, tick]);
+  }, [ageKey, countdownKey, freshnessKey, expiryKey, nowOverride, wake]);
 
   return nowOverride ?? Date.now();
 }

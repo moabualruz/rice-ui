@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { ContextPanel, byRelation, nextSteps } from './ContextPanel';
-import type { ChangeEvent, Context, FleetHealth, Item, Mutation } from '../lib/api';
+import { SimilarityNotConfigured, type ChangeEvent, type Context, type FleetHealth, type Item, type Mutation } from '../lib/api';
+import { publishLiveMessage, setLiveConnected } from '../lib/live';
 
 afterEach(() => {
   localStorage.clear();
@@ -30,6 +31,75 @@ const panel = (over: Partial<React.ComponentProps<typeof ContextPanel>> = {}) =>
   <ContextPanel id="iss/1" load={async () => ctx} people={people} history={noHistory} search={async () => []} similar={async () => []} {...over} />
 );
 const section = (name: string) => screen.getByRole('region', { name });
+
+test('history recovers a healthy event read after 503 without losing the packet drafts', async () => {
+  vi.useFakeTimers();
+  setLiveConnected(true);
+  try {
+    const old: ChangeEvent = { id: 1, kind: 'set-status', ts: '2026-09-27T00:00:00Z', summary: 'earlier change' };
+    const next: ChangeEvent = { ...old, id: 2, summary: 'new history change' };
+    const history = vi.fn().mockResolvedValueOnce([old])
+      .mockRejectedValueOnce(new Error('history request failed: 503')).mockResolvedValueOnce([next, old]);
+    const load = vi.fn(async () => ctx);
+    const search = vi.fn(async () => []);
+    const similar = vi.fn(async () => []);
+    const view = (reload: number) => panel({ load, history, search, similar, reload });
+    const { rerender } = render(view(0));
+    await act(async () => {});
+    expect(section('History')).toHaveTextContent('earlier change');
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
+    fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'P0' } });
+    fireEvent.change(screen.getByLabelText('Link to'), { target: { value: 'draft target' } });
+
+    act(() => publishLiveMessage({ schemaVersion: 1, cursor: 2, id: 2, ts: next.ts, kind: 'set-status', summary: 'selected item changed', nodes: ['iss/1'] }));
+    rerender(view(1));
+    await act(async () => {});
+    expect(history).toHaveBeenCalledTimes(2);
+    expect(section('History')).toHaveTextContent('earlier change');
+    expect(within(section('History')).getByRole('alert')).toHaveTextContent('history request failed: 503');
+    expect(section('History')).not.toHaveTextContent('No recorded changes.');
+    expect(screen.getByLabelText('Status')).toHaveValue('done');
+    expect(screen.getByLabelText('Priority')).toHaveValue('P0');
+    expect(screen.getByLabelText('Link to')).toHaveValue('draft target');
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    expect(history).toHaveBeenCalledTimes(3);
+    expect(section('History')).toHaveTextContent('new history change');
+    expect(within(section('History')).queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Status')).toHaveValue('done');
+    expect(screen.getByLabelText('Priority')).toHaveValue('P0');
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(history).toHaveBeenCalledTimes(3);
+  } finally {
+    setLiveConnected(false);
+    vi.useRealTimers();
+  }
+});
+
+test('a terminal history failure stays secondary and its retry reads only history', async () => {
+  vi.useFakeTimers();
+  setLiveConnected(true);
+  try {
+    const load = vi.fn(async () => ctx);
+    const history = vi.fn().mockRejectedValueOnce(new Error('history request failed: 403')).mockResolvedValueOnce([]);
+    render(panel({ load, history }));
+    await act(async () => {});
+    expect(screen.getByRole('heading', { name: 'the work' })).toBeInTheDocument();
+    expect(within(section('History')).getByRole('alert')).toHaveTextContent('history request failed: 403');
+    expect(section('History')).not.toHaveTextContent('No recorded changes.');
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(history).toHaveBeenCalledTimes(1);
+    fireEvent.click(within(section('History')).getByRole('button', { name: 'Retry history' }));
+    await act(async () => {});
+    expect(section('History')).toHaveTextContent('No recorded changes.');
+    expect(within(section('History')).queryByRole('alert')).not.toBeInTheDocument();
+    expect(history).toHaveBeenCalledTimes(2);
+    expect(load).toHaveBeenCalledTimes(1);
+  } finally {
+    setLiveConnected(false);
+    vi.useRealTimers();
+  }
+});
 
 test('the packet leads with its kind, id and title, then the contract fields by exact name', async () => {
   render(panel());
@@ -442,7 +512,7 @@ test('Similar lists the nearest items by score and opens one; no backend and a f
   fireEvent.click(within(sim).getByRole('button', { name: /a near twin/ }));
   expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'iss/9' }));
   unmount();
-  const r = render(panel({ similar: async () => Promise.reject(new Error('similar request failed: 503')) }));
+  const r = render(panel({ similar: async () => Promise.reject(new SimilarityNotConfigured()) }));
   await waitFor(() => expect(section('Similar')).toHaveTextContent('Similarity is off: this deployment has no embedding backend.'));
   r.unmount();
   render(panel({ similar: async () => Promise.reject(new Error('similar request failed: 500')) }));

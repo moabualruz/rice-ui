@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
+import { applyPushedChanges } from './useLoad';
 
 import {
   MetricsNotConfigured,
@@ -31,6 +32,7 @@ import {
   watch,
 } from './api';
 import { pathOf } from '../test/fetch';
+import { isLiveConnected } from './live';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -58,6 +60,14 @@ test('getPublicStatus reads only the anonymous status endpoint and fills empty l
   const calls = stubFetch({ services: [{ title: 'Public API', status: 'operational' }], incidents: null });
   expect(await getPublicStatus()).toEqual({ services: [{ title: 'Public API', status: 'operational' }], incidents: [] });
   expect(calls[0].path).toBe('/api/status/public');
+});
+
+test('getPublicStatus forwards cancellation to the anonymous request', async () => {
+  const calls = stubFetch({});
+  const controller = new AbortController();
+  await getPublicStatus(controller.signal);
+  controller.abort();
+  expect(calls[0].req?.signal.aborted).toBe(true);
 });
 
 test('getFrontier scopes the query and defaults missing items to empty', async () => {
@@ -206,6 +216,243 @@ test('watch passes versioned pushed data including forge_hits, reconciles unknow
   expect(close).toHaveBeenCalled();
 });
 
+test('watch keeps a safe gauge at A after A to B to A and replayed older deltas', () => {
+  let source: { onmessage: ((e: { data: string }) => void) | null; onopen: (() => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    onopen: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  let gauge = { machine: { id: 'mc:a' }, health: { cpu: 0.1 }, healthObservedAt: { cpu: '2026-09-26T12:00:00Z' } };
+  const onEvent = vi.fn((event) => { if (event) gauge = applyPushedChanges(gauge, event); });
+  const stop = watch(onEvent);
+  const first = { schemaVersion: 1, cursor: 10, id: 10, kind: 'machine_health', ts: '2026-09-26T12:01:00Z', summary: 'machine sample', changes: { 'mc:a': { 'health.cpu': { old: 0.1, new: 0.8 }, 'healthObservedAt.cpu': { old: '2026-09-26T12:00:00Z', new: '2026-09-26T12:01:00Z' } } } };
+  const second = { ...first, cursor: 11, id: 11, ts: '2026-09-26T12:02:00Z', changes: { 'mc:a': { 'health.cpu': { old: 0.8, new: 0.1 }, 'healthObservedAt.cpu': { old: first.ts, new: '2026-09-26T12:02:00Z' } } } };
+  const send = (event: typeof first) => source!.onmessage!({ data: JSON.stringify(event) });
+  source!.onopen!();
+  send(first);
+  expect(gauge.health.cpu).toBe(0.8);
+  send(second);
+  expect(gauge.health.cpu).toBe(0.1);
+  send(second);
+  source!.onopen!(); // reopening reconciles but cannot make an old delta new again
+  send(first);
+  expect(gauge.health.cpu).toBe(0.1);
+  expect(gauge.healthObservedAt.cpu).toBe(second.ts);
+  expect(onEvent.mock.calls.filter(([event]) => event !== null)).toHaveLength(2);
+  expect(onEvent).toHaveBeenCalledWith(null);
+  stop();
+});
+
+test.each([{ kind: 'reset', cursor: 0 }, { kind: 'reset', cursor: 2 }, { kind: 'bootstrap', cursor: 0 }])('watch rebases on $kind $cursor and keeps malformed and unknown recovery', ({ kind, cursor }) => {
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    onopen: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  const onEvent = vi.fn();
+  const stop = watch(onEvent);
+  const frame = (id: number, eventKind: string) => ({ schemaVersion: 1, cursor: id, id, kind: eventKind, ts: '', summary: '' });
+  const send = (event: unknown) => source!.onmessage!({ data: JSON.stringify(event) });
+  send(frame(100, 'machine_health'));
+  send(frame(cursor, kind));
+  send(frame(cursor + 1, 'a-kind-added-later'));
+  source!.onmessage!({ data: 'not json' });
+  send({ ...frame(200, 'machine_health'), changes: { 'mc:a': { status: null } } });
+  send(frame(cursor + 2, 'machine_health'));
+  send(frame(cursor + 1, 'a-kind-added-later'));
+  expect(onEvent.mock.calls.map(([event]) => event?.cursor ?? null)).toEqual([100, cursor, cursor + 1, null, null, cursor + 2]);
+  stop();
+});
+
+test('watch rejects unsafe fractional and negative cursors without advancing its applied cursor', () => {
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  const onEvent = vi.fn();
+  const stop = watch(onEvent);
+  const frame = (cursor: number, kind = 'set-status') => ({ schemaVersion: 1, cursor, id: cursor, kind, ts: '', summary: '' });
+  for (const event of [frame(4), frame(4.5), frame(-1, 'bootstrap'), frame(Number.MAX_SAFE_INTEGER + 1), frame(5)]) {
+    source!.onmessage!({ data: JSON.stringify(event) });
+  }
+  expect(onEvent.mock.calls.map(([event]) => event?.cursor ?? null)).toEqual([4, null, null, null, 5]);
+  stop();
+});
+
+function watchSources() {
+  class Source {
+    readyState = 0;
+    onopen: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    onmessage: ((event: { data: string }) => void) | null = null;
+    close = vi.fn(() => { this.readyState = 2; });
+    constructor(readonly url: string) { sources.push(this); }
+  }
+  const sources: Source[] = [];
+  vi.stubGlobal('EventSource', Source);
+  return sources;
+}
+
+test('watch reconstructs CLOSED through transient failures with the safe applied cursor and stops on success', async () => {
+  vi.useFakeTimers();
+  const sources = watchSources();
+  const fetch = vi.fn().mockResolvedValueOnce(new Response('unavailable', { status: 503 }))
+    .mockResolvedValueOnce(new Response('', { headers: { 'Content-Type': 'text/event-stream' } }));
+  vi.stubGlobal('fetch', fetch);
+  const onEvent = vi.fn();
+  const stop = watch(onEvent);
+  try {
+    sources[0].readyState = 1;
+    sources[0].onopen!();
+    const frame = (cursor: number, kind = 'set-status') => ({ schemaVersion: 1, cursor, id: cursor, kind, ts: '', summary: '' });
+    sources[0].onmessage!({ data: JSON.stringify(frame(7)) });
+    sources[0].onmessage!({ data: JSON.stringify(frame(8.5)) });
+    sources[0].readyState = 2;
+    sources[0].onerror!();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0][0]).toBe('/api/watch?after=7');
+    expect(fetch.mock.calls[0][1]).toEqual({ signal: expect.any(AbortSignal), cache: 'no-store' });
+    expect(sources).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(sources).toHaveLength(2);
+    expect(sources[1].url).toBe('/api/watch?after=7');
+    expect(sources[0].close).toHaveBeenCalledTimes(1);
+    sources[0].onopen!();
+    sources[0].onmessage!({ data: JSON.stringify(frame(100)) });
+    expect(isLiveConnected()).toBe(false);
+    sources[1].readyState = 1;
+    sources[1].onopen!();
+    expect(isLiveConnected()).toBe(true);
+    sources[1].onmessage!({ data: JSON.stringify(frame(7)) });
+    sources[1].onmessage!({ data: JSON.stringify(frame(2, 'reset')) });
+    sources[1].onmessage!({ data: JSON.stringify(frame(3)) });
+    expect(onEvent.mock.calls.flatMap(([event]) => event ? [event.cursor] : [])).toEqual([7, 2, 3]);
+    const calls = onEvent.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(onEvent).toHaveBeenCalledTimes(calls);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    stop();
+    vi.useRealTimers();
+  }
+});
+
+test.each([401, 403, 404, 200])('watch stops CLOSED recovery for terminal HTTP%s or a non-stream response', async (status) => {
+  vi.useFakeTimers();
+  const sources = watchSources();
+  const fetch = vi.fn(async () => new Response('not a stream', { status, headers: { 'Content-Type': 'text/html' } }));
+  vi.stubGlobal('fetch', fetch);
+  const onEvent = vi.fn();
+  const stop = watch(onEvent);
+  try {
+    sources[0].readyState = 2;
+    sources[0].onerror!();
+    await vi.advanceTimersByTimeAsync(1000);
+    const calls = onEvent.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(60_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    window.dispatchEvent(new Event('pageshow'));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(onEvent).toHaveBeenCalledTimes(calls);
+    expect(sources).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(isLiveConnected()).toBe(false);
+  } finally {
+    stop();
+    vi.useRealTimers();
+  }
+});
+
+test('watch leaves CONNECTING retries to the native transport', async () => {
+  vi.useFakeTimers();
+  const sources = watchSources();
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  const stop = watch(vi.fn());
+  try {
+    sources[0].onerror!();
+    await vi.advanceTimersByTimeAsync(31_000);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(sources).toHaveLength(1);
+    sources[0].readyState = 1;
+    sources[0].onopen!();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    stop();
+    vi.useRealTimers();
+  }
+});
+
+test('watch stopping during a held CLOSED probe cancels it and rejects its late replacement', async () => {
+  vi.useFakeTimers();
+  const sources = watchSources();
+  let resolve!: (response: Response) => void;
+  let signal: AbortSignal | undefined;
+  vi.stubGlobal('fetch', vi.fn((_url, options: RequestInit) => {
+    signal = options.signal ?? undefined;
+    return new Promise<Response>((yes) => { resolve = yes; });
+  }));
+  const onEvent = vi.fn();
+  const stop = watch(onEvent);
+  try {
+    sources[0].readyState = 2;
+    sources[0].onerror!();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(signal?.aborted).toBe(false);
+    stop();
+    expect(signal?.aborted).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+    const calls = onEvent.mock.calls.length;
+    resolve(new Response('', { headers: { 'Content-Type': 'text/event-stream' } }));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(sources).toHaveLength(1);
+    expect(onEvent).toHaveBeenCalledTimes(calls);
+    expect(sources[0].close).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('watch aborts a stalled CLOSED header probe at its bounded deadline', async () => {
+  vi.useFakeTimers();
+  const sources = watchSources();
+  const signals: AbortSignal[] = [];
+  vi.stubGlobal('fetch', vi.fn((_url, options: RequestInit) => new Promise<Response>((_resolve, reject) => {
+    const signal = options.signal!;
+    signals.push(signal);
+    signal.addEventListener('abort', () => reject(new DOMException('cancelled', 'AbortError')), { once: true });
+  })));
+  const stop = watch(vi.fn());
+  try {
+    sources[0].readyState = 2;
+    sources[0].onerror!();
+    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(signals[0].aborted).toBe(false);
+    expect(signals).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(signals[0].aborted).toBe(true);
+    expect(sources).toHaveLength(1);
+    stop();
+    expect(signals.every((signal) => signal.aborted)).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 test('snapshot recovery backs off only while the event stream is disconnected', async () => {
   vi.useFakeTimers();
   try {
@@ -333,12 +580,13 @@ test('searchItems queries /api/search with the scope and tolerates a null item l
   expect(calls[0].path).toBe('/api/search?q=web%20hook&scope=ws%3A1');
 });
 
-test('getSimilar asks /api/similar by id, tolerates a null list, and names a 503', async () => {
+test('getSimilar asks /api/similar by id, tolerates a null list, and names the canonical unconfigured backend', async () => {
   const calls = stubFetch({ items: null });
   expect(await getSimilar('iss/1', 5)).toEqual([]);
   expect(calls[0].path).toBe('/api/similar?id=iss%2F1&k=5');
-  stubFetch('off', 503);
+  stubFetch({ title: 'Service Unavailable', status: 503, detail: 'similar: embedding backend not configured', errors: [{ message: 'not configured: similar: no embedding backend configured (set RICE_EMBED_URL and RICE_EMBED_MODEL, or RICE_EMBED_MODEL=builtin-hash)' }] }, 503);
   await expect(getSimilar('iss/1')).rejects.toBeInstanceOf(SimilarityNotConfigured);
+  await expect(getSimilar('iss/1')).rejects.toMatchObject({ name: 'SimilarityNotConfigured', retryable: false });
 });
 
 test('getGraph names a missing node on 404, fails on any other error, and fills null lists', async () => {
