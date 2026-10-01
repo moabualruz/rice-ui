@@ -455,11 +455,19 @@ test('a refused runtime save shows the server reason', async () => {
   const save = vi.fn(async () => {
     throw new Error('config save failed: 401 bad key');
   });
-  render(<Config load={async () => settings} loadDeps={async () => []} save={save} />);
+  const loadHealth = vi.fn(async () => { throw new Error('sources request failed: 404'); });
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={loadHealth} save={save} />);
+  await screen.findByText('sources request failed: 404');
   fireEvent.change(await screen.findByLabelText('Mode'), { target: { value: 'team' } });
   fireEvent.change(key(), { target: { value: 'k' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
-  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('config save failed: 401 bad key'));
+  const runtime = within(screen.getByRole('region', { name: 'Runtime' }));
+  expect(await runtime.findByRole('alert')).toHaveTextContent(/^config save failed: 401 bad key$/);
+  expect(within(screen.getByRole('region', { name: 'Sources' })).getByRole('alert')).toHaveTextContent('sources request failed: 404');
+  expect(save).toHaveBeenCalledExactlyOnceWith({ mode: 'team' }, 'k');
+  expect(runtime.getByLabelText('Mode')).toHaveValue('team');
+  expect(runtime.getByLabelText('Address')).toHaveValue(':8080');
+  expect(runtime.getByLabelText('Isolation')).toHaveValue('shared');
 });
 
 test('a live refresh keeps edited runtime fields and applies unrelated server changes', async () => {
