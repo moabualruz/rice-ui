@@ -118,6 +118,8 @@ export function Config({
   const [retMsg, setRetMsg] = useState<Msg>(null);
   const [srcMsg, setSrcMsg] = useState<Msg>(null);
   const [wsMsg, setWsMsg] = useState<Msg>(null);
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [addWs, setAddWs] = useState(blankWs);
   const [add, setAdd] = useState(blank);
   const [secret, setSecret] = useState('');
@@ -179,6 +181,8 @@ export function Config({
 
   useEffect(() => {
     const scope = ++saveScope.current;
+    savingRef.current = false;
+    setSaving(false);
     setRunMsg(null);
     setRetMsg(null);
     setSrcMsg(null);
@@ -248,9 +252,23 @@ export function Config({
   const fail = (set: (m: Msg) => void, scope = saveScope.current) => (e: unknown) => {
     if (scope === saveScope.current) set({ ok: false, text: String(e).replace(/^Error: /, '') });
   };
+  // A response acknowledges a file patch, not an ordered snapshot. Keep mutations sequential so
+  // a late acknowledgement cannot make an older value the editor's saved baseline.
+  const beginWrite = () => {
+    if (savingRef.current) return false;
+    savingRef.current = true;
+    setSaving(true);
+    return true;
+  };
+  const finishWrite = (scope: number) => () => {
+    if (scope !== saveScope.current) return;
+    savingRef.current = false;
+    setSaving(false);
+  };
   // Send only what was edited: echoing the served (possibly env-overridden) values back would write them.
   const saveRuntime = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!beginWrite()) return;
     setRunMsg(null);
     const scope = saveScope.current;
     const patch = Object.fromEntries(RUNTIME.filter(([k]) => draft[k] !== cfg[k]).map(([k]) => [k, draft[k]]));
@@ -260,12 +278,14 @@ export function Config({
         rememberSave(patch, draft);
         setRunMsg({ ok: true, text: 'Saved; runtime fields apply on the next restart.' });
       })
-      .catch(fail(setRunMsg, scope));
+      .catch(fail(setRunMsg, scope))
+      .finally(finishWrite(scope));
   };
   const saveRetention = (e: React.FormEvent) => {
     e.preventDefault();
     const retention = draft.retention;
     if (!retention) return;
+    if (!beginWrite()) return;
     setRetMsg(null);
     const scope = saveScope.current;
     save({ retention }, token)
@@ -274,7 +294,8 @@ export function Config({
         rememberSave({ retention }, draft);
         setRetMsg({ ok: true, text: 'Saved retention.' });
       })
-      .catch(fail(setRetMsg, scope));
+      .catch(fail(setRetMsg, scope))
+      .finally(finishWrite(scope));
   };
   const srcDone = (text: string, update: (sources: SourceInfo[]) => SourceInfo[]) => {
     if (!baseline.current) return;
@@ -299,6 +320,7 @@ export function Config({
   };
   const addOne = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!beginWrite()) return;
     const typed = secret;
     setSecret(''); // the token is never kept past its one request, whatever the answer
     setSrcMsg(null);
@@ -310,7 +332,8 @@ export function Config({
           (sources) => [...sources.filter((source) => source.name !== saved.name), saved]);
         setAdd((current) => current === add ? blank : current);
       })
-      .catch(fail(setSrcMsg, scope));
+      .catch(fail(setSrcMsg, scope))
+      .finally(finishWrite(scope));
   };
   const listOne = () => {
     const request = ++repoRequest.current;
@@ -324,6 +347,7 @@ export function Config({
       });
   };
   const removeOne = (name: string) => {
+    if (!beginWrite()) return;
     setSrcMsg(null);
     const scope = saveScope.current;
     removeSrc(name, token)
@@ -334,11 +358,13 @@ export function Config({
           (sources) => sources.filter((o) => o.name !== name),
         );
       })
-      .catch(fail(setSrcMsg, scope));
+      .catch(fail(setSrcMsg, scope))
+      .finally(finishWrite(scope));
   };
   // Workspaces are saved whole (PUT patches the workspaces key): the declared list with one added or
   // removed. The first declared one replaces the per-owner defaults.
   const saveWorkspaces = (next: WorkspaceDef[], text: string) => {
+    if (!beginWrite()) return;
     setWsMsg(null);
     const scope = saveScope.current;
     save({ workspaces: next }, token)
@@ -347,7 +373,8 @@ export function Config({
         rememberSave({ workspaces: next });
         setWsMsg({ ok: true, text });
       })
-      .catch(fail(setWsMsg, scope));
+      .catch(fail(setWsMsg, scope))
+      .finally(finishWrite(scope));
   };
   const newWs: WorkspaceDef = {
     name: addWs.name.trim(),
@@ -357,6 +384,7 @@ export function Config({
   };
   const addOneWs = (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingRef.current) return;
     saveWorkspaces([...cfg.workspaces, newWs], `Added workspace ${newWs.name}; its repositories joined it.`);
     setAddWs(blankWs);
   };
@@ -393,7 +421,7 @@ export function Config({
               <input value={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} {...stylex.props(x.input)} />
             </label>
           ))}
-          <Button type="submit" variant="primary" disabled={locked} title={lockHint}>
+          <Button type="submit" variant="primary" disabled={locked || saving} title={lockHint}>
             Save runtime
           </Button>
         </form>
@@ -412,7 +440,7 @@ export function Config({
                 <input value={retention[key]} onChange={(e) => setDraft({ ...draft, retention: { ...retention, [key]: e.target.value } })} {...stylex.props(x.input)} />
               </label>
             ))}
-            <Button type="submit" variant="primary" disabled={locked} title={lockHint}>
+            <Button type="submit" variant="primary" disabled={locked || saving} title={lockHint}>
               Save retention
             </Button>
           </form>
@@ -449,7 +477,7 @@ export function Config({
                   <td {...stylex.props(tb.td, tb.hideMd, x.mono)}>{src.token ? 'in vault' : src.tokenEnv ? `env ${src.tokenEnv}` : 'shared'}</td>
                   <td {...stylex.props(tb.td, tb.hideMd, x.mono)}>{src.scope || '-'}</td>
                   <td {...stylex.props(tb.td, tb.r)}>
-                    <Button small variant="danger" disabled={locked} title={lockHint} aria-label={`Remove ${src.name}`} onClick={() => removeOne(src.name)}>
+                    <Button small variant="danger" disabled={locked || saving} title={lockHint} aria-label={`Remove ${src.name}`} onClick={() => removeOne(src.name)}>
                       Remove
                     </Button>
                   </td>
@@ -567,7 +595,7 @@ export function Config({
             <input type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} {...stylex.props(x.input)} />
             <span {...stylex.props(s.hint)}>Kept in the vault, never shown again. {instanceForge ? 'Empty syncs public repositories anonymously; listing requires a token.' : 'Empty uses the shared forge token.'}</span>
           </label>
-          <Button type="submit" variant="primary" disabled={locked || !newSource.name || (instanceForge && (!add.endpoint.trim() || !add.repo.trim().includes('/'))) || cfg.sources.some((o) => o.name === newSource.name)} title={lockHint}>
+          <Button type="submit" variant="primary" disabled={locked || saving || !newSource.name || (instanceForge && (!add.endpoint.trim() || !add.repo.trim().includes('/'))) || cfg.sources.some((o) => o.name === newSource.name)} title={lockHint}>
             Add source
           </Button>
         </form>
@@ -607,7 +635,7 @@ export function Config({
                       <Button
                         small
                         variant="danger"
-                        disabled={locked}
+                        disabled={locked || saving}
                         title={lockHint}
                         aria-label={`Remove workspace ${w.name}`}
                         onClick={() => saveWorkspaces(cfg.workspaces.filter((o) => o.name !== w.name), `Removed workspace ${w.name}.`)}
@@ -645,7 +673,7 @@ export function Config({
           <Button
             type="submit"
             variant="primary"
-            disabled={locked || !newWs.name || !(newWs.repos || newWs.superproject) || cfg.workspaces.some((o) => o.name === newWs.name)}
+            disabled={locked || saving || !newWs.name || !(newWs.repos || newWs.superproject) || cfg.workspaces.some((o) => o.name === newWs.name)}
             title={lockHint}
           >
             Add workspace

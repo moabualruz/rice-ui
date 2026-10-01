@@ -30,6 +30,93 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
+test.each(['runtime', 'retention', 'workspaces', 'source add', 'source remove'])('config serializes a pending %s write and preserves later edits', async (operation) => {
+  const held = deferred<unknown>();
+  const added = deferred<Settings['sources'][number]>();
+  const removed = deferred<{ secretDeleted: boolean; pruned: string[] }>();
+  let persisted = settings.addr;
+  const save = vi.fn((patch: Partial<Settings>) => {
+    if (patch.addr !== undefined) persisted = patch.addr;
+    return save.mock.calls.length === 1 && !operation.startsWith('source') ? held.promise : Promise.resolve({});
+  });
+  const add = vi.fn(() => added.promise);
+  const remove = vi.fn(() => removed.promise);
+  render(<Config load={async () => settings} loadDeps={async () => []} loadHealth={async () => ({ sources: [] })} save={save} add={add} remove={remove} />);
+  const address = await screen.findByLabelText('Address');
+  fireEvent.change(key(), { target: { value: 'test-admin' } });
+  if (operation === 'runtime') {
+    fireEvent.change(address, { target: { value: ':9090' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+    expect(persisted).toBe(':9090');
+  } else if (operation === 'retention') {
+    fireEvent.change(screen.getByLabelText('Snapshots'), { target: { value: '12w' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save retention' }));
+  } else if (operation === 'workspaces') {
+    const form = within(screen.getByRole('form', { name: 'Add workspace' }));
+    fireEvent.change(form.getByLabelText('Name'), { target: { value: 'added workspace' } });
+    fireEvent.change(form.getByLabelText(/Repositories/), { target: { value: 'acme/added' } });
+    fireEvent.click(form.getByRole('button', { name: 'Add workspace' }));
+  } else if (operation === 'source add') {
+    const form = within(screen.getByRole('form', { name: 'Add source' }));
+    fireEvent.change(form.getByLabelText('Name'), { target: { value: 'added' } });
+    fireEvent.change(form.getByLabelText('Repository'), { target: { value: 'acme/added' } });
+    fireEvent.click(form.getByRole('button', { name: 'Add source' }));
+  } else fireEvent.click(screen.getByRole('button', { name: 'Remove gh' }));
+
+  fireEvent.change(address, { target: { value: ':7070' } });
+  const runtime = screen.getByRole('button', { name: 'Save runtime' });
+  expect(runtime).toBeDisabled();
+  const before = save.mock.calls.length;
+  fireEvent.click(runtime);
+  fireEvent.submit(screen.getByRole('form', { name: 'Edit runtime' }));
+  expect(save).toHaveBeenCalledTimes(before);
+  await act(async () => {
+    if (operation === 'source add') added.resolve({ name: 'added', kind: 'github', repo: 'acme/added' });
+    else if (operation === 'source remove') removed.resolve({ secretDeleted: false, pruned: [] });
+    else held.resolve({});
+  });
+  expect(runtime).toBeEnabled();
+  expect(address).toHaveValue(':7070');
+  fireEvent.click(runtime);
+  await waitFor(() => expect(save).toHaveBeenLastCalledWith({ addr: ':7070' }, 'test-admin'));
+  await waitFor(() => expect(runtime).toBeEnabled());
+  expect(persisted).toBe(':7070');
+  fireEvent.change(address, { target: { value: ':9090' } });
+  fireEvent.click(runtime);
+  await waitFor(() => expect(save).toHaveBeenLastCalledWith({ addr: ':9090' }, 'test-admin'));
+  expect(persisted).toBe(':9090');
+});
+
+test('config replacement can save while the old provider is pending without an old acknowledgement unlocking it', async () => {
+  const old = deferred<unknown>();
+  const next = deferred<unknown>();
+  const save = vi.fn(() => old.promise);
+  const nextSave = vi.fn(() => next.promise);
+  const load = async () => settings;
+  const nextLoad = async () => ({ ...settings, addr: ':8181' });
+  const common = { loadDeps: async () => [], loadHealth: async () => ({ sources: [] }) };
+  const { rerender } = render(<Config {...common} load={load} save={save} />);
+  fireEvent.change(await screen.findByLabelText('Address'), { target: { value: ':9090' } });
+  fireEvent.change(key(), { target: { value: 'test-admin' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save runtime' }));
+  rerender(<Config {...common} load={nextLoad} save={nextSave} />);
+  await waitFor(() => expect(screen.getByLabelText('Address')).toHaveValue(':8181'));
+  const button = screen.getByRole('button', { name: 'Save runtime' });
+  expect(button).toBeEnabled();
+  fireEvent.change(screen.getByLabelText('Address'), { target: { value: ':7070' } });
+  fireEvent.click(button);
+  expect(button).toBeDisabled();
+  await act(async () => old.resolve({}));
+  expect(button).toBeDisabled();
+  expect(screen.getByLabelText('Address')).toHaveValue(':7070');
+  fireEvent.submit(screen.getByRole('form', { name: 'Edit runtime' }));
+  expect(nextSave).toHaveBeenCalledExactlyOnceWith({ addr: ':7070' }, 'test-admin');
+  await act(async () => next.reject(new Error('config save failed: 503')));
+  expect(button).toBeEnabled();
+  expect(within(screen.getByRole('region', { name: 'Runtime' })).getByRole('alert')).toHaveTextContent('config save failed: 503');
+  expect(screen.getByLabelText('Address')).toHaveValue(':7070');
+});
+
 test.each(['runtime', 'retention', 'workspaces', 'source add', 'source remove'])('config held %s acknowledgement preserves newer accepted settings and drafts', async (operation) => {
   const held = deferred<unknown>();
   const added = deferred<Settings['sources'][number]>();
