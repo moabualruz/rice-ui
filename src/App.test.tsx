@@ -461,6 +461,20 @@ test('a related item in the packet opens in the drawer', async () => {
 
 test('opening another item starts the drawer clean: no draft carries over from the previous one', async () => {
   recordingApi();
+  const recordedFetch = fetch;
+  let holdOrder = false;
+  let releaseOrder!: () => void;
+  const heldOrder = new Promise<void>((resolve) => { releaseOrder = resolve; });
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    if (holdOrder && pathOf(input).startsWith('/api/order?kind=PullRequest')) await heldOrder;
+    return recordedFetch(input);
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
   render(<App />);
   fireEvent.click(nav('Order'));
   fireEvent.click(await screen.findByText('Issue one'));
@@ -469,7 +483,15 @@ test('opening another item starts the drawer clean: no draft carries over from t
   fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'ana' } });
 
   fireEvent.click(within(screen.getByRole('group', { name: 'Kind' })).getByRole('button', { name: 'PullRequest' }));
-  fireEvent.click(await screen.findByText('PullRequest one'));
+  const oldTitle = await screen.findByText('PullRequest one');
+  holdOrder = true;
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '', kind: 'sync', summary: 'order changed', nodes: ['pullrequest/1'],
+  }) }));
+  await waitFor(() => expect(oldTitle.isConnected).toBe(false));
+  await act(async () => { releaseOrder(); });
+  await screen.findByText('PullRequest one');
+  fireEvent.click(within(screen.getByRole('table', { name: 'Ordered' })).getByRole('row', { name: /PullRequest one/ }));
   await waitFor(() => expect(drawer()).toHaveTextContent('ctx pullrequest/1'));
   expect(screen.getByLabelText('Status')).toHaveValue('open');
   expect(screen.getByLabelText('Assignee')).toHaveValue('');
