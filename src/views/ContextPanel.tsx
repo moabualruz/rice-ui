@@ -15,6 +15,7 @@ import {
   mutate,
   reportProgress,
   searchItems,
+  SimilarityNotConfigured,
   type ChangeEvent,
   type Context,
   type FleetHealth,
@@ -26,6 +27,7 @@ import {
 } from '../lib/api';
 import { shortId, sourceFreshUntil, sourceIsStale, statusOf } from '../lib/status';
 import { useLoad } from '../lib/useLoad';
+import { subscribeLiveMessages } from '../lib/live';
 import { Icon, kindIcon } from '../ui/Icon';
 import { Badge, Button, Failed, Pri, Skeleton, Status, Who, x } from '../ui/kit';
 import { useTimeLabelClock } from './useMetricFreshnessClock';
@@ -244,6 +246,11 @@ export async function decisionLog(ctx: Context, load: (id: string) => Promise<Co
 const nodeHistory = (id: string) => getNodeHistory(id);
 // assignable lists who an item can be assigned-to: every Person and Team.
 const assignable = async () => (await Promise.all([getKind('Person'), getKind('Team')])).flat();
+const CHOICE_TELEMETRY = new Set([
+  'machine_health', 'stats_snapshot', 'source_config', 'source_status', 'forge_rates', 'forge_hits',
+  'knowledge', 'incident', 'oncall', 'progress', 'error', 'failure', 'fleet', 'forget', 'schedule',
+  'claim', 'release-claim', 'enroll', 'quality', 'release', 'outbox_link', 'search_index', 'drill', 'view', 'slo_error_budget',
+]);
 
 export function ContextPanel({
   id,
@@ -302,7 +309,6 @@ export function ContextPanel({
   const [priority, setPriority] = useState<string | null>(null);
   const [rel, setRel] = useState<Relation>(RELATIONS[0]);
   const [target, setTarget] = useState('');
-  const [found, setFound] = useState<Item[]>([]);
 
   // keep: after a write the packet stays on screen while it reloads (no Loading flash per action); the
   // shell remounts the panel per id, so a kept packet is always this item's.
@@ -314,7 +320,32 @@ export function ContextPanel({
   const sourceCoreReload = sourceBearing ? sourceStatusReload : 0;
   const { data: ctx, error } = useLoad(() => load(id), [id, load, rev, reload, sourceCoreReload], true, [id, load]);
   if (ctx) acceptedPacket.current = { id, load, ctx };
-  const { data: known, error: peopleErr } = useLoad(people, [people, reload]);
+  const [choicesReload, setChoicesReload] = useState(0);
+  const { data: known, error: peopleErr } = useLoad(people, [people, reload, choicesReload], true, [people]);
+  const acceptedChoices = useRef<{ people: typeof people; ids: Set<string> | null }>({ people, ids: null });
+  if (acceptedChoices.current.people !== people) acceptedChoices.current = { people, ids: null };
+  if (known) acceptedChoices.current.ids = new Set(known.map((item) => item.id));
+  useEffect(() => {
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = subscribeLiveMessages((event) => {
+      if (CHOICE_TELEMETRY.has(event.kind)) return;
+      const nodes = event.nodes ?? [];
+      const ids = acceptedChoices.current.ids;
+      const complete = nodes.length > 0 && nodes.every((id) => typeof id === 'string' && id.length > 0) &&
+        event.nodeCount === nodes.length && !event.truncated;
+      const relevant = !ids || !complete || nodes.some((id) => {
+        if (ids.has(id)) return true;
+        const kind = event.changes?.[id]?.kind;
+        return !kind || typeof kind.new !== 'string' || (kind.old != null && typeof kind.old !== 'string') ||
+          kind.new === 'Person' || kind.new === 'Team' || kind.old === 'Person' || kind.old === 'Team';
+      });
+      if (!relevant) return;
+      // The shell coalesces packet reloads at 250ms. Give that existing read precedence;
+      // otherwise reconcile this secondary resource while the selected packet stays closed.
+      pending ??= setTimeout(() => { pending = undefined; setChoicesReload((n) => n + 1); }, 300);
+    });
+    return () => { unsubscribe(); clearTimeout(pending); };
+  }, [people, reload]);
   const [historyRev, setHistoryRev] = useState(0);
   // History is secondary; retain its last result and recover failed live reads without hiding the packet.
   const historyRead = useLoad(() => history(id), [id, history, rev, reload, historyRev], true, [id, history]);
@@ -325,8 +356,49 @@ export function ContextPanel({
   const priorSimilar = acceptedSimilar.current?.id === id && acceptedSimilar.current.similar === similar ? acceptedSimilar.current.data : null;
   const similarSourceRevision = useRef(sourceStatusReload);
   if (!priorSimilar || priorSimilar.some((hit) => hit.item.kind === 'Source')) similarSourceRevision.current = sourceStatusReload;
-  const sim = useLoad(() => similar(id), [id, similar, reload, similarSourceRevision.current], true, [id, similar]);
+  const [indexReload, setIndexReload] = useState(0);
+  const indexQuery = useRef({ id, similar, disabled: false, request: 0 });
+  if (indexQuery.current.id !== id || indexQuery.current.similar !== similar) indexQuery.current = { id, similar, disabled: false, request: 0 };
+  const currentIndexQuery = indexQuery.current;
+  const sim = useLoad(() => {
+    const request = ++currentIndexQuery.request;
+    currentIndexQuery.disabled = false;
+    return similar(id).then((data) => {
+      if (request === currentIndexQuery.request) currentIndexQuery.disabled = false;
+      return data;
+    }, (error: unknown) => {
+      if (request === currentIndexQuery.request) currentIndexQuery.disabled = error instanceof SimilarityNotConfigured;
+      throw error;
+    });
+  }, [id, similar, reload, similarSourceRevision.current, indexReload], true, [id, similar]);
   if (sim.data) acceptedSimilar.current = { id, similar, data: sim.data };
+  useEffect(() => {
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = subscribeLiveMessages((event) => {
+      if (event.kind !== 'search_index' || !Array.isArray(event.nodes) || event.nodes.length === 0 ||
+        event.nodes.some((node) => typeof node !== 'string' || node.length === 0) ||
+        event.nodeCount !== event.nodes.length || event.truncated === true) return;
+      if (currentIndexQuery.disabled) return;
+      pending ??= setTimeout(() => {
+        pending = undefined;
+        if (!currentIndexQuery.disabled) setIndexReload((n) => n + 1);
+      }, 250);
+    });
+    return () => { unsubscribe(); clearTimeout(pending); };
+  }, [id, similar]);
+  useEffect(() => {
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = subscribeLiveMessages((event) => {
+      if (event.kind !== 'search_index' || !Array.isArray(event.nodes) || event.nodes.length === 0 ||
+        event.nodes.some((node) => typeof node !== 'string' || node.length === 0) ||
+        event.nodeCount !== event.nodes.length || event.truncated === true || !event.nodes.includes(id)) return;
+      pending ??= setTimeout(() => {
+        pending = undefined;
+        setHistoryRev((n) => n + 1);
+      }, 250);
+    });
+    return () => { unsubscribe(); clearTimeout(pending); };
+  }, [id, history]);
   // The log consumes the ADR itself and supersedes links. A Source relation's status cannot
   // change that chain; ordinary packet writes/live revisions still refresh its descendants.
   const decisionInputs = JSON.stringify(ctx?.item.kind === 'ADR' ? [ctx.item, ctx.related.filter((r) => r.rel === 'supersedes')] : null);
@@ -335,18 +407,12 @@ export function ContextPanel({
   const sourceHealth = ctx?.item.kind === 'Source' ? sources.data?.sources?.find((source) => source.name === ctx.item.id) : undefined;
   const sourceNow = useTimeLabelClock([], undefined, [], [], sourceHealth ? [sourceFreshUntil(sourceHealth)] : []);
 
-  // The link target is picked by searching titles and ids, not typed from memory.
-  useEffect(() => {
-    const q = target.trim();
-    if (q.length < 2) return setFound([]);
-    let live = true;
-    search(q)
-      .then((r) => live && setFound(r.filter((f) => f.id !== id).slice(0, 8)))
-      .catch(() => live && setFound([]));
-    return () => {
-      live = false;
-    };
-  }, [target, search, id, reload]);
+  // The link target keeps its accepted choices while a pushed refresh recovers.
+  const linkQuery = target.trim();
+  const found = useLoad(
+    () => linkQuery.length < 2 ? undefined : search(linkQuery).then((items) => items.filter((item) => item.id !== id).slice(0, 8)),
+    [linkQuery, search, id, reload], true, [linkQuery, search, id],
+  ).data ?? [];
 
   const run = (p: Promise<unknown>) => {
     setActErr(null);

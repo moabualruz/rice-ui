@@ -1051,8 +1051,24 @@ test('unknown graph events introducing scope and fleet nodes refresh those proje
   await waitFor(() => expect(fleetReads()).toBe(beforeTruncated + 1));
 });
 
-test('an unknown graph event with non-kind/status changes reconciles bounded shared projections', async () => {
+// Give the two stats consumers a changed authoritative answer, so these refresh checks prove
+// rendered convergence as well as a bounded request count.
+function recordingRefreshableStats() {
   const urls = recordingApi();
+  const base = fetch;
+  let delta = 0;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const response = await base(input);
+    if (pathOf(input) !== '/api/stats') return response;
+    const stats = await response.json();
+    return new Response(JSON.stringify({ ...stats, frontierSize: stats.frontierSize + delta,
+      byScope: stats.byScope.map((row: { label: string; n: number }) => ({ ...row, n: row.n + delta })) }));
+  }));
+  return { urls, change: (value: number) => { delta = value; } };
+}
+
+test('an unknown graph event with non-kind/status changes reconciles bounded shared projections', async () => {
+  const { urls, change } = recordingRefreshableStats();
   let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
   vi.stubGlobal('EventSource', class {
     onmessage: ((e: { data: string }) => void) | null = null;
@@ -1064,19 +1080,28 @@ test('an unknown graph event with non-kind/status changes reconciles bounded sha
   });
   render(<App />);
   await screen.findByRole('heading', { level: 1, name: 'Ready frontier' });
+  await waitFor(async () => {
+    expect(nav('Ready frontier')).toHaveTextContent('2');
+    expect(await treeitem('Repository one')).toHaveTextContent(/2$/);
+  });
   const reads = (path: string) => urls.filter((url) => url === path).length;
   const scopeReads = () => urls.filter((url) => /^\/api\/order\?kind=(Workspace|Repository)(?:&|$)/.test(url)).length;
   const before = { stats: reads('/api/stats'), whoami: reads('/api/whoami'), fleet: reads('/api/fleet'), scope: scopeReads() };
 
+  change(1);
   act(() => source!.onmessage!({ data: JSON.stringify({
     schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T10:00:00Z', kind: 'future_graph_change', summary: 'unclassified node',
     nodeCount: 1, nodes: ['workspace/1'], changes: { 'workspace/1': { description: { old: null, new: 'updated' } } },
   }) }));
 
-  await waitFor(() => expect(reads('/api/stats')).toBe(before.stats + 1));
+  await waitFor(() => expect(reads('/api/stats')).toBe(before.stats + 2));
   await waitFor(() => expect(reads('/api/whoami')).toBe(before.whoami + 1));
   await waitFor(() => expect(reads('/api/fleet')).toBe(before.fleet + 1));
   await waitFor(() => expect(scopeReads()).toBe(before.scope + 3));
+  await waitFor(async () => {
+    expect(nav('Ready frontier')).toHaveTextContent('3');
+    expect(await treeitem('Repository one')).toHaveTextContent(/3$/);
+  });
 });
 
 test('machine-health events leave an unrelated active list alone while status changes reload it', async () => {
@@ -1968,7 +1993,7 @@ test('node pages: People lists Persons, and a Person page scopes, graphs and fil
 });
 
 test('claim and holder release refresh the frontier, aggregate counts and fleet', async () => {
-  const urls = recordingApi();
+  const { urls, change } = recordingRefreshableStats();
   let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
   vi.stubGlobal('EventSource', class {
     onmessage: ((e: { data: string }) => void) | null = null;
@@ -1977,10 +2002,12 @@ test('claim and holder release refresh the frontier, aggregate counts and fleet'
   });
   render(<App />);
   const count = (path: string) => urls.filter((url) => url === path).length;
-  await waitFor(() => {
+  await waitFor(async () => {
     expect(count('/api/frontier')).toBeGreaterThan(0);
     expect(count('/api/stats')).toBeGreaterThan(0);
     expect(count('/api/fleet')).toBeGreaterThan(0);
+    expect(nav('Ready frontier')).toHaveTextContent('2');
+    expect(await treeitem('Repository one')).toHaveTextContent(/2$/);
   });
   const before = { frontier: count('/api/frontier'), stats: count('/api/stats'), fleet: count('/api/fleet') };
   const push = (cursor: number, kind: 'claim' | 'release-claim') => act(() => source!.onmessage!({ data: JSON.stringify({
@@ -1988,17 +2015,27 @@ test('claim and holder release refresh the frontier, aggregate counts and fleet'
     nodeCount: 2, nodes: ['issue/1', 'person/alice'],
   }) }));
 
+  change(-1);
   push(1, 'claim');
   await waitFor(() => {
     expect(count('/api/frontier')).toBe(before.frontier + 1);
-    expect(count('/api/stats')).toBe(before.stats + 3);
+    expect(count('/api/stats')).toBe(before.stats + 2);
     expect(count('/api/fleet')).toBe(before.fleet + 1);
   });
+  await waitFor(async () => {
+    expect(nav('Ready frontier')).toHaveTextContent('1');
+    expect(await treeitem('Repository one')).toHaveTextContent(/1$/);
+  });
   const afterClaim = { frontier: count('/api/frontier'), stats: count('/api/stats'), fleet: count('/api/fleet') };
+  change(0);
   push(2, 'release-claim');
   await waitFor(() => {
     expect(count('/api/frontier')).toBe(afterClaim.frontier + 1);
     expect(count('/api/stats')).toBe(afterClaim.stats + 2);
     expect(count('/api/fleet')).toBe(afterClaim.fleet + 1);
+  });
+  await waitFor(async () => {
+    expect(nav('Ready frontier')).toHaveTextContent('2');
+    expect(await treeitem('Repository one')).toHaveTextContent(/2$/);
   });
 });

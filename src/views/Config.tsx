@@ -28,6 +28,7 @@ const s = stylex.create({
   rates: { listStyle: 'none', padding: 0, marginTop: t.sp4, marginBottom: 0, display: 'grid', gap: t.sp2, color: t.fg2, fontSize: t.fs1 },
   ok: { color: t.success, fontSize: t.fs1, marginTop: t.sp4, marginBottom: 0 },
   bad: { color: t.danger, fontSize: t.fs1, marginTop: t.sp4, marginBottom: 0 },
+  group: { width: '100%', borderStyle: 'none', padding: 0, margin: 0 },
 });
 
 const RUNTIME = [
@@ -41,8 +42,80 @@ const RETENTION = [
   ['events', 'Events'],
   ['metrics', 'Metrics'],
 ] as const;
-const KINDS = ['github', 'gitlab', 'vikunja', 'declarative', 'gitea', 'forgejo'];
+const KINDS = ['github', 'gitlab', 'vikunja', 'declarative', 'gitea', 'forgejo', 'jenkins', 'woodpecker', 'kubernetes', 'argocd', 'flux'];
 const blank = { name: '', kind: 'github', repo: '', endpoint: '', priority: '', releaseNotes: true, npmRegistryEndpoint: '', npmRegistryTokenEnv: '', npmRegistryRequestsPerDay: '' };
+const blankCI = { username: '', job: '', profile: 'core', stageChildLimit: '', repository: '', branch: '', scope: '', maxPages: '' };
+const blankMapping = { itemsPath: '', itemKind: '', idField: '', titleField: '', statusField: '', statusMap: '', healthy: '', unhealthy: '', timeout: '', maxBytes: '', allowedHosts: '' };
+const gitopsKind = (kind: string) => kind === 'kubernetes' || kind === 'argocd' || kind === 'flux';
+const mappedKind = (kind: string) => gitopsKind(kind) || kind === 'declarative';
+
+function requireHTTPURL(value: string, label: string, base = true) {
+  // Inspect raw input before WHATWG URL can discard userinfo, controls or dot segments.
+  const authority = value.match(/^https?:\/\/([^/?#]*)/i)?.[1];
+  if (!authority || authority.includes('@') || /[\\\u0000-\u001f\u007f-\u009f]/u.test(value)) {
+    throw new Error(`${label} must be an absolute http(s) URL without userinfo, backslashes or control characters.`);
+  }
+  let url: URL;
+  try { url = new URL(value); } catch { throw new Error(`${label} must be an absolute http(s) URL.`); }
+  let path: string;
+  try { path = decodeURIComponent(value.match(/^https?:\/\/[^/?#]*(\/[^?#]*)?/i)?.[1] ?? ''); }
+  catch { throw new Error(`${label} must have a valid encoded path.`); }
+  if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password || (base && value.includes('?')) || value.includes('#') || /\/(?:\.|\.\.)(?:\/|$)/.test(path)) {
+    throw new Error(`${label} must use http(s) without credentials, ${base ? 'query, ' : ''}fragment or dot path segments.`);
+  }
+}
+
+function healthWords(text: string, label: string): SourceInfo['healthy'] {
+  if (text.trim() === '') return undefined;
+  let value: unknown;
+  try { value = JSON.parse(text); } catch { throw new Error(`${label} must be a JSON array of strings.`); }
+  if (!Array.isArray(value)) throw new Error(`${label} must be a JSON array of strings.`);
+  const words: NonNullable<SourceInfo['healthy']> = [];
+  for (const word of value) {
+    if (typeof word !== 'string') throw new Error(`${label} must contain strings.`);
+    if (word === '' || word.trim() !== word || /[\u0000-\u001f\u007f-\u009f]/u.test(word)) throw new Error(`${label} must contain nonempty words without surrounding whitespace or control characters.`);
+    if (words.includes(word)) throw new Error(`${label} must contain distinct words; duplicate ${word}.`);
+    words.push(word);
+  }
+  return words;
+}
+
+function statusMapping(text: string): SourceInfo['statusMap'] {
+  if (!text.trim()) return undefined;
+  const mapping: NonNullable<SourceInfo['statusMap']> = {};
+  for (const entry of text.split(/[,\n]/)) {
+    const parts = entry.split('=');
+    if (parts.length !== 2) throw new Error('Status mapping uses raw=mapped entries separated by commas or newlines.');
+    const [raw, mapped] = parts.map((value) => value.trim());
+    if (!raw || !mapped || /[\u0000-\u001f\u007f-\u009f]/u.test(raw + mapped)) throw new Error('Status mapping requires nonempty raw and mapped words without control characters.');
+    if (Object.hasOwn(mapping, raw)) throw new Error(`Duplicate raw status mapping for ${raw}.`);
+    Object.defineProperty(mapping, raw, { value: mapped, enumerable: true, configurable: true, writable: true });
+  }
+  return mapping;
+}
+
+function allowedHost(host: string) {
+  if (!host || /[\s/\\?#@\[\]\u0000-\u001f\u007f-\u009f]/u.test(host)) return false;
+  if (!host.includes(':')) return true;
+  // Bare IPv6 is a host; host:port entries cannot match the adapter's Hostname check.
+  try { return new URL(`http://[${host}]`).hostname !== ''; } catch { return false; }
+}
+// Draft rows keep numeric identifiers as text until validation; the generated API owns the wire types.
+type RunnerDraft = { key: number; native: string; runner: string };
+type RepositoryDraft = { key: number; id: string; fullName: string; nodeID: string };
+const ciIdentifier = (value: string) => value !== '' && !/[\s\u0000-\u001f\u007f-\u009f]/u.test(value);
+const nativeName = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const positiveID = (value: string, label: string, numeric: boolean) => {
+  if (!/^[1-9][0-9]*$/.test(value) || BigInt(value) > (numeric ? BigInt(Number.MAX_SAFE_INTEGER) : 9223372036854775807n)) {
+    throw new Error(`${label} must be a canonical positive ${numeric ? 'safe integer (at most 9007199254740991)' : 'int64 (at most 9223372036854775807)'}.`);
+  }
+};
+const boundedCount = (value: string, label: string, min: number, max: number) => {
+  if (!/^(0|[1-9][0-9]*)$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < min || Number(value) > max) {
+    throw new Error(`${label} must be an integer from ${min} to ${max}.`);
+  }
+  return Number(value);
+};
 const blankWs = { name: '', repos: '', superproject: '', tenant: '' };
 // wsMembers reads a workspace's members for the table: its repository globs, then its superproject.
 const wsMembers = (w: WorkspaceDef) => [...(w.repos ?? []), ...(w.superproject ? [`${w.superproject} and its submodules`] : [])].join(', ');
@@ -122,11 +195,20 @@ export function Config({
   const savingRef = useRef(false);
   const [addWs, setAddWs] = useState(blankWs);
   const [add, setAdd] = useState(blank);
+  const [native, setNative] = useState(blankCI);
+  const [mapping, setMapping] = useState(blankMapping);
+  const [runners, setRunners] = useState<RunnerDraft[]>([]);
+  const [repositories, setRepositories] = useState<RepositoryDraft[]>([]);
+  const rowKey = useRef(0);
   const [secret, setSecret] = useState('');
   // The account's repositories to pick from (sources repos, J1 import selection), once listed.
   const [found, setFound] = useState<{ key: string; owner: string; repos: string[] } | null>(null);
   const repoRequest = useRef(0);
   const instanceForge = add.kind === 'gitea' || add.kind === 'forgejo';
+  const nativeCI = add.kind === 'jenkins' || add.kind === 'woodpecker';
+  const gitops = gitopsKind(add.kind);
+  const mappedSource = mappedKind(add.kind);
+  const deploymentPolicy = gitops || add.kind === 'declarative' && mapping.itemKind.trim() === 'Deployment';
   const canListRepos = add.kind === 'github' || add.kind === 'gitlab' || instanceForge;
   const owner = add.kind === 'gitlab' ? add.repo.trim() : add.repo.trim().split('/')[0];
   const pickerKey = JSON.stringify([add.kind, owner, add.endpoint.trim()]);
@@ -306,9 +388,9 @@ export function Config({
   const newSource: SourceInfo = {
     name: add.name.trim(),
     kind: add.kind,
-    repo: instanceForge ? add.endpoint.trim() : add.repo.trim(),
-    ...(instanceForge ? { repos: [add.repo.trim()] } : add.endpoint.trim() && { endpoint: add.endpoint.trim() }),
-    ...(add.priority.trim() && { priorityLabels: labelMap(add.priority) }),
+    repo: add.kind === 'declarative' ? '' : instanceForge ? add.endpoint.trim() : add.repo.trim(),
+    ...(instanceForge ? { repos: [add.repo.trim()] } : !nativeCI && !mappedSource && add.endpoint.trim() && { endpoint: add.endpoint.trim() }),
+    ...(!nativeCI && !mappedSource && add.priority.trim() && { priorityLabels: labelMap(add.priority) }),
     ...((add.kind === 'github' || add.kind === 'gitlab') && !add.releaseNotes && { releaseNotes: false }),
     ...(add.kind === 'github' && add.npmRegistryEndpoint.trim() && {
       npmRegistry: {
@@ -318,19 +400,108 @@ export function Config({
       },
     }),
   };
+  const mappingFields = (): Partial<SourceInfo> => {
+    if (!nativeName.test(newSource.name)) throw new Error('Source name must start with a letter or number and use only letters, numbers, dots, underscores or hyphens.');
+    requireHTTPURL(add.kind === 'declarative' ? add.endpoint.trim() : newSource.repo, add.kind === 'declarative' ? 'Endpoint URL' : 'Instance URL', gitops);
+    const fields: Partial<SourceInfo> = {};
+    if (add.kind === 'declarative') {
+      if (!mapping.itemKind.trim() || !mapping.idField.trim()) throw new Error('Declarative mapping requires an Item kind and ID field.');
+      fields.endpoint = add.endpoint.trim();
+      fields.itemKind = mapping.itemKind.trim();
+      fields.idField = mapping.idField.trim();
+      if (mapping.itemsPath.trim()) fields.itemsPath = mapping.itemsPath.trim();
+      if (mapping.titleField.trim()) fields.titleField = mapping.titleField.trim();
+      if (mapping.statusField.trim()) fields.statusField = mapping.statusField.trim();
+    }
+    const statuses = statusMapping(mapping.statusMap);
+    if (statuses !== undefined) fields.statusMap = statuses;
+    if (deploymentPolicy) {
+      const healthy = healthWords(mapping.healthy, 'Healthy statuses');
+      const unhealthy = healthWords(mapping.unhealthy, 'Unhealthy statuses');
+      const positive = add.kind === 'argocd' ? 'Healthy' : 'True';
+      const inferred = gitops ? [statuses && Object.hasOwn(statuses, positive) ? statuses[positive] : add.kind === 'argocd' || statuses ? positive : 'up'] : [];
+      const effectiveHealthy = healthy ?? inferred;
+      const effectiveUnhealthy = unhealthy ?? (gitops ? [add.kind === 'argocd' ? 'Degraded' : 'down'] : []);
+      if (effectiveUnhealthy.length > 0 && effectiveHealthy.length === 0) throw new Error('Nonempty Healthy statuses are required to record deploy failures.');
+      if (effectiveHealthy.some((word) => effectiveUnhealthy.includes(word))) throw new Error('Healthy and Unhealthy statuses must not overlap.');
+      if (add.kind === 'declarative' && effectiveUnhealthy.length > 0 && !fields.statusField) throw new Error('A Status field is required to detect Deployment failures.');
+      if (add.kind === 'declarative' && effectiveUnhealthy.length > 0 && add.endpoint.includes('?')) throw new Error('Deployment endpoint URL must not contain a query while recording deploy failures.');
+      if (healthy !== undefined) fields.healthy = healthy;
+      if (unhealthy !== undefined) fields.unhealthy = unhealthy;
+    }
+    if (mapping.timeout.trim()) fields.timeout = boundedCount(mapping.timeout, 'Request timeout seconds', 0, Math.floor(Number.MAX_SAFE_INTEGER / 1_000_000_000)) * 1_000_000_000;
+    if (mapping.maxBytes.trim()) fields.maxBytes = boundedCount(mapping.maxBytes, 'Response byte limit', 0, Number.MAX_SAFE_INTEGER);
+    if (mapping.allowedHosts.trim()) {
+      const hosts = mapping.allowedHosts.split(',').map((host) => host.trim());
+      if (hosts.some((host) => !allowedHost(host))) throw new Error('Allowed hosts must be nonempty host names or IP addresses, without ports, URL paths or controls.');
+      if (new Set(hosts).size !== hosts.length) throw new Error('Duplicate allowed host.');
+      fields.allowedHosts = hosts;
+    }
+    return fields;
+  };
+  const nativeFields = (): Pick<SourceInfo, 'jenkins' | 'woodpecker' | 'scope'> => {
+    if (!nativeName.test(newSource.name)) throw new Error('Native CI name must start with a letter or number and use only letters, numbers, dots, underscores or hyphens.');
+    requireHTTPURL(newSource.repo, 'Instance URL');
+    if (!secret.trim()) throw new Error('Native CI requires its own token. Enter the API token in the Token field.');
+    if (native.scope && !ciIdentifier(native.scope)) throw new Error('Scope node ID must not contain whitespace or control characters.');
+    const bindings: Record<string, string> = {};
+    for (const [index, row] of runners.entries()) {
+      if (add.kind === 'woodpecker') positiveID(row.native, `Woodpecker agent ID ${index + 1}`, false);
+      else if (!ciIdentifier(row.native)) throw new Error(`Jenkins execution node ${index + 1} must be nonempty without whitespace or control characters.`);
+      if (!ciIdentifier(row.runner)) throw new Error(`Runner node ID ${index + 1} must be nonempty without whitespace or control characters.`);
+      if (Object.hasOwn(bindings, row.native)) throw new Error(`Duplicate runner binding for ${row.native}.`);
+      Object.defineProperty(bindings, row.native, { value: row.runner, enumerable: true, configurable: true, writable: true });
+    }
+    const scope = native.scope ? { scope: native.scope } : {};
+    if (add.kind === 'jenkins') {
+      if (native.profile !== 'core' && native.profile !== 'pipeline') throw new Error('Jenkins profile must be core or pipeline.');
+      if (!ciIdentifier(native.username) || native.username.includes(':')) throw new Error('Jenkins username must be nonempty without colon, whitespace or control characters.');
+      if (!native.job || native.job.trim() !== native.job || /[\u0000-\u001f\u007f-\u009f]/u.test(native.job) || native.job.split('/').some((part) => !part || part === '.' || part === '..')) throw new Error('Exact Jenkins leaf job must have nonempty path segments without dot segments or control characters.');
+      if (native.repository && !ciIdentifier(native.repository) || native.scope && !native.repository) throw new Error('Scoped Jenkins requires a valid bound Repository node ID.');
+      if (native.branch && (!ciIdentifier(native.branch) || !native.repository)) throw new Error('Branch requires a valid branch name and bound Repository node ID.');
+      return { ...scope, jenkins: {
+        username: native.username, job: native.job, profile: native.profile,
+        ...(native.profile === 'pipeline' && { stageChildLimit: boundedCount(native.stageChildLimit, 'Pipeline stage child limit', 1, 100) }),
+        ...(native.repository && { repository: native.repository }), ...(native.branch && { branch: native.branch }),
+        ...(native.maxPages && { maxPages: boundedCount(native.maxPages, 'Jenkins history page limit', 0, 10000) }),
+        ...(runners.length > 0 && { runners: bindings }),
+      } };
+    }
+    if (native.scope && repositories.length === 0) throw new Error('Scoped Woodpecker requires explicit bound repositories.');
+    const ids = new Set<string>(), names = new Set<string>(), nodes = new Set<string>();
+    const selected: NonNullable<NonNullable<SourceInfo['woodpecker']>['repositories']> = repositories.map((row, index) => {
+      positiveID(row.id, `Woodpecker repository ID ${index + 1}`, true);
+      const parts = row.fullName.split('/');
+      if (parts.length !== 2 || parts.some((part) => !nativeName.test(part) || part === '.' || part === '..')) throw new Error(`Repository full name ${index + 1} must be an exact owner/name.`);
+      if (ids.has(row.id) || names.has(row.fullName) || row.nodeID && nodes.has(row.nodeID)) throw new Error('Duplicate Woodpecker repository ID, full name or graph binding.');
+      if (row.nodeID && !ciIdentifier(row.nodeID) || native.scope && !row.nodeID) throw new Error(`Repository node ID ${index + 1} must be valid and is required for scoped Woodpecker.`);
+      ids.add(row.id); names.add(row.fullName); if (row.nodeID) nodes.add(row.nodeID);
+      return { id: Number(row.id), fullName: row.fullName, ...(row.nodeID && { nodeID: row.nodeID }) };
+    });
+    return { ...scope, woodpecker: { ...(selected.length > 0 && { repositories: selected }), ...(runners.length > 0 && { runners: bindings }) } };
+  };
   const addOne = (e: React.FormEvent) => {
     e.preventDefault();
+    let submitted = newSource;
+    if (nativeCI || mappedSource) {
+      try { submitted = { ...newSource, ...(nativeCI ? nativeFields() : mappingFields()) }; }
+      catch (error) { fail(setSrcMsg)(error); return; }
+    }
     if (!beginWrite()) return;
     const typed = secret;
     setSecret(''); // the token is never kept past its one request, whatever the answer
     setSrcMsg(null);
     const scope = saveScope.current;
-    addSrc(newSource, typed, token)
+    addSrc(submitted, typed, token)
       .then((saved) => {
         if (scope !== saveScope.current) return;
         srcDone(`Added ${saved.name}${saved.token ? '; its token is kept in the vault' : ''}. It syncs on the next sync, no restart needed.`,
           (sources) => [...sources.filter((source) => source.name !== saved.name), saved]);
         setAdd((current) => current === add ? blank : current);
+        setNative((current) => current === native ? blankCI : current);
+        setMapping((current) => current === mapping ? blankMapping : current);
+        setRunners((current) => current === runners ? [] : current);
+        setRepositories((current) => current === repositories ? [] : current);
       })
       .catch(fail(setSrcMsg, scope))
       .finally(finishWrite(scope));
@@ -509,7 +680,12 @@ export function Config({
             <select
               value={add.kind}
               onChange={(e) => {
-                setAdd({ ...add, kind: e.target.value });
+                const kind = e.target.value;
+                setAdd({ ...add, kind, ...(mappedSource || mappedKind(kind) ? { endpoint: '', priority: '' } : {}) });
+                setNative(blankCI);
+                setMapping(blankMapping);
+                setRunners([]);
+                setRepositories([]);
                 setFound(null);
               }}
               {...stylex.props(x.select)}
@@ -519,19 +695,20 @@ export function Config({
               ))}
             </select>
           </label>
-          <label {...stylex.props(s.field)}>
-            Repository
-            <input value={add.repo} placeholder={add.kind === 'gitlab' ? 'group, subgroup, or username' : instanceForge ? 'owner/name or owner/*' : 'owner/name or base URL'} onChange={(e) => setAdd({ ...add, repo: e.target.value })} {...stylex.props(x.input)} />
-          </label>
+          {add.kind !== 'declarative' && <label {...stylex.props(s.field)}>
+            {nativeCI || gitops ? 'Instance URL' : 'Repository'}
+            <input aria-label={nativeCI || gitops ? 'Instance URL' : 'Repository'} value={add.repo} placeholder={nativeCI || gitops ? 'https://service.example/base' : add.kind === 'gitlab' ? 'group, subgroup, or username' : instanceForge ? 'owner/name or owner/*' : 'owner/name or base URL'} onChange={(e) => setAdd({ ...add, repo: e.target.value })} {...stylex.props(x.input)} />
+            {gitops && <span {...stylex.props(s.hint)}>API base URL, including any path prefix. No credentials, query or fragment.</span>}
+          </label>}
           {instanceForge && (
             <label {...stylex.props(s.field)}>
               Instance URL
               <input type="url" required value={add.endpoint} placeholder="https://forge.example" onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} />
             </label>
           )}
-          <Button disabled={locked || !canListRepos || !owner || (instanceForge && (!add.endpoint.trim() || !secret))} title={lockHint} onClick={listOne}>
+          {!nativeCI && !mappedSource && <Button disabled={locked || !canListRepos || !owner || (instanceForge && (!add.endpoint.trim() || !secret))} title={lockHint} onClick={listOne}>
             List repositories
-          </Button>
+          </Button>}
           {found && canListRepos && found.key === pickerKey && (
             <label {...stylex.props(s.field)}>
               Pick a repository
@@ -552,17 +729,72 @@ export function Config({
               </select>
             </label>
           )}
-          {!instanceForge && (
+          {!instanceForge && !nativeCI && !mappedSource && (
             <label {...stylex.props(s.field)}>
               Endpoint (optional)
               <input value={add.endpoint} onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} />
             </label>
           )}
-          <label {...stylex.props(s.field)}>
+          {!nativeCI && !mappedSource && <label {...stylex.props(s.field)}>
             Priority labels (optional)
             <input value={add.priority} placeholder="bug=P1, needs-triage=P3" onChange={(e) => setAdd({ ...add, priority: e.target.value })} {...stylex.props(x.input)} />
             <span {...stylex.props(s.hint)}>This source's labels that mean P0 to P3, for items without a P0-P3 label.</span>
-          </label>
+          </label>}
+          {add.kind === 'declarative' && <>
+            <label {...stylex.props(s.field)}>Endpoint<input value={add.endpoint} placeholder="https://service.example/items" onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} /></label>
+            <label {...stylex.props(s.field)}>Items path (optional)<input aria-label="Items path (optional)" value={mapping.itemsPath} onChange={(e) => setMapping({ ...mapping, itemsPath: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Dot path to the array, such as payload.items. Empty means the response itself is an array.</span></label>
+            <label {...stylex.props(s.field)}>Item kind<input value={mapping.itemKind} placeholder="Issue or Deployment" onChange={(e) => setMapping({ ...mapping, itemKind: e.target.value })} {...stylex.props(x.input)} /></label>
+            <label {...stylex.props(s.field)}>ID field<input value={mapping.idField} placeholder="metadata.name" onChange={(e) => setMapping({ ...mapping, idField: e.target.value })} {...stylex.props(x.input)} /></label>
+            <label {...stylex.props(s.field)}>Title field (optional)<input value={mapping.titleField} onChange={(e) => setMapping({ ...mapping, titleField: e.target.value })} {...stylex.props(x.input)} /></label>
+            <label {...stylex.props(s.field)}>Status field (optional)<input value={mapping.statusField} onChange={(e) => setMapping({ ...mapping, statusField: e.target.value })} {...stylex.props(x.input)} /></label>
+          </>}
+          {mappedSource && <>
+            <label {...stylex.props(s.field)}>Status mapping (optional)<textarea aria-label="Status mapping (optional)" value={mapping.statusMap} placeholder="True=up, False=down" onChange={(e) => setMapping({ ...mapping, statusMap: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Raw=mapped entries separated by commas or newlines. Empty keeps the adapter mapping.</span></label>
+            {deploymentPolicy && <>
+              <label {...stylex.props(s.field)}>Healthy statuses (optional)<input aria-label="Healthy statuses (optional)" value={mapping.healthy} placeholder='["green"]' onChange={(e) => setMapping({ ...mapping, healthy: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>JSON list of mapped healthy words. Empty keeps the preset positive status; generic Deployment failure detection needs an explicit list.</span></label>
+              <label {...stylex.props(s.field)}>Unhealthy statuses (optional)<input aria-label="Unhealthy statuses (optional)" value={mapping.unhealthy} placeholder='["red"]' onChange={(e) => setMapping({ ...mapping, unhealthy: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>JSON list of mapped failure words. Empty keeps the preset default. Enter [] to disable recording deploy failures. Positive and negative words must be distinct.</span></label>
+            </>}
+            <label {...stylex.props(s.field)}>Request timeout seconds (optional)<input aria-label="Request timeout seconds (optional)" inputMode="numeric" value={mapping.timeout} onChange={(e) => setMapping({ ...mapping, timeout: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Whole seconds; empty or 0 uses the configured request timeout.</span></label>
+            <label {...stylex.props(s.field)}>Response byte limit (optional)<input aria-label="Response byte limit (optional)" inputMode="numeric" value={mapping.maxBytes} onChange={(e) => setMapping({ ...mapping, maxBytes: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>{add.kind === 'kubernetes' || add.kind === 'flux' ? 'Maximum bytes per response and across the complete paged list; empty or 0 keeps the 16 MiB default.' : 'Maximum bytes per response; empty or 0 keeps the 16 MiB default.'}</span></label>
+            <label {...stylex.props(s.field)}>Allowed hosts (optional)<input aria-label="Allowed hosts (optional)" value={mapping.allowedHosts} onChange={(e) => setMapping({ ...mapping, allowedHosts: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Comma-separated host names or IP addresses, without ports or URLs. Empty allows only the endpoint host; redirects are refused.</span></label>
+          </>}
+          {nativeCI && <>
+            <label {...stylex.props(s.field)}>
+              Scope node ID (optional)
+              <input value={native.scope} onChange={(e) => setNative({ ...native, scope: e.target.value })} {...stylex.props(x.input)} />
+              <span {...stylex.props(s.hint)}>Existing workspace, repository or tenant scope. Scoped CI requires bound Repository nodes within it.</span>
+            </label>
+            {add.kind === 'jenkins' && <>
+              <label {...stylex.props(s.field)}>Jenkins username<input value={native.username} onChange={(e) => setNative({ ...native, username: e.target.value })} {...stylex.props(x.input)} /></label>
+              <label {...stylex.props(s.field)}>Exact Jenkins leaf job<input value={native.job} placeholder="folder/build" onChange={(e) => setNative({ ...native, job: e.target.value })} {...stylex.props(x.input)} /></label>
+              <label {...stylex.props(s.field)}>Jenkins profile<select value={native.profile} onChange={(e) => setNative({ ...native, profile: e.target.value })} {...stylex.props(x.select)}><option value="core">core</option><option value="pipeline">pipeline</option></select></label>
+              {native.profile === 'pipeline' && <label {...stylex.props(s.field)}>Pipeline stage child limit<input inputMode="numeric" value={native.stageChildLimit} onChange={(e) => setNative({ ...native, stageChildLimit: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Required verified limit from 1 to 100.</span></label>}
+              <label {...stylex.props(s.field)}>Bound Repository node ID (optional)<input value={native.repository} onChange={(e) => setNative({ ...native, repository: e.target.value })} {...stylex.props(x.input)} /></label>
+              <label {...stylex.props(s.field)}>Branch (optional)<input value={native.branch} onChange={(e) => setNative({ ...native, branch: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Requires a bound Repository. Its default branch is read from the forge.</span></label>
+              <label {...stylex.props(s.field)}>Jenkins history page limit (optional)<input inputMode="numeric" value={native.maxPages} onChange={(e) => setNative({ ...native, maxPages: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>0 uses the default; maximum 10000.</span></label>
+            </>}
+            {add.kind === 'woodpecker' && <fieldset {...stylex.props(s.form, s.group)}>
+              <legend {...stylex.props(s.hint)}>Repository selection (optional when unscoped; empty selects visible repositories)</legend>
+              {repositories.map((row, index) => <fieldset key={row.key} {...stylex.props(s.form, s.group)}>
+                <legend {...stylex.props(s.hint)}>Repository binding {index + 1}</legend>
+                <label {...stylex.props(s.field)}>Woodpecker repository ID {index + 1}<input inputMode="numeric" value={row.id} onChange={(e) => setRepositories(repositories.map((r) => r.key === row.key ? { ...r, id: e.target.value } : r))} {...stylex.props(x.input)} /></label>
+                <label {...stylex.props(s.field)}>Repository full name {index + 1}<input placeholder="owner/name" value={row.fullName} onChange={(e) => setRepositories(repositories.map((r) => r.key === row.key ? { ...r, fullName: e.target.value } : r))} {...stylex.props(x.input)} /></label>
+                <label {...stylex.props(s.field)}>Repository node ID {index + 1} (optional)<input value={row.nodeID} onChange={(e) => setRepositories(repositories.map((r) => r.key === row.key ? { ...r, nodeID: e.target.value } : r))} {...stylex.props(x.input)} /></label>
+                <Button aria-label={`Remove repository binding ${index + 1}`} onClick={() => setRepositories(repositories.filter((r) => r.key !== row.key))}>Remove binding</Button>
+              </fieldset>)}
+              <Button onClick={() => setRepositories([...repositories, { key: ++rowKey.current, id: '', fullName: '', nodeID: '' }])}>Add repository binding</Button>
+            </fieldset>}
+            <fieldset {...stylex.props(s.form, s.group)}>
+              <legend {...stylex.props(s.hint)}>Runner bindings (optional; existing Runner nodes only)</legend>
+              {runners.map((row, index) => <fieldset key={row.key} {...stylex.props(s.form, s.group)}>
+                <legend {...stylex.props(s.hint)}>Runner binding {index + 1}</legend>
+                <label {...stylex.props(s.field)}>{add.kind === 'jenkins' ? 'Jenkins execution node' : 'Woodpecker agent ID'} {index + 1}<input inputMode={add.kind === 'woodpecker' ? 'numeric' : undefined} value={row.native} onChange={(e) => setRunners(runners.map((r) => r.key === row.key ? { ...r, native: e.target.value } : r))} {...stylex.props(x.input)} /></label>
+                <label {...stylex.props(s.field)}>Runner node ID {index + 1}<input value={row.runner} onChange={(e) => setRunners(runners.map((r) => r.key === row.key ? { ...r, runner: e.target.value } : r))} {...stylex.props(x.input)} /></label>
+                <Button aria-label={`Remove runner binding ${index + 1}`} onClick={() => setRunners(runners.filter((r) => r.key !== row.key))}>Remove binding</Button>
+              </fieldset>)}
+              <Button onClick={() => setRunners([...runners, { key: ++rowKey.current, native: '', runner: '' }])}>Add runner binding</Button>
+            </fieldset>
+          </>}
           {(add.kind === 'github' || add.kind === 'gitlab') && (
             <label {...stylex.props(s.field)}>
               <span>
@@ -591,9 +823,9 @@ export function Config({
             </>
           )}
           <label {...stylex.props(s.field)}>
-            Token (optional)
+            Token {nativeCI ? '(required)' : '(optional)'}
             <input type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} {...stylex.props(x.input)} />
-            <span {...stylex.props(s.hint)}>Kept in the vault, never shown again. {instanceForge ? 'Empty syncs public repositories anonymously; listing requires a token.' : 'Empty uses the shared forge token.'}</span>
+            <span {...stylex.props(s.hint)}>Kept in the vault, never shown again. {nativeCI ? 'Native CI requires its own API token.' : mappedSource ? 'Empty makes anonymous requests; enter a token for a protected API.' : instanceForge ? 'Empty syncs public repositories anonymously; listing requires a token.' : 'Empty uses the shared forge token.'}</span>
           </label>
           <Button type="submit" variant="primary" disabled={locked || saving || !newSource.name || (instanceForge && (!add.endpoint.trim() || !add.repo.trim().includes('/'))) || cfg.sources.some((o) => o.name === newSource.name)} title={lockHint}>
             Add source

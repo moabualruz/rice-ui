@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { Background, Controls, Handle, MarkerType, Position, ReactFlow, type Connection, type Edge, type Node, type NodeProps } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { getGraph, getScopeGraph, mutate, searchItems, type Graph, type Item, type Mutation, type Relation } from '../lib/api';
@@ -264,37 +264,21 @@ export function GraphExplorer({
   const [draw, setDraw] = useState<Relation>('blocks');
   const [rev, setRev] = useState(0);
   const [writeErr, setWriteErr] = useState<string | null>(null);
-  const [found, setFound] = useState<Item[]>([]);
   const [linking, setLinking] = useState(false);
   const [linkFrom, setLinkFrom] = useState('');
   const [linkTo, setLinkTo] = useState('');
-  const [linkFound, setLinkFound] = useState<Item[]>([]);
 
-  // The link target is searched too.
-  useEffect(() => {
-    const q = linkTo.trim();
-    if (q.length < 2) return setLinkFound([]);
-    let live = true;
-    search(q)
-      .then((r) => live && setLinkFound(r.slice(0, 8)))
-      .catch(() => live && setLinkFound([]));
-    return () => {
-      live = false;
-    };
-  }, [linkTo, search, reload]);
-
-  // The centre is picked by searching titles and ids.
-  useEffect(() => {
-    const q = query.trim();
-    if (q.length < 2 || q === id) return setFound([]);
-    let live = true;
-    search(q)
-      .then((r) => live && setFound(r.slice(0, 8)))
-      .catch(() => live && setFound([]));
-    return () => {
-      live = false;
-    };
-  }, [query, search, id, reload]);
+  // Suggestions share pushed-refresh recovery and keep accepted choices for the same query.
+  const linkQuery = linkTo.trim();
+  const linkFound = useLoad(
+    () => linkQuery.length < 2 ? undefined : search(linkQuery).then((items) => items.slice(0, 8)),
+    [linkQuery, search, id, reload], true, [linkQuery, search, id],
+  ).data ?? [];
+  const centerQuery = query.trim();
+  const found = useLoad(
+    () => centerQuery.length < 2 || centerQuery === id ? undefined : search(centerQuery).then((items) => items.slice(0, 8)),
+    [centerQuery, search, id, reload], true, [centerQuery, search, id],
+  ).data ?? [];
 
   // keep: a live reload redraws in place instead of blanking the canvas while the fresh graph loads.
   const { data: graph, error } = useLoad(() => (id ? load(id, Number(depth)) : overview(scope)), [id, depth, load, overview, scope, rev, reload], true, [id, depth, load, overview, scope]);

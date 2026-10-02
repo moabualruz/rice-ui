@@ -301,6 +301,40 @@ function watchSources() {
   return sources;
 }
 
+test.each([{}, 7])('watch refuses malformed node references %j without advancing its applied cursor', (nodes) => {
+  const sources = watchSources();
+  const onEvent = vi.fn();
+  const stop = watch(onEvent);
+  try {
+    const frame = { schemaVersion: 1, cursor: 1, id: 1, kind: 'search_index', ts: 't', summary: 'search index updated', nodes, nodeCount: 1 };
+    sources[0].onmessage!({ data: JSON.stringify(frame) });
+    const valid = { ...frame, nodes: ['selected'] };
+    sources[0].onmessage!({ data: JSON.stringify(valid) });
+    expect(onEvent.mock.calls.map(([event]) => event)).toEqual([null, valid]);
+  } finally {
+    stop();
+  }
+});
+
+test.each([undefined, null, [], ['selected']])('watch preserves references %j through reset and reconnect', (nodes) => {
+  const sources = watchSources();
+  const onEvent = vi.fn();
+  const stop = watch(onEvent);
+  try {
+    sources[0].onopen!();
+    const send = (cursor: number, kind: string) => sources[0].onmessage!({ data: JSON.stringify({ schemaVersion: 1, cursor, id: cursor, kind, ts: 't', summary: 'change', nodes }) });
+    send(9, 'set-status');
+    send(0, 'reset');
+    send(1, 'search_index');
+    sources[0].onopen!();
+    expect(onEvent.mock.calls.map(([event]) => event?.cursor ?? null)).toEqual([9, 0, 1, null]);
+    expect(onEvent.mock.calls[0][0]?.nodes).toEqual(nodes);
+    expect(onEvent.mock.calls[2][0]?.nodes).toEqual(nodes);
+  } finally {
+    stop();
+  }
+});
+
 test('watch reconstructs CLOSED through transient failures with the safe applied cursor and stops on success', async () => {
   vi.useFakeTimers();
   const sources = watchSources();

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { type Item } from '../lib/api';
 import { shortId } from '../lib/status';
+import { useLoad } from '../lib/useLoad';
 import { t } from '../tokens/tokens.stylex';
 import { Icon, kindIcon } from '../ui/Icon';
 
@@ -106,7 +107,21 @@ export function Palette({
   onSeeAll?: (q: string) => void;
 }) {
   const [query, setQuery] = useState('');
-  const [items, setItems] = useState<Item[]>([]);
+  const request = useRef(0);
+  const items = useLoad(
+    () => {
+      const n = ++request.current;
+      const result = !open ? undefined : query.trim() ? search?.(query) : suggest?.().then((r) => r.slice(0, 8));
+      return result?.then((items) => {
+        // Keep Palette's latest-request rule while useLoad retains accepted rows during recovery.
+        if (n !== request.current) throw new Error('palette request superseded');
+        return items;
+      });
+    },
+    [query, search, suggest, open, reload],
+    true,
+    [query, search, suggest, open],
+  ).data ?? [];
   const [value, setValue] = useState('');
   // Radix returns focus only to a Dialog.Trigger; the palette opens from a hotkey or any button, so it
   // remembers what had focus and puts it back on close.
@@ -121,21 +136,6 @@ export function Palette({
     opener.current?.focus();
     opener.current = null;
   }, [open]);
-
-  useEffect(() => {
-    const find = query.trim() ? search && (() => search(query)) : open && suggest ? () => suggest().then((r) => r.slice(0, 8)) : undefined;
-    if (!find) {
-      setItems([]);
-      return;
-    }
-    let live = true; // drop a slower, older response that lands after a newer query
-    find()
-      .then((r) => live && setItems(r))
-      .catch(() => live && setItems([]));
-    return () => {
-      live = false;
-    };
-  }, [query, search, suggest, open, reload]);
 
   // New results start the selection on their first item, as the design opens with the first row marked.
   useEffect(() => {

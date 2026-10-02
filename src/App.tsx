@@ -410,6 +410,9 @@ function ConsoleApp() {
       let refreshBoards = !knownEvent;
       if (event) {
         publishLiveMessage(event);
+        if (event.kind === 'search_index' && Array.isArray(event.nodes) && event.nodes.length > 0 &&
+          event.nodes.every((id) => typeof id === 'string' && id.length > 0) &&
+          event.nodeCount === event.nodes.length && event.truncated !== true) return;
         const singleTitleUpdate = isSingleTitleUpdate(event);
         const nodes = event.nodes ?? [];
         const unknownNodeIDs = new Set([
@@ -706,78 +709,50 @@ function ConsoleApp() {
 
   // The scope tree: every Workspace with the Repositories part-of it (one scoped lookup each), then
   // any Repository under no Workspace.
+  const treeRead = useLoad(() => Promise.all([getKind('Workspace'), getKind('Repository')])
+    .then(async ([ws, repos]) => scopeTree(ws, repos, await Promise.all(ws.map((w) => getKind('Repository', w.id))))),
+  [scopeTreeLive], true, []).data;
   useEffect(() => {
-    let current = true;
-    Promise.all([getKind('Workspace'), getKind('Repository')])
-      .then(async ([ws, repos]) => {
-        const t = scopeTree(ws, repos, await Promise.all(ws.map((w) => getKind('Repository', w.id))));
-        if (!current) return;
-        setTree(t);
-        // A first visit (no scope chosen yet) opens on the first Workspace, as the design does; choosing
-        // All workspaces is remembered like any other scope.
-        const first = t.find((r) => r.kind === 'Workspace');
-        if (first && localStorage.getItem('rice.scope') === null) setScope(first.id);
-      })
-      .catch(() => current && setTree([ALL]));
-    return () => {
-      current = false;
-    };
-  }, [scopeTreeLive]);
+    if (!treeRead) return;
+    setTree(treeRead);
+    // A first visit (no scope chosen yet) opens on the first Workspace, as the design does; choosing
+    // All workspaces is remembered like any other scope.
+    const first = treeRead.find((r) => r.kind === 'Workspace');
+    if (first && localStorage.getItem('rice.scope') === null) setScope(first.id);
+  }, [treeRead]);
 
-  useEffect(() => {
-    let current = true;
+  const savedViewRead = useLoad(() => {
     const requestedAt = viewWriteRevision.current;
-    loadViews()
-      .then((vs) => {
-        if (!current) return;
-        const writes = [...viewWrites.current.values()].filter((write) => write.revision > requestedAt);
-        setViews(writes.length ? [...new Map([...vs, ...writes.map((write) => write.view)].map((view) => [view.id, view])).values()] : vs);
-      })
-      .catch(() => current && setViews([]));
-    return () => {
-      current = false;
-    };
-  }, [savedViewsLive]);
-
+    return loadViews().then((vs) => ({ vs, requestedAt }));
+  }, [savedViewsLive], true, []).data;
   useEffect(() => {
-    let current = true;
+    if (!savedViewRead) return;
+    const { vs, requestedAt } = savedViewRead;
+    const writes = [...viewWrites.current.values()].filter((write) => write.revision > requestedAt);
+    setViews(writes.length ? [...new Map([...vs, ...writes.map((write) => write.view)].map((view) => [view.id, view])).values()] : vs);
+  }, [savedViewRead]);
+
+  const boardRead = useLoad(() => {
     boardLoadsPending.current++;
-    loadBoards()
-      .then((bs) => {
-        if (!current) return;
-        knownBoardIDs.current = new Set(bs.map((board) => board.id));
-        boardsReady.current = true;
-        setBoards(bs);
-      })
-      .catch(() => {
-        if (!current) return;
-        boardsReady.current = false;
-        setBoards([]);
-      })
-      .finally(() => {
-        boardLoadsPending.current--;
-      });
-    return () => {
-      current = false;
-    };
-  }, [boardsLive]);
+    return loadBoards().finally(() => { boardLoadsPending.current--; });
+  }, [boardsLive], true, []).data;
+  useEffect(() => {
+    if (!boardRead) return;
+    knownBoardIDs.current = new Set(boardRead.map((board) => board.id));
+    boardsReady.current = true;
+    setBoards(boardRead);
+  }, [boardRead]);
 
   // Each tree row's open-work count, all from one unscoped rollup (byScope), refreshed on live changes.
   // A request per row flooded the browser's connections at hundreds of repos and starved the drawer.
   const treeScopeIDs = JSON.stringify(tree.map((row) => row.id));
+  const countRead = useLoad(() => getStats().then((st) => {
+    const by = new Map(st.byScope.map((c) => [c.label, c.n]));
+    return Object.fromEntries(tree.map((r) => [r.id, r.id ? (by.get(r.id) ?? 0) : openWorkOf(st)]));
+  }), [treeScopeIDs, aggregateLive], true, [treeScopeIDs]).data;
   useEffect(() => {
-    let current = true;
-    getStats()
-      .then((st) => {
-        const by = new Map(st.byScope.map((c) => [c.label, c.n]));
-        return tree.map((r) => [r.id, r.id ? (by.get(r.id) ?? 0) : openWorkOf(st)] as const);
-      })
-      .then((pairs) => current && setCounts(Object.fromEntries(pairs)))
-      .catch(() => current && setCounts({}));
-    return () => {
-      current = false;
-    };
-  }, [treeScopeIDs, aggregateLive]);
+    if (countRead) setCounts(countRead);
+  }, [countRead]);
 
   const fleet = useLoad(getFleetHealth, [sharedLive, fleetLive, fleetSelectionRevision], true, []);
   knownFleetIDs.current = new Set((fleet.data?.machines ?? []).flatMap(({ machine, runners, runnerState }) => [

@@ -1,8 +1,158 @@
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import { useState } from 'react';
-import { expect, test, vi } from 'vitest';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { useEffect, useState, type ComponentProps } from 'react';
+import { afterEach, expect, test, vi } from 'vitest';
 
 import { Palette, usePaletteHotkey } from './Palette';
+import { publishLiveMessage, setLiveConnected, subscribeLiveMessages } from '../lib/live';
+
+afterEach(() => {
+  vi.useRealTimers();
+  setLiveConnected(false);
+});
+
+const hit = (title: string) => [{ id: 'iss:1', kind: 'Issue', title, status: 'open', blockedBy: 0, unblocks: 0 }];
+const invalidate = () => act(async () => publishLiveMessage({ schemaVersion: 1, id: 1, cursor: 1, kind: 'title_update', summary: 'title updated', ts: '2026-10-01T00:00:00Z', nodes: ['iss:1'] }));
+const advance = (ms: number) => act(async () => vi.advanceTimersByTimeAsync(ms));
+
+function LivePalette(props: ComponentProps<typeof Palette>) {
+  const [reload, setReload] = useState(0);
+  useEffect(() => subscribeLiveMessages(() => setReload((n) => n + 1)), []);
+  return <Palette {...props} reload={reload} />;
+}
+
+test.each(['search', 'suggest'] as const)('a retained %s query recovers one transient 503 after shared live invalidation without another push', async (mode) => {
+  vi.useFakeTimers();
+  setLiveConnected(true);
+  const load = vi.fn()
+    .mockResolvedValueOnce(hit('web accepted'))
+    .mockRejectedValueOnce(new Error(`${mode === 'search' ? 'search' : 'Issue'} request failed: 503`))
+    .mockResolvedValue(hit('web recovered'));
+  render(<LivePalette open onOpenChange={() => {}} commands={[]} {...{ [mode]: load }} />);
+  await act(async () => {
+    if (mode === 'search') fireEvent.change(screen.getByPlaceholderText(/Search items/), { target: { value: 'web' } });
+  });
+  expect(screen.getByText('web accepted')).toBeInTheDocument();
+  await invalidate();
+  expect(screen.getByText('web accepted')).toBeInTheDocument();
+  await advance(499);
+  expect(screen.getByText('web accepted')).toBeInTheDocument();
+  await advance(1);
+  expect(screen.getByText('web recovered')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText(/Search items/)).toHaveValue(mode === 'search' ? 'web' : '');
+  expect(load.mock.calls).toEqual(mode === 'search' ? [['web'], ['web'], ['web']] : [[], [], []]);
+  await advance(60_000);
+  expect(load).toHaveBeenCalledTimes(3);
+});
+
+test('replacing the query cancels a pending transient retry and clears prior results', async () => {
+  vi.useFakeTimers();
+  setLiveConnected(true);
+  const search = vi.fn().mockResolvedValueOnce(hit('web accepted'))
+    .mockRejectedValueOnce(new Error('search request failed: 503')).mockResolvedValue(hit('new accepted'));
+  render(<LivePalette open onOpenChange={() => {}} commands={[]} search={search} />);
+  const input = screen.getByPlaceholderText(/Search items/);
+  await act(async () => fireEvent.change(input, { target: { value: 'web' } }));
+  await invalidate();
+  expect(screen.getByText('web accepted')).toBeInTheDocument();
+  await act(async () => fireEvent.change(input, { target: { value: 'new' } }));
+  expect(screen.queryByText('web accepted')).toBeNull();
+  expect(screen.getByText('new accepted')).toBeInTheDocument();
+  await advance(60_000);
+  expect(search.mock.calls).toEqual([['web'], ['web'], ['new']]);
+});
+
+test('closing cancels a pending retry, reopening loads fresh suggestions, and unmount cancels recovery', async () => {
+  vi.useFakeTimers();
+  setLiveConnected(true);
+  const suggest = vi.fn().mockResolvedValueOnce(hit('accepted'))
+    .mockRejectedValueOnce(new Error('Issue request failed: 503'))
+    .mockResolvedValueOnce(hit('reopened')).mockRejectedValue(new Error('Issue request failed: 503'));
+  const props = { onOpenChange: () => {}, commands: [], suggest };
+  const { rerender, unmount } = render(<LivePalette {...props} open />);
+  await act(async () => {});
+  await invalidate();
+  expect(screen.getByText('accepted')).toBeInTheDocument();
+  rerender(<LivePalette {...props} open={false} />);
+  await advance(60_000);
+  expect(suggest).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  await act(async () => rerender(<LivePalette {...props} open />));
+  expect(screen.getByText('reopened')).toBeInTheDocument();
+  await invalidate();
+  expect(suggest).toHaveBeenCalledTimes(4);
+  unmount();
+  await advance(60_000);
+  expect(suggest).toHaveBeenCalledTimes(4);
+});
+
+test('closing a typed query cancels its retry and reopening starts with fresh ready suggestions', async () => {
+  vi.useFakeTimers();
+  setLiveConnected(true);
+  const search = vi.fn().mockResolvedValueOnce(hit('web accepted')).mockRejectedValue(new Error('search request failed: 503'));
+  const suggest = vi.fn().mockResolvedValueOnce(hit('initial ready')).mockResolvedValue(hit('reopened ready'));
+  const props = { onOpenChange: () => {}, commands: [], search, suggest };
+  const { rerender } = render(<LivePalette {...props} open />);
+  await act(async () => fireEvent.change(screen.getByPlaceholderText(/Search items/), { target: { value: 'web' } }));
+  await invalidate();
+  expect(screen.getByText('web accepted')).toBeInTheDocument();
+  rerender(<LivePalette {...props} open={false} />);
+  await advance(60_000);
+  expect(search.mock.calls).toEqual([['web'], ['web']]);
+  expect(suggest).toHaveBeenCalledTimes(1);
+  await act(async () => rerender(<LivePalette {...props} open />));
+  expect(screen.getByPlaceholderText(/Search items/)).toHaveValue('');
+  expect(screen.getByText('reopened ready')).toBeInTheDocument();
+  await advance(60_000);
+  expect(search).toHaveBeenCalledTimes(2);
+  expect(suggest).toHaveBeenCalledTimes(2);
+});
+
+test('a newer accepted same-query response cannot be overwritten by an older held response', async () => {
+  let release!: (items: ReturnType<typeof hit>) => void;
+  const search = vi.fn().mockResolvedValueOnce(hit('web original'))
+    .mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }))
+    .mockResolvedValue(hit('web latest'));
+  render(<LivePalette open onOpenChange={() => {}} commands={[]} search={search} />);
+  await act(async () => fireEvent.change(screen.getByPlaceholderText(/Search items/), { target: { value: 'web' } }));
+  await invalidate();
+  expect(screen.getByText('web original')).toBeInTheDocument();
+  await invalidate();
+  expect(screen.getByText('web latest')).toBeInTheDocument();
+  await act(async () => release(hit('web obsolete')));
+  expect(screen.queryByText('web obsolete')).toBeNull();
+  expect(screen.getByText('web latest')).toBeInTheDocument();
+});
+
+test('an obsolete same-query response cannot replace accepted results while the latest request is pending', async () => {
+  let older!: (items: ReturnType<typeof hit>) => void;
+  let latest!: (items: ReturnType<typeof hit>) => void;
+  const search = vi.fn().mockResolvedValueOnce(hit('web accepted'))
+    .mockImplementationOnce(() => new Promise((resolve) => { older = resolve; }))
+    .mockImplementationOnce(() => new Promise((resolve) => { latest = resolve; }));
+  render(<LivePalette open onOpenChange={() => {}} commands={[]} search={search} />);
+  await act(async () => fireEvent.change(screen.getByPlaceholderText(/Search items/), { target: { value: 'web' } }));
+  await invalidate();
+  await invalidate();
+  await act(async () => older(hit('web obsolete')));
+  expect(screen.queryByText('web obsolete')).toBeNull();
+  expect(screen.getByText('web accepted')).toBeInTheDocument();
+  await act(async () => latest(hit('web latest')));
+  expect(screen.getByText('web latest')).toBeInTheDocument();
+});
+
+test('terminal invalidation errors retain accepted rows without retrying healthy idle data', async () => {
+  vi.useFakeTimers();
+  setLiveConnected(true);
+  const suggest = vi.fn().mockResolvedValueOnce(hit('accepted')).mockRejectedValue(new Error('Issue request failed: 403'));
+  render(<LivePalette open onOpenChange={() => {}} commands={[]} suggest={suggest} />);
+  await act(async () => {});
+  await advance(60_000);
+  expect(suggest).toHaveBeenCalledTimes(1);
+  await invalidate();
+  await advance(60_000);
+  expect(screen.getByText('accepted')).toBeInTheDocument();
+  expect(suggest).toHaveBeenCalledTimes(2);
+});
 
 test('renders nothing when closed', () => {
   const { container } = render(<Palette open={false} onOpenChange={() => {}} commands={[]} />);
