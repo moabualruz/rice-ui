@@ -44,8 +44,16 @@ const INCIDENT_STATUS: Record<string, Status> = {
 
 const CI_KINDS = new Set(['Pipeline', 'Job']);
 
+// Provider observations are signals, never native ready work.
+const EVENT_STATUS: Record<string, Status> = {
+  normal: { word: 'Normal', tone: 'done', rank: 4 },
+  warning: { word: 'Warning', tone: 'blocked', rank: 0 },
+  unknown: { word: 'Unknown', tone: 'review', rank: 2 },
+};
+
 export function statusOf(it: Item): Status {
   const s = it.status.toLowerCase();
+  if (it.kind === 'Event') return EVENT_STATUS[s] ?? EVENT_STATUS.unknown;
   if (it.kind === 'Incident' && INCIDENT_STATUS[s]) return INCIDENT_STATUS[s];
   if (FLEET_STATUS[s]) return FLEET_STATUS[s];
   if (it.kind === 'Person' && s === 'active') return { word: 'Active', tone: 'ready', rank: 0 };

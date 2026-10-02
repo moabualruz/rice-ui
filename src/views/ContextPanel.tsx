@@ -203,6 +203,7 @@ const NODE_PAGES: Record<string, { scope?: boolean; activity?: boolean }> = {
   Workspace: { scope: true },
   Job: {},
   Deployment: {},
+  Event: {},
   Source: {},
   AgentSlot: {},
   AgentRunner: {},
@@ -764,7 +765,7 @@ export function ContextPanel({
         )}
         <div {...stylex.props(s.form)}>
           {/* A mirrored item's own fields belong to its source (ADR-0018): no second editor here. */}
-          {!ctx.source && !incident && (
+          {!ctx.source && !incident && it.kind !== 'Event' && (
             <>
               <label {...stylex.props(s.dt)} htmlFor="act-status">
                 Status

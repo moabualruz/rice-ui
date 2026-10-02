@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
-import { addSource, getConfig, getDeps, getSources, putConfig, removeSource, sourceRepos, type DepStatus, type Settings, type SourceInfo, type SourcesReport, type WorkspaceDef } from '../lib/api';
+import { addSource, getAdapters, getConfig, getDeps, getSources, putConfig, removeSource, sourceRepos, type DepStatus, type Settings, type SourceInfo, type SourcesReport, type WorkspaceDef } from '../lib/api';
 import { subscribeLiveMessages } from '../lib/live';
 import { useLoad } from '../lib/useLoad';
 import { ago, sourceFreshUntil, sourceIsStale } from '../lib/status';
@@ -170,6 +170,7 @@ export function Config({
   add: addSrc = addSource,
   remove: removeSrc = removeSource,
   repos: listRepos = sourceRepos,
+  loadAdapters = getAdapters,
   now: nowOverride,
 }: {
   reload?: number;
@@ -182,6 +183,7 @@ export function Config({
   add?: typeof addSource;
   remove?: typeof removeSource;
   repos?: typeof sourceRepos;
+  loadAdapters?: typeof getAdapters;
   now?: number;
 }) {
   const [cfg, setCfg] = useState<Settings | null>(null);
@@ -195,8 +197,14 @@ export function Config({
   const savingRef = useRef(false);
   const [addWs, setAddWs] = useState(blankWs);
   const [add, setAdd] = useState(blank);
+  const addDraft = useRef(add);
+  addDraft.current = add;
   const [native, setNative] = useState(blankCI);
   const [mapping, setMapping] = useState(blankMapping);
+  const [resourceSelection, setResourceSelection] = useState<NonNullable<SourceInfo['resources']> | null>(null);
+  const [resourceChoices, setResourceChoices] = useState<string[]>([]);
+  const [resourcesLoading, setResourcesLoading] = useState(false);
+  const resourceRequest = useRef(0);
   const [runners, setRunners] = useState<RunnerDraft[]>([]);
   const [repositories, setRepositories] = useState<RepositoryDraft[]>([]);
   const rowKey = useRef(0);
@@ -208,7 +216,9 @@ export function Config({
   const nativeCI = add.kind === 'jenkins' || add.kind === 'woodpecker';
   const gitops = gitopsKind(add.kind);
   const mappedSource = mappedKind(add.kind);
-  const deploymentPolicy = gitops || add.kind === 'declarative' && mapping.itemKind.trim() === 'Deployment';
+  const eventsOnly = add.kind === 'kubernetes' && resourceSelection !== null && !resourceSelection.includes('deployments');
+  const selectableResources = add.kind === 'kubernetes' || add.kind === 'flux';
+  const deploymentPolicy = gitops && !eventsOnly || add.kind === 'declarative' && mapping.itemKind.trim() === 'Deployment';
   const canListRepos = add.kind === 'github' || add.kind === 'gitlab' || instanceForge;
   const owner = add.kind === 'gitlab' ? add.repo.trim() : add.repo.trim().split('/')[0];
   const pickerKey = JSON.stringify([add.kind, owner, add.endpoint.trim()]);
@@ -400,10 +410,34 @@ export function Config({
       },
     }),
   };
+  const chooseResources = async () => {
+    const request = ++resourceRequest.current;
+    setResourcesLoading(true);
+    setSrcMsg(null);
+    try {
+      const catalog = await loadAdapters();
+      if (request !== resourceRequest.current) return;
+      const manifest = catalog.find((item) => item.manifest?.kind === add.kind)?.manifest;
+      const record = (value: unknown): Record<string, unknown> | undefined => typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+      const properties = record(manifest?.configSchema.properties);
+      const resources = record(properties?.resources);
+      const choices = record(resources?.items)?.enum;
+      if (!Array.isArray(choices) || choices.length === 0 || choices.some((choice) => typeof choice !== 'string' || !choice) || new Set(choices).size !== choices.length) throw new Error('Resource choices are unavailable in the adapter catalog.');
+      setResourceChoices(choices);
+      setResourceSelection([choices[0]]);
+    } catch (error) { if (request === resourceRequest.current) fail(setSrcMsg)(error); }
+    finally { if (request === resourceRequest.current) setResourcesLoading(false); }
+  };
   const mappingFields = (): Partial<SourceInfo> => {
     if (!nativeName.test(newSource.name)) throw new Error('Source name must start with a letter or number and use only letters, numbers, dots, underscores or hyphens.');
     requireHTTPURL(add.kind === 'declarative' ? add.endpoint.trim() : newSource.repo, add.kind === 'declarative' ? 'Endpoint URL' : 'Instance URL', gitops);
     const fields: Partial<SourceInfo> = {};
+    if (selectableResources && resourceSelection !== null) {
+      if (resourceSelection.length === 0) throw new Error('Select at least one resource or use default resources.');
+      fields.resources = resourceChoices.filter((choice) => resourceSelection.includes(choice));
+      if (fields.resources.length !== resourceSelection.length) throw new Error('Select resources from the adapter catalog.');
+    }
+    if (eventsOnly && (mapping.healthy.trim() || mapping.unhealthy.trim())) throw new Error('Deployment health options require selected deployments.');
     if (add.kind === 'declarative') {
       if (!mapping.itemKind.trim() || !mapping.idField.trim()) throw new Error('Declarative mapping requires an Item kind and ID field.');
       fields.endpoint = add.endpoint.trim();
@@ -413,15 +447,19 @@ export function Config({
       if (mapping.titleField.trim()) fields.titleField = mapping.titleField.trim();
       if (mapping.statusField.trim()) fields.statusField = mapping.statusField.trim();
     }
+    if (eventsOnly && mapping.statusMap.trim()) throw new Error('Status mapping requires selected deployments.');
     const statuses = statusMapping(mapping.statusMap);
     if (statuses !== undefined) fields.statusMap = statuses;
     if (deploymentPolicy) {
       const healthy = healthWords(mapping.healthy, 'Healthy statuses');
       const unhealthy = healthWords(mapping.unhealthy, 'Unhealthy statuses');
+      const selectedHelm = add.kind === 'flux' && resourceSelection?.includes('helmreleases');
+      const mappedReady = (raw: string) => (statuses && Object.hasOwn(statuses, raw) ? statuses[raw] : statuses ? raw : raw === 'True' ? 'up' : raw === 'False' ? 'down' : 'unknown') || 'open';
       const positive = add.kind === 'argocd' ? 'Healthy' : 'True';
       const inferred = gitops ? [statuses && Object.hasOwn(statuses, positive) ? statuses[positive] : add.kind === 'argocd' || statuses ? positive : 'up'] : [];
-      const effectiveHealthy = healthy ?? inferred;
-      const effectiveUnhealthy = unhealthy ?? (gitops ? [add.kind === 'argocd' ? 'Degraded' : 'down'] : []);
+      const effectiveHealthy = healthy ?? (selectedHelm ? [mappedReady('True')] : inferred);
+      const effectiveUnhealthy = unhealthy ?? (selectedHelm ? [mappedReady('False')] : gitops ? [add.kind === 'argocd' ? 'Degraded' : 'down'] : []);
+      if (selectedHelm && (effectiveHealthy.includes(mappedReady('Unknown')) || effectiveUnhealthy.includes(mappedReady('Unknown')) || effectiveHealthy.includes(mappedReady('False')) || effectiveUnhealthy.includes(mappedReady('True')))) throw new Error('HelmRelease health must preserve Unknown and cannot invert Ready.');
       if (effectiveUnhealthy.length > 0 && effectiveHealthy.length === 0) throw new Error('Nonempty Healthy statuses are required to record deploy failures.');
       if (effectiveHealthy.some((word) => effectiveUnhealthy.includes(word))) throw new Error('Healthy and Unhealthy statuses must not overlap.');
       if (add.kind === 'declarative' && effectiveUnhealthy.length > 0 && !fields.statusField) throw new Error('A Status field is required to detect Deployment failures.');
@@ -492,14 +530,22 @@ export function Config({
     setSecret(''); // the token is never kept past its one request, whatever the answer
     setSrcMsg(null);
     const scope = saveScope.current;
+    const resourceGeneration = resourceRequest.current;
     addSrc(submitted, typed, token)
       .then((saved) => {
         if (scope !== saveScope.current) return;
+        // Any catalog read for a successfully reset form is obsolete, including reads begun after submit.
+        // A newer edited draft keeps its own request generation.
+        if (addDraft.current === add || resourceRequest.current === resourceGeneration) {
+          resourceRequest.current++;
+          setResourcesLoading(false);
+        }
         srcDone(`Added ${saved.name}${saved.token ? '; its token is kept in the vault' : ''}. It syncs on the next sync, no restart needed.`,
           (sources) => [...sources.filter((source) => source.name !== saved.name), saved]);
         setAdd((current) => current === add ? blank : current);
         setNative((current) => current === native ? blankCI : current);
         setMapping((current) => current === mapping ? blankMapping : current);
+        setResourceSelection((current) => current === resourceSelection ? null : current);
         setRunners((current) => current === runners ? [] : current);
         setRepositories((current) => current === repositories ? [] : current);
       })
@@ -686,6 +732,10 @@ export function Config({
                 setMapping(blankMapping);
                 setRunners([]);
                 setRepositories([]);
+                resourceRequest.current++;
+                setResourcesLoading(false);
+                setResourceSelection(null);
+                setResourceChoices([]);
                 setFound(null);
               }}
               {...stylex.props(x.select)}
@@ -748,14 +798,25 @@ export function Config({
             <label {...stylex.props(s.field)}>Title field (optional)<input value={mapping.titleField} onChange={(e) => setMapping({ ...mapping, titleField: e.target.value })} {...stylex.props(x.input)} /></label>
             <label {...stylex.props(s.field)}>Status field (optional)<input value={mapping.statusField} onChange={(e) => setMapping({ ...mapping, statusField: e.target.value })} {...stylex.props(x.input)} /></label>
           </>}
+          {selectableResources && <fieldset {...stylex.props(s.field)}>
+            <legend {...stylex.props(s.hint)}>LIST resources</legend>
+            {resourceSelection === null ? <>
+              <span {...stylex.props(s.hint)}>Default resource selection is unchanged. Choose resources to include other supported observations.</span>
+              <Button disabled={locked || resourcesLoading} onClick={() => { void chooseResources(); }}>{resourcesLoading ? 'Loading resource choices' : 'Choose resources'}</Button>
+            </> : <>
+              {resourceChoices.map((choice) => <label key={choice} {...stylex.props(s.field)}><span><input type="checkbox" checked={resourceSelection.includes(choice)} onChange={(event) => setResourceSelection(event.target.checked ? [...resourceSelection, choice] : resourceSelection.filter((selected) => selected !== choice))} /> {choice}</span></label>)}
+              <Button disabled={locked} onClick={() => setResourceSelection(null)}>Use default resources</Button>
+              <span {...stylex.props(s.hint)}>Lists complete bounded snapshots. Event observations do not create failures. Watch support is not enabled by this selection.</span>
+            </>}
+          </fieldset>}
           {mappedSource && <>
-            <label {...stylex.props(s.field)}>Status mapping (optional)<textarea aria-label="Status mapping (optional)" value={mapping.statusMap} placeholder="True=up, False=down" onChange={(e) => setMapping({ ...mapping, statusMap: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Raw=mapped entries separated by commas or newlines. Empty keeps the adapter mapping.</span></label>
+            {!eventsOnly && <label {...stylex.props(s.field)}>Status mapping (optional)<textarea aria-label="Status mapping (optional)" value={mapping.statusMap} placeholder="True=up, False=down" onChange={(e) => setMapping({ ...mapping, statusMap: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Raw=mapped entries separated by commas or newlines. Empty keeps the adapter mapping.</span></label>}
             {deploymentPolicy && <>
               <label {...stylex.props(s.field)}>Healthy statuses (optional)<input aria-label="Healthy statuses (optional)" value={mapping.healthy} placeholder='["green"]' onChange={(e) => setMapping({ ...mapping, healthy: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>JSON list of mapped healthy words. Empty keeps the preset positive status; generic Deployment failure detection needs an explicit list.</span></label>
               <label {...stylex.props(s.field)}>Unhealthy statuses (optional)<input aria-label="Unhealthy statuses (optional)" value={mapping.unhealthy} placeholder='["red"]' onChange={(e) => setMapping({ ...mapping, unhealthy: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>JSON list of mapped failure words. Empty keeps the preset default. Enter [] to disable recording deploy failures. Positive and negative words must be distinct.</span></label>
             </>}
             <label {...stylex.props(s.field)}>Request timeout seconds (optional)<input aria-label="Request timeout seconds (optional)" inputMode="numeric" value={mapping.timeout} onChange={(e) => setMapping({ ...mapping, timeout: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Whole seconds; empty or 0 uses the configured request timeout.</span></label>
-            <label {...stylex.props(s.field)}>Response byte limit (optional)<input aria-label="Response byte limit (optional)" inputMode="numeric" value={mapping.maxBytes} onChange={(e) => setMapping({ ...mapping, maxBytes: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>{add.kind === 'kubernetes' || add.kind === 'flux' ? 'Maximum bytes per response and across the complete paged list; empty or 0 keeps the 16 MiB default.' : 'Maximum bytes per response; empty or 0 keeps the 16 MiB default.'}</span></label>
+            <label {...stylex.props(s.field)}>Response byte limit (optional)<input aria-label="Response byte limit (optional)" inputMode="numeric" value={mapping.maxBytes} onChange={(e) => setMapping({ ...mapping, maxBytes: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>{add.kind === 'kubernetes' || add.kind === 'flux' ? 'Maximum bytes per response and across all selected paged lists; empty or 0 keeps the 16 MiB default.' : 'Maximum bytes per response; empty or 0 keeps the 16 MiB default.'}</span></label>
             <label {...stylex.props(s.field)}>Allowed hosts (optional)<input aria-label="Allowed hosts (optional)" value={mapping.allowedHosts} onChange={(e) => setMapping({ ...mapping, allowedHosts: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Comma-separated host names or IP addresses, without ports or URLs. Empty allows only the endpoint host; redirects are refused.</span></label>
           </>}
           {nativeCI && <>

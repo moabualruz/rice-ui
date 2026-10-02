@@ -125,7 +125,7 @@ test.each(['kubernetes', 'flux'])('%s byte limit help describes both response an
   const { form, f, add } = await formFor(kind);
   const input = f.getByLabelText('Response byte limit (optional)');
   const label = input.closest('label');
-  expect(label).toHaveTextContent('Maximum bytes per response and across the complete paged list; empty or 0 keeps the 16 MiB default.');
+  expect(label).toHaveTextContent('Maximum bytes per response and across all selected paged lists; empty or 0 keeps the 16 MiB default.');
   fireEvent.submit(form);
   await waitFor(() => expect(add).toHaveBeenCalledWith({ name: 'workloads', kind, repo: 'https://ops.example/One' }, '', 'fixture-admin'));
 });
