@@ -332,7 +332,6 @@ function ConsoleApp() {
   const [live, setLive] = useState(0);
   const [scopeTreeLive, setScopeTreeLive] = useState(0);
   const [aggregateLive, setAggregateLive] = useState(0);
-  const [sharedLive, setSharedLive] = useState(0);
   const [identityLive, setIdentityLive] = useState(0);
   const identityNodeIDs = useRef(new Set<string>());
   const identityLoaded = useRef(false);
@@ -375,7 +374,6 @@ function ConsoleApp() {
     let pending: ReturnType<typeof setTimeout> | undefined;
     let scopeTreePending: ReturnType<typeof setTimeout> | undefined;
     let aggregatePending: ReturnType<typeof setTimeout> | undefined;
-    let sharedPending: ReturnType<typeof setTimeout> | undefined;
     let identityPending: ReturnType<typeof setTimeout> | undefined;
     let fleetPending: ReturnType<typeof setTimeout> | undefined;
     let packetPending: ReturnType<typeof setTimeout> | undefined;
@@ -401,7 +399,7 @@ function ConsoleApp() {
       const unknownGraphFieldChange = unknownEvent && Object.values(event.changes ?? {}).some((fields) =>
         Object.keys(fields).some((field) => field !== 'kind' && field !== 'status'));
       let unclassifiedUnknownEvent = false;
-      let refreshShared = !knownEvent;
+      let refreshIdentity = !knownEvent;
       let refreshFleet = !knownEvent;
       let refreshPacket = !knownEvent;
       let refreshPalette = !knownEvent;
@@ -525,7 +523,7 @@ function ConsoleApp() {
           }, 250);
         }
         if (unknownEvent) {
-          refreshShared = unclassifiedUnknownEvent;
+          refreshIdentity = unclassifiedUnknownEvent;
           const addsFleetResource = nodes.some((id) =>
             ['Machine', 'Runner', 'Pipeline', 'Job', 'Deployment', 'Incident'].includes(String(event.changes?.[id]?.kind?.new)));
           refreshFleet = unclassifiedUnknownEvent || event.truncated === true || addsFleetResource || nodes.some((id) => knownFleetIDs.current.has(id));
@@ -549,7 +547,7 @@ function ConsoleApp() {
           refreshPalette = event.kind !== 'machine_health' && liveUi.current.paletteOpen;
         }
         if (GRAPH_ITEM_EVENTS.has(event.kind)) {
-          refreshShared = false;
+          refreshIdentity = false;
           const changedNode = nodes[0] ?? '';
           refreshFleet = !explicitlyNonFleetKinds(event) && (!singleTitleUpdate || ['dashboards', 'Machine', 'Runner', 'Pipeline'].includes(liveUi.current.view) ||
             singleTitleUpdate && knownFleetIDs.current.has(changedNode) ||
@@ -578,10 +576,10 @@ function ConsoleApp() {
           setAggregateLive((n) => n + 1);
         }, 250);
       }
-      if (refreshShared) {
-        sharedPending ??= setTimeout(() => {
-          sharedPending = undefined;
-          setSharedLive((n) => n + 1);
+      if (refreshIdentity) {
+        identityPending ??= setTimeout(() => {
+          identityPending = undefined;
+          setIdentityLive((n) => n + 1);
         }, 250);
       }
       if (refreshFleet) {
@@ -620,7 +618,6 @@ function ConsoleApp() {
       clearTimeout(pending);
       clearTimeout(scopeTreePending);
       clearTimeout(aggregatePending);
-      clearTimeout(sharedPending);
       clearTimeout(identityPending);
       clearTimeout(fleetPending);
       clearTimeout(packetPending);
@@ -758,7 +755,7 @@ function ConsoleApp() {
     ...Object.keys(runnerState),
   ]));
   // Who the server attributes this session's writes to (GET /api/whoami).
-  const me = useLoad(whoami, [sharedLive, identityLive], true, []).data;
+  const me = useLoad(whoami, [identityLive], true, []).data;
   identityNodeIDs.current = new Set([me?.person, ...(me?.memberships ?? []).map((membership) => membership.scope)].filter((id): id is string => !!id));
   identityLoaded.current = me !== null;
   // Graph counts for the scope: the rail's counts and the Dashboards tiles. A live refresh keeps the

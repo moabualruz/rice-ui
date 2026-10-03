@@ -1105,6 +1105,55 @@ test('an unknown graph event with non-kind/status changes reconciles bounded sha
   });
 });
 
+test('an unknown event refreshes caller identity once when timer tasks render separately', async () => {
+  const urls = recordingApi();
+  const recordedFetch = fetch;
+  let callerTitle = 'Initial caller';
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    if (pathOf(input) === '/api/whoami') {
+      urls.push('/api/whoami');
+      return new Response(JSON.stringify({ person: 'person/mkh', title: callerTitle,
+        authenticated: true, via: 'owner', mode: 'solo', memberships: [] }));
+    }
+    return recordedFetch(input);
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  render(<App />);
+  expect(await screen.findByRole('button', { name: 'Signed in as Initial caller' })).toBeInTheDocument();
+  const reads = () => urls.filter((url) => url === '/api/whoami').length;
+  const before = reads();
+  callerTitle = 'Updated caller';
+
+  vi.useFakeTimers();
+  const timers = vi.spyOn(globalThis, 'setTimeout');
+  try {
+    act(() => source!.onmessage!({ data: JSON.stringify({
+      schemaVersion: 1, cursor: 1, id: 1, ts: '2026-09-27T10:00:00Z', kind: 'future_graph_change',
+      summary: 'unclassified node', nodeCount: 1, nodes: ['workspace/1'],
+      changes: { 'workspace/1': { description: { old: null, new: 'updated' } } },
+    }) }));
+    // Flush each scheduled task with its own render, as a busy browser may do. The
+    // request bound must not depend on React batching distinct timer callbacks.
+    const tasks = timers.mock.calls.flatMap(([callback, delay], i) => {
+      if (delay !== 250 || typeof callback !== 'function') return [];
+      clearTimeout(timers.mock.results[i].value);
+      return [callback];
+    });
+    expect(tasks.length).toBeGreaterThan(0);
+    for (const task of tasks) await act(async () => { task(); });
+    expect(reads()).toBe(before + 1);
+    expect(screen.getByRole('button', { name: 'Signed in as Updated caller' })).toBeInTheDocument();
+  } finally {
+    timers.mockRestore();
+    vi.useRealTimers();
+  }
+});
+
 test('machine-health events leave an unrelated active list alone while status changes reload it', async () => {
   const urls = recordingApi();
   let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
