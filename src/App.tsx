@@ -754,7 +754,7 @@ function ConsoleApp() {
     if (countRead) setCounts(countRead);
   }, [countRead]);
 
-  const fleet = useLoad(getFleetHealth, [sharedLive, fleetLive, fleetSelectionRevision], true, []);
+  const fleet = useLoad(getFleetHealth, [fleetLive, fleetSelectionRevision], true, []);
   knownFleetIDs.current = new Set((fleet.data?.machines ?? []).flatMap(({ machine, runners, runnerState }) => [
     machine.id,
     ...(runners ?? []).map((runner) => runner.id),
