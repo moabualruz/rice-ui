@@ -317,7 +317,6 @@ function ConsoleApp() {
   scopeTreeIDs.current = new Set(tree.map((row) => row.id));
   // null until the user toggles a Workspace: every Workspace starts expanded.
   const [expanded, setExpanded] = useState<Set<string> | null>(loadExpanded);
-  const [counts, setCounts] = useState<Record<string, number>>({});
   const [railOpen, setRailOpen] = useState(false);
   const [view, setView] = useState(viewFromHash);
   const [query, setQuery] = useState(() => routeFromHash().query);
@@ -745,14 +744,12 @@ function ConsoleApp() {
 
   // Each tree row's open-work count, all from one unscoped rollup (byScope), refreshed on live changes.
   // A request per row flooded the browser's connections at hundreds of repos and starved the drawer.
-  const treeScopeIDs = JSON.stringify(tree.map((row) => row.id));
-  const countRead = useLoad(() => getStats().then((st) => {
-    const by = new Map(st.byScope.map((c) => [c.label, c.n]));
-    return Object.fromEntries(tree.map((r) => [r.id, r.id ? (by.get(r.id) ?? 0) : openWorkOf(st)]));
-  }), [treeScopeIDs, aggregateLive], true, [treeScopeIDs]).data;
-  useEffect(() => {
-    if (countRead) setCounts(countRead);
-  }, [countRead]);
+  const countRead = useLoad(getStats, [aggregateLive], true, []).data;
+  const counts = useMemo<Record<string, number>>(() => {
+    if (!countRead) return {};
+    const by = new Map(countRead.byScope.map((c) => [c.label, c.n]));
+    return Object.fromEntries(tree.map((r) => [r.id, r.id ? (by.get(r.id) ?? 0) : openWorkOf(countRead)]));
+  }, [tree, countRead]);
 
   const fleet = useLoad(getFleetHealth, [fleetLive, fleetSelectionRevision], true, []);
   knownFleetIDs.current = new Set((fleet.data?.machines ?? []).flatMap(({ machine, runners, runnerState }) => [

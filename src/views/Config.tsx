@@ -42,9 +42,25 @@ const RETENTION = [
   ['events', 'Events'],
   ['metrics', 'Metrics'],
 ] as const;
-const KINDS = ['github', 'gitlab', 'vikunja', 'declarative', 'gitea', 'forgejo', 'jenkins', 'woodpecker', 'kubernetes', 'argocd', 'flux'];
+const KINDS = ['github', 'gitlab', 'vikunja', 'declarative', 'gitea', 'forgejo', 'jenkins', 'woodpecker', 'kubernetes', 'argocd', 'flux', 'external'];
+const blankExternal = { scope: '', version: '' };
 const blank = { name: '', kind: 'github', repo: '', endpoint: '', priority: '', releaseNotes: true, npmRegistryEndpoint: '', npmRegistryTokenEnv: '', npmRegistryRequestsPerDay: '' };
 const blankCI = { username: '', job: '', profile: 'core', stageChildLimit: '', repository: '', branch: '', scope: '', maxPages: '' };
+type WatchKey = 'windowSeconds' | 'maxFrames' | 'maxFrameBytes';
+type WatchDraft = Record<WatchKey, string> & { bounds: Record<WatchKey, { min: number; max: number }>; minTimeout: number };
+function watchDraftFromCatalog(value: unknown): WatchDraft {
+ const record = (entry: unknown): Record<string, unknown> | undefined => typeof entry === 'object' && entry !== null && !Array.isArray(entry) ? entry as Record<string, unknown> : undefined;
+ const schema = record(value); const properties = record(schema?.properties);
+ const keys: WatchKey[] = ['windowSeconds', 'maxFrames', 'maxFrameBytes'];
+ if (schema?.type !== 'object' || schema.additionalProperties !== false || schema['x-requires-own-token'] !== true || !Array.isArray(schema.required) || schema.required.length !== keys.length || keys.some(key => !(schema.required as unknown[]).includes(key)) || !Number.isSafeInteger(schema['x-min-request-timeout-seconds']) || Number(schema['x-min-request-timeout-seconds']) < 1) throw new Error('Watch policy is unavailable in the adapter catalog.');
+ const bounds = {} as WatchDraft['bounds']; const values = {} as Record<WatchKey, string>;
+ for (const key of keys) {
+   const field = record(properties?.[key]); const min = field?.minimum; const max = field?.maximum; const hint = field?.['x-suggested-default'];
+   if (field?.type !== 'integer' || !Number.isSafeInteger(min) || !Number.isSafeInteger(max) || !Number.isSafeInteger(hint) || Number(min) < 1 || Number(max) < Number(min) || Number(hint) < Number(min) || Number(hint) > Number(max)) throw new Error('Watch bounds are unavailable in the adapter catalog.');
+   bounds[key] = { min: Number(min), max: Number(max) }; values[key] = String(hint);
+ }
+ return { ...values, bounds, minTimeout: Number(schema['x-min-request-timeout-seconds']) };
+}
 const blankMapping = { itemsPath: '', itemKind: '', idField: '', titleField: '', statusField: '', statusMap: '', healthy: '', unhealthy: '', timeout: '', maxBytes: '', allowedHosts: '' };
 const gitopsKind = (kind: string) => kind === 'kubernetes' || kind === 'argocd' || kind === 'flux';
 const mappedKind = (kind: string) => gitopsKind(kind) || kind === 'declarative';
@@ -200,10 +216,16 @@ export function Config({
   const addDraft = useRef(add);
   addDraft.current = add;
   const [native, setNative] = useState(blankCI);
+  const [externalDraft, setExternalDraft] = useState(blankExternal);
+  const currentExternalDraft = useRef(externalDraft);
+  currentExternalDraft.current = externalDraft;
   const [mapping, setMapping] = useState(blankMapping);
   const [resourceSelection, setResourceSelection] = useState<NonNullable<SourceInfo['resources']> | null>(null);
   const [resourceChoices, setResourceChoices] = useState<string[]>([]);
   const [resourcesLoading, setResourcesLoading] = useState(false);
+  const [watch, setWatch] = useState<WatchDraft | null>(null);
+  const [watchLoading, setWatchLoading] = useState(false);
+  const watchRequest = useRef(0);
   const resourceRequest = useRef(0);
   const [runners, setRunners] = useState<RunnerDraft[]>([]);
   const [repositories, setRepositories] = useState<RepositoryDraft[]>([]);
@@ -213,6 +235,7 @@ export function Config({
   const [found, setFound] = useState<{ key: string; owner: string; repos: string[] } | null>(null);
   const repoRequest = useRef(0);
   const instanceForge = add.kind === 'gitea' || add.kind === 'forgejo';
+  const external = add.kind === 'external';
   const nativeCI = add.kind === 'jenkins' || add.kind === 'woodpecker';
   const gitops = gitopsKind(add.kind);
   const mappedSource = mappedKind(add.kind);
@@ -347,7 +370,7 @@ export function Config({
   // A response acknowledges a file patch, not an ordered snapshot. Keep mutations sequential so
   // a late acknowledgement cannot make an older value the editor's saved baseline.
   const beginWrite = () => {
-    if (savingRef.current) return false;
+    if (!token || savingRef.current) return false;
     savingRef.current = true;
     setSaving(true);
     return true;
@@ -395,7 +418,10 @@ export function Config({
     rememberSave({ sources: update(latest.sources) });
     setSrcMsg({ ok: true, text });
   };
-  const newSource: SourceInfo = {
+  const newSource: SourceInfo = external ? {
+    name: add.name.trim(), kind: 'external', repo: '', scope: externalDraft.scope.trim(),
+    ...(externalDraft.version.trim() && { version: externalDraft.version.trim() }),
+  } : {
     name: add.name.trim(),
     kind: add.kind,
     repo: add.kind === 'declarative' ? '' : instanceForge ? add.endpoint.trim() : add.repo.trim(),
@@ -427,6 +453,17 @@ export function Config({
       setResourceSelection([choices[0]]);
     } catch (error) { if (request === resourceRequest.current) fail(setSrcMsg)(error); }
     finally { if (request === resourceRequest.current) setResourcesLoading(false); }
+  };
+  const enableWatch = async () => {
+    const request = ++watchRequest.current;
+    setWatchLoading(true); setSrcMsg(null);
+    try {
+      const catalog = await loadAdapters();
+      if (request !== watchRequest.current) return;
+      const manifest = catalog.find(item => item.manifest?.kind === add.kind)?.manifest;
+      setWatch(watchDraftFromCatalog(manifest?.configSchema.properties && (manifest.configSchema.properties as Record<string, unknown>).watch));
+    } catch (error) { if (request === watchRequest.current) fail(setSrcMsg)(error); }
+    finally { if (request === watchRequest.current) setWatchLoading(false); }
   };
   const mappingFields = (): Partial<SourceInfo> => {
     if (!nativeName.test(newSource.name)) throw new Error('Source name must start with a letter or number and use only letters, numbers, dots, underscores or hyphens.');
@@ -469,6 +506,17 @@ export function Config({
     }
     if (mapping.timeout.trim()) fields.timeout = boundedCount(mapping.timeout, 'Request timeout seconds', 0, Math.floor(Number.MAX_SAFE_INTEGER / 1_000_000_000)) * 1_000_000_000;
     if (mapping.maxBytes.trim()) fields.maxBytes = boundedCount(mapping.maxBytes, 'Response byte limit', 0, Number.MAX_SAFE_INTEGER);
+    if (watch && selectableResources) {
+      if (!secret.trim()) throw new Error('Watch requires its own token. Enter it in the Token field.');
+      const policy: NonNullable<SourceInfo['watch']> = {
+        windowSeconds: boundedCount(watch.windowSeconds, 'Watch window seconds', watch.bounds.windowSeconds.min, watch.bounds.windowSeconds.max),
+        maxFrames: boundedCount(watch.maxFrames, 'Watch frame limit', watch.bounds.maxFrames.min, watch.bounds.maxFrames.max),
+        maxFrameBytes: boundedCount(watch.maxFrameBytes, 'Watch frame byte limit', watch.bounds.maxFrameBytes.min, watch.bounds.maxFrameBytes.max),
+      };
+      if (fields.timeout && fields.timeout < watch.minTimeout * 1_000_000_000) throw new Error(`Watch request timeout must be at least ${watch.minTimeout} seconds.`);
+      if (policy.maxFrameBytes > (fields.maxBytes || watch.bounds.maxFrameBytes.max)) throw new Error('Watch frame byte limit must fit the response byte limit.');
+      fields.watch = policy;
+    }
     if (mapping.allowedHosts.trim()) {
       const hosts = mapping.allowedHosts.split(',').map((host) => host.trim());
       if (hosts.some((host) => !allowedHost(host))) throw new Error('Allowed hosts must be nonempty host names or IP addresses, without ports, URL paths or controls.');
@@ -520,17 +568,22 @@ export function Config({
   };
   const addOne = (e: React.FormEvent) => {
     e.preventDefault();
+    if (external && !externalDraft.scope.trim()) {
+      fail(setSrcMsg)(new Error('External publishers require an owned scope node ID.'));
+      return;
+    }
     let submitted = newSource;
     if (nativeCI || mappedSource) {
       try { submitted = { ...newSource, ...(nativeCI ? nativeFields() : mappingFields()) }; }
       catch (error) { fail(setSrcMsg)(error); return; }
     }
     if (!beginWrite()) return;
-    const typed = secret;
+    const typed = external ? '' : secret;
     setSecret(''); // the token is never kept past its one request, whatever the answer
     setSrcMsg(null);
     const scope = saveScope.current;
     const resourceGeneration = resourceRequest.current;
+    const watchGeneration = watchRequest.current;
     addSrc(submitted, typed, token)
       .then((saved) => {
         if (scope !== saveScope.current) return;
@@ -540,10 +593,13 @@ export function Config({
           resourceRequest.current++;
           setResourcesLoading(false);
         }
-        srcDone(`Added ${saved.name}${saved.token ? '; its token is kept in the vault' : ''}. It syncs on the next sync, no restart needed.`,
+        srcDone(external ? `Declared ${saved.name}. Its publisher can register within the owned scope.` : `Added ${saved.name}${saved.token ? '; its token is kept in the vault' : ''}. It syncs on the next sync, no restart needed.`,
           (sources) => [...sources.filter((source) => source.name !== saved.name), saved]);
-        setAdd((current) => current === add ? blank : current);
+        if (addDraft.current === add || watchRequest.current === watchGeneration) { watchRequest.current++; setWatchLoading(false); }
+        setWatch(current => current === watch ? null : current);
+        setAdd((current) => current === add && (!external || currentExternalDraft.current === externalDraft) ? blank : current);
         setNative((current) => current === native ? blankCI : current);
+        setExternalDraft((current) => current === externalDraft ? blankExternal : current);
         setMapping((current) => current === mapping ? blankMapping : current);
         setResourceSelection((current) => current === resourceSelection ? null : current);
         setRunners((current) => current === runners ? [] : current);
@@ -729,6 +785,8 @@ export function Config({
                 const kind = e.target.value;
                 setAdd({ ...add, kind, ...(mappedSource || mappedKind(kind) ? { endpoint: '', priority: '' } : {}) });
                 setNative(blankCI);
+                setExternalDraft(blankExternal);
+                if (kind === 'external') setSecret('');
                 setMapping(blankMapping);
                 setRunners([]);
                 setRepositories([]);
@@ -736,6 +794,7 @@ export function Config({
                 setResourcesLoading(false);
                 setResourceSelection(null);
                 setResourceChoices([]);
+                watchRequest.current++; setWatchLoading(false); setWatch(null);
                 setFound(null);
               }}
               {...stylex.props(x.select)}
@@ -745,7 +804,7 @@ export function Config({
               ))}
             </select>
           </label>
-          {add.kind !== 'declarative' && <label {...stylex.props(s.field)}>
+          {add.kind !== 'declarative' && !external && <label {...stylex.props(s.field)}>
             {nativeCI || gitops ? 'Instance URL' : 'Repository'}
             <input aria-label={nativeCI || gitops ? 'Instance URL' : 'Repository'} value={add.repo} placeholder={nativeCI || gitops ? 'https://service.example/base' : add.kind === 'gitlab' ? 'group, subgroup, or username' : instanceForge ? 'owner/name or owner/*' : 'owner/name or base URL'} onChange={(e) => setAdd({ ...add, repo: e.target.value })} {...stylex.props(x.input)} />
             {gitops && <span {...stylex.props(s.hint)}>API base URL, including any path prefix. No credentials, query or fragment.</span>}
@@ -756,7 +815,7 @@ export function Config({
               <input type="url" required value={add.endpoint} placeholder="https://forge.example" onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} />
             </label>
           )}
-          {!nativeCI && !mappedSource && <Button disabled={locked || !canListRepos || !owner || (instanceForge && (!add.endpoint.trim() || !secret))} title={lockHint} onClick={listOne}>
+          {!nativeCI && !mappedSource && !external && <Button disabled={locked || !canListRepos || !owner || (instanceForge && (!add.endpoint.trim() || !secret))} title={lockHint} onClick={listOne}>
             List repositories
           </Button>}
           {found && canListRepos && found.key === pickerKey && (
@@ -779,17 +838,21 @@ export function Config({
               </select>
             </label>
           )}
-          {!instanceForge && !nativeCI && !mappedSource && (
+          {!instanceForge && !nativeCI && !mappedSource && !external && (
             <label {...stylex.props(s.field)}>
               Endpoint (optional)
               <input value={add.endpoint} onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} />
             </label>
           )}
-          {!nativeCI && !mappedSource && <label {...stylex.props(s.field)}>
+          {!nativeCI && !mappedSource && !external && <label {...stylex.props(s.field)}>
             Priority labels (optional)
             <input value={add.priority} placeholder="bug=P1, needs-triage=P3" onChange={(e) => setAdd({ ...add, priority: e.target.value })} {...stylex.props(x.input)} />
             <span {...stylex.props(s.hint)}>This source's labels that mean P0 to P3, for items without a P0-P3 label.</span>
           </label>}
+          {external && <>
+            <label {...stylex.props(s.field)}>Owned scope node ID<input aria-label="Owned scope node ID" value={externalDraft.scope} onChange={(e) => setExternalDraft({ ...externalDraft, scope: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Existing workspace, repository or tenant scope for this publisher.</span></label>
+            <label {...stylex.props(s.field)}>Version constraint (optional)<input aria-label="Version constraint (optional)" value={externalDraft.version} placeholder="^2" onChange={(e) => setExternalDraft({ ...externalDraft, version: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>A SemVer constraint checked against the publisher's registered version.</span></label>
+          </>}
           {add.kind === 'declarative' && <>
             <label {...stylex.props(s.field)}>Endpoint<input value={add.endpoint} placeholder="https://service.example/items" onChange={(e) => setAdd({ ...add, endpoint: e.target.value })} {...stylex.props(x.input)} /></label>
             <label {...stylex.props(s.field)}>Items path (optional)<input aria-label="Items path (optional)" value={mapping.itemsPath} onChange={(e) => setMapping({ ...mapping, itemsPath: e.target.value })} {...stylex.props(x.input)} /><span {...stylex.props(s.hint)}>Dot path to the array, such as payload.items. Empty means the response itself is an array.</span></label>
@@ -807,6 +870,17 @@ export function Config({
               {resourceChoices.map((choice) => <label key={choice} {...stylex.props(s.field)}><span><input type="checkbox" checked={resourceSelection.includes(choice)} onChange={(event) => setResourceSelection(event.target.checked ? [...resourceSelection, choice] : resourceSelection.filter((selected) => selected !== choice))} /> {choice}</span></label>)}
               <Button disabled={locked} onClick={() => setResourceSelection(null)}>Use default resources</Button>
               <span {...stylex.props(s.hint)}>Lists complete bounded snapshots. Event observations do not create failures. Watch support is not enabled by this selection.</span>
+            </>}
+          </fieldset>}
+          {selectableResources && <fieldset {...stylex.props(s.field)}>
+            <legend {...stylex.props(s.hint)}>Finite resource watch</legend>
+            <span {...stylex.props(s.hint)}>Off by default. An enabled run seeds complete lists, then observes a bounded stream. Gaps and incomplete runs retain their previous success clock.</span>
+            {watch === null ? <Button disabled={locked || watchLoading} onClick={() => { void enableWatch(); }}>{watchLoading ? 'Loading watch policy' : 'Enable finite watch'}</Button> : <>
+              <label {...stylex.props(s.field)}>Watch window seconds<input aria-label="Watch window seconds" inputMode="numeric" value={watch.windowSeconds} onChange={event => setWatch({ ...watch, windowSeconds: event.target.value })} {...stylex.props(x.input)} /></label>
+              <label {...stylex.props(s.field)}>Watch frame limit<input aria-label="Watch frame limit" inputMode="numeric" value={watch.maxFrames} onChange={event => setWatch({ ...watch, maxFrames: event.target.value })} {...stylex.props(x.input)} /></label>
+              <label {...stylex.props(s.field)}>Watch frame byte limit<input aria-label="Watch frame byte limit" inputMode="numeric" value={watch.maxFrameBytes} onChange={event => setWatch({ ...watch, maxFrameBytes: event.target.value })} {...stylex.props(x.input)} /></label>
+              <span {...stylex.props(s.hint)}>Whole integers from the served policy bounds. Watch requires its own token, enough request time and one byte budget shared by seeds and streams.</span>
+              <Button disabled={locked} onClick={() => { watchRequest.current++; setWatchLoading(false); setWatch(null); }}>Disable watch</Button>
             </>}
           </fieldset>}
           {mappedSource && <>
@@ -883,11 +957,11 @@ export function Config({
               </label>
             </>
           )}
-          <label {...stylex.props(s.field)}>
+          {!external && <label {...stylex.props(s.field)}>
             Token {nativeCI ? '(required)' : '(optional)'}
             <input type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} {...stylex.props(x.input)} />
             <span {...stylex.props(s.hint)}>Kept in the vault, never shown again. {nativeCI ? 'Native CI requires its own API token.' : mappedSource ? 'Empty makes anonymous requests; enter a token for a protected API.' : instanceForge ? 'Empty syncs public repositories anonymously; listing requires a token.' : 'Empty uses the shared forge token.'}</span>
-          </label>
+          </label>}
           <Button type="submit" variant="primary" disabled={locked || saving || !newSource.name || (instanceForge && (!add.endpoint.trim() || !add.repo.trim().includes('/'))) || cfg.sources.some((o) => o.name === newSource.name)} title={lockHint}>
             Add source
           </Button>

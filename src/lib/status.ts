@@ -7,12 +7,13 @@ type SourceHealth = NonNullable<SourcesReport['sources']>[number];
 // Match internal/service/sources.go's explicit one-hour policy, independently of metric cadence.
 // A clean report remains fresh at the deadline itself; it becomes stale strictly afterward.
 const SOURCE_STALE_AFTER = 60 * 60 * 1000;
-export function sourceFreshUntil(source: Pick<SourceHealth, 'lastSuccess' | 'failing' | 'stale'>): number | undefined {
-  const last = source.lastSuccess ? Date.parse(source.lastSuccess) : NaN;
+export function sourceFreshUntil(source: Pick<SourceHealth, 'mode' | 'lastObservation' | 'lastSuccess' | 'failing' | 'stale'>): number | undefined {
+  const clock = source.mode === 'watch' ? source.lastObservation : source.lastSuccess;
+  const last = clock ? Date.parse(clock) : NaN;
   return !source.failing && !source.stale && Number.isFinite(last) ? last + SOURCE_STALE_AFTER : undefined;
 }
 
-export function sourceIsStale(source: Pick<SourceHealth, 'lastSuccess' | 'failing' | 'stale'>, now: number): boolean {
+export function sourceIsStale(source: Pick<SourceHealth, 'mode' | 'lastObservation' | 'lastSuccess' | 'failing' | 'stale'>, now: number): boolean {
   const until = sourceFreshUntil(source);
   return until === undefined || now > until;
 }

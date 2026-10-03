@@ -559,7 +559,8 @@ test('graph changes refresh derived fleet aggregates without rereading unrelated
   const count = (path: string) => urls.filter((url) => url === path).length;
   const countTree = () => urls.filter((url) => url.startsWith('/api/order?kind=Workspace') || url.startsWith('/api/order?kind=Repository')).length;
   await waitFor(() => {
-    expect(count('/api/stats')).toBe(3);
+    // All workspaces mounts the shell rollup and the dashboard stats projector once each.
+    expect(count('/api/stats')).toBe(2);
     expect(count('/api/whoami')).toBe(1);
     expect(count('/api/fleet')).toBe(1);
     expect(count('/api/config')).toBe(1);
