@@ -330,6 +330,7 @@ function ConsoleApp() {
   liveUi.current = { view, drawerOpen, paletteOpen, selectedId: selected?.id, selectedKind: selected?.kind };
   // live reconciles derived queries after /api/watch; useLoad applies pushed field deltas immediately.
   const [live, setLive] = useState(0);
+  const [configLive, setConfigLive] = useState(0);
   const [scopeTreeLive, setScopeTreeLive] = useState(0);
   const [aggregateLive, setAggregateLive] = useState(0);
   const [identityLive, setIdentityLive] = useState(0);
@@ -385,6 +386,7 @@ function ConsoleApp() {
     let configSourcesPending: ReturnType<typeof setTimeout> | undefined;
     let sourceStatusPending: ReturnType<typeof setTimeout> | undefined;
     let sourceConfigPending = false;
+    let configReloadPending = false;
     const reconcileActivity = () => {
       activityPending ??= setTimeout(() => {
         activityPending = undefined;
@@ -565,9 +567,16 @@ function ConsoleApp() {
         reconcileActivity();
       }
       if (!event || event.kind !== 'machine_health') {
+        // Graph titles are not configuration, dependency or source-health fields.
+        // Retain a relevant publication when it shares the timer with a title burst.
+        if (!event || event.kind !== 'title_update') configReloadPending = true;
         pending ??= setTimeout(() => {
           pending = undefined;
           setLive((n) => n + 1);
+          if (configReloadPending) {
+            configReloadPending = false;
+            setConfigLive((n) => n + 1);
+          }
         }, 250);
       }
       if (event?.kind !== 'machine_health' && (!unknownEvent || unknownGraphChange || unclassifiedUnknownEvent) && (!event || event.kind !== 'title_update')) {
@@ -825,7 +834,7 @@ function ConsoleApp() {
     );
   else if (view === 'Machine' || view === 'Runner' || view === 'Pipeline')
     body = <FleetView kind={view} fleet={fleet.data} error={fleet.error} scope={scope} reload={live} onOpen={(it) => open(it)} selectedId={selected?.id} me={me} />;
-  else if (view === 'config') body = <Config reload={live} sourcesReload={configSourcesRevision} sourcesConfigReload={sourceConfigRevision} />;
+  else if (view === 'config') body = <Config reload={configLive} sourcesReload={configSourcesRevision} sourcesConfigReload={sourceConfigRevision} />;
   else if (view === 'access') body = <Access scope={scope} scopeTitle={scopeTitle} me={me} reload={live} />;
   else if (view === 'activity') body = <Activity key={param('actor')} reconcile={activityReconcile} onOpen={(it) => open(it)} actor={param('actor')} />;
   else if (view === 'search')
