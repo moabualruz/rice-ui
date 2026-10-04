@@ -560,7 +560,8 @@ export function watch(onEvent: (event: WatchMessage | null) => void): () => void
         message.schemaVersion !== 1 || typeof message.cursor !== 'number' || !Number.isSafeInteger(message.cursor) || message.cursor < 0 || !Number.isSafeInteger(message.id) ||
         message.id !== message.cursor || typeof message.kind !== 'string' || typeof message.ts !== 'string' ||
         typeof message.summary !== 'string' || (message.nodes != null && !Array.isArray(message.nodes)) ||
-        (message.changes !== undefined && !isFieldChanges(message.changes))
+        (message.changes !== undefined && !isFieldChanges(message.changes)) ||
+        (message.pipelineSeriesChanged !== undefined && typeof message.pipelineSeriesChanged !== 'boolean')
       ) {
         onEvent(null);
         return;

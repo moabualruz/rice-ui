@@ -551,7 +551,7 @@ function ConsoleApp() {
         if (GRAPH_ITEM_EVENTS.has(event.kind)) {
           refreshIdentity = false;
           const changedNode = nodes[0] ?? '';
-          refreshFleet = !explicitlyNonFleetKinds(event) && (!singleTitleUpdate || ['dashboards', 'Machine', 'Runner', 'Pipeline'].includes(liveUi.current.view) ||
+          refreshFleet = event.pipelineSeriesChanged === true || !explicitlyNonFleetKinds(event) && (!singleTitleUpdate || ['dashboards', 'Machine', 'Runner', 'Pipeline'].includes(liveUi.current.view) ||
             singleTitleUpdate && knownFleetIDs.current.has(changedNode) ||
             nodes.includes(liveUi.current.selectedId ?? '') && ['Machine', 'Runner', 'Pipeline'].includes(liveUi.current.selectedKind ?? ''));
           const adrChainChanged = liveUi.current.selectedKind === 'ADR' && (event.kind === 'add-edge' || event.kind === 'remove-edge');
