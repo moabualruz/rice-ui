@@ -31,6 +31,49 @@ const wide = () =>
 // An empty fleet in the served shape, for stubs that do not exercise the strip.
 const emptyFleet = () => new Response(JSON.stringify({ machines: [], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }));
 
+test.each([
+  ['managed capacity fleet invalidation', 'fleet', false],
+  ['generic sync without field coverage', 'sync', true],
+] as const)('capacity publication preserves navigation bounds: %s', async (_name, kind, reconcileNavigation) => {
+  history.replaceState(null, '', '#/Runner');
+  const urls = recordingApi();
+  const baseFetch = fetch;
+  const runner = { id: 'agent:runner', kind: 'Runner', title: 'Managed runner', status: 'idle', blockedBy: 0, unblocks: 0 };
+  const machine = { id: 'agent:host', kind: 'Machine', title: 'Managed host', status: 'up', blockedBy: 0, unblocks: 0 };
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const url = pathOf(input);
+    if (url === '/api/fleet') {
+      urls.push(url);
+      return new Response(JSON.stringify({ machines: [{ machine, runners: [runner], runnerState: {}, queued: {}, capabilities: [], health: {}, healthy: true }], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }));
+    }
+    return baseFetch(input);
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  render(<App />);
+  await within(await screen.findByRole('table', { name: 'Runners' })).findByText('Managed runner');
+  await treeitem('Workspace one');
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  const reads = (path: string) => urls.filter((url) => url === path).length;
+  const navigation = ['/api/order?kind=Workspace', '/api/order?kind=Repository', '/api/order?kind=View', '/api/config', '/api/whoami'];
+  const before = navigation.map(reads);
+  const fleetBefore = reads('/api/fleet');
+  runner.status = 'busy';
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 1, id: 1, ts: '2026-10-05T00:00:00Z', kind, summary: 'runner report',
+    nodes: [runner.id], nodeCount: 1,
+  }) }));
+  await waitFor(() => expect(within(screen.getByRole('table', { name: 'Runners' })).getByText('Busy')).toBeInTheDocument());
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(reads('/api/fleet')).toBe(fleetBefore + 1);
+  expect(navigation.map(reads)).toEqual(before.map((count) => count + (reconcileNavigation ? 1 : 0)));
+  expect(location.hash).toBe('#/Runner');
+});
+
 // Stub fetch so the list ops return a labelled item per endpoint, and config returns settings.
 function stubApi() {
   const urls: string[] = [];
