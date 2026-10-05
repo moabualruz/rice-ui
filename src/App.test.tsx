@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import App, { crumbsOf, openWorkOf, scopeTree } from './App';
-import type { Item } from './lib/api';
+import type { Item, SavedView } from './lib/api';
 import { pathOf } from './test/fetch';
 
 // nav finds a rail entry (a link) by its label; entries with a count read "<label> <n>".
@@ -1833,6 +1833,85 @@ test('when saved views and boards fail to load, the rail and the open list still
   fireEvent.click(nav('Issues'));
   await screen.findByText('Issue one');
   expect(within(screen.getByRole('group', { name: 'Views' })).getAllByRole('link').map((b) => b.textContent)).toEqual(expect.arrayContaining(['Graph', 'Dashboards']));
+});
+
+test('saved view sidebar updates preserve the pinned query until its fields or live revision change', async () => {
+  wide();
+  localStorage.setItem('rice.scope', 'workspace/1');
+  history.replaceState(null, '', '#/view:pinned');
+  const urls = recordingApi();
+  const baseFetch = fetch;
+  let views: SavedView[] = [{ id: 'pinned', title: 'Pinned work', op: 'order', kind: 'Issue', scope: 'workspace/alpha' }];
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = pathOf(input);
+    if (url === '/api/config') {
+      urls.push(url);
+      return new Response(JSON.stringify({ mode: 'solo', sources: [], views }));
+    }
+    if (url === '/api/views' && init?.method === 'POST') {
+      views = [...views, JSON.parse(String(init.body))];
+      return new Response('{}');
+    }
+    return baseFetch(input);
+  }));
+  let source: { onmessage: ((event: { data: string }) => void) | null } | undefined;
+  let streams = 0;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((event: { data: string }) => void) | null = null;
+    constructor() { source = this; streams++; }
+    close() {}
+  });
+  const mounted = render(<App />);
+  const originalDocument = document.documentElement;
+  await screen.findByRole('heading', { name: 'Pinned work', level: 1 });
+  fireEvent.click(await screen.findByText('Issue one'));
+  await waitFor(() => expect(drawer()).toHaveTextContent('ctx issue/1'));
+  const originalDrawer = drawer();
+  await treeitem('Workspace one');
+  const count = (url: string) => urls.filter((value) => value === url).length;
+  const pinnedQuery = '/api/order?kind=Issue&scope=workspace%2Falpha';
+  const before = { pinned: count(pinnedQuery), config: count('/api/config'), packet: count('/api/context/issue%2F1') };
+  const unchanged = () => {
+    expect(count(pinnedQuery)).toBe(before.pinned);
+    expect(count('/api/context/issue%2F1')).toBe(before.packet);
+    expect(location.hash).toBe('#/view:pinned');
+    expect(localStorage.getItem('rice.scope')).toBe('workspace/1');
+    expect(crumbs()).toHaveTextContent('Workspace one');
+    expect(drawer()).toBe(originalDrawer);
+    expect(drawer()).toHaveTextContent('ctx issue/1');
+    expect(document.documentElement).toBe(originalDocument);
+    expect(mounted.container).toBeInTheDocument();
+    expect(streams).toBe(1);
+  };
+  fireEvent.change(screen.getByLabelText('View name'), { target: { value: 'Another view' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save view' }));
+  await screen.findByRole('link', { name: 'Another view' });
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  unchanged();
+  expect(count('/api/config')).toBe(before.config);
+
+  const emitView = (id: number) => act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: id, id, ts: '2026-10-05T00:00:00Z', kind: 'view', summary: 'saved view added',
+  }) }));
+  views = [...views, { id: 'remote', title: 'Remote saved view', op: 'frontier' }];
+  emitView(1);
+  await screen.findByRole('link', { name: 'Remote saved view' });
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  unchanged();
+  expect(count('/api/config')).toBe(before.config + 1);
+
+  // An actual pinned-query replacement still reads the new endpoint.
+  views = views.map((view) => view.id === 'pinned' ? { ...view, kind: 'Plan', scope: 'workspace/beta' } : view);
+  emitView(2);
+  await screen.findByText('Plan one');
+  const changedQuery = '/api/order?kind=Plan&scope=workspace%2Fbeta';
+  expect(count(changedQuery)).toBe(1);
+  expect(count(pinnedQuery)).toBe(before.pinned);
+  // A normal graph refresh still reconciles the unchanged query.
+  act(() => source!.onmessage!({ data: JSON.stringify({
+    schemaVersion: 1, cursor: 3, id: 3, ts: '2026-10-05T00:00:01Z', kind: 'set-status', summary: 'status changed',
+  }) }));
+  await waitFor(() => expect(count(changedQuery)).toBe(2));
 });
 
 // The configured views load once at startup. A view saved before that answer lands must survive it:

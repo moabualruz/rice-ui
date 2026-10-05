@@ -785,11 +785,13 @@ function ConsoleApp() {
 
   const nav = allNav.find((n) => n.id === view) ?? NAV[0];
   const sourceListRevision = nav.kind === 'Source' || (nav.view?.op === 'order' && nav.view.kind === 'Source') ? sourceStatusRevision : 0;
-  // Stable per (view, scope, live) so a list refetches on nav or scope change and on each change event.
-  const load = useMemo(() => {
-    const l = nav.load;
-    return l ? () => l(scope) : undefined;
-  }, [nav, scope, live, sourceListRevision]);
+  // A saved-view index refresh replaces rail objects, but only query fields change its loader.
+  // Keep viewNav as the query owner; titles and newly saved neighbors do not reread the open list.
+  const queryLoad = useMemo(() => nav.view ? viewNav(nav.view).load : nav.load,
+    [nav.view?.op, nav.view?.kind, nav.view?.scope, nav.view ? undefined : nav.load]);
+  // Scope and live revisions still reconcile the active query in place.
+  const load = useMemo(() => queryLoad ? () => queryLoad(scope) : undefined,
+    [queryLoad, scope, live, sourceListRevision]);
 
   const search = useCallback((q: string) => searchItems(q, scope), [scope]);
   // The palette opens on the scope's ready work, as the design does.
