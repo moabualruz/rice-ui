@@ -439,7 +439,40 @@ export function ContextPanel({
   // The log consumes the ADR itself and supersedes links. A Source relation's status cannot
   // change that chain; ordinary packet writes/live revisions still refresh its descendants.
   const decisionInputs = JSON.stringify(ctx?.item.kind === 'ADR' ? [ctx.item, ctx.related.filter((r) => r.rel === 'supersedes')] : null);
-  const log = useLoad(() => (ctx?.item.kind === 'ADR' ? decisionLog(ctx, load) : Promise.resolve(null)), [decisionInputs, load, rev, reload, knowledgeReload]).data;
+  const [knowledgeLogReload, setKnowledgeLogReload] = useState(0);
+  const decisionQuery = useRef({ id, load, decisionInputs, requested: 0, accepted: 0, ids: null as Set<string> | null });
+  if (decisionQuery.current.id !== id || decisionQuery.current.load !== load || decisionQuery.current.decisionInputs !== decisionInputs) {
+    decisionQuery.current = { id, load, decisionInputs, requested: 0, accepted: 0, ids: null };
+  }
+  const currentDecisionQuery = decisionQuery.current;
+  const logRead = useLoad(() => {
+    const request = ++currentDecisionQuery.requested;
+    return (ctx?.item.kind === 'ADR' ? decisionLog(ctx, load) : Promise.resolve(null as Item[] | null))
+      .then((items) => ({ request, items }));
+  }, [decisionInputs, load, rev, reload, knowledgeLogReload], true, [id, load, decisionInputs]);
+  const log = logRead.data?.items ?? null;
+  if (logRead.data) {
+    // Only the snapshot accepted by useLoad contributes dependencies. A pending replacement
+    // cannot borrow another query's IDs, and a late answer cannot replace the rendered chain.
+    currentDecisionQuery.ids = logRead.data.items ? new Set(logRead.data.items.map((item) => item.id)) : null;
+    currentDecisionQuery.accepted = logRead.data.request;
+  }
+  useEffect(() => {
+    if (decisionInputs === 'null') return;
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = subscribeLiveMessages((event) => {
+      if (event.kind !== 'knowledge' && event.kind !== 'knowledge_sync') return;
+      const query = decisionQuery.current;
+      const nodes = event.nodes ?? [];
+      const complete = nodes.length > 0 && event.nodeCount === nodes.length && !event.truncated;
+      if (complete && query.ids && query.accepted === query.requested && !nodes.some((node) => query.ids!.has(node))) return;
+      pending ??= setTimeout(() => {
+        pending = undefined;
+        setKnowledgeLogReload((n) => n + 1);
+      }, 250);
+    });
+    return () => { unsubscribe(); clearTimeout(pending); };
+  }, [id, load, decisionInputs]);
   const sources = useLoad(() => (ctx?.item.kind === 'Source' ? sourceReport() : undefined), [ctx?.item.id, ctx?.item.kind, sourceReport, reload, sourcesReload], true, [ctx?.item.id, ctx?.item.kind, sourceReport]);
   const sourceHealth = ctx?.item.kind === 'Source' ? sources.data?.sources?.find((source) => source.name === ctx.item.id) : undefined;
   const sourceNow = useTimeLabelClock([], undefined, [], [], sourceHealth ? [sourceFreshUntil(sourceHealth)] : []);
