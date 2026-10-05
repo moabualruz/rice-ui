@@ -24,13 +24,17 @@ function fixture(initial: ScoredItem[], disabled = false) {
     return new Response(JSON.stringify({ items: requests === 1 ? initial : [hit('Recovered similar item')] }), { headers: { 'Content-Type': 'application/json' } });
   });
   vi.stubGlobal('fetch', fetch);
-  const panel = (reload: number) => <ContextPanel id="adr/current" load={load} people={empty} history={empty} search={empty} reload={reload} />;
+  const panel = (reload: number, sourceStatusReload = 0) => <ContextPanel id="adr/current" load={load} people={empty} history={empty} search={empty} reload={reload} sourceStatusReload={sourceStatusReload} />;
   const view = render(panel(0));
   const push = () => {
     act(() => publishLiveMessage({ schemaVersion: 1, id: 1, cursor: 1, kind: 'set-status', ts: '2026-10-01T00:00:00Z', summary: 'selected item changed', nodes: ['adr/current'] }));
     view.rerender(panel(1));
   };
-  return { fetch, push };
+  const sourceStatus = (cursor: number) => {
+    act(() => publishLiveMessage({ schemaVersion: 1, id: cursor, cursor, kind: 'source_status', ts: '2026-10-01T00:00:00Z', summary: '' }));
+    view.rerender(panel(0, cursor));
+  };
+  return { fetch, push, sourceStatus };
 }
 
 test('only the canonical disabled Similar error renders the deployment-off label and stops retries', async () => {
@@ -39,6 +43,20 @@ test('only the canonical disabled Similar error renders the deployment-off label
   expect(region()).toHaveTextContent('Similarity is off: this deployment has no embedding backend.');
   expect(region()).not.toHaveTextContent('Similar items did not load');
   await act(async () => { await vi.advanceTimersByTimeAsync(90_000); });
+  expect(f.fetch).toHaveBeenCalledTimes(1);
+});
+
+test('source status invalidations keep canonical disabled Similar visible without another request', async () => {
+  const f = fixture([], true);
+  await act(async () => {});
+  expect(region()).toHaveTextContent('Similarity is off: this deployment has no embedding backend.');
+  expect(f.fetch).toHaveBeenCalledTimes(1);
+  f.sourceStatus(1);
+  await act(async () => {});
+  f.sourceStatus(2);
+  await act(async () => { await vi.advanceTimersByTimeAsync(90_000); });
+  expect(region()).toHaveTextContent('Similarity is off: this deployment has no embedding backend.');
+  expect(region()).not.toHaveTextContent('Similar items did not load');
   expect(f.fetch).toHaveBeenCalledTimes(1);
 });
 

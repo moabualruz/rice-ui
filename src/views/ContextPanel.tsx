@@ -355,12 +355,14 @@ export function ContextPanel({
   // and revision so an unknown result reconciles, while known results without Sources stay idle.
   const acceptedSimilar = useRef<{ id: string; similar: typeof similar; data: ScoredItem[] } | null>(null);
   const priorSimilar = acceptedSimilar.current?.id === id && acceptedSimilar.current.similar === similar ? acceptedSimilar.current.data : null;
-  const similarSourceRevision = useRef(sourceStatusReload);
-  if (!priorSimilar || priorSimilar.some((hit) => hit.item.kind === 'Source')) similarSourceRevision.current = sourceStatusReload;
   const [indexReload, setIndexReload] = useState(0);
   const indexQuery = useRef({ id, similar, disabled: false, request: 0 });
   if (indexQuery.current.id !== id || indexQuery.current.similar !== similar) indexQuery.current = { id, similar, disabled: false, request: 0 };
   const currentIndexQuery = indexQuery.current;
+  const similarSourceRevision = useRef(sourceStatusReload);
+  // A canonical deployment-off result belongs to this query identity. Source status cannot
+  // enable it; pending queries and successful Source-bearing results still reconcile.
+  if (!currentIndexQuery.disabled && (!priorSimilar || priorSimilar.some((hit) => hit.item.kind === 'Source'))) similarSourceRevision.current = sourceStatusReload;
   const sim = useLoad(() => {
     const request = ++currentIndexQuery.request;
     currentIndexQuery.disabled = false;
