@@ -249,7 +249,7 @@ const nodeHistory = (id: string) => getNodeHistory(id);
 const assignable = async () => (await Promise.all([getKind('Person'), getKind('Team')])).flat();
 const CHOICE_TELEMETRY = new Set([
   'machine_health', 'stats_snapshot', 'source_config', 'source_status', 'forge_rates', 'forge_hits',
-  'knowledge', 'incident', 'oncall', 'progress', 'error', 'failure', 'fleet', 'forget', 'schedule',
+  'knowledge', 'knowledge_sync', 'incident', 'oncall', 'progress', 'error', 'failure', 'fleet', 'forget', 'schedule',
   'claim', 'release-claim', 'enroll', 'quality', 'release', 'outbox_link', 'search_index', 'drill', 'view', 'slo_error_budget',
 ]);
 
@@ -319,7 +319,39 @@ export function ContextPanel({
   const prior = acceptedPacket.current?.id === id && acceptedPacket.current.load === load ? acceptedPacket.current.ctx : null;
   const sourceBearing = !prior || prior.item.kind === 'Source' || prior.related.some((r) => r.item.kind === 'Source') || prior.blockers.some((it) => it.kind === 'Source');
   const sourceCoreReload = sourceBearing ? sourceStatusReload : 0;
-  const { data: ctx, error } = useLoad(() => load(id), [id, load, rev, reload, sourceCoreReload], true, [id, load]);
+  const [knowledgeReload, setKnowledgeReload] = useState(0);
+  const [knowledgeSearchReload, setKnowledgeSearchReload] = useState(0);
+  const [knowledgeHistoryReload, setKnowledgeHistoryReload] = useState(0);
+  const [knowledgeSimilarReload, setKnowledgeSimilarReload] = useState(0);
+  useEffect(() => {
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    let searchChanged = false;
+    let packetChanged = false;
+    let historyChanged = false;
+    const unsubscribe = subscribeLiveMessages((event) => {
+      if (event.kind !== 'knowledge' && event.kind !== 'knowledge_sync') return;
+      const nodes = event.nodes ?? [];
+      // Field-only knowledge ingress concerns one file and its unchanged folders. The selected
+      // file is excluded from link choices; edits elsewhere still invalidate the active search.
+      // New nodes, scope/ref edits and cross-file mirror changes retain the generic sync reset.
+      const complete = nodes.length > 0 && event.nodeCount === nodes.length && !event.truncated;
+      const packet = acceptedPacket.current;
+      const samePacket = packet?.id === id && packet.load === load;
+      const packetIds = samePacket ? [id, ...packet.ctx.related.map((r) => r.item.id), ...packet.ctx.blockers.map((it) => it.id)] : [];
+      packetChanged ||= !complete || !samePacket || nodes.some((node) => packetIds.includes(node));
+      historyChanged ||= !complete || nodes.includes(id);
+      searchChanged ||= !complete || !nodes.includes(id);
+      pending ??= setTimeout(() => {
+        pending = undefined;
+        if (packetChanged) { packetChanged = false; setKnowledgeReload((n) => n + 1); }
+        if (historyChanged) { historyChanged = false; setKnowledgeHistoryReload((n) => n + 1); }
+        setKnowledgeSimilarReload((n) => n + 1);
+        if (searchChanged) { searchChanged = false; setKnowledgeSearchReload((n) => n + 1); }
+      }, 250);
+    });
+    return () => { unsubscribe(); clearTimeout(pending); };
+  }, [id, load]);
+  const { data: ctx, error } = useLoad(() => load(id), [id, load, rev, reload, sourceCoreReload, knowledgeReload], true, [id, load]);
   if (ctx) acceptedPacket.current = { id, load, ctx };
   const [choicesReload, setChoicesReload] = useState(0);
   const { data: known, error: peopleErr } = useLoad(people, [people, reload, choicesReload], true, [people]);
@@ -349,7 +381,7 @@ export function ContextPanel({
   }, [people, reload]);
   const [historyRev, setHistoryRev] = useState(0);
   // History is secondary; retain its last result and recover failed live reads without hiding the packet.
-  const historyRead = useLoad(() => history(id), [id, history, rev, reload, historyRev], true, [id, history]);
+  const historyRead = useLoad(() => history(id), [id, history, rev, reload, historyRev, knowledgeHistoryReload], true, [id, history]);
   const events = historyRead.data ?? [];
   // Similar can contain Sources absent from the core packet. Retain its accepted query identity
   // and revision so an unknown result reconciles, while known results without Sources stay idle.
@@ -359,6 +391,8 @@ export function ContextPanel({
   const indexQuery = useRef({ id, similar, disabled: false, request: 0 });
   if (indexQuery.current.id !== id || indexQuery.current.similar !== similar) indexQuery.current = { id, similar, disabled: false, request: 0 };
   const currentIndexQuery = indexQuery.current;
+  const knowledgeSimilarRevision = useRef(knowledgeSimilarReload);
+  if (!currentIndexQuery.disabled) knowledgeSimilarRevision.current = knowledgeSimilarReload;
   const similarSourceRevision = useRef(sourceStatusReload);
   // A canonical deployment-off result belongs to this query identity. Source status cannot
   // enable it; pending queries and successful Source-bearing results still reconcile.
@@ -373,7 +407,7 @@ export function ContextPanel({
       if (request === currentIndexQuery.request) currentIndexQuery.disabled = error instanceof SimilarityNotConfigured;
       throw error;
     });
-  }, [id, similar, reload, similarSourceRevision.current, indexReload], true, [id, similar]);
+  }, [id, similar, reload, similarSourceRevision.current, indexReload, knowledgeSimilarRevision.current], true, [id, similar]);
   if (sim.data) acceptedSimilar.current = { id, similar, data: sim.data };
   useEffect(() => {
     let pending: ReturnType<typeof setTimeout> | undefined;
@@ -405,7 +439,7 @@ export function ContextPanel({
   // The log consumes the ADR itself and supersedes links. A Source relation's status cannot
   // change that chain; ordinary packet writes/live revisions still refresh its descendants.
   const decisionInputs = JSON.stringify(ctx?.item.kind === 'ADR' ? [ctx.item, ctx.related.filter((r) => r.rel === 'supersedes')] : null);
-  const log = useLoad(() => (ctx?.item.kind === 'ADR' ? decisionLog(ctx, load) : Promise.resolve(null)), [decisionInputs, load, rev, reload]).data;
+  const log = useLoad(() => (ctx?.item.kind === 'ADR' ? decisionLog(ctx, load) : Promise.resolve(null)), [decisionInputs, load, rev, reload, knowledgeReload]).data;
   const sources = useLoad(() => (ctx?.item.kind === 'Source' ? sourceReport() : undefined), [ctx?.item.id, ctx?.item.kind, sourceReport, reload, sourcesReload], true, [ctx?.item.id, ctx?.item.kind, sourceReport]);
   const sourceHealth = ctx?.item.kind === 'Source' ? sources.data?.sources?.find((source) => source.name === ctx.item.id) : undefined;
   const sourceNow = useTimeLabelClock([], undefined, [], [], sourceHealth ? [sourceFreshUntil(sourceHealth)] : []);
@@ -414,7 +448,7 @@ export function ContextPanel({
   const linkQuery = target.trim();
   const found = useLoad(
     () => linkQuery.length < 2 ? undefined : search(linkQuery).then((items) => items.filter((item) => item.id !== id).slice(0, 8)),
-    [linkQuery, search, id, reload], true, [linkQuery, search, id],
+    [linkQuery, search, id, reload, knowledgeSearchReload], true, [linkQuery, search, id],
   ).data ?? [];
 
   const run = (p: Promise<unknown>) => {

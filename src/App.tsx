@@ -191,7 +191,7 @@ const IDENTITY_GRAPH_EVENTS = new Set(['upsert-node', 'title_update', 'add-edge'
 const FLEET_EVENTS = new Set(['machine_health', 'incident', 'fleet', 'forget', 'schedule', 'claim', 'release-claim', 'enroll']);
 // Known event kinds have targeted routing below; unknown kinds reconcile conservatively.
 const NON_GRAPH_EVENTS = new Set([
-  'machine_health', 'stats_snapshot', 'source_config', 'knowledge', 'incident', 'oncall', 'progress', 'error', 'failure',
+  'machine_health', 'stats_snapshot', 'source_config', 'knowledge', 'knowledge_sync', 'incident', 'oncall', 'progress', 'error', 'failure',
   'fleet', 'forget', 'schedule', 'claim', 'release-claim', 'enroll', 'quality', 'release', 'outbox_link',
   'search_index', 'drill',
 ]);
@@ -544,7 +544,7 @@ function ConsoleApp() {
         if (canSkipEventReload(event, liveUi.current)) return;
         if (NON_GRAPH_EVENTS.has(event.kind)) {
           refreshFleet = FLEET_EVENTS.has(event.kind);
-          refreshPacket = event.kind !== 'machine_health' && !!liveUi.current.selectedId &&
+          refreshPacket = event.kind !== 'machine_health' && event.kind !== 'knowledge' && event.kind !== 'knowledge_sync' && !!liveUi.current.selectedId &&
             (liveUi.current.drawerOpen || nodes.includes(liveUi.current.selectedId));
           refreshPalette = event.kind !== 'machine_health' && liveUi.current.paletteOpen;
         }
@@ -567,9 +567,9 @@ function ConsoleApp() {
         reconcileActivity();
       }
       if (!event || event.kind !== 'machine_health') {
-        // Graph titles are not configuration, dependency or source-health fields.
+        // Graph titles and knowledge file edits are not configuration or source-health fields.
         // Retain a relevant publication when it shares the timer with a title burst.
-        if (!event || event.kind !== 'title_update') configReloadPending = true;
+        if (!event || event.kind !== 'title_update' && event.kind !== 'knowledge' && event.kind !== 'knowledge_sync') configReloadPending = true;
         pending ??= setTimeout(() => {
           pending = undefined;
           setLive((n) => n + 1);

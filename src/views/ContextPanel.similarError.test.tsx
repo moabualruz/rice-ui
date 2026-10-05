@@ -86,3 +86,13 @@ test('failed Similar refresh keeps accepted rows visible beside the actual error
   expect(region()).toHaveTextContent('Recovered similar item');
   expect(region()).not.toHaveTextContent('Previously accepted');
 });
+
+test('knowledge content invalidation keeps canonical disabled Similar without another request', async () => {
+  const f = fixture([], true);
+  await act(async () => {});
+  expect(region()).toHaveTextContent('Similarity is off: this deployment has no embedding backend.');
+  act(() => publishLiveMessage({ schemaVersion: 1, id: 1, cursor: 1, kind: 'knowledge_sync', ts: '2026-10-05T00:00:00Z', summary: 'synced file', nodes: ['adr/current'], nodeCount: 1 }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+  expect(region()).toHaveTextContent('Similarity is off: this deployment has no embedding backend.');
+  expect(f.fetch).toHaveBeenCalledTimes(1);
+});

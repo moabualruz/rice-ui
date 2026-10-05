@@ -2211,3 +2211,71 @@ test('claim and holder release refresh the frontier, aggregate counts and fleet'
     expect(await treeitem('Repository one')).toHaveTextContent(/2$/);
   });
 });
+
+// Adapter field changes and file completion share one mounted reconciliation, without resetting navigation.
+test('knowledge field update refreshes selected content and aggregates without unrelated reads or draft changes', async () => {
+  wide();
+  localStorage.setItem('rice.scope', 'workspace/1');
+  history.replaceState(null, '', '#/Issue');
+  const urls = recordingApi();
+  const baseFetch = fetch;
+  let updated = false;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const url = pathOf(input);
+    const response = await baseFetch(input);
+    if (url.startsWith('/api/events?')) return new Response(JSON.stringify({events:[{id:1,ts:'2026-10-05T00:00:00Z',kind:'knowledge',summary:updated?'Updated file history':'Original file history',nodes:['issue/1']}]}));
+    if (url.startsWith('/api/context/')) {
+      const body = await response.json();
+      body.item.title = updated ? 'Updated knowledge' : 'Original knowledge';
+      body.item.status = updated ? 'resolved' : 'open';
+      return new Response(JSON.stringify(body));
+    }
+    if (url.startsWith('/api/order?kind=Issue')) {
+      const body = await response.json();
+      body.ordered[0].title = updated ? 'Updated knowledge' : 'Issue one';
+      body.ordered[0].status = updated ? 'resolved' : 'open';
+      return new Response(JSON.stringify(body));
+    }
+    return response;
+  }));
+  let source: { onmessage: ((e: { data: string }) => void) | null } | undefined;
+  vi.stubGlobal('EventSource', class {
+    onmessage: ((e: { data: string }) => void) | null = null;
+    constructor() { source = this; }
+    close() {}
+  });
+  render(<App />);
+  fireEvent.click(await within(screen.getByRole('main')).findByText('Issue one'));
+  await waitFor(() => expect(drawer()).toHaveTextContent('Original knowledge'));
+  fireEvent.click(within(drawer()).getByText('Edit', {selector:'summary'}));
+  await within(drawer()).findByRole('heading', {name:/^History/});
+  fireEvent.change(document.getElementById('act-target')!, {target:{value:'Unsubmitted draft'}});
+  await waitFor(() => expect(urls.some(u=>u.includes('q=Unsubmitted'))).toBe(true));
+  await act(async () => new Promise(resolve => setTimeout(resolve, 350)));
+  const start = urls.length;
+  updated = true;
+  act(() => {
+    source!.onmessage!({data:JSON.stringify({schemaVersion:1,cursor:1,id:1,ts:'2026-10-05T00:00:00Z',summary:'synced 2 items from kb',kind:'knowledge_sync',nodes:['issue/1','kb:folder'],nodeCount:2})});
+    source!.onmessage!({data:JSON.stringify({schemaVersion:1,cursor:2,id:2,ts:'2026-10-05T00:00:00Z',summary:'updated file in kb',kind:'knowledge',actor:'person/alice',nodes:['issue/1'],nodeCount:1})});
+  });
+  await waitFor(() => expect(drawer()).toHaveTextContent('Updated knowledge'));
+  await act(async () => new Promise(resolve => setTimeout(resolve, 350)));
+  const reads = urls.slice(start).filter(u=>!u.startsWith('sse:'));
+  expect(reads.filter(u=>u.startsWith('/api/order?kind=Issue'))).toHaveLength(1);
+  expect(reads.filter(u=>u.startsWith('/api/context/'))).toHaveLength(1);
+  expect(reads.filter(u=>u.startsWith('/api/events?'))).toHaveLength(1);
+  expect(reads.filter(u=>u.startsWith('/api/similar?'))).toHaveLength(1);
+  expect(reads.filter(u=>u === '/api/stats')).toHaveLength(1);
+  expect(reads.filter(u=>u === '/api/stats?scope=workspace%2F1')).toHaveLength(1);
+  expect(reads.filter(u=>!u.startsWith('/api/order?kind=Issue')&&!u.startsWith('/api/context/')&&!u.startsWith('/api/events?')&&!u.startsWith('/api/similar?')&&!u.startsWith('/api/stats'))).toEqual([]);
+  expect(document.getElementById('act-target')).toHaveValue('Unsubmitted draft');
+  // An edit outside the selected packet can change link choices and Similar membership.
+  const elsewhereStart = urls.length;
+  act(() => source!.onmessage!({data:JSON.stringify({schemaVersion:1,cursor:3,id:3,ts:'2026-10-05T00:00:01Z',summary:'synced other file',kind:'knowledge_sync',nodes:['issue/other','kb:folder'],nodeCount:2})}));
+  await act(async () => new Promise(resolve => setTimeout(resolve, 350)));
+  const elsewhere = urls.slice(elsewhereStart);
+  expect(elsewhere.filter(u=>u.startsWith('/api/search?'))).toHaveLength(1);
+  expect(elsewhere.filter(u=>u.startsWith('/api/similar?'))).toHaveLength(1);
+  expect(elsewhere.filter(u=>u.startsWith('/api/context/')||u.startsWith('/api/events?')||u.includes('kind=Person')||u.includes('kind=Team'))).toEqual([]);
+  expect(location.hash).toBe('#/Issue');
+});
