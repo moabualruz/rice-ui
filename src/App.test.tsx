@@ -44,7 +44,7 @@ test.each([
     const url = pathOf(input);
     if (url === '/api/fleet') {
       urls.push(url);
-      return new Response(JSON.stringify({ machines: [{ machine, runners: [runner], runnerState: {}, queued: {}, capabilities: [], health: {}, healthy: true }], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }));
+      return new Response(JSON.stringify({ machines: [{ machine, runners: [runner], runnerState: { [runner.id]: { unit: 'runner.service', lastSeen: new Date().toISOString(), labels: [], job: null, disk: null } }, queued: {}, capabilities: [], health: {}, healthy: true }], queueDepth: 0, unhealthy: [], pipelines: { running: 0, passed: 0, failed: 0 } }));
     }
     return baseFetch(input);
   }));

@@ -155,12 +155,41 @@ test('Runners lists every runner with its machine, state, queue, job, pool and l
   expect(rows[0]).toHaveTextContent('30s ago');
   expect(within(rows[0]).getByRole('img', { name: 'mkh-pc/r1 2 jobs queued' })).toBeInTheDocument();
   expect(rows[1]).toHaveTextContent('Offline');
-  expect(rows[1]).toHaveTextContent('idle');
+  expect(rows[1]).toHaveTextContent('no active job');
   // An offline runner says why, muted beside its status and as the tooltip; a running one has no reason.
   expect(within(rows[1]).getByText('listener down')).toHaveAttribute('title', 'Offline: listener down');
   expect(within(rows[0]).getByText('Busy')).toHaveAttribute('title', 'Busy');
   fireEvent.click(rows[1]);
   expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'agent:mkh-pc/r2' }));
+});
+
+test('historical unreported runners stay visible without claiming availability or an idle job', () => {
+  const reported = fleet.machines![0];
+  const legacy = item('runner/legacy', 'legacy runner', 'idle', 'Runner');
+  const stopped = item('agent:stopped', 'stopped runner', 'stopped', 'Runner');
+  const state = (unit: string) => ({ unit, lastSeen: '2026-09-23T11:59:30Z', job: null as never, disk: null as never, labels: [] });
+  const m = { ...reported, runners: [...reported.runners!, legacy, stopped], runnerState: { ...reported.runnerState, [stopped.id]: state('stopped.service') } };
+  const f = { ...fleet, machines: [m] };
+  const open = vi.fn();
+  const { rerender } = render(<FleetView kind="Runner" fleet={f} now={NOW} onOpen={open} />);
+  expect(screen.getByText('4 runners, 1 online, 1 unreported, 2 jobs queued.')).toBeInTheDocument();
+  const rows = within(screen.getByRole('table', { name: 'Runners' })).getAllByRole('row').slice(1);
+  expect(rows).toHaveLength(4);
+  const historical = rows.find((row) => row.textContent?.includes('legacy runner'))!;
+  expect(within(historical).getByText('Unreported')).toBeInTheDocument();
+  expect(within(historical).getByRole('cell', { name: 'not reported' })).toBeInTheDocument();
+  const stoppedRow = rows.find((row) => row.textContent?.includes('stopped runner'))!;
+  expect(within(stoppedRow).getByText('Stopped')).toBeInTheDocument();
+  expect(within(stoppedRow).getByRole('cell', { name: 'no active job' })).toBeInTheDocument();
+  fireEvent.click(historical);
+  expect(open).toHaveBeenCalledWith(legacy);
+  expect(legacy.status).toBe('idle');
+  const reportedLegacy = { ...m, runnerState: { ...m.runnerState, [legacy.id]: state('legacy.service') } };
+  rerender(<FleetView kind="Runner" fleet={{ ...f, machines: [reportedLegacy] }} now={NOW} />);
+  expect(screen.getByText('4 runners, 2 online, 2 jobs queued.')).toBeInTheDocument();
+  expect(screen.queryByText('Unreported')).toBeNull();
+  rerender(<FleetView kind="Machine" fleet={f} now={NOW} />);
+  expect(within(screen.getByRole('table', { name: 'Machines' })).getByText('1/4')).toBeInTheDocument();
 });
 
 test('Pipelines lists each pipeline in scope with its latest state, recent runs and the latest-run counts', async () => {

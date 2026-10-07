@@ -34,6 +34,7 @@ export type PublicStatus = Omit<S['PublicStatus'], 'services' | 'incidents'> & {
   incidents: NonNullable<S['PublicStatus']['incidents']>;
 };
 export type FleetHealth = S['FleetHealth'];
+export type RunnerInfo = S['RunnerInfo'];
 // PipelineRuns is one CI workflow's recent history: its latest runs, newest first.
 export type PipelineRuns = S['PipelineRuns'];
 // Settings is the contract's config shape: PUT /api/config takes back exactly what GET served, so a

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { t } from '../tokens/tokens.stylex';
 import { enroll as enrollMachine, getKind, getPipelineRuns, type FleetHealth, type Item, type PipelineRuns, type Whoami } from '../lib/api';
 import { ago, shortId, statusOf } from '../lib/status';
+import { runnerStatusOf } from '../lib/runnerStatus';
 import { gib } from './FleetTables';
 import { useLoad } from '../lib/useLoad';
 import { useTimeLabelClock } from './useMetricFreshnessClock';
@@ -290,7 +291,7 @@ function Machines({
                     <HealthCell m={m} now={now} />
                   </td>
                   <td {...stylex.props(tb.td, tb.r, tb.num)}>
-                    {rs.filter((r) => r.status !== 'offline').length}/{rs.length}
+                    {rs.filter((r) => runnerStatusOf(r, m.runnerState?.[r.id]).online).length}/{rs.length}
                     {queued > 0 && <div {...stylex.props(tb.t2)}>{queued} queued</div>}
                   </td>
                   <td {...stylex.props(tb.td, tb.hideMd)}>
@@ -332,11 +333,12 @@ function Machines({
 
 function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpen?: (it: Item) => void; selectedId?: string; now: number }) {
   const rows = (fleet.machines ?? []).flatMap((m) => (m.runners ?? []).map((r) => ({ r, m, info: m.runnerState?.[r.id], queued: m.queued?.[r.id] ?? 0 })));
-  const online = rows.filter(({ r }) => r.status !== 'offline').length;
+  const online = rows.filter(({ r, info }) => runnerStatusOf(r, info).online).length;
+  const unreported = rows.filter(({ r, info }) => runnerStatusOf(r, info).unreported).length;
   const max = Math.max(4, ...rows.map((q) => q.queued));
   return (
     <>
-      <ViewHead title="Runners" sub={`${rows.length} runners, ${online} online, ${rows.reduce((a, q) => a + q.queued, 0)} jobs queued.`} />
+      <ViewHead title="Runners" sub={`${rows.length} runners, ${online} online, ${unreported ? `${unreported} unreported, ` : ''}${rows.reduce((a, q) => a + q.queued, 0)} jobs queued.`} />
       {rows.length === 0 ? (
         <Empty title="No runners reported">A machine's fleet agent or runner manager reports its runners here.</Empty>
       ) : (
@@ -362,7 +364,7 @@ function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpe
           </thead>
           <tbody>
             {rows.map(({ r, m, info, queued }) => {
-              const st = statusOf(r);
+              const st = runnerStatusOf(r, info);
               return (
                 <tr key={r.id} tabIndex={0} aria-selected={r.id === selectedId} onClick={() => onOpen?.(r)} onKeyDown={(e) => e.key === 'Enter' && onOpen?.(r)} {...stylex.props(tb.row, r.id === selectedId && tb.on)}>
                   <td {...stylex.props(tb.td)}>
@@ -377,7 +379,7 @@ function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpe
                     <span {...stylex.props(x.mono)}>{m.machine.title}</span>
                   </td>
                   <td {...stylex.props(tb.td)}>
-                    <Status tone={st.tone} word={st.word} why={info?.offlineReason} />
+                    <Status tone={st.tone} word={st.word} why={st.unreported ? 'No manager report' : info?.offlineReason} />
                   </td>
                   <td {...stylex.props(tb.td)}>
                     <span {...stylex.props(s.meter)}>
@@ -392,7 +394,7 @@ function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpe
                         <div {...stylex.props(tb.t2)}>{[info.job.name, info.job.runId && `run ${info.job.runId}`].filter(Boolean).join(' · ')}</div>
                       </>
                     ) : (
-                      <span {...stylex.props(x.muted)}>idle</span>
+                      <span {...stylex.props(x.muted)}>{st.unreported || r.status === 'busy' ? 'not reported' : r.status === 'idle' ? 'idle' : 'no active job'}</span>
                     )}
                   </td>
                   <td {...stylex.props(tb.td, tb.hideMd)}>

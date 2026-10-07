@@ -5,6 +5,7 @@ import type { FleetHealth } from '../lib/api';
 import { FleetStrip, fleetToCards, type FleetCard } from './FleetStrip';
 
 const item = (id: string, kind: string, status: string) => ({ id, kind, title: id, status, blockedBy: 0, unblocks: 0 });
+const report = (unit: string) => ({ unit, lastSeen: '2026-09-23T11:59:30Z', job: null as never, disk: null as never, labels: [] });
 type M = NonNullable<FleetHealth['machines']>[number];
 const machine = (id: string, over: Partial<M> = {}): M => ({
   machine: item(id, 'Machine', 'up'),
@@ -93,7 +94,7 @@ test('a machine card draws its CPU gauge and memory and disk meters, with the wo
   expect(within(card).getByRole('img', { name: 'mkh-pc Disk 48 percent, Healthy' })).toBeInTheDocument();
   expect(card).toHaveTextContent('Watch');
   expect(card).toHaveTextContent('ci-runner');
-  expect(card).toHaveTextContent('1 of 2 runners online.');
+  expect(card).toHaveTextContent('0 of 2 runners online.');
   // Its runners and their queues are listed in the card.
   expect(within(card).getByRole('img', { name: 'r1 0 jobs queued' })).toBeInTheDocument();
 });
@@ -134,7 +135,7 @@ test('IO stands in for disk; a down machine reads Down; a machine with no metric
   const dark = screen.getByRole('region', { name: 'Machine dark' });
   expect(dark).toHaveTextContent('Down');
   expect(dark).toHaveTextContent('No CPU, memory or disk yet');
-  expect(dark).toHaveTextContent('1 of 1 runners online.');
+  expect(dark).toHaveTextContent('0 of 1 runners online.');
   // No metrics still draws the design's gauge and meters, marked not reported.
   expect(within(dark).getByRole('img', { name: 'CPU not reported' })).toBeInTheDocument();
   expect(within(dark).getByRole('img', { name: 'dark Mem not reported' })).toBeInTheDocument();
@@ -149,9 +150,20 @@ test('an unhealthy machine with health still reads by its status; a healthy one 
   expect(screen.getByRole('region', { name: 'Machine fresh' })).toHaveTextContent('0 of 0 runners online.');
 });
 
+test('machine and queue cards exclude stopped and unreported catalogue runners from online counts', () => {
+  const runners = [item('managed', 'Runner', 'busy'), item('historical', 'Runner', 'idle'), item('stopped', 'Runner', 'stopped'), item('offline', 'Runner', 'offline')];
+  const m = machine('host', { runners, runnerState: { managed: report('managed.service'), stopped: report('stopped.service'), offline: report('offline.service') } });
+  render(<FleetStrip cards={fleetToCards(fleet([m]))} />);
+  expect(screen.getByRole('region', { name: 'Machine host' })).toHaveTextContent('1 of 4 runners online');
+  expect(screen.getByRole('region', { name: 'Runner queues' })).toHaveTextContent('1 of 4 online');
+  expect(screen.getByRole('region', { name: 'Runner queues' })).toHaveTextContent('1 unreported');
+  expect(runners[1].status).toBe('idle');
+});
+
 test('the queues card bars each runner, counts who is online and names the offline ones', () => {
   const runners = ['a', 'b', 'c', 'd', 'e', 'f'].map((id, i) => item(id, 'Runner', i === 0 ? 'offline' : 'busy'));
-  const cards = fleetToCards(fleet([machine('m', { runners, queued: { b: 3 } })])).filter((c) => c.type !== 'machine');
+  const runnerState = Object.fromEntries(runners.map((r) => [r.id, report(`${r.id}.service`)]));
+  const cards = fleetToCards(fleet([machine('m', { runners, runnerState, queued: { b: 3 } })])).filter((c) => c.type !== 'machine');
   render(<FleetStrip cards={cards} />);
   const q = screen.getByRole('region', { name: 'Runner queues' });
   expect(q).toHaveTextContent('5 of 6 online');

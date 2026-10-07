@@ -3,8 +3,9 @@ import { useState } from 'react';
 
 import { t } from '../tokens/tokens.stylex';
 import { bp } from '../ui/media.stylex';
-import type { FleetHealth, Item } from '../lib/api';
+import type { FleetHealth, Item, RunnerInfo } from '../lib/api';
 import { ago, statusOf } from '../lib/status';
+import { runnerStatusOf } from '../lib/runnerStatus';
 import { Gauge, LEVEL_TONE, LEVEL_WORD, Meter, level } from '../ui/charts';
 import { Icon } from '../ui/Icon';
 import { IconButton, Status, x } from '../ui/kit';
@@ -18,7 +19,7 @@ import { useTimeLabelClock } from './useMetricFreshnessClock';
 type Machine = FleetHealth['machines'] extends (infer M)[] | null | undefined ? M : never;
 export type FleetCard =
   | { type: 'machine'; id: string; label: string; capabilities: string[]; healthy: boolean; m: Machine }
-  | { type: 'queues'; id: 'runner-queues'; runners: { r: Item; queued: number }[] }
+  | { type: 'queues'; id: 'runner-queues'; runners: { r: Item; info?: RunnerInfo; queued: number }[] }
   | { type: 'pipelines'; id: 'pipelines'; p: FleetHealth['pipelines'] };
 
 // fleetToCards maps the fleet rollup onto strip cards: machines first, then the queues and pipelines.
@@ -26,7 +27,7 @@ export function fleetToCards(f: FleetHealth): FleetCard[] {
   const machines = f.machines ?? [];
   return [
     ...machines.map((m): FleetCard => ({ type: 'machine', id: m.machine.id, label: m.machine.title, capabilities: m.capabilities ?? [], healthy: m.healthy, m })),
-    { type: 'queues', id: 'runner-queues', runners: machines.flatMap((m) => (m.runners ?? []).map((r) => ({ r, queued: m.queued?.[r.id] ?? 0 }))) },
+    { type: 'queues', id: 'runner-queues', runners: machines.flatMap((m) => (m.runners ?? []).map((r) => ({ r, info: m.runnerState?.[r.id], queued: m.queued?.[r.id] ?? 0 }))) },
     { type: 'pipelines', id: 'pipelines', p: f.pipelines },
   ];
 }
@@ -156,7 +157,7 @@ function MachineCard({ c, now }: { c: Extract<FleetCard, { type: 'machine' }>; n
           {/* Its runners and their queues: the runner-queues card, per machine. */}
           {runners.slice(0, 3).map((r) => (
             <span key={r.id} style={{ display: 'contents' }}>
-              <span {...stylex.props(x.mono, x.truncate, r.status === 'offline' && s.bad)} title={`${r.title}: ${statusOf(r).word}`}>
+              <span {...stylex.props(x.mono, x.truncate, r.status === 'offline' && s.bad)} title={`${r.title}: ${runnerStatusOf(r, c.m.runnerState?.[r.id]).word}`}>
                 {r.title.replace(`${c.label}/`, '')}
               </span>
               <Meter value={((c.m.queued?.[r.id] ?? 0) / 4) * 100} label={`${r.title} ${c.m.queued?.[r.id] ?? 0} jobs queued`} flat />
@@ -166,7 +167,7 @@ function MachineCard({ c, now }: { c: Extract<FleetCard, { type: 'machine' }>; n
         </div>
       </div>
       <p {...stylex.props(s.foot)}>
-        {runners.filter((r) => r.status !== 'offline').length} of {runners.length} runners online{runners.length > 3 ? `, ${runners.length - 3} more in Runners` : ''}.
+        {runners.filter((r) => runnerStatusOf(r, c.m.runnerState?.[r.id]).online).length} of {runners.length} runners online{runners.length > 3 ? `, ${runners.length - 3} more in Runners` : ''}.
         {!known.length && (
           <>
             {' '}
@@ -179,7 +180,8 @@ function MachineCard({ c, now }: { c: Extract<FleetCard, { type: 'machine' }>; n
 }
 
 function QueuesCard({ c }: { c: Extract<FleetCard, { type: 'queues' }> }) {
-  const online = c.runners.filter(({ r }) => r.status !== 'offline');
+  const online = c.runners.filter(({ r, info }) => runnerStatusOf(r, info).online);
+  const unreported = c.runners.filter(({ r, info }) => runnerStatusOf(r, info).unreported);
   const offline = c.runners.filter(({ r }) => r.status === 'offline');
   const max = Math.max(4, ...c.runners.map((q) => q.queued));
   return (
@@ -211,6 +213,7 @@ function QueuesCard({ c }: { c: Extract<FleetCard, { type: 'queues' }> }) {
           {offline.map(({ r }) => r.title).join(', ')} offline{c.runners.length > 5 ? `; ${c.runners.length - 5} more in Runners` : ''}.
         </p>
       )}
+      {unreported.length > 0 && <p {...stylex.props(s.foot)}>{unreported.length} unreported.</p>}
     </section>
   );
 }
