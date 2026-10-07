@@ -168,7 +168,8 @@ test('historical unreported runners stay visible without claiming availability o
   const legacy = item('runner/legacy', 'legacy runner', 'idle', 'Runner');
   const stopped = item('agent:stopped', 'stopped runner', 'stopped', 'Runner');
   const state = (unit: string) => ({ unit, lastSeen: '2026-09-23T11:59:30Z', job: null as never, disk: null as never, labels: [] });
-  const m = { ...reported, runners: [...reported.runners!, legacy, stopped], runnerState: { ...reported.runnerState, [stopped.id]: state('stopped.service') } };
+  const historicalState = { ...state('legacy.service'), lastSeen: '', job: { name: 'historical-ci', repo: 'legacy/repo', runId: '17' } };
+  const m = { ...reported, runners: [...reported.runners!, legacy, stopped], runnerState: { ...reported.runnerState, [legacy.id]: historicalState, [stopped.id]: state('stopped.service') } };
   const f = { ...fleet, machines: [m] };
   const open = vi.fn();
   const { rerender } = render(<FleetView kind="Runner" fleet={f} now={NOW} onOpen={open} />);
@@ -178,6 +179,8 @@ test('historical unreported runners stay visible without claiming availability o
   const historical = rows.find((row) => row.textContent?.includes('legacy runner'))!;
   expect(within(historical).getByText('Unreported')).toBeInTheDocument();
   expect(within(historical).getByRole('cell', { name: 'not reported' })).toBeInTheDocument();
+  expect(within(historical).queryByText('legacy/repo')).toBeNull();
+  expect(within(historical).queryByText('historical-ci', { exact: false })).toBeNull();
   const stoppedRow = rows.find((row) => row.textContent?.includes('stopped runner'))!;
   expect(within(stoppedRow).getByText('Stopped')).toBeInTheDocument();
   expect(within(stoppedRow).getByRole('cell', { name: 'no active job' })).toBeInTheDocument();

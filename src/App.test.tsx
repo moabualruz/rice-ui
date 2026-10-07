@@ -1968,7 +1968,7 @@ test('the Runners and Machines screens read the fleet; a runner drawer says why 
                 healthy: true,
                 queued: {},
                 runnerState: {
-                  'agent:mkh-pc-nvme-1': { tier: 'big', pool: 'nvme', labels: [], job: { repo: 'o/r' }, disk: null },
+                  'agent:mkh-pc-nvme-1': { unit: 'nvme-1.service', lastSeen: '2026-09-23T11:59:30Z', tier: 'big', pool: 'nvme', labels: [], job: { repo: 'o/r' }, disk: null },
                   'agent:mkh-pc-2': { unit: 'r2.service', labels: [], job: null, disk: null, offlineReason: 'machine down' },
                 },
                 facts: { os: 'linux', arch: 'amd64', cpuModel: 'Ryzen', cores: 32, memoryBytes: 0, cpuSingle: 1, cpuMulti: 2, disks: [], measuredAt: 't0' },

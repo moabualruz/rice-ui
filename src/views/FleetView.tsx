@@ -388,7 +388,7 @@ function Runners({ fleet, onOpen, selectedId, now }: { fleet: FleetHealth; onOpe
                     </span>
                   </td>
                   <td {...stylex.props(tb.td, tb.hideMd)}>
-                    {info?.job?.name || info?.job?.repo ? (
+                    {!st.unreported && (info?.job?.name || info?.job?.repo) ? (
                       <>
                         <div>{info.job.repo}</div>
                         <div {...stylex.props(tb.t2)}>{[info.job.name, info.job.runId && `run ${info.job.runId}`].filter(Boolean).join(' · ')}</div>
