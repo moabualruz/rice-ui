@@ -21,7 +21,7 @@ const stylexPlugin = stylex.vite({
 // the 10s teardown. Tests need only the transform, not the dev CSS server.
 if (process.env.VITEST) delete stylexPlugin.configureServer;
 
-// StyleX first, React after (to preserve Fast Refresh). See docs/research/06-frontend-stylex.md.
+// StyleX first, React after (to preserve Fast Refresh). See rice-kb:docs/research/06-frontend-stylex.md.
 export default defineConfig({
   plugins: [stylexPlugin, react()],
   // Dev proxy so the SPA talks to the Go binary (REST + MCP) without CORS.
