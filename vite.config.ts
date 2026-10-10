@@ -35,6 +35,9 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // Several CI slots share the host. Vitest otherwise uses every visible CPU
+    // for each job, starving timer-based stream and interaction tests.
+    maxWorkers: process.env.CI ? 4 : undefined,
     // `npm run test:coverage` (web-ci, so `just ci`) fails when any file under src drops below 85%
     // statements. Vitest 4 makes AST-aware V8 remapping the default. Exclude test helpers and generated
     // types (schema.d.ts, via the default *.d.ts).
