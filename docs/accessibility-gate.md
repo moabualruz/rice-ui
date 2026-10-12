@@ -145,6 +145,6 @@ The pool host is shared with protected services and was saturated, so the CI wor
 (`--shard=i/3`, job timeout 45 minutes, because one shard gets the slow axe tests; the eight-shard layout above is superseded and its
 durations stay as the measurement of the test cost); and the heavy jobs run only when their paths changed, decided by the `changes` job
 from `git diff --name-only <before> <sha>` (a new ref or an unreachable base runs everything): `catalog` and `catalog-negative` for
-`packages/web`, `packages/tokens`, `packages/core`, `scripts` and the lockfiles; `desktop-linux` and `desktop-linux-launch` for `apps/desktop`,
+`packages/web`, `packages/tokens`, `packages/core` and the lockfiles; `desktop-linux` and `desktop-linux-launch` for `apps/desktop`,
 `packages/web`, `packages/tokens`, the desktop and virtual display scripts; `pack` for `packages`, `fixtures` and `scripts`. The fast `ci`
 job (lint, types, unit tests, manifest and pin checks) runs on every push. A change to `ci.yml` runs every heavy job.
