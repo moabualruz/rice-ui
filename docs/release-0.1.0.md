@@ -31,10 +31,13 @@ The same tarballs, the four CycloneDX SBOMs and `SHA256SUMS.txt` are attached to
 
 ## Preconditions and what could not be established
 
-- The write policy of `npm-hosted` could not be read: the only credential in OpenBao for Nexus besides the publisher is the postgres password, the publisher
-  role may not read repository settings (404) or users and roles (403), and no admin credential was provided. Version 0.1.0 is treated as immutable.
-- Whether the publish role can delete is inconclusive: a DELETE of a component id that does not exist returned 404 (a role without the privilege might return
-  403 first, but Nexus may also look the id up first). Rollback is by fixing forward (0.1.1) either way.
-- Finding: the hosted repository is readable without credentials on the NetBird network (an anonymous request for the `@moabualruz/rice-ui-core` packument
-  returned 200). "restricted" in `publishConfig.access` is npm's flag and does not make Nexus require a login to read.
-- Optional signature over the digest list (release spec R-5): not done.
+- Write policy (read on 2026-10-12 with the Nexus admin identity from the homelab SOPS vault, REST `GET /service/rest/v1/repositories/npm/hosted/npm-hosted`):
+  before `storage.writePolicy = ALLOW`; after the owner-decided change (`PUT` of the same settings with only that field changed, HTTP 204) `ALLOW_ONCE`,
+  read back as `ALLOW_ONCE`. Published versions are therefore immutable: a component cannot be redeployed. Rollback is fixing forward (0.1.1).
+- Whether the publish role can delete is inconclusive: a DELETE of a component id that does not exist returned 404. Rollback is by fixing forward either way.
+- Anonymous read of `npm-hosted` and `npm-group` inside the private NetBird mesh (an anonymous request for the `@moabualruz/rice-ui-core` packument
+  returns 200) is accepted by the orchestrator under Q42 (private-by-default network exposure): the mesh is the access boundary, and these are
+  build-time libraries. "restricted" in `publishConfig.access` is npm's flag and does not make Nexus require a login to read.
+- Optional signature over the digest list (release spec R-5): deferred. `gen-release-keys.sh --product ui --only archive` writes into the rice-release
+  repository (`keys/ui/minisign.pub`) and the homelab SOPS mirror, outside this repository; the operator runs it and `sign-release.sh` over
+  `SHA256SUMS.txt` when a signed digest list is wanted. Not required by this ticket's gate.
