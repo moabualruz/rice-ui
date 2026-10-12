@@ -1,8 +1,11 @@
-name: Windows evaluation VM smoke (manual)
+name: Windows evaluation VM catalog (manual)
 
 # One bounded job on the self-hosted Windows 11 evaluation VM runner (label windows-x64-eval, mkh-pc, KVM).
-# It builds the Tauri catalog shell, launches it in the interactive session, captures a screenshot and
-# emits a qualification-evidence/v1 record that carries the VM evaluation expiry. No hosted runner is used.
+# It builds the Tauri catalog shell, launches it in the interactive session (the runner is an auto-logon console
+# session, not a service in session 0), captures a screenshot with a not-blank assertion, attaches Playwright to
+# the shell's own WebView2 over the DevTools protocol (connectOverCDP) to run axe-core over every catalog story in
+# 3 themes x 2 modes, and emits a qualification-evidence/v1 record that carries the Windows build, the WebView2
+# runtime version and the VM evaluation expiry. No hosted runner is used (T11).
 on:
   workflow_dispatch:
 
@@ -39,7 +42,7 @@ jobs:
             npm run bundle -w @moabualruz/rice-ui-desktop
           } 2>&1 | tee evidence/build.log
           ls -la apps/desktop/src-tauri/target/release/rice-ui-desktop.exe
-      - name: Launch in the interactive session, screenshot, write the evidence record
+      - name: Launch in the interactive session, assert the window and its content, screenshot
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -47,48 +50,122 @@ jobs:
           "OS: $($os.OsName) $($os.OsVersion) build $($os.OsBuildNumber)"
           "runner channel: $env:RICE_RUNNER_CHANNEL; evaluation expires: $env:RICE_WINDOWS_EVAL_EXPIRES"
           if (-not $env:RICE_WINDOWS_EVAL_EXPIRES) { throw 'RICE_WINDOWS_EVAL_EXPIRES is not set on this runner' }
+          $session = [System.Diagnostics.Process]::GetCurrentProcess().SessionId
+          "job session id: $session; user interactive: $([Environment]::UserInteractive); user: $(whoami)"
+          if ($session -eq 0 -or -not [Environment]::UserInteractive) { throw "the job is not in an interactive desktop session (session $session)" }
+          $wv2 = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction Stop).pv
+          "WebView2 runtime (registry): $wv2"
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type -Namespace Win -Name Native -MemberDefinition '[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r); [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }'
           $exe = (Resolve-Path 'apps\desktop\src-tauri\target\release\rice-ui-desktop.exe').Path
+          $sha = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower()
+          "binary sha256: $sha (prototype exe 6f1f9a15dc613dcdedd4a2ca0008f58ce677cfa034ce14c7262ad9ef1626c1e5, context only)"
           $p = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 15
           $p.Refresh()
           $title = $p.MainWindowTitle
           $exited = $p.HasExited
+          $r = New-Object Win.Native+RECT
+          $haveRect = $false
+          if (-not $exited) { $haveRect = [Win.Native]::GetWindowRect($p.MainWindowHandle, [ref]$r) }
           $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
           $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
           $g = [System.Drawing.Graphics]::FromImage($bmp)
           $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-          $bmp.Save("$PWD\evidence\catalog-windows.png", [System.Drawing.Imaging.ImageFormat]::Png)
-          $g.Dispose(); $bmp.Dispose()
+          $shot = "$PWD\evidence\catalog-windows.png"
+          $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
+          $g.Dispose()
           if (-not $exited) { Stop-Process -Id $p.Id -Force }
-          "window title: $title; exited early: $exited"
-          if ($exited -or $title -ne 'Rice UI Catalog') { throw "catalog did not stay up with its window (title '$title', exited $exited)" }
+          "window title: $title; exited early: $exited; window rect found: $haveRect"
+          if ($exited -or $title -ne 'Rice UI Catalog' -or -not $haveRect) { $bmp.Dispose(); throw "catalog did not stay up with its window (title '$title', exited $exited)" }
+          $x0 = [Math]::Max(0, $r.Left); $y0 = [Math]::Max(0, $r.Top)
+          $x1 = [Math]::Min($bmp.Width, $r.Right); $y1 = [Math]::Min($bmp.Height, $r.Bottom)
+          $counts = @{}
+          $n = 0
+          for ($y = $y0; $y -lt $y1; $y += 5) { for ($x = $x0; $x -lt $x1; $x += 5) { $c = $bmp.GetPixel($x, $y).ToArgb(); $counts[$c] = 1 + [int]$counts[$c]; $n++ } }
+          $bmp.Dispose()
+          $top = ($counts.Values | Measure-Object -Maximum).Maximum
+          $distinct = $counts.Count
+          $share = [Math]::Round($top / [Math]::Max(1, $n), 3)
+          $shotSha = (Get-FileHash -Algorithm SHA256 $shot).Hash.ToLower()
+          "window region ${x0},${y0} to ${x1},${y1}: $n samples, $distinct distinct colors, dominant color share $share"
+          "screenshot sha256: $shotSha"
+          if ($distinct -lt 50 -or $share -gt 0.9) { throw "the window region looks blank (distinct $distinct, dominant share $share)" }
+          Start-Sleep -Seconds 3
+          Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Where-Object { $_.CommandLine -like '*com.moabualruz.riceui.catalog*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+          [ordered]@{
+            artifactSha256     = $sha
+            screenshotSha256   = $shotSha
+            windowDistinctColors = $distinct
+            windowDominantShare  = $share
+            sessionId          = $session
+            webview2Registry   = $wv2
+            osBuild            = "$($os.OsName) $($os.OsVersion) build $($os.OsBuildNumber)"
+          } | ConvertTo-Json | Set-Content -Encoding ascii evidence\launch.json
+      - name: WebView2 accessibility, axe-core in the shell window over the DevTools protocol
+        shell: bash
+        env:
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
+        run: |
+          set -uo pipefail
+          exe=apps/desktop/src-tauri/target/release/rice-ui-desktop.exe
+          cleanup() { taskkill //F //IM rice-ui-desktop.exe //T >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          "$exe" >evidence/webview2-app.log 2>&1 &
+          up=0
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:9222/json/version >evidence/cdp-version.json 2>evidence/cdp-curl.err; then up=1; break; fi
+            sleep 1
+          done
+          if [ "$up" -ne 1 ]; then echo "FAIL: the DevTools endpoint on 9222 did not answer in 60 s"; cat evidence/cdp-curl.err; exit 1; fi
+          cat evidence/cdp-version.json
+          OUT=evidence/webview2-axe.json node apps/desktop/scripts/axe-webview2-cdp.mjs 2>&1 | tee evidence/webview2-axe.log
+          exit "${PIPESTATUS[0]}"
+      - name: Evidence record
+        if: always()
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Test-Path evidence\launch.json)) { throw 'no launch record: an earlier step failed before the launch' }
+          $l = Get-Content evidence\launch.json -Raw | ConvertFrom-Json
+          $axe = $null
+          if (Test-Path evidence\webview2-axe.json) { $axe = Get-Content evidence\webview2-axe.json -Raw | ConvertFrom-Json }
+          $ok = ($env:JOB_STATUS -eq 'success') -and $axe -and ($axe.violations.Count -eq 0) -and ($axe.checked -gt 0)
           $version = ((Get-Content apps\desktop\src-tauri\Cargo.toml) | Where-Object { $_ -match '^version\s*=\s*"([^"]+)"' } | Select-Object -First 1) -replace '^version\s*=\s*"([^"]+)".*$', '$1'
+          $tools = [ordered]@{
+            rustc       = (rustc --version)
+            cargo       = (cargo --version)
+            node        = (node --version)
+            runner      = $env:RUNNER_NAME
+            webview2    = "$($l.webview2Registry) (registry); $(if ($axe) { $axe.webview2Runtime } else { 'not attached' }) (DevTools)"
+            'axe-core'  = $(if ($axe) { $axe.axeVersion } else { 'not run' })
+            playwright  = $(if ($axe) { "playwright-core $($axe.playwrightVersion) connectOverCDP" } else { 'not run' })
+            axeRenders  = $(if ($axe) { "$($axe.checked) of 72 story renders, $($axe.violations.Count) serious or critical" } else { 'not run' })
+            screenshot  = "sha256 $($l.screenshotSha256); $($l.windowDistinctColors) distinct colors in the window region"
+            session     = "interactive auto-logon session $($l.sessionId)"
+          }
           $record = [ordered]@{
             schema           = 'qualification-evidence/v1'
             row              = 'DSK-windows-amd64'
             product          = 'rice-ui'
             version          = $version
-            artifactSha256   = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower()
+            artifactSha256   = $l.artifactSha256
             channel          = 'windows-x64-eval'
             state            = 'hosted'
             execution        = 'native'
-            toolVersions     = [ordered]@{
-              rustc  = (rustc --version)
-              cargo  = (cargo --version)
-              node   = (node --version)
-              runner = $env:RUNNER_NAME
-            }
-            osBuild          = "$($os.OsName) $($os.OsVersion) build $($os.OsBuildNumber)"
+            toolVersions     = $tools
+            osBuild          = $l.osBuild
             startedAt        = $env:STARTED_AT
             endedAt          = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-            exitStatus       = 0
+            exitStatus       = $(if ($ok) { 0 } else { 1 })
             logDigest        = (Get-FileHash -Algorithm SHA256 evidence\build.log).Hash.ToLower()
             retainedLocation = "github-actions-artifact:windows-eval-smoke/run-$env:GITHUB_RUN_ID"
             vmExpiry         = $env:RICE_WINDOWS_EVAL_EXPIRES.Substring(0, 10)
           }
           $record | ConvertTo-Json -Depth 4 | Set-Content -Encoding ascii evidence\evidence-DSK-windows-amd64.json
           Get-Content evidence\evidence-DSK-windows-amd64.json
+        env:
+          JOB_STATUS: ${{ job.status }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
