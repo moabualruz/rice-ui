@@ -226,3 +226,19 @@ Local, 2026-10-12, same devices and harness as the qualification section above (
 Android result: 16 PASS, 0 FAIL in `android-scenarios.log` (the harness is flaky: earlier full runs the same day lost an activation gesture, overlapped by my own mistake, or hit a parse artifact of the TalkBack log, which is kept as `android-scenarios-run1-harness-parse-flake.log`; the passing log is a clean single run on the final code). iOS result: VoiceOver focus order and dialog checks PASS (`ios-scenarios-run1-s1-s2.log`), rows, text size and clipping PASS (`ios-scenarios-s3-s5.log`); the XCUITest audit at the largest size reports 0 issues and at the default size still reports 10 "Potentially inaccessible text" issues with the dialog open (`ios-audit-default.txt`, unchanged, owned by ticket 16). Scope is unchanged: VoiceOver evidence is focus targets only, not spoken output, and a TalkBack claim covers one emulator image and one TalkBack build.
 
 Not fixed by this work (still open in their tickets): the LineChart image role and fixed-size axis labels (ticket 20), the element-level cause of the dialog audit issues (ticket 16), row and column position spoken by TalkBack and the row composition decision (ticket 18), VoiceOver activation and focus return (ticket 25).
+
+## Vitest 5 versus 4.1 (ticket rice-ui-v1/10, conflict C-4)
+
+Decision: keep Vitest 4.1.x (`^4.1.11`, installed 4.1.11) for now. Date 2026-10-12, this MacBook (Apple Silicon, Node 24.18.0), Vite 8.3.4, Storybook 10.6.1.
+
+Method. Two clean clones of the repository at the same commit, each with its own `npm ci`; the second only has `vitest` and `@vitest/coverage-v8` raised to 5.0.4 (then to 5.0.3, the version the ticket names) in the tokens, core and web packages. The commands are the packages' own: `vitest run` for tokens and `vitest run --coverage` for core and web, wall clock from `node -p Date.now()` around each command (process start included), alternating 4.x and 5.x within each round, 7 rounds, medians. The host was busy with other work (load average 15 minute: 32), so the numbers are indicative, not a benchmark.
+
+| Package | Tests | 4.1.11 median | 5.0.4 median | 5.0.3 median |
+| --- | --- | --- | --- | --- |
+| tokens | 223 | 476 ms | 434 ms | 466 ms (4.1.11: 485 ms) |
+| core (with coverage) | 98 | 2086 ms | 2054 ms | 2076 ms (4.1.11: 2090 ms) |
+| web (with coverage) | 40 | 1730 ms | 1507 ms | 1671 ms (4.1.11: 1658 ms) |
+
+Other facts. All three versions pass all tests with no config change; coverage tables are identical (core 95.12 percent statements overall, sse.ts 94.77, useLive.ts 91, client.ts 100); `npm ls` shows no peer warning; Vitest 5.0.3 needs Node `^22.12.0 || ^24.0.0 || >=26.0.0` and Vite `^6.4 || ^7 || ^8`, which this repository meets; Storybook's `@storybook/addon-vitest` 10.6.1 accepts `^3 || ^4 || ^5` but this repository does not use that addon (the catalog is checked by Playwright and axe), so Storybook gives no reason to move. 5.0.4 was published the same morning (2026-10-12T09:47Z); 5.0.3 on 2026-09-30.
+
+Reason. No measured benefit (differences between 0 and 9 percent, inside the noise of a loaded host, and 5.0.3 shows none), no feature this repository needs, and a new major whose latest patch is hours old. Revisit when the Storybook Vitest addon or browser mode is adopted, when 4.x stops receiving fixes, or at the next dependency window. The swap itself is mechanical (three `package.json` lines and the lockfile).
