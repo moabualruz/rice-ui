@@ -15,7 +15,9 @@
       "!packages/tokens/src/tokens.stylex.ts",
       "!packages/tokens/design",
       "!packages/core/test/fixtures/items.paths.ts",
-      "!scripts/fixtures"
+      "!scripts/fixtures",
+      "!packages/web/manifest/components",
+      "!packages/web/src/manifest"
     ]
   },
   "formatter": {

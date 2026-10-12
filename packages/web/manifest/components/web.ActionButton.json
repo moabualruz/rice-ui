@@ -1,0 +1,63 @@
+{
+  "name": "ActionButton",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "ActionButton"
+  ],
+  "summary": "The accessible button: React Aria Components behavior on StyleX tokens, with default, primary, ghost and danger variants.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use Button from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:Button"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "button",
+    "name": "Required: visible text children or aria-label.",
+    "keyboard": [
+      "Enter or Space activates",
+      "Tab moves focus"
+    ],
+    "evidence": [
+      "packages/web/src/aria/ActionButton.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/aria/ActionButton.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/aria/ActionButton.test.tsx"
+  ]
+}

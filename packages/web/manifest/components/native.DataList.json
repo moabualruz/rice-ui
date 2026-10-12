@@ -1,0 +1,65 @@
+{
+  "name": "DataList",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "DataList",
+    "dataListFeatures",
+    "listColumnHelper"
+  ],
+  "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is DataTable from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:DataTable"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is DataTable from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:DataTable"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@shopify/flash-list",
+      "version": "2.0.2",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@tanstack/react-table",
+      "version": "9.2.8",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "table (container as props), rows and cells",
+    "name": "Required: accessibilityLabel.",
+    "keyboard": [
+      "Touch: tap a header to sort"
+    ],
+    "evidence": [
+      "packages/native/src/DataList.test.tsx",
+      "packages/native/src/DataList.order.test.tsx",
+      "apps/native-playground/.maestro/smoke.yaml",
+      "docs/prototype-results.md"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/DataList.test.tsx",
+    "packages/native/src/DataList.order.test.tsx"
+  ]
+}

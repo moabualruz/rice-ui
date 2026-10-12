@@ -1,0 +1,41 @@
+{
+  "name": "ChartHelpers",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "utility",
+  "symbols": [
+    "DEFAULT_LEVEL_WORDS",
+    "DEFAULT_THRESHOLDS",
+    "level",
+    "nice"
+  ],
+  "summary": "Pure helpers for charts: threshold levels with their default words, and nice axis maxima.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Pure functions; native charts will share them when they move to core (ticket 20)."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [],
+  "accessibility": {
+    "role": null,
+    "name": "Not rendered.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/ui/charts.test.tsx",
+      "packages/web/src/ui/plots.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/web/src/ui/charts.test.tsx",
+    "packages/web/src/ui/plots.test.tsx"
+  ]
+}

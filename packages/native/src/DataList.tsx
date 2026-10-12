@@ -30,6 +30,8 @@ export type DataListColumns<T extends object> = ColumnDef<typeof dataListFeature
 
 export type DataListProps<T extends object> = {
   accessibilityLabel: string;
+  // emptyLabel is shown when there are no rows; the English default is replaced by the product's own words.
+  emptyLabel?: string;
   data: T[];
   columns: DataListColumns<T>;
   getRowId: (row: T) => string;
@@ -39,7 +41,7 @@ export type DataListProps<T extends object> = {
 
 const noSorting: SortingState = [];
 
-export function DataList<T extends object>({ data, columns, getRowId, initialSorting = noSorting, accessibilityLabel, testID }: DataListProps<T>) {
+export function DataList<T extends object>({ data, columns, getRowId, initialSorting = noSorting, accessibilityLabel, emptyLabel = 'No rows', testID }: DataListProps<T>) {
   const t = useTheme();
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const table = useTable({ features: dataListFeatures, columns, data, getRowId, state: { sorting }, onSortingChange: setSorting });
@@ -87,7 +89,7 @@ export function DataList<T extends object>({ data, columns, getRowId, initialSor
             ))}
           </View>
         )}
-        ListEmptyComponent={<Text style={{ color: t.fg3, padding: t.sp8, textAlign: 'center' }}>No rows</Text>}
+        ListEmptyComponent={<Text style={{ color: t.fg3, padding: t.sp8, textAlign: 'center' }}>{emptyLabel}</Text>}
       />
     </View>
   );

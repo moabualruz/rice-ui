@@ -1,0 +1,44 @@
+{
+  "name": "Icon",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Icon",
+    "IconSprite"
+  ],
+  "summary": "The SVG icon sprite and the Icon that draws one symbol by id; decorative unless wrapped by a named control.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Native uses react-native-svg symbols per component (ticket 18)."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Decorative (aria-hidden); the surrounding control carries the name.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/ui/kit.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/web/src/ui/kit.test.tsx"
+  ]
+}

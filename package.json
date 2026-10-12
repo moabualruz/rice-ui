@@ -23,10 +23,14 @@
     "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run build",
     "check:pins": "node scripts/check-pins.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
-    "probe:uiscene": "bash scripts/probe-uiscene.sh"
+    "probe:uiscene": "bash scripts/probe-uiscene.sh",
+    "gen:manifest": "node scripts/manifest.mjs gen",
+    "check:manifest": "node scripts/manifest.mjs check",
+    "check:conventions": "node scripts/check-conventions.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
+    "ajv": "8.20.0",
     "typescript": "^5.9.3"
   },
   "overrides": {

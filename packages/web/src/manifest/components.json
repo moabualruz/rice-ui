@@ -1,0 +1,1391 @@
+{
+  "$schema": "../../manifest/components.schema.json",
+  "schemaVersion": 1,
+  "components": [
+    {
+      "name": "Button",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Button"
+      ],
+      "summary": "The Pressable button with default, primary, ghost and danger variants on the native token object.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ActionButton"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ActionButton"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button",
+        "name": "Required: text children or accessibilityLabel.",
+        "keyboard": [
+          "Hardware keyboard: Enter or Space activates",
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/Button.test.tsx",
+          "apps/native-playground/.maestro/smoke.yaml",
+          "docs/prototype-results.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/Button.test.tsx"
+      ]
+    },
+    {
+      "name": "DataList",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "DataList",
+        "dataListFeatures",
+        "listColumnHelper"
+      ],
+      "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DataTable from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DataTable"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DataTable from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DataTable"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@shopify/flash-list",
+          "version": "2.0.2",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@tanstack/react-table",
+          "version": "9.2.8",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "table (container as props), rows and cells",
+        "name": "Required: accessibilityLabel.",
+        "keyboard": [
+          "Touch: tap a header to sort"
+        ],
+        "evidence": [
+          "packages/native/src/DataList.test.tsx",
+          "packages/native/src/DataList.order.test.tsx",
+          "apps/native-playground/.maestro/smoke.yaml",
+          "docs/prototype-results.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/DataList.test.tsx",
+        "packages/native/src/DataList.order.test.tsx"
+      ]
+    },
+    {
+      "name": "Dialog",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Dialog"
+      ],
+      "summary": "A Modal dialog with a heading, actions and an accessible dismiss.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Dialog from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Dialog"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Dialog from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Dialog"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "dialog",
+        "name": "Required: title.",
+        "keyboard": [
+          "Back or Escape dismisses",
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/Dialog.test.tsx",
+          "apps/native-playground/.maestro/smoke.yaml",
+          "docs/prototype-results.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/Dialog.test.tsx"
+      ]
+    },
+    {
+      "name": "LineChart",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "LineChart"
+      ],
+      "summary": "A single-series SVG line chart on react-native-svg with a text summary.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LineChart from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LineChart"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LineChart from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LineChart"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "img",
+        "name": "Required: accessibilityLabel.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/LineChart.test.tsx",
+          "apps/native-playground/.maestro/smoke.yaml",
+          "docs/prototype-results.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/LineChart.test.tsx"
+      ]
+    },
+    {
+      "name": "ThemeProvider",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "provider",
+      "symbols": [
+        "ThemeProvider",
+        "useReduceMotion",
+        "useTheme"
+      ],
+      "summary": "Provides the native token object for a theme and mode, follows the system reduce-motion setting and exposes it.",
+      "platforms": {
+        "web": {
+          "status": "unavailable",
+          "reason": "Web themes switch with the data-theme and data-mode attributes."
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "unavailable",
+          "reason": "Tauri runs the web bundle."
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not rendered.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/theme.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/theme.test.tsx",
+        "packages/native/src/Button.test.tsx"
+      ]
+    },
+    {
+      "name": "ActionButton",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "ActionButton"
+      ],
+      "summary": "The accessible button: React Aria Components behavior on StyleX tokens, with default, primary, ghost and danger variants.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Button from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Button"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "button",
+        "name": "Required: visible text children or aria-label.",
+        "keyboard": [
+          "Enter or Space activates",
+          "Tab moves focus"
+        ],
+        "evidence": [
+          "packages/web/src/aria/ActionButton.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/aria/ActionButton.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/aria/ActionButton.test.tsx"
+      ]
+    },
+    {
+      "name": "Badge",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Badge"
+      ],
+      "summary": "A small labelled chip; with a tone it draws that tone glyph, so color is never the only cue.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 19)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not interactive; its text is its name; the glyph is aria-hidden.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "BarChart",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "BarChart"
+      ],
+      "summary": "A bar chart with labelled axes; every bar carries its value in text or an accessible name.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 20)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "img",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/charts.test.tsx",
+          "packages/web/src/ui/plots.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/charts.test.tsx",
+        "packages/web/src/ui/plots.test.tsx"
+      ]
+    },
+    {
+      "name": "Button",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Button"
+      ],
+      "summary": "The kit button (.btn): default, primary, ghost and danger variants, small size, on the generated tokens.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Button from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Button"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button",
+        "name": "Required: visible text children or aria-label.",
+        "keyboard": [
+          "Enter or Space activates",
+          "Tab moves focus"
+        ],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "ChartHelpers",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "utility",
+      "symbols": [
+        "DEFAULT_LEVEL_WORDS",
+        "DEFAULT_THRESHOLDS",
+        "level",
+        "nice"
+      ],
+      "summary": "Pure helpers for charts: threshold levels with their default words, and nice axis maxima.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Pure functions; native charts will share them when they move to core (ticket 20)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [],
+      "accessibility": {
+        "role": null,
+        "name": "Not rendered.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/charts.test.tsx",
+          "packages/web/src/ui/plots.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/charts.test.tsx",
+        "packages/web/src/ui/plots.test.tsx"
+      ]
+    },
+    {
+      "name": "DataTable",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "DataTable",
+        "columnHelper",
+        "dataTableFeatures"
+      ],
+      "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort and arrow-key navigation.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use DataList from @moabualruz/rice-ui-native (a list, not a grid).",
+          "counterpart": "@moabualruz/rice-ui-native:DataList"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@tanstack/react-table",
+          "version": "9.2.8",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "grid",
+        "name": "Required: the label prop names the grid.",
+        "keyboard": [
+          "Arrow keys move between cells",
+          "Enter or Space on a sortable header sorts",
+          "Tab leaves the grid"
+        ],
+        "evidence": [
+          "packages/web/src/aria/DataTable.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/aria/DataTable.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/aria/DataTable.test.tsx"
+      ]
+    },
+    {
+      "name": "Dialog",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Dialog"
+      ],
+      "summary": "The accessible modal: role dialog or alertdialog named by its heading, focus trap, Escape and outside press dismissal, focus return.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Dialog from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Dialog"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "dialog or alertdialog",
+        "name": "Required: the title prop becomes the heading that names the dialog.",
+        "keyboard": [
+          "Tab and Shift+Tab stay inside",
+          "Escape closes",
+          "Focus returns to the trigger"
+        ],
+        "evidence": [
+          "packages/web/src/aria/Dialog.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/aria/Dialog.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/aria/Dialog.test.tsx"
+      ]
+    },
+    {
+      "name": "Empty",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Empty"
+      ],
+      "summary": "The empty state: icon, title, scoped explanation and an optional action; the bad variant is an alert.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 18)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alert when bad",
+        "name": "Required: title.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "Failed",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Failed"
+      ],
+      "summary": "A request failure as a readable Empty with a retry; the words come from the labels prop.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 18)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alert",
+        "name": "The title is built from the what prop.",
+        "keyboard": [
+          "Enter or Space on the retry button"
+        ],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "Gauge",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Gauge"
+      ],
+      "summary": "A radial gauge with a threshold mark; the value and level word are text.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 20)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "img",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/charts.test.tsx",
+          "packages/web/src/ui/plots.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/charts.test.tsx",
+        "packages/web/src/ui/plots.test.tsx"
+      ]
+    },
+    {
+      "name": "Hints",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Hints"
+      ],
+      "summary": "The keyboard shortcut row: each hint is its keys then what they do; the group label is a prop.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "No hover or keyboard shortcuts on touch; native uses long-press hints where needed."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "group",
+        "name": "The label prop (English default Keyboard shortcuts).",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "Icon",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Icon",
+        "IconSprite"
+      ],
+      "summary": "The SVG icon sprite and the Icon that draws one symbol by id; decorative unless wrapped by a named control.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Native uses react-native-svg symbols per component (ticket 18)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Decorative (aria-hidden); the surrounding control carries the name.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "IconButton",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "IconButton"
+      ],
+      "summary": "An icon-only button; the label prop is required (a type test enforces it) and becomes aria-label and title.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 18)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button",
+        "name": "Required by type: label.",
+        "keyboard": [
+          "Enter or Space activates",
+          "Tab moves focus"
+        ],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "Kbd",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Kbd"
+      ],
+      "summary": "A key cap for shortcut hints; outlined when it sits inside a button.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Hardware keyboards are the only keyboard on mobile; shortcut hints are not shown there."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not interactive; the key text is its name.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "Legend",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Legend",
+        "LegendItem",
+        "LegendTitle"
+      ],
+      "summary": "A chart or table legend: a caps title then swatches, each a mark and its meaning.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 20)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "group",
+        "name": "Required: the label prop names the group.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "LineChart",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "LineChart"
+      ],
+      "summary": "A multi-series SVG line chart with labelled axes and a text summary.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "A react-native-svg LineChart exists in @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:LineChart"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "img",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/charts.test.tsx",
+          "packages/web/src/ui/plots.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/charts.test.tsx",
+        "packages/web/src/ui/plots.test.tsx"
+      ]
+    },
+    {
+      "name": "Meter",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Meter"
+      ],
+      "summary": "A horizontal meter bar with a level word, exposed as an image named by its label.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 20)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "img",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/charts.test.tsx",
+          "packages/web/src/ui/plots.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/charts.test.tsx",
+        "packages/web/src/ui/plots.test.tsx"
+      ]
+    },
+    {
+      "name": "Seg",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Seg"
+      ],
+      "summary": "A segmented filter: a labelled group of toggle buttons with an optional count each.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 18)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "group of buttons with aria-pressed",
+        "name": "Required: the label prop names the group.",
+        "keyboard": [
+          "Tab to each option",
+          "Enter or Space selects"
+        ],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "Skeleton",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Skeleton"
+      ],
+      "summary": "The loading state: placeholder bars announced as a status.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 18)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "status",
+        "name": "The label prop (English default Loading).",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "Spark",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Spark"
+      ],
+      "summary": "A sparkline for dense tables; decorative next to its number.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 20)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Decorative; the adjacent number carries the meaning.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/charts.test.tsx",
+          "packages/web/src/ui/plots.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/charts.test.tsx",
+        "packages/web/src/ui/plots.test.tsx"
+      ]
+    },
+    {
+      "name": "Status",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Status"
+      ],
+      "summary": "A status mark: shape plus color plus the product word, with an optional reason.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 19)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not interactive; the word is its name.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "Styles",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "style",
+      "symbols": [
+        "tb",
+        "x",
+        "bp"
+      ],
+      "summary": "Shared StyleX style objects (table, text helpers) and the breakpoint constants, all on tokens.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "StyleX is web only; native styles come from the token object."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not rendered.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    },
+    {
+      "name": "useMedia",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "hook",
+      "symbols": [
+        "useMedia"
+      ],
+      "summary": "Subscribes to a CSS media query.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Native uses useWindowDimensions."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [],
+      "accessibility": {
+        "role": null,
+        "name": "Not rendered.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/useMedia.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/useMedia.test.ts"
+      ]
+    },
+    {
+      "name": "ViewHead",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "ViewHead"
+      ],
+      "summary": "A view heading: the h1, a one-line summary and the view actions.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Native screens use the navigation header (ticket 17)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "heading level 1",
+        "name": "Required: title.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    }
+  ]
+}

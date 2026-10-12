@@ -28,3 +28,9 @@ test('a non-sortable header is disabled and an empty list shows the empty state'
   expect(screen.getByRole('columnheader', { name: 'Open' })).toBeDisabled();
   expect(screen.getByText('No rows')).toBeOnTheScreen();
 });
+
+test('the empty state words come from the emptyLabel prop', async () => {
+  await render(<DataList accessibilityLabel="Runs" data={[]} columns={columns} getRowId={(r) => r.id} emptyLabel="Keine Zeilen" />);
+  expect(screen.getByText('Keine Zeilen')).toBeOnTheScreen();
+  expect(screen.queryByText('No rows')).toBeNull();
+});

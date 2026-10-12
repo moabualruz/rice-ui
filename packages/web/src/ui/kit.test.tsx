@@ -163,3 +163,27 @@ test('Badge draws a non-color indicator for every tone, and each tone has its ow
   expect(screen.getByText('No tone').querySelector('[data-glyph]')).toBeNull();
   expect(container.querySelectorAll('[data-glyph]')).toHaveLength(TONES.length);
 });
+
+test('user-visible words come from props: Failed and Hints take labels with English defaults', () => {
+  render(
+    <>
+      <Failed what="die Liste" error="Error: 503" retry={() => undefined} labels={{ title: (what) => `${what} konnte nicht geladen werden`, retry: 'Noch einmal' }} />
+      <Hints items={[[['G'], 'weiter']]} label="Tastenkürzel" />
+    </>,
+  );
+  expect(screen.getByRole('alert')).toHaveTextContent('die Liste konnte nicht geladen werden');
+  expect(screen.getByRole('button', { name: 'Noch einmal' })).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: 'Tastenkürzel' })).toBeInTheDocument();
+  expect(screen.queryByText('Try again')).toBeNull();
+});
+
+// The compile-time half of the accessible-name convention runs in `tsc --noEmit` (npm run typecheck): an
+// icon-only control must be given its name, so these @ts-expect-error lines fail the build if they compile.
+function iconOnlyControlsNeedAName() {
+  // @ts-expect-error IconButton has no visible text, so label is required
+  <IconButton icon="i-x" />;
+  // @ts-expect-error label must be a string
+  <IconButton icon="i-x" label={undefined} />;
+  <IconButton icon="i-x" label="Close" />;
+}
+void iconOnlyControlsNeedAName;

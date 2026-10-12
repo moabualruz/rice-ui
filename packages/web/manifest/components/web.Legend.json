@@ -1,0 +1,45 @@
+{
+  "name": "Legend",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Legend",
+    "LegendItem",
+    "LegendTitle"
+  ],
+  "summary": "A chart or table legend: a caps title then swatches, each a mark and its meaning.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet (roadmap ticket 20)."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "group",
+    "name": "Required: the label prop names the group.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/ui/kit.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/web/src/ui/kit.test.tsx"
+  ]
+}

@@ -11,10 +11,14 @@ Packages (npm workspaces, scope `@moabualruz`):
 
 - `packages/tokens` (`@moabualruz/rice-ui-tokens`): one token source (`design/tokens.css`) generates
   `themes.css`, `tokens.stylex.ts` and the plain `values.ts` for React Native. Run `npm run gen:tokens`
-  after editing the source; the parity test fails while outputs drift.
+  after editing the source; the parity test fails while outputs drift. The token contract (owner, new roles,
+  the contrast gate and its `@contrast` pair list, forced colors, reduced motion, tone glyphs, bundled fonts)
+  is in `packages/tokens/README.md`; `scripts/diff-observe-tokens.sh <observe-checkout>` prints the drift
+  against Observe's copy.
 - `packages/web` (`@moabualruz/rice-ui-web`): StyleX primitives, charts and icons.
 - `packages/core` (`@moabualruz/rice-ui-core`): `createProductClient<Paths>()` over openapi-fetch,
-  `useLoad`. It carries no product API types; each product binds its own generated paths.
+  `useLoad`, the fetch-based SSE `subscribe` and `useLive`. It carries no product API types; each product
+  binds its own generated paths. See `packages/core/README.md`.
 - `packages/native` (`@moabualruz/rice-ui-native`): React Native Button, Dialog, FlashList data list and SVG line chart on the native token object; source-consumed by Metro; jest-expo tests.
 - `apps/native-playground`: Expo SDK 57 / React Native 0.86 app (no EAS). `apps/desktop`: Tauri 2 shell around the Storybook catalog build.
 - `docs/prototype-results.md`: per-target results of the cross-platform prototype (ticket 05); `docs/prototype-evidence/` holds its screenshots.
@@ -44,6 +48,22 @@ Packages (npm workspaces, scope `@moabualruz`):
 - Never commit credentials. Nexus auth stays in the user-level `~/.npmrc` or the environment. The
   repository `.npmrc` only maps `@moabualruz:registry` to the Nexus npm-hosted repository on mkh-pc.
   Nothing is published from this repository until a ticket authorizes it.
+
+## Component contract
+
+Every exported component has a metadata file in `packages/web/manifest/components/` (name, package,
+exported symbols, per-platform availability `available | fallback | unavailable` with a reason, base
+library with version and license, role, accessible name, keyboard behavior, stories, tests and evidence
+paths). `npm run gen:manifest` builds `packages/web/src/manifest/components.json` (shipped in the web
+tarball, rendered by the catalog page "Docs/Platform availability"). `npm run check:manifest` (CI, `ci`
+job) fails when an exported value symbol of the web or native index has no entry, a referenced file is
+missing, a base library's installed version or license differs from the entry or falls outside the
+allow-list (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, OFL-1.1; MPL-2.0 only for dev-scope axe-core),
+platform claims contradict the package, or the committed `components.json` drifted.
+`npm run check:conventions` scans the web and native sources for color literals, `dangerouslySetInnerHTML`,
+physical style properties and hard-coded user-visible strings (a heuristic; limits in the script header; an
+exemption is `convention-ok: <reason>` on or above the line). Icon-only controls require a name by type
+(`IconButton` needs `label`, enforced by `tsc`). User-visible words are props with English defaults.
 
 ## Pinned React and React Native
 

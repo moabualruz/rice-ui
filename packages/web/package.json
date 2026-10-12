@@ -11,10 +11,12 @@
       "types": "./dist/types/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./stylex.css": "./dist/assets/stylex.css"
+    "./stylex.css": "./dist/assets/stylex.css",
+    "./components.json": "./src/manifest/components.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "src/manifest/components.json"
   ],
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json",

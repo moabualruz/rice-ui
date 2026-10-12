@@ -46,6 +46,13 @@ jobs:
           npm run check:pins
           npm run test:scripts
 
+      - name: Component contract (manifest, licenses, conventions)
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run check:manifest
+          npm run check:conventions
+
       - name: Build packages
         shell: bash
         run: npm run build

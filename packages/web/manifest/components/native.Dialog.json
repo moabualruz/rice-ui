@@ -1,0 +1,50 @@
+{
+  "name": "Dialog",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "Dialog"
+  ],
+  "summary": "A Modal dialog with a heading, actions and an accessible dismiss.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Dialog from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Dialog"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Dialog from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Dialog"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "dialog",
+    "name": "Required: title.",
+    "keyboard": [
+      "Back or Escape dismisses",
+      "Touch: tap"
+    ],
+    "evidence": [
+      "packages/native/src/Dialog.test.tsx",
+      "apps/native-playground/.maestro/smoke.yaml",
+      "docs/prototype-results.md"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/Dialog.test.tsx"
+  ]
+}

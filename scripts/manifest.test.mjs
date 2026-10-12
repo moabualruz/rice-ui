@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { buildManifest, checkManifest, exportedValues, loadEntries, OUTPUT_PATH, render } from './manifest.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const script = fileURLToPath(new URL('./manifest.mjs', import.meta.url));
+const real = loadEntries(root);
+const exportsOf = {
+  '@moabualruz/rice-ui-web': real.filter((e) => e.entry.package === '@moabualruz/rice-ui-web').flatMap((e) => e.entry.symbols),
+  '@moabualruz/rice-ui-native': real.filter((e) => e.entry.package === '@moabualruz/rice-ui-native').flatMap((e) => e.entry.symbols),
+};
+const clone = (value) => structuredClone(value);
+// check runs the checker over modified entries with the committed manifest regenerated from them, so a seeded
+// fault is the only thing that can fail.
+function check(mutate, options = {}) {
+  const entries = clone(real);
+  mutate(entries);
+  return checkManifest(root, { exports: options.exports ?? exportsOf, entries, committed: render(buildManifest(entries)), lookup: options.lookup });
+}
+const named = (entries, name, pkg = '@moabualruz/rice-ui-web') => entries.find((e) => e.entry.name === name && e.entry.package === pkg).entry;
+
+test('the repository manifest is sound against the real package indexes, licenses and files', () => {
+  assert.deepEqual(checkManifest(root), []);
+});
+
+test('entries exist for every current export named by the ticket', () => {
+  const web = exportedValues(join(root, 'packages/web/src/index.ts'));
+  const native = exportedValues(join(root, 'packages/native/src/index.ts'));
+  for (const name of ['ActionButton', 'Dialog', 'DataTable', 'Button', 'IconButton', 'Status', 'Badge', 'Gauge', 'LineChart', 'BarChart', 'Spark', 'Icon'])
+    assert.ok(web.includes(name), name);
+  for (const name of ['Button', 'Dialog', 'DataList', 'LineChart', 'ThemeProvider']) assert.ok(native.includes(name), name);
+  assert.ok(!web.includes('ActionButtonProps'), 'type-only exports are not value symbols');
+  const manifest = JSON.parse(readFileSync(join(root, OUTPUT_PATH), 'utf8'));
+  const covered = (pkg) => new Set(manifest.components.filter((c) => c.package === pkg).flatMap((c) => c.symbols));
+  for (const name of web) assert.ok(covered('@moabualruz/rice-ui-web').has(name), `web ${name}`);
+  for (const name of native) assert.ok(covered('@moabualruz/rice-ui-native').has(name), `native ${name}`);
+});
+
+test('an exported symbol with no entry fails, and so does an entry naming a symbol that is not exported', () => {
+  const missing = checkManifest(root, { exports: { ...exportsOf, '@moabualruz/rice-ui-web': [...exportsOf['@moabualruz/rice-ui-web'], 'Tooltip'] } });
+  assert.ok(
+    missing.some((p) => p.includes('exported symbol Tooltip has no manifest entry')),
+    missing.join('\n'),
+  );
+  const stale = check((entries) => named(entries, 'Kbd').symbols.push('Ghost'));
+  assert.ok(
+    stale.some((p) => p.includes('names Ghost, which the package index does not export')),
+    stale.join('\n'),
+  );
+});
+
+test('a license outside the allow-list fails; MPL-2.0 passes only for a dev-scope library', () => {
+  const gpl = check((entries) => (named(entries, 'ActionButton').base[0].license = 'GPL-3.0-only'), {
+    lookup: (name) => ({ version: named(clone(real), 'ActionButton').base.find((b) => b.name === name)?.version, license: 'GPL-3.0-only' }),
+  });
+  assert.ok(
+    gpl.some((p) => p.includes('outside the allow-list')),
+    gpl.join('\n'),
+  );
+
+  const lookup = (license) => (name) => {
+    const lib = real.flatMap((e) => e.entry.base).find((b) => b.name === name);
+    return { version: lib.version, license };
+  };
+  const mplRuntime = check((entries) => (named(entries, 'ActionButton').base[0].license = 'MPL-2.0'), { lookup: lookup('MPL-2.0') });
+  assert.ok(
+    mplRuntime.some((p) => p.includes('react-aria-components') && p.includes('outside the allow-list')),
+    mplRuntime.join('\n'),
+  );
+  const mplDev = check(() => {}, {
+    lookup: (name) => ({
+      version: real.flatMap((e) => e.entry.base).find((b) => b.name === name).version,
+      license: real.flatMap((e) => e.entry.base).find((b) => b.name === name).license,
+    }),
+  });
+  assert.deepEqual(mplDev, [], 'axe-core is dev scope with MPL-2.0');
+});
+
+test('a declared version or license that differs from the installed package fails; a missing package fails', () => {
+  const entries = (e) => named(e, 'Dialog').base;
+  const wrongVersion = check((e) => (entries(e)[0].version = '9.9.9'));
+  assert.ok(
+    wrongVersion.some((p) => p.includes('is 1.22.1 when installed, the manifest says 9.9.9')),
+    wrongVersion.join('\n'),
+  );
+  const wrongLicense = check((e) => (entries(e)[0].license = 'MIT'));
+  assert.ok(
+    wrongLicense.some((p) => p.includes('declares license Apache-2.0, the manifest says MIT')),
+    wrongLicense.join('\n'),
+  );
+  const missing = check(() => {}, { lookup: () => undefined });
+  assert.ok(
+    missing.some((p) => p.includes('is not installed')),
+    missing.join('\n'),
+  );
+});
+
+test('missing story, test and evidence paths fail, and a component needs a test', () => {
+  const gone = check((e) => {
+    const a = named(e, 'ActionButton');
+    a.stories.push('packages/web/src/aria/Nope.stories.tsx');
+    a.tests.push('packages/web/src/aria/Nope.test.tsx');
+    a.accessibility.evidence.push('docs/nothing-here.md');
+  });
+  for (const path of ['Nope.stories.tsx', 'Nope.test.tsx', 'docs/nothing-here.md'])
+    assert.ok(
+      gone.some((p) => p.includes(path)),
+      path,
+    );
+  const noTest = check((e) => (named(e, 'Kbd').tests = []));
+  assert.ok(
+    noTest.some((p) => p.includes('a component needs at least one test')),
+    noTest.join('\n'),
+  );
+});
+
+test('schema violations fail: unknown property, fallback without a reason, bad package, bad version', () => {
+  const extra = check((e) => (named(e, 'Kbd').surprise = true));
+  assert.ok(
+    extra.some((p) => p.includes('schema:') && p.includes('must NOT have additional properties')),
+    extra.join('\n'),
+  );
+  const noReason = check((e) => (named(e, 'Kbd').platforms.native = { status: 'fallback' }));
+  assert.ok(
+    noReason.some((p) => p.includes("must have required property 'reason'")),
+    noReason.join('\n'),
+  );
+  const badPackage = check((e) => (named(e, 'Kbd').package = '@other/ui'));
+  assert.ok(
+    badPackage.some((p) => p.includes('schema:')),
+    badPackage.join('\n'),
+  );
+  const badVersion = check((e) => (named(e, 'Dialog').base[0].version = '^1.22.1'));
+  assert.ok(
+    badVersion.some((p) => p.includes('schema:') && p.includes('pattern')),
+    badVersion.join('\n'),
+  );
+});
+
+test('platform claims must agree with the package, and counterparts must resolve', () => {
+  const both = check((e) => (named(e, 'Badge').platforms.native = { status: 'available' }));
+  assert.ok(
+    both.some((p) => p.includes('native cannot be available for an entry of @moabualruz/rice-ui-web')),
+    both.join('\n'),
+  );
+  const noWeb = check((e) => (named(e, 'ActionButton').platforms.tauri = { status: 'unavailable', reason: 'a made up reason' }));
+  assert.ok(
+    noWeb.some((p) => p.includes('tauri must be available')),
+    noWeb.join('\n'),
+  );
+  const nativeWeb = check((e) => (named(e, 'Button', '@moabualruz/rice-ui-native').platforms.web = { status: 'available' }));
+  assert.ok(
+    nativeWeb.some((p) => p.includes('web cannot be available')),
+    nativeWeb.join('\n'),
+  );
+  const dangling = check((e) => (named(e, 'ActionButton').platforms.native.counterpart = '@moabualruz/rice-ui-native:Nothing'));
+  assert.ok(
+    dangling.some((p) => p.includes('counterpart @moabualruz/rice-ui-native:Nothing is not in the manifest')),
+    dangling.join('\n'),
+  );
+});
+
+test('duplicate entries and symbols fail; a screen reader run cannot be claimed without a record', () => {
+  const dup = check((e) => named(e, 'Kbd').symbols.push('Seg'));
+  assert.ok(
+    dup.some((p) => p.includes('symbol Seg is also claimed by')),
+    dup.join('\n'),
+  );
+  const run = check((e) => (named(e, 'Kbd').accessibility.screenReader = 'run'));
+  assert.ok(
+    run.some((p) => p.includes('screenReader "run" needs an evidence record')),
+    run.join('\n'),
+  );
+});
+
+test('a committed manifest that drifted from the metadata fails', () => {
+  const entries = clone(real);
+  const drift = checkManifest(root, { exports: exportsOf, entries, committed: render(buildManifest(real)).replace('"schemaVersion": 1', '"schemaVersion": 2') });
+  assert.ok(
+    drift.some((p) => p.includes('is not what the generator produces')),
+    drift.join('\n'),
+  );
+  const none = checkManifest(root, { exports: exportsOf, entries: clone(real), committed: undefined });
+  assert.deepEqual(none, [], 'the committed file on disk matches');
+});
+
+test('the CLI: check passes on this checkout, an unknown command exits 2', () => {
+  const ok = spawnSync(process.execPath, [script, 'check'], { encoding: 'utf8' });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /manifest: ok \(\d+ entries\)/);
+  assert.equal(spawnSync(process.execPath, [script, 'nonsense'], { encoding: 'utf8' }).status, 2);
+});

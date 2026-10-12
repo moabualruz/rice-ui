@@ -1,0 +1,64 @@
+{
+  "name": "Dialog",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Dialog"
+  ],
+  "summary": "The accessible modal: role dialog or alertdialog named by its heading, focus trap, Escape and outside press dismissal, focus return.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use Dialog from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:Dialog"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "dialog or alertdialog",
+    "name": "Required: the title prop becomes the heading that names the dialog.",
+    "keyboard": [
+      "Tab and Shift+Tab stay inside",
+      "Escape closes",
+      "Focus returns to the trigger"
+    ],
+    "evidence": [
+      "packages/web/src/aria/Dialog.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/aria/Dialog.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/aria/Dialog.test.tsx"
+  ]
+}

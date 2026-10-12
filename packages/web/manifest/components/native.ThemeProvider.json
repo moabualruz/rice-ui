@@ -1,0 +1,46 @@
+{
+  "name": "ThemeProvider",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "provider",
+  "symbols": [
+    "ThemeProvider",
+    "useReduceMotion",
+    "useTheme"
+  ],
+  "summary": "Provides the native token object for a theme and mode, follows the system reduce-motion setting and exposes it.",
+  "platforms": {
+    "web": {
+      "status": "unavailable",
+      "reason": "Web themes switch with the data-theme and data-mode attributes."
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "unavailable",
+      "reason": "Tauri runs the web bundle."
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Not rendered.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/theme.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/theme.test.tsx",
+    "packages/native/src/Button.test.tsx"
+  ]
+}

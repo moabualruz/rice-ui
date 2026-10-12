@@ -1,0 +1,72 @@
+{
+  "name": "DataTable",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "DataTable",
+    "columnHelper",
+    "dataTableFeatures"
+  ],
+  "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort and arrow-key navigation.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use DataList from @moabualruz/rice-ui-native (a list, not a grid).",
+      "counterpart": "@moabualruz/rice-ui-native:DataList"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@tanstack/react-table",
+      "version": "9.2.8",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "grid",
+    "name": "Required: the label prop names the grid.",
+    "keyboard": [
+      "Arrow keys move between cells",
+      "Enter or Space on a sortable header sorts",
+      "Tab leaves the grid"
+    ],
+    "evidence": [
+      "packages/web/src/aria/DataTable.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/aria/DataTable.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/aria/DataTable.test.tsx"
+  ]
+}

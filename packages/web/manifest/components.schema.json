@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moabualruz/rice-ui/packages/web/manifest/components.schema.json",
+  "title": "Rice UI component manifest",
+  "description": "The generated components.json: one entry per exported symbol group of @moabualruz/rice-ui-web and @moabualruz/rice-ui-native, with its platform availability, base library, accessibility behavior and evidence. Built from manifest/components/*.json by scripts/manifest.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "components"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "components": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+  },
+  "$defs": {
+    "package": { "enum": ["@moabualruz/rice-ui-web", "@moabualruz/rice-ui-native"] },
+    "availability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": ["available", "fallback", "unavailable"],
+          "description": "available: implemented here. fallback: no component of this name, an alternative exists (see counterpart or reason). unavailable: not offered on this platform."
+        },
+        "reason": { "type": "string", "minLength": 8 },
+        "counterpart": { "type": "string", "pattern": "^@moabualruz/rice-ui-(web|native):[A-Za-z][A-Za-z0-9]*$", "description": "package:Name of the component to use instead" }
+      },
+      "if": { "properties": { "status": { "enum": ["fallback", "unavailable"] } } },
+      "then": { "required": ["reason"], "properties": { "reason": { "type": "string" } } }
+    },
+    "baseLibrary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "license", "scope"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "license": { "type": "string", "minLength": 1, "description": "SPDX identifier as the installed package declares it" },
+        "scope": { "enum": ["runtime", "dev"], "description": "dev: used only by tests or tooling, not shipped to consumers" }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "package", "kind", "symbols", "summary", "platforms", "base", "accessibility", "stories", "tests"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" },
+        "package": { "$ref": "#/$defs/package" },
+        "kind": { "enum": ["component", "hook", "utility", "style", "provider"] },
+        "symbols": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+          "description": "every exported value symbol this entry covers"
+        },
+        "summary": { "type": "string", "minLength": 10 },
+        "platforms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["web", "native", "tauri"],
+          "properties": {
+            "web": { "$ref": "#/$defs/availability" },
+            "native": { "$ref": "#/$defs/availability" },
+            "tauri": { "$ref": "#/$defs/availability" }
+          }
+        },
+        "base": { "type": "array", "items": { "$ref": "#/$defs/baseLibrary" } },
+        "accessibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["role", "name", "keyboard", "evidence", "screenReader"],
+          "properties": {
+            "role": { "type": ["string", "null"], "description": "the ARIA or native role, null when the part is not interactive or exposed" },
+            "name": { "type": "string", "minLength": 1, "description": "how the accessible name is supplied" },
+            "keyboard": { "type": "array", "items": { "type": "string" } },
+            "evidence": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$" },
+              "description": "repository paths of the tests, specs and records that exercise the behavior; they must exist"
+            },
+            "screenReader": { "enum": ["none", "audit only", "run"], "description": "a real screen reader run is claimed only with an evidence record (ticket 01)" }
+          }
+        },
+        "stories": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$" } },
+        "tests": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$" } }
+      }
+    }
+  }
+}

@@ -343,10 +343,11 @@ export function Empty({ title, children, action, icon = 'i-empty', bad }: { titl
   );
 }
 
-// Failed renders a request failure as a readable Empty with a retry.
-export function Failed({ what, error, retry }: { what: string; error: string; retry?: () => void }) {
+// Failed renders a request failure as a readable Empty with a retry. labels replaces the English defaults.
+export function Failed({ what, error, retry, labels }: { what: string; error: string; retry?: () => void; labels?: { title?: (what: string) => string; retry?: string } }) {
+  const title = labels?.title ?? ((subject: string) => `Could not load ${subject}`);
   return (
-    <Empty title={`Could not load ${what}`} icon="i-alert" bad action={retry && <Button onClick={retry}>Try again</Button>}>
+    <Empty title={title(what)} icon="i-alert" bad action={retry && <Button onClick={retry}>{labels?.retry ?? 'Try again'}</Button>}>
       {error.replace(/^Error: /, '')}
     </Empty>
   );
@@ -394,10 +395,10 @@ export function ViewHead({ title, sub, actions }: { title: string; sub?: ReactNo
 }
 
 // Hints is the keyboard row: each hint is its keys then what they do.
-export function Hints({ items }: { items: [string[], string][] }) {
+export function Hints({ items, label = 'Keyboard shortcuts' }: { items: [string[], string][]; label?: string }) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own border, padding and legend layout
-    <div {...stylex.props(h.hints)} role="group" aria-label="Keyboard shortcuts">
+    <div {...stylex.props(h.hints)} role="group" aria-label={label}>
       {items.map(([keys, what]) => (
         <span key={what} {...stylex.props(h.hint)}>
           {keys.map((k) => (

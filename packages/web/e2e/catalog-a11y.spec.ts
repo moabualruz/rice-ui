@@ -7,10 +7,10 @@ type Entry = { id: string; type: string; title: string; name: string };
 const THEMES = ['observatory', 'atelier', 'terminal'];
 const MODES = ['dark', 'light'];
 
-test('the catalog lists the three accessible components', async ({ request }) => {
+test('the catalog lists the three accessible components and the platform availability page', async ({ request }) => {
   const index = (await (await request.get('/index.json')).json()) as { entries: Record<string, Entry> };
   const titles = new Set(Object.values(index.entries).map((e) => e.title));
-  expect([...titles].sort()).toEqual(['Aria/ActionButton', 'Aria/DataTable', 'Aria/Dialog']);
+  expect([...titles].sort()).toEqual(['Aria/ActionButton', 'Aria/DataTable', 'Aria/Dialog', 'Docs/Platform availability']);
 });
 
 for (const theme of THEMES) {
