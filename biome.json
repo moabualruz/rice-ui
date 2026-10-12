@@ -1,6 +1,10 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
   "files": {
     "includes": [
       "**",
@@ -9,7 +13,8 @@
       "!packages/tokens/src/values.ts",
       "!packages/tokens/src/themes.css",
       "!packages/tokens/src/tokens.stylex.ts",
-      "!packages/tokens/design"
+      "!packages/tokens/design",
+      "!packages/core/test/fixtures/items.paths.ts"
     ]
   },
   "formatter": {
@@ -19,14 +24,26 @@
     "lineWidth": 180
   },
   "javascript": {
-    "formatter": { "quoteStyle": "single", "trailingCommas": "all", "semicolons": "always" }
+    "formatter": {
+      "quoteStyle": "single",
+      "trailingCommas": "all",
+      "semicolons": "always"
+    }
   },
-  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
-      "a11y": { "preset": "recommended" }
+      "a11y": {
+        "preset": "recommended"
+      }
     }
   }
 }

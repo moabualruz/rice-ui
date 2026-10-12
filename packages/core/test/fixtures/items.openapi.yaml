@@ -1,0 +1,215 @@
+openapi: 3.1.0
+info:
+  title: Stub items API
+  version: 0.0.0
+  description: >-
+    A small fixture contract for the rice-ui core client tests. It is not a product contract; each product
+    generates its own paths from its own emitted OpenAPI document.
+paths:
+  /api/v1/items:
+    get:
+      operationId: listItems
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: The items
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ItemList' }
+    post:
+      operationId: createItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewItem' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+        '422':
+          description: Invalid
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorObject' }
+  /api/v1/items/{id}:
+    put:
+      operationId: replaceItem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemUpdate' }
+      responses:
+        '200':
+          description: Replaced
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+        '409':
+          description: Stale version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorObject' }
+  /api/v1/empty:
+    get:
+      operationId: getEmpty
+      responses:
+        '204':
+          description: No content
+  /api/v1/secure:
+    post:
+      operationId: postSecure
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewItem' }
+      responses:
+        '200':
+          description: Authorized, echoing the body
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SecureEcho' }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorObject' }
+    get:
+      operationId: getSecure
+      responses:
+        '200':
+          description: Authorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Whoami' }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorObject' }
+  /api/v1/status/{code}:
+    get:
+      operationId: getStatus
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The requested status, when it is a success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        default:
+          description: The requested error status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorObject' }
+  /api/v1/html-error:
+    get:
+      operationId: getHtmlError
+      responses:
+        '200':
+          description: Never returned; the stub answers a 502 with an HTML body
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+  /api/v1/slow:
+    get:
+      operationId: getSlow
+      parameters:
+        - name: ms
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Answers after ms milliseconds
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ItemList' }
+  /api/v1/echo:
+    get:
+      operationId: getEcho
+      responses:
+        '200':
+          description: What the server received
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Echo' }
+components:
+  schemas:
+    Item:
+      type: object
+      required: [id, name, version]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        version: { type: integer }
+    ItemList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Item' }
+    NewItem:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+    ItemUpdate:
+      type: object
+      required: [name, version]
+      properties:
+        name: { type: string }
+        version: { type: integer }
+    Ok:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+    Echo:
+      type: object
+      required: [method, authorization, cookie, origin, body]
+      properties:
+        method: { type: string }
+        authorization: { type: [string, 'null'] }
+        cookie: { type: [string, 'null'] }
+        origin: { type: [string, 'null'] }
+        body: { type: string }
+    SecureEcho:
+      type: object
+      required: [subject, body]
+      properties:
+        subject: { type: string }
+        body: { type: string }
+    Whoami:
+      type: object
+      required: [subject]
+      properties:
+        subject: { type: string }
+    ErrorObject:
+      type: object
+      required: [class, code, message]
+      properties:
+        class: { type: string }
+        code: { type: string }
+        message: { type: string }
+        correlation_id: { type: string }
+        retry_after_seconds: { type: number }
+        required_scope: { type: string }

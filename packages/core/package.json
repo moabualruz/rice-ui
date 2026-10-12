@@ -18,8 +18,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test": "tsc -p tsconfig.build.json && vitest run",
+    "test:coverage": "tsc -p tsconfig.build.json && vitest run --coverage",
+    "gen:fixture": "openapi-typescript test/fixtures/items.openapi.yaml -o test/fixtures/items.paths.ts"
   },
   "dependencies": {
     "openapi-fetch": "0.17.0"
@@ -33,6 +34,7 @@
     "@types/react": "^19.2.0",
     "@vitest/coverage-v8": "^4.1.11",
     "jsdom": "^25.0.1",
+    "openapi-typescript": "7.13.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "typescript": "^5.9.3",

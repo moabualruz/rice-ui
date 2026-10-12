@@ -12,9 +12,11 @@ export type LoadOptions = {
 };
 
 // isRetryableLoadError is the default retry rule. An error that sets retryable to false is never retried.
+// A request timeout (a DOMException named TimeoutError) is retryable like a 408.
 export function isRetryableLoadError(error: unknown): boolean {
   if (error instanceof TypeError) return true;
   if (!(error instanceof Error)) return false;
+  if (error.name === 'TimeoutError') return true;
   if ('retryable' in error && error.retryable === false) return false;
   const status = 'status' in error && typeof error.status === 'number' ? error.status : 0;
   return status === 408 || status === 429 || status >= 500;
@@ -77,8 +79,11 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
         if (!mounted.current || requestQuery !== queryVersion.current || n !== asked.current) return;
         setError(String(e));
         if (!isRetryable(e)) return;
-        const delay = retryDelay.current;
-        retryDelay.current = Math.min(delay * 2, maxRetryDelayMs);
+        // A server that says when to come back (Retry-After on a 429 or 503) is honored, up to the same cap
+        // as the backoff, and never earlier than the backoff itself.
+        const hinted = 'retryAfterMs' in e && typeof e.retryAfterMs === 'number' ? Math.min(e.retryAfterMs, maxRetryDelayMs) : 0;
+        const delay = Math.max(retryDelay.current, hinted);
+        retryDelay.current = Math.min(retryDelay.current * 2, maxRetryDelayMs);
         retryTimer.current = setTimeout(() => {
           retryTimer.current = undefined;
           if (!mounted.current || requestQuery !== queryVersion.current || n !== asked.current) return;
