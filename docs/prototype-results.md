@@ -16,10 +16,10 @@ Evidence scope words: **local** means run on this MacBook; **CI** means a GitHub
 | Android emulator (Pixel 7 AVD, API 36 google_apis arm64) | Yes: Release APK, same screens | Same as iOS; no TalkBack run | Same Maestro flow passed | local emulator (D4) | `android-dialog.png`, `android-light.png` |
 | Native unit tests (jest-expo 57.0.5 + RNTL 14.1.0) | n/a | Role, name, state and `aria-sort` asserted; container roles asserted as props (see findings) | 11 tests, 100 percent statements | local; CI run 38227697642 (`ci` job) | `packages/native/src/*.test.tsx` |
 | Tauri 2.12.3, macOS arm64 | Yes: the catalog loads in the window | not run (no free WKWebView driver; WebdriverIO tauri service not tried) | none beyond launch | local, ad-hoc signed `.app`, 11.36 MiB | `tauri-macos.png` |
-| Tauri, Linux x86-64 | Built only: ELF x86-64, 13,041,744 bytes; not launched (no display in the job) | not run | none beyond the build | CI run 38227697642, job `desktop-linux`, 1 m 49 s on the self-hosted pool (webkit2gtk-4.1 on the host) | job log |
+| Tauri, Linux x86-64 | Yes: launched under a virtual display (weston headless plus rootful Xwayland), window "Rice UI Catalog", held 30 s, 1280x800 screenshot of the catalog (see the Linux section below) | axe-core 4.14.0 inside the real WebKitGTK webview, 12 stories x 3 themes x 2 modes: 0 violations, via tauri-driver 2.1.0 | none beyond launch and axe | CI run 38236025337, job `desktop-linux-launch` (success, 4 m 38 s, self-hosted pool); also run by hand on the pool host | `linux-amd64-catalog.png`, job log |
 | Tauri, Windows x86-64 | Window created: the process stayed up 8 s and reported the window title "Rice UI Catalog"; WebView2 content was not captured | not run | smoke start only | hosted `windows-latest` (image `windows-2025-vs2026`), run 38228148027, job 11 m 30 s (about 12 billed minutes; 24 included minutes if the documented 2x multiplier holds) | exe 10,643,968 bytes, sha256 `6f1f9a15dc613dcdedd4a2ca0008f58ce677cfa034ce14c7262ad9ef1626c1e5` |
 
-Not qualified, stated plainly: VoiceOver and TalkBack runs, iPad and tablet layouts, Windows WebView2 rendering, Linux window rendering, Tauri accessibility automation, `@storybook/react-native`,
+Not qualified, stated plainly: VoiceOver and TalkBack runs, iPad and tablet layouts, Windows WebView2 rendering, Tauri accessibility automation on macOS and Windows, `@storybook/react-native`,
 a Skia chart, native visual regression. Windows quota: the billing usage API showed no Windows SKU row right after the run, so the consumed quota is derived from the job duration, not measured.
 
 ## Toolchain and licenses
@@ -97,3 +97,29 @@ native controls (menu bar, multi-window) that a webview cannot supply.
 `.github/workflows/ci.yml` (self-hosted Linux pool): `ci` (build, typecheck, Biome with accessibility rules, vitest and jest with coverage floors, dash check), `catalog` (Storybook build and the axe Playwright
 specs, one retry), `desktop-linux` (Tauri binary). `.github/workflows/windows.yml`: manual `workflow_dispatch` on `windows-latest`, one 25 minute bounded job. No macOS job: the moabualruz repositories use only
 `[self-hosted, linux, x64, generic]` (plus a hosted `macos-latest` in one disabled workflow), and the MacBook laptop runners are registered to the Cura-OS organization, so they do not serve this repository.
+
+## Linux Tauri launch (ticket rice-ui-v1/02)
+
+Row DSK-linux-amd64, date 2026-10-12. Scope: **CI** (run 38236025337, job `desktop-linux-launch`, commit d9c37a4, runner slot `nvme-2` of the mkh-pc pool, success in 4 m 38 s) and **local on the pool host** (one by-hand run of the same scripts, used for the committed screenshot). Wayland-native rendering, Linux arm64 and the system tray are out of scope.
+
+Host check (read-only, recorded by the job and by hand; nothing installed on the shared host):
+
+| Tool | Result |
+| --- | --- |
+| `Xvfb`, `xvfb-run` | missing (xorg-server-xvfb is not installed) |
+| `weston` headless backend | 15.0.1, present |
+| `Xwayland` (rootful mode) | 24.1.13, present |
+| `webkit2gtk-4.1`, `WebKitWebDriver` | 2.52.6, present (the user agent reports AppleWebKit 605.1.15) |
+| `xdotool` 4.20260303.1, `xprop` 1.2.8, ImageMagick (`import`, `magick`) 7.1.2.31 | present |
+| `tauri-driver` | missing; compiled by the job into its own temp directory with `cargo install tauri-driver --locked --version 2.1.0 --root "$RUNNER_TEMP/tauri-driver"` (9.6 s in the job; the cold-registry time was not measured) |
+
+Route taken: no container. Xvfb is absent and installing it needs the host owner, so `scripts/virtual-display.sh` uses `weston --backend=headless` with a rootful `Xwayland` (the display is X11 for the app, `GDK_BACKEND=x11`) and prefers Xvfb whenever it is installed. This was verified, not assumed: a probe of the two processes on a spare display number, then the full scripts.
+
+Results:
+
+- **Launch** (`scripts/desktop-linux-launch.sh`): the 13,042,816 byte ELF started, an X window with `WM_NAME` "Rice UI Catalog" appeared, the process stayed up for 30 s, the teardown left no process (3 owned pids checked), exit status 0.
+- **Screenshot**: `import -window root` gave 1280x800, 1,750 to 1,766 unique colors, gray standard deviation 0.47 (CI) and 0.076 (by hand; different story state); the job asserts exact dimensions, deviation above 0.02 and at least 16 colors. CI SHA-256 `f5022cca58fd801f9a6c1cdca22b6f9f5928563f8b410bd2f3463e06db44f002`. The PNG is not uploaded as an Actions artifact. The committed evidence file `docs/prototype-evidence/linux-amd64-catalog.png` comes from the by-hand run on the pool host (SHA-256 `d279582ff294d61efedfc96b1b56d0d7e7595722fbca590b2463784f914d0638`); it shows the Storybook UI with the ActionButton story in the real WebKitGTK window.
+- **Webview accessibility** (`scripts/desktop-linux-axe.sh`, `apps/desktop/scripts/axe-webview.mjs`): axe-core 4.14.0 (the version that ran, reported from the page) over all 12 stories x 3 themes x 2 modes = 72 renders inside the WebKitGTK webview: 0 serious or critical and 0 minor or moderate violations, with the same disabled page-level rules as the Playwright spec (landmark-one-main, page-has-heading-one, region). Two routes worked and are recorded: (a) `tauri-driver` 2.1.0 in front of WebKitWebDriver (the route CI used); (b) WebKitWebDriver alone with `webkitgtk:browserOptions.binary` and `TAURI_WEBVIEW_AUTOMATION=true` (by hand, 22 s). `@wdio/tauri-service` was not tried because the first route passed. One failure on the way, now handled in the script: `Axe is already running` (HTTP 500 from `execute/async`) because the Storybook a11y addon runs its own axe in each story after render; the script retries until it is idle, the same race that was seen once in the Playwright job.
+- **Teardown and limits**: the job has `timeout-minutes: 10` and finished in 4 m 38 s including a cold in-job Rust build (2 m 06 s); the final step asserts no process of the job's binary remains; work files live in the reaped runner workspace and `RUNNER_TEMP`. The by-hand scratch directory on the host was removed.
+- **Not covered**: the Tauri window title is asserted through the X property; through WebDriver the document title is "storybook - Storybook". No keyboard or screen-reader (Orca) run exists for this row; AT-SPI was disabled (`NO_AT_BRIDGE=1`).
+- **Unrelated failure seen in the same run**: the `catalog` job of run 38236025337 failed with `http://127.0.0.1:6007/index.json is already used` (a parallel slot job held the fixed Playwright port). The Playwright config is not part of this ticket; it belongs to the web catalog gate ticket (rice-ui-v1/10).
