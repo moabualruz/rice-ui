@@ -1,0 +1,97 @@
+# S1 buttons: on launch TalkBack announces the window and focuses the first control; prev reaches the heading
+launch	Rice UI Playground | Theme | Button | Double-tap to activate
+heading-from-first	Rice UI playground | Heading
+next-1	Theme | Button | Double-tap to activate
+next-2	Mode | Button | Double-tap to activate
+next-3	Open dialog | Button | Double-tap to activate
+next-4	Delete | Button | Double-tap to activate
+next-5	Disabled | Button. disabled
+# S2 dialog: trigger is 'Open dialog'
+open-dialog	Delete the item | This removes the item and its history. It cannot be undone.
+dialog-next-1	Cancel | Button | Double-tap to activate
+dialog-next-2	Delete | Button | Double-tap to activate
+dialog-next-3	
+dialog-next-4	Delete the item
+dialog-next-5	Delete the item | Heading
+dialog-next-6	This removes the item and its history. It cannot be undone.
+dialog-next-7	Cancel | Button | Double-tap to activate
+back	Rice UI Playground | Open dialog
+PASS	Back from the dialog returns focus to the Open dialog trigger
+PASS	background controls (Theme, Mode, Open dialog) are not reached inside the dialog
+# S3 table header: Name is the sixth stop after Theme
+to-header-1	Mode | Button | Double-tap to activate
+to-header-2	Open dialog | Button | Double-tap to activate
+to-header-3	Delete | Button | Double-tap to activate
+to-header-4	Disabled | Button. disabled
+to-header-5	Build time fell from 9 to 3 minutes over 5 days
+to-header-6	Name | Sorts the table by this column
+sort-name-asc	
+sort-name-desc	
+after-sort-prev	Build time fell from 9 to 3 minutes over 5 days
+after-sort-name	Name | Sorts the table by this column
+PASS	pressing the Name header twice sorts descending (first row is test)
+FAIL	activating the Name header announces the new sort state
+FAIL	the sorted Name header announces its sort state when focused again
+# S3 rows, list scrolled with 5 swipes (204 rows through FlashList): stops 1-8 are Mode..ms, 9-20 are rows
+stop-1	Mode | Button | Double-tap to activate
+stop-2	Open dialog | Button | Double-tap to activate
+stop-3	Delete | Button | Double-tap to activate
+stop-4	Disabled | Button. disabled
+stop-5	Build time fell from 9 to 3 minutes over 5 days
+stop-6	Name | Sorts the table by this column
+stop-7	Status | Sorts the table by this column
+stop-8	ms | Sorts the table by this column
+stop-9	job-75
+stop-10	neutral
+stop-11	75
+stop-12	job-76
+stop-13	neutral
+stop-14	112
+stop-15	job-77
+stop-16	neutral
+stop-17	149
+stop-18	job-78
+stop-19	neutral
+stop-20	186
+PASS	rows announced in visual order (name, status, ms), list scrolled with 5 swipes
+# S3 rows, list scrolled with 12 swipes (204 rows through FlashList): stops 1-8 are Mode..ms, 9-20 are rows
+stop-1	Mode | Button | Double-tap to activate
+stop-2	Open dialog | Button | Double-tap to activate
+stop-3	Delete | Button | Double-tap to activate
+stop-4	Disabled | Button. disabled
+stop-5	Build time fell from 9 to 3 minutes over 5 days
+stop-6	Name | Sorts the table by this column
+stop-7	Status | Sorts the table by this column
+stop-8	ms | Sorts the table by this column
+stop-9	job-185
+stop-10	neutral
+stop-11	545
+stop-12	job-186
+stop-13	neutral
+stop-14	582
+stop-15	job-187
+stop-16	neutral
+stop-17	619
+stop-18	job-188
+stop-19	neutral
+stop-20	656
+PASS	rows announced in visual order (name, status, ms), list scrolled with 12 swipes
+# S4 chart: from the Name header, prev lands on the chart; prev again lands on Disabled
+to-header-1	Mode | Button | Double-tap to activate
+to-header-2	Open dialog | Button | Double-tap to activate
+to-header-3	Delete | Button | Double-tap to activate
+to-header-4	Disabled | Button. disabled
+to-header-5	Build time fell from 9 to 3 minutes over 5 days
+to-header-6	Name | Sorts the table by this column
+chart	Build time fell from 9 to 3 minutes over 5 days
+before-chart	Disabled | Button. disabled
+PASS	the chart is announced once, as its text summary, with no per-point stops (Name header, chart, Disabled)
+PASS	the stop before the chart is the Disabled button
+PASS	font scale 2.0: accessible name 'Theme' present in the accessibility tree
+PASS	font scale 2.0: accessible name 'Mode' present in the accessibility tree
+PASS	font scale 2.0: accessible name 'Open dialog' present in the accessibility tree
+PASS	font scale 2.0: accessible name 'Delete' present in the accessibility tree
+PASS	font scale 2.0: accessible name 'Disabled' present in the accessibility tree
+PASS	font scale 2.0: accessible name 'Delete the item' present in the accessibility tree
+PASS	font scale 2.0: accessible name 'Cancel' present in the accessibility tree
+failures	2

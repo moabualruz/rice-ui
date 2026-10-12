@@ -1,0 +1,8 @@
+# S1 buttons: on launch TalkBack announces the window and focuses the first control; prev reaches the heading
+launch	Rice UI Playground | Theme | Button | Double-tap to activate
+heading-from-first	Rice UI playground | Heading
+next-1	Theme | Button | Double-tap to activate
+next-2	Mode | Button | Double-tap to activate
+next-3	Open dialog | Button | Double-tap to activate
+next-4	Delete | Button | Double-tap to activate
+next-5	Disabled | Button. disabled

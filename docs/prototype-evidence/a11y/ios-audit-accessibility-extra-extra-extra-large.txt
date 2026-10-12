@@ -1,0 +1,5 @@
+xcodebuild-exit	0
+xcode	Xcode 27.0 Build version 27A266a
+AUDIT-SUMMARY setting=accessibility-extra-extra-extra-large screen=dialog issues=0
+AUDIT-SUMMARY setting=accessibility-extra-extra-extra-large screen=main issues=0
+	 Executed 2 tests, with 0 failures (0 unexpected) in 16.682 (16.686) seconds

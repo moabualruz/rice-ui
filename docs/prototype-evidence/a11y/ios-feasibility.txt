@@ -1,0 +1,36 @@
+# iOS feasibility record, 2026-10-12, iPhone 17 (UDID from IOS_UDID), iOS 27.0 simulator runtime, Xcode 27.0 (27A266a)
+
+Question (a): can VoiceOver be enabled on this simulator? ANSWER: YES. The assumption that the iOS Simulator does not run
+VoiceOver did not hold on this runtime. Evidence, in the order it was gathered:
+
+1. The runtime ships the screen reader. `xcrun simctl getenv <udid> SIMULATOR_ROOT` gives the RuntimeRoot; it contains
+   System/Library/CoreServices/VoiceOverTouch.app, System/Library/LaunchDaemons/com.apple.VoiceOverTouch.plist (program
+   `/System/Library/CoreServices/VoiceOverTouch.app/vot`), AccessibilityBundles/VoiceOver.axuiservice and
+   PrivateFrameworks/VoiceOverServices.framework.
+2. Before the toggle the service is registered but not running:
+   `xcrun simctl spawn <udid> launchctl list | grep -i voiceover` -> `-	0	com.apple.VoiceOverTouch` (no pid).
+3. Settings > Accessibility lists "VoiceOver, Off" (reached with a Maestro flow on com.apple.Preferences, exit 0;
+   screenshot ios-voiceover-settings-off.png shows the VoiceOver page with its switch off).
+4. Tapping the switch turns it on and iOS shows the "VoiceOver Gestures" first-use alert with the black VoiceOver cursor on
+   the alert title (ios-voiceover-settings-on-gestures-alert.png). Afterwards: `launchctl list` -> `79200	0
+   com.apple.VoiceOverTouch` (running) and `defaults read com.apple.Accessibility` -> `VoiceOverTouchEnabled = 1`,
+   `VoiceOverTouchUIEnabled = 1`.
+5. A Maestro swipe right moved the VoiceOver cursor from the alert title to the OK button
+   (ios-voiceover-cursor-after-swipe.png), so VoiceOver reads synthesized XCTest swipes as its own next-item gesture.
+6. Without the Settings UI: `xcrun simctl spawn <udid> defaults write com.apple.Accessibility VoiceOverTouchEnabled -bool
+   true`, then `xcrun simctl spawn <udid> launchctl kickstart -k system/com.apple.VoiceOverTouch` starts it (pid seen),
+   and `-bool false` stops it. The harness uses this pair (ios-voiceover.sh).
+
+What the simulator can NOT do here (measured, not assumed):
+- Activation: a Maestro double tap (and a tap) on the VoiceOver-focused OK button did not activate it; VoiceOver kept
+  the cursor on the button and the alert stayed. Activation steps therefore run with VoiceOver off and the traversal is
+  observed with it on. "Focus returns to the trigger after closing the dialog" could not be tested on iOS.
+- Speech text: the spoken utterance is not in the log (VOTAudio shows `String: (null)` for output actions). What is
+  recorded is the element VoiceOver proposes as current: label and frame, from the `vot` process log category
+  com.apple.Accessibility:VOTElement ("Proposing current element"). Role, trait, state and hint wording are NOT captured
+  and no audio is recorded. This is VoiceOver focus evidence, not a statement of what a user hears.
+- The Simulator.app GUI is not running in this session (headless simctl), so no host-keyboard VoiceOver commands.
+
+Audit-only substitute (ticket text): XCUITest `performAccessibilityAudit` (ios-audit.sh), the Accessibility hierarchy via
+`maestro hierarchy` (ios-*-tree.tsv) and screenshots at the largest accessibility text size. They are labelled "audit
+only" in the result table and are not a VoiceOver claim; the VoiceOver claim rests on the focus traversal above.

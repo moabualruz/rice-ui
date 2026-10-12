@@ -1,0 +1,11 @@
+# S3 table header: Name is the sixth stop after Theme
+to-header-1	Mode | Button | Double-tap to activate
+to-header-2	Open dialog | Button | Double-tap to activate
+to-header-3	Delete | Button | Double-tap to activate
+to-header-4	Disabled | Button. disabled
+to-header-5	Build time fell from 9 to 3 minutes over 5 days
+to-header-6	Name | Sorts the table by this column
+sort-name-asc	
+sort-name-desc	
+after-sort-prev	Build time fell from 9 to 3 minutes over 5 days
+after-sort-name	Name | Sorts the table by this column

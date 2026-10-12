@@ -1,0 +1,31 @@
+# iOS scenario results, 2026-10-12. Run 1 (S1, S2, S3 first attempt) and run 2 (SKIP_S1S2=1: S3 to S5).
+# Run 1 ended inside S3 after its row check hit a script bug (arithmetic on a non-numeric stop, fixed); S3 was rerun in run 2.
+# Run 2 S5 checked 'Name' and 'Status' in the first-screen hierarchy, but the table is below the fold at that size; the script now checks the chart label instead (6 of 6 pass, rechecked by hand against ios-axxxl-main-tree.tsv).
+
+## run 1
+S1 focus order: Rice UI playground | Theme | Mode | Open dialog | Delete | Disabled | Build time fell from 9 to 3 minutes over 5 days | Name | Status | ms | build | success | 420
+PASS	VoiceOver focus order is heading, five buttons, chart (once, as its summary), three column headers, then row cells
+S2 focus order: Delete the item | This removes the item and its history. It cannot be undone. | Cancel | Delete | Cancel | This removes the item and its history. It cannot be undone.
+PASS	VoiceOver starts on the dialog title when the dialog is already open
+PASS	background controls and table are not reached by VoiceOver while the dialog is open
+
+## run 2
+S3 mid stops after the header: job-101 | neutral | 137 | job-102 | neutral | 174 | job-103 | neutral | 211 | job-104 | neutral | 248
+FAIL	mid: the first row VoiceOver reaches after the header is the first visible row (job-106; reached: job-101)
+PASS	mid: row cells are announced in order (name, status, ms) from the first announced job name
+S3 end stops after the header: job-176 | neutral | 212 | job-177 | neutral | 249 | job-178 | neutral | 286 | job-179 | neutral | 323
+FAIL	end: the first row VoiceOver reaches after the header is the first visible row (job-192; reached: job-176)
+PASS	end: row cells are announced in order (name, status, ms) from the first announced job name
+audit default: xcodebuild exit 65
+audit accessibility-extra-extra-extra-large: xcodebuild exit 0
+PASS	accessibility-extra-extra-extra-large: label 'Theme' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: label 'Mode' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: label 'Open dialog' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: label 'Delete' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: label 'Disabled' present in the hierarchy
+FAIL	accessibility-extra-extra-extra-large: label 'Name' present in the hierarchy
+FAIL	accessibility-extra-extra-extra-large: label 'Status' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: dialog label 'Delete the item' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: dialog label 'Cancel' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: dialog label 'Delete' present in the hierarchy
+failures	4

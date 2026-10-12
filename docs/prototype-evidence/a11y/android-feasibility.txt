@@ -1,0 +1,59 @@
+# Android feasibility record, 2026-10-12, serial emulator-5558 (AVD rice-ui-p05)
+
+$ adb version | head -1
+Android Debug Bridge version 1.0.41
+exit=0
+
+$ adb shell getprop ro.build.fingerprint
+google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+exit=0
+
+$ adb shell getprop ro.product.cpu.abi
+arm64-v8a
+exit=0
+
+$ adb shell pm list packages -f | grep -E 'talkback|accessibility'
+package:/product/overlay/AccessibilityMenu__sdk_gphone64_arm64__auto_generated_rro_product.apk=com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__
+package:/system_ext/app/AccessibilityMenu/AccessibilityMenu.apk=com.android.systemui.accessibility.accessibilitymenu
+package:/vendor/overlay/EmulatorTalkBackOverlay/EmulatorTalkBackOverlay.apk=com.google.android.marvin.talkbackoverlay
+package:/product/app/VoiceAccessPrebuilt/VoiceAccessPrebuilt.apk=com.google.android.apps.accessibility.voiceaccess
+package:/product/app/SwitchAccessPrebuilt_1.16.0.726766860/SwitchAccessPrebuilt_1.16.0.726766860.apk=com.google.android.accessibility.switchaccess
+package:/product/app/talkback/talkback.apk=com.google.android.marvin.talkback
+exit=0
+
+$ adb shell dumpsys package com.google.android.marvin.talkback | grep -E 'versionName|versionCode|codePath'
+    codePath=/product/app/talkback
+    versionCode=60149341 minSdk=26 targetSdk=36
+    versionName=16.0.0.738667889
+exit=0
+
+$ grep -E 'image.sysdir|tag.id|PlayStore' $HOME/.android/avd/rice-ui-p05.avd/config.ini
+PlayStore.enabled=no
+image.sysdir.1=system-images/android-36/google_apis/arm64-v8a/
+tag.id=google_apis
+tag.ids=google_apis
+exit=0
+
+# Enable TalkBack (no Play account, no sideload, no image change). Observed after the command below:
+$ adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
+$ adb shell settings put secure accessibility_enabled 1
+$ adb shell dumpsys accessibility | grep -E 'Bound services|Enabled services'
+     Bound services:{Service[label=TalkBack, feedbackType[FEEDBACK_SPOKEN, FEEDBACK_HAPTIC, FEEDBACK_AUDIBLE], capabilities=251, eventTypes=TYPES_ALL_MASK, notificationTimeout=0, requestA11yBtn=false]}
+     Enabled services:{{com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService}}
+(first-run: TalkBack asks for the notification permission; the harness grants it with `adb shell pm grant com.google.android.marvin.talkback android.permission.POST_NOTIFICATIONS`)
+
+# Verdict
+PASS: TalkBack 16.0.0.738667889 (Android Accessibility Suite) is preinstalled on the google_apis image (no Play Store
+image and no sideload needed; a google_apis_playstore image was not tried because it was not needed). The screenshot
+android-talkback-focus-ring.png shows its accessibility focus ring on the first control.
+
+# Driving it (what did not work, what did)
+- `adb shell input tap|swipe|keyevent|keycombination` and `sendevent` to /dev/input/event1..3: injected events skip the
+  accessibility input filter, so TalkBack never entered touch exploration (a tap activated the button under it and the
+  focus ring stayed put). FAIL as a way to drive TalkBack gestures.
+- `adb emu event send EV_ABS:ABS_MT_...` (emulator console, virtio multi-touch device): a real input path. TalkBack logged
+  TYPE_TOUCH_INTERACTION_START, recognised "GESTURE_SWIPE_RIGHT" and ran its NEXT action. PASS. The harness uses this.
+- Reading what TalkBack says: developer setting "Log output level" = VERBOSE (pref_log_level 2 in
+  /data/user_de/0/com.google.android.marvin.talkback/shared_prefs/com.google.android.marvin.talkback_preferences.xml, which needs
+  `adb root`, available on this userdebug image). TalkBack then logs every utterance as
+  `SpeechControllerImpl: Speaking fragment text="..."`. Audio itself is not recorded.
