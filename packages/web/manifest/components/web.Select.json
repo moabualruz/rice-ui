@@ -1,0 +1,76 @@
+{
+  "name": "Select",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Select"
+  ],
+  "summary": "A button that opens a listbox of options in a popover: type-ahead, arrows, Enter, Escape, focus returned to the trigger.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use Select (a sheet of options) from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:Select"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "button (haspopup listbox) and listbox",
+    "name": "Required: label.",
+    "keyboard": [
+      "Enter or Space opens",
+      "Arrows move",
+      "Type-ahead picks",
+      "Escape closes"
+    ],
+    "evidence": [
+      "packages/web/src/forms/Select.test.tsx",
+      "packages/web/e2e/forms.spec.ts",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/forms/Select.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/forms/Select.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+    },
+    "empty": "Empty",
+    "error": "Invalid",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

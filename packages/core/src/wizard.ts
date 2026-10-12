@@ -50,6 +50,8 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
     case 'set':
       return state.values[action.key] === action.value ? state : { ...state, values: { ...state.values, [action.key]: action.value }, finished: false };
     case 'back':
+      // From the review (finished) Back returns to the last step; otherwise it goes one step back.
+      if (state.finished) return { ...state, finished: false };
       return state.index === 0 ? state : { ...state, index: state.index - 1 };
     case 'next': {
       if (!canAdvance(action.steps, state, action.problems)) return state;

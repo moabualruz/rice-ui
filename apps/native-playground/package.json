@@ -14,25 +14,29 @@
     "test:coverage": "jest"
   },
   "dependencies": {
+    "@hookform/resolvers": "5.9.1",
+    "@moabualruz/rice-ui-core": "0.0.1",
+    "@moabualruz/rice-ui-native": "0.0.1",
+    "@moabualruz/rice-ui-tokens": "0.0.1",
+    "@react-native-community/slider": "5.2.0",
     "@shopify/flash-list": "2.0.2",
+    "@tanstack/react-form": "1.33.5",
     "expo": "57.0.27",
     "expo-status-bar": "57.0.1",
     "react": "19.2.3",
+    "react-hook-form": "7.90.0",
     "react-native": "0.86.3",
     "react-native-safe-area-context": "~5.7.0",
-    "react-native-svg": "15.15.4",
-    "@moabualruz/rice-ui-native": "0.0.1",
-    "@moabualruz/rice-ui-tokens": "0.0.1",
-    "@moabualruz/rice-ui-core": "0.0.1"
+    "react-native-svg": "15.15.4"
   },
   "devDependencies": {
-    "@types/react": "~19.2.0",
-    "typescript": "^5.9.3",
     "@react-native/jest-preset": "^0.86.3",
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "^30.0.0",
+    "@types/react": "~19.2.0",
     "jest": "^30.5.2",
     "jest-expo": "^57.0.5",
-    "test-renderer": "^1.3.0"
+    "test-renderer": "^1.3.0",
+    "typescript": "^5.9.3"
   }
 }

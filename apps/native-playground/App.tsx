@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Catalog } from './catalog/Catalog';
+import { FormsScreen } from './FormsScreen';
 import { LiveScreen } from './LiveScreen';
 
 type Run = { id: string; name: string; status: string; ms: number };
@@ -75,8 +76,8 @@ function ComponentApp() {
   );
 }
 
-// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE device proof, catalog the owned native catalog, anything else the
-// component screen.
+// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE device proof, catalog the owned native catalog, forms the
+// form controls, configuration form and wizard, anything else the component screen.
 function LiveApp() {
   return (
     <SafeAreaProvider>
@@ -89,5 +90,15 @@ function LiveApp() {
   );
 }
 
+function FormsApp() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider theme="observatory" mode="dark">
+        <FormsScreen />
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
 const SCREEN = process.env.EXPO_PUBLIC_RICE_SCREEN;
-export default SCREEN === 'live' ? LiveApp : SCREEN === 'catalog' ? Catalog : ComponentApp;
+export default SCREEN === 'live' ? LiveApp : SCREEN === 'catalog' ? Catalog : SCREEN === 'forms' ? FormsApp : ComponentApp;

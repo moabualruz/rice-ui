@@ -124,42 +124,48 @@ export function useWizard(options: WizardOptions): WizardApi {
   }, [fields, state.values, validator, words, serverProblems, touched]);
   const changes = useMemo(() => diffValues(fields, start, typed), [fields, start, typed]);
 
+  // The draft store and the steps are read through refs: a caller that builds the store inline gets a new identity on
+  // every render, and the wizard must read the draft once and save to the store it was given, not restart on each render.
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const stepsRef = useRef(steps);
+  stepsRef.current = steps;
+
   // Resume: read the draft once.
   useEffect(() => {
-    if (!draft) return;
+    const store = draftRef.current;
+    if (!store) return;
     let live = true;
-    draft.load().then((d) => {
+    store.load().then((d) => {
       if (!live) return;
       if (d) {
-        dispatch({ type: 'restore', draft: d, steps });
+        dispatch({ type: 'restore', draft: d, steps: stepsRef.current });
         setResumed(true);
       }
-      setDegraded(draft.degraded);
+      setDegraded(store.degraded);
       setLoadingDraft(false);
     });
     return () => {
       live = false;
     };
-    // The draft store and steps are fixed for the life of the wizard.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: read once on mount
   }, []);
 
-  // Save: after every change that is not the initial state, and clear once finished.
-  const latest = useRef(state);
-  latest.current = state;
+  // Save after every change; clear once finished or back at a pristine start.
   useEffect(() => {
-    if (!draft || loadingDraft) return;
+    const store = draftRef.current;
+    if (!store || loadingDraft) return;
     let live = true;
     const run = async () => {
-      if (state.finished) await draft.clear();
-      else if (isDirty(state) || state.index > 0) await draft.save(toDraft(fields, state));
-      if (live) setDegraded(draft.degraded);
+      // A pristine wizard (back at the start with nothing edited) holds no draft, so Start over also clears the stored one.
+      if (state.finished || (!isDirty(state) && state.index === 0)) await store.clear();
+      else await store.save(toDraft(fields, state));
+      if (live) setDegraded(store.degraded);
     };
     run();
     return () => {
       live = false;
     };
-  }, [state, draft, fields, loadingDraft]);
+  }, [state, fields, loadingDraft]);
 
   const finishedRef = useRef(false);
   useEffect(() => {
@@ -182,6 +188,7 @@ export function useWizard(options: WizardOptions): WizardApi {
     reset: () => {
       dispatch({ type: 'reset' });
       setTouched(new Set());
+      setResumed(false);
     },
     typed,
     problems,

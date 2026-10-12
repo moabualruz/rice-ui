@@ -47,12 +47,14 @@
     "@tanstack/react-table": "9.2.8"
   },
   "peerDependencies": {
+    "@react-native-community/slider": "*",
     "@shopify/flash-list": "*",
     "react": "^19.2.0",
     "react-native": ">=0.86.0",
     "react-native-svg": "*"
   },
   "devDependencies": {
+    "@react-native-community/slider": "5.2.0",
     "@react-native/jest-preset": "^0.86.3",
     "@shopify/flash-list": "^2.0.2",
     "@testing-library/react-native": "^14.1.0",

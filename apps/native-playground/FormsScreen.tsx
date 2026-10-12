@@ -1,0 +1,217 @@
+import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
+import { ajvValidator } from '@moabualruz/rice-ui-core/ajv';
+import { cfworkerValidator } from '@moabualruz/rice-ui-core/cfworker';
+import { buildFields, type ConfigField, configStandardSchema, createDraftStore } from '@moabualruz/rice-ui-core/config';
+import { Button, Checkbox, ConfigForm, Radio, RadioGroup, Select, Slider, Switch, TextField, useTheme, Wizard } from '@moabualruz/rice-ui-native';
+import { useForm as useTanForm } from '@tanstack/react-form';
+import { useRef, useState } from 'react';
+import { Controller, useForm as useHookForm } from 'react-hook-form';
+import { ScrollView, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { effective, schema, steps, values } from './catalog/fixtures';
+
+// The forms screen (ticket rice-ui-v1/15), selected with EXPO_PUBLIC_RICE_SCREEN=forms. Four views, one at a time so a
+// Maestro flow stays simple: Probe (does ajv run on this JavaScript engine, and how do TanStack Form and React Hook Form
+// behave with React Native inputs, shown as text), Controls (the native form controls), ConfigForm and Wizard (the
+// golden CFG-0 fixture).
+
+type View_ = 'probe' | 'controls' | 'config' | 'wizard';
+const VIEWS: [View_, string][] = [
+  ['probe', 'Probe'],
+  ['controls', 'Controls'],
+  ['config', 'Config'],
+  ['wizard', 'Setup wizard'],
+];
+
+function attempt(run: () => unknown): string {
+  try {
+    run();
+    return 'ok';
+  } catch (error) {
+    return `failed (${error instanceof Error ? error.name : 'error'}: ${error instanceof Error ? error.message.slice(0, 60) : ''})`;
+  }
+}
+
+function engines(): { ajv: string; cfworker: string; engine: string } {
+  const sample = { type: 'object', properties: { a: { type: 'integer', minimum: 1 } } };
+  const ajv = attempt(() => {
+    const problems = ajvValidator(sample)({ a: 0 });
+    if (problems[0]?.code !== 'schema-minimum') throw new Error('wrong result');
+  });
+  const cfworker = attempt(() => {
+    const problems = cfworkerValidator(sample)({ a: 0 });
+    if (problems[0]?.code !== 'schema-minimum') throw new Error('wrong result');
+  });
+  const hermes = (globalThis as { HermesInternal?: unknown }).HermesInternal !== undefined;
+  return { ajv, cfworker, engine: hermes ? 'Hermes' : 'not Hermes' };
+}
+
+function TanProbe() {
+  const t = useTheme();
+  const renders = useRef(0);
+  renders.current += 1;
+  const fields: ConfigField[] = buildFields({ product: 'p', configSchemaVersion: '1.0.0', keys: [{ key: 'name', type: 'string', secret: false }] });
+  const form = useTanForm({ defaultValues: { name: '' }, validators: { onChange: configStandardSchema(fields) as never } });
+  const [text, setText] = useState('');
+  return (
+    <View style={{ gap: t.sp3 }}>
+      <Text accessibilityLabel="TanStack Form field" style={{ color: t.fg }}>
+        TanStack Form
+      </Text>
+      <form.Field name="name">
+        {(field) => (
+          <TextInput
+            accessibilityLabel="TanStack name"
+            value={field.state.value}
+            onChangeText={(v) => {
+              field.handleChange(v);
+              setText(v);
+            }}
+            style={{ borderWidth: 1, borderColor: t.borderStrong, color: t.fg, minHeight: 44, paddingHorizontal: 8 }}
+          />
+        )}
+      </form.Field>
+      <Text testID="probe-tanstack" style={{ color: t.fg }}>{`tanstack value: ${text} renders: ${renders.current}`}</Text>
+    </View>
+  );
+}
+
+function HookProbe() {
+  const t = useTheme();
+  const renders = useRef(0);
+  renders.current += 1;
+  const fields: ConfigField[] = buildFields({ product: 'p', configSchemaVersion: '1.0.0', keys: [{ key: 'name', type: 'string', secret: false }] });
+  const { control, watch } = useHookForm<{ name: string }>({
+    defaultValues: { name: '' },
+    resolver: standardSchemaResolver(configStandardSchema(fields) as never),
+    mode: 'onChange',
+  });
+  const name = watch('name');
+  return (
+    <View style={{ gap: t.sp3 }}>
+      <Text style={{ color: t.fg }}>React Hook Form</Text>
+      <Controller
+        control={control}
+        name="name"
+        render={({ field }) => (
+          <TextInput
+            accessibilityLabel="Hook form name"
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            style={{ borderWidth: 1, borderColor: t.borderStrong, color: t.fg, minHeight: 44, paddingHorizontal: 8 }}
+          />
+        )}
+      />
+      <Text testID="probe-rhf" style={{ color: t.fg }}>{`rhf value: ${name} renders: ${renders.current}`}</Text>
+    </View>
+  );
+}
+
+function Probe() {
+  const t = useTheme();
+  const [result] = useState(engines);
+  return (
+    <View style={{ gap: t.sp5 }}>
+      <Text style={{ color: t.fg }} testID="probe-engine">{`engine: ${result.engine}`}</Text>
+      <Text style={{ color: t.fg }} testID="probe-ajv">{`ajv: ${result.ajv}`}</Text>
+      <Text style={{ color: t.fg }} testID="probe-cfworker">{`cfworker: ${result.cfworker}`}</Text>
+      <TanProbe />
+      <HookProbe />
+    </View>
+  );
+}
+
+function Controls() {
+  const t = useTheme();
+  const [name, setName] = useState('');
+  const [format, setFormat] = useState<string | null>(null);
+  const [tls, setTls] = useState(false);
+  const [summary, setSummary] = useState(false);
+  const [profile, setProfile] = useState<string | undefined>('team');
+  const [days, setDays] = useState(90);
+  const error = name !== '' && name.length < 2 ? 'Use at least 2 characters.' : undefined;
+  return (
+    <View style={{ gap: t.sp6 }}>
+      <TextField label="Display name" description="Shown next to your work." error={error} value={name} onChangeText={setName} isRequired />
+      <Select
+        label="Report format"
+        selectedKey={format}
+        onSelectionChange={setFormat}
+        items={[
+          { id: 'json', label: 'JSON' },
+          { id: 'html', label: 'HTML' },
+          { id: 'pdf', label: 'PDF', isDisabled: true },
+        ]}
+      />
+      <Switch label="Require TLS" value={tls} onValueChange={setTls} />
+      <Checkbox label="Send me a summary" isSelected={summary} onChange={setSummary} />
+      <RadioGroup label="Profile" value={profile} onValueChange={setProfile}>
+        <Radio label="Local" value="local" />
+        <Radio label="Team" value="team" />
+      </RadioGroup>
+      <Slider label="Retention (days)" value={days} onValueChange={(v) => setDays(Math.round(v))} minimumValue={1} maximumValue={365} format={(v) => `${Math.round(v)} days`} />
+      <Text
+        style={{ color: t.fg }}
+        testID="controls-state"
+      >{`state: name=${name} format=${format ?? 'none'} tls=${tls ? 'on' : 'off'} summary=${summary ? 'yes' : 'no'} profile=${profile ?? 'none'}`}</Text>
+    </View>
+  );
+}
+
+const validator = (() => {
+  try {
+    return ajvValidator(values);
+  } catch {
+    return cfworkerValidator(values);
+  }
+})();
+
+export function FormsScreen() {
+  const t = useTheme();
+  const [view, setView] = useState<View_>('probe');
+  const [finished, setFinished] = useState<string>('not finished');
+  const [draft] = useState(() => createDraftStore('forms-screen-draft'));
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: t.sp6, gap: t.sp6 }}>
+        <Text role="heading" style={{ color: t.fg, fontSize: t.fs5, fontWeight: '700' }}>
+          Rice UI forms
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.sp4 }}>
+          {VIEWS.map(([id, label]) => (
+            <Button key={id} variant={id === view ? 'primary' : 'default'} onPress={() => setView(id)}>
+              {label}
+            </Button>
+          ))}
+        </View>
+        {view === 'probe' && <Probe />}
+        {view === 'controls' && <Controls />}
+        {view === 'config' && (
+          <View style={{ height: 700 }}>
+            <ConfigForm accessibilityLabel="Review configuration" schema={schema} valuesSchema={values} effective={effective} validator={validator} />
+          </View>
+        )}
+        {view === 'wizard' && (
+          <View style={{ gap: t.sp4 }}>
+            <View style={{ height: 700 }}>
+              <Wizard
+                accessibilityLabel="Setup"
+                schema={schema}
+                valuesSchema={values}
+                effective={effective}
+                steps={steps}
+                validator={validator}
+                draft={draft}
+                onFinish={(typed, changes) => setFinished(`finished: ${changes.length} changes, retention ${String(typed['retention.reportsDays'])}`)}
+              />
+            </View>
+            <Text style={{ color: t.fg }} testID="wizard-result">
+              {finished}
+            </Text>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

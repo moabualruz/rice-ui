@@ -1,0 +1,75 @@
+{
+  "name": "Form",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Form",
+    "defaultFormLabels"
+  ],
+  "summary": "A form that connects server-side validation errors by field name to the fields inside it and lays them out; also the default words of the controls.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "There is no form element on native; compose the controls and the wizard hooks from the core package."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "form",
+    "name": "Required: label.",
+    "keyboard": [
+      "Enter submits"
+    ],
+    "evidence": [
+      "packages/web/src/forms/Form.test.tsx",
+      "packages/web/e2e/forms.spec.ts",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/forms/Form.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/forms/Form.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+    },
+    "empty": {
+      "na": "A form with no fields has nothing to show."
+    },
+    "error": "ServerErrors",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

@@ -65,6 +65,10 @@ describe('navigation', () => {
     expect(wizardReducer(s, { type: 'go', index: -1, steps, problems: [] })).toBe(s);
     expect(wizardReducer(s, { type: 'go', index: 9, steps, problems: [] })).toBe(s);
   });
+  test('Back from the finished review returns to the last step without going one further back', () => {
+    const s: WizardState = { ...fresh(), index: 4, reached: 4, finished: true };
+    expect(wizardReducer(s, { type: 'back' })).toMatchObject({ index: 4, finished: false });
+  });
   test('setting a value after finishing reopens the wizard; setting the same value changes nothing', () => {
     let s: WizardState = { ...fresh(), finished: true };
     expect(wizardReducer(s, { type: 'set', key: 'server.listen', value: 'a:1' })).toBe(s);

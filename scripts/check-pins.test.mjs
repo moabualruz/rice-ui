@@ -150,3 +150,11 @@ test('the CLI passes on this checkout and exits 2 when the checkout cannot be re
   const missing = spawnSync(process.execPath, [script, '--root', '/nonexistent-rice-ui-checkout'], { encoding: 'utf8' });
   assert.equal(missing.status, 2);
 });
+
+test('a community slider that differs from the Expo SDK data fails', () => {
+  const { errors } = run({ lock: fixture('slider-drift.lock.json') });
+  assert.ok(
+    errors.some((e) => e.includes('@react-native-community/slider 5.3.0') && e.includes('pin 5.2.0')),
+    errors.join('\n'),
+  );
+});

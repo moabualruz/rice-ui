@@ -2,6 +2,8 @@ import {
   Attribution,
   Badge,
   Button,
+  Checkbox,
+  ConfigForm,
   DataList,
   Dialog,
   EvidencePanel,
@@ -10,13 +12,22 @@ import {
   LineChart,
   listColumnHelper,
   MetricTile,
+  Radio,
+  RadioGroup,
   RatioBar,
+  SecretField,
+  Select,
+  Slider,
   StatusMatrix,
+  Switch,
+  TextField,
   useTheme,
+  Wizard,
 } from '@moabualruz/rice-ui-native';
 import { type ReactElement, useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { effective, schema, steps, values } from './fixtures';
 import meta from './meta.json';
 
 type Run = { id: string; name: string; ms: number };
@@ -64,10 +75,20 @@ function Tokens() {
   );
 }
 
+function Stateful<T>({ initial, children }: { initial: T; children: (value: T, set: (v: T) => void) => ReactElement }) {
+  const [value, set] = useState(initial);
+  return children(value, set);
+}
+
 // A fixed clock keeps the status components' text the same on every run.
 const NOW = Date.UTC(2026, 9, 12, 14, 0, 0);
 const MIN = 60_000;
 const freshAt = (ago: number) => ({ now: NOW, budgetMs: 5 * MIN, observedAt: NOW - ago });
+
+const FORMATS = [
+  { id: 'json', label: 'JSON' },
+  { id: 'html', label: 'HTML' },
+];
 
 // One renderer per case of meta.json, under the same keys.
 export const CASES: Record<string, Record<string, () => ReactElement>> = {
@@ -90,6 +111,22 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     ghost: () => <Button variant="ghost">Skip for now</Button>,
     danger: () => <Button variant="danger">Delete run</Button>,
     disabled: () => <Button disabled>Not available</Button>,
+  },
+  Checkbox: {
+    states: () => (
+      <View>
+        <Checkbox label="Send me a summary" isSelected />
+        <Checkbox label="Notify me" />
+        <Checkbox label="Some repositories" isIndeterminate />
+      </View>
+    ),
+  },
+  ConfigForm: {
+    default: () => (
+      <View style={{ height: 520 }}>
+        <ConfigForm accessibilityLabel="Review configuration" schema={schema} valuesSchema={values} effective={effective} />
+      </View>
+    ),
   },
   DataList: {
     default: () => (
@@ -142,8 +179,39 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     default: () => <MetricTile label="Runners online" value={7} denominator={10} freshness={freshAt(MIN)} />,
     unavailable: () => <MetricTile label="Runners online" value={0} state="unavailable" freshness={freshAt(MIN)} />,
   },
+  RadioGroup: {
+    default: () => (
+      <Stateful initial={'team' as string | undefined}>
+        {(value, set) => (
+          <RadioGroup label="Profile" value={value} onValueChange={set}>
+            <Radio label="Local" value="local" />
+            <Radio label="Team" value="team" />
+          </RadioGroup>
+        )}
+      </Stateful>
+    ),
+  },
   RatioBar: {
     partial: () => <RatioBar label="Checks passed" ratio={{ numerator: 5, denominator: 10, unknown: 3 }} />,
+  },
+  SecretField: {
+    reference: () => <Stateful initial="openbao://kv/example/forge#token">{(value, set) => <SecretField label="Token reference" value={value} onChangeText={set} />}</Stateful>,
+    raw: () => (
+      <Stateful initial="a-credential-pasted-by-mistake">
+        {(value, set) => <SecretField label="Token reference" value={value} onChangeText={set} error="A secret field takes a reference, never the secret itself." />}
+      </Stateful>
+    ),
+  },
+  Select: {
+    default: () => <Select label="Report format" items={FORMATS} selectedKey={null} onSelectionChange={() => undefined} />,
+    chosen: () => <Select label="Report format" items={FORMATS} selectedKey="html" onSelectionChange={() => undefined} />,
+  },
+  Slider: {
+    default: () => (
+      <Stateful initial={90}>
+        {(value, set) => <Slider label="Retention (days)" value={value} onValueChange={set} minimumValue={1} maximumValue={365} format={(v) => `${Math.round(v)} days`} />}
+      </Stateful>
+    ),
   },
   StatusMatrix: {
     default: () => (
@@ -155,6 +223,20 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
           { id: 'advisory', label: 'Advisory', tone: 'warn', word: 'Review suggested' },
         ]}
       />
+    ),
+  },
+  Switch: {
+    off: () => <Stateful initial={false}>{(value, set) => <Switch label="Require TLS" value={value} onValueChange={set} />}</Stateful>,
+  },
+  TextField: {
+    default: () => <TextField label="Display name" />,
+    invalid: () => <TextField label="Display name" defaultValue="x" error="Use at least 2 characters." />,
+  },
+  Wizard: {
+    default: () => (
+      <View style={{ height: 520 }}>
+        <Wizard accessibilityLabel="Setup" schema={schema} valuesSchema={values} effective={effective} steps={steps} />
+      </View>
     ),
   },
   ThemeProvider: {

@@ -21,36 +21,77 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
   const core = await import(/* @vite-ignore */ dist.href);
   expect(Object.keys(core).sort()).toEqual([
     'ApiError',
+    'LAYER_ORDER',
     'STATUS_TONES',
     'StatusError',
     'aggregateStatus',
     'alwaysActive',
     'backoffDelay',
+    'buildFields',
+    'canAdvance',
     'classifyFreshness',
+    'coerceValue',
+    'configStandardSchema',
+    'createDraftStore',
     'createProductClient',
+    'createWizardState',
     'defaultAttributionLabels',
+    'defaultConfigLabels',
     'defaultEvidenceLabels',
     'defaultFreshnessLabels',
     'defaultIntegrationLabels',
     'defaultRatioLabels',
     'describeFreshness',
+    'diffValues',
+    'displayValue',
+    'editEffect',
+    'flattenValues',
     'formatDuration',
     'formatRatio',
     'formatUtc',
+    'initialValues',
+    'isDirty',
+    'isRedactedSecret',
     'isRetryableLoadError',
+    'isSecretRef',
+    'keyOfPointer',
+    'layerRank',
+    'layerWord',
+    'nestValues',
     'parseApiErrorObject',
+    'parseDraft',
     'parseRetryAfter',
+    'parseSecretRef',
+    'secretRefText',
+    'shouldConfirmLeave',
     'subscribe',
+    'toDraft',
     'toMs',
+    'typedValues',
     'unreadReliance',
     'unwrap',
+    'useConfigForm',
     'useLive',
     'useLoad',
+    'useWizard',
+    'validateConfig',
+    'valuesDiffer',
     'visibilityActivity',
+    'wizardReducer',
+    'wizardStatuses',
   ]);
   // The status vocabulary also loads on its own subpath, without the client and hooks.
   const status = await import(/* @vite-ignore */ new URL('status.js', dist).href);
   expect(status.classifyFreshness({ observedAt: null, now: 0, budgetMs: 1 })).toBe('unknown');
+  // The configuration model, and the two JSON Schema engines, load on their own subpaths in Node.
+  const config = await import(/* @vite-ignore */ new URL('configEntry.js', dist).href);
+  expect(config.parseSecretRef('env:RICE_TOKEN')?.scheme).toBe('env');
+  const schema = { type: 'object', properties: { a: { type: 'integer', minimum: 1 } } };
+  for (const entry of ['ajv.js', 'cfworker.js']) {
+    const engine = await import(/* @vite-ignore */ new URL(entry, dist).href);
+    const validate = (engine.ajvValidator ?? engine.cfworkerValidator)(schema);
+    expect(validate({ a: 0 }).map((p: { code: string }) => p.code)).toEqual(['schema-minimum']);
+  }
 
   const client = core.createProductClient({ baseUrl: stub.url, getToken: () => 'dist-token' }) as import('openapi-fetch').Client<paths>;
   const { data } = await client.GET('/api/v1/echo');

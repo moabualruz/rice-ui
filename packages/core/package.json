@@ -33,6 +33,10 @@
     "./cfworker": {
       "types": "./dist/cfworker.d.ts",
       "default": "./dist/cfworker.js"
+    },
+    "./config": {
+      "types": "./dist/configEntry.d.ts",
+      "default": "./dist/configEntry.js"
     }
   },
   "files": [

@@ -1,0 +1,47 @@
+{
+  "name": "Checkbox",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "Checkbox",
+    "CheckboxGroup"
+  ],
+  "summary": "A checkbox with checked, unchecked and mixed states, and a group with a shared label, description and error.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Checkbox and CheckboxGroup from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Checkbox"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Checkbox and CheckboxGroup from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Checkbox"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "checkbox, group",
+    "name": "Required: label.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/forms/forms.test.tsx",
+      "apps/native-playground/.maestro/catalog.yaml"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/forms/forms.test.tsx"
+  ]
+}

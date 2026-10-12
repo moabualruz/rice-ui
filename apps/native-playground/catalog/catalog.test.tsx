@@ -16,6 +16,8 @@ test('every native component of the manifest has catalog cases with renderers an
     'Attribution',
     'Badge',
     'Button',
+    'Checkbox',
+    'ConfigForm',
     'DataList',
     'Dialog',
     'EvidencePanel',
@@ -23,9 +25,16 @@ test('every native component of the manifest has catalog cases with renderers an
     'IntegrationTile',
     'LineChart',
     'MetricTile',
+    'RadioGroup',
     'RatioBar',
+    'SecretField',
+    'Select',
+    'Slider',
     'StatusMatrix',
+    'Switch',
+    'TextField',
     'ThemeProvider',
+    'Wizard',
   ]);
 });
 

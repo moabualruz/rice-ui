@@ -3,5 +3,6 @@
   "react-dom": "19.2.3",
   "react-native": "0.86.3",
   "@shopify/flash-list": "2.0.2",
-  "react-native-svg": "15.15.4"
+  "react-native-svg": "15.15.4",
+  "@react-native-community/slider": "5.2.0"
 }

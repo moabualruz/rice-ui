@@ -1,0 +1,76 @@
+{
+  "name": "RadioGroup",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "RadioGroup",
+    "Radio"
+  ],
+  "summary": "A radio group: one tab stop, arrows move and wrap the selection, with a label, description and error.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use RadioGroup and Radio from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:RadioGroup"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "radiogroup, radio",
+    "name": "Required: label.",
+    "keyboard": [
+      "Arrows move the selection",
+      "Space selects",
+      "Tab leaves the group"
+    ],
+    "evidence": [
+      "packages/web/src/forms/RadioGroup.test.tsx",
+      "packages/web/e2e/forms.spec.ts",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/forms/RadioGroup.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/forms/RadioGroup.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+    },
+    "empty": "Default",
+    "error": "Invalid",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

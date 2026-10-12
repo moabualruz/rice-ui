@@ -1,0 +1,46 @@
+{
+  "name": "Switch",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "Switch"
+  ],
+  "summary": "The platform switch with a visible label as one accessibility element with its on or off state.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Switch from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Switch"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Switch from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Switch"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "switch",
+    "name": "Required: label.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/forms/forms.test.tsx",
+      "apps/native-playground/.maestro/catalog.yaml"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/forms/forms.test.tsx"
+  ]
+}

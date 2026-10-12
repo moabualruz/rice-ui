@@ -147,6 +147,99 @@
       ]
     },
     {
+      "name": "Checkbox",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Checkbox",
+        "CheckboxGroup"
+      ],
+      "summary": "A checkbox with checked, unchecked and mixed states, and a group with a shared label, description and error.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Checkbox and CheckboxGroup from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Checkbox"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Checkbox and CheckboxGroup from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Checkbox"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "checkbox, group",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/forms/forms.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/forms.test.tsx"
+      ]
+    },
+    {
+      "name": "ConfigForm",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "ConfigForm"
+      ],
+      "summary": "The schema-driven configuration form on React Native: the same core model and rules as the web form, native controls and sheet selects.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ConfigForm from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ConfigForm"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ConfigForm from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ConfigForm"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "scroll view of controls",
+        "name": "Required: accessibilityLabel or label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/config/config.test.tsx",
+          "packages/core/src/validators.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/config/config.test.tsx"
+      ]
+    },
+    {
       "name": "DataList",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -509,6 +602,53 @@
       ]
     },
     {
+      "name": "RadioGroup",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "RadioGroup",
+        "Radio"
+      ],
+      "summary": "A radio group of radios with checked states and a shared label, description and error.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is RadioGroup and Radio from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:RadioGroup"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is RadioGroup and Radio from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:RadioGroup"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "radiogroup, radio",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/forms/forms.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/forms.test.tsx"
+      ]
+    },
+    {
       "name": "RatioBar",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -562,6 +702,150 @@
       ]
     },
     {
+      "name": "SecretField",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "SecretField"
+      ],
+      "summary": "A text field for a secret reference on React Native: masked until the text is a valid reference, autocorrect and autocapitalize off.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is SecretField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:SecretField"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is SecretField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:SecretField"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text field",
+        "name": "Required: accessibilityLabel or label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/config/config.test.tsx",
+          "packages/core/src/validators.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/config/config.test.tsx"
+      ]
+    },
+    {
+      "name": "Select",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Select"
+      ],
+      "summary": "A trigger that opens a sheet of options; the trigger is named by the label and value, the options are radios, focus returns to the trigger.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Select from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Select"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Select from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Select"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button and radiogroup",
+        "name": "The label and the chosen value are the accessibility label of the trigger.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/forms/forms.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/forms.test.tsx"
+      ]
+    },
+    {
+      "name": "Slider",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Slider"
+      ],
+      "summary": "A slider on @react-native-community/slider (UISlider and SeekBar), with a visible label and value and the accessibility value.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Slider from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Slider"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Slider from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Slider"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@react-native-community/slider",
+          "version": "5.2.0",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "adjustable (the platform slider)",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/forms/forms.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/forms.test.tsx"
+      ]
+    },
+    {
       "name": "StatusMatrix",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -609,6 +893,99 @@
       ]
     },
     {
+      "name": "Switch",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Switch"
+      ],
+      "summary": "The platform switch with a visible label as one accessibility element with its on or off state.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Switch from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Switch"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Switch from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Switch"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "switch",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/forms/forms.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/forms.test.tsx"
+      ]
+    },
+    {
+      "name": "TextField",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "TextField",
+        "defaultFormLabels"
+      ],
+      "summary": "A labelled TextInput: the control carries the label and the hint, the error is a live region and is announced on iOS; also the default words of the controls.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is TextField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:TextField"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is TextField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:TextField"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text field (the TextInput)",
+        "name": "The label is the accessibility label of the control.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/forms/forms.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/forms.test.tsx"
+      ]
+    },
+    {
       "name": "ThemeProvider",
       "package": "@moabualruz/rice-ui-native",
       "kind": "provider",
@@ -652,6 +1029,52 @@
       "tests": [
         "packages/native/src/theme.test.tsx",
         "packages/native/src/Button.test.tsx"
+      ]
+    },
+    {
+      "name": "Wizard",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Wizard"
+      ],
+      "summary": "The configuration wizard on React Native: step statuses in words, resumable draft, Android Back guard and a leave dialog.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Wizard from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Wizard"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Wizard from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Wizard"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "scroll view of controls",
+        "name": "Required: accessibilityLabel or label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/config/config.test.tsx",
+          "packages/core/src/validators.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/config/config.test.tsx"
       ]
     },
     {
@@ -1027,6 +1450,233 @@
       ]
     },
     {
+      "name": "Checkbox",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Checkbox",
+        "CheckboxGroup"
+      ],
+      "summary": "A checkbox with checked, indeterminate, disabled and invalid states, and a group with a shared label, description and error.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Checkbox and CheckboxGroup from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Checkbox"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "checkbox, group",
+        "name": "Required: label.",
+        "keyboard": [
+          "Space toggles",
+          "Tab moves focus"
+        ],
+        "evidence": [
+          "packages/web/src/forms/Checkbox.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/Checkbox.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/Checkbox.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "A checkbox is always checked, unchecked or indeterminate; it has no empty state."
+        },
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "name": "ComboBox",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "ComboBox"
+      ],
+      "summary": "A text input with a filtered listbox of options: arrows stay in the input, Enter chooses, Escape closes the list.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "There is no combo box on native; use Select from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Select"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "combobox and listbox",
+        "name": "Required: label.",
+        "keyboard": [
+          "Type to filter",
+          "Arrows move through options",
+          "Enter chooses",
+          "Escape closes"
+        ],
+        "evidence": [
+          "packages/web/src/forms/Select.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/ComboBox.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/Select.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "NoOptions",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "name": "ConfigForm",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "ConfigForm"
+      ],
+      "summary": "A schema-driven configuration form: effective values with their source layer, validation, a read-only explain panel, pending changes, dry-run and apply-plan slots, secrets by reference only.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use ConfigForm from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:ConfigForm"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "form",
+        "name": "Required: aria-label or label.",
+        "keyboard": [
+          "Tab moves between fields",
+          "Enter in a field does not submit"
+        ],
+        "evidence": [
+          "packages/web/src/config/ConfigForm.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/validators.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/config/ConfigForm.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/config/ConfigForm.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "AllLocked",
+        "loading": {
+          "na": "The component has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "NoKeys",
+        "error": "WithErrors",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
       "name": "DataTable",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -1382,6 +2032,153 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      }
+    },
+    {
+      "name": "FieldError",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "FieldError"
+      ],
+      "summary": "The message of an invalid field, with a glyph, tied to the control with aria-describedby; empty while the field is valid.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Native controls take an error prop that renders the message, the live region and the announcement."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "text (the field description)",
+        "name": "Text inside the field description.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/forms/TextField.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/FieldError.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/TextField.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "An error message is not interactive."
+        },
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Valid",
+        "error": "Default",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "name": "Form",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Form",
+        "defaultFormLabels"
+      ],
+      "summary": "A form that connects server-side validation errors by field name to the fields inside it and lays them out; also the default words of the controls.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "There is no form element on native; compose the controls and the wizard hooks from the core package."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "form",
+        "name": "Required: label.",
+        "keyboard": [
+          "Enter submits"
+        ],
+        "evidence": [
+          "packages/web/src/forms/Form.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/Form.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/Form.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "A form with no fields has nothing to show."
+        },
+        "error": "ServerErrors",
+        "longText": "LongText",
+        "dense": "Dense"
       }
     },
     {
@@ -2086,6 +2883,82 @@
       }
     },
     {
+      "name": "RadioGroup",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "RadioGroup",
+        "Radio"
+      ],
+      "summary": "A radio group: one tab stop, arrows move and wrap the selection, with a label, description and error.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use RadioGroup and Radio from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:RadioGroup"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "radiogroup, radio",
+        "name": "Required: label.",
+        "keyboard": [
+          "Arrows move the selection",
+          "Space selects",
+          "Tab leaves the group"
+        ],
+        "evidence": [
+          "packages/web/src/forms/RadioGroup.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/RadioGroup.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/RadioGroup.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Default",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
       "name": "RatioBar",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -2149,6 +3022,153 @@
         "empty": "NoItems",
         "error": "Unavailable",
         "longText": "LongLabel",
+        "dense": "Dense"
+      }
+    },
+    {
+      "name": "SearchField",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "SearchField"
+      ],
+      "summary": "A search input with a named clear button; Escape clears and Enter submits.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use TextField with a search keyboard from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:TextField"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "searchbox",
+        "name": "Required: label.",
+        "keyboard": [
+          "Escape clears",
+          "Enter submits"
+        ],
+        "evidence": [
+          "packages/web/src/forms/SearchField.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/SearchField.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/SearchField.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Default",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "name": "SecretField",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "SecretField"
+      ],
+      "summary": "A text field for a secret reference, never for the secret: masked until the text is a valid reference, with autocomplete and spellcheck off.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use SecretField from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:SecretField"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "textbox",
+        "name": "Required: aria-label or label.",
+        "keyboard": [
+          "Type to edit"
+        ],
+        "evidence": [
+          "packages/web/src/config/SecretField.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/validators.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/config/SecretField.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/config/SecretField.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The component has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "RawValueRefused",
+        "longText": "LongText",
         "dense": "Dense"
       }
     },
@@ -2218,6 +3238,82 @@
       }
     },
     {
+      "name": "Select",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Select"
+      ],
+      "summary": "A button that opens a listbox of options in a popover: type-ahead, arrows, Enter, Escape, focus returned to the trigger.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Select (a sheet of options) from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Select"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "button (haspopup listbox) and listbox",
+        "name": "Required: label.",
+        "keyboard": [
+          "Enter or Space opens",
+          "Arrows move",
+          "Type-ahead picks",
+          "Escape closes"
+        ],
+        "evidence": [
+          "packages/web/src/forms/Select.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/Select.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/Select.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
       "name": "Skeleton",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -2274,6 +3370,85 @@
           "na": "The component has no error state of its own; a failure is shown by the Failed component."
         },
         "longText": "LongLabel",
+        "dense": "Dense"
+      }
+    },
+    {
+      "name": "Slider",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Slider"
+      ],
+      "summary": "A one-thumb slider with its value as text: arrows step, Home and End jump, Page keys take a larger step.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Slider from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Slider"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "slider",
+        "name": "Required: label.",
+        "keyboard": [
+          "Arrows step",
+          "Home and End jump",
+          "Page Up and Down step by more"
+        ],
+        "evidence": [
+          "packages/web/src/forms/Slider.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/Slider.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/Slider.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "A slider always has a value inside its range."
+        },
+        "error": {
+          "na": "A slider keeps its value inside the range; it cannot be invalid."
+        },
+        "longText": "LongText",
         "dense": "Dense"
       }
     },
@@ -2514,6 +3689,229 @@
       ]
     },
     {
+      "name": "Switch",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Switch"
+      ],
+      "summary": "A switch with a label: Space toggles, the thumb position shows the state.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Switch from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Switch"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "switch",
+        "name": "Required: label.",
+        "keyboard": [
+          "Space toggles"
+        ],
+        "evidence": [
+          "packages/web/src/forms/Switch.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/Switch.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/Switch.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Default",
+        "error": {
+          "na": "A switch is on or off; it cannot be invalid."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "name": "TextArea",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "TextArea"
+      ],
+      "summary": "A labelled multi-line text input with the same label, description and error behavior as TextField.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use TextField with multiline from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:TextField"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "textbox (multi-line)",
+        "name": "Required: label.",
+        "keyboard": [
+          "Type to edit",
+          "Enter adds a line"
+        ],
+        "evidence": [
+          "packages/web/src/forms/TextField.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/TextArea.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/TextField.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Default",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "name": "TextField",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "TextField"
+      ],
+      "summary": "A labelled text input (React Aria): label, description and error tied to the input, required marker, validate on change.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use TextField from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:TextField"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "textbox",
+        "name": "Required: label.",
+        "keyboard": [
+          "Type to edit",
+          "Tab moves focus"
+        ],
+        "evidence": [
+          "packages/web/src/forms/TextField.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/TextField.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/TextField.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Default",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
       "name": "useMedia",
       "package": "@moabualruz/rice-ui-web",
       "kind": "hook",
@@ -2611,6 +4009,84 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      }
+    },
+    {
+      "name": "Wizard",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Wizard"
+      ],
+      "summary": "A step-by-step configuration wizard: step statuses in words, Back and Next that refuse to pass an error, a resumable draft and an unsaved-changes guard.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Wizard from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Wizard"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "group (ordered step list and a step region)",
+        "name": "Required: aria-label or label.",
+        "keyboard": [
+          "Tab moves between steps and fields",
+          "Escape closes the leave dialog"
+        ],
+        "evidence": [
+          "packages/web/src/config/Wizard.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/validators.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/config/Wizard.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/config/Wizard.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A wizard is as enabled as its steps; unreachable steps are disabled in the step list."
+        },
+        "loading": {
+          "na": "The component has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "A wizard needs at least one step."
+        },
+        "error": "DraftNotSaved",
+        "longText": "LongText",
+        "dense": "OneStep"
       }
     }
   ]

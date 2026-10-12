@@ -1,0 +1,72 @@
+{
+  "name": "FieldError",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "FieldError"
+  ],
+  "summary": "The message of an invalid field, with a glyph, tied to the control with aria-describedby; empty while the field is valid.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Native controls take an error prop that renders the message, the live region and the announcement."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "text (the field description)",
+    "name": "Text inside the field description.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/forms/TextField.test.tsx",
+      "packages/web/e2e/forms.spec.ts",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/forms/FieldError.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/forms/TextField.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "An error message is not interactive."
+    },
+    "loading": {
+      "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+    },
+    "empty": "Valid",
+    "error": "Default",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

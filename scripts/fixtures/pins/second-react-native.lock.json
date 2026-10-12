@@ -21,6 +21,9 @@
     },
     "node_modules/some-rn-lib/node_modules/react-native": {
       "version": "0.87.1"
+    },
+    "node_modules/@react-native-community/slider": {
+      "version": "5.2.0"
     }
   }
 }

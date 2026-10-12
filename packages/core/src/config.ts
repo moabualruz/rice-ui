@@ -138,7 +138,13 @@ export function nestValues(flat: Record<string, unknown>): Record<string, unknow
     let cursor = out;
     for (const part of parts.slice(0, -1)) {
       const next = cursor[part];
-      cursor = typeof next === 'object' && next !== null && !Array.isArray(next) ? (next as Record<string, unknown>) : (cursor[part] = {} as Record<string, unknown>);
+      if (typeof next === 'object' && next !== null && !Array.isArray(next)) {
+        cursor = next as Record<string, unknown>;
+      } else {
+        const created: Record<string, unknown> = {};
+        cursor[part] = created;
+        cursor = created;
+      }
     }
     cursor[parts[parts.length - 1] as string] = value;
   }

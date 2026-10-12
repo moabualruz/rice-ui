@@ -17,6 +17,8 @@ export type {
   SchemaValidator,
 } from './config.js';
 export { buildFields, coerceValue, diffValues, editEffect, flattenValues, initialValues, keyOfPointer, LAYER_ORDER, layerRank, nestValues, typedValues } from './config.js';
+export type { ConfigLabels } from './configLabels.js';
+export { defaultConfigLabels, displayValue, layerWord } from './configLabels.js';
 export type { DraftStorage, DraftStore } from './draftStore.js';
 export { createDraftStore } from './draftStore.js';
 export type { FileRefObject, RedactedSecret, SecretRef, SecretScheme } from './secretRef.js';

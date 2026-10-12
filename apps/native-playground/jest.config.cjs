@@ -4,5 +4,5 @@ module.exports = {
   transformIgnorePatterns: [
     '/node_modules/(?!(.pnpm/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@tanstack/.*))',
   ],
-  testMatch: ['<rootDir>/catalog/**/*.test.{ts,tsx}'],
+  testMatch: ['<rootDir>/catalog/**/*.test.{ts,tsx}', '<rootDir>/*.test.{ts,tsx}'],
 };

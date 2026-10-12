@@ -35,8 +35,8 @@ const s = stylex.create({
 });
 
 export type DialogProps = {
-  /** The element that opens the dialog; it must be a React Aria pressable such as ActionButton. */
-  trigger: ReactNode;
+  /** The element that opens the dialog; it must be a React Aria pressable such as ActionButton. Omit it for a dialog opened only through isOpen. */
+  trigger?: ReactNode;
   title: string;
   children: ReactNode;
   /** Renders the action buttons; call close() to dismiss. Defaults to a single Close button. */
@@ -49,32 +49,42 @@ export type DialogProps = {
 };
 
 export function Dialog({ trigger, title, children, actions, role = 'dialog', isOpen, defaultOpen, onOpenChange }: DialogProps) {
+  const overlay = (
+    <ModalOverlay
+      isOpen={trigger === undefined ? isOpen : undefined}
+      onOpenChange={trigger === undefined ? onOpenChange : undefined}
+      isDismissable={role === 'dialog'}
+      className={stylex.props(s.overlay).className ?? ''}
+    >
+      <Modal className={stylex.props(s.modal).className ?? ''}>
+        <AriaDialog role={role} className={stylex.props(s.dialog).className ?? ''}>
+          {({ close }) => (
+            <>
+              <Heading slot="title" className={stylex.props(s.title).className ?? ''}>
+                {title}
+              </Heading>
+              <div {...stylex.props(s.body)}>{children}</div>
+              <div {...stylex.props(s.actions)}>
+                {actions ? (
+                  actions(close)
+                ) : (
+                  <ActionButton variant="primary" onPress={close}>
+                    Close
+                  </ActionButton>
+                )}
+              </div>
+            </>
+          )}
+        </AriaDialog>
+      </Modal>
+    </ModalOverlay>
+  );
+  // Without a trigger the dialog is controlled by isOpen alone; a DialogTrigger needs a pressable child.
+  if (trigger === undefined) return overlay;
   return (
     <DialogTrigger isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger}
-      <ModalOverlay isDismissable={role === 'dialog'} className={stylex.props(s.overlay).className ?? ''}>
-        <Modal className={stylex.props(s.modal).className ?? ''}>
-          <AriaDialog role={role} className={stylex.props(s.dialog).className ?? ''}>
-            {({ close }) => (
-              <>
-                <Heading slot="title" className={stylex.props(s.title).className ?? ''}>
-                  {title}
-                </Heading>
-                <div {...stylex.props(s.body)}>{children}</div>
-                <div {...stylex.props(s.actions)}>
-                  {actions ? (
-                    actions(close)
-                  ) : (
-                    <ActionButton variant="primary" onPress={close}>
-                      Close
-                    </ActionButton>
-                  )}
-                </div>
-              </>
-            )}
-          </AriaDialog>
-        </Modal>
-      </ModalOverlay>
+      {overlay}
     </DialogTrigger>
   );
 }

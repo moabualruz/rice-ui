@@ -81,9 +81,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { shard: 1, port: 6011 }
-          - { shard: 2, port: 6012 }
-          - { shard: 3, port: 6013 }
+          - { shard: 1 }
+          - { shard: 2 }
+          - { shard: 3 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Start the shard clock
@@ -105,13 +105,18 @@ jobs:
       - name: Install Chromium (user space) and run the catalog gate (shard ${{ matrix.shard }} of 3)
         shell: bash
         env:
-          CATALOG_PORT: ${{ matrix.port }}
           AXE_RETRY_LOG: ${{ github.workspace }}/packages/web/test-results/axe-retries.jsonl
         run: |
           set -euo pipefail
           cd packages/web
           npx playwright install chromium
-          CI=1 npx playwright test --shard=${{ matrix.shard }}/3
+          # A free port of this host: slots of other repositories (and a cancelled run's leftover) share it.
+          for _ in $(seq 1 50); do
+            port=$((20000 + RANDOM % 20000))
+            if ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then break; fi
+          done
+          echo "catalog port $port"
+          CATALOG_PORT=$port CI=1 npx playwright test --shard=${{ matrix.shard }}/3
       - name: Job summary (elapsed time, axe-race retries)
         if: always()
         shell: bash
@@ -151,16 +156,18 @@ jobs:
         run: npm run build-storybook -w @moabualruz/rice-ui-web
       - name: The negative control must fail on button-name
         shell: bash
-        env:
-          CATALOG_PORT: 6014
         run: |
           # The runner's bash is -e; the run below is EXPECTED to fail, so its status is read with -e off.
           set +e
           set -uo pipefail
           cd packages/web
           npx playwright install chromium || exit 1
+          for _ in $(seq 1 50); do
+            port=$((20000 + RANDOM % 20000))
+            if ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then break; fi
+          done
           log="$RUNNER_TEMP/negative-control.log"
-          CI=1 AXE_NEGATIVE=1 npx playwright test e2e/negative-control.spec.ts >"$log" 2>&1
+          CATALOG_PORT=$port CI=1 AXE_NEGATIVE=1 npx playwright test e2e/negative-control.spec.ts >"$log" 2>&1
           rc=$?
           cat "$log"
           if [ "$rc" -eq 0 ]; then echo "FAIL: the negative control passed, so the gate cannot fail"; exit 1; fi

@@ -4,6 +4,26 @@ export type { DataTableColumns, DataTableProps } from './aria/DataTable';
 export { columnHelper, DataTable, dataTableFeatures } from './aria/DataTable';
 export type { DialogProps } from './aria/Dialog';
 export { Dialog } from './aria/Dialog';
+export type { ConfigFormProps, ConfigPreviewContext, SecretFieldProps, WizardProps } from './config';
+export { ConfigForm, SecretField, Wizard } from './config';
+export type {
+  CheckboxGroupProps,
+  CheckboxProps,
+  ComboBoxProps,
+  ErrorMessage,
+  FormLabels,
+  FormProps,
+  Option,
+  RadioGroupProps,
+  RadioProps,
+  SearchFieldProps,
+  SelectProps,
+  SliderProps,
+  SwitchProps,
+  TextAreaProps,
+  TextFieldProps,
+} from './forms';
+export { Checkbox, CheckboxGroup, ComboBox, defaultFormLabels, FieldError, Form, Radio, RadioGroup, SearchField, Select, Slider, Switch, TextArea, TextField } from './forms';
 export type {
   Actor,
   AttributionLabels,

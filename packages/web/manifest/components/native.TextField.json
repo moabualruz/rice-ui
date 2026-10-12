@@ -1,0 +1,47 @@
+{
+  "name": "TextField",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "TextField",
+    "defaultFormLabels"
+  ],
+  "summary": "A labelled TextInput: the control carries the label and the hint, the error is a live region and is announced on iOS; also the default words of the controls.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is TextField from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:TextField"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is TextField from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:TextField"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "text field (the TextInput)",
+    "name": "The label is the accessibility label of the control.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/forms/forms.test.tsx",
+      "apps/native-playground/.maestro/catalog.yaml"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/forms/forms.test.tsx"
+  ]
+}

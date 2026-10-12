@@ -26,6 +26,16 @@
       "expect": ["Not available"]
     }
   },
+  "Checkbox": {
+    "states": {
+      "labels": ["Send me a summary", "Notify me", "Some repositories"]
+    }
+  },
+  "ConfigForm": {
+    "default": {
+      "expect": ["Source: Environment", "No changes", "Report retention"]
+    }
+  },
   "DataList": {
     "default": {
       "expect": ["NAME", "build", "deploy"]
@@ -78,9 +88,36 @@
       "labels": ["Runners online, Unavailable"]
     }
   },
+  "RadioGroup": {
+    "default": {
+      "labels": ["Profile", "Team", "Local"]
+    }
+  },
   "RatioBar": {
     "partial": {
       "labels": ["Checks passed: 5 of 10 (50%), 3 unknown"]
+    }
+  },
+  "SecretField": {
+    "reference": {
+      "labels": ["Token reference"]
+    },
+    "raw": {
+      "labels": ["Token reference"]
+    }
+  },
+  "Select": {
+    "default": {
+      "labels": ["Report format, Select an option"]
+    },
+    "chosen": {
+      "labels": ["Report format, HTML"]
+    }
+  },
+  "Slider": {
+    "default": {
+      "labels": ["Retention (days)"],
+      "expect": ["90 days"]
     }
   },
   "StatusMatrix": {
@@ -88,9 +125,29 @@
       "labels": ["Change status", "Policy result, Failed"]
     }
   },
+  "Switch": {
+    "off": {
+      "labels": ["Require TLS"]
+    }
+  },
+  "TextField": {
+    "default": {
+      "labels": ["Display name"]
+    },
+    "invalid": {
+      "expect": ["Use at least 2 characters."],
+      "labels": ["Display name"]
+    }
+  },
   "ThemeProvider": {
     "tokens": {
       "expect": ["Token bg", "Token accent"]
+    }
+  },
+  "Wizard": {
+    "default": {
+      "expect": ["Step 1 of 5"],
+      "labels": ["Server, Current", "Retention, Upcoming"]
     }
   }
 }

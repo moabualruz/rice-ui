@@ -1,0 +1,53 @@
+import type { ReactNode } from 'react';
+import { Text, View } from 'react-native';
+
+import { useTheme } from '../theme.tsx';
+
+// The visible label, description and error of a field. The label and the description of a single control are hidden from
+// assistive technology on purpose: the control carries them as its accessibility label and hint, so a screen reader says
+// each once, in the order name, state, hint. The label of a group (checkboxes, radios) is not hidden: it is the heading a
+// screen reader reads before the options, because a plain group container is not an accessibility element. The error is a polite live region (TalkBack) and is announced on iOS by
+// useAnnounceError.
+
+export function FieldLabel({ children, required, requiredLabel, hidden = true }: { children: string; required?: boolean; requiredLabel: string; hidden?: boolean }) {
+  const t = useTheme();
+  return (
+    <Text
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? 'no' : 'auto'}
+      accessibilityRole={hidden ? undefined : 'header'}
+      style={{ color: t.fg2, fontSize: t.fs1, fontWeight: '600' }}
+    >
+      {children}
+      {required && <Text style={{ color: t.fg3, fontWeight: '400' }}> ({requiredLabel})</Text>}
+    </Text>
+  );
+}
+
+export function FieldDescription({ children }: { children?: ReactNode }) {
+  const t = useTheme();
+  return children ? (
+    <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: t.fg3, fontSize: t.fs1 }}>
+      {children}
+    </Text>
+  ) : null;
+}
+
+export function FieldErrorText({ children }: { children?: string }) {
+  const t = useTheme();
+  if (!children) return null;
+  return (
+    <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 6 }} testID="field-error">
+      <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: t.danger, fontSize: t.fs1, fontWeight: '700' }}>
+        !
+      </Text>
+      <Text style={{ color: t.danger, fontSize: t.fs1, flexShrink: 1 }}>{children}</Text>
+    </View>
+  );
+}
+
+/** hintOf joins the description and the error into the one hint the control carries. */
+export const hintOf = (description: string | undefined, error: string | undefined, errorPrefix: string): string | undefined => {
+  const parts = [description, error ? `${errorPrefix}: ${error}` : undefined].filter(Boolean);
+  return parts.length > 0 ? parts.join('. ') : undefined;
+};
