@@ -25,3 +25,43 @@ export function checkFileList(name, files, rules) {
   for (const f of rules.required) if (!files.includes(f)) problems.push(`${name}: required file missing from the tarball: ${f}`);
   return problems;
 }
+
+// extractJson returns the first complete top-level JSON object or array in text that npm printed. `npm pack --json`
+// shares stdout with lifecycle script output (`> pkg postpack` banners in some npm versions), so the whole stream is not
+// always valid JSON. Returns undefined when no complete value is found.
+export function extractJson(text) {
+  for (let start = 0; start < text.length; start++) {
+    const open = text[start];
+    if (open !== '{' && open !== '[') continue;
+    let depth = 0;
+    let inString = false;
+    for (let i = start; i < text.length; i++) {
+      const c = text[i];
+      if (inString) {
+        if (c === '\\') i++;
+        else if (c === '"') inString = false;
+      } else if (c === '"') inString = true;
+      else if (c === '{' || c === '[') depth++;
+      else if (c === '}' || c === ']') {
+        depth--;
+        if (depth === 0) {
+          try {
+            return JSON.parse(text.slice(start, i + 1));
+          } catch {
+            break;
+          }
+        }
+      }
+    }
+  }
+  return undefined;
+}
+
+// packEntries normalizes the two shapes of `npm pack --json` for several workspaces: an object keyed by package name
+// (npm 11 and 12) or an array of entries with a `name` field (other versions), into a Map name -> entry.
+export function packEntries(value) {
+  const map = new Map();
+  if (Array.isArray(value)) for (const e of value) map.set(e.name, e);
+  else if (value && typeof value === 'object') for (const [k, e] of Object.entries(value)) map.set(e?.name ?? k, e);
+  return map;
+}

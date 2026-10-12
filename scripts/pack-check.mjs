@@ -17,7 +17,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkFileList } from './pack-lib.mjs';
+import { checkFileList, extractJson, packEntries } from './pack-lib.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REGISTRY = 'http://100.77.52.131:8081/repository/npm-hosted/';
@@ -53,12 +53,16 @@ if (packed.status !== 0) {
   console.error('pack-check: npm pack failed');
   process.exit(1);
 }
-const packResult = JSON.parse(packed.stdout.slice(packed.stdout.indexOf('{')));
+const packResult = packEntries(extractJson(packed.stdout));
+if (packResult.size === 0) {
+  console.error(`pack-check: could not read the npm pack JSON:\n${packed.stdout.slice(0, 2000)}`);
+  process.exit(1);
+}
 const allow = JSON.parse(readFileSync(join(repo, 'scripts', 'pack-allowlist.json'), 'utf8'));
 const report = { generatedAt: new Date().toISOString(), node: process.version, npm: run('npm', ['--version']).stdout.trim(), registry: REGISTRY, packages: [] };
 
 for (const { name } of PACKAGES) {
-  const entry = packResult[name];
+  const entry = packResult.get(name);
   if (!entry) {
     fail(`${name}: npm pack returned no entry`);
     continue;

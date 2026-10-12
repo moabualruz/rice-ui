@@ -58,3 +58,14 @@ test('a missing required file (NOTICE, the third-party manifest) is flagged', ()
 test('a package without an allow-list entry fails closed', () => {
   assert.deepEqual(checkFileList('x', good, undefined), ['x: no entry in the allow-list']);
 });
+
+test('extractJson finds the JSON in npm output that has script banners around it', async () => {
+  const { extractJson, packEntries } = await import('./pack-lib.mjs');
+  const json = JSON.stringify({ a: { name: 'a', filename: 'a.tgz', files: [{ path: 'x}"' }] } });
+  assert.deepEqual(extractJson(`third-party-licenses: a\n${json}\n> a@1 postpack\n> node x [ok]\n`), { a: { name: 'a', filename: 'a.tgz', files: [{ path: 'x}"' }] } });
+  assert.deepEqual(extractJson('[{"name":"b"}] trailing'), [{ name: 'b' }]);
+  assert.equal(extractJson('no json here'), undefined);
+  assert.equal(extractJson('{"unterminated": '), undefined);
+  assert.deepEqual([...packEntries({ k: { name: 'a' } }).keys()], ['a']);
+  assert.deepEqual([...packEntries([{ name: 'b' }, { name: 'c' }]).keys()], ['b', 'c']);
+});
