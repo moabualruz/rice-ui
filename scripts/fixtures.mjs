@@ -6,6 +6,9 @@
 // @moabualruz package in it is a real directory of the tarball's version.
 //
 //   RICE_UI_PACK_DIR  as for pack-check (default <repo>/.pack); run pack-check first
+//   --registry URL    install the four packages from this registry (the Nexus npm-group after the first publish, ticket
+//                     rice-ui-v1/12) instead of from the tarballs; the version and integrity are those of the pack report,
+//                     and the lockfile of each fixture must resolve every @moabualruz package from that registry
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -20,6 +23,7 @@ if (!existsSync(reportPath)) {
 }
 const pack = JSON.parse(readFileSync(reportPath, 'utf8'));
 const tarballs = Object.fromEntries(pack.packages.map((p) => [p.name.replace('@moabualruz/rice-ui-', ''), { name: p.name, version: p.version, path: join(out, p.filename) }]));
+const registry = process.argv.includes('--registry') ? process.argv[process.argv.indexOf('--registry') + 1] : undefined;
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : undefined;
 const names = ['node', 'web', 'expo'].filter((n) => !only || n === only);
 const failures = [];
@@ -53,12 +57,18 @@ for (const name of names) {
   cpSync(join(repo, 'fixtures', name), dir, { recursive: true });
   const tpl = readFileSync(join(dir, 'package.template.json'), 'utf8');
   rmSync(join(dir, 'package.template.json'));
-  const pkg = JSON.parse(tpl.replace(/@@TARBALL:(\w+)@@/g, (_m, k) => `file:${tarballs[k].path}`));
-  for (const t of Object.values(tarballs)) pkg.overrides[t.name] = `file:${t.path}`;
+  const pkg = JSON.parse(tpl.replace(/@@TARBALL:(\w+)@@/g, (_m, k) => (registry ? tarballs[k].version : `file:${tarballs[k].path}`)));
+  for (const t of Object.values(tarballs)) pkg.overrides[t.name] = registry ? t.version : `file:${t.path}`;
   writeFileSync(join(dir, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
 
   const result = { fixture: name, install: null, check: null, isolation: null };
-  const install = run('npm', ['install', '--no-audit', '--no-fund', '--no-workspaces', '--ignore-scripts=false'], dir, `${name}: npm install`);
+  const registryArgs = registry ? [`--registry=${registry}`, `--@moabualruz:registry=${registry}`] : [];
+  const install = run(
+    'npm',
+    ['install', '--no-audit', '--no-fund', '--no-workspaces', '--ignore-scripts=false', ...registryArgs],
+    dir,
+    `${name}: npm install${registry ? ` from ${registry}` : ''}`,
+  );
   result.install = { exit: install.status, ms: install.ms };
   if (install.status !== 0) {
     failures.push(`${name}: npm install failed:\n${install.text.split('\n').slice(-12).join('\n')}`);
@@ -78,6 +88,16 @@ for (const name of names) {
   for (const used of Object.keys(pkg.dependencies).filter((d) => d.startsWith('@moabualruz/'))) {
     if (!existsSync(join(nm, used, 'package.json'))) iso.push(`${used} is not installed in the fixture`);
   }
+  if (registry) {
+    const lock = JSON.parse(readFileSync(join(dir, 'package-lock.json'), 'utf8'));
+    for (const t of Object.values(tarballs)) {
+      const entry = lock.packages?.[`node_modules/${t.name}`];
+      if (!entry) continue;
+      if (typeof entry.resolved !== 'string' || !entry.resolved.startsWith(registry)) iso.push(`${t.name} resolved from ${String(entry.resolved)}, not ${registry}`);
+      const expected = pack.packages.find((p) => p.name === t.name)?.integrity;
+      if (expected && entry.integrity !== expected) iso.push(`${t.name}: lockfile integrity differs from the pack report`);
+    }
+  }
   result.isolation = iso;
   if (iso.length > 0) failures.push(`${name}: isolation: ${iso.join('; ')}`);
   else console.log(`${name}: isolation ok (no symlinked node_modules entry; @moabualruz packages are the tarballs' versions)`);
@@ -88,7 +108,10 @@ for (const name of names) {
   if (check.status !== 0) failures.push(`${name}: check failed:\n${check.text.split('\n').slice(-25).join('\n')}`);
   results.push(result);
 }
-writeFileSync(join(out, 'fixtures-report.json'), `${JSON.stringify({ generatedAt: new Date().toISOString(), results, failures }, null, 2)}\n`);
+writeFileSync(
+  join(out, registry ? 'fixtures-registry-report.json' : 'fixtures-report.json'),
+  `${JSON.stringify({ generatedAt: new Date().toISOString(), source: registry ?? 'tarballs', results, failures }, null, 2)}\n`,
+);
 if (failures.length > 0) {
   for (const f of failures) console.error(`FAIL ${f}`);
   process.exit(1);
