@@ -67,6 +67,7 @@ Playwright Chromium download (about 99 MiB, user cache) and the `rice-ui-p05` AV
 8. **Chart:** `react-native-svg` installed cleanly and renders on both platforms; the chart is exposed as one `img` element with a text summary. Skia was not attempted.
 9. **Playwright browser revision follows the lockfile**; the first local run needed `npx playwright install chromium` again after the lockfile was regenerated.
 10. **Tauri on Linux** built on the self-hosted slot with no installation (webkit2gtk-4.1, GTK and Rust are on the host). **Windows** needed 8 m 32 s of Rust compile on the hosted runner (11 m 30 s job): one bounded run is cheap, repeated runs are not.
+11. **One transient CI failure:** the `catalog` job failed once on run 38229335613 with `Axe is already running` in `observatory dark` (loaded shared runner); runs 38227697642, 38229023308 and 38229554489 passed it. The spec now waits for network idle and Playwright retries once in CI.
 
 ## Desktop comparison: react-native-macos and react-native-windows against Tauri
 
