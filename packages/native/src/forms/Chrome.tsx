@@ -33,15 +33,21 @@ export function FieldDescription({ children }: { children?: ReactNode }) {
   ) : null;
 }
 
+// The live region is the message Text itself and stays mounted (empty when there is no error): TalkBack announces a change
+// of the text of a live region that already exists, not one that is added together with its text, and a live region on a
+// plain container that is not an accessibility element is not spoken.
 export function FieldErrorText({ children }: { children?: string }) {
   const t = useTheme();
-  if (!children) return null;
   return (
-    <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 6 }} testID="field-error">
-      <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: t.danger, fontSize: t.fs1, fontWeight: '700' }}>
-        !
+    <View style={{ flexDirection: 'row', gap: 6 }} testID="field-error">
+      {children ? (
+        <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: t.danger, fontSize: t.fs1, fontWeight: '700' }}>
+          !
+        </Text>
+      ) : null}
+      <Text accessibilityLiveRegion="polite" testID="field-error-text" style={{ color: t.danger, fontSize: t.fs1, flexShrink: 1 }}>
+        {children ?? ''}
       </Text>
-      <Text style={{ color: t.danger, fontSize: t.fs1, flexShrink: 1 }}>{children}</Text>
     </View>
   );
 }

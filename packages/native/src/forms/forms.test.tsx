@@ -36,7 +36,7 @@ describe('TextField', () => {
     const { rerender } = await render(<TextField label="Port" error="Digits only." />);
     const input = screen.getByLabelText('Port');
     expect(input.props.accessibilityHint).toBe('Error: Digits only.');
-    expect(screen.getByTestId('field-error').props.accessibilityLiveRegion).toBe('polite');
+    expect(screen.getByTestId('field-error-text').props.accessibilityLiveRegion).toBe('polite');
     expect(screen.getByText('Digits only.')).toBeOnTheScreen();
     expect(announce).toHaveBeenCalledTimes(1);
     expect(announce).toHaveBeenCalledWith('Error: Digits only.');
@@ -45,14 +45,16 @@ describe('TextField', () => {
     await rerender(<TextField label="Port" error="Too long." />);
     expect(announce).toHaveBeenCalledTimes(2);
     await rerender(<TextField label="Port" />);
-    expect(screen.queryByTestId('field-error')).toBeNull();
+    // The live region stays mounted and empty, so a later error is a change inside it and TalkBack announces it.
+    expect(screen.getByTestId('field-error-text')).toHaveTextContent('');
+    expect(screen.queryByText('Too long.')).toBeNull();
     expect(announce).toHaveBeenCalledTimes(2);
   });
 
   test('on Android the live region is the announcement, so announceForAccessibility is not called', async () => {
     Platform.OS = 'android';
     await render(<TextField label="Port" error="Digits only." />);
-    expect(screen.getByTestId('field-error').props.accessibilityLiveRegion).toBe('polite');
+    expect(screen.getByTestId('field-error-text').props.accessibilityLiveRegion).toBe('polite');
     expect(announce).not.toHaveBeenCalled();
   });
 

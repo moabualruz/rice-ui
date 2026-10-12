@@ -113,6 +113,16 @@ case "$cmd" in
     tree >"$prefix-dialog-tree.tsv"
     xcrun simctl ui "$IOS_UDID" content_size large
     ;;
+  forms-status) # forms-status COUNT OUT : the forms build (EXPO_PUBLIC_RICE_SCREEN=forms), Status view opened with VoiceOver off, COUNT swipes right with it on
+    count=${1:?count}; out=${2:?out file}
+    vo_off
+    { flow_header; printf -- '- launchApp:\n    clearState: true\n- extendedWaitUntil:\n    visible: "Rice UI forms"\n    timeout: 20000\n- tapOn: "Status"\n- waitForAnimationToEnd:\n    timeout: 3000\n'; } >"$work/pre.yaml"
+    maestro --device "$IOS_UDID" test "$work/pre.yaml" >"$work/pre.log" 2>&1 || { tail -5 "$work/pre.log"; exit 1; }
+    vo_on; sleep 4
+    { flow_header; for _ in $(seq 1 "$count"); do swipe_right; done; } >"$work/walk.yaml"
+    run_observed "$work/walk.yaml" "$out"
+    vo_off
+    ;;
   tree) vo_off; tree ;;
-  *) echo "usage: $0 on|off|state|walk COUNT OUT|rows SCROLLS COUNT OUT SHOT|dialog OUT SHOT|textsize SIZE PREFIX|tree" >&2; exit 2 ;;
+  *) echo "usage: $0 on|off|state|walk COUNT OUT|rows SCROLLS COUNT OUT SHOT|dialog OUT SHOT|textsize SIZE PREFIX|forms-status COUNT OUT|tree" >&2; exit 2 ;;
 esac

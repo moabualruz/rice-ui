@@ -16,7 +16,7 @@ import {
   type WizardStep,
 } from '@moabualruz/rice-ui-core/config';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
+import { BackHandler, Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '../Button.tsx';
 import { Dialog } from '../Dialog.tsx';
@@ -96,7 +96,13 @@ export function Wizard({
   }, [wizard.confirmLeave]);
 
   return (
-    <ScrollView accessibilityLabel={accessibilityLabel} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: t.sp6, padding: t.sp6 }} testID="wizard">
+    <ScrollView
+      accessibilityLabel={accessibilityLabel}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      contentContainerStyle={{ gap: t.sp6, padding: t.sp6 }}
+      testID="wizard"
+    >
       <View accessibilityLabel={l.steps} style={{ gap: t.sp3 }} testID="wizard-steps">
         {steps.map((step, i) => {
           const status = wizard.statuses[i] as WizardStatus;
@@ -130,7 +136,7 @@ export function Wizard({
               >
                 {step.title}
               </Text>
-              <Badge tone={statusTone[status]} accessibilityLabel={l.stepStatus[status]}>
+              <Badge decorative tone={statusTone[status]}>
                 {l.stepStatus[status]}
               </Badge>
             </Pressable>
@@ -161,11 +167,14 @@ export function Wizard({
         </View>
       ) : (
         <View style={{ gap: t.sp5, padding: t.sp5, borderRadius: t.rLg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }} testID="wizard-step">
-          <Text accessibilityRole="header" style={{ color: t.fg, fontSize: t.fs2, fontWeight: '700' }}>
-            {wizard.step.title}
-          </Text>
-          <Text style={{ color: t.fg3, fontSize: t.fs1 }}>{l.stepOf(wizard.index + 1, steps.length)}</Text>
-          {wizard.step.description ? <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{wizard.step.description}</Text> : null}
+          {/* A press on the step heading puts the keyboard away; the heading is not a control, so it is not an accessibility element. */}
+          <Pressable accessible={false} onPress={() => Keyboard.dismiss()} style={{ gap: t.sp3 }} testID="step-heading">
+            <Text accessibilityRole="header" style={{ color: t.fg, fontSize: t.fs2, fontWeight: '700' }}>
+              {wizard.step.title}
+            </Text>
+            <Text style={{ color: t.fg3, fontSize: t.fs1 }}>{l.stepOf(wizard.index + 1, steps.length)}</Text>
+            {wizard.step.description ? <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{wizard.step.description}</Text> : null}
+          </Pressable>
           <ConfigFields fields={stepFields} api={wizard} labels={l} editLayer={editLayer} layers={layers} />
           <Button disabled={wizard.index === 0} onPress={wizard.back}>
             {l.back}

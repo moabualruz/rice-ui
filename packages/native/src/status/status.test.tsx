@@ -161,9 +161,11 @@ describe('StatusMatrix', () => {
     expect(screen.getByLabelText('Forge approval, Approved')).toBeOnTheScreen();
     expect(screen.getByLabelText('Policy result, Failed, Rule signed-commits did not pass')).toBeOnTheScreen();
     expect(screen.getByLabelText('Coverage, Partial')).toBeOnTheScreen();
-    expect(screen.getByTestId('badge-success')).toBeOnTheScreen();
-    expect(screen.getByTestId('badge-danger')).toBeOnTheScreen();
-    expect(screen.getAllByTestId(/^badge-/)).toHaveLength(3);
+    // The badges are decorative here: the item already says the word, so they are not stops of their own.
+    expect(screen.queryByTestId('badge-success')).toBeNull();
+    expect(screen.getByTestId('badge-success', hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId('badge-danger', hidden)).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^badge-/, hidden)).toHaveLength(3);
   });
 
   test('an empty matrix renders an empty named group', async () => {

@@ -25,7 +25,9 @@ function Line({ term, actor, empty }: { term: string; actor: Actor | null | unde
           {actor.kind && <Text style={{ color: theme.fg3, fontSize: theme.fs1 }}> {actor.kind}</Text>}
         </Text>
       ) : (
-        <Badge tone={empty.tone}>{empty.word}</Badge>
+        <Badge decorative tone={empty.tone}>
+          {empty.word}
+        </Badge>
       )}
     </View>
   );

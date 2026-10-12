@@ -40,7 +40,13 @@ export function IntegrationTile({ product, version, scope, permissionEpoch, pend
         {rows.map(([term, value]) => (
           <View key={term} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.sp4 }}>
             <Text style={{ color: theme.fg3, fontSize: theme.fs1, fontWeight: '600', textTransform: 'uppercase' }}>{term}</Text>
-            {value === null ? <Badge tone="unknown">{l.notReported}</Badge> : <Text style={{ color: theme.fg, fontSize: theme.fs2 }}>{value}</Text>}
+            {value === null ? (
+              <Badge decorative tone="unknown">
+                {l.notReported}
+              </Badge>
+            ) : (
+              <Text style={{ color: theme.fg, fontSize: theme.fs2 }}>{value}</Text>
+            )}
           </View>
         ))}
       </View>

@@ -13,7 +13,7 @@ import {
   useConfigForm,
 } from '@moabualruz/rice-ui-core/config';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '../Button.tsx';
 import { useTheme } from '../theme.tsx';
@@ -74,12 +74,20 @@ export function ConfigForm({
   const context: ConfigPreviewContext = { changes: form.changes, typed: form.typed, hasErrors: form.hasErrors };
   const errors = form.problems.filter((p) => p.severity === 'error');
   return (
-    <ScrollView accessibilityLabel={accessibilityLabel} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: t.sp8, padding: t.sp6 }} testID="config-form">
+    <ScrollView
+      accessibilityLabel={accessibilityLabel}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      contentContainerStyle={{ gap: t.sp8, padding: t.sp6 }}
+      testID="config-form"
+    >
       <ConfigFields fields={fields} api={form} labels={l} editLayer={editLayer} layers={layers} />
       <View style={{ gap: t.sp4, padding: t.sp5, borderRadius: t.rLg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
-        <Text accessibilityRole="header" style={{ color: t.fg, fontSize: t.fs2, fontWeight: '700' }}>
-          {l.pendingChanges(form.changes.length)}
-        </Text>
+        <Pressable accessible={false} onPress={() => Keyboard.dismiss()}>
+          <Text accessibilityRole="header" style={{ color: t.fg, fontSize: t.fs2, fontWeight: '700' }}>
+            {l.pendingChanges(form.changes.length)}
+          </Text>
+        </Pressable>
         <ChangeList changes={form.changes} labels={l} />
         {errors.length > 0 && <Text style={{ color: t.danger, fontSize: t.fs1 }}>{l.problemsHeading(errors.length)}</Text>}
         {renderDryRun && (

@@ -2,25 +2,45 @@ import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { ajvValidator } from '@moabualruz/rice-ui-core/ajv';
 import { cfworkerValidator } from '@moabualruz/rice-ui-core/cfworker';
 import { buildFields, type ConfigField, configStandardSchema, createDraftStore } from '@moabualruz/rice-ui-core/config';
-import { Button, Checkbox, ConfigForm, Radio, RadioGroup, Select, Slider, Switch, TextField, useTheme, Wizard } from '@moabualruz/rice-ui-native';
+import {
+  Attribution,
+  Button,
+  Checkbox,
+  ConfigForm,
+  EvidencePanel,
+  FreshnessBadge,
+  IntegrationTile,
+  MetricTile,
+  Radio,
+  RadioGroup,
+  RatioBar,
+  Select,
+  Slider,
+  StatusMatrix,
+  Switch,
+  TextField,
+  useTheme,
+  Wizard,
+} from '@moabualruz/rice-ui-native';
 import { useForm as useTanForm } from '@tanstack/react-form';
 import { useRef, useState } from 'react';
 import { Controller, useForm as useHookForm } from 'react-hook-form';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { effective, schema, steps, values } from './catalog/fixtures';
 
-// The forms screen (ticket rice-ui-v1/15), selected with EXPO_PUBLIC_RICE_SCREEN=forms. Four views, one at a time so a
+// The forms screen (ticket rice-ui-v1/15), selected with EXPO_PUBLIC_RICE_SCREEN=forms. Five views, one at a time so a
 // Maestro flow stays simple: Probe (does ajv run on this JavaScript engine, and how do TanStack Form and React Hook Form
 // behave with React Native inputs, shown as text), Controls (the native form controls), ConfigForm and Wizard (the
-// golden CFG-0 fixture).
+// golden CFG-0 fixture) and Status (the status and freshness vocabulary of ticket 19, on a fixed clock).
 
-type View_ = 'probe' | 'controls' | 'config' | 'wizard';
+type View_ = 'probe' | 'controls' | 'config' | 'wizard' | 'status';
 const VIEWS: [View_, string][] = [
   ['probe', 'Probe'],
   ['controls', 'Controls'],
   ['config', 'Config'],
   ['wizard', 'Setup wizard'],
+  ['status', 'Status'],
 ];
 
 function attempt(run: () => unknown): string {
@@ -133,7 +153,7 @@ function Controls() {
   const error = name !== '' && name.length < 2 ? 'Use at least 2 characters.' : undefined;
   return (
     <View style={{ gap: t.sp6 }}>
-      <TextField label="Display name" description="Shown next to your work." error={error} value={name} onChangeText={setName} isRequired />
+      <TextField testID="display-name" label="Display name" description="Shown next to your work." error={error} value={name} onChangeText={setName} isRequired />
       <Select
         label="Report format"
         selectedKey={format}
@@ -159,6 +179,37 @@ function Controls() {
   );
 }
 
+// The status vocabulary of ticket rice-ui-v1/19 on a fixed clock, so the words a screen reader speaks are the same on every run.
+const NOW = Date.UTC(2026, 9, 12, 14, 0, 0);
+const MIN = 60_000;
+const freshAt = (ago: number | null) => ({ now: NOW, budgetMs: 5 * MIN, observedAt: ago === null ? null : NOW - ago });
+
+function StatusView() {
+  const t = useTheme();
+  return (
+    <View style={{ gap: t.sp6 }}>
+      <FreshnessBadge {...freshAt(2 * MIN)} />
+      <FreshnessBadge {...freshAt(3 * 3_600_000)} />
+      <FreshnessBadge {...freshAt(null)} />
+      <FreshnessBadge {...freshAt(MIN)} state="partial" />
+      <MetricTile label="Runners online" value={7} denominator={10} unknown={2} freshness={freshAt(MIN)} />
+      <MetricTile label="Failed jobs" value={0} state="unavailable" freshness={freshAt(MIN)} />
+      <RatioBar label="Checks passed" ratio={{ numerator: 5, denominator: 10, unknown: 3 }} />
+      <StatusMatrix
+        accessibilityLabel="Change status"
+        items={[
+          { id: 'forge', label: 'Forge approval', tone: 'success', word: 'Approved' },
+          { id: 'policy', label: 'Policy result', tone: 'danger', word: 'Failed' },
+          { id: 'coverage', label: 'Coverage', tone: 'partial', word: 'Partial' },
+        ]}
+      />
+      <Attribution owner={{ name: 'Mo', kind: 'human' }} delegate={undefined} />
+      <EvidencePanel read={[{ id: 'r1', label: 'Build log' }]} reliedOn={[{ id: 'x', label: 'Signed attestation' }]} />
+      <IntegrationTile product="Gateway" version="1.4.2" scope="read: work" permissionEpoch={12} pendingDeliveries={null} freshness={freshAt(MIN)} />
+    </View>
+  );
+}
+
 const validator = (() => {
   try {
     return ajvValidator(values);
@@ -174,10 +225,12 @@ export function FormsScreen() {
   const [draft] = useState(() => createDraftStore('forms-screen-draft'));
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: t.sp6, gap: t.sp6 }}>
-        <Text role="heading" style={{ color: t.fg, fontSize: t.fs5, fontWeight: '700' }}>
-          Rice UI forms
-        </Text>
+      <View style={{ padding: t.sp6, gap: t.sp4 }}>
+        <Pressable accessible={false} onPress={() => Keyboard.dismiss()}>
+          <Text role="heading" style={{ color: t.fg, fontSize: t.fs5, fontWeight: '700' }}>
+            Rice UI forms
+          </Text>
+        </Pressable>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.sp4 }}>
           {VIEWS.map(([id, label]) => (
             <Button key={id} variant={id === view ? 'primary' : 'default'} onPress={() => setView(id)}>
@@ -185,33 +238,40 @@ export function FormsScreen() {
             </Button>
           ))}
         </View>
-        {view === 'probe' && <Probe />}
-        {view === 'controls' && <Controls />}
-        {view === 'config' && (
-          <View style={{ height: 700 }}>
-            <ConfigForm accessibilityLabel="Review configuration" schema={schema} valuesSchema={values} effective={effective} validator={validator} />
-          </View>
-        )}
-        {view === 'wizard' && (
-          <View style={{ gap: t.sp4 }}>
-            <View style={{ height: 700 }}>
-              <Wizard
-                accessibilityLabel="Setup"
-                schema={schema}
-                valuesSchema={values}
-                effective={effective}
-                steps={steps}
-                validator={validator}
-                draft={draft}
-                onFinish={(typed, changes) => setFinished(`finished: ${changes.length} changes, retention ${String(typed['retention.reportsDays'])}`)}
-              />
-            </View>
-            <Text style={{ color: t.fg }} testID="wizard-result">
-              {finished}
-            </Text>
-          </View>
-        )}
-      </ScrollView>
+      </View>
+      {view === 'probe' && (
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: t.sp6, gap: t.sp6 }}>
+          <Probe />
+        </ScrollView>
+      )}
+      {view === 'controls' && (
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: t.sp6, gap: t.sp6 }}>
+          <Controls />
+        </ScrollView>
+      )}
+      {view === 'status' && (
+        <ScrollView contentContainerStyle={{ padding: t.sp6, gap: t.sp6 }}>
+          <StatusView />
+        </ScrollView>
+      )}
+      {view === 'config' && <ConfigForm accessibilityLabel="Review configuration" schema={schema} valuesSchema={values} effective={effective} validator={validator} />}
+      {view === 'wizard' && (
+        <View style={{ flex: 1 }}>
+          <Wizard
+            accessibilityLabel="Setup"
+            schema={schema}
+            valuesSchema={values}
+            effective={effective}
+            steps={steps}
+            validator={validator}
+            draft={draft}
+            onFinish={(typed, changes) => setFinished(`finished: ${changes.length} changes, retention ${String(typed['retention.reportsDays'])}`)}
+          />
+          <Text style={{ color: t.fg, paddingHorizontal: t.sp6, paddingBottom: t.sp4 }} testID="wizard-result">
+            {finished}
+          </Text>
+        </View>
+      )}
     </SafeAreaView>
   );
 }

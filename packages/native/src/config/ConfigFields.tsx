@@ -78,7 +78,7 @@ function Explain({ field, labels, resolution }: { field: ConfigField; labels: Co
 function FieldControl({ field, api, labels, error }: { field: ConfigField; api: ConfigFieldsProps['api']; labels: ConfigLabels; error?: string }) {
   const value = api.values[field.key];
   const text = typeof value === 'string' ? value : value === undefined || value === null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
-  const common = { label: field.label, description: field.description, error, isDisabled: field.locked };
+  const common = { label: field.label, description: field.description, error, isDisabled: field.locked, testID: `input-${field.key}` };
   if (field.secret) return <SecretField {...common} description={field.description ?? labels.secretHint} value={text} onChangeText={(v) => api.set(field.key, v)} />;
   if (field.type === 'boolean')
     return <Switch label={field.label} value={value === true || value === 'true'} onValueChange={(on) => api.set(field.key, on)} isDisabled={field.locked} />;

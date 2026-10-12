@@ -27,7 +27,9 @@ export function ChangeList({ changes, labels }: { changes: PlannedChange[]; labe
             style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: t.sp3 }}
             testID={`change-${change.key}`}
           >
-            <Badge tone={change.kind === 'removed' ? 'danger' : change.kind === 'added' ? 'success' : 'info'}>{kind[change.kind]}</Badge>
+            <Badge decorative tone={change.kind === 'removed' ? 'danger' : change.kind === 'added' ? 'success' : 'info'}>
+              {kind[change.kind]}
+            </Badge>
             <Text style={{ color: t.fg, fontSize: t.fs1, fontFamily: 'Menlo' }}>{change.key}</Text>
             {before !== undefined && <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{before}</Text>}
             {change.kind === 'changed' && <Text style={{ color: t.fg3 }}>{'→'}</Text>}

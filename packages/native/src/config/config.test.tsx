@@ -89,13 +89,13 @@ describe('ConfigForm', () => {
     expect(within(screen.getByTestId('explain-panel-retention.reportsDays')).getByText('No layer sets this key; the built-in default applies.')).toBeOnTheScreen();
   });
 
-  test('a raw credential in a secret field is refused: masked, a message, never echoed, in no callback, log or announcement', async () => {
+  test('a raw credential in a secret field is refused: a message, never echoed, in no callback, log or announcement', async () => {
     const changes = jest.fn();
     const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) => jest.spyOn(console, m).mockImplementation(() => undefined));
     await render(<ConfigForm {...formProps} onChange={changes} />);
     const token = screen.getByLabelText('Forge API token reference');
     await fireEvent.changeText(token, canary);
-    expect(screen.getByLabelText('Forge API token reference').props.secureTextEntry).toBe(true);
+    expect(screen.getByLabelText('Forge API token reference').props.secureTextEntry).toBe(false);
     expect(field('forge.apiToken').getByText(/never the secret itself\./)).toBeOnTheScreen();
     const rendered = JSON.stringify(screen.toJSON(), (key, v) => (key === 'value' || key === 'defaultValue' ? undefined : v));
     expect(rendered).not.toContain(canary);
@@ -108,7 +108,6 @@ describe('ConfigForm', () => {
     const changes = jest.fn();
     await render(<ConfigForm {...formProps} onChange={changes} />);
     await fireEvent.changeText(screen.getByLabelText('Forge API token reference'), 'bao://kv/example/forge#token');
-    expect(screen.getByLabelText('Forge API token reference').props.secureTextEntry).toBe(false);
     expect(screen.getByLabelText('Added forge.apiToken openbao://kv/example/forge#token (secret reference)')).toBeOnTheScreen();
     await waitFor(() =>
       expect(changes).toHaveBeenLastCalledWith(
@@ -166,14 +165,13 @@ describe('ConfigForm', () => {
 });
 
 describe('SecretField', () => {
-  test('empty and a valid reference are shown, anything else is masked', async () => {
+  test('the field is plain text with every input aid off, whatever it holds', async () => {
     const { rerender } = await render(<SecretField label="Token" value="" onChangeText={() => undefined} />);
-    expect(screen.getByLabelText('Token').props.secureTextEntry).toBe(false);
-    await rerender(<SecretField label="Token" value="hunter2" onChangeText={() => undefined} />);
-    expect(screen.getByLabelText('Token').props.secureTextEntry).toBe(true);
-    expect(screen.getByLabelText('Token').props.autoCorrect).toBe(false);
-    await rerender(<SecretField label="Token" value="env:RICE_TOKEN" onChangeText={() => undefined} />);
-    expect(screen.getByLabelText('Token').props.secureTextEntry).toBe(false);
+    for (const value of ['', 'hunter2', 'env:RICE_TOKEN']) {
+      await rerender(<SecretField label="Token" value={value} onChangeText={() => undefined} />);
+      const props = screen.getByLabelText('Token').props;
+      expect(props).toMatchObject({ secureTextEntry: false, autoCorrect: false, autoCapitalize: 'none', autoComplete: 'off', spellCheck: false, textContentType: 'none' });
+    }
   });
 });
 

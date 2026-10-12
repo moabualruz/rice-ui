@@ -34,7 +34,11 @@ function Section({ title, empty, items, flagged }: { title: string; empty: strin
             >
               <Text style={{ color: theme.fg, fontSize: theme.fs2 }}>{item.label}</Text>
               {item.revision && <Text style={{ color: theme.fg3, fontSize: theme.fs1 }}>{item.revision}</Text>}
-              {flag && <Badge tone="warn">{flag}</Badge>}
+              {flag && (
+                <Badge decorative tone="warn">
+                  {flag}
+                </Badge>
+              )}
             </View>
           );
         })

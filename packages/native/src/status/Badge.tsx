@@ -13,16 +13,20 @@ export type BadgeProps = {
   children: ReactNode;
   /** Names the badge when the children are not plain text. */
   accessibilityLabel?: string;
+  /** True when an accessible parent already says the word (a status line, a step, a change): the badge is then not a stop of its own. */
+  decorative?: boolean;
 };
 
-export function Badge({ tone, children, accessibilityLabel }: BadgeProps) {
+export function Badge({ tone, children, accessibilityLabel, decorative }: BadgeProps) {
   const theme = useTheme();
   const c = toneColors(theme, tone ?? 'neutral');
   const label = accessibilityLabel ?? (typeof children === 'string' || typeof children === 'number' ? String(children) : undefined);
   return (
     <View
-      accessible
-      accessibilityLabel={label}
+      accessible={!decorative}
+      importantForAccessibility={decorative ? 'no-hide-descendants' : 'auto'}
+      accessibilityElementsHidden={decorative}
+      accessibilityLabel={decorative ? undefined : label}
       style={[styles.badge, { backgroundColor: c.bg, borderColor: c.edge, borderRadius: theme.rSm, paddingHorizontal: theme.sp4 }]}
       testID={tone ? `badge-${tone}` : 'badge'}
     >

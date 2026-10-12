@@ -20,7 +20,9 @@ export function StatusMatrix({ items, accessibilityLabel }: StatusMatrixProps) {
       {items.map((item) => (
         <View key={item.id} accessible accessibilityLabel={[item.label, item.word, item.detail].filter(Boolean).join(', ')} style={{ gap: theme.sp3 }} testID={`status-${item.id}`}>
           <Text style={{ color: theme.fg3, fontSize: theme.fs1, fontWeight: '600', textTransform: 'uppercase' }}>{item.label}</Text>
-          <Badge tone={item.tone}>{item.word}</Badge>
+          <Badge decorative tone={item.tone}>
+            {item.word}
+          </Badge>
           {item.detail !== undefined && <Text style={{ color: theme.fg2, fontSize: theme.fs1 }}>{item.detail}</Text>}
         </View>
       ))}

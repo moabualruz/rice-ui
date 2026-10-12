@@ -1,0 +1,15 @@
+appId: com.moabualruz.riceuiplayground
+# Puts the on-screen keyboard away on either platform. Android: hideKeyboard. iOS: hideKeyboard cannot find a dismiss
+# affordance in a React Native app, so a press on the visible static text named by TAP does it (the form screens put a
+# keyboard-dismissing Pressable around their headings).
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: ${TAP}

@@ -1,0 +1,139 @@
+Running on rice-ui-p05
+ > Flow forms
+Launch app "com.moabualruz.riceuiplayground" with clear state... COMPLETED
+Assert that "Rice UI forms" is visible... COMPLETED
+Assert that "engine: Hermes" is visible... COMPLETED
+Assert that "ajv: ok" is visible... COMPLETED
+Assert that "cfworker: ok" is visible... COMPLETED
+Tap on "TanStack name"... COMPLETED
+Input text abc... COMPLETED
+Assert that "tanstack value: abc.*" is visible... COMPLETED
+Tap on "Hook form name"... COMPLETED
+Input text xyz... COMPLETED
+Assert that "rhf value: xyz.*" is visible... COMPLETED
+Run dismiss-keyboard.yaml...
+  Run flow when Platform is ANDROID...
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+Run dismiss-keyboard.yaml... COMPLETED
+Tap on "Controls"... COMPLETED
+Tap on id: display-name... COMPLETED
+Input text x... COMPLETED
+Assert that "Use at least 2 characters." is visible... COMPLETED
+Input text y... COMPLETED
+Assert that "Use at least 2 characters." is not visible... COMPLETED
+Run dismiss-keyboard.yaml...
+  Run flow when Platform is ANDROID...
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+Run dismiss-keyboard.yaml... COMPLETED
+Tap on id: select-trigger... COMPLETED
+Assert that "JSON" is visible... COMPLETED
+Tap on "HTML"... COMPLETED
+Assert that "state: name=xy format=html.*" is visible... COMPLETED
+Tap on "Require TLS"... COMPLETED
+Tap on "Send me a summary"... COMPLETED
+Tap on "Local"... COMPLETED
+Assert that "state: name=xy format=html tls=on summary=yes profile=local" is visible... COMPLETED
+Tap on "Config"... COMPLETED
+Assert that "Source: Environment.*" is visible... COMPLETED
+Scrolling DOWN until id: input-retention.reportsDays is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on id: input-retention.reportsDays... COMPLETED
+Erase 5 characters... COMPLETED
+Input text 0... COMPLETED
+Run dismiss-keyboard.yaml...
+  Run flow when Platform is ANDROID...
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+Run dismiss-keyboard.yaml... COMPLETED
+Scrolling DOWN until "Must be at least 1." is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that "Must be at least 1." is visible... COMPLETED
+Tap on id: input-retention.reportsDays... COMPLETED
+Erase 2 characters... COMPLETED
+Input text 120... COMPLETED
+Run dismiss-keyboard.yaml...
+  Run flow when Platform is ANDROID...
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+Run dismiss-keyboard.yaml... COMPLETED
+Scrolling DOWN until "1 pending change" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that "1 pending change" is visible... COMPLETED
+Assert that "Must be at least 1." is not visible... COMPLETED
+Scrolling DOWN until id: input-forge.apiToken is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on id: input-forge.apiToken... COMPLETED
+Input text hunter2-raw-credential... COMPLETED
+Run dismiss-keyboard.yaml...
+  Run flow when Platform is ANDROID...
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+Run dismiss-keyboard.yaml... COMPLETED
+Scrolling DOWN until ".*never the secret itself.*" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that ".*never the secret itself.*" is visible... COMPLETED
+Take screenshot forms-config-secret-refused... COMPLETED
+Tap on "Setup wizard"... COMPLETED
+Assert that "Step 1 of 5" is visible... COMPLETED
+Tap on id: input-server.listen... COMPLETED
+Erase 30 characters... COMPLETED
+Input text 0.0.0.0:7450... COMPLETED
+Run dismiss-keyboard.yaml...
+  Run flow when Platform is ANDROID...
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+Run dismiss-keyboard.yaml... COMPLETED
+Scrolling DOWN until "Next" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Next"... COMPLETED
+Assert that "Step 2 of 5" is visible... COMPLETED
+Tap on id: input-retention.reportsDays... COMPLETED
+Erase 5 characters... COMPLETED
+Input text 120... COMPLETED
+Run dismiss-keyboard.yaml...
+  Run flow when Platform is ANDROID...
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+Run dismiss-keyboard.yaml... COMPLETED
+Scrolling DOWN until "Next" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Next"... COMPLETED
+Assert that "Step 3 of 5" is visible... COMPLETED
+Tap on id: select-trigger... COMPLETED
+Tap on "html"... COMPLETED
+Scrolling DOWN until "Next" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Next"... COMPLETED
+Assert that "Step 4 of 5" is visible... COMPLETED
+Tap on id: input-forge.apiToken... COMPLETED
+Input text env:RICE_REVIEW_TOKEN... COMPLETED
+Run dismiss-keyboard.yaml...
+  Run flow when Platform is ANDROID...
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+Run dismiss-keyboard.yaml... COMPLETED
+Scrolling DOWN until "Next" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Next"... COMPLETED
+Assert that "Step 5 of 5" is visible... COMPLETED
+Tap on id: input-search.timeout... COMPLETED
+Erase 5 characters... COMPLETED
+Input text 10s... COMPLETED
+Run dismiss-keyboard.yaml...
+  Run flow when Platform is ANDROID...
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+Run dismiss-keyboard.yaml... COMPLETED
+Scrolling DOWN until "Finish" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Finish"... COMPLETED
+Assert that "finished: 5 changes, retention 120" is visible... COMPLETED
+Take screenshot forms-wizard-finished... COMPLETED
+Tap on "Status"... COMPLETED
+Assert that "Fresh, observed 2 minutes ago, 2026-10-12 13:58:00 UTC.*" is visible... COMPLETED
+Assert that "Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC.*" is visible... COMPLETED
+Assert that "Unknown, never observed.*" is visible... COMPLETED
+Assert that "Partial, observed 1 minute ago.*" is visible... COMPLETED
+Scrolling DOWN until "Policy result.*" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Take screenshot forms-status... COMPLETED

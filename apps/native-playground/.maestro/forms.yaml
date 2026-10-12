@@ -1,0 +1,153 @@
+appId: com.moabualruz.riceuiplayground
+# The form flow of ticket rice-ui-v1/15. The app must be a build with EXPO_PUBLIC_RICE_SCREEN=forms. Runs the probe
+# (JSON Schema engines and form libraries on the device JavaScript engine), the controls, the configuration form and the
+# five step wizard of the golden fixture. Same flow on iOS and Android.
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Rice UI forms"
+# Probe
+- assertVisible: "engine: Hermes"
+- assertVisible: "ajv: ok"
+- assertVisible: "cfworker: ok"
+- tapOn: "TanStack name"
+- inputText: "abc"
+- assertVisible: "tanstack value: abc.*"
+- tapOn: "Hook form name"
+- inputText: "xyz"
+- assertVisible: "rhf value: xyz.*"
+- runFlow:
+    file: dismiss-keyboard.yaml
+    env:
+      TAP: "Rice UI forms"
+# Controls
+- tapOn: "Controls"
+- tapOn:
+    id: "display-name"
+- inputText: "x"
+- assertVisible: "Use at least 2 characters."
+- inputText: "y"
+- assertNotVisible: "Use at least 2 characters."
+- runFlow:
+    file: dismiss-keyboard.yaml
+    env:
+      TAP: "Rice UI forms"
+- tapOn:
+    id: "select-trigger"
+- assertVisible: "JSON"
+- tapOn: "HTML"
+- assertVisible: "state: name=xy format=html.*"
+- tapOn: "Require TLS"
+- tapOn: "Send me a summary"
+- tapOn: "Local"
+- assertVisible: "state: name=xy format=html tls=on summary=yes profile=local"
+# Configuration form
+- tapOn: "Config"
+- assertVisible: "Source: Environment.*"
+- scrollUntilVisible:
+    element:
+      id: "input-retention.reportsDays"
+- tapOn:
+    id: "input-retention.reportsDays"
+- eraseText: 5
+- inputText: "0"
+- runFlow:
+    file: dismiss-keyboard.yaml
+    env:
+      TAP: "Rice UI forms"
+- scrollUntilVisible:
+    element: "Must be at least 1."
+- assertVisible: "Must be at least 1."
+- tapOn:
+    id: "input-retention.reportsDays"
+- eraseText: 2
+- inputText: "120"
+- runFlow:
+    file: dismiss-keyboard.yaml
+    env:
+      TAP: "Rice UI forms"
+- scrollUntilVisible:
+    element: "1 pending change"
+- assertVisible: "1 pending change"
+- assertNotVisible: "Must be at least 1."
+- scrollUntilVisible:
+    element:
+      id: "input-forge.apiToken"
+- tapOn:
+    id: "input-forge.apiToken"
+- inputText: "hunter2-raw-credential"
+- runFlow:
+    file: dismiss-keyboard.yaml
+    env:
+      TAP: "Rice UI forms"
+- scrollUntilVisible:
+    element: ".*never the secret itself.*"
+- assertVisible: ".*never the secret itself.*"
+- takeScreenshot: forms-config-secret-refused
+# Wizard
+- tapOn: "Setup wizard"
+- assertVisible: "Step 1 of 5"
+- tapOn:
+    id: "input-server.listen"
+- eraseText: 30
+- inputText: "0.0.0.0:7450"
+- runFlow:
+    file: dismiss-keyboard.yaml
+    env:
+      TAP: "Rice UI forms"
+- scrollUntilVisible:
+    element: "Next"
+- tapOn: "Next"
+- assertVisible: "Step 2 of 5"
+- tapOn:
+    id: "input-retention.reportsDays"
+- eraseText: 5
+- inputText: "120"
+- runFlow:
+    file: dismiss-keyboard.yaml
+    env:
+      TAP: "Rice UI forms"
+- scrollUntilVisible:
+    element: "Next"
+- tapOn: "Next"
+- assertVisible: "Step 3 of 5"
+- tapOn:
+    id: "select-trigger"
+- tapOn: "html"
+- scrollUntilVisible:
+    element: "Next"
+- tapOn: "Next"
+- assertVisible: "Step 4 of 5"
+- tapOn:
+    id: "input-forge.apiToken"
+- inputText: "env:RICE_REVIEW_TOKEN"
+- runFlow:
+    file: dismiss-keyboard.yaml
+    env:
+      TAP: "Rice UI forms"
+- scrollUntilVisible:
+    element: "Next"
+- tapOn: "Next"
+- assertVisible: "Step 5 of 5"
+- tapOn:
+    id: "input-search.timeout"
+- eraseText: 5
+- inputText: "10s"
+- runFlow:
+    file: dismiss-keyboard.yaml
+    env:
+      TAP: "Rice UI forms"
+- scrollUntilVisible:
+    element: "Finish"
+- tapOn: "Finish"
+- assertVisible: "finished: 5 changes, retention 120"
+- takeScreenshot: forms-wizard-finished
+# Status vocabulary
+- tapOn: "Status"
+- assertVisible: "Fresh, observed 2 minutes ago, 2026-10-12 13:58:00 UTC.*"
+- assertVisible: "Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC.*"
+- assertVisible: "Unknown, never observed.*"
+- assertVisible: "Partial, observed 1 minute ago.*"
+- scrollUntilVisible:
+    element: "Policy result.*"
+- takeScreenshot: forms-status

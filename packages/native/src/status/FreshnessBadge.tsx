@@ -20,7 +20,7 @@ export function FreshnessBadge({ now, labels, ...input }: FreshnessBadgeProps) {
   const d = describeFreshness({ ...input, now: now ?? Date.now() }, labels);
   return (
     <View accessible accessibilityLabel={d.label} style={styles.row} testID={`freshness-${d.freshness}`}>
-      <Badge tone={freshnessTone[d.freshness]} accessibilityLabel={d.word}>
+      <Badge decorative tone={freshnessTone[d.freshness]}>
         {d.word}
       </Badge>
       <Text style={{ color: theme.fg3, fontSize: theme.fs1 }}>{d.relative}</Text>

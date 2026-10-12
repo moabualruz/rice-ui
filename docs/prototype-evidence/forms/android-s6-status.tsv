@@ -1,0 +1,22 @@
+1	Fresh, observed 2 minutes ago, 2026-10-12 13:58:00 UTC, budget 5 minutes
+2	Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC, budget 5 minutes
+3	Unknown, never observed, budget 5 minutes
+4	Partial, observed 1 minute ago, 2026-10-12 13:59:00 UTC, budget 5 minutes
+5	Runners online, 7 of 10 (70%), 2 unknown
+6	Fresh, observed 1 minute ago, 2026-10-12 13:59:00 UTC, budget 5 minutes
+7	Failed jobs, Unavailable
+8	Unknown, observed 1 minute ago, 2026-10-12 13:59:00 UTC, budget 5 minutes
+9	Checks passed: 5 of 10 (50%), 3 unknown
+10	Change status | Summary
+11	Forge approval, Approved
+12	Policy result, Failed
+13	Coverage, Partial
+14	Accountable owner: Mo human
+15	Executed by: Not reported
+16	EVIDENCE READ | Heading
+17	Build log
+18	EVIDENCE RELIED ON | Heading
+19	Signed attestation, Relied on, not read
+20	Gateway, Version 1.4.2, Scope read: work, Permission epoch 12, Pending deliveries Not reported
+21	OBSERVED
+22	Fresh, observed 1 minute ago, 2026-10-12 13:59:00 UTC, budget 5 minutes
