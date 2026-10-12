@@ -131,9 +131,7 @@ jobs:
           done
           if [ "$up" -ne 1 ]; then
             echo "FAIL: the DevTools endpoint on 9222 did not answer in 60 s"; cat evidence/cdp-curl.err
-            echo "--- processes"; powershell -NoProfile -Command "Get-Process rice-ui-desktop,msedgewebview2 -ErrorAction SilentlyContinue | Format-Table Id,ProcessName,SessionId -AutoSize | Out-String -Width 200"
-            echo "--- webview2 command lines"; powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Select-Object -First 4 -ExpandProperty CommandLine"
-            echo "--- listeners"; netstat -ano | grep -E 'LISTENING' | head -20
+            powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows-webview2-diag.ps1
             echo "--- app log"; cat evidence/webview2-app.log
             exit 1
           fi
