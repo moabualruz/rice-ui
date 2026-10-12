@@ -8,7 +8,7 @@
 // spec).
 import { createParser } from 'eventsource-parser';
 
-import { parseRetryAfter } from './client.js';
+import { bypassCache, parseRetryAfter } from './client.js';
 
 export type SseEvent = {
   // id is the last event id the server has set at or before this event, if any.
@@ -147,11 +147,17 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
     try {
       const token = await options.getToken?.();
       if (closed) return 'ended';
-      const headers: Record<string, string> = { Accept: 'text/event-stream', 'Cache-Control': 'no-cache', ...options.headers };
+      const headers: Record<string, string> = { Accept: 'text/event-stream', ...options.headers };
       if (token) headers.Authorization = `Bearer ${token}`;
       if (lastEventId !== undefined) headers['Last-Event-ID'] = lastEventId;
       arm();
-      const response = await (custom ?? globalThis.fetch)(url, { method: 'GET', headers, signal: controller.signal, cache: 'no-store', credentials: options.credentials });
+      const response = await (custom ?? globalThis.fetch)(url, {
+        method: 'GET',
+        headers,
+        signal: controller.signal,
+        cache: bypassCache(url) ? 'no-store' : undefined,
+        credentials: options.credentials,
+      });
       if (closed) return 'ended';
       if (response.status === 401 || response.status === 403) {
         throw new TerminalError({

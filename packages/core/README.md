@@ -22,11 +22,20 @@ States: `connecting`, `open`, `reconnecting`, `closed`, `failed`. A `failed` str
 is not `text/event-stream`) or `unsupported` (the platform `fetch` returned no readable body). Only
 `unsupported` makes `useLive` fall back to polling; a 401 is reported, never retried.
 
-Platforms. Web and Tauri: the global `fetch` streams. React Native: pass a streaming fetch, for example
-`expo/fetch`, as `stream.fetch`; the plain React Native `fetch` returns no body, which `subscribe` reports as
-`unsupported`, so `useLive` polls. Tauri webview origins (`tauri://localhost`, `http://tauri.localhost`) are
-cross-origin to the product server: the server must answer the preflight for `Authorization` and
-`Last-Event-ID` and list those origins; see the stub's CORS answers in `test/stub-server.ts`.
+Platforms. Web and Tauri: the global `fetch` streams. React Native: the plain React Native `fetch` returns no body,
+which `subscribe` reports as `unsupported` (`useLive` then polls), so pass a streaming fetch such as `expo/fetch` as
+`stream.fetch`. In an Expo SDK 57 app the global `fetch` already is that implementation (`expo/src/winter/runtime.native.ts`
+installs it), and both routes streamed on the iOS simulator and the Android emulator (device proof below); injecting it
+is still the explicit route for a bare React Native app.
+
+Tauri webviews and CORS. The webview origins (`tauri://localhost` on macOS and Linux WebKit, `http://tauri.localhost` on
+Windows WebView2) are cross-origin to the product server: the server must answer the preflight for `Authorization` and
+`Last-Event-ID` (a non-safelisted header) and list those origins; see the stub's CORS answers in `test/stub-server.ts`.
+Two findings from the webview probe (`apps/desktop/probe`, `scripts/desktop-probe.sh`): WebKit adds `Cache-Control` to the
+preflight of a cross-origin request made with `cache: 'no-store'`, so `subscribe` and the product client now set that mode
+only for same-origin or page-less (Node, React Native) requests (`bypassCache`) and the stream request carries no header
+beyond `Accept`, `Authorization` and `Last-Event-ID`; and a cross-site cookie was not sent back by WebKit, so cross-origin
+clients authenticate with the Bearer token, not a session cookie.
 
 Parser. `eventsource-parser` 4.1.1 (MIT, no dependencies, source agnostic, last published 2026-09). Rejected:
 `@microsoft/fetch-event-source` 2.0.1 (MIT, last published 2021, ties reconnects to page visibility and window

@@ -161,6 +161,7 @@ jobs:
         run: |
           set -euo pipefail
           npm run build-storybook -w @moabualruz/rice-ui-web
+          npm run probe -w @moabualruz/rice-ui-desktop
           export PATH="$HOME/.cargo/bin:$PATH"
           npm run bundle -w @moabualruz/rice-ui-desktop
           file apps/desktop/src-tauri/target/release/rice-ui-desktop
@@ -177,6 +178,9 @@ jobs:
       - name: axe-core in the real webview (tauri-driver, else WebKitWebDriver alone)
         shell: bash
         run: bash scripts/desktop-linux-axe.sh
+      - name: CORS, cookie and SSE streaming probe from inside the webview (stub on loopback)
+        shell: bash
+        run: bash scripts/desktop-probe.sh
       - name: No display or app process left behind
         if: always()
         shell: bash

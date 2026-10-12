@@ -20,7 +20,8 @@
     "react-native-safe-area-context": "~5.7.0",
     "react-native-svg": "15.15.4",
     "@moabualruz/rice-ui-native": "0.0.1",
-    "@moabualruz/rice-ui-tokens": "0.0.1"
+    "@moabualruz/rice-ui-tokens": "0.0.1",
+    "@moabualruz/rice-ui-core": "0.0.1"
   },
   "devDependencies": {
     "@types/react": "~19.2.0",

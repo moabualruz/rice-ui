@@ -26,13 +26,28 @@ export type ProductClientOptions = {
   fetch?: (request: Request, init?: RequestInit) => Promise<Response>;
 };
 
+// bypassCache says whether a read should ask the HTTP cache to be skipped (cache: 'no-store'). WebKit (the macOS
+// and Linux Tauri webviews, Safari) lists Cache-Control among the request headers of a cross-origin preflight when
+// that mode is set, so a server that does not allow it would reject every authenticated cross-origin read (found
+// in the Tauri webview probe, rice-ui-v1 ticket 05). Same-origin requests have no preflight and keep the mode;
+// cross-origin requests leave caching to the server's own Cache-Control. Without a page location (Node, React
+// Native) there is no CORS and the mode is kept.
+export function bypassCache(url: string, origin: string | undefined = globalThis.location?.origin): boolean {
+  if (!origin || origin === 'null') return true;
+  try {
+    return new URL(url, origin).origin === origin;
+  } catch {
+    return true;
+  }
+}
+
 // createProductClient is the openapi-fetch client over a product's generated paths.
 export function createProductClient<Paths extends object>(options: ProductClientOptions = {}): Client<Paths> {
   const { getToken, onUnauthorized, timeoutMs, fetch: custom } = options;
 
   async function send(request: Request): Promise<Response> {
     const init: RequestInit = {};
-    if (request.method === 'GET') init.cache = 'no-store';
+    if (request.method === 'GET' && bypassCache(request.url)) init.cache = 'no-store';
     if (timeoutMs !== undefined) init.signal = AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]);
     return (custom ?? globalThis.fetch)(request, Object.keys(init).length > 0 ? init : undefined);
   }

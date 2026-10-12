@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { LiveScreen } from './LiveScreen';
 
 type Run = { id: string; name: string; status: string; ms: number };
 const runs: Run[] = [
@@ -61,7 +62,7 @@ function Screen({ mode, onTheme, onMode }: { mode: ThemeMode; onTheme: () => voi
   );
 }
 
-export default function App() {
+function ComponentApp() {
   const [theme, setTheme] = useState<ThemeName>('observatory');
   const [mode, setMode] = useState<ThemeMode>('dark');
   return (
@@ -72,3 +73,18 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
+
+// EXPO_PUBLIC_RICE_SCREEN=live (read at bundle time) shows the SSE device proof instead of the component screen.
+function LiveApp() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider theme="observatory" mode="dark">
+        <SafeAreaView style={{ flex: 1 }}>
+          <LiveScreen />
+        </SafeAreaView>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
+export default process.env.EXPO_PUBLIC_RICE_SCREEN === 'live' ? LiveApp : ComponentApp;

@@ -43,7 +43,15 @@ try {
     page = context.pages().find((p) => /^(https?:\/\/tauri\.localhost|tauri:)/.test(p.url()));
     if (!page) await new Promise((r) => setTimeout(r, 200));
   }
-  if (!page) throw new Error(`no page for the shell found; pages: ${context.pages().map((p) => p.url()).join(', ') || 'none'}`);
+  if (!page)
+    throw new Error(
+      `no page for the shell found; pages: ${
+        context
+          .pages()
+          .map((p) => p.url())
+          .join(', ') || 'none'
+      }`,
+    );
   summary.startUrl = page.url();
   summary.title = await page.title();
   summary.userAgent = await page.evaluate(() => navigator.userAgent);
@@ -58,7 +66,11 @@ try {
         await page.goto(`${origin}/iframe.html?id=${s.id}&viewMode=story&globals=theme:${theme};mode:${mode}`);
         try {
           await page.waitForFunction(
-            ([t, m]) => document.body.classList.contains('sb-show-main') && document.documentElement.dataset.theme === t && document.documentElement.dataset.mode === m && document.readyState === 'complete',
+            ([t, m]) =>
+              document.body.classList.contains('sb-show-main') &&
+              document.documentElement.dataset.theme === t &&
+              document.documentElement.dataset.mode === m &&
+              document.readyState === 'complete',
             [theme, mode],
             { timeout: 15000 },
           );

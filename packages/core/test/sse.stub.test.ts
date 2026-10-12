@@ -356,3 +356,21 @@ test('backoffDelay is exponential, capped, and jittered inside [capped * (1 - ji
   expect(backoffDelay(-3, { initialMs: 10, jitter: 0 })).toBe(10);
   expect(backoffDelay(0)).toBeGreaterThanOrEqual(250);
 });
+
+test('the request adds no header beyond Accept, Authorization and Last-Event-ID, so a CORS preflight asks for only those', async () => {
+  // A request header outside that set (Cache-Control was one) must be named by the server's
+  // Access-Control-Allow-Headers or the webview never sends the stream request (found in the Tauri webview probe).
+  const seen: string[][] = [];
+  const spy = (url: string, init: RequestInit) => {
+    seen.push(
+      Object.keys(init.headers as Record<string, string>)
+        .map((k) => k.toLowerCase())
+        .sort(),
+    );
+    return fetch(url, init);
+  };
+  const { handle } = open({ getToken: () => VALID_TOKEN, lastEventId: '3', fetch: spy });
+  await until(() => stub.sseClientCount === 1);
+  expect(seen[0]).toEqual(['accept', 'authorization', 'last-event-id']);
+  handle.close();
+});

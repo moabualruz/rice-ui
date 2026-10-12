@@ -47,6 +47,7 @@ export class StubServer {
   private server: Server = this.build();
   private sockets = new Set<import('node:net').Socket>();
   private port = 0;
+  private host = '127.0.0.1';
   private items = new Map<string, { id: string; name: string; version: number }>([['a', { id: 'a', name: 'alpha', version: 3 }]]);
   private requestCounter = 0;
   private forced = new Map<string, number[]>();
@@ -83,10 +84,11 @@ export class StubServer {
     return `http://127.0.0.1:${this.port}`;
   }
 
-  async start(port = 0): Promise<this> {
+  async start(port = 0, host = '127.0.0.1'): Promise<this> {
+    this.host = host;
     await new Promise<void>((resolve, reject) => {
       this.server.once('error', reject);
-      this.server.listen(port, '127.0.0.1', () => {
+      this.server.listen(port, host, () => {
         this.server.off('error', reject);
         resolve();
       });
@@ -106,7 +108,7 @@ export class StubServer {
     const port = this.port;
     await this.stop();
     this.server = this.build();
-    await this.start(port);
+    await this.start(port, this.host);
   }
 
   // failNext answers the next requests to a path with the given statuses, in order, before normal routing.

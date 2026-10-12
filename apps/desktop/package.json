@@ -8,11 +8,14 @@
     "catalog": "npm run build-storybook -w @moabualruz/rice-ui-web",
     "tauri": "tauri",
     "bundle": "tauri build --ci --no-bundle",
-    "bundle:app": "tauri build --ci --bundles app"
+    "bundle:app": "tauri build --ci --bundles app",
+    "probe": "node scripts/build-probe.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.12.2",
     "axe-core": "^4.14.0",
-    "playwright-core": "^1.64.0"
+    "playwright-core": "^1.64.0",
+    "esbuild": "0.28.2",
+    "@moabualruz/rice-ui-core": "0.0.1"
   }
 }
