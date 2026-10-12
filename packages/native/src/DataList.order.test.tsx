@@ -6,9 +6,16 @@ import { DataList, listColumnHelper } from './DataList';
 // This file swaps in a plain ordered list to assert the order TanStack Table produces; the real FlashList
 // renders in DataList.test.tsx and on the simulator and emulator.
 jest.mock('@shopify/flash-list', () => ({
-  FlashList: ({ data, renderItem }: { data: unknown[]; renderItem: (a: { item: unknown; index: number }) => React.ReactNode }) => {
+  FlashList: ({ data, renderItem }: { data: unknown[]; renderItem: (a: { item: unknown; index: number }) => unknown }) => {
     const { View } = require('react-native');
-    return <View>{data.map((item, index) => renderItem({ item, index }))}</View>;
+    const { Fragment } = require('react');
+    return (
+      <View>
+        {data.map((item, index) => (
+          <Fragment key={index}>{renderItem({ item, index })}</Fragment>
+        ))}
+      </View>
+    );
   },
 }));
 
