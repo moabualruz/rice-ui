@@ -1,0 +1,15 @@
+S1 focus order: Rice UI playground | Theme | Mode | Open dialog | Delete | Disabled | Build time fell from 9 to 3 minutes over 5 days | Name | Status | ms | build | success | 420
+PASS	VoiceOver focus order is heading, five buttons, chart (once, as its summary), three column headers, then row cells
+S2 focus order: Delete the item | This removes the item and its history. It cannot be undone. | Cancel | Delete | Cancel | This removes the item and its history. It cannot be undone.
+PASS	VoiceOver starts on the dialog title when the dialog is already open
+PASS	background controls and table are not reached by VoiceOver while the dialog is open
+S3 mid stops after the header: job-103 | neutral | 211 | job-104 | neutral | 248 | job-105 | neutral | 285 | job-106 | neutral | 322
+FAIL	mid: the first row VoiceOver reaches after the header is the first visible row (job-104; reached: job-103)
+PASS	mid: row cells are announced in order (name, status, ms) from the first announced job name
+S3 end stops after the header: job-192 | neutral | 804 | job-193 | neutral | 841 | job-194 | neutral | 878 | job-195 | neutral | 15
+PASS	end: the first row VoiceOver reaches after the header is the first visible row (job-192; reached: job-192)
+PASS	end: row cells are announced in order (name, status, ms) from the first announced job name
+audit default: xcodebuild exit 65
+audit accessibility-extra-extra-extra-large: xcodebuild exit 0
+./ios-scenarios.sh: line 85: dev/null: No such file or directory
+exit 127

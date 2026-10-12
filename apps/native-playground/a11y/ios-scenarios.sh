@@ -49,8 +49,11 @@ rows_pass() {
   # first row whose top edge is below the header row (y >= 470 pt), from the hierarchy captured before VoiceOver was on
   first_visible=$(awk -F'\t' '{ split($1, a, /[][,]+/); if (a[3] + 0 >= 470 && $2 ~ /^job-[0-9]+$/) { print $2; exit } }' "$tree")
   first_vo=$(sed -n '11p' "$tsv" | cut -f2)
-  [ "$first_vo" = "$first_visible" ] && ok=0 || ok=1
-  check "$label: the first row VoiceOver reaches after the header is the first visible row ($first_visible; reached: $first_vo)" "$ok"
+  # DataList keeps one margin row on each side of the viewable range exposed so VoiceOver can move on and scroll the
+  # list, so the first stop is the first visible row or the single row above it (before the fix it was up to 4 rows above).
+  margin_above="job-$(( ${first_visible#job-} - 1 ))"
+  if [ "$first_vo" = "$first_visible" ] || [ "$first_vo" = "$margin_above" ]; then ok=0; else ok=1; fi
+  check "$label: the first row VoiceOver reaches after the header is the first visible row or the margin row above it (visible $first_visible, margin $margin_above; reached: $first_vo)" "$ok"
   # order from the first announced job name onward: job-N, neutral, ms, job-N+1 ...
   start=$(cut -f2 "$tsv" | sed -n '11,22p' | grep -n -m1 -E '^job-[0-9]+$' | cut -d: -f1 || true)
   ok=0
@@ -91,6 +94,9 @@ for name in "Delete the item" "Cancel" "Delete"; do
   grep -q -F "$name" "$OUT_DIR/ios-axxxl-dialog-tree.tsv" && r=0 || r=1
   check "accessibility-extra-extra-extra-large: dialog label '$name' present in the hierarchy" "$r"
 done
+# the dialog actions must lie inside the card (Cancel was clipped at the left edge before the flexWrap fix)
+"$here/ios-dialog-clipping.sh" "$OUT_DIR/ios-axxxl-dialog-tree.tsv" && r=0 || r=1
+check "accessibility-extra-extra-extra-large: no dialog action is clipped (frames inside the card)" "$r"
 echo "failures	$fails"
 [ "${STRICT:-0}" = 1 ] && [ "$fails" -gt 0 ] && exit 1
 exit 0

@@ -1,0 +1,137 @@
+live stub on 0.0.0.0:8787; tick 500 ms; drop every 25000 ms; token required
+2026-10-12T12:19:53.663Z GET /api/v1/watch origin=- bearer=yes last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:19:55.264Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:19:55.265Z GET /api/v1/watch origin=- bearer=yes last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:19:55.265Z GET /api/v1/watch origin=- bearer=yes last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:19:58.640Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:03.655Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:08.670Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:13.686Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:18.621Z DROP: restarting the server, every connection ends (log kept at seq 49)
+2026-10-12T12:20:18.849Z GET /api/v1/watch origin=- bearer=yes last-event-id=49 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:18.854Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:18.856Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:18.876Z GET /api/v1/watch origin=- bearer=yes last-event-id=49 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:23.713Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:28.735Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:33.750Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:38.768Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:43.624Z DROP: restarting the server, every connection ends (log kept at seq 99)
+2026-10-12T12:20:43.831Z GET /api/v1/watch origin=- bearer=yes last-event-id=99 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:43.836Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:43.837Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:43.928Z GET /api/v1/watch origin=- bearer=yes last-event-id=99 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:48.793Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:53.827Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:20:58.842Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:03.855Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:07.111Z GET /api/v1/watch origin=- bearer=yes last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:07.112Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:07.112Z GET /api/v1/watch origin=- bearer=yes last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:07.129Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:07.132Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:07.142Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:07.159Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:07.170Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:07.178Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:08.625Z DROP: restarting the server, every connection ends (log kept at seq 149)
+2026-10-12T12:21:08.795Z GET /api/v1/watch origin=- bearer=yes last-event-id=149 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:08.822Z GET /api/v1/watch origin=- bearer=yes last-event-id=149 ua=okhttp/4.9.2
+2026-10-12T12:21:08.822Z GET /api/v1/watch origin=- bearer=yes last-event-id=149 ua=okhttp/4.9.2
+2026-10-12T12:21:08.896Z GET /api/v1/watch origin=- bearer=yes last-event-id=149 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:08.902Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:08.904Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:09.326Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:13.878Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:13.879Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:18.895Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:18.904Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:20.619Z GET /api/v1/watch origin=- bearer=yes last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:23.912Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:23.918Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:28.928Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:28.929Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:33.627Z DROP: restarting the server, every connection ends (log kept at seq 199)
+2026-10-12T12:21:33.838Z GET /api/v1/watch origin=- bearer=yes last-event-id=199 ua=okhttp/4.9.2
+2026-10-12T12:21:33.851Z GET /api/v1/watch origin=- bearer=yes last-event-id=199 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:33.879Z GET /api/v1/watch origin=- bearer=yes last-event-id=199 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:33.883Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:33.889Z GET /api/v1/watch origin=- bearer=yes last-event-id=199 ua=okhttp/4.9.2
+2026-10-12T12:21:33.892Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:33.937Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:33.941Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:38.956Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:38.956Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:43.966Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:43.967Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:48.979Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:48.980Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:53.995Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:53.998Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:58.629Z DROP: restarting the server, every connection ends (log kept at seq 249)
+2026-10-12T12:21:58.826Z GET /api/v1/watch origin=- bearer=yes last-event-id=249 ua=okhttp/4.9.2
+2026-10-12T12:21:58.862Z GET /api/v1/watch origin=- bearer=yes last-event-id=249 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:58.865Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:58.870Z GET /api/v1/watch origin=- bearer=yes last-event-id=249 ua=okhttp/4.9.2
+2026-10-12T12:21:58.892Z GET /api/v1/watch origin=- bearer=yes last-event-id=249 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:59.006Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:21:59.008Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:21:59.009Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:04.016Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:04.017Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:09.026Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:09.028Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:14.039Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:14.043Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:19.054Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:19.058Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:23.631Z DROP: restarting the server, every connection ends (log kept at seq 299)
+2026-10-12T12:22:23.846Z GET /api/v1/watch origin=- bearer=yes last-event-id=299 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:23.887Z GET /api/v1/watch origin=- bearer=yes last-event-id=299 ua=okhttp/4.9.2
+2026-10-12T12:22:23.923Z GET /api/v1/watch origin=- bearer=yes last-event-id=299 ua=okhttp/4.9.2
+2026-10-12T12:22:23.945Z GET /api/v1/watch origin=- bearer=yes last-event-id=299 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:23.948Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:24.070Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:24.071Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:24.071Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:29.084Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:29.085Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:34.100Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:34.101Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:39.120Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:39.123Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:44.131Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:44.132Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:48.634Z DROP: restarting the server, every connection ends (log kept at seq 348)
+2026-10-12T12:22:48.821Z GET /api/v1/watch origin=- bearer=yes last-event-id=348 ua=okhttp/4.9.2
+2026-10-12T12:22:48.870Z GET /api/v1/watch origin=- bearer=yes last-event-id=348 ua=okhttp/4.9.2
+2026-10-12T12:22:48.875Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:48.879Z GET /api/v1/watch origin=- bearer=yes last-event-id=348 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:48.945Z GET /api/v1/watch origin=- bearer=yes last-event-id=348 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:48.952Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:49.142Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:49.145Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:54.156Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:54.156Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:22:59.172Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:22:59.175Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:23:04.186Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:23:04.188Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:23:04.604Z GET /api/v1/watch origin=- bearer=yes last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:23:09.203Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:23:09.205Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:23:13.636Z DROP: restarting the server, every connection ends (log kept at seq 398)
+2026-10-12T12:23:13.803Z GET /api/v1/watch origin=- bearer=yes last-event-id=398 ua=okhttp/4.9.2
+2026-10-12T12:23:13.882Z GET /api/v1/watch origin=- bearer=yes last-event-id=398 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:23:13.886Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:23:13.892Z GET /api/v1/watch origin=- bearer=yes last-event-id=398 ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:23:13.922Z GET /api/v1/watch origin=- bearer=yes last-event-id=398 ua=okhttp/4.9.2
+2026-10-12T12:23:13.926Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:23:14.221Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:23:14.222Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:23:19.236Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:23:19.238Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:23:24.249Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:23:24.252Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0
+2026-10-12T12:23:29.264Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=okhttp/4.9.2
+2026-10-12T12:23:29.267Z GET /api/v1/items origin=- bearer=no last-event-id=- ua=RiceUIPlayground/1 CFNetwork/3896.100.1.2.1 Darwin/27.0.0

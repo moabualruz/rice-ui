@@ -1,0 +1,30 @@
+{
+  "schema": "qualification-evidence/v1",
+  "row": "DSK-windows-amd64",
+  "product": "rice-ui",
+  "version": "0.0.1",
+  "artifactSha256": "9f3f00cb677c879f477247a15edb4229d4a1337aca76b022f55c7a90cccabec6",
+  "channel": "windows-x64-eval",
+  "state": "hosted",
+  "execution": "native",
+  "toolVersions": {
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+    "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+    "node": "v24.18.0",
+    "runner": "rice-win-eval-rice-ui",
+    "webview2": "154.0.4258.62 (registry); 154.0.4258.62 (DevTools)",
+    "axe-core": "4.14.0",
+    "playwright": "playwright-core 1.64.0 connectOverCDP",
+    "axeRenders": "78 of 78 story renders (13 stories x 3 themes x 2 modes), 0 serious or critical",
+    "screenshot": "sha256 8f142736c1f9987c2e4ddf1286bcd171ad8775c2827736326074692c4211148d; 1252 distinct colors in the window region",
+    "session": "interactive auto-logon session 1",
+    "build": "built in this run"
+  },
+  "osBuild": "Microsoft Windows 11 Enterprise Evaluation 10.0.26300 build 26300",
+  "startedAt": "2026-10-12T12:54:43Z",
+  "endedAt": "2026-10-12T13:07:20Z",
+  "exitStatus": 0,
+  "logDigest": "12f930dfcc6b2e34ffbcb18f627be74c1ef047eab2cf920e3c26152d370c3a5f",
+  "retainedLocation": "github-actions-artifact:windows-eval-smoke/run-38252011628",
+  "vmExpiry": "2027-01-10"
+}

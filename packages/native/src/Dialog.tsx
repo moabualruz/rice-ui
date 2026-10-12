@@ -54,5 +54,7 @@ export function Dialog({ visible, title, children, actions, onRequestClose, role
 const styles = StyleSheet.create({
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   card: { width: '100%', maxWidth: 480, borderWidth: 1 },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end' },
+  // flexWrap: at the largest accessibility text size the two actions no longer fit side by side and overflowed the
+  // card on the left (Cancel clipped, ticket rice-ui-v1/01); wrapped, the second action drops to its own line.
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end' },
 });

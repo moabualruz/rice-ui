@@ -41,3 +41,16 @@ test('the Modal close request (Android back) calls onRequestClose; an alertdialo
   await fireEvent(screen.getByTestId('dlg', { hidden: true }), 'requestClose');
   expect(close).toHaveBeenCalledTimes(1);
 });
+
+test('the action row wraps, so large text moves an action to its own line instead of clipping it', async () => {
+  await render(
+    <Dialog visible title="Delete item" onRequestClose={() => {}} actions={<Button>Cancel</Button>}>
+      Body
+    </Dialog>,
+  );
+  let node = screen.getByRole('button', { name: 'Cancel' }) as unknown as { props: { style?: unknown }; parent: unknown };
+  // The action row is the first ancestor whose style sets flexDirection row.
+  const flat = (style: unknown): Record<string, unknown> => (Array.isArray(style) ? Object.assign({}, ...style.map(flat)) : ((style as Record<string, unknown>) ?? {}));
+  while (node && flat(node.props.style).flexDirection !== 'row') node = node.parent as typeof node;
+  expect(flat(node.props.style).flexWrap).toBe('wrap');
+});

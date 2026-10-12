@@ -1,0 +1,8 @@
+# after the fix (a11y-fixed)
+Cancel: x 168..361 inside card 16..386: yes
+Delete: x 179..361 inside card 16..386: yes
+exit 0
+# before the fix (a11y, ticket 01)
+Cancel: x -20..171 inside card 16..386: NO, clipped
+Delete: x 179..361 inside card 16..386: yes
+exit 1

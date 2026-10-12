@@ -7,7 +7,7 @@
     "dataListFeatures",
     "listColumnHelper"
   ],
-  "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid.",
+  "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, Android collection info is set, rows outside the viewable range are hidden from assistive technology.",
   "platforms": {
     "web": {
       "status": "fallback",
@@ -52,14 +52,18 @@
     "evidence": [
       "packages/native/src/DataList.test.tsx",
       "packages/native/src/DataList.order.test.tsx",
+      "packages/native/src/DataList.a11y.test.tsx",
       "apps/native-playground/.maestro/smoke.yaml",
-      "docs/prototype-results.md"
+      "docs/prototype-results.md",
+      "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
+      "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log"
     ],
     "screenReader": "none"
   },
   "stories": [],
   "tests": [
     "packages/native/src/DataList.test.tsx",
-    "packages/native/src/DataList.order.test.tsx"
+    "packages/native/src/DataList.order.test.tsx",
+    "packages/native/src/DataList.a11y.test.tsx"
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "route": "playwright connectOverCDP",
+  "axeVersion": "4.14.0",
+  "playwrightVersion": "1.64.0",
+  "stories": 13,
+  "checked": 78,
+  "violations": [],
+  "nonBlocking": [],
+  "webview2Runtime": "154.0.4258.62",
+  "startUrl": "http://tauri.localhost/?path=/story/aria-actionbutton--default",
+  "title": "Aria / ActionButton - Default ⋅ Storybook",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 Edg/154.0.0.0",
+  "axeVersionsThatRan": ["4.14.0"]
+}

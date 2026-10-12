@@ -1,0 +1,19 @@
+S3 mid stops after the header: job-105 | neutral | 285 | job-106 | neutral | 322 | job-107 | neutral | 359 | job-108 | neutral | 396
+PASS	mid: the first row VoiceOver reaches after the header is the first visible row or the margin row above it (visible job-106, margin job-105; reached: job-105)
+PASS	mid: row cells are announced in order (name, status, ms) from the first announced job name
+S3 end stops after the header: job-192 | neutral | 804 | job-193 | neutral | 841 | job-194 | neutral | 878 | job-195 | neutral | 15
+PASS	end: the first row VoiceOver reaches after the header is the first visible row or the margin row above it (visible job-192, margin job-191; reached: job-192)
+PASS	end: row cells are announced in order (name, status, ms) from the first announced job name
+audit default: xcodebuild exit 143
+audit accessibility-extra-extra-extra-large: xcodebuild exit 0
+PASS	accessibility-extra-extra-extra-large: label 'Theme' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: label 'Mode' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: label 'Open dialog' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: label 'Delete' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: label 'Disabled' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: label 'Build time fell from 9 to 3 minutes over 5 days' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: dialog label 'Delete the item' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: dialog label 'Cancel' present in the hierarchy
+PASS	accessibility-extra-extra-extra-large: dialog label 'Delete' present in the hierarchy
+failures	0
+exit 0

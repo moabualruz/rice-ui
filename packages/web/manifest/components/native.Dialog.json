@@ -39,7 +39,9 @@
     "evidence": [
       "packages/native/src/Dialog.test.tsx",
       "apps/native-playground/.maestro/smoke.yaml",
-      "docs/prototype-results.md"
+      "docs/prototype-results.md",
+      "docs/prototype-evidence/a11y-fixed/ios-dialog-clipping.txt",
+      "docs/prototype-evidence/a11y-fixed/android-scenarios.log"
     ],
     "screenReader": "none"
   },

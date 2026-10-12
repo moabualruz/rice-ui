@@ -1,0 +1,6 @@
+xcodebuild-exit	65
+xcode	Xcode 27.0 Build version 27A266a
+AUDIT-SUMMARY setting=default screen=dialog issues=10
+AUDIT-SUMMARY setting=default screen=main issues=0
+  10 AUDIT setting=default screen=dialog auditType=2 summary='Potentially inaccessible text' detail='This element appears to display text that should be represented using the accessibility API.' element=[none]
+	 Executed 2 tests, with 10 failures (0 unexpected) in 16.335 (16.344) seconds
