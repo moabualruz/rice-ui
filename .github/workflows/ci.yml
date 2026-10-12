@@ -72,7 +72,7 @@ jobs:
   catalog:
     # Storybook 10 catalog build, then the full gate in Chromium over every story the catalog index lists: axe-core in
     # 3 themes x 2 modes at 320, 768 and 1280 px, keyboard specs, reflow and 200 percent zoom, target size, forced colors
-    # and reduced motion. Sharded in three so the job stays well under the 15 minute budget; the elapsed time of every
+    # and reduced motion. Sharded in eight (Playwright deals the tests out in order, so three shards left one with only the two minute axe tests and a 20 minute timeout) so each shard stays well under the 15 minute budget; the elapsed time of every
     # shard and the count of axe-race retries are written to the job summary.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, linux, x64, generic]
@@ -84,6 +84,11 @@ jobs:
           - { shard: 1 }
           - { shard: 2 }
           - { shard: 3 }
+          - { shard: 4 }
+          - { shard: 5 }
+          - { shard: 6 }
+          - { shard: 7 }
+          - { shard: 8 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Start the shard clock
@@ -102,7 +107,7 @@ jobs:
       - name: Build the catalog
         shell: bash
         run: npm run build-storybook -w @moabualruz/rice-ui-web
-      - name: Install Chromium (user space) and run the catalog gate (shard ${{ matrix.shard }} of 3)
+      - name: Install Chromium (user space) and run the catalog gate (shard ${{ matrix.shard }} of 8)
         shell: bash
         env:
           AXE_RETRY_LOG: ${{ github.workspace }}/packages/web/test-results/axe-retries.jsonl
@@ -116,7 +121,7 @@ jobs:
             if ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then break; fi
           done
           echo "catalog port $port"
-          CATALOG_PORT=$port CI=1 npx playwright test --shard=${{ matrix.shard }}/3
+          CATALOG_PORT=$port CI=1 npx playwright test --shard=${{ matrix.shard }}/8
       - name: Job summary (elapsed time, axe-race retries)
         if: always()
         shell: bash
@@ -126,7 +131,7 @@ jobs:
           log=packages/web/test-results/axe-retries.jsonl
           if [ -f "$log" ]; then retries=$(wc -l < "$log" | tr -d ' '); fi
           {
-            echo "### Catalog gate, shard ${{ matrix.shard }} of 3"
+            echo "### Catalog gate, shard ${{ matrix.shard }} of 8"
             echo "- elapsed: ${elapsed} s (budget 900 s per job before further sharding)"
             echo "- axe 'Axe is already running' retries: ${retries}"
             if [ -f "$log" ]; then sed 's/^/  - /' "$log"; fi

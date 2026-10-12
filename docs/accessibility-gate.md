@@ -65,7 +65,7 @@ characters.
 
 ## Catalog job duration
 
-Local, this MacBook, 2 Playwright workers, 89 stories before the negative control: axe 8.3 min for the nine width and theme
+Local (early measurement), this MacBook, 2 Playwright workers, 89 stories before the negative control: axe 8.3 min for the nine width and theme
 tests, keyboard 5 s, reflow 2.0 min, forced colors plus reduced motion 2.0 min, target size 1.0 min. The CI job is split into three
 shards because the sum is close to the 15 minute budget. The elapsed time of each shard is written to the job summary; the
 measured CI figures are in the ticket evidence.
