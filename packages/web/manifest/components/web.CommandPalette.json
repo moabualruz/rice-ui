@@ -1,0 +1,83 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "CommandPalette",
+  "symbols": [
+    "CommandPalette",
+    "useCommandPalette",
+    "useShortcut",
+    "useShortcutRegistry"
+  ],
+  "summary": "The quick finder and command runner on React Aria Autocomplete: sections, async server results with loading, empty and error states, recent items, Mod+K through a conflict checked shortcut registry, product keyboard hints on the rows.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Touch has no palette key; the native counterpart is SearchScreen, a full screen search over the same headless model."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "dialog with a searchbox and a listbox (virtual focus)",
+    "name": "The dialog, the field and the list take labels.title.",
+    "keyboard": [
+      "Mod+K opens and closes",
+      "Type to filter",
+      "ArrowUp and ArrowDown mark a row without leaving the field",
+      "Enter runs the marked row",
+      "Escape closes at once and returns focus"
+    ],
+    "evidence": [
+      "packages/web/src/shell/palette.test.tsx",
+      "packages/web/e2e/shell.spec.ts",
+      "docs/shell.md",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/shell/CommandPalette.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/shell/palette.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Open",
+    "disabled": {
+      "na": "A palette has no disabled state."
+    },
+    "loading": "Searching",
+    "empty": "Open",
+    "error": {
+      "na": "A failing server search is the alert row; the story needs a rejecting search (covered by palette.test.tsx)."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

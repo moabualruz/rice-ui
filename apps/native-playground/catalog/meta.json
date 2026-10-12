@@ -153,6 +153,11 @@
       "labels": ["Runners online, Unavailable"]
     }
   },
+  "NavigationOptions": {
+    "default": {
+      "expect": ["Header tint", "Tab active tint"]
+    }
+  },
   "Notice": {
     "tones": {
       "expect": ["Partial results", "Retention preview", "Sync failed", "Two of five sources answered."]
@@ -184,12 +189,22 @@
       "labels": ["Redacted: retention policy"]
     }
   },
+  "ScreenContainer": {
+    "default": {
+      "expect": ["Content inside the safe area"]
+    }
+  },
   "SearchResults": {
     "partial": {
       "expect": ["Searched in Project Alpha", "Partial results", "Build pipeline", "Source: gateway, main"]
     },
     "emptyPartial": {
       "expect": ["No results in the sources that answered", "Partial results"]
+    }
+  },
+  "SearchScreen": {
+    "default": {
+      "expect": ["Recent", "Fix the flaky build", "Go to"]
     }
   },
   "SecretField": {

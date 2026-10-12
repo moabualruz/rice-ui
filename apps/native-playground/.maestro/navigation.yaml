@@ -1,0 +1,44 @@
+appId: com.moabualruz.riceuiplayground
+# The navigation flow of ticket rice-ui-v1/17. The app must be a build with EXPO_PUBLIC_RICE_SCREEN=nav (NavScreen.tsx): a
+# header, three tabs and a search route built with ScreenContainer, useNavigationOptions and SearchScreen. Same flow on iOS
+# and Android.
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Opened: nothing"
+
+# The search route: recent and sections first, a query filters and counts, a row navigates.
+- tapOn: "Tab search"
+- assertVisible: "Recent work"
+- assertVisible: "Go to"
+- takeScreenshot: nav-search
+- tapOn: "Command palette"
+- inputText: "flaky"
+- assertVisible: "1 result"
+- takeScreenshot: nav-search-query
+- tapOn: ".*Fix the flaky build.*"
+- assertVisible: "Opened: Fix the flaky build"
+
+# A row of the Go to section switches tabs; a query with no match says so.
+- tapOn: "Tab search"
+- tapOn: "Command palette"
+- inputText: "sett"
+- runFlow:
+    file: dismiss-keyboard.yaml
+    env:
+      TAP: "Search"
+- tapOn: "^Settings$"
+- assertVisible: "Settings of the product go here."
+- tapOn: "Tab search"
+- tapOn: "Command palette"
+- inputText: "zzzz"
+- assertVisible: "No match"
+- takeScreenshot: nav-no-match
+# On Android the keyboard covers the tab bar; on iOS it does not.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- tapOn: "Tab work"
+- assertVisible: "Opened: Fix the flaky build"

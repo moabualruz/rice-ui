@@ -1,0 +1,82 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "RailNav",
+  "symbols": [
+    "RailNav"
+  ],
+  "summary": "The destinations of the rail: groups with caps headings, links with icon and count, aria-current on the current one, one tab stop with arrows, Home and End.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Native navigation is tabs and stacks of the app router; see useNavigationOptions."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "list of links",
+    "name": "Each group is labelled by its heading.",
+    "keyboard": [
+      "Tab: one stop (the current link)",
+      "ArrowUp and ArrowDown move, Home and End jump",
+      "Enter follows the link"
+    ],
+    "evidence": [
+      "packages/web/src/shell/shell.test.tsx",
+      "packages/web/e2e/shell.spec.ts",
+      "docs/shell.md",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/shell/RailNav.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/shell/shell.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "A destination is a link; a link a person may not follow is not rendered."
+    },
+    "loading": {
+      "na": "The rail renders the product's destinations at once."
+    },
+    "empty": {
+      "na": "A rail without destinations is not rendered."
+    },
+    "error": {
+      "na": "A failed count is the product's own state."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

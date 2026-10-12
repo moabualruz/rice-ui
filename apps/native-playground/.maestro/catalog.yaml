@@ -231,6 +231,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-observatory-dark-MetricTile-unavailable
+- tapOn: "^NavigationOptions$"
+- assertVisible: "Component: NavigationOptions"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Header tint.*"
+- assertVisible: "(?i).*Tab active tint.*"
+- takeScreenshot: all-observatory-dark-NavigationOptions-default
 - tapOn: "^Notice$"
 - assertVisible: "Component: Notice"
 - assertVisible: "Case: tones"
@@ -270,6 +276,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Redacted: retention policy.*"
 - assertVisible: ".*Redacted: retention policy.*"
 - takeScreenshot: all-observatory-dark-RedactedValue-default
+- tapOn: "^ScreenContainer$"
+- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Content inside the safe area.*"
+- takeScreenshot: all-observatory-dark-ScreenContainer-default
 - tapOn: "^SearchResults$"
 - assertVisible: "Component: SearchResults"
 - assertVisible: "Case: partial"
@@ -284,6 +295,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No results in the sources that answered.*"
 - assertVisible: "(?i).*Partial results.*"
 - takeScreenshot: all-observatory-dark-SearchResults-emptyPartial
+- tapOn: "^SearchScreen$"
+- assertVisible: "Component: SearchScreen"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Recent.*"
+- assertVisible: "(?i).*Fix the flaky build.*"
+- assertVisible: "(?i).*Go to.*"
+- takeScreenshot: all-observatory-dark-SearchScreen-default
 - tapOn: "^SecretField$"
 - assertVisible: "Component: SecretField"
 - assertVisible: "Case: reference"
@@ -591,6 +609,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-observatory-light-MetricTile-unavailable
+- tapOn: "^NavigationOptions$"
+- assertVisible: "Component: NavigationOptions"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Header tint.*"
+- assertVisible: "(?i).*Tab active tint.*"
+- takeScreenshot: all-observatory-light-NavigationOptions-default
 - tapOn: "^Notice$"
 - assertVisible: "Component: Notice"
 - assertVisible: "Case: tones"
@@ -630,6 +654,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Redacted: retention policy.*"
 - assertVisible: ".*Redacted: retention policy.*"
 - takeScreenshot: all-observatory-light-RedactedValue-default
+- tapOn: "^ScreenContainer$"
+- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Content inside the safe area.*"
+- takeScreenshot: all-observatory-light-ScreenContainer-default
 - tapOn: "^SearchResults$"
 - assertVisible: "Component: SearchResults"
 - assertVisible: "Case: partial"
@@ -644,6 +673,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No results in the sources that answered.*"
 - assertVisible: "(?i).*Partial results.*"
 - takeScreenshot: all-observatory-light-SearchResults-emptyPartial
+- tapOn: "^SearchScreen$"
+- assertVisible: "Component: SearchScreen"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Recent.*"
+- assertVisible: "(?i).*Fix the flaky build.*"
+- assertVisible: "(?i).*Go to.*"
+- takeScreenshot: all-observatory-light-SearchScreen-default
 - tapOn: "^SecretField$"
 - assertVisible: "Component: SecretField"
 - assertVisible: "Case: reference"
@@ -951,6 +987,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-atelier-light-MetricTile-unavailable
+- tapOn: "^NavigationOptions$"
+- assertVisible: "Component: NavigationOptions"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Header tint.*"
+- assertVisible: "(?i).*Tab active tint.*"
+- takeScreenshot: all-atelier-light-NavigationOptions-default
 - tapOn: "^Notice$"
 - assertVisible: "Component: Notice"
 - assertVisible: "Case: tones"
@@ -990,6 +1032,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Redacted: retention policy.*"
 - assertVisible: ".*Redacted: retention policy.*"
 - takeScreenshot: all-atelier-light-RedactedValue-default
+- tapOn: "^ScreenContainer$"
+- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Content inside the safe area.*"
+- takeScreenshot: all-atelier-light-ScreenContainer-default
 - tapOn: "^SearchResults$"
 - assertVisible: "Component: SearchResults"
 - assertVisible: "Case: partial"
@@ -1004,6 +1051,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No results in the sources that answered.*"
 - assertVisible: "(?i).*Partial results.*"
 - takeScreenshot: all-atelier-light-SearchResults-emptyPartial
+- tapOn: "^SearchScreen$"
+- assertVisible: "Component: SearchScreen"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Recent.*"
+- assertVisible: "(?i).*Fix the flaky build.*"
+- assertVisible: "(?i).*Go to.*"
+- takeScreenshot: all-atelier-light-SearchScreen-default
 - tapOn: "^SecretField$"
 - assertVisible: "Component: SecretField"
 - assertVisible: "Case: reference"
@@ -1311,6 +1365,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-atelier-dark-MetricTile-unavailable
+- tapOn: "^NavigationOptions$"
+- assertVisible: "Component: NavigationOptions"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Header tint.*"
+- assertVisible: "(?i).*Tab active tint.*"
+- takeScreenshot: all-atelier-dark-NavigationOptions-default
 - tapOn: "^Notice$"
 - assertVisible: "Component: Notice"
 - assertVisible: "Case: tones"
@@ -1350,6 +1410,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Redacted: retention policy.*"
 - assertVisible: ".*Redacted: retention policy.*"
 - takeScreenshot: all-atelier-dark-RedactedValue-default
+- tapOn: "^ScreenContainer$"
+- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Content inside the safe area.*"
+- takeScreenshot: all-atelier-dark-ScreenContainer-default
 - tapOn: "^SearchResults$"
 - assertVisible: "Component: SearchResults"
 - assertVisible: "Case: partial"
@@ -1364,6 +1429,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No results in the sources that answered.*"
 - assertVisible: "(?i).*Partial results.*"
 - takeScreenshot: all-atelier-dark-SearchResults-emptyPartial
+- tapOn: "^SearchScreen$"
+- assertVisible: "Component: SearchScreen"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Recent.*"
+- assertVisible: "(?i).*Fix the flaky build.*"
+- assertVisible: "(?i).*Go to.*"
+- takeScreenshot: all-atelier-dark-SearchScreen-default
 - tapOn: "^SecretField$"
 - assertVisible: "Component: SecretField"
 - assertVisible: "Case: reference"
@@ -1671,6 +1743,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-terminal-dark-MetricTile-unavailable
+- tapOn: "^NavigationOptions$"
+- assertVisible: "Component: NavigationOptions"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Header tint.*"
+- assertVisible: "(?i).*Tab active tint.*"
+- takeScreenshot: all-terminal-dark-NavigationOptions-default
 - tapOn: "^Notice$"
 - assertVisible: "Component: Notice"
 - assertVisible: "Case: tones"
@@ -1710,6 +1788,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Redacted: retention policy.*"
 - assertVisible: ".*Redacted: retention policy.*"
 - takeScreenshot: all-terminal-dark-RedactedValue-default
+- tapOn: "^ScreenContainer$"
+- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Content inside the safe area.*"
+- takeScreenshot: all-terminal-dark-ScreenContainer-default
 - tapOn: "^SearchResults$"
 - assertVisible: "Component: SearchResults"
 - assertVisible: "Case: partial"
@@ -1724,6 +1807,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No results in the sources that answered.*"
 - assertVisible: "(?i).*Partial results.*"
 - takeScreenshot: all-terminal-dark-SearchResults-emptyPartial
+- tapOn: "^SearchScreen$"
+- assertVisible: "Component: SearchScreen"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Recent.*"
+- assertVisible: "(?i).*Fix the flaky build.*"
+- assertVisible: "(?i).*Go to.*"
+- takeScreenshot: all-terminal-dark-SearchScreen-default
 - tapOn: "^SecretField$"
 - assertVisible: "Component: SecretField"
 - assertVisible: "Case: reference"
@@ -2031,6 +2121,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-terminal-light-MetricTile-unavailable
+- tapOn: "^NavigationOptions$"
+- assertVisible: "Component: NavigationOptions"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Header tint.*"
+- assertVisible: "(?i).*Tab active tint.*"
+- takeScreenshot: all-terminal-light-NavigationOptions-default
 - tapOn: "^Notice$"
 - assertVisible: "Component: Notice"
 - assertVisible: "Case: tones"
@@ -2070,6 +2166,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Redacted: retention policy.*"
 - assertVisible: ".*Redacted: retention policy.*"
 - takeScreenshot: all-terminal-light-RedactedValue-default
+- tapOn: "^ScreenContainer$"
+- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Content inside the safe area.*"
+- takeScreenshot: all-terminal-light-ScreenContainer-default
 - tapOn: "^SearchResults$"
 - assertVisible: "Component: SearchResults"
 - assertVisible: "Case: partial"
@@ -2084,6 +2185,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No results in the sources that answered.*"
 - assertVisible: "(?i).*Partial results.*"
 - takeScreenshot: all-terminal-light-SearchResults-emptyPartial
+- tapOn: "^SearchScreen$"
+- assertVisible: "Component: SearchScreen"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Recent.*"
+- assertVisible: "(?i).*Fix the flaky build.*"
+- assertVisible: "(?i).*Go to.*"
+- takeScreenshot: all-terminal-light-SearchScreen-default
 - tapOn: "^SecretField$"
 - assertVisible: "Component: SecretField"
 - assertVisible: "Case: reference"

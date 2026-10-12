@@ -30,7 +30,9 @@ import {
   RadioGroup,
   RatioBar,
   RedactedValue,
+  ScreenContainer,
   SearchResults,
+  SearchScreen,
   SecretField,
   Select,
   Sheet,
@@ -40,6 +42,7 @@ import {
   Switch,
   TextField,
   ToastRegion,
+  useNavigationOptions,
   useTheme,
   Wizard,
 } from '@moabualruz/rice-ui-native';
@@ -242,6 +245,16 @@ function ToastDemo() {
       <Button onPress={() => queue.show({ title: 'Export failed', description: 'The disk is full.', tone: 'danger' })}>Show error</Button>
       <Button onPress={() => queue.show({ title: 'Run removed', action: { label: 'Undo', onAction: () => undefined } })}>Show undo</Button>
       <ToastRegion queue={queue} placement="inline" />
+    </View>
+  );
+}
+
+function NavOptionsProbe() {
+  const options = useNavigationOptions();
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={{ color: '#888' }}>{`Header tint ${options.stack.headerTintColor}`}</Text>
+      <Text style={{ color: '#888' }}>{`Tab active tint ${options.tabs.tabBarActiveTintColor}`}</Text>
     </View>
   );
 }
@@ -453,6 +466,39 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   Skeleton: {
     default: () => <Skeleton rows={4} label="Loading rows" />,
+  },
+  NavigationOptions: {
+    default: () => <NavOptionsProbe />,
+  },
+  ScreenContainer: {
+    default: () => (
+      <View style={{ height: 120 }}>
+        <ScreenContainer insets={{ top: 24, bottom: 16 }}>
+          <Text style={{ color: '#888' }}>Content inside the safe area</Text>
+        </ScreenContainer>
+      </View>
+    ),
+  },
+  SearchScreen: {
+    default: () => (
+      <View style={{ height: 360 }}>
+        <SearchScreen
+          autoFocus={false}
+          sections={[
+            {
+              id: 'go',
+              title: 'Go to',
+              items: [
+                { id: 'f', label: 'Frontier', section: 'go' },
+                { id: 'r', label: 'Reports', section: 'go' },
+              ],
+            },
+          ]}
+          recent={[{ id: 'i1', label: 'Fix the flaky build', section: 'items', description: 'Issue in rice-ui' }]}
+          onSelect={() => undefined}
+        />
+      </View>
+    ),
   },
   Notice: {
     tones: () => (

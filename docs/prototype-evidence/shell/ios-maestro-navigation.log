@@ -1,0 +1,35 @@
+Running on iPhone 17 - iOS 27.0 - A4643D56-C12B-4181-9E15-E7A08DA42C47
+ > Flow navigation
+Launch app "com.moabualruz.riceuiplayground" with clear state... COMPLETED
+Assert that "Opened: nothing" is visible... COMPLETED
+Tap on "Tab search"... COMPLETED
+Assert that "Recent work" is visible... COMPLETED
+Assert that "Go to" is visible... COMPLETED
+Take screenshot nav-search... COMPLETED
+Tap on "Command palette"... COMPLETED
+Input text flaky... COMPLETED
+Assert that "1 result" is visible... COMPLETED
+Take screenshot nav-search-query... COMPLETED
+Tap on ".*Fix the flaky build.*"... COMPLETED
+Assert that "Opened: Fix the flaky build" is visible... COMPLETED
+Tap on "Tab search"... COMPLETED
+Tap on "Command palette"... COMPLETED
+Input text sett... COMPLETED
+Run dismiss-keyboard.yaml...
+  Run flow when Platform is ANDROID...
+  Run flow when Platform is ANDROID... SKIPPED
+  Run flow when Platform is IOS...
+    Tap on "${TAP}"... COMPLETED
+  Run flow when Platform is IOS... COMPLETED
+Run dismiss-keyboard.yaml... COMPLETED
+Tap on "^Settings$"... COMPLETED
+Assert that "Settings of the product go here." is visible... COMPLETED
+Tap on "Tab search"... COMPLETED
+Tap on "Command palette"... COMPLETED
+Input text zzzz... COMPLETED
+Assert that "No match" is visible... COMPLETED
+Take screenshot nav-no-match... COMPLETED
+Run flow when Platform is ANDROID...
+Run flow when Platform is ANDROID... SKIPPED
+Tap on "Tab work"... COMPLETED
+Assert that "Opened: Fix the flaky build" is visible... COMPLETED

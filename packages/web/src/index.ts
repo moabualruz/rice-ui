@@ -1,3 +1,4 @@
+export type { PaletteItem, PaletteSection } from '@moabualruz/rice-ui-core/shell';
 export type { ActionButtonProps } from './aria/ActionButton';
 export { ActionButton } from './aria/ActionButton';
 export type { DataTableColumns, DataTableLabels, DataTableProps } from './aria/DataTable';
@@ -100,6 +101,8 @@ export {
   ToastRegion,
   Tooltip,
 } from './overlays';
+export type { AppShellLabels, AppShellProps, CommandPaletteProps, RailGroup, RailItem, RailNavProps, SearchButtonProps, StatusLineProps, TopBarProps } from './shell';
+export { AppShell, CommandPalette, defaultShellLabels, PageHeading, RailNav, SearchButton, StatusLine, TopBar, useCommandPalette, useShortcut, useShortcutRegistry } from './shell';
 export type {
   Actor,
   AttributionLabels,

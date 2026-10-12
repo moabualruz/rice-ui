@@ -1,0 +1,78 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "StatusLine",
+  "symbols": [
+    "StatusLine"
+  ],
+  "summary": "The footer strip of the shell: a mode chip, the product's readout and the keys that work here; hidden below 900 px; not a live region.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Touch has no key hints; the status of a native screen is shown in the screen itself."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": null,
+    "name": "The shell wraps it in a group named Status.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/shell/shell.test.tsx",
+      "packages/web/e2e/shell.spec.ts",
+      "docs/shell.md",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/shell/StatusLine.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/shell/shell.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "Not interactive, so it has no disabled state."
+    },
+    "loading": {
+      "na": "The readout is the product's."
+    },
+    "empty": "NoHints",
+    "error": {
+      "na": "A failure is shown in the page."
+    },
+    "longText": "LongText",
+    "dense": {
+      "na": "The component has one fixed size and no repeated form."
+    }
+  }
+}

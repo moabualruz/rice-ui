@@ -1,4 +1,5 @@
 export type { ApiError, Count, Coverage, ExportInfo, Redaction } from '@moabualruz/rice-ui-core/data';
+export type { PaletteItem, PaletteSection } from '@moabualruz/rice-ui-core/shell';
 export type { ToastContent, ToastTone } from '@moabualruz/rice-ui-core/toast';
 export { Button, type ButtonProps } from './Button.tsx';
 export {
@@ -91,6 +92,17 @@ export {
   ToastRegion,
   type ToastRegionProps,
 } from './overlays/index.ts';
+export {
+  type Insets,
+  navigationOptions,
+  ScreenContainer,
+  type ScreenContainerProps,
+  SearchScreen,
+  type SearchScreenProps,
+  type StackOptions,
+  type TabsOptions,
+  useNavigationOptions,
+} from './shell/index.ts';
 export {
   Attribution,
   type AttributionProps,

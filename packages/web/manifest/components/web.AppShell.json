@@ -1,0 +1,84 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "AppShell",
+  "symbols": [
+    "AppShell",
+    "PageHeading",
+    "defaultShellLabels"
+  ],
+  "summary": "The frame of a product UI: skip link, header, nav, main, detail aside or modal drawer and status line; sets the title, announces and focuses the page heading on navigation, overlay rail below 900 px.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "The native app keeps its own router (expo-router); rice-ui gives it useNavigationOptions, ScreenContainer and SearchScreen."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "banner, navigation, main, complementary (or a dialog below 1440 px), status group",
+    "name": "The nav, the aside and the status group take replaceable labels; the page heading names the page.",
+    "keyboard": [
+      "Tab: skip link first",
+      "Escape closes the overlay rail and returns focus to its toggle",
+      "The detail drawer traps focus"
+    ],
+    "evidence": [
+      "packages/web/src/shell/shell.test.tsx",
+      "packages/web/e2e/shell.spec.ts",
+      "docs/shell.md",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/shell/AppShell.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/shell/shell.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "The shell is a frame; its controls are the product's."
+    },
+    "loading": {
+      "na": "A loading page is the product's Skeleton inside main."
+    },
+    "empty": {
+      "na": "The shell always has a page."
+    },
+    "error": {
+      "na": "A failed page is the ErrorState component inside main."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

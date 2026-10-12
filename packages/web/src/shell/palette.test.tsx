@@ -1,0 +1,192 @@
+import type { PaletteSection } from '@moabualruz/rice-ui-core/shell';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+
+import { a11yViolations } from '../test/axe';
+import { CommandPalette, type CommandPaletteProps } from './CommandPalette';
+import { useCommandPalette, useShortcut, useShortcutRegistry } from './useShortcuts';
+
+const sections: PaletteSection[] = [
+  {
+    id: 'go',
+    title: 'Go to',
+    items: [
+      { id: 'go-frontier', label: 'Frontier', section: 'go', hint: 'G F' },
+      { id: 'go-reports', label: 'Reports', section: 'go', hint: 'G R' },
+    ],
+  },
+  { id: 'cmd', title: 'Commands', items: [{ id: 'reload', label: 'Reload data', section: 'cmd', keywords: ['refresh'], hint: 'Mod+R' }] },
+];
+
+function Host(props: Partial<CommandPaletteProps> & { onPick?: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open palette
+      </button>
+      <CommandPalette isOpen={open} onOpenChange={setOpen} sections={sections} onSelect={(i) => props.onPick?.(i.id)} {...props} />
+    </>
+  );
+}
+
+const open = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(screen.getByRole('button', { name: 'Open palette' }));
+  return screen.findByRole('dialog', { name: 'Command palette' });
+};
+
+test('it opens with the input focused and the sections listed with the product keyboard hints', async () => {
+  const user = userEvent.setup();
+  render(<Host platform="apple" />);
+  const dialog = await open(user);
+  expect(within(dialog).getByRole('searchbox', { name: 'Command palette' })).toHaveFocus();
+  const list = within(dialog).getByRole('listbox', { name: 'Command palette' });
+  expect(
+    within(list)
+      .getAllByRole('option')
+      .map((o) => o.textContent),
+  ).toEqual(['FrontierG then F', 'ReportsG then R', 'Reload data⌘R']);
+  expect(within(list).getByText('Go to')).toBeInTheDocument();
+});
+
+test('typing filters the rows (a keyword matches), arrows move the marked row without leaving the input, Enter runs it and closes', async () => {
+  const user = userEvent.setup();
+  const pick = vi.fn();
+  render(<Host onPick={pick} />);
+  const dialog = await open(user);
+  const input = within(dialog).getByRole('searchbox');
+  await user.type(input, 'refresh');
+  expect(
+    within(dialog)
+      .getAllByRole('option')
+      .map((o) => o.textContent),
+  ).toEqual(['Reload dataCtrl+R']);
+  expect(within(dialog).getByRole('status')).toHaveTextContent('1 result');
+  await user.clear(input);
+  await user.type(input, 'r');
+  const options = () =>
+    within(dialog)
+      .getAllByRole('option')
+      .map((o) => o.textContent?.replace(/G then .|Ctrl\+R/, ''));
+  expect(options()).toEqual(['Reports', 'Frontier', 'Reload data']);
+  await user.keyboard('{ArrowDown}{ArrowDown}');
+  expect(input).toHaveFocus();
+  expect(input.getAttribute('aria-activedescendant')).toBeTruthy();
+  await user.keyboard('{Enter}');
+  expect(pick).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+});
+
+test('Escape closes, focus returns to what opened the palette, and the next open starts with an empty query', async () => {
+  const user = userEvent.setup();
+  render(<Host />);
+  const dialog = await open(user);
+  await user.type(within(dialog).getByRole('searchbox'), 'rep');
+  await user.keyboard('{Escape}');
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Open palette' })).toHaveFocus());
+  const again = await open(user);
+  expect(within(again).getByRole('searchbox')).toHaveValue('');
+});
+
+test('with no query recent items come first, and a query with no match says so', async () => {
+  const user = userEvent.setup();
+  render(<Host recent={[{ id: 'items-42', label: 'Fix the build', section: 'items', description: 'Issue in repo-a' }]} />);
+  const dialog = await open(user);
+  const first = within(dialog).getAllByRole('option')[0];
+  expect(first).toHaveTextContent('Fix the build');
+  expect(first).toHaveTextContent('Issue in repo-a');
+  expect(within(dialog).getByText('Recent')).toBeInTheDocument();
+  await user.type(within(dialog).getByRole('searchbox'), 'zzzz');
+  expect(within(dialog).queryAllByRole('option')).toHaveLength(0);
+  expect(within(dialog).getByRole('status')).toHaveTextContent('No match');
+});
+
+test('a server search shows Searching, then its sections after the local rows; a failure is an alert; the words are replaceable', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  const search = vi.fn(async (q: string): Promise<PaletteSection[]> => {
+    if (q === 'boom') throw new Error('offline');
+    return [{ id: 'items', title: 'Items', items: [{ id: `i-${q}`, label: `Item about ${q}`, section: 'items' }] }];
+  });
+  render(<Host search={search} debounceMs={50} labels={{ searching: 'Suche laeuft' }} />);
+  const dialog = await open(user);
+  const input = within(dialog).getByRole('searchbox');
+  await user.type(input, 'fron');
+  expect(within(dialog).getByRole('status')).toHaveTextContent('Suche laeuft');
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(60);
+  });
+  await waitFor(() => expect(within(dialog).getByText('Items')).toBeInTheDocument());
+  expect(
+    within(dialog)
+      .getAllByRole('option')
+      .map((o) => o.textContent),
+  ).toEqual(['FrontierG then F', 'Item about fron']);
+  expect(search).toHaveBeenCalledTimes(1);
+  await user.clear(input);
+  await user.type(input, 'boom');
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(60);
+  });
+  await waitFor(() => expect(within(dialog).getByRole('alert')).toHaveTextContent('Search failed: offline'));
+  vi.useRealTimers();
+});
+
+test('axe finds no violations with the palette open, with results and with the empty state', async () => {
+  const user = userEvent.setup();
+  render(<Host />);
+  const dialog = await open(user);
+  expect(await a11yViolations()).toEqual([]);
+  await user.type(within(dialog).getByRole('searchbox'), 'zzz');
+  expect(await a11yViolations()).toEqual([]);
+});
+
+function Bindings({ onOpenChange }: { onOpenChange?: (o: boolean) => void }) {
+  const registry = useShortcutRegistry('other');
+  const palette = useCommandPalette(registry);
+  useShortcut(registry, { id: 'frontier', keys: 'G F', label: 'Go to frontier', run: () => onOpenChange?.(false) });
+  return <output aria-label="state">{palette.isOpen ? 'open' : 'closed'}</output>;
+}
+
+beforeEach(() => document.body.replaceChildren());
+afterEach(() => vi.useRealTimers());
+
+test('Mod+K toggles the palette from anywhere, including inside a text field; a plain key does not fire while typing', async () => {
+  const user = userEvent.setup();
+  const typed = vi.fn();
+  render(
+    <>
+      <Bindings onOpenChange={typed} />
+      <input aria-label="Notes" />
+    </>,
+  );
+  expect(screen.getByLabelText('state')).toHaveTextContent('closed');
+  await user.keyboard('{Control>}k{/Control}');
+  expect(screen.getByLabelText('state')).toHaveTextContent('open');
+  await user.keyboard('{Control>}k{/Control}');
+  expect(screen.getByLabelText('state')).toHaveTextContent('closed');
+  await user.click(screen.getByLabelText('Notes'));
+  await user.keyboard('{Control>}k{/Control}');
+  expect(screen.getByLabelText('state')).toHaveTextContent('open');
+  await user.keyboard('{Control>}k{/Control}');
+  await user.keyboard('gf');
+  expect(typed).not.toHaveBeenCalled();
+  (document.activeElement as HTMLElement).blur();
+  await user.keyboard('gf');
+  expect(typed).toHaveBeenCalledTimes(1);
+});
+
+test('a second registration of the same keys throws a shortcut-conflict', () => {
+  function Twice() {
+    const registry = useShortcutRegistry('other');
+    useShortcut(registry, { id: 'a', keys: 'Mod+K', label: 'A', run: () => {} });
+    useShortcut(registry, { id: 'b', keys: 'Ctrl+K', label: 'B', run: () => {} });
+    return null;
+  }
+  const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  expect(() => render(<Twice />)).toThrow(/conflicts/);
+  spy.mockRestore();
+});
