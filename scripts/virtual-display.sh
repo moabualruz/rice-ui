@@ -46,6 +46,14 @@ vd_start() {
   export GDK_BACKEND=x11 WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 LIBGL_ALWAYS_SOFTWARE=1 NO_AT_BRIDGE=1
 }
 
+# vd_alive: a process counts as alive unless it is gone or a zombie (killed but not yet reaped by this shell, which
+# `kill -0` still reports as alive and once failed a green run).
+vd_alive() {
+  local state
+  state="$(ps -o stat= -p "$1" 2>/dev/null | tr -d " ")"
+  [ -n "$state" ] && [ "${state#Z}" = "$state" ]
+}
+
 vd_reap() {
   local p left=0
   for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill -TERM "$p" 2>/dev/null; done
@@ -53,7 +61,7 @@ vd_reap() {
   for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill -KILL "$p" 2>/dev/null; done
   sleep 1
   for p in "${PIDS[@]:-}"; do
-    if [ -n "$p" ] && kill -0 "$p" 2>/dev/null; then vd_log "FAIL: pid $p still alive after teardown"; left=1; fi
+    if [ -n "$p" ] && vd_alive "$p"; then vd_log "FAIL: pid $p still alive after teardown"; left=1; fi
   done
   vd_log "teardown: pids checked=$(printf '%s\n' "${PIDS[@]:-}" | grep -c .) leftover=$left"
   return "$left"
