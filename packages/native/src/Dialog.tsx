@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useRestoreFocusOnClose } from './overlays/focus.ts';
 import { useTheme } from './theme.tsx';
 
 export type DialogProps = {
@@ -13,14 +14,17 @@ export type DialogProps = {
   onRequestClose: () => void;
   role?: 'dialog' | 'alertdialog';
   testID?: string;
+  /** The control that opened the dialog; screen reader focus returns to it after the dialog closes. */
+  returnFocusRef?: RefObject<View | null>;
 };
 
 // Dialog is a Modal with the accessibility props the platforms need: the content container is marked
 // modal (accessibilityViewIsModal hides the content behind it from VoiceOver), has role dialog or
 // alertdialog and is named by its heading. The backdrop is not an accessibility element; dismissal for
 // assistive technology goes through onRequestClose (iOS magic tap/escape, Android back).
-export function Dialog({ visible, title, children, actions, onRequestClose, role = 'dialog', testID }: DialogProps) {
+export function Dialog({ visible, title, children, actions, onRequestClose, role = 'dialog', testID, returnFocusRef }: DialogProps) {
   const t = useTheme();
+  useRestoreFocusOnClose(visible, returnFocusRef);
   return (
     <Modal
       testID={testID}

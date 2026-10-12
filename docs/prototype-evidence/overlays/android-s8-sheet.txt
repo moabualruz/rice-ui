@@ -1,0 +1,6 @@
+opened: Filters | Show only runs that failed in the last 24 hours.
+1	Close | Button | Double-tap to activate
+2	
+3	Filters | Heading
+4	Show only runs that failed in the last 24 hours.
+after Back: Open filters | Rice UI Playground | Rice UI native catalog

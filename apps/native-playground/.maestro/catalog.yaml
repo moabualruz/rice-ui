@@ -5,6 +5,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Rice UI native catalog"
 - assertVisible: "Theme: observatory"
 - assertVisible: "Mode: dark"
+- tapOn: "^ActionMenu$"
+- assertVisible: "Component: ActionMenu"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Run actions.*"
+- assertVisible: "(?i).*Last action: none.*"
+- takeScreenshot: all-observatory-dark-ActionMenu-default
 - tapOn: "^Attribution$"
 - assertVisible: "Component: Attribution"
 - assertVisible: "Case: default"
@@ -58,6 +64,18 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No changes.*"
 - assertVisible: "(?i).*Report retention.*"
 - takeScreenshot: all-observatory-dark-ConfigForm-default
+- tapOn: "^ConfirmDialog$"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-observatory-dark-ConfirmDialog-default
+- tapOn: "case typed"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: typed"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-observatory-dark-ConfirmDialog-typed
 - tapOn: "^DataList$"
 - assertVisible: "Component: DataList"
 - assertVisible: "Case: default"
@@ -110,6 +128,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: stale"
 - assertVisible: ".*Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC.*"
 - takeScreenshot: all-observatory-dark-FreshnessBadge-stale
+- tapOn: "^Hint$"
+- assertVisible: "Component: Hint"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Retry.*"
+- takeScreenshot: all-observatory-dark-Hint-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -131,6 +154,14 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-observatory-dark-MetricTile-unavailable
+- tapOn: "^Notice$"
+- assertVisible: "Component: Notice"
+- assertVisible: "Case: tones"
+- assertVisible: "(?i).*Partial results.*"
+- assertVisible: "(?i).*Retention preview.*"
+- assertVisible: "(?i).*Sync failed.*"
+- assertVisible: "(?i).*Two of five sources answered\\..*"
+- takeScreenshot: all-observatory-dark-Notice-tones
 - tapOn: "^RadioGroup$"
 - assertVisible: "Component: RadioGroup"
 - assertVisible: "Case: default"
@@ -163,6 +194,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: chosen"
 - assertVisible: ".*Report format, HTML.*"
 - takeScreenshot: all-observatory-dark-Select-chosen
+- tapOn: "^Sheet$"
+- assertVisible: "Component: Sheet"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Open filters.*"
+- takeScreenshot: all-observatory-dark-Sheet-default
 - tapOn: "^Slider$"
 - assertVisible: "Component: Slider"
 - assertVisible: "Case: default"
@@ -197,6 +233,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Token bg.*"
 - assertVisible: "(?i).*Token accent.*"
 - takeScreenshot: all-observatory-dark-ThemeProvider-tokens
+- tapOn: "^Toast$"
+- assertVisible: "Component: Toast"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Show status.*"
+- assertVisible: "(?i).*Show error.*"
+- assertVisible: "(?i).*Show undo.*"
+- takeScreenshot: all-observatory-dark-Toast-default
 - tapOn: "^Wizard$"
 - assertVisible: "Component: Wizard"
 - assertVisible: "Case: default"
@@ -207,6 +250,12 @@ appId: com.moabualruz.riceuiplayground
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: observatory"
 - assertVisible: "Mode: light"
+- tapOn: "^ActionMenu$"
+- assertVisible: "Component: ActionMenu"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Run actions.*"
+- assertVisible: "(?i).*Last action: none.*"
+- takeScreenshot: all-observatory-light-ActionMenu-default
 - tapOn: "^Attribution$"
 - assertVisible: "Component: Attribution"
 - assertVisible: "Case: default"
@@ -260,6 +309,18 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No changes.*"
 - assertVisible: "(?i).*Report retention.*"
 - takeScreenshot: all-observatory-light-ConfigForm-default
+- tapOn: "^ConfirmDialog$"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-observatory-light-ConfirmDialog-default
+- tapOn: "case typed"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: typed"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-observatory-light-ConfirmDialog-typed
 - tapOn: "^DataList$"
 - assertVisible: "Component: DataList"
 - assertVisible: "Case: default"
@@ -312,6 +373,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: stale"
 - assertVisible: ".*Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC.*"
 - takeScreenshot: all-observatory-light-FreshnessBadge-stale
+- tapOn: "^Hint$"
+- assertVisible: "Component: Hint"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Retry.*"
+- takeScreenshot: all-observatory-light-Hint-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -333,6 +399,14 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-observatory-light-MetricTile-unavailable
+- tapOn: "^Notice$"
+- assertVisible: "Component: Notice"
+- assertVisible: "Case: tones"
+- assertVisible: "(?i).*Partial results.*"
+- assertVisible: "(?i).*Retention preview.*"
+- assertVisible: "(?i).*Sync failed.*"
+- assertVisible: "(?i).*Two of five sources answered\\..*"
+- takeScreenshot: all-observatory-light-Notice-tones
 - tapOn: "^RadioGroup$"
 - assertVisible: "Component: RadioGroup"
 - assertVisible: "Case: default"
@@ -365,6 +439,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: chosen"
 - assertVisible: ".*Report format, HTML.*"
 - takeScreenshot: all-observatory-light-Select-chosen
+- tapOn: "^Sheet$"
+- assertVisible: "Component: Sheet"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Open filters.*"
+- takeScreenshot: all-observatory-light-Sheet-default
 - tapOn: "^Slider$"
 - assertVisible: "Component: Slider"
 - assertVisible: "Case: default"
@@ -399,6 +478,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Token bg.*"
 - assertVisible: "(?i).*Token accent.*"
 - takeScreenshot: all-observatory-light-ThemeProvider-tokens
+- tapOn: "^Toast$"
+- assertVisible: "Component: Toast"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Show status.*"
+- assertVisible: "(?i).*Show error.*"
+- assertVisible: "(?i).*Show undo.*"
+- takeScreenshot: all-observatory-light-Toast-default
 - tapOn: "^Wizard$"
 - assertVisible: "Component: Wizard"
 - assertVisible: "Case: default"
@@ -409,6 +495,12 @@ appId: com.moabualruz.riceuiplayground
 - tapOn: "Theme: .*"
 - assertVisible: "Theme: atelier"
 - assertVisible: "Mode: light"
+- tapOn: "^ActionMenu$"
+- assertVisible: "Component: ActionMenu"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Run actions.*"
+- assertVisible: "(?i).*Last action: none.*"
+- takeScreenshot: all-atelier-light-ActionMenu-default
 - tapOn: "^Attribution$"
 - assertVisible: "Component: Attribution"
 - assertVisible: "Case: default"
@@ -462,6 +554,18 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No changes.*"
 - assertVisible: "(?i).*Report retention.*"
 - takeScreenshot: all-atelier-light-ConfigForm-default
+- tapOn: "^ConfirmDialog$"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-atelier-light-ConfirmDialog-default
+- tapOn: "case typed"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: typed"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-atelier-light-ConfirmDialog-typed
 - tapOn: "^DataList$"
 - assertVisible: "Component: DataList"
 - assertVisible: "Case: default"
@@ -514,6 +618,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: stale"
 - assertVisible: ".*Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC.*"
 - takeScreenshot: all-atelier-light-FreshnessBadge-stale
+- tapOn: "^Hint$"
+- assertVisible: "Component: Hint"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Retry.*"
+- takeScreenshot: all-atelier-light-Hint-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -535,6 +644,14 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-atelier-light-MetricTile-unavailable
+- tapOn: "^Notice$"
+- assertVisible: "Component: Notice"
+- assertVisible: "Case: tones"
+- assertVisible: "(?i).*Partial results.*"
+- assertVisible: "(?i).*Retention preview.*"
+- assertVisible: "(?i).*Sync failed.*"
+- assertVisible: "(?i).*Two of five sources answered\\..*"
+- takeScreenshot: all-atelier-light-Notice-tones
 - tapOn: "^RadioGroup$"
 - assertVisible: "Component: RadioGroup"
 - assertVisible: "Case: default"
@@ -567,6 +684,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: chosen"
 - assertVisible: ".*Report format, HTML.*"
 - takeScreenshot: all-atelier-light-Select-chosen
+- tapOn: "^Sheet$"
+- assertVisible: "Component: Sheet"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Open filters.*"
+- takeScreenshot: all-atelier-light-Sheet-default
 - tapOn: "^Slider$"
 - assertVisible: "Component: Slider"
 - assertVisible: "Case: default"
@@ -601,6 +723,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Token bg.*"
 - assertVisible: "(?i).*Token accent.*"
 - takeScreenshot: all-atelier-light-ThemeProvider-tokens
+- tapOn: "^Toast$"
+- assertVisible: "Component: Toast"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Show status.*"
+- assertVisible: "(?i).*Show error.*"
+- assertVisible: "(?i).*Show undo.*"
+- takeScreenshot: all-atelier-light-Toast-default
 - tapOn: "^Wizard$"
 - assertVisible: "Component: Wizard"
 - assertVisible: "Case: default"
@@ -611,6 +740,12 @@ appId: com.moabualruz.riceuiplayground
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: atelier"
 - assertVisible: "Mode: dark"
+- tapOn: "^ActionMenu$"
+- assertVisible: "Component: ActionMenu"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Run actions.*"
+- assertVisible: "(?i).*Last action: none.*"
+- takeScreenshot: all-atelier-dark-ActionMenu-default
 - tapOn: "^Attribution$"
 - assertVisible: "Component: Attribution"
 - assertVisible: "Case: default"
@@ -664,6 +799,18 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No changes.*"
 - assertVisible: "(?i).*Report retention.*"
 - takeScreenshot: all-atelier-dark-ConfigForm-default
+- tapOn: "^ConfirmDialog$"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-atelier-dark-ConfirmDialog-default
+- tapOn: "case typed"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: typed"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-atelier-dark-ConfirmDialog-typed
 - tapOn: "^DataList$"
 - assertVisible: "Component: DataList"
 - assertVisible: "Case: default"
@@ -716,6 +863,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: stale"
 - assertVisible: ".*Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC.*"
 - takeScreenshot: all-atelier-dark-FreshnessBadge-stale
+- tapOn: "^Hint$"
+- assertVisible: "Component: Hint"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Retry.*"
+- takeScreenshot: all-atelier-dark-Hint-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -737,6 +889,14 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-atelier-dark-MetricTile-unavailable
+- tapOn: "^Notice$"
+- assertVisible: "Component: Notice"
+- assertVisible: "Case: tones"
+- assertVisible: "(?i).*Partial results.*"
+- assertVisible: "(?i).*Retention preview.*"
+- assertVisible: "(?i).*Sync failed.*"
+- assertVisible: "(?i).*Two of five sources answered\\..*"
+- takeScreenshot: all-atelier-dark-Notice-tones
 - tapOn: "^RadioGroup$"
 - assertVisible: "Component: RadioGroup"
 - assertVisible: "Case: default"
@@ -769,6 +929,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: chosen"
 - assertVisible: ".*Report format, HTML.*"
 - takeScreenshot: all-atelier-dark-Select-chosen
+- tapOn: "^Sheet$"
+- assertVisible: "Component: Sheet"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Open filters.*"
+- takeScreenshot: all-atelier-dark-Sheet-default
 - tapOn: "^Slider$"
 - assertVisible: "Component: Slider"
 - assertVisible: "Case: default"
@@ -803,6 +968,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Token bg.*"
 - assertVisible: "(?i).*Token accent.*"
 - takeScreenshot: all-atelier-dark-ThemeProvider-tokens
+- tapOn: "^Toast$"
+- assertVisible: "Component: Toast"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Show status.*"
+- assertVisible: "(?i).*Show error.*"
+- assertVisible: "(?i).*Show undo.*"
+- takeScreenshot: all-atelier-dark-Toast-default
 - tapOn: "^Wizard$"
 - assertVisible: "Component: Wizard"
 - assertVisible: "Case: default"
@@ -813,6 +985,12 @@ appId: com.moabualruz.riceuiplayground
 - tapOn: "Theme: .*"
 - assertVisible: "Theme: terminal"
 - assertVisible: "Mode: dark"
+- tapOn: "^ActionMenu$"
+- assertVisible: "Component: ActionMenu"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Run actions.*"
+- assertVisible: "(?i).*Last action: none.*"
+- takeScreenshot: all-terminal-dark-ActionMenu-default
 - tapOn: "^Attribution$"
 - assertVisible: "Component: Attribution"
 - assertVisible: "Case: default"
@@ -866,6 +1044,18 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No changes.*"
 - assertVisible: "(?i).*Report retention.*"
 - takeScreenshot: all-terminal-dark-ConfigForm-default
+- tapOn: "^ConfirmDialog$"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-terminal-dark-ConfirmDialog-default
+- tapOn: "case typed"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: typed"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-terminal-dark-ConfirmDialog-typed
 - tapOn: "^DataList$"
 - assertVisible: "Component: DataList"
 - assertVisible: "Case: default"
@@ -918,6 +1108,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: stale"
 - assertVisible: ".*Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC.*"
 - takeScreenshot: all-terminal-dark-FreshnessBadge-stale
+- tapOn: "^Hint$"
+- assertVisible: "Component: Hint"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Retry.*"
+- takeScreenshot: all-terminal-dark-Hint-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -939,6 +1134,14 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-terminal-dark-MetricTile-unavailable
+- tapOn: "^Notice$"
+- assertVisible: "Component: Notice"
+- assertVisible: "Case: tones"
+- assertVisible: "(?i).*Partial results.*"
+- assertVisible: "(?i).*Retention preview.*"
+- assertVisible: "(?i).*Sync failed.*"
+- assertVisible: "(?i).*Two of five sources answered\\..*"
+- takeScreenshot: all-terminal-dark-Notice-tones
 - tapOn: "^RadioGroup$"
 - assertVisible: "Component: RadioGroup"
 - assertVisible: "Case: default"
@@ -971,6 +1174,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: chosen"
 - assertVisible: ".*Report format, HTML.*"
 - takeScreenshot: all-terminal-dark-Select-chosen
+- tapOn: "^Sheet$"
+- assertVisible: "Component: Sheet"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Open filters.*"
+- takeScreenshot: all-terminal-dark-Sheet-default
 - tapOn: "^Slider$"
 - assertVisible: "Component: Slider"
 - assertVisible: "Case: default"
@@ -1005,6 +1213,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Token bg.*"
 - assertVisible: "(?i).*Token accent.*"
 - takeScreenshot: all-terminal-dark-ThemeProvider-tokens
+- tapOn: "^Toast$"
+- assertVisible: "Component: Toast"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Show status.*"
+- assertVisible: "(?i).*Show error.*"
+- assertVisible: "(?i).*Show undo.*"
+- takeScreenshot: all-terminal-dark-Toast-default
 - tapOn: "^Wizard$"
 - assertVisible: "Component: Wizard"
 - assertVisible: "Case: default"
@@ -1015,6 +1230,12 @@ appId: com.moabualruz.riceuiplayground
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: terminal"
 - assertVisible: "Mode: light"
+- tapOn: "^ActionMenu$"
+- assertVisible: "Component: ActionMenu"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Run actions.*"
+- assertVisible: "(?i).*Last action: none.*"
+- takeScreenshot: all-terminal-light-ActionMenu-default
 - tapOn: "^Attribution$"
 - assertVisible: "Component: Attribution"
 - assertVisible: "Case: default"
@@ -1068,6 +1289,18 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*No changes.*"
 - assertVisible: "(?i).*Report retention.*"
 - takeScreenshot: all-terminal-light-ConfigForm-default
+- tapOn: "^ConfirmDialog$"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-terminal-light-ConfirmDialog-default
+- tapOn: "case typed"
+- assertVisible: "Component: ConfirmDialog"
+- assertVisible: "Case: typed"
+- assertVisible: "(?i).*Delete generation.*"
+- assertVisible: "(?i).*Generation 42 exists.*"
+- takeScreenshot: all-terminal-light-ConfirmDialog-typed
 - tapOn: "^DataList$"
 - assertVisible: "Component: DataList"
 - assertVisible: "Case: default"
@@ -1120,6 +1353,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: stale"
 - assertVisible: ".*Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC.*"
 - takeScreenshot: all-terminal-light-FreshnessBadge-stale
+- tapOn: "^Hint$"
+- assertVisible: "Component: Hint"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Retry.*"
+- takeScreenshot: all-terminal-light-Hint-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -1141,6 +1379,14 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: unavailable"
 - assertVisible: ".*Runners online, Unavailable.*"
 - takeScreenshot: all-terminal-light-MetricTile-unavailable
+- tapOn: "^Notice$"
+- assertVisible: "Component: Notice"
+- assertVisible: "Case: tones"
+- assertVisible: "(?i).*Partial results.*"
+- assertVisible: "(?i).*Retention preview.*"
+- assertVisible: "(?i).*Sync failed.*"
+- assertVisible: "(?i).*Two of five sources answered\\..*"
+- takeScreenshot: all-terminal-light-Notice-tones
 - tapOn: "^RadioGroup$"
 - assertVisible: "Component: RadioGroup"
 - assertVisible: "Case: default"
@@ -1173,6 +1419,11 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: chosen"
 - assertVisible: ".*Report format, HTML.*"
 - takeScreenshot: all-terminal-light-Select-chosen
+- tapOn: "^Sheet$"
+- assertVisible: "Component: Sheet"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Open filters.*"
+- takeScreenshot: all-terminal-light-Sheet-default
 - tapOn: "^Slider$"
 - assertVisible: "Component: Slider"
 - assertVisible: "Case: default"
@@ -1207,6 +1458,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Token bg.*"
 - assertVisible: "(?i).*Token accent.*"
 - takeScreenshot: all-terminal-light-ThemeProvider-tokens
+- tapOn: "^Toast$"
+- assertVisible: "Component: Toast"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Show status.*"
+- assertVisible: "(?i).*Show error.*"
+- assertVisible: "(?i).*Show undo.*"
+- takeScreenshot: all-terminal-light-Toast-default
 - tapOn: "^Wizard$"
 - assertVisible: "Component: Wizard"
 - assertVisible: "Case: default"

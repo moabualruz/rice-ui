@@ -1,30 +1,37 @@
 import {
+  ActionMenu,
   Attribution,
   Badge,
   Button,
   Checkbox,
   ConfigForm,
+  ConfirmDialog,
+  createToastQueue,
   DataList,
   Dialog,
   EvidencePanel,
   FreshnessBadge,
+  Hint,
   IntegrationTile,
   LineChart,
   listColumnHelper,
   MetricTile,
+  Notice,
   Radio,
   RadioGroup,
   RatioBar,
   SecretField,
   Select,
+  Sheet,
   Slider,
   StatusMatrix,
   Switch,
   TextField,
+  ToastRegion,
   useTheme,
   Wizard,
 } from '@moabualruz/rice-ui-native';
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { effective, schema, steps, values } from './fixtures';
@@ -61,6 +68,95 @@ function Confirm({ role, title, body }: { role: 'dialog' | 'alertdialog'; title:
       >
         {body}
       </Dialog>
+    </View>
+  );
+}
+
+// The overlay demos open from a button, so the catalog page itself is never covered; the Maestro overlay flow
+// (.maestro/overlays.yaml) opens, uses and closes each one.
+function SheetDemo() {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<View>(null);
+  return (
+    <View>
+      <Button ref={trigger} onPress={() => setOpen(true)}>
+        Open filters
+      </Button>
+      <Sheet visible={open} title="Filters" onClose={() => setOpen(false)} returnFocusRef={trigger}>
+        <Text style={{ color: '#888' }}>Show only runs that failed in the last 24 hours.</Text>
+      </Sheet>
+    </View>
+  );
+}
+
+const MENU = [
+  {
+    id: 'main',
+    items: [
+      { id: 'open', label: 'Open run' },
+      { id: 'copy', label: 'Copy link', isDisabled: true },
+    ],
+  },
+  { id: 'danger', title: 'Danger zone', items: [{ id: 'delete', label: 'Delete run', tone: 'danger' as const }] },
+];
+
+function MenuDemo() {
+  const [open, setOpen] = useState(false);
+  const [last, setLast] = useState('none');
+  const trigger = useRef<View>(null);
+  return (
+    <View style={{ gap: 8 }}>
+      <Button ref={trigger} onPress={() => setOpen(true)}>
+        Run actions
+      </Button>
+      <Text style={{ color: '#888' }}>{`Last action: ${last}`}</Text>
+      <ActionMenu visible={open} title="Run actions" sections={MENU} returnFocusRef={trigger} onRequestClose={() => setOpen(false)} onAction={setLast} />
+    </View>
+  );
+}
+
+function ConfirmDemo({ typed }: { typed?: string }) {
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+  const trigger = useRef<View>(null);
+  return (
+    <View style={{ gap: 8 }}>
+      <Button ref={trigger} variant="danger" onPress={() => setOpen(true)}>
+        Delete generation
+      </Button>
+      <Text style={{ color: '#888' }}>{done ? 'Deleted generation 42' : 'Generation 42 exists'}</Text>
+      <ConfirmDialog
+        visible={open}
+        title="Delete generation 42"
+        destructive
+        confirmText={typed}
+        returnFocusRef={trigger}
+        preview={
+          <View>
+            <Text>3 derived indexes</Text>
+            <Text>12 linked bindings in other products</Text>
+          </View>
+        }
+        onConfirm={() => {
+          setDone(true);
+          setOpen(false);
+        }}
+        onRequestClose={() => setOpen(false)}
+      >
+        This removes the generation and cannot be undone.
+      </ConfirmDialog>
+    </View>
+  );
+}
+
+function ToastDemo() {
+  const [queue] = useState(() => createToastQueue());
+  return (
+    <View style={{ gap: 8, minHeight: 420 }}>
+      <Button onPress={() => queue.show({ title: 'Export ready', description: 'audit.csv is in your downloads.', tone: 'success' })}>Show status</Button>
+      <Button onPress={() => queue.show({ title: 'Export failed', description: 'The disk is full.', tone: 'danger' })}>Show error</Button>
+      <Button onPress={() => queue.show({ title: 'Run removed', action: { label: 'Undo', onAction: () => undefined } })}>Show undo</Button>
+      <ToastRegion queue={queue} placement="inline" />
     </View>
   );
 }
@@ -145,6 +241,13 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
       </View>
     ),
   },
+  ActionMenu: {
+    default: () => <MenuDemo />,
+  },
+  ConfirmDialog: {
+    default: () => <ConfirmDemo />,
+    typed: () => <ConfirmDemo typed="gen-42" />,
+  },
   Dialog: {
     open: () => <Confirm role="dialog" title="Delete the item" body="This removes the item and its history." />,
     alert: () => <Confirm role="alertdialog" title="Discard the draft" body="Unsaved changes are lost." />,
@@ -167,6 +270,13 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     fresh: () => <FreshnessBadge {...freshAt(2 * MIN)} />,
     stale: () => <FreshnessBadge {...freshAt(3 * 3_600_000)} />,
   },
+  Hint: {
+    default: () => (
+      <Hint label="Re-run the failed jobs">
+        <Button>Retry</Button>
+      </Hint>
+    ),
+  },
   IntegrationTile: {
     default: () => <IntegrationTile product="Gateway" version="1.4.2" scope="read: work, evidence" permissionEpoch={12} pendingDeliveries={3} freshness={freshAt(MIN)} />,
   },
@@ -178,6 +288,21 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   MetricTile: {
     default: () => <MetricTile label="Runners online" value={7} denominator={10} freshness={freshAt(MIN)} />,
     unavailable: () => <MetricTile label="Runners online" value={0} state="unavailable" freshness={freshAt(MIN)} />,
+  },
+  Notice: {
+    tones: () => (
+      <View style={{ gap: 8 }}>
+        <Notice title="Partial results" tone="info">
+          Two of five sources answered.
+        </Notice>
+        <Notice title="Retention preview" tone="warn">
+          1,204 events will be removed.
+        </Notice>
+        <Notice title="Sync failed" tone="danger">
+          The source did not answer in time.
+        </Notice>
+      </View>
+    ),
   },
   RadioGroup: {
     default: () => (
@@ -205,6 +330,9 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   Select: {
     default: () => <Select label="Report format" items={FORMATS} selectedKey={null} onSelectionChange={() => undefined} />,
     chosen: () => <Select label="Report format" items={FORMATS} selectedKey="html" onSelectionChange={() => undefined} />,
+  },
+  Sheet: {
+    default: () => <SheetDemo />,
   },
   Slider: {
     default: () => (
@@ -238,6 +366,9 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
         <Wizard accessibilityLabel="Setup" schema={schema} valuesSchema={values} effective={effective} steps={steps} />
       </View>
     ),
+  },
+  Toast: {
+    default: () => <ToastDemo />,
   },
   ThemeProvider: {
     tokens: () => <Tokens />,

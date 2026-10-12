@@ -1,0 +1,97 @@
+Running on iPhone 17 - iOS 27.0 - A4643D56-C12B-4181-9E15-E7A08DA42C47
+ > Flow overlays
+Launch app "com.moabualruz.riceuiplayground" with clear state... COMPLETED
+Assert that "Rice UI native catalog" is visible... COMPLETED
+Tap on "^Sheet$"... COMPLETED
+Assert that "Open filters" is visible... COMPLETED
+Tap on "Open filters"... COMPLETED
+Assert that "Filters" is visible... COMPLETED
+Assert that "Show only runs that failed in the last 24 hours." is visible... COMPLETED
+Take screenshot overlay-sheet-open... COMPLETED
+Tap on "Close"... COMPLETED
+Assert that "Show only runs that failed in the last 24 hours." is not visible... COMPLETED
+Tap on "Open filters"... COMPLETED
+Assert that "Show only runs that failed in the last 24 hours." is visible... COMPLETED
+Tap on point (50%,8%)... COMPLETED
+Assert that "Show only runs that failed in the last 24 hours." is not visible... COMPLETED
+Tap on "Open filters"... COMPLETED
+Run flow when Platform is ANDROID...
+Run flow when Platform is ANDROID... SKIPPED
+Run flow when Platform is IOS...
+  Tap on "Close"... COMPLETED
+Run flow when Platform is IOS... COMPLETED
+Assert that "Open filters" is visible... COMPLETED
+Tap on "^ActionMenu$"... COMPLETED
+Assert that "Last action: none" is visible... COMPLETED
+Tap on "Run actions"... COMPLETED
+Assert that "Open run" is visible... COMPLETED
+Assert that "Danger zone" is visible... COMPLETED
+Take screenshot overlay-menu-open... COMPLETED
+Tap on "Copy link"... COMPLETED
+Assert that "Open run" is visible... COMPLETED
+Tap on "Open run"... COMPLETED
+Assert that "Danger zone" is not visible... COMPLETED
+Assert that "Last action: open" is visible... COMPLETED
+Tap on "Run actions"... COMPLETED
+Tap on "Delete run"... COMPLETED
+Assert that "Last action: delete" is visible... COMPLETED
+Tap on "Run actions"... COMPLETED
+Tap on point (50%,8%)... COMPLETED
+Assert that "Danger zone" is not visible... COMPLETED
+Assert that "Last action: delete" is visible... COMPLETED
+Tap on "^ConfirmDialog$"... COMPLETED
+Assert that "Generation 42 exists" is visible... COMPLETED
+Tap on "Delete generation"... COMPLETED
+Assert that "Delete generation 42" is visible... COMPLETED
+Assert that "12 linked bindings in other products" is visible... COMPLETED
+Take screenshot overlay-confirm-open... COMPLETED
+Tap on point (50%,5%)... COMPLETED
+Assert that "12 linked bindings in other products" is visible... COMPLETED
+Tap on "Cancel"... COMPLETED
+Assert that "12 linked bindings in other products" is not visible... COMPLETED
+Assert that "Generation 42 exists" is visible... COMPLETED
+Tap on "case typed"... COMPLETED
+Tap on "Delete generation"... COMPLETED
+Assert that "Type gen-42 to confirm" is visible... COMPLETED
+Tap on "Confirm"... COMPLETED
+Assert that "12 linked bindings in other products" is visible... COMPLETED
+Tap on "Type gen-42 to confirm"... COMPLETED
+Input text gen-42... COMPLETED
+Run dismiss-keyboard.yaml...
+  Run flow when Platform is ANDROID...
+  Run flow when Platform is ANDROID... SKIPPED
+  Run flow when Platform is IOS...
+    Tap on "${TAP}"... COMPLETED
+  Run flow when Platform is IOS... COMPLETED
+Run dismiss-keyboard.yaml... COMPLETED
+Take screenshot overlay-confirm-typed... COMPLETED
+Tap on "Confirm"... COMPLETED
+Assert that "12 linked bindings in other products" is not visible... COMPLETED
+Assert that "Deleted generation 42" is visible... COMPLETED
+Tap on "^Toast$"... COMPLETED
+Scroll vertically... COMPLETED
+Tap on "Show error"... COMPLETED
+Assert that ".*Export failed.*" is visible... COMPLETED
+Tap on "Show status"... COMPLETED
+Assert that ".*Export ready.*" is visible... COMPLETED
+Take screenshot overlay-toast-two... COMPLETED
+Assert that ".*Export ready.*" is not visible... COMPLETED
+Assert that ".*Export failed.*" is visible... COMPLETED
+Tap on "Dismiss"... COMPLETED
+Assert that ".*Export failed.*" is not visible... COMPLETED
+Tap on "Show undo"... COMPLETED
+Assert that ".*Run removed.*" is visible... COMPLETED
+Tap on "Undo"... COMPLETED
+Assert that ".*Run removed.*" is not visible... COMPLETED
+Tap on "^Notice$"... COMPLETED
+Assert that "Partial results" is visible... COMPLETED
+Assert that "Retention preview" is visible... COMPLETED
+Assert that "Sync failed" is visible... COMPLETED
+Assert that "Two of five sources answered." is visible... COMPLETED
+Take screenshot overlay-notice... COMPLETED
+Tap on "^Hint$"... COMPLETED
+Assert that "Re-run the failed jobs" is not visible... COMPLETED
+Long press on "Retry"... COMPLETED
+Assert that "Re-run the failed jobs" is visible... COMPLETED
+Take screenshot overlay-hint... COMPLETED
+Assert that "Re-run the failed jobs" is not visible... COMPLETED

@@ -159,7 +159,13 @@ export function checkManifest(root, { exports = {}, committed, entries: given, l
         if (!covered.includes('default')) fail(file, 'storyConventions.default must name a story, not n/a');
       }
     }
-    if (entry.accessibility.screenReader === 'run') fail(file, 'screenReader "run" needs an evidence record from ticket 01; none is accepted here yet');
+    if (entry.accessibility.screenReader === 'run') {
+      // A run is claimed only with its harness script (the ticket 01 harness) and the record it wrote, both in the evidence list.
+      const ev = entry.accessibility.evidence;
+      const script = ev.some((p) => /^apps\/native-playground\/a11y\/[a-z-]+-scenarios\.sh$/.test(p));
+      const record = ev.some((p) => p.startsWith('docs/prototype-evidence/') && !p.endsWith('.png'));
+      if (!script || !record) fail(file, 'screenReader "run" needs an evidence record from ticket 01: a scenario script under apps/native-playground/a11y and a record under docs/prototype-evidence in accessibility.evidence');
+    }
 
     const own = entry.package === '@moabualruz/rice-ui-web' ? ['web', 'tauri'] : ['native'];
     const other = entry.package === '@moabualruz/rice-ui-web' ? ['native'] : ['web', 'tauri'];

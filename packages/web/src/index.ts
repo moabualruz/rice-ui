@@ -25,6 +25,39 @@ export type {
 } from './forms';
 export { Checkbox, CheckboxGroup, ComboBox, defaultFormLabels, FieldError, Form, Radio, RadioGroup, SearchField, Select, Slider, Switch, TextArea, TextField } from './forms';
 export type {
+  ConfirmDialogProps,
+  ConfirmLabels,
+  DrawerProps,
+  MenuItem,
+  MenuProps,
+  MenuSection,
+  NoticeProps,
+  PopoverProps,
+  ToastContent,
+  ToastLabels,
+  ToastOptions,
+  ToastQueue,
+  ToastRegionProps,
+  ToastTone,
+  TooltipProps,
+} from './overlays';
+export {
+  autoDismisses,
+  ConfirmDialog,
+  createToastQueue,
+  Drawer,
+  defaultConfirmLabels,
+  defaultToastLabels,
+  Menu,
+  Notice,
+  Popover,
+  TOAST_DEFAULT_LIMIT,
+  TOAST_DEFAULT_TIMEOUT,
+  TOAST_MIN_TIMEOUT,
+  ToastRegion,
+  Tooltip,
+} from './overlays';
+export type {
   Actor,
   AttributionLabels,
   AttributionProps,

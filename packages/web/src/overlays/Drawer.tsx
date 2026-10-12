@@ -1,0 +1,90 @@
+import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
+import type { ReactNode } from 'react';
+import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } from 'react-aria-components';
+
+import { ActionButton } from '../aria/ActionButton';
+
+// Drawer is a detail panel that slides in from the inline-start or inline-end edge (so it mirrors in right-to-left
+// locales). It is a Modal: focus is trapped while it is open, the content behind it is hidden from assistive
+// technology, Escape and an outside press close it and the focus returns to the trigger. A product that keeps the
+// page usable beside the detail uses its own layout, not a Drawer.
+
+const enter = stylex.keyframes({ from: { opacity: 0, marginInlineStart: '28px' }, to: { opacity: 1, marginInlineStart: '0px' } });
+const enterStart = stylex.keyframes({ from: { opacity: 0, marginInlineEnd: '28px' }, to: { opacity: 1, marginInlineEnd: '0px' } });
+
+const s = stylex.create({
+  overlay: { position: 'fixed', inset: 0, zIndex: 50, display: 'flex', backgroundColor: t.scrim },
+  end: { justifyContent: 'flex-end' },
+  start: { justifyContent: 'flex-start' },
+  modal: {
+    width: 'min(440px, 100%)',
+    height: '100%',
+    boxSizing: 'border-box',
+    overflow: 'auto',
+    backgroundColor: t.surface,
+    color: t.fg,
+    boxShadow: `${t.shadow3}, inset 0 0 0 1px ${t.border}`,
+    animationDuration: t.durDrawer,
+    animationTimingFunction: t.easeOut,
+  },
+  modalEnd: { animationName: enter },
+  modalStart: { animationName: enterStart },
+  dialog: { outlineStyle: 'none', padding: t.sp8, display: 'flex', flexDirection: 'column', gap: t.sp6, minHeight: '100%', boxSizing: 'border-box' },
+  head: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: t.sp4 },
+  title: { margin: 0, fontFamily: t.fontDisplay, fontSize: t.fs4, lineHeight: t.lhTight, fontWeight: t.fwAnnounce, overflowWrap: 'anywhere' },
+  body: { flex: 1, color: t.fg2, lineHeight: t.lhBody, minHeight: 0 },
+  footer: { display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: t.sp4 },
+});
+
+export type DrawerProps = {
+  /** The element that opens the drawer; it must be a React Aria pressable such as ActionButton. Omit it for a drawer opened only through isOpen. */
+  trigger?: ReactNode;
+  title: string;
+  children: ReactNode;
+  /** Renders the footer actions; call close() to dismiss. */
+  footer?: (close: () => void) => ReactNode;
+  side?: 'start' | 'end';
+  /** The name of the close button; English by default. */
+  closeLabel?: string;
+  isOpen?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+};
+
+export function Drawer({ trigger, title, children, footer, side = 'end', closeLabel = 'Close', isOpen, defaultOpen, onOpenChange }: DrawerProps) {
+  const overlay = (
+    <ModalOverlay
+      isOpen={trigger === undefined ? isOpen : undefined}
+      onOpenChange={trigger === undefined ? onOpenChange : undefined}
+      isDismissable
+      className={stylex.props(s.overlay, side === 'end' ? s.end : s.start).className ?? ''}
+    >
+      <Modal className={stylex.props(s.modal, side === 'end' ? s.modalEnd : s.modalStart).className ?? ''}>
+        <AriaDialog className={stylex.props(s.dialog).className ?? ''}>
+          {({ close }) => (
+            <>
+              <div {...stylex.props(s.head)}>
+                <Heading slot="title" className={stylex.props(s.title).className ?? ''}>
+                  {title}
+                </Heading>
+                <ActionButton variant="ghost" small onPress={close}>
+                  {closeLabel}
+                </ActionButton>
+              </div>
+              <div {...stylex.props(s.body)}>{children}</div>
+              {footer ? <div {...stylex.props(s.footer)}>{footer(close)}</div> : null}
+            </>
+          )}
+        </AriaDialog>
+      </Modal>
+    </ModalOverlay>
+  );
+  if (trigger === undefined) return overlay;
+  return (
+    <DialogTrigger isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+      {trigger}
+      {overlay}
+    </DialogTrigger>
+  );
+}

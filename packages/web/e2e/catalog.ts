@@ -19,7 +19,9 @@ export async function loadIndex(request: APIRequestContext): Promise<Entry[]> {
 // stories returns every story of the catalog; a story tagged `negative` (the gate's own negative control)
 // is excluded unless asked for, because it is built to fail.
 export async function stories(request: APIRequestContext, { negative = false }: { negative?: boolean } = {}): Promise<Entry[]> {
-  const all = (await loadIndex(request)).filter((e) => e.type === 'story');
+  // STORY_FILTER (a regular expression on the story id) narrows a local run to the stories being worked on; CI never sets it.
+  const only = process.env.STORY_FILTER ? new RegExp(process.env.STORY_FILTER) : null;
+  const all = (await loadIndex(request)).filter((e) => e.type === 'story' && (!only || only.test(e.id)));
   return all.filter((e) => Boolean(e.tags?.includes('negative')) === negative);
 }
 

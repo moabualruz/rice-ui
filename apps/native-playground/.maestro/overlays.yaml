@@ -1,0 +1,123 @@
+appId: com.moabualruz.riceuiplayground
+# The overlay flow of ticket rice-ui-v1/16. The app must be a build with EXPO_PUBLIC_RICE_SCREEN=catalog. It opens, uses
+# and closes every native overlay of the catalog: Sheet, ActionMenu, ConfirmDialog, Toast, Notice and Hint. Same flow on
+# iOS and Android; Back is Android only, so a backdrop press (the top of the screen) closes the sheets on both.
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Rice UI native catalog"
+
+# Sheet: opens, shows its content, closes by the Close button and by a backdrop press (and Back on Android).
+- tapOn: "^Sheet$"
+- assertVisible: "Open filters"
+- tapOn: "Open filters"
+- assertVisible: "Filters"
+- assertVisible: "Show only runs that failed in the last 24 hours."
+- takeScreenshot: overlay-sheet-open
+- tapOn: "Close"
+- assertNotVisible: "Show only runs that failed in the last 24 hours."
+- tapOn: "Open filters"
+- assertVisible: "Show only runs that failed in the last 24 hours."
+- tapOn:
+    point: "50%,8%"
+- assertNotVisible: "Show only runs that failed in the last 24 hours."
+- tapOn: "Open filters"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+      - assertNotVisible: "Show only runs that failed in the last 24 hours."
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Close"
+- assertVisible: "Open filters"
+
+# ActionMenu: a row runs its command and closes the menu; a disabled row does nothing; Back or the backdrop closes it.
+- tapOn: "^ActionMenu$"
+- assertVisible: "Last action: none"
+- tapOn: "Run actions"
+- assertVisible: "Open run"
+- assertVisible: "Danger zone"
+- takeScreenshot: overlay-menu-open
+- tapOn: "Copy link"
+- assertVisible: "Open run"
+- tapOn: "Open run"
+- assertNotVisible: "Danger zone"
+- assertVisible: "Last action: open"
+- tapOn: "Run actions"
+- tapOn: "Delete run"
+- assertVisible: "Last action: delete"
+- tapOn: "Run actions"
+- tapOn:
+    point: "50%,8%"
+- assertNotVisible: "Danger zone"
+- assertVisible: "Last action: delete"
+
+# ConfirmDialog: Cancel and a backdrop press keep the item; Confirm removes it; the typed variant gates Confirm.
+- tapOn: "^ConfirmDialog$"
+- assertVisible: "Generation 42 exists"
+- tapOn: "Delete generation"
+- assertVisible: "Delete generation 42"
+- assertVisible: "12 linked bindings in other products"
+- takeScreenshot: overlay-confirm-open
+- tapOn:
+    point: "50%,5%"
+- assertVisible: "12 linked bindings in other products"
+- tapOn: "Cancel"
+- assertNotVisible: "12 linked bindings in other products"
+- assertVisible: "Generation 42 exists"
+- tapOn: "case typed"
+- tapOn: "Delete generation"
+- assertVisible: "Type gen-42 to confirm"
+- tapOn: "Confirm"
+- assertVisible: "12 linked bindings in other products"
+- tapOn: "Type gen-42 to confirm"
+- inputText: "gen-42"
+- runFlow:
+    file: dismiss-keyboard.yaml
+    env:
+      TAP: "Delete generation 42"
+- takeScreenshot: overlay-confirm-typed
+- tapOn: "Confirm"
+- assertNotVisible: "12 linked bindings in other products"
+- assertVisible: "Deleted generation 42"
+
+# Toast: a status closes by itself, an error stays until dismissed, an action runs and closes its toast.
+- tapOn: "^Toast$"
+- scroll
+- tapOn: "Show error"
+- assertVisible: ".*Export failed.*"
+- tapOn: "Show status"
+- assertVisible: ".*Export ready.*"
+- takeScreenshot: overlay-toast-two
+- extendedWaitUntil:
+    notVisible: ".*Export ready.*"
+    timeout: 12000
+- assertVisible: ".*Export failed.*"
+- tapOn: "Dismiss"
+- assertNotVisible: ".*Export failed.*"
+- tapOn: "Show undo"
+- assertVisible: ".*Run removed.*"
+- tapOn: "Undo"
+- assertNotVisible: ".*Run removed.*"
+
+# Notice: three tones, each with its glyph, title and message.
+- tapOn: "^Notice$"
+- assertVisible: "Partial results"
+- assertVisible: "Retention preview"
+- assertVisible: "Sync failed"
+- assertVisible: "Two of five sources answered."
+- takeScreenshot: overlay-notice
+
+# Hint: a long press shows the text for five seconds.
+- tapOn: "^Hint$"
+- assertNotVisible: "Re-run the failed jobs"
+- longPressOn: "Retry"
+- assertVisible: "Re-run the failed jobs"
+- takeScreenshot: overlay-hint
+- extendedWaitUntil:
+    notVisible: "Re-run the failed jobs"
+    timeout: 12000

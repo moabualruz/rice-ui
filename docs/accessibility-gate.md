@@ -148,3 +148,7 @@ from `git diff --name-only <before> <sha>` (a new ref or an unreachable base run
 `packages/web`, `packages/tokens`, `packages/core` and the lockfiles; `desktop-linux` and `desktop-linux-launch` for `apps/desktop`,
 `packages/web`, `packages/tokens`, the desktop and virtual display scripts; `pack` for `packages`, `fixtures` and `scripts`. The fast `ci`
 job (lint, types, unit tests, manifest and pin checks) runs on every push. A change to `ci.yml` runs the pack job only; a heavy job is exercised when its own paths change.
+
+## Narrowing a local run
+
+Set `STORY_FILTER` (a regular expression on the story id) to run the all-stories specs over the stories being worked on, for example `STORY_FILTER='^overlays-' CATALOG_PORT=6107 npx playwright test e2e`. CI never sets it. The catalog size assertion in `catalog-a11y.spec.ts` then fails by design; every other spec runs over the filtered list.

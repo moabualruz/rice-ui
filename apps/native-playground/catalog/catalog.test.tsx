@@ -13,34 +13,40 @@ const MODES = ['dark', 'light'] as const;
 test('every native component of the manifest has catalog cases with renderers and expected texts, and nothing else is in the catalog', () => {
   expect(catalogProblems(entries, META, CASES)).toEqual([]);
   expect(nativeComponents(entries).sort()).toEqual([
+    'ActionMenu',
     'Attribution',
     'Badge',
     'Button',
     'Checkbox',
     'ConfigForm',
+    'ConfirmDialog',
     'DataList',
     'Dialog',
     'EvidencePanel',
     'FreshnessBadge',
+    'Hint',
     'IntegrationTile',
     'LineChart',
     'MetricTile',
+    'Notice',
     'RadioGroup',
     'RatioBar',
     'SecretField',
     'Select',
+    'Sheet',
     'Slider',
     'StatusMatrix',
     'Switch',
     'TextField',
     'ThemeProvider',
+    'Toast',
     'Wizard',
   ]);
 });
 
 test('negative control: a native export without a case, an orphan case and a case without text are all flagged', () => {
-  const extra: ManifestEntry = { name: 'Sheet', package: '@moabualruz/rice-ui-native', kind: 'component', platforms: { native: { status: 'available' } } };
-  expect(catalogProblems([...entries, extra], META, CASES)).toEqual(['Sheet: a native export in the manifest has no catalog case', 'Sheet: no renderers']);
+  const extra: ManifestEntry = { name: 'Orphaned', package: '@moabualruz/rice-ui-native', kind: 'component', platforms: { native: { status: 'available' } } };
+  expect(catalogProblems([...entries, extra], META, CASES)).toEqual(['Orphaned: a native export in the manifest has no catalog case', 'Orphaned: no renderers']);
   expect(catalogProblems(entries, { ...META, Orphan: { a: { expect: ['x'] } } }, CASES)).toContain('Orphan: in the catalog but not a native component of the manifest');
   expect(catalogProblems(entries, { ...META, Button: { ...META.Button, bare: { expect: [] } } }, CASES)).toEqual(
     expect.arrayContaining(['Button/bare: case has no renderer', 'Button/bare: case expects no text or label']),

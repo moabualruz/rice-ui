@@ -1,0 +1,80 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "Drawer",
+  "symbols": [
+    "Drawer"
+  ],
+  "summary": "A modal detail panel sliding from the inline start or end edge: focus trap, hidden background, Escape and outside press close it.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Native shows the detail in a Sheet.",
+      "counterpart": "@moabualruz/rice-ui-native:Sheet"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "dialog",
+    "name": "Required: the title prop becomes the heading that names the drawer.",
+    "keyboard": [
+      "Tab and Shift+Tab stay inside",
+      "Escape closes",
+      "Focus returns to the trigger"
+    ],
+    "evidence": [
+      "packages/web/src/overlays/Drawer.test.tsx",
+      "packages/web/e2e/overlays.spec.ts",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/overlays/Drawer.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/overlays/Drawer.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Open",
+    "disabled": "DisabledTrigger",
+    "loading": {
+      "na": "A drawer opens with its content; a loading body is the Skeleton component."
+    },
+    "empty": {
+      "na": "A drawer always carries a title and body from its product."
+    },
+    "error": {
+      "na": "A failure inside a drawer uses Notice or Failed in its body."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

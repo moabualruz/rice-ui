@@ -123,6 +123,16 @@ case "$cmd" in
     run_observed "$work/walk.yaml" "$out"
     vo_off
     ;;
+  overlay) # overlay COMPONENT TRIGGER COUNT OUT : the catalog build (EXPO_PUBLIC_RICE_SCREEN=catalog), COMPONENT selected and its TRIGGER pressed with VoiceOver off, COUNT swipes right with it on
+    component=${1:?component}; trigger=${2:?trigger}; count=${3:?count}; out=${4:?out file}
+    vo_off
+    { flow_header; printf -- '- launchApp:\n    clearState: true\n- extendedWaitUntil:\n    visible: "Rice UI native catalog"\n    timeout: 20000\n- tapOn: "^%s$"\n- tapOn: "%s"\n- waitForAnimationToEnd:\n    timeout: 3000\n' "$component" "$trigger"; } >"$work/pre.yaml"
+    maestro --device "$IOS_UDID" test "$work/pre.yaml" >"$work/pre.log" 2>&1 || { tail -5 "$work/pre.log"; exit 1; }
+    vo_on; sleep 4
+    { flow_header; for _ in $(seq 1 "$count"); do swipe_right; done; } >"$work/walk.yaml"
+    run_observed "$work/walk.yaml" "$out"
+    vo_off
+    ;;
   tree) vo_off; tree ;;
-  *) echo "usage: $0 on|off|state|walk COUNT OUT|rows SCROLLS COUNT OUT SHOT|dialog OUT SHOT|textsize SIZE PREFIX|forms-status COUNT OUT|tree" >&2; exit 2 ;;
+  *) echo "usage: $0 on|off|state|walk COUNT OUT|rows SCROLLS COUNT OUT SHOT|dialog OUT SHOT|textsize SIZE PREFIX|forms-status COUNT OUT|overlay COMPONENT TRIGGER COUNT OUT|tree" >&2; exit 2 ;;
 esac

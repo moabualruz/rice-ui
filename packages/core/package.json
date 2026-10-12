@@ -26,6 +26,10 @@
       "types": "./dist/status.d.ts",
       "default": "./dist/status.js"
     },
+    "./toast": {
+      "types": "./dist/toast.d.ts",
+      "default": "./dist/toast.js"
+    },
     "./ajv": {
       "types": "./dist/ajv.d.ts",
       "default": "./dist/ajv.js"

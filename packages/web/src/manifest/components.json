@@ -3,6 +3,60 @@
   "schemaVersion": 1,
   "components": [
     {
+      "name": "ActionMenu",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "ActionMenu"
+      ],
+      "summary": "The commands of a product in a sheet, one 48 point row each: button for VoiceOver, menu item for TalkBack; disabled and danger rows.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Menu"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Menu"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button (iOS) or menuitem (Android) rows in a sheet",
+        "name": "Required: title.",
+        "keyboard": [
+          "Back or Escape dismisses",
+          "Touch: tap a row"
+        ],
+        "evidence": [
+          "packages/native/src/overlays/overlays.test.tsx",
+          "apps/native-playground/.maestro/overlays.yaml",
+          "docs/overlays.md",
+          "apps/native-playground/a11y/android-overlays-scenarios.sh",
+          "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+          "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+          "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+        ],
+        "screenReader": "run"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/overlays/overlays.test.tsx"
+      ]
+    },
+    {
       "name": "Attribution",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -240,6 +294,59 @@
       ]
     },
     {
+      "name": "ConfirmDialog",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "ConfirmDialog",
+        "defaultConfirmLabels"
+      ],
+      "summary": "The confirmation of a change or removal: an alertdialog with an impact preview, destructive styling and an optional typed confirmation.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ConfirmDialog from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ConfirmDialog"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ConfirmDialog from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ConfirmDialog"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alertdialog",
+        "name": "Required: title.",
+        "keyboard": [
+          "Back or Escape cancels",
+          "A backdrop press does not dismiss"
+        ],
+        "evidence": [
+          "packages/native/src/overlays/overlays.test.tsx",
+          "apps/native-playground/.maestro/overlays.yaml",
+          "docs/overlays.md",
+          "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+          "docs/prototype-evidence/overlays/ios-s11-confirm.tsv"
+        ],
+        "screenReader": "run"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/overlays/overlays.test.tsx"
+      ]
+    },
+    {
       "name": "DataList",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -455,6 +562,61 @@
       ]
     },
     {
+      "name": "Hint",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Hint"
+      ],
+      "summary": "The touch counterpart of a tooltip: a screen reader reads the text as the accessibility hint; a long press shows a bubble for five seconds.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Tooltip"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Tooltip"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "the wrapped control (the hint is its accessibility hint)",
+        "name": "The control keeps its own name.",
+        "keyboard": [
+          "Touch: long press shows the hint"
+        ],
+        "evidence": [
+          "packages/native/src/overlays/overlays.test.tsx",
+          "apps/native-playground/.maestro/overlays.yaml",
+          "docs/overlays.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/overlays/overlays.test.tsx"
+      ]
+    },
+    {
       "name": "IntegrationTile",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -599,6 +761,59 @@
       "stories": [],
       "tests": [
         "packages/native/src/status/status.test.tsx"
+      ]
+    },
+    {
+      "name": "Notice",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Notice"
+      ],
+      "summary": "An inline message next to its subject: alert for danger, status for other tones, or plain content; the tone is a glyph, never a color alone.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Notice from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Notice"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Notice from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Notice"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alert or status (none with live=false)",
+        "name": "Required: title.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/overlays/overlays.test.tsx",
+          "apps/native-playground/.maestro/overlays.yaml",
+          "docs/overlays.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/overlays/overlays.test.tsx"
       ]
     },
     {
@@ -791,6 +1006,60 @@
       "stories": [],
       "tests": [
         "packages/native/src/forms/forms.test.tsx"
+      ]
+    },
+    {
+      "name": "Sheet",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Sheet"
+      ],
+      "summary": "A bottom sheet in a Modal: modal for VoiceOver, a heading, scrolling content and a close button; Back and the escape gesture close it and focus returns to the opener.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Drawer"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Drawer"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "dialog (modal sheet)",
+        "name": "Required: title.",
+        "keyboard": [
+          "Back or Escape dismisses",
+          "Touch: tap the backdrop or Close"
+        ],
+        "evidence": [
+          "packages/native/src/overlays/overlays.test.tsx",
+          "apps/native-playground/.maestro/overlays.yaml",
+          "docs/overlays.md",
+          "apps/native-playground/a11y/android-overlays-scenarios.sh",
+          "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+          "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+          "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+        ],
+        "screenReader": "run"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/overlays/overlays.test.tsx"
       ]
     },
     {
@@ -1029,6 +1298,65 @@
       "tests": [
         "packages/native/src/theme.test.tsx",
         "packages/native/src/Button.test.tsx"
+      ]
+    },
+    {
+      "name": "Toast",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "utility",
+      "symbols": [
+        "createToastQueue",
+        "ToastRegion",
+        "defaultToastLabels"
+      ],
+      "summary": "Toasts on the shared policy of rice-ui-core: announced once, danger and action toasts stay, timers pause while touched, focused or a screen reader is on.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Toast from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Toast"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Toast from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Toast"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "live announcement; Dismiss and action buttons",
+        "name": "The Dismiss button takes a replaceable label.",
+        "keyboard": [
+          "Touch: tap Dismiss or the action"
+        ],
+        "evidence": [
+          "packages/native/src/overlays/overlays.test.tsx",
+          "apps/native-playground/.maestro/overlays.yaml",
+          "docs/overlays.md",
+          "apps/native-playground/a11y/android-overlays-scenarios.sh",
+          "docs/prototype-evidence/overlays/android-s10-toast.txt"
+        ],
+        "screenReader": "run"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/overlays/overlays.test.tsx"
       ]
     },
     {
@@ -1677,6 +2005,88 @@
       }
     },
     {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "ConfirmDialog",
+      "symbols": [
+        "ConfirmDialog",
+        "defaultConfirmLabels"
+      ],
+      "summary": "The confirmation of a change or removal: an alertdialog with an impact preview slot, destructive styling and an optional typed confirmation.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use ConfirmDialog from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:ConfirmDialog"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "alertdialog",
+        "name": "Required: the title prop becomes the heading that names the dialog; the preview region takes labels.impact.",
+        "keyboard": [
+          "Cancel has the initial focus",
+          "Tab stays inside",
+          "Escape cancels",
+          "An outside press does not dismiss"
+        ],
+        "evidence": [
+          "packages/web/src/overlays/ConfirmDialog.test.tsx",
+          "packages/web/e2e/overlays.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/ConfirmDialog.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/ConfirmDialog.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Open",
+        "disabled": "DisabledTrigger",
+        "loading": {
+          "na": "Confirming runs the product action and closes; a pending action is shown by the product after the dialog."
+        },
+        "empty": {
+          "na": "A confirmation always names the action; the preview slot is optional."
+        },
+        "error": {
+          "na": "A failed action reports through a Toast or Notice after the dialog closes."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
       "name": "DataTable",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -1837,6 +2247,86 @@
         },
         "error": {
           "na": "A dialog shows a failure with the Failed component in its body."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "Drawer",
+      "symbols": [
+        "Drawer"
+      ],
+      "summary": "A modal detail panel sliding from the inline start or end edge: focus trap, hidden background, Escape and outside press close it.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Native shows the detail in a Sheet.",
+          "counterpart": "@moabualruz/rice-ui-native:Sheet"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "dialog",
+        "name": "Required: the title prop becomes the heading that names the drawer.",
+        "keyboard": [
+          "Tab and Shift+Tab stay inside",
+          "Escape closes",
+          "Focus returns to the trigger"
+        ],
+        "evidence": [
+          "packages/web/src/overlays/Drawer.test.tsx",
+          "packages/web/e2e/overlays.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/Drawer.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/Drawer.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Open",
+        "disabled": "DisabledTrigger",
+        "loading": {
+          "na": "A drawer opens with its content; a loading body is the Skeleton component."
+        },
+        "empty": {
+          "na": "A drawer always carries a title and body from its product."
+        },
+        "error": {
+          "na": "A failure inside a drawer uses Notice or Failed in its body."
         },
         "longText": "LongText",
         "dense": "Dense"
@@ -2758,6 +3248,87 @@
       }
     },
     {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "Menu",
+      "symbols": [
+        "Menu"
+      ],
+      "summary": "The action menu: a trigger button opens role menu with items and sections, arrow keys, type-ahead, disabled and destructive items.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Native shows the commands in an ActionMenu sheet.",
+          "counterpart": "@moabualruz/rice-ui-native:ActionMenu"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "menu with menuitem children",
+        "name": "The trigger button names the menu; an icon-only trigger needs its own label.",
+        "keyboard": [
+          "Enter, Space or ArrowDown on the trigger opens",
+          "ArrowUp and ArrowDown move, Home and End jump",
+          "Typing letters jumps to a matching item",
+          "Enter runs, Escape closes and returns focus"
+        ],
+        "evidence": [
+          "packages/web/src/overlays/Menu.test.tsx",
+          "packages/web/e2e/overlays.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/Menu.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/Menu.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Open",
+        "disabled": "DisabledTrigger",
+        "loading": {
+          "na": "A menu lists its commands at once; a slow command is a pending ActionButton elsewhere."
+        },
+        "empty": {
+          "na": "A menu with no commands is not rendered by its product."
+        },
+        "error": {
+          "na": "A failed command reports through a Toast or Notice."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
       "name": "Meter",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -2879,6 +3450,163 @@
         "empty": "NoItems",
         "error": "Unavailable",
         "longText": "LongLabel",
+        "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "Notice",
+      "symbols": [
+        "Notice"
+      ],
+      "summary": "An inline message next to its subject: alert for danger, status for other tones, or plain content; the tone is a glyph, never a color alone.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Notice from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Notice"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "alert or status (none with live=false)",
+        "name": "Required: title.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/overlays/Notice.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/Notice.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/Notice.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "A notice reports a known state; loading is the Skeleton component."
+        },
+        "empty": {
+          "na": "A notice always has a title."
+        },
+        "error": "ErrorState",
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "Popover",
+      "symbols": [
+        "Popover"
+      ],
+      "summary": "A non-modal floating panel anchored to a trigger: positioned by React Aria, dismissed by Escape or an outside press, focus returned to the trigger.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Native shows the same content in a Sheet (a bottom sheet).",
+          "counterpart": "@moabualruz/rice-ui-native:Sheet"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "dialog",
+        "name": "Required: the aria-label prop names the panel.",
+        "keyboard": [
+          "Enter or Space on the trigger opens",
+          "Tab moves through the panel",
+          "Escape closes and returns focus"
+        ],
+        "evidence": [
+          "packages/web/src/overlays/Popover.test.tsx",
+          "packages/web/e2e/overlays.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/Popover.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/Popover.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Open",
+        "disabled": "DisabledTrigger",
+        "loading": {
+          "na": "A popover opens with its content; a busy action inside it is the Pending state of ActionButton."
+        },
+        "empty": {
+          "na": "A popover always carries content from its product."
+        },
+        "error": {
+          "na": "A failure inside a popover uses the Notice or Failed component in its body."
+        },
+        "longText": "LongText",
         "dense": "Dense"
       }
     },
@@ -3909,6 +4637,173 @@
         "error": "Invalid",
         "longText": "LongText",
         "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "utility",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "Toast",
+      "symbols": [
+        "createToastQueue",
+        "ToastRegion",
+        "autoDismisses",
+        "defaultToastLabels",
+        "TOAST_DEFAULT_LIMIT",
+        "TOAST_DEFAULT_TIMEOUT",
+        "TOAST_MIN_TIMEOUT"
+      ],
+      "summary": "Toasts over the React Aria toast queue in one module: polite status and assertive alert by tone, no auto-dismiss for errors or actions, pause on hover and focus, stack limit.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Toast from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Toast"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "region (Notifications) with alertdialog toasts; status or alert content",
+        "name": "The region and the close button take replaceable labels.",
+        "keyboard": [
+          "Tab walks the toasts",
+          "Enter or Space on Dismiss closes one"
+        ],
+        "evidence": [
+          "packages/web/src/overlays/toast.test.tsx",
+          "packages/web/src/overlays/toast.contract.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/Toast.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/toast.test.tsx",
+        "packages/web/src/overlays/toast.contract.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A toast is not interactive until shown; there is no disabled state."
+        },
+        "loading": {
+          "na": "A toast reports an outcome; progress is a status in the page."
+        },
+        "empty": {
+          "na": "With no toast the region renders nothing."
+        },
+        "error": "ErrorState",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "Tooltip",
+      "symbols": [
+        "Tooltip"
+      ],
+      "summary": "A short hint on keyboard focus and pointer hover, linked to its trigger by aria-describedby; Escape dismisses it.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Touch has no hover or focus hint; native offers the long-press Hint, and a screen reader reads the text as the accessibility hint.",
+          "counterpart": "@moabualruz/rice-ui-native:Hint"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "tooltip",
+        "name": "The trigger is described by the tooltip text; the hint adds no information found nowhere else.",
+        "keyboard": [
+          "Focus on the trigger shows the hint",
+          "Escape hides it"
+        ],
+        "evidence": [
+          "packages/web/src/overlays/Tooltip.test.tsx",
+          "packages/web/e2e/overlays.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/Tooltip.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/Tooltip.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Open",
+        "disabled": "DisabledTrigger",
+        "loading": {
+          "na": "A hint is static text."
+        },
+        "empty": {
+          "na": "A hint without text is not rendered."
+        },
+        "error": {
+          "na": "A hint does not report failures."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "A hint is one short paragraph."
+        }
       }
     },
     {

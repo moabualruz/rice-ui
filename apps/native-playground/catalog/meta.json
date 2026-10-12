@@ -1,4 +1,9 @@
 {
+  "ActionMenu": {
+    "default": {
+      "expect": ["Run actions", "Last action: none"]
+    }
+  },
   "Attribution": {
     "default": {
       "labels": ["Accountable owner: Mo human", "Executed by: build-agent-7 agent"]
@@ -36,6 +41,14 @@
       "expect": ["Source: Environment", "No changes", "Report retention"]
     }
   },
+  "ConfirmDialog": {
+    "default": {
+      "expect": ["Delete generation", "Generation 42 exists"]
+    },
+    "typed": {
+      "expect": ["Delete generation", "Generation 42 exists"]
+    }
+  },
   "DataList": {
     "default": {
       "expect": ["NAME", "build", "deploy"]
@@ -69,6 +82,11 @@
       "labels": ["Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC"]
     }
   },
+  "Hint": {
+    "default": {
+      "expect": ["Retry"]
+    }
+  },
   "IntegrationTile": {
     "default": {
       "labels": ["Gateway, Version 1.4.2", "Fresh, observed 1 minute ago"]
@@ -86,6 +104,11 @@
     },
     "unavailable": {
       "labels": ["Runners online, Unavailable"]
+    }
+  },
+  "Notice": {
+    "tones": {
+      "expect": ["Partial results", "Retention preview", "Sync failed", "Two of five sources answered."]
     }
   },
   "RadioGroup": {
@@ -112,6 +135,11 @@
     },
     "chosen": {
       "labels": ["Report format, HTML"]
+    }
+  },
+  "Sheet": {
+    "default": {
+      "expect": ["Open filters"]
     }
   },
   "Slider": {
@@ -142,6 +170,11 @@
   "ThemeProvider": {
     "tokens": {
       "expect": ["Token bg", "Token accent"]
+    }
+  },
+  "Toast": {
+    "default": {
+      "expect": ["Show status", "Show error", "Show undo"]
     }
   },
   "Wizard": {

@@ -1,0 +1,53 @@
+{
+  "name": "Notice",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "Notice"
+  ],
+  "summary": "An inline message next to its subject: alert for danger, status for other tones, or plain content; the tone is a glyph, never a color alone.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Notice from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Notice"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Notice from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Notice"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "0.1.0",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "alert or status (none with live=false)",
+    "name": "Required: title.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/overlays/overlays.test.tsx",
+      "apps/native-playground/.maestro/overlays.yaml",
+      "docs/overlays.md"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/overlays/overlays.test.tsx"
+  ]
+}

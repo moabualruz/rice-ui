@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { createRef } from 'react';
+import type { View } from 'react-native';
 
 import { Button } from './Button';
 import { ThemeProvider } from './theme';
@@ -42,4 +44,10 @@ test('an explicit accessibility label names the button; variants and focus rende
   expect(focus).toHaveBeenCalledTimes(1);
   expect(blur).toHaveBeenCalledTimes(1);
   expect(screen.getAllByRole('button')).toHaveLength(3);
+});
+
+test('the ref reaches the Pressable, so an overlay can return screen reader focus to it', async () => {
+  const ref = createRef<View>();
+  await render(<Button ref={ref}>Open</Button>);
+  expect(ref.current).not.toBeNull();
 });

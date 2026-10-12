@@ -1,0 +1,50 @@
+import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
+
+// The look shared by the overlay components. State comes from React Aria render props, never from :hover,
+// so touch never sticks a hover state and a keyboard focus looks like a pointer focus-visible.
+export const o = stylex.create({
+  panel: { display: 'grid', gap: t.sp4, padding: t.sp4, outlineStyle: 'none', maxWidth: '100%' },
+  scroller: {
+    display: 'grid',
+    gap: t.sp4,
+    maxHeight: '14rem',
+    overflow: 'auto',
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineOffset: '-2px',
+    outlineColor: t.focus,
+  },
+  menu: { outlineStyle: 'none', display: 'grid', gap: t.sp1, minWidth: 0 },
+  menuHeader: { paddingBlock: t.sp2, paddingInline: t.sp4, fontSize: t.fs0, fontWeight: t.fwEmph, color: t.fg3, textTransform: 'uppercase', letterSpacing: t.trackCaps },
+  menuSeparator: { height: '1px', marginBlock: t.sp2, borderWidth: 0, backgroundColor: t.border },
+  item: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: t.sp6,
+    minHeight: '32px',
+    paddingBlock: t.sp2,
+    paddingInline: t.sp4,
+    borderRadius: t.rSm,
+    cursor: 'pointer',
+    outlineStyle: 'none',
+    overflowWrap: 'anywhere',
+    color: t.fg,
+  },
+  itemFocused: { backgroundColor: t.surface2 },
+  itemDisabled: { opacity: 0.55, cursor: 'not-allowed' },
+  itemDanger: { color: t.danger },
+  itemShortcut: { color: t.fg3, fontSize: t.fs1, fontFamily: t.fontMono, flexShrink: 0 },
+  tooltip: {
+    maxWidth: '20rem',
+    paddingBlock: t.sp2,
+    paddingInline: t.sp4,
+    borderRadius: t.rSm,
+    backgroundColor: t.surface2,
+    color: t.fg,
+    fontSize: t.fs1,
+    boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.borderStrong}`,
+    overflowWrap: 'anywhere',
+  },
+});

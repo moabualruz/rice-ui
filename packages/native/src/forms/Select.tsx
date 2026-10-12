@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
 import { AccessibilityInfo, findNodeHandle, Pressable, Text, View } from 'react-native';
-
+import { Sheet } from '../overlays/Sheet.tsx';
 import { useTheme } from '../theme.tsx';
 import { useAnnounceError } from './announce.ts';
 import { FieldDescription, FieldErrorText, FieldLabel, hintOf } from './Chrome.tsx';
 import { defaultFormLabels, type FormLabels } from './labels.ts';
-import { Sheet } from './Sheet.tsx';
 
 // Select is a trigger that opens a sheet of options. The trigger is a button named by the label and the chosen value, with
 // the expanded state; each option is a radio with the checked state; choosing closes the sheet and puts screen reader

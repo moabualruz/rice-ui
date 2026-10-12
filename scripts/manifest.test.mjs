@@ -43,9 +43,9 @@ test('entries exist for every current export named by the ticket', () => {
 });
 
 test('an exported symbol with no entry fails, and so does an entry naming a symbol that is not exported', () => {
-  const missing = checkManifest(root, { exports: { ...exportsOf, '@moabualruz/rice-ui-web': [...exportsOf['@moabualruz/rice-ui-web'], 'Tooltip'] } });
+  const missing = checkManifest(root, { exports: { ...exportsOf, '@moabualruz/rice-ui-web': [...exportsOf['@moabualruz/rice-ui-web'], 'Tabsy'] } });
   assert.ok(
-    missing.some((p) => p.includes('exported symbol Tooltip has no manifest entry')),
+    missing.some((p) => p.includes('exported symbol Tabsy has no manifest entry')),
     missing.join('\n'),
   );
   const stale = check((entries) => named(entries, 'Kbd').symbols.push('Ghost'));
@@ -177,6 +177,21 @@ test('duplicate entries and symbols fail; a screen reader run cannot be claimed 
     run.some((p) => p.includes('screenReader "run" needs an evidence record')),
     run.join('\n'),
   );
+});
+
+test('a screen reader run is accepted with its scenario script and a record, and refused with only one of them', () => {
+  const record = 'docs/prototype-evidence/overlays/android-s8-sheet.txt';
+  const script = 'apps/native-playground/a11y/android-overlays-scenarios.sh';
+  const both = check((e) => {
+    named(e, 'Kbd').accessibility.screenReader = 'run';
+    named(e, 'Kbd').accessibility.evidence.push(script, record);
+  });
+  assert.ok(!both.some((p) => p.includes('screenReader "run"')), both.join('\n'));
+  const onlyScript = check((e) => {
+    named(e, 'Kbd').accessibility.screenReader = 'run';
+    named(e, 'Kbd').accessibility.evidence.push(script);
+  });
+  assert.ok(onlyScript.some((p) => p.includes('screenReader "run" needs an evidence record')), onlyScript.join('\n'));
 });
 
 test('a committed manifest that drifted from the metadata fails', () => {

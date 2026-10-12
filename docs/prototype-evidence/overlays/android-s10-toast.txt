@@ -1,0 +1,32 @@
+error: Export failed. The disk is full.
+status: Export ready. audit.csv is in your downloads.
+1	
+2	MetricTile | Button | Double-tap to activate
+3	Notice | Button | Double-tap to activate
+4	RadioGroup | Button | Double-tap to activate
+5	RatioBar | Button | Double-tap to activate
+6	SecretField | Button | Double-tap to activate
+7	Select | Button | Double-tap to activate
+8	Sheet | Button | Double-tap to activate
+9	Slider | Button | Double-tap to activate
+10	StatusMatrix | Button | Double-tap to activate
+11	Switch | Button | Double-tap to activate
+12	TextField | Button | Double-tap to activate
+13	ThemeProvider | Button | Double-tap to activate
+14	Toast | Button | Double-tap to activate
+15	Wizard | Button | Double-tap to activate
+16	case default | Button | Double-tap to activate
+17	Component: Toast
+18	Case: default
+19	Show status | Button | Double-tap to activate
+20	Show error | Button | Double-tap to activate
+21	Show undo | Button | Double-tap to activate
+22	Export ready. audit.csv is in your downloads.
+23	Dismiss | Button | Double-tap to activate
+24	Export failed. The disk is full. | Alert
+25	Dismiss | Button | Double-tap to activate
+26	
+27	IntegrationTile | Button | Double-tap to activate
+28	LineChart | Button | Double-tap to activate
+29	MetricTile | Button | Double-tap to activate
+30	Notice | Button | Double-tap to activate

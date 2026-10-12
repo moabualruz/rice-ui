@@ -1,0 +1,53 @@
+{
+  "name": "ConfirmDialog",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "ConfirmDialog",
+    "defaultConfirmLabels"
+  ],
+  "summary": "The confirmation of a change or removal: an alertdialog with an impact preview, destructive styling and an optional typed confirmation.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is ConfirmDialog from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:ConfirmDialog"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is ConfirmDialog from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:ConfirmDialog"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "alertdialog",
+    "name": "Required: title.",
+    "keyboard": [
+      "Back or Escape cancels",
+      "A backdrop press does not dismiss"
+    ],
+    "evidence": [
+      "packages/native/src/overlays/overlays.test.tsx",
+      "apps/native-playground/.maestro/overlays.yaml",
+      "docs/overlays.md",
+      "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+      "docs/prototype-evidence/overlays/ios-s11-confirm.tsv"
+    ],
+    "screenReader": "run"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/overlays/overlays.test.tsx"
+  ]
+}
