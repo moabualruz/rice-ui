@@ -1,0 +1,96 @@
+name: Windows evaluation VM smoke (manual)
+
+# One bounded job on the self-hosted Windows 11 evaluation VM runner (label windows-x64-eval, mkh-pc, KVM).
+# It builds the Tauri catalog shell, launches it in the interactive session, captures a screenshot and
+# emits a qualification-evidence/v1 record that carries the VM evaluation expiry. No hosted runner is used.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-windows-eval:
+    runs-on: [self-hosted, windows-x64-eval]
+    timeout-minutes: 40
+    steps:
+      - name: Record start time
+        shell: powershell
+        run: |
+          "STARTED_AT=$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          Add-Content -Path $env:GITHUB_PATH -Value "$env:USERPROFILE\.cargo\bin"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.18.0
+      - name: Install
+        shell: bash
+        run: npm ci
+      - name: Build the catalog and the Tauri shell (binary only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          {
+            npm run build-storybook -w @moabualruz/rice-ui-web
+            rustc --version
+            cargo --version
+            npm run bundle -w @moabualruz/rice-ui-desktop
+          } 2>&1 | tee evidence/build.log
+          ls -la apps/desktop/src-tauri/target/release/rice-ui-desktop.exe
+      - name: Launch in the interactive session, screenshot, write the evidence record
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $os = Get-ComputerInfo -Property OsName, OsVersion, OsBuildNumber
+          "OS: $($os.OsName) $($os.OsVersion) build $($os.OsBuildNumber)"
+          "runner channel: $env:RICE_RUNNER_CHANNEL; evaluation expires: $env:RICE_WINDOWS_EVAL_EXPIRES"
+          if (-not $env:RICE_WINDOWS_EVAL_EXPIRES) { throw 'RICE_WINDOWS_EVAL_EXPIRES is not set on this runner' }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $exe = (Resolve-Path 'apps\desktop\src-tauri\target\release\rice-ui-desktop.exe').Path
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 15
+          $p.Refresh()
+          $title = $p.MainWindowTitle
+          $exited = $p.HasExited
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD\evidence\catalog-windows.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          $g.Dispose(); $bmp.Dispose()
+          if (-not $exited) { Stop-Process -Id $p.Id -Force }
+          "window title: $title; exited early: $exited"
+          if ($exited -or $title -ne 'Rice UI Catalog') { throw "catalog did not stay up with its window (title '$title', exited $exited)" }
+          $version = ((Get-Content apps\desktop\src-tauri\Cargo.toml) | Where-Object { $_ -match '^version\s*=\s*"([^"]+)"' } | Select-Object -First 1) -replace '^version\s*=\s*"([^"]+)".*$', '$1'
+          $record = [ordered]@{
+            schema           = 'qualification-evidence/v1'
+            row              = 'DSK-windows-amd64'
+            product          = 'rice-ui'
+            version          = $version
+            artifactSha256   = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower()
+            channel          = 'windows-x64-eval'
+            state            = 'hosted'
+            execution        = 'native'
+            toolVersions     = [ordered]@{
+              rustc  = (rustc --version)
+              cargo  = (cargo --version)
+              node   = (node --version)
+              runner = $env:RUNNER_NAME
+            }
+            osBuild          = "$($os.OsName) $($os.OsVersion) build $($os.OsBuildNumber)"
+            startedAt        = $env:STARTED_AT
+            endedAt          = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+            exitStatus       = 0
+            logDigest        = (Get-FileHash -Algorithm SHA256 evidence\build.log).Hash.ToLower()
+            retainedLocation = "github-actions-artifact:windows-eval-smoke/run-$env:GITHUB_RUN_ID"
+            vmExpiry         = $env:RICE_WINDOWS_EVAL_EXPIRES.Substring(0, 10)
+          }
+          $record | ConvertTo-Json -Depth 4 | Set-Content -Encoding ascii evidence\evidence-DSK-windows-amd64.json
+          Get-Content evidence\evidence-DSK-windows-amd64.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-eval-smoke
+          path: evidence/
+          retention-days: 7
