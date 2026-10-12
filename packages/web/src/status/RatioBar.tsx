@@ -52,7 +52,6 @@ export function RatioBar({ label, ratio, tone, labels }: RatioBarProps) {
   const color = tone && tone in fillTone ? fillTone[tone as keyof typeof fillTone] : s.accent;
   return (
     <div data-kind={r.kind} {...stylex.props(s.root)}>
-      {/* biome-ignore lint/a11y/useSemanticElements: an image role with one text name is the intended single stop for the whole bar */}
       <div role="img" aria-label={`${label}: ${r.text}`} {...stylex.props(s.track)}>
         {known > 0 && <span data-plot-data {...stylex.props(s.fill, color)} style={{ width: `${known}%` }} />}
         {unknown > 0 && <span data-plot-data {...stylex.props(s.hatch)} style={{ width: `${unknown}%` }} />}

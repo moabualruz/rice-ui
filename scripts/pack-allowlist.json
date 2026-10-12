@@ -56,6 +56,6 @@
   },
   "@moabualruz/rice-ui-native": {
     "required": ["package.json", "LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.txt", "dist/index.js", "dist/index.d.ts"],
-    "allowed": ["package.json", "README.md", "LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.txt", "dist/*.js", "dist/*.d.ts"]
+    "allowed": ["package.json", "README.md", "LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.txt", "dist/**/*.js", "dist/**/*.d.ts"]
   }
 }

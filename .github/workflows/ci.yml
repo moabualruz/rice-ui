@@ -154,9 +154,11 @@ jobs:
         env:
           CATALOG_PORT: 6014
         run: |
+          # The runner's bash is -e; the run below is EXPECTED to fail, so its status is read with -e off.
+          set +e
           set -uo pipefail
           cd packages/web
-          npx playwright install chromium
+          npx playwright install chromium || exit 1
           log="$RUNNER_TEMP/negative-control.log"
           CI=1 AXE_NEGATIVE=1 npx playwright test e2e/negative-control.spec.ts >"$log" 2>&1
           rc=$?

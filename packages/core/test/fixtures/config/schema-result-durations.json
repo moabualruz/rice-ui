@@ -1,0 +1,18 @@
+{
+  "configSchemaVersion": "1.0.0-rc.1",
+  "keys": [
+    {
+      "default": "5s",
+      "key": "search.timeout",
+      "requestOverridable": true,
+      "secret": false,
+      "type": "duration"
+    }
+  ],
+  "product": "rice-index",
+  "schema": "config/v1/schema",
+  "valuesSchema": {
+    "digest": "sha256:8b5b9db0c13db24256c829aa364aa90c6d2eba318b9232a4ab9313b954d3555f",
+    "ref": "https://contracts.rice.invalid/schemas/example/index-config.schema.json"
+  }
+}

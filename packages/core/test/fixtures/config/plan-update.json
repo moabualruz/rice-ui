@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "after": 120,
+      "before": 90,
+      "key": "retention.reportsDays",
+      "kind": "changed"
+    },
+    {
+      "after": "json",
+      "key": "report.format",
+      "kind": "added"
+    },
+    {
+      "before": true,
+      "key": "legacy.flag",
+      "kind": "removed"
+    }
+  ],
+  "configRevisionId": "cfg-rev-0008",
+  "dryRun": true,
+  "fromRevisionId": "cfg-rev-0007",
+  "generatedAt": "2026-10-12T12:00:00Z",
+  "planId": "plan-2026-10-12-01",
+  "product": "rice-review",
+  "schema": "config/v1/plan",
+  "valuesDigest": "sha256:7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed"
+}

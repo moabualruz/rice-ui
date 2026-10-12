@@ -1,7 +1,30 @@
 export type { ApiErrorObject, ProductClientOptions } from './client.js';
 export { ApiError, createProductClient, parseApiErrorObject, parseRetryAfter, unwrap } from './client.js';
+export type {
+  ConfigField,
+  ConfigKey,
+  ConfigProblem,
+  ConfigSchemaResult,
+  ConfigValueType,
+  EditEffect,
+  EffectiveEntry,
+  JsonSchemaNode,
+  LayerCandidate,
+  LayerName,
+  LayerResolution,
+  PlannedChange,
+  ProblemWords,
+  SchemaValidator,
+} from './config.js';
+export { buildFields, coerceValue, diffValues, editEffect, flattenValues, initialValues, keyOfPointer, LAYER_ORDER, layerRank, nestValues, typedValues } from './config.js';
+export type { DraftStorage, DraftStore } from './draftStore.js';
+export { createDraftStore } from './draftStore.js';
+export type { FileRefObject, RedactedSecret, SecretRef, SecretScheme } from './secretRef.js';
+export { isRedactedSecret, isSecretRef, parseSecretRef, secretRefText } from './secretRef.js';
 export type { SseBackoff, SseEvent, SseFailure, SseState, SubscribeOptions, Subscription } from './sse.js';
 export { backoffDelay, subscribe } from './sse.js';
+export type { StandardIssue, StandardResult, StandardSchema } from './standardSchema.js';
+export { configStandardSchema, validateConfig } from './standardSchema.js';
 export type {
   Aggregate,
   AggregateReason,
@@ -37,7 +60,11 @@ export {
 } from './status.js';
 export type { Actor, AttributionLabels, EvidenceItem, EvidenceLabels, IntegrationLabels, StatusMatrixItem } from './status-views.js';
 export { defaultAttributionLabels, defaultEvidenceLabels, defaultIntegrationLabels, unreadReliance } from './status-views.js';
+export type { ConfigFormApi, ConfigFormOptions, WizardApi, WizardOptions } from './useConfigForm.js';
+export { useConfigForm, useWizard } from './useConfigForm.js';
 export type { Activity, LiveMode, LiveOptions, LiveResult } from './useLive.js';
 export { alwaysActive, useLive, visibilityActivity } from './useLive.js';
 export type { LoadOptions } from './useLoad.js';
 export { isRetryableLoadError, useLoad } from './useLoad.js';
+export type { WizardAction, WizardDraft, WizardState, WizardStatus, WizardStep } from './wizard.js';
+export { canAdvance, createWizardState, isDirty, parseDraft, shouldConfirmLeave, toDraft, valuesDiffer, wizardReducer, wizardStatuses } from './wizard.js';

@@ -1,0 +1,27 @@
+{
+  "candidates": [
+    {
+      "layer": "built-in-defaults",
+      "value": "127.0.0.1:1"
+    },
+    {
+      "layer": "user-file",
+      "value": "127.0.0.1:2"
+    },
+    {
+      "layer": "environment",
+      "sourceName": "RICE_REVIEW_SERVER_LISTEN",
+      "value": "127.0.0.1:3"
+    },
+    {
+      "layer": "cli-flags",
+      "value": "127.0.0.1:4"
+    }
+  ],
+  "key": "server.listen",
+  "precedence": ["built-in-defaults", "system-or-server-file", "user-file", "committed-project-file", "environment", "cli-flags", "request-parameters"],
+  "winner": {
+    "layer": "cli-flags",
+    "value": "127.0.0.1:4"
+  }
+}

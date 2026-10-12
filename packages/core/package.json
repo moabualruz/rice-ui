@@ -25,6 +25,14 @@
     "./status": {
       "types": "./dist/status.d.ts",
       "default": "./dist/status.js"
+    },
+    "./ajv": {
+      "types": "./dist/ajv.d.ts",
+      "default": "./dist/ajv.js"
+    },
+    "./cfworker": {
+      "types": "./dist/cfworker.d.ts",
+      "default": "./dist/cfworker.js"
     }
   },
   "files": [
@@ -48,13 +56,17 @@
     "openapi-fetch": "0.17.0"
   },
   "peerDependencies": {
+    "ajv": "8.20.0",
+    "@cfworker/json-schema": "4.1.1",
     "react": "^19.2.0"
   },
   "devDependencies": {
+    "@cfworker/json-schema": "4.1.1",
     "@testing-library/react": "^16.1.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
     "@vitest/coverage-v8": "^4.1.11",
+    "ajv": "8.20.0",
     "fast-check": "4.10.2",
     "jsdom": "^25.0.1",
     "openapi-typescript": "7.13.0",
@@ -62,5 +74,13 @@
     "react-dom": "19.2.3",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
+  },
+  "peerDependenciesMeta": {
+    "ajv": {
+      "optional": true
+    },
+    "@cfworker/json-schema": {
+      "optional": true
+    }
   }
 }

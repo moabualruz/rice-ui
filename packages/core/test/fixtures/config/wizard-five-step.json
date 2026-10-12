@@ -1,0 +1,60 @@
+{
+  "title": "Golden fixture: a five step configuration wizard over a CFG-0 product (ticket rice-ui-v1/15). Shapes follow rice-contracts config/v1 v1.1.0 (schema, explain, validate, plan); the product, keys and answers are invented for the test.",
+  "schema": {
+    "schema": "config/v1/schema",
+    "product": "rice-review",
+    "configSchemaVersion": "1.2.0",
+    "keys": [
+      { "key": "server.listen", "type": "string", "secret": false, "default": "127.0.0.1:7450", "description": "Listen address." },
+      { "key": "server.tls.required", "type": "boolean", "secret": false, "default": false },
+      { "key": "retention.reportsDays", "type": "integer", "secret": false, "default": 90, "requestOverridable": false },
+      { "key": "report.format", "type": "string", "secret": false, "default": "json" },
+      { "key": "forge.apiToken", "type": "secret-ref", "secret": true },
+      { "key": "search.timeout", "type": "duration", "secret": false, "default": "5s", "requestOverridable": true }
+    ],
+    "valuesSchema": { "ref": "schemas/review-config.schema.json", "digest": "sha256:7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed" }
+  },
+  "effective": [
+    { "key": "server.listen", "secret": false, "value": "127.0.0.1:8080", "sourceLayer": "environment", "locked": false, "default": "127.0.0.1:7450" },
+    { "key": "server.tls.required", "secret": false, "value": true, "sourceLayer": "system-or-server-file", "locked": true, "default": false },
+    { "key": "retention.reportsDays", "secret": false, "value": 90, "sourceLayer": "built-in-defaults", "locked": false, "default": 90 },
+    { "key": "report.format", "secret": false, "value": "json", "sourceLayer": "built-in-defaults", "locked": false, "default": "json" },
+    { "key": "forge.apiToken", "secret": true, "value": null, "sourceLayer": "built-in-defaults", "locked": false, "default": null },
+    { "key": "search.timeout", "secret": false, "value": "5s", "sourceLayer": "built-in-defaults", "locked": false, "default": "5s" }
+  ],
+  "steps": [
+    { "id": "server", "title": "Server", "keys": ["server.listen", "server.tls.required"] },
+    { "id": "retention", "title": "Retention", "keys": ["retention.reportsDays"] },
+    { "id": "reports", "title": "Reports", "keys": ["report.format"] },
+    { "id": "forge", "title": "Forge access", "keys": ["forge.apiToken"] },
+    { "id": "search", "title": "Search", "keys": ["search.timeout"] }
+  ],
+  "answers": {
+    "server.listen": "0.0.0.0:7450",
+    "retention.reportsDays": "120",
+    "report.format": "html",
+    "forge.apiToken": "bao://kv/example/forge#token",
+    "search.timeout": "10s"
+  },
+  "invalid": {
+    "retention.reportsDays": "0",
+    "forge.apiToken": "CANARY-raw-credential-9c1e"
+  },
+  "expected": {
+    "typed": {
+      "server.listen": "0.0.0.0:7450",
+      "server.tls.required": true,
+      "retention.reportsDays": 120,
+      "report.format": "html",
+      "forge.apiToken": "openbao://kv/example/forge#token",
+      "search.timeout": "10s"
+    },
+    "changes": [
+      { "key": "server.listen", "kind": "changed", "before": "127.0.0.1:8080", "after": "0.0.0.0:7450" },
+      { "key": "retention.reportsDays", "kind": "changed", "before": 90, "after": 120 },
+      { "key": "report.format", "kind": "changed", "before": "json", "after": "html" },
+      { "key": "forge.apiToken", "kind": "added", "secret": true, "after": { "ref": "openbao://kv/example/forge#token", "redaction": "redacted" } },
+      { "key": "search.timeout", "kind": "changed", "before": "5s", "after": "10s" }
+    ]
+  }
+}

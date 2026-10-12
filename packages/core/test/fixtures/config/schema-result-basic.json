@@ -1,0 +1,30 @@
+{
+  "configSchemaVersion": "1.2.0",
+  "keys": [
+    {
+      "default": "127.0.0.1:7450",
+      "description": "Listen address.",
+      "key": "server.listen",
+      "secret": false,
+      "type": "string"
+    },
+    {
+      "default": 90,
+      "key": "retention.reportsDays",
+      "requestOverridable": false,
+      "secret": false,
+      "type": "integer"
+    },
+    {
+      "key": "forge.apiToken",
+      "secret": true,
+      "type": "secret-ref"
+    }
+  ],
+  "product": "rice-review",
+  "schema": "config/v1/schema",
+  "valuesSchema": {
+    "digest": "sha256:7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed",
+    "ref": "schemas/review-config.schema.json"
+  }
+}

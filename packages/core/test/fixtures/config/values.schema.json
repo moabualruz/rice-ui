@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/review-config.schema.json",
+  "title": "Golden values schema for the ConfigForm tests (a stand-in for a product's own values schema)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "server": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "listen": { "type": "string", "title": "Listen address", "description": "Where the server listens.", "pattern": "^[A-Za-z0-9.-]+:[0-9]{1,5}$" },
+        "tls": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "required": { "type": "boolean", "title": "Require TLS" } }
+        }
+      },
+      "required": ["listen"]
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "reportsDays": { "type": "integer", "title": "Report retention (days)", "minimum": 1, "maximum": 3650 } }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "format": { "type": "string", "title": "Report format", "enum": ["json", "html", "text"] } }
+    },
+    "forge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "apiToken": { "type": "string", "title": "Forge API token reference" } }
+    },
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "timeout": { "type": "string", "title": "Search timeout" } }
+    }
+  },
+  "dependentRequired": {}
+}

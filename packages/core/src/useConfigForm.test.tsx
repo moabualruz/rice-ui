@@ -1,0 +1,144 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
+import valuesSchema from '../test/fixtures/config/values.schema.json' with { type: 'json' };
+import fixture from '../test/fixtures/config/wizard-five-step.json' with { type: 'json' };
+import { ajvValidator } from './ajv.js';
+import { buildFields, type ConfigProblem, type JsonSchemaNode } from './config.js';
+import { createDraftStore, type DraftStorage } from './draftStore.js';
+import { useConfigForm, useWizard } from './useConfigForm.js';
+import type { WizardStep } from './wizard.js';
+
+const fields = buildFields(fixture.schema as never, valuesSchema as JsonSchemaNode, fixture.effective as never);
+const validator = ajvValidator(valuesSchema as JsonSchemaNode);
+const steps = fixture.steps as WizardStep[];
+const answers = fixture.answers as Record<string, unknown>;
+
+describe('useConfigForm', () => {
+  test('starts from the effective values, validates on change and plans the difference', () => {
+    const { result } = renderHook(() => useConfigForm({ fields, validator }));
+    expect(result.current.values['server.listen']).toBe('127.0.0.1:8080');
+    expect(result.current.dirty).toBe(false);
+    expect(result.current.changes).toEqual([]);
+    act(() => result.current.set('retention.reportsDays', '0'));
+    expect(result.current.hasErrors).toBe(true);
+    expect(result.current.problemsFor('retention.reportsDays').map((p) => p.code)).toEqual(['schema-minimum']);
+    act(() => result.current.set('retention.reportsDays', '120'));
+    expect(result.current.hasErrors).toBe(false);
+    expect(result.current.dirty).toBe(true);
+    expect(result.current.changes).toEqual([{ key: 'retention.reportsDays', kind: 'changed', before: 90, after: 120 }]);
+    act(() => result.current.reset());
+    expect(result.current.dirty).toBe(false);
+  });
+  test('a raw credential is a problem on its field, absent from the typed document and the plan', () => {
+    const canary = fixture.invalid['forge.apiToken'];
+    const { result } = renderHook(() => useConfigForm({ fields, validator }));
+    act(() => result.current.set('forge.apiToken', canary));
+    expect(result.current.problemsFor('forge.apiToken').map((p) => p.code)).toEqual(['secret-not-a-reference']);
+    expect(JSON.stringify([result.current.typed, result.current.problems, result.current.changes])).not.toContain(canary);
+  });
+  test('server problems are shown until the field they name changes', () => {
+    const server: ConfigProblem[] = [{ code: 'bad-address', key: 'server.listen', message: 'The listen address is not host:port.', severity: 'error' }];
+    const { result } = renderHook(() => useConfigForm({ fields, validator, serverProblems: server }));
+    expect(result.current.problemsFor('server.listen').map((p) => p.code)).toEqual(['bad-address']);
+    act(() => result.current.set('server.listen', '0.0.0.0:1'));
+    expect(result.current.problemsFor('server.listen')).toEqual([]);
+  });
+  test('the same server problem and local problem are not shown twice', () => {
+    const server: ConfigProblem[] = [{ code: 'schema-minimum', key: 'retention.reportsDays', message: 'Server says no.', severity: 'error' }];
+    const { result } = renderHook(() => useConfigForm({ fields, validator, serverProblems: server, initial: { 'retention.reportsDays': '0' } }));
+    expect(result.current.problemsFor('retention.reportsDays')).toHaveLength(1);
+  });
+});
+
+describe('useWizard', () => {
+  test('walks the five steps with the golden answers, guards while dirty and reports the plan on finish', async () => {
+    const onFinish = vi.fn();
+    const { result } = renderHook(() => useWizard({ fields, steps, validator, onFinish }));
+    expect(result.current.index).toBe(0);
+    expect(result.current.statuses).toEqual(['current', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+    expect(result.current.confirmLeave).toBe(false);
+    for (let i = 0; i < steps.length; i++) {
+      for (const key of (result.current.step as WizardStep).keys) if (key in answers) act(() => result.current.set(key, answers[key]));
+      expect(result.current.confirmLeave).toBe(true);
+      expect(result.current.canNext).toBe(true);
+      act(() => result.current.next());
+    }
+    expect(result.current.finished).toBe(true);
+    expect(result.current.confirmLeave).toBe(false);
+    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+    expect(onFinish.mock.calls[0]?.[0]).toEqual(fixture.expected.typed);
+    expect(onFinish.mock.calls[0]?.[1]).toEqual(fixture.expected.changes);
+  });
+  test('next is blocked by an error on the current step and back and go move freely', () => {
+    const { result } = renderHook(() => useWizard({ fields, steps, validator }));
+    act(() => result.current.next());
+    act(() => result.current.set('retention.reportsDays', '0'));
+    expect(result.current.canNext).toBe(false);
+    act(() => result.current.next());
+    expect(result.current.index).toBe(1);
+    expect(result.current.statuses[1]).toBe('current');
+    act(() => result.current.back());
+    expect(result.current.index).toBe(0);
+    expect(result.current.statuses[1]).toBe('error');
+    act(() => result.current.go(4));
+    expect(result.current.index).toBe(0);
+    act(() => result.current.reset());
+    expect(result.current.dirty).toBe(false);
+  });
+  test('saves a draft after an edit and resumes from it, with the step and the values', async () => {
+    const data = new Map<string, string>();
+    const storage: DraftStorage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) };
+    const first = renderHook(() => useWizard({ fields, steps, validator, draft: createDraftStore('d', storage) }));
+    await waitFor(() => expect(first.result.current.loadingDraft).toBe(false));
+    expect(first.result.current.resumed).toBe(false);
+    act(() => first.result.current.set('server.listen', '0.0.0.0:7450'));
+    act(() => first.result.current.next());
+    await waitFor(() => expect(JSON.parse(data.get('d') ?? '{}')).toMatchObject({ index: 1, values: { 'server.listen': '0.0.0.0:7450' } }));
+    first.unmount();
+
+    const second = renderHook(() => useWizard({ fields, steps, validator, draft: createDraftStore('d', storage) }));
+    await waitFor(() => expect(second.result.current.resumed).toBe(true));
+    expect(second.result.current.index).toBe(1);
+    expect(second.result.current.values['server.listen']).toBe('0.0.0.0:7450');
+    act(() => second.result.current.reset());
+  });
+  test('finishing clears the draft', async () => {
+    const data = new Map<string, string>();
+    const storage: DraftStorage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) };
+    const { result } = renderHook(() => useWizard({ fields, steps, validator, draft: createDraftStore('d', storage) }));
+    await waitFor(() => expect(result.current.loadingDraft).toBe(false));
+    for (let i = 0; i < steps.length; i++) act(() => result.current.next());
+    await waitFor(() => expect(result.current.finished).toBe(true));
+    await waitFor(() => expect(data.has('d')).toBe(false));
+  });
+  test('a storage that always throws leaves a working wizard, a memory draft and a degraded flag', async () => {
+    const broken: DraftStorage = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('full');
+      },
+      removeItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    const { result } = renderHook(() => useWizard({ fields, steps, validator, draft: createDraftStore('d', broken) }));
+    await waitFor(() => expect(result.current.loadingDraft).toBe(false));
+    act(() => result.current.set('server.listen', '0.0.0.0:7450'));
+    act(() => result.current.next());
+    await waitFor(() => expect(result.current.draftDegraded).toBe(true));
+    expect(result.current.index).toBe(1);
+  });
+  test('a raw credential typed into the secret field is never written to the draft', async () => {
+    const canary = fixture.invalid['forge.apiToken'];
+    const data = new Map<string, string>();
+    const storage: DraftStorage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) };
+    const { result } = renderHook(() => useWizard({ fields, steps, validator, draft: createDraftStore('d', storage) }));
+    await waitFor(() => expect(result.current.loadingDraft).toBe(false));
+    act(() => result.current.set('forge.apiToken', canary));
+    act(() => result.current.set('server.listen', '0.0.0.0:7450'));
+    await waitFor(() => expect(data.get('d')).toContain('0.0.0.0:7450'));
+    expect([...data.values()].join('')).not.toContain(canary);
+  });
+});

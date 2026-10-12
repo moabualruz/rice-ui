@@ -1,0 +1,209 @@
+// The React hooks behind ConfigForm and Wizard (ticket rice-ui-v1/15). They hold the text of every field, validate the
+// whole document on each change (coercion, the secret rules, the product's JSON Schema validator) and merge problems the
+// server reported (config/v1/validate). The same hooks serve web and React Native: no DOM, no platform API.
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import type { ConfigField, ConfigProblem, PlannedChange, ProblemWords, SchemaValidator } from './config.js';
+import { diffValues, initialValues } from './config.js';
+import type { DraftStore } from './draftStore.js';
+import { validateConfig } from './standardSchema.js';
+import {
+  canAdvance,
+  createWizardState,
+  isDirty,
+  shouldConfirmLeave,
+  toDraft,
+  valuesDiffer,
+  type WizardState,
+  type WizardStatus,
+  type WizardStep,
+  wizardReducer,
+  wizardStatuses,
+} from './wizard.js';
+
+export type ConfigFormOptions = {
+  fields: readonly ConfigField[];
+  /** The product's JSON Schema validator (ajvValidator or cfworkerValidator); without it only coercion and the secret rules run. */
+  validator?: SchemaValidator;
+  words?: ProblemWords;
+  /** Problems the server returned for the last validate or plan call; they clear when the field they name changes. */
+  serverProblems?: readonly ConfigProblem[];
+  /** Start from these values instead of the effective ones. */
+  initial?: Record<string, unknown>;
+};
+
+export type ConfigFormApi = {
+  /** The text of every field (a secret field holds a reference or what the person typed). */
+  values: Record<string, unknown>;
+  set(key: string, value: unknown): void;
+  reset(): void;
+  /** The typed document: numbers as numbers, secrets as canonical references, invalid secrets left out. */
+  typed: Record<string, unknown>;
+  problems: ConfigProblem[];
+  problemsFor(key: string): ConfigProblem[];
+  hasErrors: boolean;
+  changes: PlannedChange[];
+  dirty: boolean;
+};
+
+function mergeProblems(local: ConfigProblem[], server: readonly ConfigProblem[], touched: ReadonlySet<string>): ConfigProblem[] {
+  const keep = server.filter((p) => p.key === undefined || !touched.has(p.key));
+  const seen = new Set(local.map((p) => `${p.code}|${p.key ?? ''}`));
+  return [...local, ...keep.filter((p) => !seen.has(`${p.code}|${p.key ?? ''}`))];
+}
+
+export function useConfigForm({ fields, validator, words, serverProblems = [], initial }: ConfigFormOptions): ConfigFormApi {
+  const start = useMemo(() => initial ?? initialValues(fields), [fields, initial]);
+  const [values, setValues] = useState<Record<string, unknown>>(start);
+  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
+  const set = useCallback((key: string, value: unknown) => {
+    setValues((v) => (v[key] === value ? v : { ...v, [key]: value }));
+    setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
+  }, []);
+  const reset = useCallback(() => {
+    setValues(start);
+    setTouched(new Set());
+  }, [start]);
+  const { typed, problems } = useMemo(() => {
+    const result = validateConfig(fields, values, validator, words);
+    return { typed: result.values, problems: mergeProblems(result.problems, serverProblems, touched) };
+  }, [fields, values, validator, words, serverProblems, touched]);
+  const changes = useMemo(() => diffValues(fields, start, typed), [fields, start, typed]);
+  return {
+    values,
+    set,
+    reset,
+    typed,
+    problems,
+    problemsFor: (key) => problems.filter((p) => p.key === key),
+    hasErrors: problems.some((p) => p.severity === 'error'),
+    changes,
+    dirty: valuesDiffer(values, start),
+  };
+}
+
+export type WizardOptions = ConfigFormOptions & {
+  steps: readonly WizardStep[];
+  /** Where the draft is kept; without it the wizard does not persist (and does not resume). */
+  draft?: DraftStore;
+  onFinish?: (typed: Record<string, unknown>, changes: PlannedChange[]) => void;
+};
+
+export type WizardApi = ConfigFormApi & {
+  steps: readonly WizardStep[];
+  index: number;
+  step: WizardStep;
+  statuses: WizardStatus[];
+  canNext: boolean;
+  isLast: boolean;
+  next(): void;
+  back(): void;
+  go(index: number): void;
+  finished: boolean;
+  /** True while a stored draft is being read; the first step should not be edited yet. */
+  loadingDraft: boolean;
+  /** True when a draft was found and applied. */
+  resumed: boolean;
+  /** True when the draft store failed and drafts live in memory only. */
+  draftDegraded: boolean;
+  /** Leaving now would lose edits: the unsaved-changes guard. */
+  confirmLeave: boolean;
+};
+
+export function useWizard(options: WizardOptions): WizardApi {
+  const { fields, steps, draft, onFinish, validator, words, serverProblems = [], initial } = options;
+  const start = useMemo(() => initial ?? initialValues(fields), [fields, initial]);
+  const [state, dispatch] = useReducer(wizardReducer, start, createWizardState);
+  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
+  const [loadingDraft, setLoadingDraft] = useState(draft !== undefined);
+  const [resumed, setResumed] = useState(false);
+  const [degraded, setDegraded] = useState(false);
+
+  const { typed, problems } = useMemo(() => {
+    const result = validateConfig(fields, state.values, validator, words);
+    return { typed: result.values, problems: mergeProblems(result.problems, serverProblems, touched) };
+  }, [fields, state.values, validator, words, serverProblems, touched]);
+  const changes = useMemo(() => diffValues(fields, start, typed), [fields, start, typed]);
+
+  // Resume: read the draft once.
+  useEffect(() => {
+    if (!draft) return;
+    let live = true;
+    draft.load().then((d) => {
+      if (!live) return;
+      if (d) {
+        dispatch({ type: 'restore', draft: d, steps });
+        setResumed(true);
+      }
+      setDegraded(draft.degraded);
+      setLoadingDraft(false);
+    });
+    return () => {
+      live = false;
+    };
+    // The draft store and steps are fixed for the life of the wizard.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: read once on mount
+  }, []);
+
+  // Save: after every change that is not the initial state, and clear once finished.
+  const latest = useRef(state);
+  latest.current = state;
+  useEffect(() => {
+    if (!draft || loadingDraft) return;
+    let live = true;
+    const run = async () => {
+      if (state.finished) await draft.clear();
+      else if (isDirty(state) || state.index > 0) await draft.save(toDraft(fields, state));
+      if (live) setDegraded(draft.degraded);
+    };
+    run();
+    return () => {
+      live = false;
+    };
+  }, [state, draft, fields, loadingDraft]);
+
+  const finishedRef = useRef(false);
+  useEffect(() => {
+    if (state.finished && !finishedRef.current) {
+      finishedRef.current = true;
+      onFinish?.(typed, changes);
+    }
+    if (!state.finished) finishedRef.current = false;
+  }, [state.finished, onFinish, typed, changes]);
+
+  const set = useCallback((key: string, value: unknown) => {
+    dispatch({ type: 'set', key, value });
+    setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
+  }, []);
+
+  const step = steps[state.index] as WizardStep;
+  return {
+    values: state.values,
+    set,
+    reset: () => {
+      dispatch({ type: 'reset' });
+      setTouched(new Set());
+    },
+    typed,
+    problems,
+    problemsFor: (key) => problems.filter((p) => p.key === key),
+    hasErrors: problems.some((p) => p.severity === 'error'),
+    changes,
+    dirty: isDirty(state),
+    steps,
+    index: state.index,
+    step,
+    statuses: wizardStatuses(steps, state, problems),
+    canNext: canAdvance(steps, state, problems),
+    isLast: state.index === steps.length - 1,
+    next: () => dispatch({ type: 'next', steps, problems }),
+    back: () => dispatch({ type: 'back' }),
+    go: (index) => dispatch({ type: 'go', index, steps, problems }),
+    finished: state.finished,
+    loadingDraft,
+    resumed,
+    draftDegraded: degraded,
+    confirmLeave: shouldConfirmLeave(state),
+  };
+}
+
+export type { WizardState };

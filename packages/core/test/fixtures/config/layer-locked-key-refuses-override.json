@@ -1,0 +1,21 @@
+{
+  "candidates": [
+    {
+      "layer": "system-or-server-file",
+      "value": "127.0.0.1:9"
+    },
+    {
+      "layer": "cli-flags",
+      "value": "0.0.0.0:9"
+    }
+  ],
+  "key": "server.listen",
+  "locked": {
+    "by": "system-or-server-file"
+  },
+  "precedence": ["built-in-defaults", "system-or-server-file", "user-file", "committed-project-file", "environment", "cli-flags", "request-parameters"],
+  "winner": {
+    "layer": "system-or-server-file",
+    "value": "127.0.0.1:9"
+  }
+}

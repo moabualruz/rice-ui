@@ -64,3 +64,8 @@ export async function withAxeRetry<T>(label: string, fn: () => Promise<T>): Prom
     return await fn();
   }
 }
+
+// The all-stories specs are cut into CHUNKS tests, each taking every CHUNKS-th story, so one test stays well inside its
+// timeout on a slow shared runner and Playwright can spread the chunks over workers and CI shards.
+export const CHUNKS = 3;
+export const inChunk = <T>(list: readonly T[], chunk: number): T[] => list.filter((_, i) => i % CHUNKS === chunk);

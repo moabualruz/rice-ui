@@ -1,0 +1,8 @@
+{
+  "default": 90,
+  "key": "retention.reportsDays",
+  "locked": false,
+  "secret": false,
+  "sourceLayer": "built-in-defaults",
+  "value": 90
+}

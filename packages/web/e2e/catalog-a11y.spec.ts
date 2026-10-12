@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { loadIndex, MODES, openStory, stories, switchMode, THEMES, WIDTHS, withAxeRetry } from './catalog';
+import { CHUNKS, inChunk, loadIndex, MODES, openStory, stories, switchMode, THEMES, WIDTHS, withAxeRetry } from './catalog';
 
 // Every story of the built Storybook catalog, in a real Chromium, in 3 themes x 2 modes at 320, 768 and 1280 px,
 // checked by axe-core including color contrast (which jsdom cannot measure). The story list is the catalog's
@@ -19,25 +19,27 @@ test('the catalog is enumerated from index.json: components, docs and a tagged n
 
 for (const width of WIDTHS) {
   for (const theme of THEMES) {
-    test(`axe finds no violations in any story: ${theme}, both modes, ${width}px`, async ({ page, request }) => {
-      test.setTimeout(240_000);
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.setViewportSize({ width, height: 800 });
-      const failures: string[] = [];
-      for (const s of await stories(request)) {
-        await openStory(page, s.id, theme, MODES[0]);
-        for (const mode of MODES) {
-          if (mode !== MODES[0]) await switchMode(page, theme, mode);
-          // The whole page, not #storybook-root: a modal story renders in a portal outside it.
-          const result = await withAxeRetry(`${s.id} ${theme} ${mode} ${width}`, () => new AxeBuilder({ page }).disableRules(PAGE_RULES).analyze());
-          for (const v of result.violations) {
-            if (v.impact === 'serious' || v.impact === 'critical') failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} ${v.help} (${v.nodes.length})`);
-            else failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} (${v.impact}) ${v.help} (${v.nodes.length})`);
+    for (let chunk = 0; chunk < CHUNKS; chunk++) {
+      test(`axe finds no violations in any story: ${theme}, both modes, ${width}px [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
+        test.setTimeout(240_000);
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.setViewportSize({ width, height: 800 });
+        const failures: string[] = [];
+        for (const s of inChunk(await stories(request), chunk)) {
+          await openStory(page, s.id, theme, MODES[0]);
+          for (const mode of MODES) {
+            if (mode !== MODES[0]) await switchMode(page, theme, mode);
+            // The whole page, not #storybook-root: a modal story renders in a portal outside it.
+            const result = await withAxeRetry(`${s.id} ${theme} ${mode} ${width}`, () => new AxeBuilder({ page }).disableRules(PAGE_RULES).analyze());
+            for (const v of result.violations) {
+              if (v.impact === 'serious' || v.impact === 'critical') failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} ${v.help} (${v.nodes.length})`);
+              else failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} (${v.impact}) ${v.help} (${v.nodes.length})`);
+            }
           }
         }
-      }
-      expect(failures).toEqual([]);
-    });
+        expect(failures).toEqual([]);
+      });
+    }
   }
 }
 

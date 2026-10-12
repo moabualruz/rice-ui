@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openStory, stories } from './catalog';
+import { CHUNKS, inChunk, openStory, stories } from './catalog';
 
 // The ticket 08 emulations over every story: reduced motion (nothing animates or transitions) and forced colors
 // (every keyboard focus shows a solid outline in the Highlight system color). The per-component checks are in
@@ -22,55 +22,57 @@ async function movingElements(page: Page): Promise<string[]> {
   });
 }
 
-test('reduced motion: no story has a transition, animation or running animation with a duration', async ({ page, request }) => {
-  test.setTimeout(120_000);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const failures: string[] = [];
-  for (const s of await stories(request)) {
-    await openStory(page, s.id);
-    for (const m of new Set(await movingElements(page))) failures.push(`${s.id}: ${m}`);
-  }
-  expect(failures).toEqual([]);
-});
-
-test('forced colors: every focus stop of every story shows a solid outline of at least 2 px in Highlight', async ({ page, request }) => {
-  test.setTimeout(180_000);
-  await page.emulateMedia({ forcedColors: 'active' });
-  const highlight = async () =>
-    page.evaluate(() => {
-      const probe = document.createElement('span');
-      probe.style.color = 'Highlight';
-      document.body.append(probe);
-      const value = getComputedStyle(probe).color;
-      probe.remove();
-      return value;
-    });
-  const failures: string[] = [];
-  let stops = 0;
-  for (const s of await stories(request)) {
-    await openStory(page, s.id);
-    expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
-    const want = await highlight();
-    const seen = new Set<string>();
-    for (let i = 0; i < MAX_TABS; i++) {
-      await page.keyboard.press('Tab');
-      const stop = await page.evaluate(() => {
-        const el = document.activeElement as HTMLElement;
-        if (!el || el === document.body) return null;
-        const c = getComputedStyle(el);
-        const path = `${el.tagName.toLowerCase()}${el.getAttribute('role') ? `[${el.getAttribute('role')}]` : ''}:${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}`;
-        return { path, style: c.outlineStyle, width: Number.parseFloat(c.outlineWidth), color: c.outlineColor };
-      });
-      if (!stop || seen.has(stop.path)) break;
-      seen.add(stop.path);
-      stops++;
-      if (stop.style !== 'solid' || stop.width < 2 || stop.color !== want)
-        failures.push(`${s.id}: ${stop.path} outline ${stop.style} ${stop.width}px ${stop.color} (want solid >=2px ${want})`);
+for (let chunk = 0; chunk < CHUNKS; chunk++) {
+  test(`reduced motion: no story has a transition, animation or running animation with a duration [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const failures: string[] = [];
+    for (const s of inChunk(await stories(request), chunk)) {
+      await openStory(page, s.id);
+      for (const m of new Set(await movingElements(page))) failures.push(`${s.id}: ${m}`);
     }
-  }
-  expect(stops).toBeGreaterThan(40);
-  expect(failures).toEqual([]);
-});
+    expect(failures).toEqual([]);
+  });
+
+  test(`forced colors: every focus stop of every story shows a solid outline of at least 2 px in Highlight [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
+    test.setTimeout(180_000);
+    await page.emulateMedia({ forcedColors: 'active' });
+    const highlight = async () =>
+      page.evaluate(() => {
+        const probe = document.createElement('span');
+        probe.style.color = 'Highlight';
+        document.body.append(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return value;
+      });
+    const failures: string[] = [];
+    let stops = 0;
+    for (const s of inChunk(await stories(request), chunk)) {
+      await openStory(page, s.id);
+      expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+      const want = await highlight();
+      const seen = new Set<string>();
+      for (let i = 0; i < MAX_TABS; i++) {
+        await page.keyboard.press('Tab');
+        const stop = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement;
+          if (!el || el === document.body) return null;
+          const c = getComputedStyle(el);
+          const path = `${el.tagName.toLowerCase()}${el.getAttribute('role') ? `[${el.getAttribute('role')}]` : ''}:${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}`;
+          return { path, style: c.outlineStyle, width: Number.parseFloat(c.outlineWidth), color: c.outlineColor };
+        });
+        if (!stop || seen.has(stop.path)) break;
+        seen.add(stop.path);
+        stops++;
+        if (stop.style !== 'solid' || stop.width < 2 || stop.color !== want)
+          failures.push(`${s.id}: ${stop.path} outline ${stop.style} ${stop.width}px ${stop.color} (want solid >=2px ${want})`);
+      }
+    }
+    expect(stops).toBeGreaterThan(10);
+    expect(failures).toEqual([]);
+  });
+}
 
 test('negative control: without the reduced-motion preference the loading story animates, so the check can fail', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });

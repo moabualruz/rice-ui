@@ -1,0 +1,13 @@
+{
+  "problems": [
+    {
+      "code": "bad-address",
+      "key": "server.listen",
+      "message": "The listen address is not host:port.",
+      "severity": "error"
+    }
+  ],
+  "product": "rice-review",
+  "schema": "config/v1/validate",
+  "valid": false
+}

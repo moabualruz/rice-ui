@@ -1,0 +1,8 @@
+{
+  "default": false,
+  "key": "server.tls.required",
+  "locked": true,
+  "secret": false,
+  "sourceLayer": "system-or-server-file",
+  "value": true
+}
