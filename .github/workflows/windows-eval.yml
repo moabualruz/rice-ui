@@ -171,7 +171,7 @@ jobs:
             webview2    = "$($l.webview2Registry) (registry); $(if ($axe) { $axe.webview2Runtime } else { 'not attached' }) (DevTools)"
             'axe-core'  = $(if ($axe) { $axe.axeVersion } else { 'not run' })
             playwright  = $(if ($axe) { "playwright-core $($axe.playwrightVersion) connectOverCDP" } else { 'not run' })
-            axeRenders  = $(if ($axe) { "$($axe.checked) of 72 story renders, $($axe.violations.Count) serious or critical" } else { 'not run' })
+            axeRenders  = $(if ($axe) { "$($axe.checked) of $($axe.stories * 6) story renders ($($axe.stories) stories x 3 themes x 2 modes), $($axe.violations.Count) serious or critical" } else { 'not run' })
             screenshot  = "sha256 $($l.screenshotSha256); $($l.windowDistinctColors) distinct colors in the window region"
             session     = "interactive auto-logon session $($l.sessionId)"
             build       = $(if ($env:REUSE_BUILD -eq 'true') { 'reused from an earlier run (reuse-build)' } else { 'built in this run' })
