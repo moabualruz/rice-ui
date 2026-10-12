@@ -12,7 +12,7 @@ jest.mock('@shopify/flash-list', () => ({
     return (
       <View>
         {data.map((item, index) => (
-          <Fragment key={index}>{renderItem({ item, index })}</Fragment>
+          <Fragment key={(item as { id: string }).id}>{renderItem({ item, index })}</Fragment>
         ))}
       </View>
     );
