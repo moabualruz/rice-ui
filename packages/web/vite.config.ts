@@ -1,6 +1,6 @@
-import { coverageConfigDefaults, defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react';
 import stylex from '@stylexjs/unplugin';
+import react from '@vitejs/plugin-react';
+import { coverageConfigDefaults, defineConfig } from 'vitest/config';
 
 const stylexPlugin = stylex.vite({
   useCSSLayers: true,
@@ -24,27 +24,25 @@ if (process.env.VITEST) delete stylexPlugin.configureServer;
 // StyleX first, React after (to preserve Fast Refresh). See rice-kb:docs/research/06-frontend-stylex.md.
 export default defineConfig({
   plugins: [stylexPlugin, react()],
-  // Dev proxy so the SPA talks to the Go binary (REST + MCP) without CORS.
-  server: {
-    proxy: {
-      '/api': 'http://localhost:8080',
-      '/mcp': 'http://localhost:8080',
-    },
+  // Library build: ES modules plus assets/stylex.css holding the compiled StyleX rules. React and StyleX's
+  // runtime stay external; the token constants are inlined at compile time.
+  build: {
+    lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'index' },
+    rollupOptions: { external: ['react', 'react/jsx-runtime', /^@stylexjs\/stylex/] },
   },
   test: {
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     // Several CI slots share the host. Vitest otherwise uses every visible CPU
-    // for each job, starving timer-based stream and interaction tests.
+    // for each job, starving timer-based interaction tests.
     maxWorkers: process.env.CI ? 4 : undefined,
-    // `npm run test:coverage` (web-ci, so `just ci`) fails when any file under src drops below 85%
-    // statements. Vitest 4 makes AST-aware V8 remapping the default. Exclude test helpers and generated
-    // types (schema.d.ts, via the default *.d.ts).
+    // `npm run test:coverage` fails when any file under src drops below 85% statements. Vitest 4 makes
+    // AST-aware V8 remapping the default. Exclude test helpers and generated types.
     coverage: {
       provider: 'v8',
       include: ['src/**'],
-      exclude: [...coverageConfigDefaults.exclude, 'src/test/**'],
+      exclude: [...coverageConfigDefaults.exclude, 'src/test/**', 'src/index.ts'],
       reporter: ['text'],
       thresholds: { perFile: true, statements: 85 },
     },

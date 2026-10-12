@@ -1,0 +1,28 @@
+{
+  "name": "rice-ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Private shared React and React Native UI foundation for the Rice product family.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "gen:tokens": "npm run gen --workspace @moabualruz/rice-ui-tokens",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "biome check",
+    "test": "npm run test --workspaces --if-present",
+    "test:coverage": "npm run test:coverage --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "check:dashes": "bash scripts/check-no-dashes.sh HEAD~1...HEAD",
+    "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "typescript": "^5.9.3"
+  }
+}

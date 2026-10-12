@@ -1,12 +1,12 @@
 import * as stylex from '@stylexjs/stylex';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-import { t } from '../tokens/tokens.stylex';
+import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import { Icon } from './Icon';
 import { bp } from './media.stylex';
 
 // The design system's shared parts, ported from the tokens.css shell classes (.btn, .icon-btn, .seg,
-// .badge, .st, .pri, .who, .empty, .head, .hints, .legend, .caps, .mono, .frame, .panel-h) as StyleX on
+// .badge, .st, .empty, .head, .hints, .legend, .caps, .mono, .frame, .panel-h) as StyleX on
 // the generated tokens. Hover is gated by (hover: hover) so touch never sticks a hover state; presses
 // scale down on the design's fast ease (themes.css zeroes durations under reduced motion).
 
@@ -46,8 +46,8 @@ export const x = stylex.create({
   truncate: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
 });
 
-// tb is the design's .tbl for simple lists (fleet, activity, order): sticky caps headers over hairline
-// rows, a hover and a selected row, and the design's hide-md and hide-sm column classes.
+// tb is the design's .tbl for simple lists: sticky caps headers over hairline rows, a hover and a selected
+// row, and the design's hide-md and hide-sm column classes.
 export const tb = stylex.create({
   table: { width: '100%', borderCollapse: 'collapse' },
   th: {
@@ -239,46 +239,17 @@ const st = stylex.create({
   },
   st: { display: 'inline-flex', alignItems: 'center', gap: t.sp3, fontSize: t.fs1, fontWeight: t.fwEmph, whiteSpace: 'nowrap' },
   why: { display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: t.sp3, rowGap: t.sp1 },
-  whyText: { fontSize: t.fs1, overflowWrap: 'anywhere' }, // a forge error is one long URL
-  ready: { color: t.success },
-  progress: { color: t.info },
-  review: { color: t.warn },
-  blocked: { color: t.danger },
-  done: { color: t.fg3 },
-  pri: {
-    fontFamily: t.fontMono,
-    fontSize: t.fs1,
-    lineHeight: 1,
-    fontWeight: t.fwAnnounce,
-    letterSpacing: t.trackUi,
-    paddingBlock: '3px',
-    paddingInline: '5px',
-    borderRadius: t.rXs,
-    color: t.fg2,
-    boxShadow: `inset 0 0 0 1px ${t.border}`,
-  },
-  p0: { color: t.danger, boxShadow: `inset 0 0 0 1px ${t.danger}` },
-  p1: { color: t.warn },
-  who: { display: 'flex', alignItems: 'center', gap: t.sp3, minWidth: 0, color: t.fg2, fontSize: t.fs1 },
-  avatar: {
-    width: '20px',
-    height: '20px',
-    borderRadius: '50%',
-    display: 'grid',
-    placeItems: 'center',
-    fontSize: '9.5px',
-    fontStyle: 'normal',
-    fontWeight: t.fwAnnounce,
-    backgroundColor: t.surface2,
-    color: t.fg,
-    boxShadow: `inset 0 0 0 1px ${t.borderStrong}`,
-    flexShrink: 0,
-  },
-  bot: { borderRadius: t.rXs },
-  none: { color: t.fg3 },
+  whyText: { fontSize: t.fs1, overflowWrap: 'anywhere' }, // an error can be one long URL
+  success: { color: t.success },
+  info: { color: t.info },
+  warn: { color: t.warn },
+  danger: { color: t.danger },
+  neutral: { color: t.fg3 },
 });
 
-export type Tone = 'ready' | 'progress' | 'review' | 'blocked' | 'done';
+// Tone names the meaning of a status mark, not a product's vocabulary: a product maps its own states
+// (ready, blocked, queued) onto these five and passes its own word.
+export type Tone = 'success' | 'info' | 'warn' | 'danger' | 'neutral';
 
 export function Badge({ icon, children }: { icon?: string; children: ReactNode }) {
   return (
@@ -290,7 +261,7 @@ export function Badge({ icon, children }: { icon?: string; children: ReactNode }
 }
 
 // Status is the design's status mark: shape plus colour plus word, so colour is never the only cue
-// (circle ready, half circle in progress, diamond in review, square blocked, ring done).
+// (circle success, half circle info, diamond warn, square danger, ring neutral).
 // wordStyle styles the word (a table hides it on phones, keeping it for assistive tech). why is the
 // reason behind the state (a runner's offlineReason): muted beside the mark, and in both tooltips.
 export function Status({ tone, word, wordStyle, why }: { tone: Tone; word: string; wordStyle?: stylex.StyleXStyles; why?: string | null }) {
@@ -308,42 +279,6 @@ export function Status({ tone, word, wordStyle, why }: { tone: Tone; word: strin
       <span title={tip} {...stylex.props(x.muted, st.whyText)}>
         {why}
       </span>
-    </span>
-  );
-}
-
-// Pri is the P0 to P3 chip; P0 is outlined in danger, P1 is warn. No priority reads as an explicit,
-// muted "none": the item (or its source) states none, which a blank cell would not say.
-export function Pri({ p }: { p?: string }) {
-  if (!p)
-    return (
-      <span title="No priority: its source states none" {...stylex.props(x.muted)}>
-        none
-      </span>
-    );
-  return <span {...stylex.props(st.pri, p === 'P0' && st.p0, p === 'P1' && st.p1)}>{p}</span>;
-}
-
-const initials = (name: string) =>
-  name
-    .replace(/\(agent\)|^agent:|^person\//gi, '')
-    .trim()
-    .split(/[\s._-]+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase() || '?';
-
-// Who is an assignee: a round avatar for a person, a square one for an agent, or Unassigned.
-export function Who({ name }: { name?: string }) {
-  const bot = !!name && /agent/i.test(name);
-  return (
-    <span {...stylex.props(st.who, !name && st.none)} title={name ?? 'Unassigned'}>
-      <i {...stylex.props(st.avatar, bot && st.bot)} aria-hidden="true">
-        {name ? initials(name) : '?'}
-      </i>
-      <span {...stylex.props(x.truncate)}>{name ?? 'Unassigned'}</span>
     </span>
   );
 }

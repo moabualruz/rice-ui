@@ -1,22 +1,23 @@
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-import { FONTS_DIR, FONT_FILES, OUT_CSS, OUT_TS, SOURCE, blocks, generate } from '../../scripts/gen-tokens.mjs';
+import { FONTS_DIR, FONT_FILES, OUT_CSS, OUT_TS, OUT_VALUES, SOURCE, blocks, fontSource, generate, values } from '../scripts/gen-tokens.mjs';
 
 const css = readFileSync(SOURCE, 'utf8');
 const themeBlocks = blocks(css).filter((b) => b.selector.includes('data-theme'));
 
-describe('tokens are generated from docs/design/od/unified/tokens.css', () => {
-  test('the committed themes.css and tokens.stylex.ts are what the generator makes (run npm run gen:tokens)', () => {
-    const { themesCss, tokensTs } = generate(css);
+describe('tokens are generated from design/tokens.css', () => {
+  test('the committed themes.css, tokens.stylex.ts and values.ts are what the generator makes (run npm run gen)', () => {
+    const { themesCss, tokensTs, valuesTs } = generate(css);
     expect(readFileSync(OUT_CSS, 'utf8')).toBe(themesCss);
     expect(readFileSync(OUT_TS, 'utf8')).toBe(tokensTs);
+    expect(readFileSync(OUT_VALUES, 'utf8')).toBe(valuesTs);
   });
 
   test('the design ships the npm fonts it names, byte for byte, so text measures the same on every OS', () => {
     for (const [pkg, from, to] of FONT_FILES)
-      expect(readFileSync(join(FONTS_DIR, to)).equals(readFileSync(join(dirname(OUT_CSS), '../../node_modules', pkg, from))), to).toBe(true);
+      expect(readFileSync(join(FONTS_DIR, to)).equals(readFileSync(fontSource(pkg, from))), to).toBe(true);
     for (const f of css.matchAll(/url\(fonts\/([^)]+)\)/g)) expect(FONT_FILES.map((x) => x[2]), f[1]).toContain(f[1]);
     expect(css).toMatch(/--font-body: "Inter Variable", system-ui/);
     expect(css).toMatch(/--font-mono: "JetBrains Mono Variable", ui-monospace/);
@@ -33,6 +34,35 @@ describe('tokens are generated from docs/design/od/unified/tokens.css', () => {
     const roles = themeBlocks[0].props.filter((p) => p !== 'font-display');
     expect(roles).toEqual(expect.arrayContaining(['bg', 'surface-sunk', 'fg-3', 'accent-text', 'focus', 'info-soft', 'cat-5', 'shadow-1', 'shadow-3', 'scrim']));
     for (const b of themeBlocks) expect(b.props, b.selector).toEqual(expect.arrayContaining(roles));
+  });
+});
+
+describe('the plain values for React Native', () => {
+  const { scales, themes } = values(css);
+
+  test('lengths and times are numbers, and everything else keeps its authored string', () => {
+    expect(scales.sp6).toBe(16);
+    expect(scales.fs2).toBe(14);
+    expect(scales.durFast).toBe(150);
+    expect(scales.lhBody).toBe(1.55);
+    expect(scales.fwEmph).toBe(520);
+    expect(scales.trackCaps).toBe('0.08em');
+    expect(scales.fontBody).toMatch(/^"Inter Variable"/);
+  });
+
+  test('every theme and mode is a complete role map with the same keys', () => {
+    const keys = Object.keys(themes.observatory.dark).sort();
+    expect(Object.keys(themes)).toEqual(['observatory', 'atelier', 'terminal']);
+    for (const [theme, modes] of Object.entries(themes))
+      for (const mode of ['dark', 'light'] as const) expect(Object.keys(modes[mode]).sort(), `${theme} ${mode}`).toEqual(keys);
+    expect(keys).toEqual(expect.arrayContaining(['bg', 'fg', 'accent', 'danger', 'cat1', 'shadow3', 'scrim', 'fontDisplay']));
+  });
+
+  test('light overlays dark, and a theme keeps its own display font in both modes', () => {
+    expect(themes.observatory.dark.bg).toBe('oklch(0.170 0.012 232)');
+    expect(themes.observatory.light.bg).toBe('oklch(0.972 0.005 220)');
+    expect(themes.atelier.light.fontDisplay).toBe(themes.atelier.dark.fontDisplay);
+    expect(themes.atelier.dark.fontDisplay).not.toBe(themes.observatory.dark.fontDisplay);
   });
 });
 

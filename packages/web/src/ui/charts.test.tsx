@@ -1,11 +1,32 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 
-import { Gauge, LEVEL_WORD, Meter, Spark, level } from './charts';
+import { DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, Meter, Spark, level } from './charts';
 
 test('levels turn amber at 70 and red at 85', () => {
   expect([level(69), level(70), level(84), level(85)]).toEqual(['ok', 'warn', 'warn', 'bad']);
-  expect(LEVEL_WORD.bad).toBe('At limit');
+  expect(DEFAULT_LEVEL_WORDS.bad).toBe('At limit');
+  expect(DEFAULT_THRESHOLDS).toEqual({ warn: 70, bad: 85 });
+});
+
+test('a product sets its own thresholds and level words', () => {
+  const th = { warn: 50, bad: 60 };
+  expect([level(49, th), level(50, th), level(60, th)]).toEqual(['ok', 'warn', 'bad']);
+  const { container } = render(
+    <>
+      <Gauge value={55} label="Queue" thresholds={th} words={{ ok: 'Fine', warn: 'Slow', bad: 'Stuck' }} />
+      <Meter value={55} label="queue" thresholds={th} />
+    </>,
+  );
+  expect(screen.getByRole('img', { name: 'Queue 55 percent, Slow' })).toBeInTheDocument();
+  const [first, second] = [...container.querySelectorAll('line')];
+  expect(first).not.toBeUndefined();
+  expect(second).not.toBeUndefined();
+});
+
+test('a gauge with no value says it is not reported', () => {
+  render(<Gauge value={null} label="Disk" />);
+  expect(screen.getByRole('img', { name: 'Disk not reported' })).toHaveTextContent('-Disk');
 });
 
 test('a gauge names its value and level, clamped to 0 to 100, and draws no arc at zero', () => {

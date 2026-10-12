@@ -1,24 +1,33 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
-import { IconSprite, Icon, kindIcon } from './Icon';
-import { Badge, Button, Empty, Failed, Hints, IconButton, Legend, LegendItem, LegendTitle, Pri, Seg, Skeleton, Status, ViewHead, Who } from './kit';
+import { Icon, IconSprite } from './Icon';
+import { Badge, Button, Empty, Failed, Hints, IconButton, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, type Tone, ViewHead } from './kit';
 
-test('the sprite carries every design symbol once and Icon draws one by id', () => {
+test('the sprite carries every status and control symbol once and Icon draws one by id', () => {
   const { container } = render(
     <>
       <IconSprite />
-      <Icon name="k-Issue" />
+      <Icon name="i-check" />
     </>,
   );
-  for (const id of ['k-Issue', 'k-PullRequest', 'k-Machine', 's-ready', 's-blocked', 'i-chev', 'i-sun', 'i-moon', 'i-empty'])
+  for (const id of ['s-success', 's-info', 's-warn', 's-danger', 's-neutral', 'i-chev', 'i-sun', 'i-moon', 'i-empty'])
     expect(container.querySelectorAll(`symbol#${id}`)).toHaveLength(1);
-  expect(container.querySelector('svg[data-icon="k-Issue"] use')).toHaveAttribute('href', '#k-Issue');
+  expect(container.querySelector('svg[data-icon="i-check"] use')).toHaveAttribute('href', '#i-check');
 });
 
-test('a kind with no symbol of its own draws the Issue mark', () => {
-  expect(kindIcon('ADR')).toBe('k-ADR');
-  expect(kindIcon('Gizmo')).toBe('k-Issue');
+test('a product adds its own symbols to the sprite and may override a built-in one', () => {
+  const { container } = render(
+    <IconSprite
+      symbols={{
+        'k-Thing': ['0 0 16 16', <circle key="c" cx="8" cy="8" r="4" />],
+        'i-x': ['0 0 8 8', <path key="p" d="M0 0h8" />],
+      }}
+    />,
+  );
+  expect(container.querySelectorAll('symbol#k-Thing')).toHaveLength(1);
+  expect(container.querySelector('symbol#i-x')).toHaveAttribute('viewBox', '0 0 8 8');
+  expect(container.querySelectorAll('symbol#i-x')).toHaveLength(1);
 });
 
 test('buttons: variants render and fire; an icon button is named by its label', () => {
@@ -51,32 +60,40 @@ test('Seg presses one option and reports the pick, with counts', () => {
   expect(pick).toHaveBeenCalledWith('ready');
 });
 
-test('Status is shape plus word; Pri, Badge and Who render their parts', () => {
+test('Status is shape plus word, one distinct mark per tone', () => {
+  const tones: Tone[] = ['success', 'info', 'warn', 'danger', 'neutral'];
   render(
     <>
-      <Status tone="blocked" word="Blocked" />
-      <Pri p="P0" />
-      <Pri />
-      <Badge icon="k-Issue">Issue</Badge>
-      <Who name="mkh" />
-      <Who name="claude (agent)" />
-      <Who />
+      {tones.map((tone) => (
+        <Status key={tone} tone={tone} word={`State ${tone}`} />
+      ))}
     </>,
   );
-  const st = screen.getByText('Blocked');
-  expect(st).toHaveAttribute('data-tone', 'blocked');
-  expect(st.querySelector('use')).toHaveAttribute('href', '#s-blocked');
-  expect(screen.getByText('P0')).toBeInTheDocument();
-  // No priority is an explicit marker, not a blank: the item's source states none (ticket 68, J3).
-  expect(screen.getByText('none')).toHaveAttribute('title', 'No priority: its source states none');
-  expect(screen.getByText('Issue')).toBeInTheDocument();
-  expect(screen.getByText('M')).toBeInTheDocument();
-  expect(screen.getByText('C')).toBeInTheDocument();
-  expect(screen.getByText('Unassigned')).toBeInTheDocument();
+  for (const tone of tones) {
+    const st = screen.getByText(`State ${tone}`);
+    expect(st).toHaveAttribute('data-tone', tone);
+    expect(st.querySelector('use')).toHaveAttribute('href', `#s-${tone}`);
+  }
+});
+
+test('Badge draws its optional icon and Kbd outlines itself inside a button', () => {
+  const { container } = render(
+    <>
+      <Badge icon="i-check">Verified</Badge>
+      <Badge>Plain</Badge>
+      <Button>
+        Save <Kbd inButton>S</Kbd>
+      </Button>
+      <Kbd>K</Kbd>
+    </>,
+  );
+  expect(screen.getByText('Verified').querySelector('use')).toHaveAttribute('href', '#i-check');
+  expect(screen.getByText('Plain').querySelector('svg')).toBeNull();
+  expect(container.querySelectorAll('kbd')).toHaveLength(2);
 });
 
 test('Status with a why shows the reason muted beside the mark, and both carry it as a tooltip', () => {
-  render(<Status tone="blocked" word="Offline" why="listener down" />);
+  render(<Status tone="danger" word="Offline" why="listener down" />);
   const why = screen.getByText('listener down');
   expect(why).toHaveAttribute('title', 'Offline: listener down');
   expect(screen.getByText('Offline')).toHaveAttribute('title', 'Offline: listener down');

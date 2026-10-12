@@ -1,0 +1,8 @@
+{
+  "name": "@moabualruz/rice-ui-native",
+  "version": "0.0.0",
+  "description": "Placeholder for the Rice React Native components (prototype ticket 05 fills it).",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module"
+}

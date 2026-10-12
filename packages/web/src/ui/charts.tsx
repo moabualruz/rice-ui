@@ -1,7 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { t } from '../tokens/tokens.stylex';
-import type { Tone } from './kit';
+import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 
 // Chart marks ported from the unified mocks' inline SVG (gaugeSVG, sparkSVG, .meters, .bar): every
 // colour a token, so a theme switch recolours them live, and every mark carries its number in text or
@@ -35,16 +34,20 @@ const s = stylex.create({
   sparkDot: { fill: t.cat1, stroke: t.bg, strokeWidth: 1.5 },
 });
 
-// level buckets a utilisation percent: amber at 70, red at 85 (DESIGN.md section 6, chart 7).
+// level buckets a percent into ok, warn or bad at the thresholds a chart is given. The defaults (amber at
+// 70, red at 85) are the design's utilisation chart; a product passes its own for other metrics.
 export type Level = 'ok' | 'warn' | 'bad';
-export const level = (v: number): Level => (v >= 85 ? 'bad' : v >= 70 ? 'warn' : 'ok');
-export const LEVEL_WORD: Record<Level, string> = { ok: 'Healthy', warn: 'Watch', bad: 'At limit' };
-export const LEVEL_TONE: Record<Level, Tone> = { ok: 'ready', warn: 'review', bad: 'blocked' };
+export type Thresholds = { warn: number; bad: number };
+export const DEFAULT_THRESHOLDS: Thresholds = { warn: 70, bad: 85 };
+export const level = (v: number, th: Thresholds = DEFAULT_THRESHOLDS): Level => (v >= th.bad ? 'bad' : v >= th.warn ? 'warn' : 'ok');
+// The words a chart's accessible name uses for each level; a product passes its own (and translations).
+export type LevelWords = Record<Level, string>;
+export const DEFAULT_LEVEL_WORDS: LevelWords = { ok: 'Healthy', warn: 'Watch', bad: 'At limit' };
 
 // Gauge is the design's arc gauge: a 240 degree track, the value arc coloured by level, threshold ticks
-// at 70 and 85, the value and its label in the middle.
+// at the warn and bad thresholds, the value and its label in the middle.
 // A null value draws the empty track and a dash: the metric is not reported.
-export function Gauge({ value, label, size = 84 }: { value: number | null; label: string; size?: number }) {
+export function Gauge({ value, label, size = 84, thresholds = DEFAULT_THRESHOLDS, words = DEFAULT_LEVEL_WORDS }: { value: number | null; label: string; size?: number; thresholds?: Thresholds; words?: LevelWords }) {
   const r = size * 0.4;
   const c = size / 2;
   const a0 = -120;
@@ -59,12 +62,12 @@ export function Gauge({ value, label, size = 84 }: { value: number | null; label
     return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
   };
   const v = value === null ? 0 : Math.max(0, Math.min(100, Math.round(value)));
-  const lv = level(v);
+  const lv = level(v, thresholds);
   return (
-    <svg width={size} height={size * 0.9} viewBox={`0 0 ${size} ${size * 0.9}`} role="img" aria-label={value === null ? `${label} not reported` : `${label} ${v} percent, ${LEVEL_WORD[lv]}`}>
+    <svg width={size} height={size * 0.9} viewBox={`0 0 ${size} ${size * 0.9}`} role="img" aria-label={value === null ? `${label} not reported` : `${label} ${v} percent, ${words[lv]}`}>
       <path d={arc(a0, a1)} {...stylex.props(s.track)} />
       {v > 0 && <path data-plot-data d={arc(a0, a0 + ((a1 - a0) * v) / 100)} {...stylex.props(s.arc, lv === 'ok' ? s.svgOk : lv === 'warn' ? s.svgWarn : s.svgBad)} />}
-      {[70, 85].map((th) => {
+      {[thresholds.warn, thresholds.bad].map((th) => {
         const a = a0 + ((a1 - a0) * th) / 100;
         const [x1, y1] = pt(a, r - 6);
         const [x2, y2] = pt(a, r + 6);
@@ -82,9 +85,9 @@ export function Gauge({ value, label, size = 84 }: { value: number | null; label
 }
 
 // Meter is .bar: a pill track filled to value percent, by level unless a flat colour is asked for.
-export function Meter({ value, label, flat }: { value: number; label: string; flat?: boolean }) {
+export function Meter({ value, label, flat, thresholds = DEFAULT_THRESHOLDS }: { value: number; label: string; flat?: boolean; thresholds?: Thresholds }) {
   const v = Math.max(0, Math.min(100, value));
-  const lv = level(v);
+  const lv = level(v, thresholds);
   return (
     <span {...stylex.props(s.bar)} role="img" aria-label={label}>
     <i data-plot-data {...stylex.props(s.fill, flat ? s.cat1 : s[lv])} style={{ width: `${v}%` }} />

@@ -29,7 +29,7 @@ describe('StyleX background shorthand', () => {
       .filter(([, src]) => shorthandUses(src).length > 0)
       .map(([path]) => path.replace(/^\.\.\//, ''))
       .sort();
-    expect(Object.keys(sources).length).toBeGreaterThan(10);
+    expect(Object.keys(sources).length).toBeGreaterThan(3);
     expect(offenders).toEqual(KNOWN);
   });
 });

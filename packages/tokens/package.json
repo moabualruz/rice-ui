@@ -1,0 +1,42 @@
+{
+  "name": "@moabualruz/rice-ui-tokens",
+  "version": "0.0.1",
+  "description": "Rice design tokens: three themes in CSS, StyleX constants and plain TypeScript values for React Native.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "./src/themes.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/values.d.ts",
+      "default": "./dist/values.js"
+    },
+    "./tokens.stylex": "./src/tokens.stylex.ts",
+    "./themes.css": "./src/themes.css",
+    "./fonts/*": "./design/fonts/*"
+  },
+  "files": [
+    "dist",
+    "src/themes.css",
+    "src/tokens.stylex.ts",
+    "design/fonts"
+  ],
+  "scripts": {
+    "gen": "node scripts/gen-tokens.mjs",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@stylexjs/stylex": "0.19.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  }
+}
