@@ -75,7 +75,7 @@
 }
 [data-theme="observatory"][data-mode="light"] {
   --bg: oklch(0.972 0.005 220); --surface: oklch(0.992 0.003 220); --surface-2: oklch(0.950 0.007 220); --surface-sunk: oklch(0.940 0.008 220);
-  --border: oklch(0.890 0.009 222); --border-strong: oklch(0.620 0.012 225);
+  --border: oklch(0.900 0.009 222); --border-strong: oklch(0.620 0.012 225);
   --fg: oklch(0.225 0.018 232); --fg-2: oklch(0.420 0.018 232); --fg-3: oklch(0.505 0.016 232);
   --accent: oklch(0.540 0.105 212); --accent-text: oklch(0.495 0.100 214); --accent-fg: oklch(0.985 0.005 210);
   --accent-soft: oklch(0.540 0.105 212 / 0.12); --focus: oklch(0.500 0.110 214);
@@ -118,7 +118,7 @@
 }
 [data-theme="atelier"][data-mode="light"] {
   --bg: oklch(0.970 0.006 75); --surface: oklch(0.990 0.004 75); --surface-2: oklch(0.945 0.009 72); --surface-sunk: oklch(0.935 0.010 70);
-  --border: oklch(0.885 0.012 68); --border-strong: oklch(0.620 0.015 62);
+  --border: oklch(0.895 0.012 68); --border-strong: oklch(0.620 0.015 62);
   --fg: oklch(0.235 0.018 50); --fg-2: oklch(0.430 0.020 52); --fg-3: oklch(0.505 0.020 55);
   --accent: oklch(0.560 0.140 42); --accent-text: oklch(0.510 0.135 40); --accent-fg: oklch(0.985 0.006 70);
   --accent-soft: oklch(0.560 0.140 42 / 0.12); --focus: oklch(0.510 0.135 40);
@@ -161,7 +161,7 @@
 }
 [data-theme="terminal"][data-mode="light"] {
   --bg: oklch(0.975 0.010 140); --surface: oklch(0.993 0.005 140); --surface-2: oklch(0.945 0.016 140); --surface-sunk: oklch(0.935 0.018 140);
-  --border: oklch(0.830 0.030 145); --border-strong: oklch(0.615 0.050 148);
+  --border: oklch(0.890 0.030 145); --border-strong: oklch(0.615 0.050 148);
   --fg: oklch(0.180 0.030 150); --fg-2: oklch(0.360 0.040 150); --fg-3: oklch(0.450 0.040 150);
   --accent: oklch(0.470 0.140 145); --accent-text: oklch(0.440 0.130 145); --accent-fg: oklch(0.985 0.010 140);
   --accent-soft: oklch(0.470 0.140 145 / 0.12); --focus: oklch(0.440 0.130 145);
@@ -547,6 +547,15 @@ dialog.pal::backdrop { background: var(--scrim); }
    text warn warn-soft
    text danger danger-soft
    text info info-soft
+   # the status colors as button text: the default button face (surface-2) and its hover face (border)
+   text success surface-2
+   text warn surface-2
+   text danger surface-2
+   text info surface-2
+   text success border
+   text warn border
+   text danger border
+   text info border
    text success success-soft over bg
    text warn warn-soft over bg
    text danger danger-soft over bg
