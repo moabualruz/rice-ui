@@ -1,0 +1,53 @@
+import { Button, DataList, Dialog, LineChart, listColumnHelper } from '@moabualruz/rice-ui-native';
+import type { Meta, StoryObj } from '@storybook/react-native';
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+
+type Run = { id: string; name: string; ms: number };
+const rows: Run[] = [
+  { id: 'a', name: 'build', ms: 420 },
+  { id: 'b', name: 'lint', ms: 90 },
+  { id: 'c', name: 'deploy', ms: 1300 },
+];
+const h = listColumnHelper<Run>();
+const columns = h.columns([h.accessor('name', { header: 'Name', sortFn: 'text' }), h.accessor('ms', { header: 'ms' })]);
+
+const THEMES = ['observatory', 'atelier', 'terminal'] as const;
+const MODES = ['dark', 'light'] as const;
+
+function Confirm() {
+  const [open, setOpen] = useState(true);
+  return (
+    <View>
+      <Button onPress={() => setOpen(true)}>Open dialog</Button>
+      <Dialog visible={open} title="Delete the item" onRequestClose={() => setOpen(false)} actions={<Button onPress={() => setOpen(false)}>Cancel</Button>}>
+        This removes the item and its history.
+      </Dialog>
+    </View>
+  );
+}
+
+const meta = {
+  title: 'Native/Components',
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <Text accessibilityRole="header">Catalog</Text>
+      <Button variant="primary">Save changes</Button>
+      <View style={{ height: 160 }}>
+        <DataList accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />
+      </View>
+      <LineChart accessibilityLabel="Build time fell from 9 to 3 minutes" values={[9, 7, 6, 4, 3]} labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} width={300} />
+    </View>
+  ),
+} satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const at = (riceTheme: (typeof THEMES)[number], riceMode: (typeof MODES)[number]): Story => ({ parameters: { riceTheme, riceMode } });
+export const ObservatoryDark = at('observatory', 'dark');
+export const ObservatoryLight = at('observatory', 'light');
+export const AtelierDark = at('atelier', 'dark');
+export const AtelierLight = at('atelier', 'light');
+export const TerminalDark = at('terminal', 'dark');
+export const TerminalLight = at('terminal', 'light');
+export const WithDialog: Story = { render: () => <Confirm />, parameters: { riceTheme: 'observatory', riceMode: 'dark' } };

@@ -1,0 +1,64 @@
+appId: com.moabualruz.riceuiplayground
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Save changes"
+- takeScreenshot: sb-observatory-dark
+- tapOn: "Native/Components/Observatory Dark"
+- tapOn:
+    point: "30%,50%"
+- tapOn:
+    point: "50%,12%"
+- extendedWaitUntil:
+    visible: "Native/Components/Observatory Light"
+    timeout: 8000
+- assertVisible: "Save changes"
+- takeScreenshot: sb-observatory-light
+- tapOn: "Native/Components/Observatory Light"
+- tapOn:
+    point: "30%,54%"
+- tapOn:
+    point: "50%,12%"
+- extendedWaitUntil:
+    visible: "Native/Components/Atelier Dark"
+    timeout: 8000
+- assertVisible: "Save changes"
+- takeScreenshot: sb-atelier-dark
+- tapOn: "Native/Components/Atelier Dark"
+- tapOn:
+    point: "30%,57%"
+- tapOn:
+    point: "50%,12%"
+- extendedWaitUntil:
+    visible: "Native/Components/Atelier Light"
+    timeout: 8000
+- assertVisible: "Save changes"
+- takeScreenshot: sb-atelier-light
+- tapOn: "Native/Components/Atelier Light"
+- tapOn:
+    point: "30%,60%"
+- tapOn:
+    point: "50%,12%"
+- extendedWaitUntil:
+    visible: "Native/Components/Terminal Dark"
+    timeout: 8000
+- assertVisible: "Save changes"
+- takeScreenshot: sb-terminal-dark
+- tapOn: "Native/Components/Terminal Dark"
+- tapOn:
+    point: "30%,63%"
+- tapOn:
+    point: "50%,12%"
+- extendedWaitUntil:
+    visible: "Native/Components/Terminal Light"
+    timeout: 8000
+- assertVisible: "Save changes"
+- takeScreenshot: sb-terminal-light
+- tapOn: "Native/Components/Terminal Light"
+- tapOn:
+    point: "30%,67%"
+- extendedWaitUntil:
+    visible: "Delete the item"
+    timeout: 8000
+- assertVisible: "Delete the item"
+- takeScreenshot: sb-with-dialog

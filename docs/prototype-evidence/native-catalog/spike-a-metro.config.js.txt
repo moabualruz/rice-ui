@@ -1,0 +1,6 @@
+const { getDefaultConfig } = require('expo/metro-config');
+const { withStorybook } = require('@storybook/react-native/metro/withStorybook');
+
+// Expo SDK 52+ configures npm-workspace monorepos automatically (watchFolders and nodeModulesPaths for
+// the workspace root), so the packages/native and packages/tokens sources resolve without extra settings.
+module.exports = withStorybook(getDefaultConfig(__dirname), { enabled: process.env.EXPO_PUBLIC_STORYBOOK === 'true' });

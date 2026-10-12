@@ -1,0 +1,70 @@
+# Native catalog: Storybook React Native spike and the owned catalog
+
+Ticket rice-ui-v1/11, 2026-10-12, this MacBook (iPhone 17 simulator iOS 27.0, Pixel 7 AVD API 36 `google_apis` arm64,
+Maestro 2.11.0, Xcode 27.0, Release builds). Local evidence only; no CI job runs on-device flows (the laptop runners do not
+serve this repository). Evidence files are in `docs/prototype-evidence/native-catalog/`.
+
+## Decision
+
+The native catalog is the owned catalog (fallback B). `@storybook/react-native` (spike A) works, but it costs three
+native modules, a 3 times larger JavaScript bundle and flows that can only tap by coordinates, and it adds nothing the
+owned screen does not already give. Spike A is not kept in the repository: its recipe and flows are recorded here and in
+the evidence folder.
+
+## Spike A: `@storybook/react-native` 10.6.2
+
+Run in a throwaway clone of the repository at 0f11b68, never in the working tree, so the exact-pin rule was not touched.
+
+- Package: MIT, no stability label in its README (as the ticket says), peers `react *`, `storybook ^10.5.4`,
+  `react-native >=0.72`, `@gorhom/bottom-sheet >=4`, `react-native-reanimated >=3`, `react-native-gesture-handler >=2`,
+  `react-native-safe-area-context *`. Dependencies include `ws`, `glob` 13, `tmcp` (an MCP server), `valibot`.
+- Install: `npm install -w @moabualruz/rice-ui-native-playground --save-exact @storybook/react-native@10.6.2
+  react-native-reanimated@4.5.1 react-native-worklets@0.10.1 react-native-gesture-handler@2.32.0 @gorhom/bottom-sheet@5.2.14
+  @react-native-async-storage/async-storage@2.2.0`. The reanimated, worklets and gesture-handler versions are the Expo SDK 57
+  bundled ones (`node_modules/expo/bundledNativeModules.json`). Peer check: `npm ls` shows one `react@19.2.3` and one
+  `react-native@0.86.3` (the root `overrides` hold), no invalid or unmet peer among the Storybook packages.
+- Configuration needed: `.rnstorybook/main.ts` (stories glob), `preview.tsx` (a decorator that wraps each story in
+  `ThemeProvider` and a themed canvas), `index.ts` (`view.getStorybookUI` with AsyncStorage), a generated
+  `storybook.requires.ts` (`npx sb-rn-get-stories`), the Metro config wrapped in `withStorybook` with
+  `unstable_allowRequireContext`, and an app entry that returns the Storybook UI when `EXPO_PUBLIC_STORYBOOK=true`
+  (files copied as `spike-a-*` in the evidence folder). The six theme and mode stories are plain named exports.
+- Result: PASS. Release builds succeed for iOS ("Build Succeeded", 0 errors) and Android (`BUILD SUCCESSFUL in 3m 32s`
+  with a cold Gradle cache), the four components render in 3 themes x 2 modes plus a dialog story, on both devices. A
+  Maestro flow selects the seven stories through the on-device Storybook UI and passes on both (38 steps, 0 failures,
+  35 s on iOS and 39 s on Android; `spike-a-storybook-ios.yaml`, `spike-a-storybook-android.yaml`, screenshots
+  `spike-a-ios-*.png` and `spike-a-android-*.png`).
+- Costs measured. JavaScript bundle of the Release iOS app 6,655,749 bytes against 2,203,240 for the same app without it;
+  Android release APK 90,511,257 against 76,070,897 bytes; three more native modules (Reanimated 4, Worklets, Gesture
+  Handler) plus bottom-sheet and async-storage, so every native build and the pin rule carry them.
+- Friction. The story rows of the on-device UI expose no accessible name, so Maestro has to tap by screen percentage
+  (`point: "30%,57%"`), which differs per platform (the dialog row is at 67 percent on iOS and 65 percent on Android); the
+  story sheet stays open after a selection, so the flow taps the backdrop to read the title; a Modal story covers the
+  Storybook chrome. The first decorator drew dark components on the white Storybook canvas until it painted a themed
+  background (visible in the first screenshots of the spike).
+
+## Fallback B: the owned catalog
+
+- Screen: `apps/native-playground/catalog/Catalog.tsx`, selected at bundle time with `EXPO_PUBLIC_RICE_SCREEN=catalog`. It lists
+  the native components from the component manifest (`packages/web/src/manifest/components.json`, ticket 09: entries of
+  package `@moabualruz/rice-ui-native` whose native platform is `available`), with a theme button, a mode button, a
+  component picker and a case picker. Every state is on screen as text: `Theme: T`, `Mode: M`, `Component: C`, `Case: K`.
+- Cases: `catalog/cases.tsx` (renderers) and `catalog/meta.json` (per case the texts it must show and the accessibility
+  labels of elements that draw no text). Components: Button (5 cases), DataList (3), Dialog (2), LineChart (1),
+  ThemeProvider (1).
+- Manifest-driven test (jest-expo, `catalog/catalog.test.tsx`, 75 tests): fails when a native component of the manifest has no
+  case or no renderer, when the catalog names a component the manifest does not, when a case expects no text or label, or
+  when the committed Maestro flow differs from the one generated from `meta.json`; renders every case in 3 themes x 2 modes;
+  a negative control proves the check can fail. The 22 RNTL tests of `packages/native` stay green with the 100 percent
+  statement floor.
+- Maestro flow: `apps/native-playground/.maestro/catalog.yaml`, generated by `.maestro/gen-catalog.mjs` (never edited by
+  hand). It visits every case in every theme and mode (6 combinations x 12 cases) and asserts the header texts, the case texts
+  and the labels; dialogs are checked first and closed. `.maestro/catalog-run.sh` runs it on one device (environment
+  variables `IOS_UDID` or `ANDROID_SERIAL`, emulators and simulators only) and keeps the evidence.
+- Result: iOS simulator 445 steps, 0 failed, 134 s, 72 screenshots; Android emulator 445 steps, 0 failed, 231 s, 72
+  screenshots (`ios-catalog-run.log`, `android-catalog-run.log`). Twelve key screenshots per platform (Button, DataList,
+  Dialog, LineChart x observatory, atelier, terminal, dark mode) are stored as `ios-key-*.png` and `android-key-*.png`; the
+  other 60 are hashed in `*-catalog-hashes.tsv`.
+- Build note: select the screen with `EXPO_PUBLIC_RICE_SCREEN=catalog` and clear the Metro cache and
+  `android/app/build/generated/assets` when switching screens (see AGENTS.md).
+
+iPad layout is ticket 23 and screen-reader runs are ticket 01 (this catalog is also the surface those harnesses can use).

@@ -1,0 +1,23 @@
+import { ThemeProvider, useTheme } from '@moabualruz/rice-ui-native';
+import type { Preview } from '@storybook/react-native';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+
+function Canvas({ children }: { children: ReactNode }) {
+  const t = useTheme();
+  return <View style={{ flex: 1, padding: 16, backgroundColor: t.bg }}>{children}</View>;
+}
+
+const preview: Preview = {
+  decorators: [
+    (Story, context) => (
+      <ThemeProvider theme={context.parameters.riceTheme ?? 'observatory'} mode={context.parameters.riceMode ?? 'dark'}>
+        <Canvas>
+          <Story />
+        </Canvas>
+      </ThemeProvider>
+    ),
+  ],
+};
+
+export default preview;

@@ -28,13 +28,18 @@ for (const { theme, mode, tap } of COMBOS) {
   out.push(`- assertVisible: ${q(`Theme: ${theme}`)}`, `- assertVisible: ${q(`Mode: ${mode}`)}`);
   for (const [component, cases] of Object.entries(META)) {
     out.push(`- tapOn: ${q(`^${component}$`)}`);
-    for (const [name, meta] of Object.entries(cases)) {
-      out.push(`- tapOn: ${q(`case ${name}`)}`, `- assertVisible: ${q(`Component: ${component}`)}`, `- assertVisible: ${q(`Case: ${name}`)}`);
+    for (const [index, [name, meta]] of Object.entries(cases).entries()) {
+      // Selecting a component selects its first case (the Dialog case opens at once and covers the pickers).
+      if (index > 0) out.push(`- tapOn: ${q(`case ${name}`)}`);
+      // A dialog covers the page and hides the header texts from the accessibility tree, so its checks run first and the
+      // header texts after it is closed.
+      const header = [`- assertVisible: ${q(`Component: ${component}`)}`, `- assertVisible: ${q(`Case: ${name}`)}`];
+      if (component !== 'Dialog') out.push(...header);
       for (const text of meta.expect) out.push(`- assertVisible: ${q(`(?i).*${rx(text)}.*`)}`);
       for (const label of meta.labels ?? []) out.push(`- assertVisible: ${q(`.*${rx(label)}.*`)}`);
       const key = mode === 'dark' && VISUAL.includes(component) && Object.keys(cases)[0] === name;
       out.push(`- takeScreenshot: ${key ? `key-${theme}-${component}` : `all-${theme}-${mode}-${component}-${name}`}`);
-      if (component === 'Dialog') out.push('- tapOn: "Cancel"', `- assertNotVisible: ${q(meta.expect[0])}`);
+      if (component === 'Dialog') out.push('- tapOn: "Cancel"', `- assertNotVisible: ${q(meta.expect[0])}`, ...header);
     }
   }
 }
