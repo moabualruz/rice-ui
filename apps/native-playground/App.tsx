@@ -16,7 +16,7 @@ const h = listColumnHelper<Run>();
 const columns = h.columns([h.accessor('name', { header: 'Name', sortFn: 'text' }), h.accessor('status', { header: 'Status', sortFn: 'text' }), h.accessor('ms', { header: 'ms' })]);
 const THEMES: ThemeName[] = ['observatory', 'atelier', 'terminal'];
 
-function Screen({ onTheme, onMode }: { onTheme: () => void; onMode: () => void }) {
+function Screen({ mode, onTheme, onMode }: { mode: ThemeMode; onTheme: () => void; onMode: () => void }) {
   const t = useTheme();
   const [open, setOpen] = useState(false);
   return (
@@ -56,7 +56,7 @@ function Screen({ onTheme, onMode }: { onTheme: () => void; onMode: () => void }
       >
         This removes the item and its history. It cannot be undone.
       </Dialog>
-      <StatusBar style={t.bg === 'rgba(0, 0, 0, 1)' ? 'light' : 'auto'} />
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
     </SafeAreaView>
   );
 }
@@ -67,7 +67,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme={theme} mode={mode}>
-        <Screen onTheme={() => setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length] as ThemeName)} onMode={() => setMode(mode === 'dark' ? 'light' : 'dark')} />
+        <Screen mode={mode} onTheme={() => setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length] as ThemeName)} onMode={() => setMode(mode === 'dark' ? 'light' : 'dark')} />
       </ThemeProvider>
     </SafeAreaProvider>
   );

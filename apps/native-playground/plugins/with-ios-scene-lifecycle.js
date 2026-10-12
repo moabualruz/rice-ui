@@ -24,7 +24,7 @@ module.exports = (config) => {
       let src = fs.readFileSync(file, 'utf8');
       if (!src.includes('ExpoReactNativeFactoryProvider')) {
         src = src.replace('class AppDelegate: ExpoAppDelegate {', 'class AppDelegate: ExpoAppDelegate, ExpoReactNativeFactoryProvider {');
-        src = src.replace(/#if os\(iOS\) \|\| os\(tvOS\)\n    window = UIWindow[\s\S]*?#endif\n\n/, '');
+        src = src.replace(/#if os\(iOS\) \|\| os\(tvOS\)\n {4}window = UIWindow[\s\S]*?#endif\n\n/, '');
         fs.writeFileSync(file, src);
       }
       return c;

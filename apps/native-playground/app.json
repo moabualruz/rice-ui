@@ -13,8 +13,6 @@
     "android": {
       "package": "com.moabualruz.riceuiplayground"
     },
-    "plugins": [
-      "./plugins/with-ios-scene-lifecycle.js"
-    ]
+    "plugins": ["./plugins/with-ios-scene-lifecycle.js"]
   }
 }
