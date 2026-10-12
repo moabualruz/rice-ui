@@ -11,6 +11,7 @@ import {
   secretRefText,
 } from '@moabualruz/rice-ui-core/config';
 import * as stylex from '@stylexjs/stylex';
+import { useId } from 'react';
 import { Button as AriaButton, Disclosure, DisclosurePanel, Heading } from 'react-aria-components';
 import { Select, Switch, TextArea, TextField } from '../forms';
 import { Badge } from '../ui/kit';
@@ -106,13 +107,19 @@ function FieldControl({ field, api, labels, error }: { field: ConfigField; api: 
 }
 
 export function ConfigFields({ fields, api, labels, editLayer, layers = [] }: ConfigFieldsProps) {
+  const uid = useId();
   const groups = new Map<string, ConfigField[]>();
   for (const f of fields) groups.set(f.group, [...(groups.get(f.group) ?? []), f]);
   return (
     <>
       {[...groups.entries()].map(([group, items]) => (
-        <section key={group || 'general'} aria-label={group || undefined} {...stylex.props(c.group)}>
-          {group && <h3 {...stylex.props(c.groupTitle)}>{group}</h3>}
+        // biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own border, padding and legend layout; a group is not a landmark, so it never collides with a step region of the same name
+        <div key={group || 'general'} role="group" aria-labelledby={group ? `${uid}-${group}` : undefined} {...stylex.props(c.group)}>
+          {group && (
+            <h3 id={`${uid}-${group}`} {...stylex.props(c.groupTitle)}>
+              {group}
+            </h3>
+          )}
           {items.map((field) => {
             const effect = editEffect(field, editLayer);
             const layer = field.effective?.sourceLayer;
@@ -129,7 +136,7 @@ export function ConfigFields({ fields, api, labels, editLayer, layers = [] }: Co
               </div>
             );
           })}
-        </section>
+        </div>
       ))}
     </>
   );

@@ -21,7 +21,11 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
         const stop = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement;
           if (!el || el === document.body) return null;
-          const box = el.getBoundingClientRect();
+          // A visually hidden native input (checkbox, radio, switch, range) is not the pointer target: its label, or the
+          // element that wraps it (the slider thumb), is.
+          const hiddenInput = el instanceof HTMLInputElement && ['checkbox', 'radio', 'range'].includes(el.type);
+          const target = hiddenInput ? (el.closest('label') ?? el.closest('[data-rac]:not(input)') ?? el) : el;
+          const box = target.getBoundingClientRect();
           return {
             path: `${el.tagName.toLowerCase()}:${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}`,
             width: box.width,
