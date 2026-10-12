@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -187,6 +188,22 @@ test('a committed manifest that drifted from the metadata fails', () => {
   );
   const none = checkManifest(root, { exports: exportsOf, entries: clone(real), committed: undefined });
   assert.deepEqual(none, [], 'the committed file on disk matches');
+});
+
+test('exportedValues reads the index syntactically: values in, types out, export-star refused, same answer without a build', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'exports-'));
+  try {
+    const file = join(dir, 'index.ts');
+    writeFileSync(
+      file,
+      "export type { A } from './a';\nexport { b, type B2, c } from './b';\nexport const d = 1;\nexport function e() {}\nexport interface F {}\nexport class G {}\nexport type { H };\nimport type { H } from './h';\n",
+    );
+    assert.deepEqual(exportedValues(file), ['b', 'c', 'd', 'e', 'G'].sort());
+    writeFileSync(file, "export * from './a';\n");
+    assert.throws(() => exportedValues(file), /hides exports/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('the CLI: check passes on this checkout, an unknown command exits 2', () => {

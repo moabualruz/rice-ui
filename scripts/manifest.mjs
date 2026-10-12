@@ -47,31 +47,29 @@ export function buildManifest(entries) {
 
 export const render = (manifest) => `${JSON.stringify(manifest, null, 2)}\n`;
 
-// exportedValues lists the value (not type-only) exports of a package index, through the compiler.
+// exportedValues lists the value (not type-only) exports of a package index. It reads the index syntactically
+// (the TypeScript parser, no type resolution), so it gives the same answer before and after the packages are
+// built: `export type { X }` and `export { type X }` are skipped, `export { a } from` and `export const`,
+// `function` and `class` declarations are values. `export *` is refused: list exports explicitly.
 export function exportedValues(indexFile) {
-  const program = ts.createProgram([indexFile], {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX,
-    allowImportingTsExtensions: true,
-    resolveJsonModule: true,
-    skipLibCheck: true,
-    noEmit: true,
-    types: [],
-  });
-  const checker = program.getTypeChecker();
-  const source = program.getSourceFile(indexFile);
-  const module = source && checker.getSymbolAtLocation(source);
-  if (!module) throw new Error(`cannot read exports of ${indexFile}`);
-  return checker
-    .getExportsOfModule(module)
-    .filter((symbol) => {
-      const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
-      return (target.flags & ts.SymbolFlags.Value) !== 0;
-    })
-    .map((symbol) => symbol.getName())
-    .sort();
+  const source = ts.createSourceFile(indexFile, readFileSync(indexFile, 'utf8'), ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS);
+  const names = [];
+  for (const node of source.statements) {
+    if (ts.isExportDeclaration(node)) {
+      if (!node.exportClause) throw new Error(`${indexFile}: \`export *\` hides exports from the manifest; list them explicitly`);
+      if (node.isTypeOnly || !ts.isNamedExports(node.exportClause)) continue;
+      for (const element of node.exportClause.elements) if (!element.isTypeOnly) names.push(element.name.text);
+    } else if (ts.isVariableStatement(node) && node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) {
+      for (const declaration of node.declarationList.declarations) if (ts.isIdentifier(declaration.name)) names.push(declaration.name.text);
+    } else if (
+      (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isEnumDeclaration(node)) &&
+      node.name &&
+      node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+    ) {
+      names.push(node.name.text);
+    }
+  }
+  return names.sort();
 }
 
 function installedPackage(root, name) {
