@@ -39,8 +39,27 @@
     ],
     "screenReader": "none"
   },
-  "stories": [],
+  "stories": [
+    "packages/web/src/ui/IconButton.stories.tsx"
+  ],
   "tests": [
     "packages/web/src/ui/kit.test.tsx"
-  ]
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "IconButton has no pending state; use ActionButton for a pending action."
+    },
+    "empty": {
+      "na": "An icon button always has an icon and a label."
+    },
+    "error": {
+      "na": "An icon button has no error state."
+    },
+    "longText": "LongLabel",
+    "dense": {
+      "na": "The 34 px target is fixed so touch targets stay usable."
+    }
+  }
 }

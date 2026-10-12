@@ -40,8 +40,23 @@
     ],
     "screenReader": "none"
   },
-  "stories": [],
+  "stories": [
+    "packages/web/src/ui/Button.stories.tsx"
+  ],
   "tests": [
     "packages/web/src/ui/kit.test.tsx"
-  ]
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "Button has no pending state; use ActionButton for a pending action."
+    },
+    "empty": {
+      "na": "A button always has a label; there is no empty state."
+    },
+    "error": "Danger",
+    "longText": "LongLabel",
+    "dense": "Small"
+  }
 }

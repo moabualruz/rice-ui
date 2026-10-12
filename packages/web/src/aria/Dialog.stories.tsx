@@ -27,3 +27,25 @@ export const Confirm: Story = {
     ),
   },
 };
+export const DisabledTrigger: Story = { args: { trigger: <ActionButton isDisabled>Open dialog</ActionButton> } };
+export const LongText: Story = {
+  args: {
+    defaultOpen: true,
+    title: 'Retire every generation that was built from the deleted source and still has linked bindings in other products',
+    children: 'The generations below are removed together with their derived indexes and their lineage records. '.repeat(40),
+  },
+};
+export const Dense: Story = {
+  args: {
+    defaultOpen: true,
+    title: 'Impact of the change',
+    children: (
+      <ul>
+        {Array.from({ length: 60 }, (_, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a static demo list
+          <li key={i}>{`generation-${i + 1}`}</li>
+        ))}
+      </ul>
+    ),
+  },
+};

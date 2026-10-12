@@ -39,6 +39,32 @@
         "scope": { "enum": ["runtime", "dev"], "description": "dev: used only by tests or tooling, not shipped to consumers" }
       }
     },
+    "storyConvention": {
+      "oneOf": [
+        { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$", "description": "the exported story that covers this case" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["na"],
+          "properties": { "na": { "type": "string", "minLength": 12, "description": "why the case does not apply to this component" } }
+        }
+      ]
+    },
+    "storyConventions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "disabled", "loading", "empty", "error", "longText", "dense"],
+      "properties": {
+        "default": { "$ref": "#/$defs/storyConvention" },
+        "disabled": { "$ref": "#/$defs/storyConvention" },
+        "loading": { "$ref": "#/$defs/storyConvention" },
+        "empty": { "$ref": "#/$defs/storyConvention" },
+        "error": { "$ref": "#/$defs/storyConvention" },
+        "longText": { "$ref": "#/$defs/storyConvention" },
+        "dense": { "$ref": "#/$defs/storyConvention" }
+      },
+      "description": "The seven story cases every web component covers (ticket 10): default, disabled, loading, empty, error, long text and dense. Each names an exported story of this entry or states why the case does not apply."
+    },
     "entry": {
       "type": "object",
       "additionalProperties": false,
@@ -83,7 +109,8 @@
           }
         },
         "stories": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$" } },
-        "tests": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$" } }
+        "tests": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$" } },
+        "storyConventions": { "$ref": "#/$defs/storyConventions" }
       }
     }
   }

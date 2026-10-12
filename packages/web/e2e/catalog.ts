@@ -1,0 +1,66 @@
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import type { APIRequestContext, Page } from '@playwright/test';
+
+// Shared helpers of the catalog gate. Stories are read from Storybook's index.json, never from a hand list, so
+// a new story is covered with no spec edit.
+export type Entry = { id: string; type: string; title: string; name: string; tags?: string[] };
+
+export const THEMES = ['observatory', 'atelier', 'terminal'] as const;
+export const MODES = ['dark', 'light'] as const;
+// 320 is the WCAG 1.4.10 reflow width, 768 a tablet portrait, 1280 a desktop.
+export const WIDTHS = [320, 768, 1280] as const;
+
+export async function loadIndex(request: APIRequestContext): Promise<Entry[]> {
+  const index = (await (await request.get('/index.json')).json()) as { entries: Record<string, Entry> };
+  return Object.values(index.entries);
+}
+
+// stories returns every story of the catalog; a story tagged `negative` (the gate's own negative control)
+// is excluded unless asked for, because it is built to fail.
+export async function stories(request: APIRequestContext, { negative = false }: { negative?: boolean } = {}): Promise<Entry[]> {
+  const all = (await loadIndex(request)).filter((e) => e.type === 'story');
+  return all.filter((e) => Boolean(e.tags?.includes('negative')) === negative);
+}
+
+export async function openStory(page: Page, id: string, theme: string = THEMES[0], mode: string = MODES[0]) {
+  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`);
+  await page.waitForSelector('body.sb-show-main');
+  await page.waitForLoadState('networkidle');
+  await page
+    .locator('html')
+    .and(page.locator(`[data-theme="${theme}"][data-mode="${mode}"]`))
+    .waitFor({ state: 'attached' });
+}
+
+// switchMode flips the theme and mode attributes the preview decorator sets from the globals, without a reload.
+// Motion is reduced in the axe run, so no color transition is mid-flight when the contrast is measured.
+export async function switchMode(page: Page, theme: string, mode: string) {
+  await page.evaluate(
+    ([th, m]) => {
+      document.documentElement.dataset.theme = th;
+      document.documentElement.dataset.mode = m;
+    },
+    [theme, mode],
+  );
+  await page.locator(`html[data-theme="${theme}"][data-mode="${mode}"]`).waitFor({ state: 'attached' });
+}
+
+// The only retry the gate allows: axe-core throws this when two analyses overlap on a loaded host.
+const AXE_RACE = 'Axe is already running';
+
+export const RETRY_LOG = process.env.AXE_RETRY_LOG ?? 'test-results/axe-retries.jsonl';
+
+// withAxeRetry runs fn and retries it once, only when it fails with the known race. Every retry is appended to
+// RETRY_LOG (read by the CI job summary); any other error is rethrown at once.
+export async function withAxeRetry<T>(label: string, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!message.includes(AXE_RACE)) throw error;
+    mkdirSync(dirname(RETRY_LOG), { recursive: true });
+    appendFileSync(RETRY_LOG, `${JSON.stringify({ label, at: new Date().toISOString() })}\n`);
+    return await fn();
+  }
+}

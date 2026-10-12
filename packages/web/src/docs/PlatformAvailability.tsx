@@ -48,7 +48,9 @@ const shortPackage = (name: string) => name.replace('@moabualruz/rice-ui-', '');
 
 export function PlatformAvailability({ entries = manifest.components as Entry[] }: { entries?: Entry[] }) {
   return (
-    <div {...stylex.props(s.wrap)}>
+    // A scrollable region must be keyboard reachable (axe scrollable-region-focusable) and named.
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: the focusable stop is what lets a keyboard user scroll this region
+    <section {...stylex.props(s.wrap)} aria-label="Platform availability table" tabIndex={0}>
       <table {...stylex.props(s.table)}>
         {/* convention-ok: catalog documentation page, English only, not exported from the package */}
         <caption {...stylex.props(s.caption)}>Platform availability of every exported component. Source: components.json, built from the per-component metadata files.</caption>
@@ -83,6 +85,6 @@ export function PlatformAvailability({ entries = manifest.components as Entry[] 
           ))}
         </tbody>
       </table>
-    </div>
+    </section>
   );
 }

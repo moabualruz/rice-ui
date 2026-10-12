@@ -70,10 +70,70 @@ jobs:
         run: npm run test:coverage
 
   catalog:
-    # Storybook 10 catalog build, then axe-core in Chromium over every story in every theme and mode.
+    # Storybook 10 catalog build, then the full gate in Chromium over every story the catalog index lists: axe-core in
+    # 3 themes x 2 modes at 320, 768 and 1280 px, keyboard specs, reflow and 200 percent zoom, target size, forced colors
+    # and reduced motion. Sharded in three so the job stays well under the 15 minute budget; the elapsed time of every
+    # shard and the count of axe-race retries are written to the job summary.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, linux, x64, generic]
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { shard: 1, port: 6011 }
+          - { shard: 2, port: 6012 }
+          - { shard: 3, port: 6013 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Start the shard clock
+        shell: bash
+        run: echo "CATALOG_T0=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Prepare Node 24 and install
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+          source "$NVM_DIR/nvm.sh"
+          nvm install 24.18.0
+          nvm use 24.18.0
+          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
+          npm ci
+      - name: Build the catalog
+        shell: bash
+        run: npm run build-storybook -w @moabualruz/rice-ui-web
+      - name: Install Chromium (user space) and run the catalog gate (shard ${{ matrix.shard }} of 3)
+        shell: bash
+        env:
+          CATALOG_PORT: ${{ matrix.port }}
+          AXE_RETRY_LOG: ${{ github.workspace }}/packages/web/test-results/axe-retries.jsonl
+        run: |
+          set -euo pipefail
+          cd packages/web
+          npx playwright install chromium
+          CI=1 npx playwright test --shard=${{ matrix.shard }}/3
+      - name: Job summary (elapsed time, axe-race retries)
+        if: always()
+        shell: bash
+        run: |
+          elapsed=$(( $(date +%s) - CATALOG_T0 ))
+          retries=0
+          log=packages/web/test-results/axe-retries.jsonl
+          if [ -f "$log" ]; then retries=$(wc -l < "$log" | tr -d ' '); fi
+          {
+            echo "### Catalog gate, shard ${{ matrix.shard }} of 3"
+            echo "- elapsed: ${elapsed} s (budget 900 s per job before further sharding)"
+            echo "- axe 'Axe is already running' retries: ${retries}"
+            if [ -f "$log" ]; then sed 's/^/  - /' "$log"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  catalog-negative:
+    # The negative control: the story tagged `negative` (a control with no accessible name) is run alone. The run must
+    # FAIL and the failure must name axe's button-name rule; the job passes only then. A catalog gate that cannot fail
+    # is not a gate.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, generic]
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Prepare Node 24 and install
@@ -89,13 +149,22 @@ jobs:
       - name: Build the catalog
         shell: bash
         run: npm run build-storybook -w @moabualruz/rice-ui-web
-      - name: Install Chromium (user space) and run the catalog accessibility specs
+      - name: The negative control must fail on button-name
         shell: bash
+        env:
+          CATALOG_PORT: 6014
         run: |
-          set -euo pipefail
+          set -uo pipefail
           cd packages/web
           npx playwright install chromium
-          CI=1 npx playwright test
+          log="$RUNNER_TEMP/negative-control.log"
+          CI=1 AXE_NEGATIVE=1 npx playwright test e2e/negative-control.spec.ts >"$log" 2>&1
+          rc=$?
+          cat "$log"
+          if [ "$rc" -eq 0 ]; then echo "FAIL: the negative control passed, so the gate cannot fail"; exit 1; fi
+          if ! grep -q "button-name" "$log"; then echo "FAIL: the run failed, but not on axe's button-name rule"; exit 1; fi
+          echo "negative control failed on button-name as required (playwright exit $rc)"
+          echo "### Negative control: failed on button-name as required" >> "$GITHUB_STEP_SUMMARY"
 
   desktop-linux:
     # The Tauri 2 shell around the catalog build, compiled on the Linux runner (webkit2gtk-4.1 is on the host).

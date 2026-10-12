@@ -60,5 +60,20 @@
   ],
   "tests": [
     "packages/web/src/aria/Dialog.test.tsx"
-  ]
+  ],
+  "storyConventions": {
+    "default": "Open",
+    "disabled": "DisabledTrigger",
+    "loading": {
+      "na": "A dialog opens with its content; a busy action is the Pending state of ActionButton."
+    },
+    "empty": {
+      "na": "A dialog always has a title and body; there is no empty state."
+    },
+    "error": {
+      "na": "A dialog shows a failure with the Failed component in its body."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
 }

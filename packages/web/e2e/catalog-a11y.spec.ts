@@ -1,39 +1,54 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { loadIndex, MODES, openStory, stories, switchMode, THEMES, WIDTHS, withAxeRetry } from './catalog';
 
-// Every story of the built Storybook catalog, in a real Chromium, in every theme and both modes, checked by
-// axe-core including color contrast (which jsdom cannot measure).
-type Entry = { id: string; type: string; title: string; name: string };
-const THEMES = ['observatory', 'atelier', 'terminal'];
-const MODES = ['dark', 'light'];
+// Every story of the built Storybook catalog, in a real Chromium, in 3 themes x 2 modes at 320, 768 and 1280 px,
+// checked by axe-core including color contrast (which jsdom cannot measure). The story list is the catalog's
+// index.json. Page-level rules (main landmark, h1, regions) do not apply to an isolated component.
+const PAGE_RULES = ['landmark-one-main', 'page-has-heading-one', 'region'];
 
-test('the catalog lists the three accessible components and the platform availability page', async ({ request }) => {
-  const index = (await (await request.get('/index.json')).json()) as { entries: Record<string, Entry> };
-  const titles = new Set(Object.values(index.entries).map((e) => e.title));
-  expect([...titles].sort()).toEqual(['Aria/ActionButton', 'Aria/DataTable', 'Aria/Dialog', 'Docs/Platform availability']);
+test('the catalog is enumerated from index.json: components, docs and a tagged negative control', async ({ request }) => {
+  const all = await loadIndex(request);
+  const titles = new Set(all.map((e) => e.title));
+  for (const title of ['Aria/ActionButton', 'Aria/DataTable', 'Aria/Dialog', 'Docs/Platform availability', 'Kit/Badge', 'Charts/LineChart'])
+    expect(titles.has(title), title).toBe(true);
+  const negatives = all.filter((e) => e.tags?.includes('negative'));
+  expect(negatives.map((e) => e.id)).toEqual(['docs-negative-control--unnamed-button']);
+  expect((await stories(request)).length).toBeGreaterThanOrEqual(80);
 });
 
-for (const theme of THEMES) {
-  for (const mode of MODES) {
-    test(`axe finds no violations in any story: ${theme} ${mode}`, async ({ page, request }) => {
-      const index = (await (await request.get('/index.json')).json()) as { entries: Record<string, Entry> };
-      const stories = Object.values(index.entries).filter((e) => e.type === 'story');
-      expect(stories.length).toBeGreaterThanOrEqual(12);
+for (const width of WIDTHS) {
+  for (const theme of THEMES) {
+    test(`axe finds no violations in any story: ${theme}, both modes, ${width}px`, async ({ page, request }) => {
+      test.setTimeout(240_000);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize({ width, height: 800 });
       const failures: string[] = [];
-      for (const s of stories) {
-        await page.goto(`/iframe.html?id=${s.id}&viewMode=story&globals=theme:${theme};mode:${mode}`);
-        await page.waitForSelector('body.sb-show-main');
-        await page.waitForLoadState('networkidle');
-        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
-        // Page-level rules (main landmark, h1, regions) do not apply to an isolated component. The whole page: a modal story renders in a portal outside #storybook-root.
-        const result = await new AxeBuilder({ page }).disableRules(['landmark-one-main', 'page-has-heading-one', 'region']).analyze();
-        for (const v of result.violations) failures.push(`${s.id}: ${v.id} ${v.help} (${v.nodes.length})`);
+      for (const s of await stories(request)) {
+        await openStory(page, s.id, theme, MODES[0]);
+        for (const mode of MODES) {
+          if (mode !== MODES[0]) await switchMode(page, theme, mode);
+          // The whole page, not #storybook-root: a modal story renders in a portal outside it.
+          const result = await withAxeRetry(`${s.id} ${theme} ${mode} ${width}`, () => new AxeBuilder({ page }).disableRules(PAGE_RULES).analyze());
+          for (const v of result.violations) {
+            if (v.impact === 'serious' || v.impact === 'critical') failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} ${v.help} (${v.nodes.length})`);
+            else failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} (${v.impact}) ${v.help} (${v.nodes.length})`);
+          }
+        }
       }
       expect(failures).toEqual([]);
     });
   }
 }
+
+// The negative control, proven from inside the passing run: axe MUST report the unnamed control. The separate
+// job (negative-control.spec.ts) proves the same thing the other way, by failing.
+test('axe reports the negative control story (the gate can fail)', async ({ page }) => {
+  await openStory(page, 'docs-negative-control--unnamed-button');
+  const result = await withAxeRetry('negative', () => new AxeBuilder({ page }).disableRules(PAGE_RULES).analyze());
+  const rule = result.violations.find((v) => v.id === 'button-name');
+  expect(rule?.impact).toBe('critical');
+});
 
 // Screenshots for docs/prototype-evidence, taken only when EVIDENCE_DIR is set.
 test('evidence screenshots', async ({ page }) => {
@@ -45,8 +60,7 @@ test('evidence screenshots', async ({ page }) => {
   ];
   await page.setViewportSize({ width: 720, height: 420 });
   for (const [id, name] of shots) {
-    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:observatory;mode:dark`);
-    await page.waitForSelector('body.sb-show-main');
+    await openStory(page, id);
     await page.screenshot({ path: `${process.env.EVIDENCE_DIR}/${name}.png` });
   }
 });

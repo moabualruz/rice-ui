@@ -333,7 +333,20 @@
       ],
       "tests": [
         "packages/web/src/aria/ActionButton.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": "Pending",
+        "empty": {
+          "na": "A button always has a label; there is no empty state."
+        },
+        "error": {
+          "na": "A button has no error state; the destructive look is the Danger variant."
+        },
+        "longText": "LongLabel",
+        "dense": "Small"
+      }
     },
     {
       "name": "Badge",
@@ -373,10 +386,27 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Badge.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A badge is not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": "Danger",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
     },
     {
       "name": "BarChart",
@@ -417,11 +447,28 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/BarChart.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/charts.test.tsx",
         "packages/web/src/ui/plots.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A chart is a read-only graphic with no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": "NoData",
+        "error": {
+          "na": "The component has no error state of its own; a failure is shown by the Failed component."
+        },
+        "longText": "LongLabels",
+        "dense": "Dense"
+      }
     },
     {
       "name": "Button",
@@ -465,10 +512,25 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Button.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "Button has no pending state; use ActionButton for a pending action."
+        },
+        "empty": {
+          "na": "A button always has a label; there is no empty state."
+        },
+        "error": "Danger",
+        "longText": "LongLabel",
+        "dense": "Small"
+      }
     },
     {
       "name": "ChartHelpers",
@@ -581,7 +643,22 @@
       ],
       "tests": [
         "packages/web/src/aria/DataTable.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A table is read-only content; a row has no disabled state."
+        },
+        "loading": {
+          "na": "Loading rows are the Skeleton component until ticket 18 adds a loading table state."
+        },
+        "empty": "Empty",
+        "error": {
+          "na": "A failed request renders the Failed component instead of the table."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
     },
     {
       "name": "Dialog",
@@ -645,7 +722,22 @@
       ],
       "tests": [
         "packages/web/src/aria/Dialog.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Open",
+        "disabled": "DisabledTrigger",
+        "loading": {
+          "na": "A dialog opens with its content; a busy action is the Pending state of ActionButton."
+        },
+        "empty": {
+          "na": "A dialog always has a title and body; there is no empty state."
+        },
+        "error": {
+          "na": "A dialog shows a failure with the Failed component in its body."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
     },
     {
       "name": "Empty",
@@ -685,10 +777,27 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Empty.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": "Default",
+        "error": "ErrorState",
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
     },
     {
       "name": "Failed",
@@ -730,10 +839,29 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Failed.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": "Default",
+        "longText": "LongError",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
     },
     {
       "name": "Gauge",
@@ -774,11 +902,26 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Gauge.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/charts.test.tsx",
         "packages/web/src/ui/plots.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A chart is a read-only graphic with no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": "Unreported",
+        "error": "AtLimit",
+        "longText": "LongLabel",
+        "dense": "Sizes"
+      }
     },
     {
       "name": "Hints",
@@ -818,10 +961,29 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Hints.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": {
+          "na": "Hints are static help text with no error state."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
     },
     {
       "name": "Icon",
@@ -862,10 +1024,31 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Icon.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A decorative symbol is not interactive."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": {
+          "na": "The component has no error state of its own; a failure is shown by the Failed component."
+        },
+        "longText": {
+          "na": "An icon carries no text."
+        },
+        "dense": "Sizes"
+      }
     },
     {
       "name": "IconButton",
@@ -908,10 +1091,29 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/IconButton.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "IconButton has no pending state; use ActionButton for a pending action."
+        },
+        "empty": {
+          "na": "An icon button always has an icon and a label."
+        },
+        "error": {
+          "na": "An icon button has no error state."
+        },
+        "longText": "LongLabel",
+        "dense": {
+          "na": "The 34 px target is fixed so touch targets stay usable."
+        }
+      }
     },
     {
       "name": "Kbd",
@@ -951,10 +1153,31 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Kbd.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": {
+          "na": "The component has no error state of its own; a failure is shown by the Failed component."
+        },
+        "longText": "LongKeyName",
+        "dense": {
+          "na": "A key cap has one size; Hints shows many."
+        }
+      }
     },
     {
       "name": "Legend",
@@ -996,10 +1219,29 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Legend.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": {
+          "na": "The component has no error state of its own; a failure is shown by the Failed component."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
     },
     {
       "name": "LineChart",
@@ -1041,11 +1283,28 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/LineChart.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/charts.test.tsx",
         "packages/web/src/ui/plots.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A chart is a read-only graphic with no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": "NoData",
+        "error": {
+          "na": "The component has no error state of its own; a failure is shown by the Failed component."
+        },
+        "longText": "LongLabels",
+        "dense": "Dense"
+      }
     },
     {
       "name": "Meter",
@@ -1086,11 +1345,26 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Meter.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/charts.test.tsx",
         "packages/web/src/ui/plots.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A chart is a read-only graphic with no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "AtLimit",
+        "longText": "LongLabel",
+        "dense": "Dense"
+      }
     },
     {
       "name": "Seg",
@@ -1133,10 +1407,29 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Seg.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Seg offers no disabled option; a product omits an option it cannot offer."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": {
+          "na": "The component has no error state of its own; a failure is shown by the Failed component."
+        },
+        "longText": "LongLabels",
+        "dense": "Dense"
+      }
     },
     {
       "name": "Skeleton",
@@ -1176,10 +1469,27 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Skeleton.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": "Loading",
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": {
+          "na": "The component has no error state of its own; a failure is shown by the Failed component."
+        },
+        "longText": "LongLabel",
+        "dense": "Dense"
+      }
     },
     {
       "name": "Spark",
@@ -1220,11 +1530,30 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Spark.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/charts.test.tsx",
         "packages/web/src/ui/plots.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A chart is a read-only graphic with no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": "NoData",
+        "error": {
+          "na": "The component has no error state of its own; a failure is shown by the Failed component."
+        },
+        "longText": {
+          "na": "The component shows no free text."
+        },
+        "dense": "Dense"
+      }
     },
     {
       "name": "Status",
@@ -1264,10 +1593,27 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/Status.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": "Danger",
+        "longText": "LongReason",
+        "dense": "Dense"
+      }
     },
     {
       "name": "Styles",
@@ -1388,10 +1734,31 @@
         ],
         "screenReader": "none"
       },
-      "stories": [],
+      "stories": [
+        "packages/web/src/ui/ViewHead.stories.tsx"
+      ],
       "tests": [
         "packages/web/src/ui/kit.test.tsx"
-      ]
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": {
+          "na": "The component has no error state of its own; a failure is shown by the Failed component."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
     }
   ]
 }

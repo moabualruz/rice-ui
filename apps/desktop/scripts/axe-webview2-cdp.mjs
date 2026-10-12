@@ -21,7 +21,11 @@ const axeSource = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), '
 const axeVersion = JSON.parse(readFileSync(join(root, 'node_modules/axe-core/package.json'), 'utf8')).version;
 const playwrightVersion = JSON.parse(readFileSync(join(root, 'node_modules/playwright-core/package.json'), 'utf8')).version;
 const index = JSON.parse(readFileSync(join(root, 'packages/web/storybook-static/index.json'), 'utf8'));
-const stories = Object.values(index.entries).filter((e) => e.type === 'story');
+// The webview run covers the React Aria primitives and the docs page, where an engine difference matters; the
+// Chromium run (packages/web/e2e) covers every story. A story tagged `negative` is built to fail and is skipped.
+const stories = Object.values(index.entries).filter(
+  (e) => e.type === 'story' && !e.tags?.includes('negative') && (e.title.startsWith('Aria/') || e.title.startsWith('Docs/Platform')),
+);
 const THEMES = ['observatory', 'atelier', 'terminal'];
 const MODES = ['dark', 'light'];
 const DISABLED = ['landmark-one-main', 'page-has-heading-one', 'region'];

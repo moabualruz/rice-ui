@@ -61,6 +61,7 @@ job) fails when an exported value symbol of the web or native index has no entry
 missing, a base library's installed version or license differs from the entry or falls outside the
 allow-list (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, OFL-1.1; MPL-2.0 only for dev-scope axe-core),
 platform claims contradict the package, or the committed `components.json` drifted.
+Every web component entry also carries `storyConventions` (default, disabled, loading, empty, error, longText, dense: an exported story of the entry or a stated n/a); the check reads the story files. The Playwright catalog gate (axe at three widths in 3 themes x 2 modes, keyboard, reflow and zoom, target size, forced colors, reduced motion, and the `negative` control) reads `index.json`, so a new story is covered with no spec edit; see `docs/accessibility-gate.md`.
 `npm run check:conventions` scans the web and native sources for color literals, `dangerouslySetInnerHTML`,
 physical style properties and hard-coded user-visible strings (a heuristic; limits in the script header; an
 exemption is `convention-ok: <reason>` on or above the line). Icon-only controls require a name by type

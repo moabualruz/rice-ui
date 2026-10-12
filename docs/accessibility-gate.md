@@ -1,0 +1,134 @@
+# Web catalog and the accessibility gate
+
+Ticket rice-ui-v1/10. This is the recipe a product copies to get the same catalog gate, plus the Biome rule list and the
+WCAG 2.2 AA manual checklist.
+
+## What runs and where
+
+The Storybook 10 catalog (`packages/web`, `npm run build-storybook -w @moabualruz/rice-ui-web`) is the unit under test. The
+Playwright specs in `packages/web/e2e/` open the built catalog in Chromium and read `storybook-static/index.json` for the story
+list, so a new story is covered with no spec edit.
+
+| Spec | What it proves | Stories |
+| --- | --- | --- |
+| `catalog-a11y.spec.ts` | axe-core 4.14.0 through `@axe-core/playwright` 4.13.0 (color contrast on) finds nothing in 3 themes x 2 modes at 320, 768 and 1280 px; the catalog index is enumerated; the negative control is reported | all |
+| `negative-control.spec.ts` | the unnamed control FAILS under `AXE_NEGATIVE=1` (CI job `catalog-negative`) | the `negative` story |
+| `keyboard.spec.ts` | Button, Dialog and DataTable keyboard behavior at 1280 px and at 640 px with a device scale factor of 2 (200 percent zoom) | Sequence, Closed, Confirm, Default (DataTable) |
+| `reflow.spec.ts` | no horizontal page scroll at 320 px and at 200 percent zoom; any scroll region is named and keyboard reachable | all |
+| `target-size.spec.ts` | every focus stop is at least 24 by 24 CSS px (WCAG 2.5.8) at 360 px | all |
+| `forced-colors.spec.ts` | focus ring, border and token mapping under `forced-colors: active`, Button, Dialog, DataTable | three components |
+| `modes-all-stories.spec.ts` | reduced motion: no transition, animation or running animation in any story; forced colors: every focus stop has a solid outline of at least 2 px in `Highlight` | all |
+
+Run locally: `npm run build-storybook -w @moabualruz/rice-ui-web && cd packages/web && CI=1 npx playwright test`. Set
+`CATALOG_PORT` when two runs share a host. `AXE_RETRY_LOG` names the file that counts axe-race retries.
+
+### Axe
+
+The axe spec reduces motion before it measures (no color transition can be mid-flight when contrast is read), loads each story
+once per theme and width, and flips the mode by setting `data-mode` on `html`, the same attributes the preview decorator sets from
+the Storybook globals. Page level rules that cannot apply to one isolated component are off (`landmark-one-main`,
+`page-has-heading-one`, `region`). Every violation fails the test, whatever its impact, which is stricter than the
+serious-or-critical bar of the ticket.
+
+The only retry is `withAxeRetry` in `e2e/catalog.ts`: it retries once, and only when axe throws `Axe is already running` (two
+analyses overlapping on a loaded host). Each retry is appended to `AXE_RETRY_LOG` and the CI job summary prints the count.
+Playwright's own `retries` is 0.
+
+### Negative control pattern
+
+`src/docs/NegativeControl.stories.tsx` renders `<button type="button" />` with the tag `negative`. Helpers skip stories with that
+tag, so it never breaks the passing run. Two proofs keep the gate honest:
+
+1. inside the passing run, `axe reports the negative control story` asserts that axe reports `button-name` at impact critical;
+2. the `catalog-negative` job runs `negative-control.spec.ts` with `AXE_NEGATIVE=1`, which expects zero violations, so it must
+   fail. The job passes only when Playwright exits non-zero AND its output names `button-name`.
+
+A product copies the story, the tag filter in `e2e/catalog.ts` and the job.
+
+### Recipe for a product
+
+1. Storybook 10 with `@storybook/react-vite`; StyleX has no Storybook plugin, so reuse `@stylexjs/unplugin` in `viteFinal`
+   (`packages/web/.storybook/main.ts`). The preview imports the token CSS and sets `data-theme` and `data-mode` from globals.
+2. Copy `packages/web/e2e/catalog.ts`, the specs above, `scripts/serve-static.mjs` and `playwright.config.ts` (port from
+   `CATALOG_PORT`, `retries: 0`, two workers in CI).
+3. Copy the `catalog` job (three shards, each with its own port, a job summary step) and the `catalog-negative` job from
+   `.github/workflows/ci.yml`. `runs-on: [self-hosted, linux, x64, generic]`.
+4. Add `storyConventions` to each manifest entry (see below) and run `npm run check:manifest` in CI.
+
+### Story conventions
+
+Every web component manifest entry lists its story files and a `storyConventions` object with seven cases: `default`,
+`disabled`, `loading`, `empty`, `error`, `longText`, `dense`. Each case names an exported story of the entry or states `{ "na":
+"reason" }`. `node scripts/manifest.mjs check` reads the story files with the TypeScript parser and fails when a named story is
+not exported, when `default` is n/a, when the object or the story file is missing, or when an n/a reason is shorter than twelve
+characters.
+
+## Catalog job duration
+
+Local, this MacBook, 2 Playwright workers, 89 stories before the negative control: axe 8.3 min for the nine width and theme
+tests, keyboard 5 s, reflow 2.0 min, forced colors plus reduced motion 2.0 min, target size 1.0 min. The CI job is split into three
+shards because the sum is close to the 15 minute budget. The elapsed time of each shard is written to the job summary; the
+measured CI figures are in the ticket evidence.
+
+## Biome accessibility rules in force
+
+`biome.json` enables the `recommended` preset and, explicitly, `a11y.preset: recommended`. `npx biome rage --linter` (Biome 2.5.15)
+lists 37 enabled `a11y` rules:
+
+noAccessKey, noAmbiguousAnchorText, noAriaHiddenOnFocusable, noAriaUnsupportedElements, noAutofocus, noDistractingElements,
+noHeaderScope, noInteractiveElementToNoninteractiveRole, noLabelWithoutControl, noNoninteractiveElementToInteractiveRole,
+noNoninteractiveTabindex, noPositiveTabindex, noRedundantAlt, noRedundantRoles, noStaticElementInteractions, noSvgWithoutTitle,
+useAltText, useAnchorContent, useAriaActivedescendantWithTabindex, useAriaPropsForRole, useAriaPropsSupportedByRole,
+useButtonType, useFocusableInteractive, useGenericFontNames, useHeadingContent, useHtmlLang, useIframeTitle,
+useKeyWithClickEvents, useKeyWithMouseEvents, useMediaCaption, useSemanticElements, useValidAnchor, useValidAriaProps,
+useValidAriaRole, useValidAriaValues, useValidAutocomplete, useValidLang.
+
+Limits: these rules read JSX and HTML, not rendered output, so they cannot see contrast, focus order, names assembled at runtime
+or React Native props (`accessibilityLabel`, `accessibilityRole` and the like are not checked by Biome). The rendered checks are
+the specs above on web and the screen reader harness (`apps/native-playground/a11y/`) on native. Where a rule must be silenced
+the line carries a `biome-ignore` with the reason (for example `noNoninteractiveTabindex` on a scrollable region, whose
+focus stop is what makes it keyboard reachable).
+
+## WCAG 2.2 AA manual checklist
+
+Template. Copy the table for a new component, fill each cell with PASS, FAIL, N/A or NOT CHECKED and the evidence, and keep it
+next to the component. "Auto" means a spec in this repository measures it on every story; "manual" means a person checked it
+and wrote how.
+
+| Criterion | What to check | Method |
+| --- | --- | --- |
+| 1.4.10 Reflow | at 320 px and 200 percent zoom there is no two-direction scroll; wide content sits in a named scroll region with a keyboard stop | auto: `reflow.spec.ts` |
+| 2.5.8 Target size (minimum) | every pointer target is at least 24 by 24 CSS px | auto: `target-size.spec.ts` |
+| 3.2.6 Consistent help | a help mechanism, if any, is in the same relative place on every page | manual |
+| 2.5.7 Dragging movements | every drag has a single-pointer alternative (a press, a menu, a keyboard path) | manual |
+| 4.1.3 Status messages | a change the user needs to know about is exposed without moving focus (live region or a state attribute a screen reader announces) | manual, then screen reader run |
+| 2.4.11 Focus not obscured (minimum) | the focused element is not hidden by sticky or fixed content | manual: Tab through at 200 percent zoom |
+| 2.4.7 and 1.4.11 Focus visible, non-text contrast | a focus indicator of at least 2 px in a color with 3:1 against its surface, and in forced colors | auto: `forced-colors.spec.ts`, `modes-all-stories.spec.ts`, the token contrast gate |
+| 1.4.3 Contrast (minimum) | text at 4.5:1 in 3 themes x 2 modes | auto: axe in `catalog-a11y.spec.ts`, token contrast gate |
+| 2.1.1 and 2.1.2 Keyboard, no keyboard trap | everything works from the keyboard and focus can leave | auto: `keyboard.spec.ts` |
+| 4.1.2 Name, role, value | every control has a role, a name and its state | auto: axe, Testing Library role queries |
+| 3.3.7 and 3.3.8 Redundant entry, accessible authentication | no repeated entry, no cognitive test | manual |
+| 1.4.12 Text spacing | content survives the line, paragraph, letter and word spacing overrides | manual |
+
+### Filled in: ActionButton, Dialog, DataTable
+
+Checked 2026-10-12 by the implementer against the built catalog at the commit named in the ticket evidence. "Auto" results
+are the green specs of that commit.
+
+| Criterion | ActionButton | Dialog | DataTable |
+| --- | --- | --- | --- |
+| 1.4.10 Reflow | PASS (auto). A long label wraps instead of growing the page (`LongLabel` story at 320 px and 200 percent zoom) | PASS (auto). The modal scrolls inside the viewport; `LongText` and `Dense` stories | PASS at 320 px with four columns (auto). The component does not yet provide a named scroll region for a table wider than the viewport; ticket 18 owns that |
+| 2.5.8 Target size | PASS (auto). 34 px high, 28 px for `small` | PASS (auto). Its buttons are ActionButton | PASS (auto). Rows and header cells are focus stops of at least 24 px |
+| 3.2.6 Consistent help | N/A. The component offers no help | N/A. No help is offered | N/A. No help is offered |
+| 2.5.7 Dragging | N/A. No drag | N/A. No drag | N/A today. Column resize and reorder arrive in ticket 18 and must ship a press or keyboard alternative |
+| 4.1.3 Status messages | PARTIAL. A pending button is `aria-disabled` and keeps focus; the completion message is the product's to announce | N/A. Opening moves focus into the dialog, which a screen reader announces by role and name | PARTIAL. The sorted column exposes `aria-sort`; a changed row order is not announced through a live region. To be decided in ticket 18 with the screen reader harness |
+| 2.4.11 Focus not obscured | PASS (manual). No fixed or sticky content in the component | PASS (manual). The dialog is the only layer; focus stays inside it | PASS (manual). No sticky header yet; ticket 18 adds one and must repeat this check |
+| 2.4.7 and 1.4.11 Focus | PASS (auto). 2 px outline in the focus token; `Highlight` in forced colors | PASS (auto) | PASS (auto) on header cells and body cells |
+| 1.4.3 Contrast | PASS (auto), 18 theme, mode and width runs | PASS (auto) | PASS (auto) |
+| 2.1.1 and 2.1.2 Keyboard | PASS (auto). Tab order skips the disabled button, Enter and Space activate, Tab leaves | PASS (auto). Enter opens, Tab cycles inside, Escape closes and returns focus to the trigger | PASS (auto). Arrow keys move between rows and cells, Enter and Space sort, Tab leaves |
+| 4.1.2 Name, role, value | PASS (auto). `button`, name from text, `aria-disabled` while pending | PASS (auto). `dialog` or `alertdialog` named by its heading | PASS (auto). `grid` named by `aria-label`, `columnheader`, `rowheader`, `aria-sort` |
+| 3.3.7 and 3.3.8 | N/A | N/A | N/A |
+| 1.4.12 Text spacing | NOT CHECKED | NOT CHECKED | NOT CHECKED |
+
+No screen reader run is claimed for any web component here; the manifest says `screenReader: none` for them. The native
+screen reader evidence is in ticket 01.

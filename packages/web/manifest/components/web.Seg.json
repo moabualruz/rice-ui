@@ -39,8 +39,27 @@
     ],
     "screenReader": "none"
   },
-  "stories": [],
+  "stories": [
+    "packages/web/src/ui/Seg.stories.tsx"
+  ],
   "tests": [
     "packages/web/src/ui/kit.test.tsx"
-  ]
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "Seg offers no disabled option; a product omits an option it cannot offer."
+    },
+    "loading": {
+      "na": "The component has no loading state; a loading view is the Skeleton component."
+    },
+    "empty": {
+      "na": "The component always has content to show; no empty state exists."
+    },
+    "error": {
+      "na": "The component has no error state of its own; a failure is shown by the Failed component."
+    },
+    "longText": "LongLabels",
+    "dense": "Dense"
+  }
 }

@@ -59,5 +59,18 @@
   ],
   "tests": [
     "packages/web/src/aria/ActionButton.test.tsx"
-  ]
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": "Pending",
+    "empty": {
+      "na": "A button always has a label; there is no empty state."
+    },
+    "error": {
+      "na": "A button has no error state; the destructive look is the Danger variant."
+    },
+    "longText": "LongLabel",
+    "dense": "Small"
+  }
 }

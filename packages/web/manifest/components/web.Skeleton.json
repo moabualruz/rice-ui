@@ -36,8 +36,25 @@
     ],
     "screenReader": "none"
   },
-  "stories": [],
+  "stories": [
+    "packages/web/src/ui/Skeleton.stories.tsx"
+  ],
   "tests": [
     "packages/web/src/ui/kit.test.tsx"
-  ]
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "Not interactive, so it has no disabled state."
+    },
+    "loading": "Loading",
+    "empty": {
+      "na": "The component always has content to show; no empty state exists."
+    },
+    "error": {
+      "na": "The component has no error state of its own; a failure is shown by the Failed component."
+    },
+    "longText": "LongLabel",
+    "dense": "Dense"
+  }
 }

@@ -13,7 +13,8 @@ const s = stylex.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: t.sp4,
-    height: '34px',
+    minHeight: '34px',
+    maxWidth: '100%',
     paddingBlock: 0,
     paddingInline: t.sp6,
     borderWidth: 0,
@@ -22,7 +23,8 @@ const s = stylex.create({
     fontSize: 'inherit',
     fontWeight: t.fwEmph,
     letterSpacing: t.trackUi,
-    whiteSpace: 'nowrap',
+    textAlign: 'center',
+    overflowWrap: 'anywhere',
     backgroundColor: t.surface2,
     color: t.fg,
     boxShadow: `inset 0 0 0 1px ${t.borderStrong}`,
@@ -36,12 +38,13 @@ const s = stylex.create({
   pressed: { transform: 'scale(0.97)' },
   focused: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px', outlineColor: t.focus },
   disabled: { opacity: 0.55, cursor: 'not-allowed' },
+  pending: { cursor: 'progress' },
   primary: { backgroundColor: t.accent, color: t.accentFg, boxShadow: 'none' },
   primaryHovered: { backgroundColor: t.accentText },
   ghost: { backgroundColor: 'transparent', color: t.fg2, boxShadow: 'none' },
   ghostHovered: { backgroundColor: t.surface2, color: t.fg },
   danger: { color: t.danger, boxShadow: `inset 0 0 0 1px ${t.danger}` },
-  small: { height: '28px', paddingInline: t.sp5, fontSize: t.fs1 },
+  small: { minHeight: '28px', paddingInline: t.sp5, fontSize: t.fs1 },
 });
 
 export type ActionButtonProps = Omit<AriaButtonProps, 'className' | 'style'> & {
@@ -53,7 +56,7 @@ export function ActionButton({ variant = 'default', small, ...rest }: ActionButt
   return (
     <AriaButton
       {...rest}
-      className={({ isHovered, isPressed, isFocusVisible, isDisabled }) =>
+      className={({ isHovered, isPressed, isFocusVisible, isDisabled, isPending }) =>
         stylex.props(
           s.base,
           variant === 'primary' && s.primary,
@@ -63,7 +66,8 @@ export function ActionButton({ variant = 'default', small, ...rest }: ActionButt
           isHovered && (variant === 'primary' ? s.primaryHovered : variant === 'ghost' ? s.ghostHovered : s.hovered),
           isPressed && s.pressed,
           isFocusVisible && s.focused,
-          isDisabled && s.disabled,
+          isDisabled && !isPending && s.disabled,
+          isPending && s.pending,
         ).className ?? ''
       }
     />

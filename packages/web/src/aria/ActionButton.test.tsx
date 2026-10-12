@@ -63,3 +63,19 @@ test('axe finds no violations', async () => {
   );
   expect(await a11yViolations()).toEqual([]);
 });
+
+test('a pending button does not fire presses and is announced as disabled while keeping focus', async () => {
+  const user = userEvent.setup();
+  const press = vi.fn();
+  render(
+    <ActionButton isPending onPress={press}>
+      Saving
+    </ActionButton>,
+  );
+  const button = screen.getByRole('button', { name: 'Saving' });
+  expect(button).toHaveAttribute('aria-disabled', 'true');
+  await user.click(button);
+  await user.tab();
+  await user.keyboard('{Enter}');
+  expect(press).not.toHaveBeenCalled();
+});

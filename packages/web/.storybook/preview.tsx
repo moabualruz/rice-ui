@@ -1,5 +1,6 @@
 import type { Preview } from '@storybook/react-vite';
 import '@moabualruz/rice-ui-tokens/themes.css';
+import { IconSprite } from '../src/ui/Icon';
 
 const preview: Preview = {
   globalTypes: {
@@ -11,7 +12,12 @@ const preview: Preview = {
     (Story, ctx) => {
       document.documentElement.dataset.theme = ctx.globals.theme;
       document.documentElement.dataset.mode = ctx.globals.mode;
-      return <Story />;
+      return (
+        <>
+          <IconSprite />
+          <Story />
+        </>
+      );
     },
   ],
   parameters: { layout: 'centered', a11y: { test: 'error' } },

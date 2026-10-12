@@ -28,3 +28,13 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const SortedByDuration: Story = { args: { initialSorting: [{ id: 'ms', desc: true }] } };
 export const Empty: Story = { args: { data: [], empty: 'No runs yet' } };
+export const LongText: Story = {
+  args: {
+    data: rows.map((r) => ({ ...r, name: `${r.name} of the release candidate for every connected repository and every linked branch in the workspace` })),
+  },
+};
+export const Dense: Story = {
+  args: {
+    data: Array.from({ length: 60 }, (_, i) => ({ id: `r${i}`, name: `job-${i}`, status: ['success', 'danger', 'info', 'warn'][i % 4], ms: 100 + ((i * 37) % 900) })),
+  },
+};

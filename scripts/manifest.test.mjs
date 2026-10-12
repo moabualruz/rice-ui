@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { buildManifest, checkManifest, exportedValues, loadEntries, OUTPUT_PATH, render } from './manifest.mjs';
+import { buildManifest, checkManifest, exportedValues, loadEntries, OUTPUT_PATH, render, storyExports } from './manifest.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const script = fileURLToPath(new URL('./manifest.mjs', import.meta.url));
@@ -211,4 +211,47 @@ test('the CLI: check passes on this checkout, an unknown command exits 2', () =>
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /manifest: ok \(\d+ entries\)/);
   assert.equal(spawnSync(process.execPath, [script, 'nonsense'], { encoding: 'utf8' }).status, 2);
+});
+
+test('story conventions: every web component names its seven cases, and a missing or unexported story fails', () => {
+  assert.deepEqual(checkManifest(root), []);
+  const without = check((entries) => delete named(entries, 'Badge').storyConventions);
+  assert.ok(
+    without.some((p) => p.includes('needs storyConventions')),
+    without.join('\n'),
+  );
+  const ghost = check((entries) => (named(entries, 'Badge').storyConventions.error = 'NoSuchStory'));
+  assert.ok(
+    ghost.some((p) => p.includes('storyConventions.error names story NoSuchStory')),
+    ghost.join('\n'),
+  );
+  const naDefault = check((entries) => (named(entries, 'Badge').storyConventions.default = { na: 'there is nothing to show by default' }));
+  assert.ok(
+    naDefault.some((p) => p.includes('default must name a story')),
+    naDefault.join('\n'),
+  );
+  const noFile = check((entries) => (named(entries, 'Badge').stories = []));
+  assert.ok(
+    noFile.some((p) => p.includes('needs a story file')),
+    noFile.join('\n'),
+  );
+  const shortReason = check((entries) => (named(entries, 'Badge').storyConventions.disabled = { na: 'no' }));
+  assert.ok(
+    shortReason.some((p) => p.includes('schema')),
+    shortReason.join('\n'),
+  );
+});
+
+test('storyExports reads exported stories and ignores the default meta export', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'stories-'));
+  try {
+    const file = join(dir, 'X.stories.tsx');
+    writeFileSync(
+      file,
+      'const meta = {};\nexport default meta;\nexport const A = {};\nexport const B = {}, C = {};\nconst D = {};\nexport { D };\nexport function notAStory() {}\n',
+    );
+    assert.deepEqual(storyExports(file), ['A', 'B', 'C', 'D']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -37,9 +37,26 @@
     ],
     "screenReader": "none"
   },
-  "stories": [],
+  "stories": [
+    "packages/web/src/ui/BarChart.stories.tsx"
+  ],
   "tests": [
     "packages/web/src/ui/charts.test.tsx",
     "packages/web/src/ui/plots.test.tsx"
-  ]
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "A chart is a read-only graphic with no disabled state."
+    },
+    "loading": {
+      "na": "The component has no loading state; a loading view is the Skeleton component."
+    },
+    "empty": "NoData",
+    "error": {
+      "na": "The component has no error state of its own; a failure is shown by the Failed component."
+    },
+    "longText": "LongLabels",
+    "dense": "Dense"
+  }
 }

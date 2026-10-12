@@ -9,7 +9,9 @@
 //   - an entry does not match the schema, or two entries claim the same symbol;
 //   - an exported value symbol of packages/web/src/index.ts or packages/native/src/index.ts has no entry, or
 //     an entry names a symbol that is not exported (read with the TypeScript compiler API);
-//   - a story, test or evidence path does not exist, or a component has no test;
+//   - a story, test or evidence path does not exist, or a component has no test; a web component lacks a
+//     story file or storyConventions (the seven cases default, disabled, loading, empty, error, longText and
+//     dense, each an exported story of the entry or a stated n/a), or a named story is not exported;
 //   - a base library is not installed at the declared version, or its installed license differs from the
 //     declared one or is outside the allow-list (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, OFL-1.1;
 //     MPL-2.0 only for a dev-scope library such as axe-core);
@@ -72,6 +74,23 @@ export function exportedValues(indexFile) {
   return names.sort();
 }
 
+// storyExports lists the names a story file exports (const, function or class declarations and named export
+// lists), read syntactically like the package indexes. The default export (the CSF meta) is not a story.
+export function storyExports(file) {
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
+  const names = [];
+  for (const node of source.statements) {
+    if (ts.isVariableStatement(node) && node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) {
+      for (const declaration of node.declarationList.declarations) if (ts.isIdentifier(declaration.name)) names.push(declaration.name.text);
+    } else if (ts.isExportDeclaration(node) && node.exportClause && ts.isNamedExports(node.exportClause)) {
+      for (const element of node.exportClause.elements) names.push(element.name.text);
+    }
+  }
+  return names.sort();
+}
+
+export const STORY_CASES = ['default', 'disabled', 'loading', 'empty', 'error', 'longText', 'dense'];
+
 function installedPackage(root, name) {
   const file = join(root, 'node_modules', name, 'package.json');
   return existsSync(file) ? readJson(file) : undefined;
@@ -82,7 +101,7 @@ function installedPackage(root, name) {
  * name to its exported value symbols, entries replaces the files on disk and lookup replaces the installed
  * package.json reader; all three exist so tests can seed a fault without touching the repository.
  */
-export function checkManifest(root, { exports = {}, committed, entries: given, lookup = (name) => installedPackage(root, name) } = {}) {
+export function checkManifest(root, { exports = {}, committed, entries: given, lookup = (name) => installedPackage(root, name), stories = storyExports } = {}) {
   const problems = [];
   const fail = (file, message) => problems.push(`${file}: ${message}`);
   const ajv = new Ajv2020({ allErrors: true, strict: true });
@@ -127,6 +146,19 @@ export function checkManifest(root, { exports = {}, committed, entries: given, l
       for (const path of paths) if (!existsSync(join(root, path))) fail(file, `${group} path does not exist: ${path}`);
     }
     if (entry.kind === 'component' && entry.tests.length === 0) fail(file, 'a component needs at least one test');
+    if (entry.kind === 'component' && entry.package === '@moabualruz/rice-ui-web') {
+      if (entry.stories.length === 0) fail(file, 'a web component needs a story file');
+      if (!entry.storyConventions) fail(file, 'a web component needs storyConventions (default, disabled, loading, empty, error, longText, dense)');
+      else {
+        const exported = new Set(entry.stories.filter((p) => existsSync(join(root, p))).flatMap((p) => stories(join(root, p))));
+        for (const kase of STORY_CASES) {
+          const value = entry.storyConventions[kase];
+          if (typeof value === 'string' && !exported.has(value)) fail(file, `storyConventions.${kase} names story ${value}, which no listed story file exports`);
+        }
+        const covered = STORY_CASES.filter((kase) => typeof entry.storyConventions[kase] === 'string');
+        if (!covered.includes('default')) fail(file, 'storyConventions.default must name a story, not n/a');
+      }
+    }
     if (entry.accessibility.screenReader === 'run') fail(file, 'screenReader "run" needs an evidence record from ticket 01; none is accepted here yet');
 
     const own = entry.package === '@moabualruz/rice-ui-web' ? ['web', 'tauri'] : ['native'];
@@ -178,8 +210,6 @@ function main(argv) {
     const problems = checkManifest(root);
     for (const p of problems) console.error(`manifest: ${p}`);
     const entries = loadEntries(root).map((e) => e.entry);
-    const noStories = entries.filter((e) => e.kind === 'component' && e.stories.length === 0).map((e) => e.name);
-    if (noStories.length > 0) console.warn(`manifest: warning: components without a story: ${noStories.join(', ')}`);
     console.log(problems.length === 0 ? `manifest: ok (${entries.length} entries)` : `manifest: ${problems.length} problem(s)`);
     return problems.length === 0 ? 0 : 1;
   }

@@ -38,8 +38,27 @@
     ],
     "screenReader": "none"
   },
-  "stories": [],
+  "stories": [
+    "packages/web/src/ui/Failed.stories.tsx"
+  ],
   "tests": [
     "packages/web/src/ui/kit.test.tsx"
-  ]
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "Not interactive, so it has no disabled state."
+    },
+    "loading": {
+      "na": "The component has no loading state; a loading view is the Skeleton component."
+    },
+    "empty": {
+      "na": "The component always has content to show; no empty state exists."
+    },
+    "error": "Default",
+    "longText": "LongError",
+    "dense": {
+      "na": "The component has one fixed size and no repeated form."
+    }
+  }
 }

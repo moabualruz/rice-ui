@@ -68,5 +68,20 @@
   ],
   "tests": [
     "packages/web/src/aria/DataTable.test.tsx"
-  ]
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "A table is read-only content; a row has no disabled state."
+    },
+    "loading": {
+      "na": "Loading rows are the Skeleton component until ticket 18 adds a loading table state."
+    },
+    "empty": "Empty",
+    "error": {
+      "na": "A failed request renders the Failed component instead of the table."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
 }

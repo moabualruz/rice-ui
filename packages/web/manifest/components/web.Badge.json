@@ -36,8 +36,25 @@
     ],
     "screenReader": "none"
   },
-  "stories": [],
+  "stories": [
+    "packages/web/src/ui/Badge.stories.tsx"
+  ],
   "tests": [
     "packages/web/src/ui/kit.test.tsx"
-  ]
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "A badge is not interactive, so it has no disabled state."
+    },
+    "loading": {
+      "na": "The component has no loading state; a loading view is the Skeleton component."
+    },
+    "empty": {
+      "na": "The component always has content to show; no empty state exists."
+    },
+    "error": "Danger",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
 }
