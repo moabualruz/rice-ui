@@ -1,0 +1,17 @@
+[package]
+name = "rice-ui-desktop"
+version = "0.0.1"
+description = "Tauri 2 shell for the Rice UI web catalog"
+license = "Apache-2.0"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "rice_ui_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

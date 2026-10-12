@@ -1,0 +1,16 @@
+{
+  "name": "@moabualruz/rice-ui-desktop",
+  "version": "0.0.1",
+  "description": "Tauri 2 shell that loads the Rice UI web catalog build (prototype ticket 05). Private, not published.",
+  "license": "Apache-2.0",
+  "private": true,
+  "scripts": {
+    "catalog": "npm run build-storybook -w @moabualruz/rice-ui-web",
+    "tauri": "tauri",
+    "bundle": "tauri build --ci --no-bundle",
+    "bundle:app": "tauri build --ci --bundles app"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.2"
+  }
+}

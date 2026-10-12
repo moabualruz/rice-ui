@@ -39,6 +39,10 @@ jobs:
         shell: bash
         run: bash scripts/check-no-dashes.sh 599cb92babf740259d41b4fb4727b07c1fbee031...HEAD
 
+      - name: Build packages
+        shell: bash
+        run: npm run build
+
       - name: Typecheck
         shell: bash
         run: npm run typecheck
@@ -51,6 +55,59 @@ jobs:
         shell: bash
         run: npm run test:coverage
 
-      - name: Build packages
+  catalog:
+    # Storybook 10 catalog build, then axe-core in Chromium over every story in every theme and mode.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, generic]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Prepare Node 24 and install
         shell: bash
-        run: npm run build
+        run: |
+          set -euo pipefail
+          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+          source "$NVM_DIR/nvm.sh"
+          nvm install 24.18.0
+          nvm use 24.18.0
+          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
+          npm ci
+      - name: Build the catalog
+        shell: bash
+        run: npm run build-storybook -w @moabualruz/rice-ui-web
+      - name: Install Chromium (user space) and run the catalog accessibility specs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd packages/web
+          npx playwright install chromium
+          CI=1 npx playwright test
+
+  desktop-linux:
+    # The Tauri 2 shell around the catalog build, compiled on the Linux runner (webkit2gtk-4.1 is on the host).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, generic]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Prepare Node 24 and install
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+          source "$NVM_DIR/nvm.sh"
+          nvm install 24.18.0
+          nvm use 24.18.0
+          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
+          npm ci
+      - name: Build the catalog and the shell (binary only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build-storybook -w @moabualruz/rice-ui-web
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustc --version
+          pkg-config --modversion webkit2gtk-4.1
+          npm run bundle -w @moabualruz/rice-ui-desktop
+          ls -la apps/desktop/src-tauri/target/release/rice-ui-desktop
+          file apps/desktop/src-tauri/target/release/rice-ui-desktop
