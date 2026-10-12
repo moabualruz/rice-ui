@@ -15,7 +15,15 @@
     },
     "./tokens.stylex": "./src/tokens.stylex.ts",
     "./themes.css": "./src/themes.css",
-    "./fonts/*": "./design/fonts/*"
+    "./fonts/*": "./design/fonts/*",
+    "./native": {
+      "types": "./dist/native.d.ts",
+      "default": "./dist/native.js"
+    },
+    "./values": {
+      "types": "./dist/values.d.ts",
+      "default": "./dist/values.js"
+    }
   },
   "files": [
     "dist",
