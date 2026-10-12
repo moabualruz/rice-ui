@@ -57,7 +57,7 @@ flatten "$here" >"$tmp/here.tsv"
 flatten "$theirs" >"$tmp/theirs.tsv"
 tab="$(printf '\t')"
 
-join -t "$tab" -a1 -a2 -e MISSING -o 0,1.2,2.2 "$tmp/here.tsv" "$tmp/theirs.tsv" >"$tmp/joined.tsv"
+LC_ALL=C join -t "$tab" -a1 -a2 -e MISSING -o 0,1.2,2.2 "$tmp/here.tsv" "$tmp/theirs.tsv" >"$tmp/joined.tsv"
 
 only_here="$(awk -F'\t' '$3 == "MISSING" { print $1 }' "$tmp/joined.tsv")"
 only_theirs="$(awk -F'\t' '$2 == "MISSING" { print $1 }' "$tmp/joined.tsv")"
