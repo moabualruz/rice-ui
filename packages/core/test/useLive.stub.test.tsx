@@ -154,9 +154,9 @@ test('polling "never" reports the failure; "always" never opens a stream', async
 test('a 401 on the stream is reported as a failure and not retried; no url means plain keep-alive loading', async () => {
   stub.sseRequireToken = true;
   const denied = renderHook(() => useLive(load, [], { url: watch(), stream }));
-  await until(() => denied.result.current.failure?.reason === 'unauthorized');
+  // The failure and the first load race, so wait for both (the load answered after the 401 on a loaded host).
+  await until(() => denied.result.current.failure?.reason === 'unauthorized' && denied.result.current.data !== null);
   expect(stub.count('/api/v1/watch')).toBe(1);
-  expect(denied.result.current.data).not.toBeNull();
   expect(denied.result.current.stale).toBe(true);
   denied.unmount();
 
