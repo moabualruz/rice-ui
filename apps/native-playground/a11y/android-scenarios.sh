@@ -91,10 +91,10 @@ rows_pass() {
     for i in $(seq 1 20); do "$tb" next "stop-$i"; done
   } >"$OUT_DIR/android-s3-rows-$label.tsv"
   cat "$OUT_DIR/android-s3-rows-$label.tsv"
-  n=$(grep -E $'^stop-9\t' "$OUT_DIR/android-s3-rows-$label.tsv" | cut -f2)
+  n=$(grep -E $'^stop-9\t' "$OUT_DIR/android-s3-rows-$label.tsv" | cut -f2 | sed -E 's/ \| .*//; s/, (row [0-9]+, )?column [0-9]+$//')
   n="${n#job-}"
   idx=0
-  for line in $(grep -E $'^stop-(9|1[0-9]|20)\t' "$OUT_DIR/android-s3-rows-$label.tsv" | cut -f2 | tr ' ' '_'); do
+  for line in $(grep -E $'^stop-(9|1[0-9]|20)\t' "$OUT_DIR/android-s3-rows-$label.tsv" | cut -f2 | sed -E 's/ \| .*//; s/, (row [0-9]+, )?column [0-9]+$//' | tr ' ' '_'); do
     case $((idx % 3)) in
       0) want="job-$n" ;;
       1) want=neutral ;;
@@ -106,8 +106,18 @@ rows_pass() {
   # every announced job name must be a row the accessibility tree lists with a positive visible height
   while read -r line; do
     grep -E "text=$line\b" "$OUT_DIR/android-s3-$label-tree.tsv" >/dev/null || { echo "announced $line is not in the accessibility tree dump"; ok=1; }
-  done < <(grep -E $'^stop-(9|1[0-9]|20)\t' "$OUT_DIR/android-s3-rows-$label.tsv" | cut -f2 | grep -E '^job-')
+  done < <(grep -E $'^stop-(9|1[0-9]|20)\t' "$OUT_DIR/android-s3-rows-$label.tsv" | cut -f2 | sed -E 's/ \| .*//; s/, (row [0-9]+, )?column [0-9]+$//' | grep -E '^job-')
   check "rows announced in visual order (name, status, ms), list scrolled with $swipes swipes" "$ok"
+  # Each cell is a focus stop whose label names its position (DataList cellLabel): "job-N, row R, column 1" on the first cell (the
+  # header is row 1 and job-N is data index N + 4, so R = N + 6), "column 2" and "column 3" on the next two, then "row R+1, column 1"
+  # (ticket rice-ui-v1/18). TalkBack's own collection announcements are not used, see the DataList comment.
+  first=$(grep -E $'^stop-9\t' "$OUT_DIR/android-s3-rows-$label.tsv" | cut -f2 | sed -E 's/ \| .*//; s/, (row [0-9]+, )?column [0-9]+$//'); first="${first#job-}"
+  pos=0
+  grep -E $'^stop-9\t' "$OUT_DIR/android-s3-rows-$label.tsv" | grep -q -E "row $((first + 6)), column 1" || pos=1
+  grep -E $'^stop-10\t' "$OUT_DIR/android-s3-rows-$label.tsv" | grep -q -E "column 2" || pos=1
+  grep -E $'^stop-11\t' "$OUT_DIR/android-s3-rows-$label.tsv" | grep -q -E "column 3" || pos=1
+  grep -E $'^stop-12\t' "$OUT_DIR/android-s3-rows-$label.tsv" | grep -q -E "row $((first + 7)), column 1" || pos=1
+  check "TalkBack speaks row and column for the cells (first row job-$first is row $((first + 6)); list scrolled with $swipes swipes)" "$pos"
 }
 rows_pass mid 5
 rows_pass end 12

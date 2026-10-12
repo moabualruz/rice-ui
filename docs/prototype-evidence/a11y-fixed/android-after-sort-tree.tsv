@@ -16,42 +16,81 @@
 [395,1110][685,1153]	text=STATUS	desc=	clickable=false
 [706,1074][1038,1190]	text=	desc=ms	clickable=false
 [727,1110][1017,1153]	text=MS	desc=	clickable=false
+[42,1192][374,1285]	text=	desc=test, row 2, column 1	clickable=false
 [63,1213][353,1264]	text=test	desc=	clickable=false
+[374,1192][706,1285]	text=	desc=warn, column 2	clickable=false
 [395,1213][685,1264]	text=warn	desc=	clickable=false
+[706,1192][1038,1285]	text=	desc=2210, column 3	clickable=false
 [727,1213][1017,1264]	text=2210	desc=	clickable=false
+[42,1288][374,1381]	text=	desc=lint, row 3, column 1	clickable=false
 [63,1309][353,1360]	text=lint	desc=	clickable=false
+[374,1288][706,1381]	text=	desc=danger, column 2	clickable=false
 [395,1309][685,1360]	text=danger	desc=	clickable=false
+[706,1288][1038,1381]	text=	desc=90, column 3	clickable=false
 [727,1309][1017,1360]	text=90	desc=	clickable=false
+[42,1384][374,1477]	text=	desc=job-99, row 4, column 1	clickable=false
 [63,1405][353,1456]	text=job-99	desc=	clickable=false
+[374,1384][706,1477]	text=	desc=neutral, column 2	clickable=false
 [395,1405][685,1456]	text=neutral	desc=	clickable=false
+[706,1384][1038,1477]	text=	desc=63, column 3	clickable=false
 [727,1405][1017,1456]	text=63	desc=	clickable=false
+[42,1480][374,1573]	text=	desc=job-98, row 5, column 1	clickable=false
 [63,1501][353,1552]	text=job-98	desc=	clickable=false
+[374,1480][706,1573]	text=	desc=neutral, column 2	clickable=false
 [395,1501][685,1552]	text=neutral	desc=	clickable=false
+[706,1480][1038,1573]	text=	desc=26, column 3	clickable=false
 [727,1501][1017,1552]	text=26	desc=	clickable=false
+[42,1576][374,1669]	text=	desc=job-97, row 6, column 1	clickable=false
 [63,1597][353,1648]	text=job-97	desc=	clickable=false
+[374,1576][706,1669]	text=	desc=neutral, column 2	clickable=false
 [395,1597][685,1648]	text=neutral	desc=	clickable=false
+[706,1576][1038,1669]	text=	desc=889, column 3	clickable=false
 [727,1597][1017,1648]	text=889	desc=	clickable=false
+[42,1672][374,1765]	text=	desc=job-96, row 7, column 1	clickable=false
 [63,1693][353,1744]	text=job-96	desc=	clickable=false
+[374,1672][706,1765]	text=	desc=neutral, column 2	clickable=false
 [395,1693][685,1744]	text=neutral	desc=	clickable=false
+[706,1672][1038,1765]	text=	desc=852, column 3	clickable=false
 [727,1693][1017,1744]	text=852	desc=	clickable=false
+[42,1768][374,1861]	text=	desc=job-95, row 8, column 1	clickable=false
 [63,1789][353,1840]	text=job-95	desc=	clickable=false
+[374,1768][706,1861]	text=	desc=neutral, column 2	clickable=false
 [395,1789][685,1840]	text=neutral	desc=	clickable=false
+[706,1768][1038,1861]	text=	desc=815, column 3	clickable=false
 [727,1789][1017,1840]	text=815	desc=	clickable=false
+[42,1864][374,1914]	text=	desc=job-94, row 9, column 1	clickable=false
 [63,1885][353,1914]	text=job-94	desc=	clickable=false
+[374,1864][706,1914]	text=	desc=neutral, column 2	clickable=false
 [395,1885][685,1914]	text=neutral	desc=	clickable=false
+[706,1864][1038,1914]	text=	desc=778, column 3	clickable=false
 [727,1885][1017,1914]	text=778	desc=	clickable=false
+[42,1960][374,1914]	text=	desc=job-93, row 10, column 1	clickable=false
 [63,1981][353,1914]	text=job-93	desc=	clickable=false
+[374,1960][706,1914]	text=	desc=neutral, column 2	clickable=false
 [395,1981][685,1914]	text=neutral	desc=	clickable=false
+[706,1960][1038,1914]	text=	desc=741, column 3	clickable=false
 [727,1981][1017,1914]	text=741	desc=	clickable=false
+[42,2056][374,1914]	text=	desc=job-92, row 11, column 1	clickable=false
 [63,2077][353,1914]	text=job-92	desc=	clickable=false
+[374,2056][706,1914]	text=	desc=neutral, column 2	clickable=false
 [395,2077][685,1914]	text=neutral	desc=	clickable=false
+[706,2056][1038,1914]	text=	desc=704, column 3	clickable=false
 [727,2077][1017,1914]	text=704	desc=	clickable=false
+[42,2152][374,1914]	text=	desc=job-91, row 12, column 1	clickable=false
 [63,2173][353,1914]	text=job-91	desc=	clickable=false
+[374,2152][706,1914]	text=	desc=neutral, column 2	clickable=false
 [395,2173][685,1914]	text=neutral	desc=	clickable=false
+[706,2152][1038,1914]	text=	desc=667, column 3	clickable=false
 [727,2173][1017,1914]	text=667	desc=	clickable=false
+[42,2248][374,1914]	text=	desc=job-90, row 13, column 1	clickable=false
 [63,2269][353,1914]	text=job-90	desc=	clickable=false
+[374,2248][706,1914]	text=	desc=neutral, column 2	clickable=false
 [395,2269][685,1914]	text=neutral	desc=	clickable=false
+[706,2248][1038,1914]	text=	desc=630, column 3	clickable=false
 [727,2269][1017,1914]	text=630	desc=	clickable=false
+[42,2344][374,1914]	text=	desc=job-9, row 14, column 1	clickable=false
 [63,2365][353,1914]	text=job-9	desc=	clickable=false
+[374,2344][706,1914]	text=	desc=neutral, column 2	clickable=false
 [395,2365][685,1914]	text=neutral	desc=	clickable=false
+[706,2344][1038,1914]	text=	desc=333, column 3	clickable=false
 [727,2365][1017,1914]	text=333	desc=	clickable=false

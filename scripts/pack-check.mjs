@@ -118,6 +118,13 @@ delete cleanEnv.RICE_UI_PUBLISH;
 for (const info of report.packages) {
   const r = run('npm', ['publish', join(out, info.filename), '--dry-run', '--registry', REGISTRY], { env: cleanEnv });
   const text = `${r.stdout}\n${r.stderr}`;
+  // Once the version is on the registry (first publish of 0.1.0, ticket rice-ui-v1/12) npm refuses even a dry run with a conflict. The
+  // registry answered, the repository is the intended one and the version exists: that is the expected state until the next version bump.
+  if (r.status !== 0 && text.includes(`You cannot publish over the previously published versions: ${info.version}`) && !/(_authToken|npm_[A-Za-z0-9]{30,}|Bearer )/.test(text)) {
+    info.dryRun = { exit: r.status, line: null, conflict: 'version already published' };
+    note(`dry run ${info.name}@${info.version}: exit ${r.status}; the registry already has this version (expected after the publish)`);
+    continue;
+  }
   if (r.status !== 0) fail(`${info.name}: npm publish --dry-run exited ${r.status}: ${text.trim().split('\n').slice(-3).join(' | ')}`);
   const line = text.split('\n').find((l) => l.includes('Publishing to') && l.includes('dry-run'));
   if (!line?.includes(REGISTRY) || !/with tag latest/.test(line)) fail(`${info.name}: the dry run did not report the registry and tag (${line ?? 'no Publishing line'})`);

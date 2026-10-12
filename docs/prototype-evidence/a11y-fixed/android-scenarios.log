@@ -19,7 +19,7 @@ back	Rice UI Playground | Open dialog
 PASS	Back from the dialog returns focus to the Open dialog trigger
 PASS	background controls (Theme, Mode, Open dialog) are not reached inside the dialog
 # S3 table header: Name is the sixth stop after Theme
-to-header-1	Double-tap to activate | Mode | Button | Double-tap to activate
+to-header-1	Button | Mode | Button | Double-tap to activate
 to-header-2	Open dialog | Button | Double-tap to activate
 to-header-3	Delete | Button | Double-tap to activate
 to-header-4	Disabled | Button. disabled
@@ -41,19 +41,20 @@ stop-5	Build time fell from 9 to 3 minutes over 5 days
 stop-6	Name | Sorts the table by this column. Heading
 stop-7	Status | Sorts the table by this column. Heading
 stop-8	ms | Sorts the table by this column. Heading
-stop-9	job-77
-stop-10	neutral
-stop-11	149
-stop-12	job-78
-stop-13	neutral
-stop-14	186
-stop-15	job-79
-stop-16	neutral
-stop-17	223
-stop-18	job-80
-stop-19	neutral
-stop-20	260
+stop-9	job-78, row 84, column 1
+stop-10	neutral, column 2
+stop-11	186, column 3
+stop-12	job-79, row 85, column 1
+stop-13	neutral, column 2
+stop-14	223, column 3
+stop-15	job-80, row 86, column 1
+stop-16	neutral, column 2
+stop-17	260, column 3
+stop-18	job-81, row 87, column 1
+stop-19	neutral, column 2
+stop-20	297, column 3
 PASS	rows announced in visual order (name, status, ms), list scrolled with 5 swipes
+PASS	TalkBack speaks row and column for the cells (first row job-78 is row 84; list scrolled with 5 swipes)
 # S3 rows, list scrolled with 12 swipes (204 rows through FlashList): stops 1-8 are Mode..ms, 9-20 are rows
 stop-1	Mode | Button | Double-tap to activate
 stop-2	Open dialog | Button | Double-tap to activate
@@ -63,19 +64,20 @@ stop-5	Build time fell from 9 to 3 minutes over 5 days
 stop-6	Name | Sorts the table by this column. Heading
 stop-7	Status | Sorts the table by this column. Heading
 stop-8	ms | Sorts the table by this column. Heading
-stop-9	job-185
-stop-10	neutral
-stop-11	545
-stop-12	job-186
-stop-13	neutral
-stop-14	582
-stop-15	job-187
-stop-16	neutral
-stop-17	619
-stop-18	job-188
-stop-19	neutral
-stop-20	656
+stop-9	job-189, row 195, column 1
+stop-10	neutral, column 2
+stop-11	693, column 3
+stop-12	job-190, row 196, column 1
+stop-13	neutral, column 2
+stop-14	730, column 3
+stop-15	job-191, row 197, column 1
+stop-16	neutral, column 2
+stop-17	767, column 3
+stop-18	job-192, row 198, column 1
+stop-19	neutral, column 2
+stop-20	804, column 3
 PASS	rows announced in visual order (name, status, ms), list scrolled with 12 swipes
+PASS	TalkBack speaks row and column for the cells (first row job-189 is row 195; list scrolled with 12 swipes)
 # S4 chart: from the Name header, prev lands on the chart; prev again lands on Disabled
 to-header-1	Mode | Button | Double-tap to activate
 to-header-2	Open dialog | Button | Double-tap to activate
@@ -95,4 +97,3 @@ PASS	font scale 2.0: accessible name 'Disabled' present in the accessibility tre
 PASS	font scale 2.0: accessible name 'Delete the item' present in the accessibility tree
 PASS	font scale 2.0: accessible name 'Cancel' present in the accessibility tree
 failures	0
-exit 0

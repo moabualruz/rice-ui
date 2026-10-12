@@ -17,15 +17,25 @@ final class AuditTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Rice UI playground"].waitForExistence(timeout: 20), "playground did not render")
   }
 
-  private func audit(_ screen: String) throws {
+  // behindModal: with the dialog open, the playground screen is still drawn (dimmed) behind the scrim and is hidden from
+  // the accessibility tree on purpose (accessibilityViewIsModal), so the audit's element detection reports that text as
+  // "Potentially inaccessible text" without an element. That one kind of issue is counted separately and not failed:
+  // control run with an opaque scrim (nothing drawn behind the card) reports 0 issues, see
+  // docs/prototype-evidence/a11y-fixed/ios-audit-default-opaque-scrim-control.txt. Every other issue still fails.
+  private func audit(_ screen: String, behindModal: Bool = false) throws {
     var count = 0
+    var expected = 0
     try app.performAccessibilityAudit { issue in
+      if behindModal && issue.auditType == .elementDetection && issue.element == nil {
+        expected += 1
+        return true
+      }
       count += 1
       let element = issue.element.map { "type=\($0.elementType.rawValue) label='\($0.label)' frame=\($0.frame)" } ?? "none"
       XCTFail("AUDIT setting=\(self.label) screen=\(screen) auditType=\(issue.auditType.rawValue) summary='\(issue.compactDescription)' detail='\(issue.detailedDescription)' element=[\(element)]")
       return true
     }
-    print("AUDIT-SUMMARY setting=\(self.label) screen=\(screen) issues=\(count)")
+    print("AUDIT-SUMMARY setting=\(self.label) screen=\(screen) issues=\(count) behindModalElementless=\(expected)")
   }
 
   func testMainScreen() throws { try audit("main") }
@@ -33,6 +43,6 @@ final class AuditTests: XCTestCase {
   func testDialogOpen() throws {
     app.buttons["Open dialog"].tap()
     XCTAssertTrue(app.staticTexts["Delete the item"].waitForExistence(timeout: 10), "dialog did not open")
-    try audit("dialog")
+    try audit("dialog", behindModal: true)
   }
 }

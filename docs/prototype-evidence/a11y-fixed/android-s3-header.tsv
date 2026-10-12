@@ -1,5 +1,5 @@
 # S3 table header: Name is the sixth stop after Theme
-to-header-1	Double-tap to activate | Mode | Button | Double-tap to activate
+to-header-1	Button | Mode | Button | Double-tap to activate
 to-header-2	Open dialog | Button | Double-tap to activate
 to-header-3	Delete | Button | Double-tap to activate
 to-header-4	Disabled | Button. disabled

@@ -24,9 +24,11 @@ for (const dir of PACKAGES) {
 
 test('with RICE_UI_PUBLISH=1 the guard lets a dry run through (and only a dry run is made here)', () => {
   const r = dryRun('core', { RICE_UI_PUBLISH: '1' });
-  assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
-  assert.match(`${r.stdout}${r.stderr}`, /publish-guard: RICE_UI_PUBLISH=1, publish allowed/);
-  assert.match(`${r.stdout}${r.stderr}`, /\(dry-run\)/);
+  const out = `${r.stdout}${r.stderr}`;
+  assert.match(out, /publish-guard: RICE_UI_PUBLISH=1, publish allowed/);
+  // Once the version exists on the registry npm refuses even a dry run with a conflict; the guard has already run by then.
+  if (r.status === 0) assert.match(out, /\(dry-run\)/);
+  else assert.match(out, /cannot publish over the previously published versions/, out);
 });
 
 test('any value other than 1 is refused', () => {

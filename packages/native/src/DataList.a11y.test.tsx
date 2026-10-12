@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 
-import { DataList, listColumnHelper } from './DataList';
+import { cellLabel, DataList, listColumnHelper } from './DataList';
 
 // The FlashList stand-in keeps the props the component passes, so a test can report a viewable range the way
 // the real list does while scrolling.
@@ -35,9 +35,43 @@ const view = (name: string) => {
   return node;
 };
 
-test('Android collection info: the table states its size, headers and cells their row and column', async () => {
+const cellOf = (node: Host) => {
+  let n = node;
+  while (n.props.role !== 'cell') n = n.parent as Host;
+  return n;
+};
+
+describe('on Android', () => {
+  let os: { restore: () => void };
+  beforeEach(() => {
+    os = jest.replaceProperty(Platform, 'OS', 'android');
+  });
+  afterEach(() => os.restore());
+
+  test('a cell is the focus stop and names its row (the header is row 1) and its column', async () => {
+    await render(<DataList accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
+    const cell = cellOf(screen.getByLabelText('job-3, row 5, column 1') as unknown as Host);
+    expect(cell.props.accessible).toBe(true);
+    expect(screen.getByLabelText('30, column 2')).toBeTruthy();
+    expect(screen.getByLabelText('job-0, row 2, column 1')).toBeTruthy();
+  });
+
+  test('the words come from the labels prop', async () => {
+    await render(<DataList accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} labels={{ row: (n) => `Zeile ${n}`, column: (n) => `Spalte ${n}` }} />);
+    expect(screen.getByLabelText('job-1, Zeile 3, Spalte 1')).toBeTruthy();
+    expect(screen.getByLabelText('10, Spalte 2')).toBeTruthy();
+  });
+});
+
+test('on other platforms the cell stays a plain container around its text', async () => {
   await render(<DataList accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
-  expect(screen.getByLabelText('Runs').props.accessibilityCollection).toEqual({ rowCount: 11, columnCount: 2, hierarchical: false });
+  const cell = cellOf(screen.getByText('job-3') as unknown as Host);
+  expect(cell.props.accessibilityLabel).toBeUndefined();
+  expect(cell.props.accessible).toBeUndefined();
+});
+
+test('a column header carries the heading flag TalkBack speaks', async () => {
+  await render(<DataList accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
   expect(screen.getByRole('columnheader', { name: 'Duration' }).props.accessibilityCollectionItem).toEqual({
     rowIndex: 0,
     rowSpan: 1,
@@ -45,9 +79,12 @@ test('Android collection info: the table states its size, headers and cells thei
     columnSpan: 1,
     heading: true,
   });
-  let cell = screen.getByText('job-3') as unknown as Host;
-  while (cell.props.role !== 'cell') cell = cell.parent as Host;
-  expect(cell.props.accessibilityCollectionItem).toEqual({ rowIndex: 4, rowSpan: 1, columnIndex: 0, columnSpan: 1, heading: false });
+});
+
+test('cellLabel puts the row on the first cell only', () => {
+  const words = { row: (n: number) => `r${n}`, column: (n: number) => `c${n}` };
+  expect(cellLabel('a', 7, 0, words)).toBe('a, r7, c1');
+  expect(cellLabel('b', 7, 2, words)).toBe('b, c3');
 });
 
 test('a sorted header exposes its direction as its accessibility value and a change is announced once', async () => {
