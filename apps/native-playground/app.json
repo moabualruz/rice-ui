@@ -6,7 +6,15 @@
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "ios": { "supportsTablet": true, "bundleIdentifier": "com.moabualruz.riceuiplayground" },
-    "android": { "package": "com.moabualruz.riceuiplayground" }
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.moabualruz.riceuiplayground"
+    },
+    "android": {
+      "package": "com.moabualruz.riceuiplayground"
+    },
+    "plugins": [
+      "./plugins/with-ios-scene-lifecycle.js"
+    ]
   }
 }

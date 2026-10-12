@@ -1,0 +1,15 @@
+appId: com.moabualruz.riceuiplayground
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Rice UI playground"
+- assertVisible: "Open dialog"
+- assertVisible: "NAME"
+- tapOn: "Open dialog"
+- assertVisible: "Delete the item"
+- assertVisible: "This removes the item and its history. It cannot be undone."
+- takeScreenshot: dialog
+- tapOn: "Cancel"
+- assertNotVisible: "Delete the item"
+- tapOn: "Mode"
+- takeScreenshot: light
