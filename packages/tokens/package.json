@@ -23,6 +23,10 @@
     "./values": {
       "types": "./dist/values.d.ts",
       "default": "./dist/values.js"
+    },
+    "./tones": {
+      "types": "./dist/tones.d.ts",
+      "default": "./dist/tones.js"
     }
   },
   "files": [

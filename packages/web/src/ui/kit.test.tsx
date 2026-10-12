@@ -1,6 +1,6 @@
+import { TONES, toneGlyph } from '@moabualruz/rice-ui-tokens/tones';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-
 import { Icon, IconSprite } from './Icon';
 import { Badge, Button, Empty, Failed, Hints, IconButton, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, type Tone, ViewHead } from './kit';
 
@@ -136,4 +136,30 @@ test('ViewHead, Hints and Legend lay out the view chrome', () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Ready frontier' })).toBeInTheDocument();
   expect(screen.getByLabelText('Keyboard shortcuts')).toHaveTextContent('G grab next ready');
   expect(screen.getByRole('group', { name: 'How to read the table' })).toHaveTextContent('StatusReady');
+});
+
+test('Badge draws a non-color indicator for every tone, and each tone has its own', () => {
+  const { container } = render(
+    <>
+      {TONES.map((tone) => (
+        <Badge key={tone} tone={tone}>
+          {`State ${tone}`}
+        </Badge>
+      ))}
+      <Badge>No tone</Badge>
+    </>,
+  );
+  const glyphs = TONES.map((tone) => {
+    const badge = screen.getByText(`State ${tone}`);
+    expect(badge).toHaveAttribute('data-tone', tone);
+    const glyph = badge.querySelector('[data-glyph]');
+    expect(glyph, tone).not.toBeNull();
+    expect(glyph).toHaveAttribute('aria-hidden', 'true');
+    expect(glyph?.textContent).toBe(toneGlyph[tone].glyph);
+    expect(glyph).toHaveAttribute('data-glyph', toneGlyph[tone].shape);
+    return glyph?.textContent;
+  });
+  expect(new Set(glyphs).size).toBe(TONES.length);
+  expect(screen.getByText('No tone').querySelector('[data-glyph]')).toBeNull();
+  expect(container.querySelectorAll('[data-glyph]')).toHaveLength(TONES.length);
 });

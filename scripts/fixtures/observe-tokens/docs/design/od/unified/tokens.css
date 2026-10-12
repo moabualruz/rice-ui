@@ -1,0 +1,8 @@
+/* a miniature of Observe's tokens.css for the drift script test */
+:root { --sp-1: 2px; --legacy-only: 1px; }
+[data-theme="observatory"], :root:not([data-theme]) {
+  --bg: oklch(0.170 0.012 232); --fg: oklch(0.945 0.008 220);
+  --cat-1: oklch(0.815 0.125 205);
+}
+/* ================= SHELL: ignored ================= */
+.app { --not-a-token: 1px; }

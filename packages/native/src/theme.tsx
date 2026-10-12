@@ -1,17 +1,60 @@
 import { type NativeTheme, nativeTheme } from '@moabualruz/rice-ui-tokens/native';
 import type { ThemeMode, ThemeName } from '@moabualruz/rice-ui-tokens/values';
-import { createContext, type ReactNode, useContext, useMemo } from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 
 // The native theme is the plain style object generated from the same token source as the web StyleX
 // variables (packages/tokens). Components read it with useTheme(); a ThemeProvider picks the theme and mode.
+//
+// Reduced motion: the web zeroes the --dur-* tokens under prefers-reduced-motion; here the provider reads
+// AccessibilityInfo (the system "reduce motion" setting, kept live through its change event) and the theme's
+// durations are 0 while it is on. useReduceMotion() exposes the flag for animations that are not duration
+// based (a spring, a Reanimated worklet).
+
+const DURATIONS = ['durFast', 'durBase', 'durDrawer'] as const;
 
 const Context = createContext<NativeTheme>(nativeTheme('observatory', 'dark'));
+const MotionContext = createContext(false);
 
-export function ThemeProvider({ theme = 'observatory', mode = 'dark', children }: { theme?: ThemeName; mode?: ThemeMode; children: ReactNode }) {
-  const value = useMemo(() => nativeTheme(theme, mode), [theme, mode]);
-  return <Context.Provider value={value}>{children}</Context.Provider>;
+export function ThemeProvider({
+  theme = 'observatory',
+  mode = 'dark',
+  reduceMotion,
+  children,
+}: {
+  theme?: ThemeName;
+  mode?: ThemeMode;
+  // reduceMotion overrides the system setting (tests, or an in-app preference).
+  reduceMotion?: boolean;
+  children: ReactNode;
+}) {
+  const [system, setSystem] = useState(false);
+  useEffect(() => {
+    let live = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((on) => {
+      if (live) setSystem(on);
+    });
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setSystem);
+    return () => {
+      live = false;
+      subscription.remove();
+    };
+  }, []);
+  const reduce = reduceMotion ?? system;
+  const value = useMemo(() => {
+    const base = nativeTheme(theme, mode);
+    return reduce ? { ...base, ...Object.fromEntries(DURATIONS.map((k) => [k, 0])) } : base;
+  }, [theme, mode, reduce]);
+  return (
+    <MotionContext.Provider value={reduce}>
+      <Context.Provider value={value}>{children}</Context.Provider>
+    </MotionContext.Provider>
+  );
 }
 
 export const useTheme = (): NativeTheme => useContext(Context);
+
+// useReduceMotion is true while the system (or the provider's override) asks for reduced motion.
+export const useReduceMotion = (): boolean => useContext(MotionContext);
 
 export type { ThemeMode, ThemeName };

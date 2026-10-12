@@ -8,5 +8,5 @@
     "rootDir": "src",
     "types": []
   },
-  "include": ["src/values.ts", "src/native.ts"]
+  "include": ["src/values.ts", "src/native.ts", "src/tones.ts"]
 }

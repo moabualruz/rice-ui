@@ -32,7 +32,8 @@ describe('web and native token outputs come from the same values', () => {
   });
 
   test('the scales in themes.css :root equal the native scales value for value', () => {
-    const root = cssBlock(themesCss, /^:root$/);
+    // The scales are the first :root block; media queries after it override a few for reduced motion.
+    const root = cssBlock(themesCss.split('@media')[0], /^:root$/);
     for (const [k, v] of Object.entries(scales)) expect(px(root[k] ?? ''), k).toEqual(v);
     for (const theme of THEMES) for (const mode of MODES) expect(nativeTheme(theme, mode).fs2).toBe(14);
   });

@@ -1,4 +1,5 @@
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
+import { type ToneName, toneGlyph } from '@moabualruz/rice-ui-tokens/tones';
 import * as stylex from '@stylexjs/stylex';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Icon } from './Icon';
@@ -245,15 +246,42 @@ const st = stylex.create({
   warn: { color: t.warn },
   danger: { color: t.danger },
   neutral: { color: t.fg3 },
+  badgeSuccess: { color: t.success, backgroundColor: t.successSoft, boxShadow: `inset 0 0 0 1px ${t.success}` },
+  badgeInfo: { color: t.info, backgroundColor: t.infoSoft, boxShadow: `inset 0 0 0 1px ${t.info}` },
+  badgeWarn: { color: t.warn, backgroundColor: t.warnSoft, boxShadow: `inset 0 0 0 1px ${t.warn}` },
+  badgeDanger: { color: t.danger, backgroundColor: t.dangerSoft, boxShadow: `inset 0 0 0 1px ${t.danger}` },
+  badgeNeutral: { color: t.fg2, backgroundColor: t.surface2, boxShadow: `inset 0 0 0 1px ${t.border}` },
+  badgeStale: { color: t.staleFg, backgroundColor: t.staleBg, boxShadow: `inset 0 0 0 1px ${t.staleBorder}` },
+  badgeUnknown: { color: t.unknownFg, backgroundColor: t.unknownBg, boxShadow: `inset 0 0 0 1px ${t.unknownBorder}`, fontStyle: 'italic' },
+  badgePartial: { color: t.partialFg, backgroundColor: t.partialBg, boxShadow: `inset 0 0 0 1px ${t.partialBorder}` },
+  glyph: { fontSize: '0.9em', lineHeight: 1 },
 });
+
+const badgeTone = {
+  success: st.badgeSuccess,
+  info: st.badgeInfo,
+  warn: st.badgeWarn,
+  danger: st.badgeDanger,
+  neutral: st.badgeNeutral,
+  stale: st.badgeStale,
+  unknown: st.badgeUnknown,
+  partial: st.badgePartial,
+} as const;
 
 // Tone names the meaning of a status mark, not a product's vocabulary: a product maps its own states
 // (ready, blocked, queued) onto these five and passes its own word.
 export type Tone = 'success' | 'info' | 'warn' | 'danger' | 'neutral';
 
-export function Badge({ icon, children }: { icon?: string; children: ReactNode }) {
+// Badge is a small labelled chip. With a tone it also draws that tone's glyph (src/tones.ts in the tokens
+// package), so the meaning never rests on color: the tone is a shape, the color and the product's word.
+export function Badge({ icon, tone, children }: { icon?: string; tone?: ToneName; children: ReactNode }) {
   return (
-    <span {...stylex.props(st.badge)}>
+    <span {...stylex.props(st.badge, tone && badgeTone[tone])} data-tone={tone}>
+      {tone && (
+        <span aria-hidden="true" data-glyph={toneGlyph[tone].shape} {...stylex.props(st.glyph)}>
+          {toneGlyph[tone].glyph}
+        </span>
+      )}
       {icon && <Icon name={icon} size={13} />}
       {children}
     </span>

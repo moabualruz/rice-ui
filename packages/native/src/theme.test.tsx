@@ -1,0 +1,71 @@
+import { act, render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, Text } from 'react-native';
+
+import { ThemeProvider, useReduceMotion, useTheme } from './theme';
+
+function Probe() {
+  const theme = useTheme();
+  const reduce = useReduceMotion();
+  return <Text testID="probe">{`${theme.durFast}|${theme.durBase}|${theme.durDrawer}|${reduce}`}</Text>;
+}
+
+afterEach(() => jest.restoreAllMocks());
+
+test('durations come from the shared tokens when motion is not reduced', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  await render(
+    <ThemeProvider>
+      <Probe />
+    </ThemeProvider>,
+  );
+  expect(screen.getByTestId('probe')).toHaveTextContent('150|200|260|false');
+});
+
+test('the system reduce-motion setting zeroes the durations and useReduceMotion reports it', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  await render(
+    <ThemeProvider theme="terminal" mode="light">
+      <Probe />
+    </ThemeProvider>,
+  );
+  await act(async () => {});
+  expect(screen.getByTestId('probe')).toHaveTextContent('0|0|0|true');
+});
+
+test('a change of the system setting is followed live, and unsubscribed on unmount', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  let listener: ((on: boolean) => void) | undefined;
+  const remove = jest.fn();
+  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(((name: string, handler: (on: boolean) => void) => {
+    expect(name).toBe('reduceMotionChanged');
+    listener = handler;
+    return { remove };
+  }) as never);
+  const view = await render(
+    <ThemeProvider>
+      <Probe />
+    </ThemeProvider>,
+  );
+  expect(screen.getByTestId('probe')).toHaveTextContent('150|200|260|false');
+  await act(async () => listener?.(true));
+  expect(screen.getByTestId('probe')).toHaveTextContent('0|0|0|true');
+  await act(async () => listener?.(false));
+  expect(screen.getByTestId('probe')).toHaveTextContent('150|200|260|false');
+  await view.unmount();
+  expect(remove).toHaveBeenCalledTimes(1);
+});
+
+test('the reduceMotion prop overrides the system setting', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  await render(
+    <ThemeProvider reduceMotion>
+      <Probe />
+    </ThemeProvider>,
+  );
+  expect(screen.getByTestId('probe')).toHaveTextContent('0|0|0|true');
+});
+
+test('a component outside any provider sees the default theme and no reduced motion', async () => {
+  await render(<Probe />);
+  expect(screen.getByTestId('probe')).toHaveTextContent('150|200|260|false');
+});

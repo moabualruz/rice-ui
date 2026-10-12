@@ -14,7 +14,8 @@
       "!packages/tokens/src/themes.css",
       "!packages/tokens/src/tokens.stylex.ts",
       "!packages/tokens/design",
-      "!packages/core/test/fixtures/items.paths.ts"
+      "!packages/core/test/fixtures/items.paths.ts",
+      "!scripts/fixtures"
     ]
   },
   "formatter": {
