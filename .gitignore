@@ -5,3 +5,6 @@ coverage/
 .DS_Store
 .env
 .env.*
+storybook-static/
+test-results/
+playwright-report/

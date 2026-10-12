@@ -1,3 +1,9 @@
+export type { ActionButtonProps } from './aria/ActionButton';
+export { ActionButton } from './aria/ActionButton';
+export type { DataTableColumns, DataTableProps } from './aria/DataTable';
+export { columnHelper, DataTable, dataTableFeatures } from './aria/DataTable';
+export type { DialogProps } from './aria/Dialog';
+export { Dialog } from './aria/Dialog';
 export type { Level, LevelWords, Series, Thresholds } from './ui/charts';
 export { BarChart, DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, LineChart, level, Meter, nice, Spark } from './ui/charts';
 export type { IconSymbols } from './ui/Icon';

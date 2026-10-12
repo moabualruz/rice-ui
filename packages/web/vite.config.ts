@@ -1,6 +1,6 @@
 import stylex from '@stylexjs/unplugin';
 import react from '@vitejs/plugin-react';
-import { coverageConfigDefaults, defineConfig } from 'vitest/config';
+import { configDefaults, coverageConfigDefaults, defineConfig } from 'vitest/config';
 
 const stylexPlugin = stylex.vite({
   useCSSLayers: true,
@@ -34,10 +34,11 @@ export default defineConfig({
   // runtime stay external; the token constants are inlined at compile time.
   build: {
     lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'index' },
-    rollupOptions: { external: ['react', 'react/jsx-runtime', /^@stylexjs\/stylex/] },
+    rollupOptions: { external: ['react', 'react/jsx-runtime', /^@stylexjs\/stylex/, /^react-aria-components/, /^@tanstack\/react-table/] },
   },
   test: {
     globals: true,
+    exclude: [...configDefaults.exclude, 'e2e/**', 'storybook-static/**'],
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     // Several CI slots share the host. Vitest otherwise uses every visible CPU
