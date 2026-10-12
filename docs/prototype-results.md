@@ -94,5 +94,5 @@ native controls (menu bar, multi-window) that a webview cannot supply.
 ## CI
 
 `.github/workflows/ci.yml` (self-hosted Linux pool): `ci` (build, typecheck, Biome with accessibility rules, vitest and jest with coverage floors, dash check), `catalog` (Storybook build and the axe Playwright
-specs), `desktop-linux` (Tauri binary). `.github/workflows/windows.yml`: manual `workflow_dispatch` on `windows-latest`, one 25 minute bounded job. No macOS job: the moabualruz repositories use only
+specs, one retry), `desktop-linux` (Tauri binary). `.github/workflows/windows.yml`: manual `workflow_dispatch` on `windows-latest`, one 25 minute bounded job. No macOS job: the moabualruz repositories use only
 `[self-hosted, linux, x64, generic]` (plus a hosted `macos-latest` in one disabled workflow), and the MacBook laptop runners are registered to the Cura-OS organization, so they do not serve this repository.

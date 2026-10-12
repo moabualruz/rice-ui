@@ -23,6 +23,7 @@ for (const theme of THEMES) {
       for (const s of stories) {
         await page.goto(`/iframe.html?id=${s.id}&viewMode=story&globals=theme:${theme};mode:${mode}`);
         await page.waitForSelector('body.sb-show-main');
+        await page.waitForLoadState('networkidle');
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
         // Page-level rules (main landmark, h1, regions) do not apply to an isolated component. The whole page: a modal story renders in a portal outside #storybook-root.
