@@ -118,3 +118,61 @@ jobs:
           npm run bundle -w @moabualruz/rice-ui-desktop
           ls -la apps/desktop/src-tauri/target/release/rice-ui-desktop
           file apps/desktop/src-tauri/target/release/rice-ui-desktop
+
+  desktop-linux-launch:
+    # Launch the Tauri shell under a virtual display (Xvfb when present, else weston headless plus rootful Xwayland,
+    # both already on the pool host), assert the window title, hold 30 s, screenshot with a not-blank check, then run
+    # axe-core 4.14.0 inside the real WebKitGTK webview over every catalog story in 3 themes x 2 modes. Builds in-job
+    # (the binary is not shared across slots); tauri-driver is compiled into the job's own temp directory, so nothing
+    # is installed on the host. The screenshot is not uploaded as an artifact; only its SHA-256 is printed.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, generic]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Prepare Node 24 and install
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+          source "$NVM_DIR/nvm.sh"
+          nvm install 24.18.0
+          nvm use 24.18.0
+          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
+          npm ci
+      - name: Host tools (read-only record)
+        shell: bash
+        run: |
+          for c in Xvfb xvfb-run weston Xwayland xdotool xprop import magick WebKitWebDriver tauri-driver; do
+            printf '%s: ' "$c"; command -v "$c" || echo missing
+          done
+          pkg-config --modversion webkit2gtk-4.1
+          weston --version || true
+          Xwayland -version 2>&1 | head -1 || true
+      - name: Build the catalog and the shell
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build-storybook -w @moabualruz/rice-ui-web
+          export PATH="$HOME/.cargo/bin:$PATH"
+          npm run bundle -w @moabualruz/rice-ui-desktop
+          file apps/desktop/src-tauri/target/release/rice-ui-desktop
+      - name: Launch under a virtual display, assert title, hold 30 s, screenshot
+        shell: bash
+        run: bash scripts/desktop-linux-launch.sh
+      - name: Compile tauri-driver into the job temp directory (best effort)
+        shell: bash
+        run: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          CARGO_TARGET_DIR="$RUNNER_TEMP/tauri-driver-target" cargo install tauri-driver --locked --version 2.1.0 --root "$RUNNER_TEMP/tauri-driver" \
+            && echo "TAURI_DRIVER=$RUNNER_TEMP/tauri-driver/bin/tauri-driver" >> "$GITHUB_ENV" \
+            || echo "tauri-driver install failed; the accessibility step falls back to WebKitWebDriver alone"
+      - name: axe-core in the real webview (tauri-driver, else WebKitWebDriver alone)
+        shell: bash
+        run: bash scripts/desktop-linux-axe.sh
+      - name: No display or app process left behind
+        if: always()
+        shell: bash
+        run: |
+          if pgrep -f "^$GITHUB_WORKSPACE/apps/desktop/src-tauri/target/release/rice-ui-desktop"; then echo "leftover app process"; exit 1; fi
+          echo "no app process from this job remains"
