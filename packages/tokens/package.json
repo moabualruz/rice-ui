@@ -27,7 +27,8 @@
     "gen": "node scripts/gen-tokens.mjs",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run"
   },
   "dependencies": {
     "@stylexjs/stylex": "0.19.1"

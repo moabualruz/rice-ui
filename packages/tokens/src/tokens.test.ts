@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-import { FONTS_DIR, FONT_FILES, OUT_CSS, OUT_TS, OUT_VALUES, SOURCE, blocks, fontSource, generate, values } from '../scripts/gen-tokens.mjs';
+import { blocks, FONT_FILES, FONTS_DIR, fontSource, generate, OUT_CSS, OUT_TS, OUT_VALUES, SOURCE, values } from '../scripts/gen-tokens.mjs';
 
 const css = readFileSync(SOURCE, 'utf8');
 const themeBlocks = blocks(css).filter((b) => b.selector.includes('data-theme'));
@@ -16,16 +16,37 @@ describe('tokens are generated from design/tokens.css', () => {
   });
 
   test('the design ships the npm fonts it names, byte for byte, so text measures the same on every OS', () => {
-    for (const [pkg, from, to] of FONT_FILES)
-      expect(readFileSync(join(FONTS_DIR, to)).equals(readFileSync(fontSource(pkg, from))), to).toBe(true);
-    for (const f of css.matchAll(/url\(fonts\/([^)]+)\)/g)) expect(FONT_FILES.map((x) => x[2]), f[1]).toContain(f[1]);
+    for (const [pkg, from, to] of FONT_FILES) expect(readFileSync(join(FONTS_DIR, to)).equals(readFileSync(fontSource(pkg, from))), to).toBe(true);
+    for (const f of css.matchAll(/url\(fonts\/([^)]+)\)/g))
+      expect(
+        FONT_FILES.map((x) => x[2]),
+        f[1],
+      ).toContain(f[1]);
     expect(css).toMatch(/--font-body: "Inter Variable", system-ui/);
     expect(css).toMatch(/--font-mono: "JetBrains Mono Variable", ui-monospace/);
   });
 
   test('every scale is carried over: type, space, radius, weight, tracking, motion and shell geometry', () => {
     const { names } = generate(css);
-    for (const n of ['font-body', 'font-mono', 'font-display', 'fs-0', 'fs-6', 'lh-body', 'fw-announce', 'track-caps', 'sp-1', 'sp-11', 'r-xs', 'r-pill', 'ease-out', 'dur-drawer', 'top-h', 'rail-w', 'drawer-w'])
+    for (const n of [
+      'font-body',
+      'font-mono',
+      'font-display',
+      'fs-0',
+      'fs-6',
+      'lh-body',
+      'fw-announce',
+      'track-caps',
+      'sp-1',
+      'sp-11',
+      'r-xs',
+      'r-pill',
+      'ease-out',
+      'dur-drawer',
+      'top-h',
+      'rail-w',
+      'drawer-w',
+    ])
       expect(names).toContain(n);
   });
 
@@ -53,8 +74,7 @@ describe('the plain values for React Native', () => {
   test('every theme and mode is a complete role map with the same keys', () => {
     const keys = Object.keys(themes.observatory.dark).sort();
     expect(Object.keys(themes)).toEqual(['observatory', 'atelier', 'terminal']);
-    for (const [theme, modes] of Object.entries(themes))
-      for (const mode of ['dark', 'light'] as const) expect(Object.keys(modes[mode]).sort(), `${theme} ${mode}`).toEqual(keys);
+    for (const [theme, modes] of Object.entries(themes)) for (const mode of ['dark', 'light'] as const) expect(Object.keys(modes[mode]).sort(), `${theme} ${mode}`).toEqual(keys);
     expect(keys).toEqual(expect.arrayContaining(['bg', 'fg', 'accent', 'danger', 'cat1', 'shadow3', 'scrim', 'fontDisplay']));
   });
 
@@ -79,7 +99,11 @@ function srgb(value: string): { rgb: RGB; alpha: number } {
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const mm = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const lin = [4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s];
+  const lin = [
+    4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s,
+  ];
   const enc = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
   return { rgb: lin.map((v) => enc(Math.min(1, Math.max(0, v)))) as RGB, alpha: m[4] ? Number(m[4]) : 1 };
 }
@@ -94,18 +118,42 @@ const ratio = (x: RGB, y: RGB) => {
 
 // "tint" is the selected row: accent-soft over bg.
 const PAIRS: [string, string, number][] = [
-  ['fg', 'bg', 4.5], ['fg', 'surface', 4.5], ['fg', 'surface-2', 4.5],
-  ['fg-2', 'bg', 4.5], ['fg-2', 'surface', 4.5], ['fg-3', 'bg', 4.5], ['fg-3', 'surface', 4.5], ['fg-3', 'surface-2', 4.5],
-  ['accent-fg', 'accent', 4.5], ['accent-fg', 'accent-text', 4.5], ['accent-text', 'bg', 4.5], ['accent-text', 'surface', 4.5],
-  ['success', 'bg', 4.5], ['warn', 'bg', 4.5], ['danger', 'bg', 4.5], ['info', 'bg', 4.5],
-  ['success', 'surface', 4.5], ['warn', 'surface', 4.5], ['danger', 'surface', 4.5], ['info', 'surface', 4.5],
-  ['fg-3', 'tint', 4.5], ['fg-2', 'tint', 4.5], ['success', 'tint', 4.5], ['warn', 'tint', 4.5], ['danger', 'tint', 4.5], ['info', 'tint', 4.5], ['accent-text', 'tint', 4.5],
-  ['border-strong', 'bg', 3], ['border-strong', 'surface', 3], ['border-strong', 'surface-sunk', 3], ['focus', 'bg', 3],
+  ['fg', 'bg', 4.5],
+  ['fg', 'surface', 4.5],
+  ['fg', 'surface-2', 4.5],
+  ['fg-2', 'bg', 4.5],
+  ['fg-2', 'surface', 4.5],
+  ['fg-3', 'bg', 4.5],
+  ['fg-3', 'surface', 4.5],
+  ['fg-3', 'surface-2', 4.5],
+  ['accent-fg', 'accent', 4.5],
+  ['accent-fg', 'accent-text', 4.5],
+  ['accent-text', 'bg', 4.5],
+  ['accent-text', 'surface', 4.5],
+  ['success', 'bg', 4.5],
+  ['warn', 'bg', 4.5],
+  ['danger', 'bg', 4.5],
+  ['info', 'bg', 4.5],
+  ['success', 'surface', 4.5],
+  ['warn', 'surface', 4.5],
+  ['danger', 'surface', 4.5],
+  ['info', 'surface', 4.5],
+  ['fg-3', 'tint', 4.5],
+  ['fg-2', 'tint', 4.5],
+  ['success', 'tint', 4.5],
+  ['warn', 'tint', 4.5],
+  ['danger', 'tint', 4.5],
+  ['info', 'tint', 4.5],
+  ['accent-text', 'tint', 4.5],
+  ['border-strong', 'bg', 3],
+  ['border-strong', 'surface', 3],
+  ['border-strong', 'surface-sunk', 3],
+  ['focus', 'bg', 3],
 ];
 
 describe.each(themeBlocks.map((b) => [b.selector]))('%s meets WCAG AA', (selector) => {
-  const body = css.slice(css.indexOf(selector)).match(/\{([^}]*)\}/)![1];
-  const role = (n: string) => srgb(body.match(new RegExp(`--${n}:\\s*([^;]+);`))![1]);
+  const body = css.slice(css.indexOf(selector)).match(/\{([^}]*)\}/)?.[1] ?? '';
+  const role = (n: string) => srgb(body.match(new RegExp(`--${n}:\\s*([^;]+);`))?.[1] ?? '');
   const paint = (n: string): RGB => {
     if (n !== 'tint') return role(n).rgb;
     const { rgb, alpha } = role('accent-soft');

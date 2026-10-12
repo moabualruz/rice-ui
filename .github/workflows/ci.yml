@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    # Fork code never reaches the persistent self-hosted runner.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, generic]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Prepare Node 24 and install
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+          test -s "$NVM_DIR/nvm.sh"
+          source "$NVM_DIR/nvm.sh"
+          nvm install 24.18.0
+          nvm use 24.18.0
+          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
+          printf 'NVM_DIR=%s\n' "$NVM_DIR" >> "$GITHUB_ENV"
+          node --version
+          npm --version
+          npm ci
+
+      - name: No em or en dashes in additions since the Observe seed
+        shell: bash
+        run: bash scripts/check-no-dashes.sh 599cb92babf740259d41b4fb4727b07c1fbee031...HEAD
+
+      - name: Typecheck
+        shell: bash
+        run: npm run typecheck
+
+      - name: Biome (format, lint, accessibility rules)
+        shell: bash
+        run: npx biome check
+
+      - name: Tests with the per-file coverage floor
+        shell: bash
+        run: npm run test:coverage
+
+      - name: Build packages
+        shell: bash
+        run: npm run build

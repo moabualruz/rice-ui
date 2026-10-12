@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 
-import { DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, Meter, Spark, level } from './charts';
+import { DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, level, Meter, Spark } from './charts';
 
 test('levels turn amber at 70 and red at 85', () => {
   expect([level(69), level(70), level(84), level(85)]).toEqual(['ok', 'warn', 'warn', 'bad']);

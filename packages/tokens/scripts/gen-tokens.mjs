@@ -124,7 +124,7 @@ export function generate(css) {
     '// oklch() support converts them once at load. themes[theme][mode] is a complete role map.\n\n' +
     `export const scales = ${JSON.stringify(scales, null, 2)} as const;\n\n` +
     `export const themes = ${JSON.stringify(themes, null, 2)} as const;\n\n` +
-    "export type ThemeName = keyof typeof themes;\n" +
+    'export type ThemeName = keyof typeof themes;\n' +
     "export type ThemeMode = 'dark' | 'light';\n" +
     'export type ThemeRoles = (typeof themes)[ThemeName][ThemeMode];\n';
   return { themesCss, tokensTs, valuesTs, names };

@@ -19,7 +19,9 @@ test('useMedia follows the media query as it changes, and stops listening on unm
   const { result, unmount } = renderHook(() => useMedia('(min-width: 1440px)'));
   expect(result.current).toBe(false);
   matches = true;
-  act(() => listeners.forEach((f) => f()));
+  act(() => {
+    for (const f of listeners) f();
+  });
   expect(result.current).toBe(true);
   unmount();
   expect(listeners.size).toBe(0);

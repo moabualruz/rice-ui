@@ -73,7 +73,9 @@ test('unwrap returns the data, an empty success as undefined, and throws an ApiE
   expect(unwrap(await empty.POST('/api/items', { body: { name: 'x' } }))).toBeUndefined();
 
   const failing = createProductClient<Paths>({ baseUrl: 'https://x.test', fetch: async () => json({ title: 'unavailable' }, 503) });
-  const error = await Promise.resolve(failing.GET('/api/items')).then(unwrap).catch((e: unknown) => e);
+  const error = await Promise.resolve(failing.GET('/api/items'))
+    .then(unwrap)
+    .catch((e: unknown) => e);
   expect(error).toBeInstanceOf(ApiError);
   expect(error).toMatchObject({ name: 'ApiError', status: 503, body: { title: 'unavailable' }, message: 'request failed: 503' });
 });

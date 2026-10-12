@@ -1,6 +1,5 @@
-import * as stylex from '@stylexjs/stylex';
-
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
 
 // Chart marks ported from the unified mocks' inline SVG (gaugeSVG, sparkSVG, .meters, .bar): every
 // colour a token, so a theme switch recolours them live, and every mark carries its number in text or
@@ -47,7 +46,19 @@ export const DEFAULT_LEVEL_WORDS: LevelWords = { ok: 'Healthy', warn: 'Watch', b
 // Gauge is the design's arc gauge: a 240 degree track, the value arc coloured by level, threshold ticks
 // at the warn and bad thresholds, the value and its label in the middle.
 // A null value draws the empty track and a dash: the metric is not reported.
-export function Gauge({ value, label, size = 84, thresholds = DEFAULT_THRESHOLDS, words = DEFAULT_LEVEL_WORDS }: { value: number | null; label: string; size?: number; thresholds?: Thresholds; words?: LevelWords }) {
+export function Gauge({
+  value,
+  label,
+  size = 84,
+  thresholds = DEFAULT_THRESHOLDS,
+  words = DEFAULT_LEVEL_WORDS,
+}: {
+  value: number | null;
+  label: string;
+  size?: number;
+  thresholds?: Thresholds;
+  words?: LevelWords;
+}) {
   const r = size * 0.4;
   const c = size / 2;
   const a0 = -120;
@@ -64,7 +75,13 @@ export function Gauge({ value, label, size = 84, thresholds = DEFAULT_THRESHOLDS
   const v = value === null ? 0 : Math.max(0, Math.min(100, Math.round(value)));
   const lv = level(v, thresholds);
   return (
-    <svg width={size} height={size * 0.9} viewBox={`0 0 ${size} ${size * 0.9}`} role="img" aria-label={value === null ? `${label} not reported` : `${label} ${v} percent, ${words[lv]}`}>
+    <svg
+      width={size}
+      height={size * 0.9}
+      viewBox={`0 0 ${size} ${size * 0.9}`}
+      role="img"
+      aria-label={value === null ? `${label} not reported` : `${label} ${v} percent, ${words[lv]}`}
+    >
       <path d={arc(a0, a1)} {...stylex.props(s.track)} />
       {v > 0 && <path data-plot-data d={arc(a0, a0 + ((a1 - a0) * v) / 100)} {...stylex.props(s.arc, lv === 'ok' ? s.svgOk : lv === 'warn' ? s.svgWarn : s.svgBad)} />}
       {[thresholds.warn, thresholds.bad].map((th) => {
@@ -90,7 +107,7 @@ export function Meter({ value, label, flat, thresholds = DEFAULT_THRESHOLDS }: {
   const lv = level(v, thresholds);
   return (
     <span {...stylex.props(s.bar)} role="img" aria-label={label}>
-    <i data-plot-data {...stylex.props(s.fill, flat ? s.cat1 : s[lv])} style={{ width: `${v}%` }} />
+      <i data-plot-data {...stylex.props(s.fill, flat ? s.cat1 : s[lv])} style={{ width: `${v}%` }} />
     </span>
   );
 }
@@ -160,6 +177,7 @@ export function LineChart({ labels, series, yTitle, xTitle, label }: { labels: s
       <Axes top={top} y={y} yTitle={yTitle} xTitle={xTitle} />
       {labels.map((l, i) =>
         i % every === 0 || i === n - 1 ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: x steps are positional and labels may repeat
           <text key={i} x={xOf(i)} y={CH - M.b + 16} textAnchor="middle" {...stylex.props(ax.tick)}>
             {l}
           </text>
@@ -177,11 +195,11 @@ export function LineChart({ labels, series, yTitle, xTitle, label }: { labels: s
       })}
       {ends.map(({ q, yy }) => (
         <text key={q.name} x={CW - M.r + 10} y={yy + 4} {...stylex.props(ax.dl)}>
-          <tspan data-dynamic-value>{q.values[n - 1]}</tspan>{' '}
-          <tspan {...stylex.props(ax.tick)}>{q.name}</tspan>
+          <tspan data-dynamic-value>{q.values[n - 1]}</tspan> <tspan {...stylex.props(ax.tick)}>{q.name}</tspan>
         </text>
       ))}
       {labels.map((l, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: x steps are positional and labels may repeat
         <rect key={i} x={xOf(i) - iw / Math.max(1, n - 1) / 2} y={M.t} width={iw / Math.max(1, n - 1)} height={ih} {...stylex.props(ax.hit)}>
           <title>{`${l}: ${series.map((q) => `${q.name} ${q.values[i]}`).join(', ')}`}</title>
         </rect>
@@ -192,7 +210,21 @@ export function LineChart({ labels, series, yTitle, xTitle, label }: { labels: s
 
 // BarChart draws grouped bars (side by side), stacked bars, or diverging bars (the first series above
 // zero, the second below), with a hover title per group.
-export function BarChart({ labels, series, yTitle, xTitle, label, mode = 'group' }: { labels: string[]; series: Series[]; yTitle: string; xTitle: string; label: string; mode?: 'group' | 'stack' | 'diverge' }) {
+export function BarChart({
+  labels,
+  series,
+  yTitle,
+  xTitle,
+  label,
+  mode = 'group',
+}: {
+  labels: string[];
+  series: Series[];
+  yTitle: string;
+  xTitle: string;
+  label: string;
+  mode?: 'group' | 'stack' | 'diverge';
+}) {
   const n = Math.max(1, labels.length);
   const iw = CW - M.l - M.r;
   const ih = CH - M.t - M.b;
@@ -256,7 +288,9 @@ export function BarChart({ labels, series, yTitle, xTitle, label, mode = 'group'
                 x = x0 + j * (w + 2);
                 [y0, h] = [y(v), z - y(v)];
               }
-              return <rect data-plot-data key={q.name} x={x.toFixed(1)} y={y0.toFixed(1)} width={w.toFixed(1)} height={Math.max(h, 0).toFixed(1)} rx={1.5} style={{ fill: q.color }} />;
+              return (
+                <rect data-plot-data key={q.name} x={x.toFixed(1)} y={y0.toFixed(1)} width={w.toFixed(1)} height={Math.max(h, 0).toFixed(1)} rx={1.5} style={{ fill: q.color }} />
+              );
             })}
             <text x={x0 + inner / 2} y={CH - M.b + 16} textAnchor="middle" {...stylex.props(ax.tick)}>
               {l}

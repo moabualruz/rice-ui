@@ -1,6 +1,6 @@
-import * as stylex from '@stylexjs/stylex';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import * as stylex from '@stylexjs/stylex';
 import { expect, test } from 'vitest';
 
 // Importing StyleX makes its Babel step compile and reprint this file, which moves lines. A stack

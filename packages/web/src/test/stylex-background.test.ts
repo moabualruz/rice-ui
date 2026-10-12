@@ -15,7 +15,7 @@ const sources = import.meta.glob(['../**/*.{ts,tsx}', '!../**/*.test.{ts,tsx}', 
   eager: true,
 }) as Record<string, string>;
 
-export function shorthandUses(src: string): number[] {
+function shorthandUses(src: string): number[] {
   return src.split('\n').flatMap((line, i) => (/^\s*background\s*:/.test(line) ? [i + 1] : []));
 }
 

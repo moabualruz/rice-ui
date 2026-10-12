@@ -12,7 +12,13 @@ const stylexPlugin = stylex.vite({
   // in the plugin README but missing from its types, hence the spread.
   ...{
     babelConfig: {
-      plugins: [{ manipulateOptions: (o: { generatorOpts: { sourceMaps: boolean } }) => void (o.generatorOpts.sourceMaps = true) }],
+      plugins: [
+        {
+          manipulateOptions: (o: { generatorOpts: { sourceMaps: boolean } }) => {
+            o.generatorOpts.sourceMaps = true;
+          },
+        },
+      ],
     },
   },
 });

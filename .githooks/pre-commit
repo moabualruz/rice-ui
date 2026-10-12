@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Local half of the commit gates. Enable once per clone:
+#   git config core.hooksPath .githooks
+# The same check runs in CI (.github/workflows/ci.yml), so a clone that never enabled the hook still
+# cannot land a violation.
+set -eu
+ROOT="$(git rev-parse --show-toplevel)"
+
+# Refuse em/en dashes in staged additions.
+"$ROOT/scripts/check-no-dashes.sh"

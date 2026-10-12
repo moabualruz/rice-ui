@@ -1,7 +1,6 @@
+import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-
-import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import { Icon } from './Icon';
 import { bp } from './media.stylex';
 
@@ -209,6 +208,7 @@ export type SegOption<V extends string> = { value: V; label: string; count?: num
 // Seg is the design's segmented filter (.seg): one pressed option, each optionally with its count.
 export function Seg<V extends string>({ label, options, value, onChange }: { label: string; options: SegOption<V>[]; value: V; onChange: (v: V) => void }) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own border, padding and legend layout
     <div role="group" aria-label={label} {...stylex.props(sg.seg)}>
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)} {...stylex.props(sg.opt, o.value === value && sg.on)}>
@@ -329,6 +329,7 @@ export function Skeleton({ rows = 6, label = 'Loading' }: { rows?: number; label
   return (
     <div {...stylex.props(e.skel)} role="status" aria-label={label}>
       {Array.from({ length: rows }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: placeholder bars have no identity, only a position
         <span key={i} {...stylex.props(e.bar)} style={{ width: `${90 - ((i * 17) % 40)}%` }} />
       ))}
     </div>
@@ -367,7 +368,8 @@ export function ViewHead({ title, sub, actions }: { title: string; sub?: ReactNo
 // Hints is the keyboard row: each hint is its keys then what they do.
 export function Hints({ items }: { items: [string[], string][] }) {
   return (
-    <div {...stylex.props(h.hints)} aria-label="Keyboard shortcuts">
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own border, padding and legend layout
+    <div {...stylex.props(h.hints)} role="group" aria-label="Keyboard shortcuts">
       {items.map(([keys, what]) => (
         <span key={what} {...stylex.props(h.hint)}>
           {keys.map((k) => (
@@ -389,6 +391,7 @@ const lg = stylex.create({
 // Legend is .legend: a caps title then swatches, each a mark and its meaning.
 export function Legend({ label, children, xstyle }: { label: string; children: ReactNode; xstyle?: stylex.StyleXStyles }) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own border, padding and legend layout
     <div {...stylex.props(lg.legend, xstyle)} role="group" aria-label={label}>
       {children}
     </div>

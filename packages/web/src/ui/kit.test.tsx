@@ -20,8 +20,8 @@ test('a product adds its own symbols to the sprite and may override a built-in o
   const { container } = render(
     <IconSprite
       symbols={{
-        'k-Thing': ['0 0 16 16', <circle key="c" cx="8" cy="8" r="4" />],
-        'i-x': ['0 0 8 8', <path key="p" d="M0 0h8" />],
+        'k-Thing': { viewBox: '0 0 16 16', body: <circle cx="8" cy="8" r="4" /> },
+        'i-x': { viewBox: '0 0 8 8', body: <path d="M0 0h8" /> },
       }}
     />,
   );
@@ -52,7 +52,17 @@ test('buttons: variants render and fire; an icon button is named by its label', 
 
 test('Seg presses one option and reports the pick, with counts', () => {
   const pick = vi.fn();
-  render(<Seg label="Filter by status" value="all" onChange={pick} options={[{ value: 'all', label: 'All', count: 5 }, { value: 'ready', label: 'Ready', count: 2 }]} />);
+  render(
+    <Seg
+      label="Filter by status"
+      value="all"
+      onChange={pick}
+      options={[
+        { value: 'all', label: 'All', count: 5 },
+        { value: 'ready', label: 'Ready', count: 2 },
+      ]}
+    />,
+  );
   const group = screen.getByRole('group', { name: 'Filter by status' });
   expect(group).toHaveTextContent('All 5Ready 2');
   expect(screen.getByRole('button', { name: 'All 5' })).toHaveAttribute('aria-pressed', 'true');
@@ -62,13 +72,7 @@ test('Seg presses one option and reports the pick, with counts', () => {
 
 test('Status is shape plus word, one distinct mark per tone', () => {
   const tones: Tone[] = ['success', 'info', 'warn', 'danger', 'neutral'];
-  render(
-    <>
-      {tones.map((tone) => (
-        <Status key={tone} tone={tone} word={`State ${tone}`} />
-      ))}
-    </>,
-  );
+  render(tones.map((tone) => <Status key={tone} tone={tone} word={`State ${tone}`} />));
   for (const tone of tones) {
     const st = screen.getByText(`State ${tone}`);
     expect(st).toHaveAttribute('data-tone', tone);
