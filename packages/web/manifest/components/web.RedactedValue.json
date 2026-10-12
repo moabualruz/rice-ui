@@ -1,0 +1,77 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "RedactedValue",
+  "symbols": [
+    "RedactedValue"
+  ],
+  "summary": "Stands where a withheld field would be: decorative bars, the word Redacted and the owner's reason; it carries no value to leak.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use RedactedValue from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:RedactedValue"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": null,
+    "name": "The word and the reason are its name.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/data/states.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/data/RedactedValue.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/data/states.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "Not interactive, so it has no disabled state."
+    },
+    "loading": {
+      "na": "A redaction is known when it is rendered."
+    },
+    "empty": "NoReason",
+    "error": {
+      "na": "A redaction is not a failure."
+    },
+    "longText": "LongText",
+    "dense": {
+      "na": "The component has one fixed size and no repeated form."
+    }
+  }
+}

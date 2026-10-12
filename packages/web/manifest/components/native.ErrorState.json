@@ -1,0 +1,55 @@
+{
+  "name": "ErrorState",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "ErrorState"
+  ],
+  "summary": "The API error shown as returned: message verbatim, class, code, request id and a retry unless the API forbids it.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is ErrorState from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:ErrorState"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is ErrorState from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:ErrorState"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "0.1.0",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "alert",
+    "name": "The heading is replaceable through labels.title.",
+    "keyboard": [
+      "Touch: tap Try again"
+    ],
+    "evidence": [
+      "packages/native/src/data/data.test.tsx",
+      "apps/native-playground/.maestro/list.yaml",
+      "docs/data-display.md"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/data/data.test.tsx"
+  ]
+}

@@ -133,6 +133,16 @@ case "$cmd" in
     run_observed "$work/walk.yaml" "$out"
     vo_off
     ;;
+  list) # list COUNT OUT : the list build (EXPO_PUBLIC_RICE_SCREEN=list), COUNT swipes right with VoiceOver on from launch
+    count=${1:?count}; out=${2:?out file}
+    vo_off
+    { flow_header; printf -- '- launchApp:\n    clearState: true\n- extendedWaitUntil:\n    visible: "Rice UI lists"\n    timeout: 20000\n- waitForAnimationToEnd:\n    timeout: 3000\n'; } >"$work/pre.yaml"
+    maestro --device "$IOS_UDID" test "$work/pre.yaml" >"$work/pre.log" 2>&1 || { tail -5 "$work/pre.log"; exit 1; }
+    vo_on; sleep 4
+    { flow_header; for _ in $(seq 1 "$count"); do swipe_right; done; } >"$work/walk.yaml"
+    run_observed "$work/walk.yaml" "$out"
+    vo_off
+    ;;
   tree) vo_off; tree ;;
-  *) echo "usage: $0 on|off|state|walk COUNT OUT|rows SCROLLS COUNT OUT SHOT|dialog OUT SHOT|textsize SIZE PREFIX|forms-status COUNT OUT|overlay COMPONENT TRIGGER COUNT OUT|tree" >&2; exit 2 ;;
+  *) echo "usage: $0 on|off|state|walk COUNT OUT|rows SCROLLS COUNT OUT SHOT|dialog OUT SHOT|textsize SIZE PREFIX|forms-status COUNT OUT|overlay COMPONENT TRIGGER COUNT OUT|list COUNT OUT|tree" >&2; exit 2 ;;
 esac

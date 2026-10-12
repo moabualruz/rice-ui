@@ -1,0 +1,73 @@
+[42,178][1038,309]	text=Rice UI playground	desc=	clickable=false
+[42,351][353,467]	text=	desc=Theme	clickable=false
+[89,362][305,454]	text=Theme	desc=	clickable=false
+[374,351][644,467]	text=	desc=Mode	clickable=false
+[421,362][597,454]	text=Mode	desc=	clickable=false
+[42,488][507,603]	text=	desc=Open dialog	clickable=false
+[89,499][459,591]	text=Open dialog	desc=	clickable=false
+[528,488][820,603]	text=	desc=Delete	clickable=false
+[575,499][773,591]	text=Delete	desc=	clickable=false
+[42,624][406,740]	text=	desc=Disabled	clickable=false
+[89,635][358,727]	text=Disabled	desc=	clickable=false
+[42,782][935,1202]	text=	desc=Build time fell from 9 to 3 minutes over 5 days	clickable=false
+[42,1244][374,1371]	text=	desc=Name	clickable=false
+[63,1265][353,1350]	text=NAME	desc=	clickable=false
+[374,1244][706,1371]	text=	desc=Status	clickable=false
+[395,1265][685,1350]	text=STATUS	desc=	clickable=false
+[706,1244][1038,1371]	text=	desc=ms	clickable=false
+[727,1265][1017,1350]	text=MS	desc=	clickable=false
+[42,1374][374,1508]	text=	desc=build, row 2, column 1	clickable=false
+[63,1395][353,1487]	text=build	desc=	clickable=false
+[374,1374][706,1508]	text=	desc=success, column 2	clickable=false
+[395,1395][685,1487]	text=success	desc=	clickable=false
+[706,1374][1038,1508]	text=	desc=420, column 3	clickable=false
+[727,1395][1017,1487]	text=420	desc=	clickable=false
+[42,1511][374,1645]	text=	desc=lint, row 3, column 1	clickable=false
+[63,1532][353,1624]	text=lint	desc=	clickable=false
+[374,1511][706,1645]	text=	desc=danger, column 2	clickable=false
+[395,1532][685,1624]	text=danger	desc=	clickable=false
+[706,1511][1038,1645]	text=	desc=90, column 3	clickable=false
+[727,1532][1017,1624]	text=90	desc=	clickable=false
+[42,1648][374,1782]	text=	desc=deploy, row 4, column 1	clickable=false
+[63,1669][353,1761]	text=deploy	desc=	clickable=false
+[374,1648][706,1782]	text=	desc=info, column 2	clickable=false
+[395,1669][685,1761]	text=info	desc=	clickable=false
+[706,1648][1038,1782]	text=	desc=1300, column 3	clickable=false
+[727,1669][1017,1761]	text=1300	desc=	clickable=false
+[42,1785][374,1919]	text=	desc=test, row 5, column 1	clickable=false
+[63,1806][353,1898]	text=test	desc=	clickable=false
+[374,1785][706,1919]	text=	desc=warn, column 2	clickable=false
+[395,1806][685,1898]	text=warn	desc=	clickable=false
+[706,1785][1038,1919]	text=	desc=2210, column 3	clickable=false
+[727,1806][1017,1898]	text=2210	desc=	clickable=false
+[42,1922][374,2056]	text=	desc=job-0, row 6, column 1	clickable=false
+[63,1943][353,2035]	text=job-0	desc=	clickable=false
+[374,1922][706,2056]	text=	desc=neutral, column 2	clickable=false
+[395,1943][685,2035]	text=neutral	desc=	clickable=false
+[706,1922][1038,2056]	text=	desc=0, column 3	clickable=false
+[727,1943][1017,2035]	text=0	desc=	clickable=false
+[42,2059][374,2085]	text=	desc=job-1, row 7, column 1	clickable=false
+[63,2080][353,2085]	text=job-1	desc=	clickable=false
+[374,2059][706,2085]	text=	desc=neutral, column 2	clickable=false
+[395,2080][685,2085]	text=neutral	desc=	clickable=false
+[706,2059][1038,2085]	text=	desc=37, column 3	clickable=false
+[727,2080][1017,2085]	text=37	desc=	clickable=false
+[42,2196][374,2085]	text=	desc=job-2, row 8, column 1	clickable=false
+[63,2217][353,2085]	text=job-2	desc=	clickable=false
+[374,2196][706,2085]	text=	desc=neutral, column 2	clickable=false
+[395,2217][685,2085]	text=neutral	desc=	clickable=false
+[706,2196][1038,2085]	text=	desc=74, column 3	clickable=false
+[727,2217][1017,2085]	text=74	desc=	clickable=false
+[42,2333][374,2085]	text=	desc=job-3, row 9, column 1	clickable=false
+[63,2354][353,2085]	text=job-3	desc=	clickable=false
+[374,2333][706,2085]	text=	desc=neutral, column 2	clickable=false
+[395,2354][685,2085]	text=neutral	desc=	clickable=false
+[706,2333][1038,2085]	text=	desc=111, column 3	clickable=false
+[727,2354][1017,2085]	text=111	desc=	clickable=false
+[42,835][1038,1565]	text=	desc=Delete the item	clickable=false
+[107,900][973,1023]	text=Delete the item	desc=	clickable=false
+[108,1066][974,1342]	text=This removes the item and its history. It cannot be undone.	desc=	clickable=false
+[353,1384][660,1500]	text=	desc=Cancel	clickable=false
+[400,1395][612,1487]	text=Cancel	desc=	clickable=false
+[680,1384][972,1500]	text=	desc=Delete	clickable=false
+[727,1395][925,1487]	text=Delete	desc=	clickable=false

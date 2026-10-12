@@ -6,9 +6,9 @@ import { useScrollFocus } from './useScrollFocus';
 function Region() {
   const scroll = useScrollFocus<HTMLDivElement>();
   return (
-    <div role="region" aria-label="List" {...scroll}>
+    <section aria-label="List" {...scroll}>
       content
-    </div>
+    </section>
   );
 }
 

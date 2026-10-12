@@ -1,0 +1,102 @@
+[42,178][1038,276]	text=Rice UI playground	desc=	clickable=false
+[42,318][253,434]	text=	desc=Theme	clickable=false
+[89,350][205,401]	text=Theme	desc=	clickable=false
+[274,318][463,434]	text=	desc=Mode	clickable=false
+[321,350][416,401]	text=Mode	desc=	clickable=false
+[484,318][777,434]	text=	desc=Open dialog	clickable=false
+[531,350][729,401]	text=Open dialog	desc=	clickable=false
+[798,318][998,434]	text=	desc=Delete	clickable=false
+[845,350][951,401]	text=Delete	desc=	clickable=false
+[42,455][281,570]	text=	desc=Disabled	clickable=false
+[89,487][233,538]	text=Disabled	desc=	clickable=false
+[42,612][935,1032]	text=	desc=Build time fell from 9 to 3 minutes over 5 days	clickable=false
+[42,1074][374,1190]	text=	desc=Name	clickable=false
+[63,1110][353,1153]	text=NAME	desc=	clickable=false
+[374,1074][706,1190]	text=	desc=Status	clickable=false
+[395,1110][685,1153]	text=STATUS	desc=	clickable=false
+[706,1074][1038,1190]	text=	desc=ms	clickable=false
+[727,1110][1017,1153]	text=MS	desc=	clickable=false
+[42,1192][374,933]	text=	desc=job-146, row 152, column 1	clickable=false
+[63,1192][353,889]	text=job-146	desc=	clickable=false
+[374,1192][706,933]	text=	desc=neutral, column 2	clickable=false
+[395,1192][685,889]	text=neutral	desc=	clickable=false
+[706,1192][1038,933]	text=	desc=2, column 3	clickable=false
+[727,1192][1017,889]	text=2	desc=	clickable=false
+[42,1192][374,1051]	text=	desc=job-147, row 153, column 1	clickable=false
+[63,1192][353,1007]	text=job-147	desc=	clickable=false
+[374,1192][706,1051]	text=	desc=neutral, column 2	clickable=false
+[395,1192][685,1007]	text=neutral	desc=	clickable=false
+[706,1192][1038,1051]	text=	desc=39, column 3	clickable=false
+[727,1192][1017,1007]	text=39	desc=	clickable=false
+[42,1192][374,1169]	text=	desc=job-148, row 154, column 1	clickable=false
+[63,1192][353,1125]	text=job-148	desc=	clickable=false
+[374,1192][706,1169]	text=	desc=neutral, column 2	clickable=false
+[395,1192][685,1125]	text=neutral	desc=	clickable=false
+[706,1192][1038,1169]	text=	desc=76, column 3	clickable=false
+[727,1192][1017,1125]	text=76	desc=	clickable=false
+[42,1192][374,1287]	text=	desc=job-149, row 155, column 1	clickable=false
+[63,1192][353,1243]	text=job-149	desc=	clickable=false
+[374,1192][706,1287]	text=	desc=neutral, column 2	clickable=false
+[395,1192][685,1243]	text=neutral	desc=	clickable=false
+[706,1192][1038,1287]	text=	desc=113, column 3	clickable=false
+[727,1192][1017,1243]	text=113	desc=	clickable=false
+[42,1289][374,1405]	text=	desc=job-150, row 156, column 1	clickable=false
+[63,1310][353,1361]	text=job-150	desc=	clickable=false
+[374,1289][706,1405]	text=	desc=neutral, column 2	clickable=false
+[395,1310][685,1361]	text=neutral	desc=	clickable=false
+[706,1289][1038,1405]	text=	desc=150, column 3	clickable=false
+[727,1310][1017,1361]	text=150	desc=	clickable=false
+[42,1407][374,1523]	text=	desc=job-151, row 157, column 1	clickable=false
+[63,1428][353,1479]	text=job-151	desc=	clickable=false
+[374,1407][706,1523]	text=	desc=neutral, column 2	clickable=false
+[395,1428][685,1479]	text=neutral	desc=	clickable=false
+[706,1407][1038,1523]	text=	desc=187, column 3	clickable=false
+[727,1428][1017,1479]	text=187	desc=	clickable=false
+[42,1525][374,1641]	text=	desc=job-152, row 158, column 1	clickable=false
+[63,1546][353,1597]	text=job-152	desc=	clickable=false
+[374,1525][706,1641]	text=	desc=neutral, column 2	clickable=false
+[395,1546][685,1597]	text=neutral	desc=	clickable=false
+[706,1525][1038,1641]	text=	desc=224, column 3	clickable=false
+[727,1546][1017,1597]	text=224	desc=	clickable=false
+[42,1643][374,1759]	text=	desc=job-153, row 159, column 1	clickable=false
+[63,1664][353,1715]	text=job-153	desc=	clickable=false
+[374,1643][706,1759]	text=	desc=neutral, column 2	clickable=false
+[395,1664][685,1715]	text=neutral	desc=	clickable=false
+[706,1643][1038,1759]	text=	desc=261, column 3	clickable=false
+[727,1664][1017,1715]	text=261	desc=	clickable=false
+[42,1761][374,1877]	text=	desc=job-154, row 160, column 1	clickable=false
+[63,1782][353,1833]	text=job-154	desc=	clickable=false
+[374,1761][706,1877]	text=	desc=neutral, column 2	clickable=false
+[395,1782][685,1833]	text=neutral	desc=	clickable=false
+[706,1761][1038,1877]	text=	desc=298, column 3	clickable=false
+[727,1782][1017,1833]	text=298	desc=	clickable=false
+[42,1879][374,1914]	text=	desc=job-155, row 161, column 1	clickable=false
+[63,1900][353,1914]	text=job-155	desc=	clickable=false
+[374,1879][706,1914]	text=	desc=neutral, column 2	clickable=false
+[395,1900][685,1914]	text=neutral	desc=	clickable=false
+[706,1879][1038,1914]	text=	desc=335, column 3	clickable=false
+[727,1900][1017,1914]	text=335	desc=	clickable=false
+[42,1997][374,1914]	text=	desc=job-156, row 162, column 1	clickable=false
+[63,2018][353,1914]	text=job-156	desc=	clickable=false
+[374,1997][706,1914]	text=	desc=neutral, column 2	clickable=false
+[395,2018][685,1914]	text=neutral	desc=	clickable=false
+[706,1997][1038,1914]	text=	desc=372, column 3	clickable=false
+[727,2018][1017,1914]	text=372	desc=	clickable=false
+[42,2115][374,1914]	text=	desc=job-157, row 163, column 1	clickable=false
+[63,2136][353,1914]	text=job-157	desc=	clickable=false
+[374,2115][706,1914]	text=	desc=neutral, column 2	clickable=false
+[395,2136][685,1914]	text=neutral	desc=	clickable=false
+[706,2115][1038,1914]	text=	desc=409, column 3	clickable=false
+[727,2136][1017,1914]	text=409	desc=	clickable=false
+[42,2233][374,1914]	text=	desc=job-158, row 164, column 1	clickable=false
+[63,2254][353,1914]	text=job-158	desc=	clickable=false
+[374,2233][706,1914]	text=	desc=neutral, column 2	clickable=false
+[395,2254][685,1914]	text=neutral	desc=	clickable=false
+[706,2233][1038,1914]	text=	desc=446, column 3	clickable=false
+[727,2254][1017,1914]	text=446	desc=	clickable=false
+[42,2351][374,1914]	text=	desc=job-159, row 165, column 1	clickable=false
+[63,2372][353,1914]	text=job-159	desc=	clickable=false
+[374,2351][706,1914]	text=	desc=neutral, column 2	clickable=false
+[395,2372][685,1914]	text=neutral	desc=	clickable=false
+[706,2351][1038,1914]	text=	desc=483, column 3	clickable=false
+[727,2372][1017,1914]	text=483	desc=	clickable=false

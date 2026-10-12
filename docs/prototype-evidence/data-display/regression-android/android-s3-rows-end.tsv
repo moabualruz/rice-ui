@@ -1,0 +1,21 @@
+# S3 rows, list scrolled with 12 swipes (204 rows through FlashList): stops 1-8 are Mode..ms, 9-20 are rows
+stop-1	Mode | Button | Double-tap to activate
+stop-2	Open dialog | Button | Double-tap to activate
+stop-3	Delete | Button | Double-tap to activate
+stop-4	Disabled | Button. disabled
+stop-5	Build time fell from 9 to 3 minutes over 5 days
+stop-6	Name | Sorts the table by this column. Heading
+stop-7	Status | Sorts the table by this column. Heading
+stop-8	ms | Sorts the table by this column. Heading
+stop-9	job-149, row 155, column 1
+stop-10	neutral, column 2
+stop-11	113, column 3
+stop-12	job-150, row 156, column 1
+stop-13	neutral, column 2
+stop-14	150, column 3
+stop-15	job-151, row 157, column 1
+stop-16	neutral, column 2
+stop-17	187, column 3
+stop-18	job-152, row 158, column 1
+stop-19	neutral, column 2
+stop-20	224, column 3

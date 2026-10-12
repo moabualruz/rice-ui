@@ -49,6 +49,11 @@
       "expect": ["Delete generation", "Generation 42 exists"]
     }
   },
+  "CountText": {
+    "counts": {
+      "expect": ["0 events", "1204 events", "Unknown"]
+    }
+  },
   "DataList": {
     "default": {
       "expect": ["NAME", "build", "deploy"]
@@ -58,6 +63,22 @@
     },
     "empty": {
       "expect": ["No runs yet"]
+    },
+    "selectable": {
+      "expect": ["None selected", "NAME"],
+      "labels": ["Select all", "Select build"]
+    },
+    "paged": {
+      "expect": ["Loaded 3 of 9", "job-1"]
+    },
+    "refreshable": {
+      "expect": ["Refreshed 0 times", "build"]
+    },
+    "loading": {
+      "labels": ["Loading"]
+    },
+    "failed": {
+      "expect": ["The index did not answer.", "Code: index-offline", "Request id: req-7f3a"]
     }
   },
   "Dialog": {
@@ -66,6 +87,24 @@
     },
     "alert": {
       "expect": ["Discard the draft", "Unsaved changes are lost."]
+    }
+  },
+  "DownloadAction": {
+    "default": {
+      "expect": ["Download audit export", "CSV, 2 KB, 1204 rows"]
+    }
+  },
+  "EmptyState": {
+    "default": {
+      "expect": ["No runs yet", "Runs appear when a pipeline starts."]
+    },
+    "filtered": {
+      "expect": ["Nothing matches these filters", "Clear filters"]
+    }
+  },
+  "ErrorState": {
+    "default": {
+      "expect": ["Something went wrong", "The index did not answer.", "Request id: req-7f3a", "Try again"]
     }
   },
   "EvidencePanel": {
@@ -98,6 +137,14 @@
       "labels": ["Build time fell from 9 to 3 minutes over 5 days"]
     }
   },
+  "LoadMore": {
+    "default": {
+      "expect": ["50 of 4213 loaded", "Load more"]
+    },
+    "allLoaded": {
+      "expect": ["4213 of 4213 loaded", "All results loaded"]
+    }
+  },
   "MetricTile": {
     "default": {
       "labels": ["Runners online, 7 of 10 (70%)"]
@@ -111,6 +158,16 @@
       "expect": ["Partial results", "Retention preview", "Sync failed", "Two of five sources answered."]
     }
   },
+  "Pagination": {
+    "default": {
+      "expect": ["1 to 50 of 120", "Next page"]
+    }
+  },
+  "PartialBanner": {
+    "default": {
+      "expect": ["Partial results", "Covers 3 of 5 (60%)", "Two sources timed out."]
+    }
+  },
   "RadioGroup": {
     "default": {
       "labels": ["Profile", "Team", "Local"]
@@ -119,6 +176,20 @@
   "RatioBar": {
     "partial": {
       "labels": ["Checks passed: 5 of 10 (50%), 3 unknown"]
+    }
+  },
+  "RedactedValue": {
+    "default": {
+      "expect": ["Redacted: retention policy"],
+      "labels": ["Redacted: retention policy"]
+    }
+  },
+  "SearchResults": {
+    "partial": {
+      "expect": ["Searched in Project Alpha", "Partial results", "Build pipeline", "Source: gateway, main"]
+    },
+    "emptyPartial": {
+      "expect": ["No results in the sources that answered", "Partial results"]
     }
   },
   "SecretField": {
@@ -140,6 +211,11 @@
   "Sheet": {
     "default": {
       "expect": ["Open filters"]
+    }
+  },
+  "Skeleton": {
+    "default": {
+      "labels": ["Loading rows"]
     }
   },
   "Slider": {

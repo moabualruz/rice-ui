@@ -1,3 +1,14 @@
+import {
+  type ApiError,
+  defaultSelectionLabels,
+  describeSelection,
+  emptyView,
+  type SelectionLabels,
+  selectionState,
+  toggleSelectAll,
+  toggleSelection,
+  type ViewState,
+} from '@moabualruz/rice-ui-core/data';
 import { FlashList } from '@shopify/flash-list';
 import {
   type ColumnDef,
@@ -10,9 +21,10 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View, type ViewToken } from 'react-native';
-
+import { LoadMore, type LoadMoreLabels } from './data/Pagination.tsx';
+import { ErrorState, Skeleton } from './data/states.tsx';
 import { useTheme } from './theme.tsx';
 
 // Accessibility decisions (ticket rice-ui-v1/01 defects, verified with TalkBack and VoiceOver in the playground):
@@ -75,6 +87,31 @@ export type DataListProps<T extends object> = {
   // labels replaces the English words spoken for the sort state; products pass their own translations.
   labels?: Partial<DataListLabels>;
   testID?: string;
+  /** The state a person set (sort, hidden and ordered columns, density), controlled; it serializes to JSON like the web table's. */
+  view?: ViewState;
+  defaultView?: ViewState;
+  onViewChange?: (view: ViewState) => void;
+  /** multiple adds a checkbox to every row and a select-all box to the header. */
+  selectionMode?: 'none' | 'multiple';
+  selectedIds?: ReadonlySet<string>;
+  onSelectionChange?: (ids: Set<string>) => void;
+  selectionLabels?: Partial<SelectionLabels & { selectAll: string; selectRow: (label: string) => string }>;
+  /** The words that name a row to a screen reader ("Select build"); defaults to the row id. */
+  getRowLabel?: (row: T) => string;
+  /** Pull to refresh: the list shows the platform refresh control while `refreshing` is true. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  /** Load more: asked for near the end of the list, and offered as a button in the footer so a screen reader user does not need to reach the end. */
+  onLoadMore?: () => void;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  /** False keeps the footer button as the only way to load more (no asking at the end of the list). Defaults to true. */
+  autoLoadMore?: boolean;
+  loadMoreError?: string;
+  loadMoreLabels?: Partial<LoadMoreLabels>;
+  isLoading?: boolean;
+  error?: ApiError;
+  onRetry?: () => void;
 };
 
 const noSorting: SortingState = [];
@@ -91,13 +128,78 @@ export const cellLabel = (text: string, row: number, column: number, words: Pick
 const cellProps = (text: string, row: number, column: number, words: DataListLabels) =>
   Platform.OS === 'android' ? { accessible: true, accessibilityLabel: cellLabel(text, row, column, words) } : {};
 
-export function DataList<T extends object>({ data, columns, getRowId, initialSorting = noSorting, accessibilityLabel, emptyLabel = 'No rows', labels, testID }: DataListProps<T>) {
+const defaultSelectWords = { selectAll: 'Select all', selectRow: (label: string) => `Select ${label}` };
+
+export function DataList<T extends object>({
+  data,
+  columns,
+  getRowId,
+  initialSorting = noSorting,
+  accessibilityLabel,
+  emptyLabel = 'No rows',
+  labels,
+  testID,
+  view: controlled,
+  defaultView,
+  onViewChange,
+  selectionMode = 'none',
+  selectedIds,
+  onSelectionChange,
+  selectionLabels,
+  getRowLabel,
+  onRefresh,
+  refreshing,
+  onLoadMore,
+  hasMore = false,
+  isLoadingMore,
+  autoLoadMore = true,
+  loadMoreError,
+  loadMoreLabels,
+  isLoading,
+  error,
+  onRetry,
+}: DataListProps<T>) {
   const t = useTheme();
   const words: DataListLabels = { ...defaultDataListLabels, ...labels };
-  const [sorting, setSorting] = useState<SortingState>(initialSorting);
-  const table = useTable({ features: dataListFeatures, columns, data, getRowId, state: { sorting }, onSortingChange: setSorting });
-  const headers = table.getHeaderGroups().flatMap((g) => g.headers);
+  const [own, setOwn] = useState<ViewState>(() => defaultView ?? { ...emptyView(), sort: initialSorting.map(({ id, desc }) => ({ id, desc })) });
+  const view = controlled ?? own;
+  const commit = (next: ViewState) => {
+    setOwn(next);
+    onViewChange?.(next);
+  };
+  const sorting: SortingState = useMemo(() => view.sort.map(({ id, desc }) => ({ id, desc })), [view.sort]);
+  const table = useTable({
+    features: dataListFeatures,
+    columns,
+    data,
+    getRowId,
+    state: { sorting },
+    onSortingChange: (updater) => {
+      const next = typeof updater === 'function' ? updater(sorting) : updater;
+      commit({ ...view, sort: next.map(({ id, desc }) => ({ id, desc })) });
+    },
+  });
+  const allHeaders = table.getHeaderGroups().flatMap((g) => g.headers);
+  const headers = useMemo(() => {
+    const byId = new Map(allHeaders.map((h) => [h.column.id, h]));
+    const order = view.columns.order.filter((id) => byId.has(id));
+    const rest = allHeaders.map((h) => h.column.id).filter((id) => !order.includes(id));
+    return [...order, ...rest].filter((id) => !view.columns.hidden.includes(id)).map((id) => byId.get(id) as (typeof allHeaders)[number]);
+  }, [allHeaders, view.columns.order, view.columns.hidden]);
   const rows = table.getRowModel().rows;
+  const minRow = view.density === 'compact' ? 36 : 44;
+
+  const [ownSelected, setOwnSelected] = useState<ReadonlySet<string>>(new Set());
+  const selected = selectedIds ?? ownSelected;
+  const selecting = selectionMode === 'multiple';
+  const rowIds = rows.map((r) => r.id);
+  const picked = selectionState(selected, rowIds);
+  const select = (next: Set<string>) => {
+    setOwnSelected(next);
+    onSelectionChange?.(next);
+  };
+  const sel = { ...defaultSelectWords, ...selectionLabels };
+  const summaryWords: SelectionLabels = { ...defaultSelectionLabels, ...selectionLabels };
   const headerLabel = (id: string) => {
     const header = headers.find((h) => h.column.id === id);
     return String(header?.column.columnDef.header ?? id);
@@ -127,7 +229,26 @@ export function DataList<T extends object>({ data, columns, getRowId, initialSor
 
   return (
     <View role="table" accessibilityLabel={accessibilityLabel} style={styles.fill} testID={testID}>
+      {selecting ? (
+        <Text role="status" accessibilityLiveRegion="polite" testID="selection-summary" style={{ color: t.fg2, fontSize: t.fs1, padding: t.sp4 }}>
+          {describeSelection(selected.size, rows.length, hasMore, summaryWords)}
+        </Text>
+      ) : null}
       <View role="row" style={[styles.row, { borderBottomColor: t.borderStrong, borderBottomWidth: 1 }]}>
+        {selecting ? (
+          <Pressable
+            role="checkbox"
+            testID="select-all"
+            accessibilityLabel={sel.selectAll}
+            accessibilityState={{ checked: picked === 'all' ? true : picked === 'some' ? 'mixed' : false }}
+            onPress={() => select(toggleSelectAll(selected, rowIds))}
+            style={[styles.check, { minHeight: 44 }]}
+          >
+            <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg, fontSize: t.fs3 }}>
+              {picked === 'all' ? '☑' : picked === 'some' ? '▣' : '☐'}
+            </Text>
+          </Pressable>
+        ) : null}
         {headers.map((header, column) => {
           const dir = header.column.getIsSorted();
           const label = String(header.column.columnDef.header ?? header.column.id);
@@ -144,7 +265,7 @@ export function DataList<T extends object>({ data, columns, getRowId, initialSor
               aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}
               disabled={!sortable}
               onPress={header.column.getToggleSortingHandler()}
-              style={[styles.cell, { padding: t.sp4, minHeight: 44, justifyContent: 'center' }]}
+              style={[styles.cell, { padding: t.sp4, minHeight: minRow, justifyContent: 'center' }]}
               // heading: TalkBack speaks "Heading" for a node whose collection item info says so (nothing else of it is spoken without a collection)
               {...headingItem(column)}
             >
@@ -157,9 +278,16 @@ export function DataList<T extends object>({ data, columns, getRowId, initialSor
         })}
       </View>
       <FlashList
+        testID="data-list-scroll"
         data={rows}
         keyExtractor={(row) => row.id}
-        extraData={{ sorting, range }}
+        extraData={{ sorting, range, selected, selecting, headers: headers.map((h) => h.column.id).join(), minRow }}
+        refreshing={onRefresh ? !!refreshing : undefined}
+        onRefresh={onRefresh}
+        onEndReached={() => {
+          if (autoLoadMore && onLoadMore && hasMore && !isLoadingMore && !loadMoreError) onLoadMore();
+        }}
+        onEndReachedThreshold={0.5}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewability}
         renderItem={({ item: row, index }) => {
@@ -171,15 +299,49 @@ export function DataList<T extends object>({ data, columns, getRowId, initialSor
               importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
               style={[styles.row, { borderBottomColor: t.border, borderBottomWidth: 1 }]}
             >
-              {row.getAllCells().map((cell, column) => (
-                <View key={cell.id} role="cell" style={[styles.cell, { padding: t.sp4 }]} {...cellProps(String(cell.getValue() ?? ''), index + 2, column, words)}>
-                  <Text style={{ color: t.fg, fontSize: t.fs2 }}>{String(cell.getValue() ?? '')}</Text>
-                </View>
-              ))}
+              {selecting ? (
+                <Pressable
+                  role="checkbox"
+                  testID={`select-${row.id}`}
+                  accessibilityLabel={sel.selectRow(getRowLabel ? getRowLabel(row.original) : row.id)}
+                  accessibilityState={{ checked: selected.has(row.id) }}
+                  onPress={() => select(toggleSelection(selected, row.id))}
+                  style={[styles.check, { minHeight: minRow }]}
+                >
+                  <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg, fontSize: t.fs3 }}>
+                    {selected.has(row.id) ? '☑' : '☐'}
+                  </Text>
+                </Pressable>
+              ) : null}
+              {headers.map((header, column) => {
+                const cell = row.getAllCells().find((c) => c.column.id === header.column.id);
+                const text = String(cell?.getValue() ?? '');
+                return (
+                  <View
+                    key={`${row.id}:${header.column.id}`}
+                    role="cell"
+                    style={[styles.cell, { padding: t.sp4, minHeight: minRow }]}
+                    {...cellProps(text, index + 2, column, words)}
+                  >
+                    <Text style={{ color: t.fg, fontSize: t.fs2 }}>{text}</Text>
+                  </View>
+                );
+              })}
             </View>
           );
         }}
-        ListEmptyComponent={<Text style={{ color: t.fg3, padding: t.sp8, textAlign: 'center' }}>{emptyLabel}</Text>}
+        ListEmptyComponent={
+          isLoading ? (
+            <Skeleton />
+          ) : error ? (
+            <ErrorState error={error} onRetry={onRetry} />
+          ) : (
+            <Text style={{ color: t.fg3, padding: t.sp8, textAlign: 'center' }}>{emptyLabel}</Text>
+          )
+        }
+        ListFooterComponent={
+          onLoadMore && rows.length > 0 ? <LoadMore hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={onLoadMore} error={loadMoreError} labels={loadMoreLabels} /> : null
+        }
       />
     </View>
   );
@@ -189,4 +351,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   row: { flexDirection: 'row' },
   cell: { flex: 1 },
+  check: { width: 44, alignItems: 'center', justifyContent: 'center' },
 });

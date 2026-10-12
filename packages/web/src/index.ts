@@ -1,11 +1,54 @@
 export type { ActionButtonProps } from './aria/ActionButton';
 export { ActionButton } from './aria/ActionButton';
-export type { DataTableColumns, DataTableProps } from './aria/DataTable';
-export { columnHelper, DataTable, dataTableFeatures } from './aria/DataTable';
+export type { DataTableColumns, DataTableLabels, DataTableProps } from './aria/DataTable';
+export { columnHelper, DataTable, dataTableFeatures, defaultDataTableLabels } from './aria/DataTable';
 export type { DialogProps } from './aria/Dialog';
 export { Dialog } from './aria/Dialog';
 export type { ConfigFormProps, ConfigPreviewContext, SecretFieldProps, WizardProps } from './config';
 export { ConfigForm, SecretField, Wizard } from './config';
+export type {
+  CountTextProps,
+  DownloadActionProps,
+  DownloadLabels,
+  EmptyLabels,
+  EmptyStateProps,
+  ErrorStateProps,
+  FilterBarLabels,
+  FilterBarProps,
+  LoadMoreLabels,
+  LoadMoreProps,
+  PaginationLabels,
+  PaginationProps,
+  PartialBannerProps,
+  PartialLabels,
+  RedactedValueProps,
+  SavedViewLabels,
+  SavedViewMenuProps,
+  SearchResult,
+  SearchResultsLabels,
+  SearchResultsProps,
+} from './data';
+export {
+  CountText,
+  DownloadAction,
+  defaultDownloadLabels,
+  defaultEmptyLabels,
+  defaultFilterBarLabels,
+  defaultLoadMoreLabels,
+  defaultPaginationLabels,
+  defaultPartialLabels,
+  defaultSavedViewLabels,
+  defaultSearchResultsLabels,
+  EmptyState,
+  ErrorState,
+  FilterBar,
+  LoadMore,
+  Pagination,
+  PartialBanner,
+  RedactedValue,
+  SavedViewMenu,
+  SearchResults,
+} from './data';
 export type {
   CheckboxGroupProps,
   CheckboxProps,

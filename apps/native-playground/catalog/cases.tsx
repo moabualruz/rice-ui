@@ -1,28 +1,40 @@
+import { pageWindow } from '@moabualruz/rice-ui-core/data';
 import {
   ActionMenu,
+  type ApiError,
   Attribution,
   Badge,
   Button,
   Checkbox,
   ConfigForm,
   ConfirmDialog,
+  CountText,
   createToastQueue,
   DataList,
   Dialog,
+  DownloadAction,
+  EmptyState,
+  ErrorState,
   EvidencePanel,
   FreshnessBadge,
   Hint,
   IntegrationTile,
   LineChart,
+  LoadMore,
   listColumnHelper,
   MetricTile,
   Notice,
+  Pagination,
+  PartialBanner,
   Radio,
   RadioGroup,
   RatioBar,
+  RedactedValue,
+  SearchResults,
   SecretField,
   Select,
   Sheet,
+  Skeleton,
   Slider,
   StatusMatrix,
   Switch,
@@ -33,7 +45,6 @@ import {
 } from '@moabualruz/rice-ui-native';
 import { type ReactElement, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
-
 import { effective, schema, steps, values } from './fixtures';
 import meta from './meta.json';
 
@@ -46,6 +57,80 @@ const rows: Run[] = [
 ];
 const h = listColumnHelper<Run>();
 const columns = h.columns([h.accessor('name', { header: 'Name', sortFn: 'text' }), h.accessor('ms', { header: 'ms' })]);
+
+const manyRuns: Run[] = Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, name: `job-${i + 1}`, ms: 100 + i * 7 }));
+
+function SelectableList() {
+  return (
+    <View style={{ height: 320 }}>
+      <DataList accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} selectionMode="multiple" getRowLabel={(r) => r.name} />
+    </View>
+  );
+}
+
+function PagedList() {
+  const [count, setCount] = useState(3);
+  const [busy, setBusy] = useState(false);
+  return (
+    <View style={{ height: 420, gap: 8 }}>
+      <Text style={{ color: '#888' }}>{`Loaded ${count} of ${manyRuns.length}`}</Text>
+      <DataList
+        accessibilityLabel="Pipeline runs"
+        data={manyRuns.slice(0, count)}
+        columns={columns}
+        getRowId={(r) => r.id}
+        hasMore={count < manyRuns.length}
+        isLoadingMore={busy}
+        autoLoadMore={false}
+        onLoadMore={() => {
+          setBusy(true);
+          setTimeout(() => {
+            setCount((n) => Math.min(manyRuns.length, n + 3));
+            setBusy(false);
+          }, 300);
+        }}
+      />
+    </View>
+  );
+}
+
+function RefreshableList() {
+  const [times, setTimes] = useState(0);
+  const [busy, setBusy] = useState(false);
+  return (
+    <View style={{ height: 320, gap: 8 }}>
+      <Text style={{ color: '#888' }}>{`Refreshed ${times} times`}</Text>
+      <DataList
+        accessibilityLabel="Pipeline runs"
+        data={rows}
+        columns={columns}
+        getRowId={(r) => r.id}
+        refreshing={busy}
+        onRefresh={() => {
+          setBusy(true);
+          setTimeout(() => {
+            setTimes((n) => n + 1);
+            setBusy(false);
+          }, 600);
+        }}
+      />
+    </View>
+  );
+}
+
+const API_ERROR: ApiError = {
+  class: 'unavailable-backend',
+  code: 'index-offline',
+  message: 'The index did not answer.',
+  correlationId: 'req-7f3a',
+  retry: { retryable: true, afterSeconds: 30 },
+};
+
+function PagedWindow() {
+  const [page, setPage] = useState(1);
+  const window = pageWindow({ page, pageSize: 50, total: { state: 'observed', value: 120 }, loaded: page < 3 ? 50 : 20 });
+  return <Pagination window={window} onPrevious={() => setPage((p) => p - 1)} onNext={() => setPage((p) => p + 1)} />;
+}
 
 function Confirm({ role, title, body }: { role: 'dialog' | 'alertdialog'; title: string; body: string }) {
   const [open, setOpen] = useState(true);
@@ -240,9 +325,45 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
         <DataList accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} emptyLabel="No runs yet" />
       </View>
     ),
+    selectable: () => <SelectableList />,
+    paged: () => <PagedList />,
+    refreshable: () => <RefreshableList />,
+    loading: () => (
+      <View style={{ height: 200 }}>
+        <DataList accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} isLoading />
+      </View>
+    ),
+    failed: () => (
+      <View style={{ height: 320 }}>
+        <DataList accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} error={API_ERROR} onRetry={() => undefined} />
+      </View>
+    ),
+  },
+  DownloadAction: {
+    default: () => (
+      <DownloadAction info={{ format: 'csv', bytes: 2048, rows: 1204 }} onDownload={() => undefined}>
+        Download audit export
+      </DownloadAction>
+    ),
+  },
+  EmptyState: {
+    default: () => <EmptyState title="No runs yet">Runs appear when a pipeline starts.</EmptyState>,
+    filtered: () => <EmptyState title="No runs yet" filtered onClearFilters={() => undefined} />,
+  },
+  ErrorState: {
+    default: () => <ErrorState error={API_ERROR} onRetry={() => undefined} />,
   },
   ActionMenu: {
     default: () => <MenuDemo />,
+  },
+  CountText: {
+    counts: () => (
+      <View style={{ gap: 8 }}>
+        <CountText count={{ state: 'observed', value: 0 }} unit="events" />
+        <CountText count={{ state: 'observed', value: 1204 }} unit="events" />
+        <CountText count={{ state: 'unavailable' }} />
+      </View>
+    ),
   },
   ConfirmDialog: {
     default: () => <ConfirmDemo />,
@@ -288,6 +409,50 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   MetricTile: {
     default: () => <MetricTile label="Runners online" value={7} denominator={10} freshness={freshAt(MIN)} />,
     unavailable: () => <MetricTile label="Runners online" value={0} state="unavailable" freshness={freshAt(MIN)} />,
+  },
+  LoadMore: {
+    default: () => <LoadMore hasMore onLoadMore={() => undefined} summary="50 of 4213 loaded" />,
+    allLoaded: () => <LoadMore hasMore={false} onLoadMore={() => undefined} summary="4213 of 4213 loaded" />,
+  },
+  Pagination: {
+    default: () => <PagedWindow />,
+  },
+  PartialBanner: {
+    default: () => <PartialBanner coverage={{ answered: 3, total: 5, missing: ['gateway', 'billing'], reason: 'Two sources timed out.' }} />,
+  },
+  RedactedValue: {
+    default: () => (
+      <View style={{ gap: 8 }}>
+        <RedactedValue value={{ redacted: true, reason: 'retention policy' }} />
+        <RedactedValue value={{ redacted: true }} />
+      </View>
+    ),
+  },
+  SearchResults: {
+    partial: () => (
+      <SearchResults
+        accessibilityLabel="Search results"
+        scope="Project Alpha"
+        total={{ state: 'unavailable' }}
+        coverage={{ answered: 3, total: 5, missing: ['billing', 'gateway'], reason: 'Two sources timed out.' }}
+        results={[
+          { id: '1', title: 'Build pipeline', snippet: 'matched in the job name', source: 'gateway', scope: 'main' },
+          { id: '2', title: 'Lint report', source: 'index' },
+        ]}
+      />
+    ),
+    emptyPartial: () => (
+      <SearchResults
+        accessibilityLabel="Search results"
+        scope="Project Alpha"
+        total={{ state: 'observed', value: 0 }}
+        coverage={{ answered: 1, total: 2, missing: ['index'] }}
+        results={[]}
+      />
+    ),
+  },
+  Skeleton: {
+    default: () => <Skeleton rows={4} label="Loading rows" />,
   },
   Notice: {
     tones: () => (

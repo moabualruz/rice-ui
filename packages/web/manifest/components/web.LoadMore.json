@@ -1,0 +1,74 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "LoadMore",
+  "symbols": [
+    "LoadMore",
+    "defaultLoadMoreLabels"
+  ],
+  "summary": "Appends the next page below the rows: a button, a pending state, an error with retry and the end state \"All results loaded\".",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use LoadMore from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:LoadMore"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "button",
+    "name": "The label changes with the state (Load more, Loading, Try again).",
+    "keyboard": [
+      "Enter or Space activates"
+    ],
+    "evidence": [
+      "packages/web/src/data/Pagination.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/data/LoadMore.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/data/Pagination.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Loading",
+    "loading": "Loading",
+    "empty": "AllLoaded",
+    "error": "ErrorState",
+    "longText": "LongText",
+    "dense": {
+      "na": "The component has one fixed size and no repeated form."
+    }
+  }
+}

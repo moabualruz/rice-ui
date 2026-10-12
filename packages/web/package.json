@@ -64,6 +64,7 @@
     "@storybook/react-vite": "^10.6.1",
     "@stylexjs/unplugin": "0.19.1",
     "@tanstack/react-form": "1.33.5",
+    "@tanstack/react-virtual": "3.14.15",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
     "@testing-library/user-event": "^14.6.7",

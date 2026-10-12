@@ -5,6 +5,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Catalog } from './catalog/Catalog';
 import { FormsScreen } from './FormsScreen';
+import { ListScreen } from './ListScreen';
 import { LiveScreen } from './LiveScreen';
 
 type Run = { id: string; name: string; status: string; ms: number };
@@ -76,7 +77,7 @@ function ComponentApp() {
   );
 }
 
-// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE device proof, catalog the owned native catalog, forms the
+// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE device proof, catalog the owned native catalog, list the full-screen list, forms the
 // form controls, configuration form and wizard, anything else the component screen.
 function LiveApp() {
   return (
@@ -85,6 +86,16 @@ function LiveApp() {
         <SafeAreaView style={{ flex: 1 }}>
           <LiveScreen />
         </SafeAreaView>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function ListApp() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider theme="observatory" mode="dark">
+        <ListScreen />
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -101,4 +112,4 @@ function FormsApp() {
 }
 
 const SCREEN = process.env.EXPO_PUBLIC_RICE_SCREEN;
-export default SCREEN === 'live' ? LiveApp : SCREEN === 'catalog' ? Catalog : SCREEN === 'forms' ? FormsApp : ComponentApp;
+export default SCREEN === 'live' ? LiveApp : SCREEN === 'catalog' ? Catalog : SCREEN === 'forms' ? FormsApp : SCREEN === 'list' ? ListApp : ComponentApp;

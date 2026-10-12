@@ -191,7 +191,10 @@ test('a screen reader run is accepted with its scenario script and a record, and
     named(e, 'Kbd').accessibility.screenReader = 'run';
     named(e, 'Kbd').accessibility.evidence.push(script);
   });
-  assert.ok(onlyScript.some((p) => p.includes('screenReader "run" needs an evidence record')), onlyScript.join('\n'));
+  assert.ok(
+    onlyScript.some((p) => p.includes('screenReader "run" needs an evidence record')),
+    onlyScript.join('\n'),
+  );
 });
 
 test('a committed manifest that drifted from the metadata fails', () => {

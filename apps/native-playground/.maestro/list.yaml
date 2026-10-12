@@ -1,0 +1,49 @@
+appId: com.moabualruz.riceuiplayground
+# The list flow of ticket rice-ui-v1/18. The app must be a build with EXPO_PUBLIC_RICE_SCREEN=list (ListScreen.tsx): one
+# full-screen DataList. It drives sorting, selection with the select-all box, load more by its button, and pull to refresh.
+# Same flow on iOS and Android. The loading, error, partial and search result states are in the catalog flow.
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Rice UI lists"
+- assertVisible: "Loaded 6 of 12"
+
+# Sorting: a header press sorts ascending, a second press descending (the state is the header's accessibility value).
+- tapOn: "(?i)^name.*"
+- assertVisible: "(?i).*sorted ascending.*"
+- tapOn: "(?i)^name.*"
+- assertVisible: "(?i).*sorted descending.*"
+- takeScreenshot: list-sorted
+
+# Selection: one row box, then select all (the loaded rows only, worded so), then clear.
+- tapOn: "Select job-1"
+- assertVisible: "1 selected"
+- tapOn: "Select all.*"
+- assertVisible: "All 6 loaded rows selected"
+- takeScreenshot: list-selected
+- tapOn: "Select all.*"
+- assertVisible: "None selected"
+
+# Load more: the footer button appends the next page; the end state says everything is loaded.
+- scrollUntilVisible:
+    element: "Load more"
+    direction: DOWN
+- tapOn: "Load more"
+- assertVisible: "Loaded 12 of 12"
+- scrollUntilVisible:
+    element: "All results loaded"
+    direction: DOWN
+- takeScreenshot: list-all-loaded
+
+# Pull to refresh: dragging the list down from its top refreshes it once.
+- scrollUntilVisible:
+    element: "(?i)^name.*"
+    direction: UP
+- swipe:
+    start: "50%,45%"
+    end: "50%,95%"
+    duration: 1800
+- extendedWaitUntil:
+    visible: "Refreshed 1 times"
+    timeout: 8000
+- takeScreenshot: list-refreshed

@@ -1,0 +1,5 @@
+xcodebuild-exit	0
+xcode	Xcode 27.0 Build version 27A266a
+AUDIT-SUMMARY setting=default screen=dialog issues=0 behindModalElementless=6
+AUDIT-SUMMARY setting=default screen=main issues=0 behindModalElementless=0
+	 Executed 2 tests, with 0 failures (0 unexpected) in 19.608 (19.624) seconds

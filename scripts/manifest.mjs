@@ -164,7 +164,11 @@ export function checkManifest(root, { exports = {}, committed, entries: given, l
       const ev = entry.accessibility.evidence;
       const script = ev.some((p) => /^apps\/native-playground\/a11y\/[a-z-]+-scenarios\.sh$/.test(p));
       const record = ev.some((p) => p.startsWith('docs/prototype-evidence/') && !p.endsWith('.png'));
-      if (!script || !record) fail(file, 'screenReader "run" needs an evidence record from ticket 01: a scenario script under apps/native-playground/a11y and a record under docs/prototype-evidence in accessibility.evidence');
+      if (!script || !record)
+        fail(
+          file,
+          'screenReader "run" needs an evidence record from ticket 01: a scenario script under apps/native-playground/a11y and a record under docs/prototype-evidence in accessibility.evidence',
+        );
     }
 
     const own = entry.package === '@moabualruz/rice-ui-web' ? ['web', 'tauri'] : ['native'];

@@ -1,0 +1,1 @@
+after choosing job-1: Check box | 1 selected | Double-tap to toggle

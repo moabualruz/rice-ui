@@ -1,0 +1,26 @@
+Running on iPhone 17 - iOS 27.0 - A4643D56-C12B-4181-9E15-E7A08DA42C47
+ > Flow list
+Launch app "com.moabualruz.riceuiplayground" with clear state... COMPLETED
+Assert that "Rice UI lists" is visible... COMPLETED
+Assert that "Loaded 6 of 12" is visible... COMPLETED
+Tap on "(?i)^name.*"... COMPLETED
+Assert that "(?i).*sorted ascending.*" is visible... COMPLETED
+Tap on "(?i)^name.*"... COMPLETED
+Assert that "(?i).*sorted descending.*" is visible... COMPLETED
+Take screenshot list-sorted... COMPLETED
+Tap on "Select job-1"... COMPLETED
+Assert that "1 selected" is visible... COMPLETED
+Tap on "Select all.*"... COMPLETED
+Assert that "All 6 loaded rows selected" is visible... COMPLETED
+Take screenshot list-selected... COMPLETED
+Tap on "Select all.*"... COMPLETED
+Assert that "None selected" is visible... COMPLETED
+Scrolling DOWN until "Load more" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Load more"... COMPLETED
+Assert that "Loaded 12 of 12" is visible... COMPLETED
+Scrolling DOWN until "All results loaded" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Take screenshot list-all-loaded... COMPLETED
+Scrolling UP until "(?i)^name.*" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Swipe from (50%,45%) to (50%,95%) in 1800 ms... COMPLETED
+Assert that "Refreshed 1 times" is visible... COMPLETED
+Take screenshot list-refreshed... COMPLETED

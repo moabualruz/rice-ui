@@ -1,0 +1,10 @@
+# S2 dialog: trigger is 'Open dialog'
+open-dialog	Delete the item | This removes the item and its history. It cannot be undone.
+dialog-next-1	Cancel | Button | Double-tap to activate
+dialog-next-2	Delete | Button | Double-tap to activate
+dialog-next-3	
+dialog-next-4	Delete the item
+dialog-next-5	Delete the item | Heading
+dialog-next-6	This removes the item and its history. It cannot be undone.
+dialog-next-7	Cancel | Button | Double-tap to activate
+back	Rice UI Playground | Open dialog

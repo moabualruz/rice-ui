@@ -1,0 +1,79 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "FilterBar",
+  "symbols": [
+    "FilterBar",
+    "defaultFilterBarLabels"
+  ],
+  "summary": "The toolbar above a table: a search field, the product's filter controls, which columns show, row density and Clear; a search landmark that owns no data.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Native lists take their filters through a Sheet and the product's own screen; the saved view state (core ViewState) is shared with the native DataList."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "search",
+    "name": "Required: aria-label names the landmark.",
+    "keyboard": [
+      "Tab through the controls",
+      "Escape closes the Columns panel and returns focus"
+    ],
+    "evidence": [
+      "packages/web/src/data/FilterBar.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts",
+      "packages/web/e2e/data.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/data/FilterBar.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/data/FilterBar.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "The bar has no disabled state; each control is the product's."
+    },
+    "loading": {
+      "na": "The bar holds values the product already has."
+    },
+    "empty": "Default",
+    "error": {
+      "na": "A failure is the ErrorState component."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

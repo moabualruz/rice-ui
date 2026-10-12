@@ -1,0 +1,53 @@
+{
+  "name": "Skeleton",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "Skeleton"
+  ],
+  "summary": "The loading state: placeholder bars announced as one status.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Skeleton from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Skeleton"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Skeleton from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Skeleton"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "0.1.0",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "status",
+    "name": "The label prop (English default Loading).",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/data/data.test.tsx",
+      "apps/native-playground/.maestro/list.yaml",
+      "docs/data-display.md"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/data/data.test.tsx"
+  ]
+}

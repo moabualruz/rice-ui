@@ -1,0 +1,9 @@
+# S4 chart: from the Name header, prev lands on the chart; prev again lands on Disabled
+to-header-1	Mode | Button | Double-tap to activate
+to-header-2	Open dialog | Button | Double-tap to activate
+to-header-3	Delete | Button | Double-tap to activate
+to-header-4	Disabled | Button. disabled
+to-header-5	Build time fell from 9 to 3 minutes over 5 days
+to-header-6	Name | Sorts the table by this column. Heading
+chart	Build time fell from 9 to 3 minutes over 5 days
+before-chart	Disabled | Button. disabled

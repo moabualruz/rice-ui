@@ -5,9 +5,10 @@
   "symbols": [
     "DataTable",
     "columnHelper",
-    "dataTableFeatures"
+    "dataTableFeatures",
+    "defaultDataTableLabels"
   ],
-  "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort and arrow-key navigation.",
+  "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort, arrow-key navigation, multi-select with select-all, column resize, visibility and order, sticky header, density, and a windowed body for 10,000 rows with aria-rowcount; the view is one serializable ViewState.",
   "platforms": {
     "web": {
       "status": "available"
@@ -52,12 +53,17 @@
     "role": "grid",
     "name": "Required: the label prop names the grid.",
     "keyboard": [
-      "Arrow keys move between cells",
+      "Arrow keys move between cells and rows",
       "Enter or Space on a sortable header sorts",
+      "Space on a row or its box toggles selection",
       "Tab leaves the grid"
     ],
     "evidence": [
       "packages/web/src/aria/DataTable.test.tsx",
+      "packages/web/src/aria/DataTable.features.test.tsx",
+      "packages/web/e2e/data.spec.ts",
+      "packages/web/bench/virtual-scroll.mjs",
+      "docs/data-display.md",
       "packages/web/e2e/catalog-a11y.spec.ts",
       "packages/web/e2e/forced-colors.spec.ts"
     ],
@@ -67,21 +73,18 @@
     "packages/web/src/aria/DataTable.stories.tsx"
   ],
   "tests": [
-    "packages/web/src/aria/DataTable.test.tsx"
+    "packages/web/src/aria/DataTable.test.tsx",
+    "packages/web/src/aria/DataTable.features.test.tsx"
   ],
   "storyConventions": {
     "default": "Default",
     "disabled": {
       "na": "A table is read-only content; a row has no disabled state."
     },
-    "loading": {
-      "na": "Loading rows are the Skeleton component until ticket 18 adds a loading table state."
-    },
+    "loading": "Loading",
     "empty": "Empty",
-    "error": {
-      "na": "A failed request renders the Failed component instead of the table."
-    },
+    "error": "ErrorState",
     "longText": "LongText",
-    "dense": "Dense"
+    "dense": "Compact"
   }
 }

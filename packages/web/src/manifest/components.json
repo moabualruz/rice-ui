@@ -347,6 +347,59 @@
       ]
     },
     {
+      "name": "CountText",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "CountText"
+      ],
+      "summary": "A count that is a number only when observed and the unknown word when the source cannot count.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is CountText from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:CountText"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is CountText from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:CountText"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "The text is its name.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
+      ]
+    },
+    {
       "name": "DataList",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -355,7 +408,7 @@
         "dataListFeatures",
         "listColumnHelper"
       ],
-      "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, Android collection info is set, rows outside the viewable range are hidden from assistive technology.",
+      "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, row and column are in the cell labels on Android, rows outside the viewable range are hidden from assistive technology; selection with a select-all box, pull to refresh, load more, loading and error states, and the same serializable ViewState as the web table.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -395,7 +448,9 @@
         "role": "table (container as props), rows and cells",
         "name": "Required: accessibilityLabel.",
         "keyboard": [
-          "Touch: tap a header to sort"
+          "Touch: tap a header to sort",
+          "Touch: tap a row box or Select all",
+          "Touch: pull down to refresh, tap Load more"
         ],
         "evidence": [
           "packages/native/src/DataList.test.tsx",
@@ -404,15 +459,27 @@
           "apps/native-playground/.maestro/smoke.yaml",
           "docs/prototype-results.md",
           "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
-          "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log"
+          "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
+          "packages/native/src/DataList.features.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md",
+          "packages/native/src/DataList.features.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md",
+          "apps/native-playground/a11y/android-list-scenarios.sh",
+          "apps/native-playground/a11y/ios-list-scenarios.sh",
+          "docs/prototype-evidence/data-display/android-s12-walk.tsv",
+          "docs/prototype-evidence/data-display/ios-s12-walk.tsv"
         ],
-        "screenReader": "none"
+        "screenReader": "run"
       },
       "stories": [],
       "tests": [
         "packages/native/src/DataList.test.tsx",
         "packages/native/src/DataList.order.test.tsx",
-        "packages/native/src/DataList.a11y.test.tsx"
+        "packages/native/src/DataList.a11y.test.tsx",
+        "packages/native/src/DataList.features.test.tsx",
+        "packages/native/src/DataList.features.test.tsx"
       ]
     },
     {
@@ -465,6 +532,173 @@
       "stories": [],
       "tests": [
         "packages/native/src/Dialog.test.tsx"
+      ]
+    },
+    {
+      "name": "DownloadAction",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "DownloadAction",
+        "defaultDownloadLabels"
+      ],
+      "summary": "Starts an export by opening a link or running the product's export, and says what the file is.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DownloadAction from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DownloadAction"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DownloadAction from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DownloadAction"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button",
+        "name": "Required: the text of the action.",
+        "keyboard": [
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
+      ]
+    },
+    {
+      "name": "EmptyState",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "EmptyState",
+        "defaultEmptyLabels"
+      ],
+      "summary": "An observed zero, or nothing matching the filters with a Clear filters action.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is EmptyState from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:EmptyState"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is EmptyState from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:EmptyState"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "header",
+        "name": "Required: title.",
+        "keyboard": [
+          "Touch: tap Clear filters"
+        ],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
+      ]
+    },
+    {
+      "name": "ErrorState",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "ErrorState"
+      ],
+      "summary": "The API error shown as returned: message verbatim, class, code, request id and a retry unless the API forbids it.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ErrorState from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ErrorState"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ErrorState from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ErrorState"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alert",
+        "name": "The heading is replaceable through labels.title.",
+        "keyboard": [
+          "Touch: tap Try again"
+        ],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
       ]
     },
     {
@@ -717,6 +951,62 @@
       ]
     },
     {
+      "name": "LoadMore",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "LoadMore",
+        "defaultLoadMoreLabels"
+      ],
+      "summary": "Appends the next page: a button, a busy state, an error with retry and the end state; the footer of DataList.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LoadMore from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LoadMore"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LoadMore from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LoadMore"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button",
+        "name": "The label changes with the state.",
+        "keyboard": [
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
+      ]
+    },
+    {
       "name": "MetricTile",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -817,6 +1107,116 @@
       ]
     },
     {
+      "name": "Pagination",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Pagination",
+        "defaultPaginationLabels"
+      ],
+      "summary": "Previous and next for a cursor paged list with a status that says where the person is.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Pagination from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Pagination"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Pagination from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Pagination"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button rows with a status",
+        "name": "The name is replaceable through labels.name.",
+        "keyboard": [
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
+      ]
+    },
+    {
+      "name": "PartialBanner",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "PartialBanner",
+        "defaultPartialLabels"
+      ],
+      "summary": "Says which part of an answer is missing and why; full coverage renders nothing.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PartialBanner from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PartialBanner"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PartialBanner from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PartialBanner"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "status",
+        "name": "The title is replaceable through labels.title.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
+      ]
+    },
+    {
       "name": "RadioGroup",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -914,6 +1314,115 @@
       "stories": [],
       "tests": [
         "packages/native/src/status/status.test.tsx"
+      ]
+    },
+    {
+      "name": "RedactedValue",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "RedactedValue"
+      ],
+      "summary": "Stands where a withheld field would be: decorative bars, the word and the owner's reason, no value.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is RedactedValue from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:RedactedValue"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is RedactedValue from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:RedactedValue"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "The word and the reason are its name.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
+      ]
+    },
+    {
+      "name": "SearchResults",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "SearchResults",
+        "defaultSearchResultsLabels"
+      ],
+      "summary": "A result list that says what it searched and how much answered, with a partial banner and an honest empty state.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is SearchResults from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:SearchResults"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is SearchResults from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:SearchResults"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "links in a labelled container",
+        "name": "Required: accessibilityLabel.",
+        "keyboard": [
+          "Touch: tap a result"
+        ],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
       ]
     },
     {
@@ -1060,6 +1569,59 @@
       "stories": [],
       "tests": [
         "packages/native/src/overlays/overlays.test.tsx"
+      ]
+    },
+    {
+      "name": "Skeleton",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Skeleton"
+      ],
+      "summary": "The loading state: placeholder bars announced as one status.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Skeleton from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Skeleton"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Skeleton from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Skeleton"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.1.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "status",
+        "name": "The label prop (English default Loading).",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
       ]
     },
     {
@@ -2087,15 +2649,93 @@
       }
     },
     {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "CountText",
+      "symbols": [
+        "CountText"
+      ],
+      "summary": "A count that is a number only when observed (zero only for an observed zero) and the unknown word with a question mark when the source cannot count.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use CountText from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:CountText"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": null,
+        "name": "The text is its name.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/data/states.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/CountText.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/states.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "A loading count is the Skeleton component."
+        },
+        "empty": "ObservedZero",
+        "error": "Unknown",
+        "longText": {
+          "na": "A count is one short value."
+        },
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    },
+    {
       "name": "DataTable",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "symbols": [
         "DataTable",
         "columnHelper",
-        "dataTableFeatures"
+        "dataTableFeatures",
+        "defaultDataTableLabels"
       ],
-      "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort and arrow-key navigation.",
+      "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort, arrow-key navigation, multi-select with select-all, column resize, visibility and order, sticky header, density, and a windowed body for 10,000 rows with aria-rowcount; the view is one serializable ViewState.",
       "platforms": {
         "web": {
           "status": "available"
@@ -2140,12 +2780,17 @@
         "role": "grid",
         "name": "Required: the label prop names the grid.",
         "keyboard": [
-          "Arrow keys move between cells",
+          "Arrow keys move between cells and rows",
           "Enter or Space on a sortable header sorts",
+          "Space on a row or its box toggles selection",
           "Tab leaves the grid"
         ],
         "evidence": [
           "packages/web/src/aria/DataTable.test.tsx",
+          "packages/web/src/aria/DataTable.features.test.tsx",
+          "packages/web/e2e/data.spec.ts",
+          "packages/web/bench/virtual-scroll.mjs",
+          "docs/data-display.md",
           "packages/web/e2e/catalog-a11y.spec.ts",
           "packages/web/e2e/forced-colors.spec.ts"
         ],
@@ -2155,22 +2800,19 @@
         "packages/web/src/aria/DataTable.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/aria/DataTable.test.tsx"
+        "packages/web/src/aria/DataTable.test.tsx",
+        "packages/web/src/aria/DataTable.features.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
         "disabled": {
           "na": "A table is read-only content; a row has no disabled state."
         },
-        "loading": {
-          "na": "Loading rows are the Skeleton component until ticket 18 adds a loading table state."
-        },
+        "loading": "Loading",
         "empty": "Empty",
-        "error": {
-          "na": "A failed request renders the Failed component instead of the table."
-        },
+        "error": "ErrorState",
         "longText": "LongText",
-        "dense": "Dense"
+        "dense": "Compact"
       }
     },
     {
@@ -2275,6 +2917,82 @@
           "scope": "dev"
         }
       ],
+      "name": "DownloadAction",
+      "symbols": [
+        "DownloadAction",
+        "defaultDownloadLabels"
+      ],
+      "summary": "Starts an export (carrier for CB-11) as a download link or a pending button, and says what the file is: format, size and rows.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use DownloadAction from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:DownloadAction"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "link or button",
+        "name": "Required: the text of the action.",
+        "keyboard": [
+          "Enter or Space activates"
+        ],
+        "evidence": [
+          "packages/web/src/data/states.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/DownloadAction.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/states.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Preparing",
+        "loading": "Preparing",
+        "empty": {
+          "na": "An export action always names the file."
+        },
+        "error": "Failed",
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
       "name": "Drawer",
       "symbols": [
         "Drawer"
@@ -2345,8 +3063,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "Not built for native yet (roadmap ticket 18)."
+          "status": "fallback",
+          "reason": "Use EmptyState from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:EmptyState"
         },
         "tauri": {
           "status": "available",
@@ -2386,6 +3105,165 @@
         },
         "empty": "Default",
         "error": "ErrorState",
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "EmptyState",
+      "symbols": [
+        "EmptyState",
+        "defaultEmptyLabels"
+      ],
+      "summary": "An observed zero: nothing exists, or nothing matches the filters (then it offers Clear filters). An unavailable source is not an empty state.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use EmptyState from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:EmptyState"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": null,
+        "name": "Required: title.",
+        "keyboard": [
+          "Clear filters is a button"
+        ],
+        "evidence": [
+          "packages/web/src/data/states.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/EmptyState.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/states.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "A loading list is the Skeleton component."
+        },
+        "empty": "Default",
+        "error": {
+          "na": "A failed request is the ErrorState component."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "ErrorState",
+      "symbols": [
+        "ErrorState"
+      ],
+      "summary": "The API error object shown as returned: the message verbatim, class, code and request id, the scopes and fields it names, and a retry unless the API said retrying will not help.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use ErrorState from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:ErrorState"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "alert",
+        "name": "The heading is replaceable through labels.title.",
+        "keyboard": [
+          "Try again is a button"
+        ],
+        "evidence": [
+          "packages/web/src/data/states.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/ErrorState.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/states.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive until the person retries; the retry is absent when the API forbids it (NotRetryable)."
+        },
+        "loading": {
+          "na": "A retry in progress is the product's loading state."
+        },
+        "empty": {
+          "na": "An error always has a message."
+        },
+        "error": "Default",
         "longText": "LongText",
         "dense": {
           "na": "The component has one fixed size and no repeated form."
@@ -2473,8 +3351,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "Not built for native yet (roadmap ticket 18)."
+          "status": "fallback",
+          "reason": "Use ErrorState from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:ErrorState"
         },
         "tauri": {
           "status": "available",
@@ -2592,6 +3471,85 @@
         },
         "empty": "Valid",
         "error": "Default",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "FilterBar",
+      "symbols": [
+        "FilterBar",
+        "defaultFilterBarLabels"
+      ],
+      "summary": "The toolbar above a table: a search field, the product's filter controls, which columns show, row density and Clear; a search landmark that owns no data.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Native lists take their filters through a Sheet and the product's own screen; the saved view state (core ViewState) is shared with the native DataList."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "search",
+        "name": "Required: aria-label names the landmark.",
+        "keyboard": [
+          "Tab through the controls",
+          "Escape closes the Columns panel and returns focus"
+        ],
+        "evidence": [
+          "packages/web/src/data/FilterBar.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts",
+          "packages/web/e2e/data.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/FilterBar.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/FilterBar.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The bar has no disabled state; each control is the product's."
+        },
+        "loading": {
+          "na": "The bar holds values the product already has."
+        },
+        "empty": "Default",
+        "error": {
+          "na": "A failure is the ErrorState component."
+        },
         "longText": "LongText",
         "dense": "Dense"
       }
@@ -3270,6 +4228,80 @@
           "scope": "dev"
         }
       ],
+      "name": "LoadMore",
+      "symbols": [
+        "LoadMore",
+        "defaultLoadMoreLabels"
+      ],
+      "summary": "Appends the next page below the rows: a button, a pending state, an error with retry and the end state \"All results loaded\".",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use LoadMore from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:LoadMore"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "button",
+        "name": "The label changes with the state (Load more, Loading, Try again).",
+        "keyboard": [
+          "Enter or Space activates"
+        ],
+        "evidence": [
+          "packages/web/src/data/Pagination.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/LoadMore.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/Pagination.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Loading",
+        "loading": "Loading",
+        "empty": "AllLoaded",
+        "error": "ErrorState",
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
       "name": "Menu",
       "symbols": [
         "Menu"
@@ -3553,6 +4585,162 @@
           "scope": "dev"
         }
       ],
+      "name": "Pagination",
+      "symbols": [
+        "Pagination",
+        "defaultPaginationLabels"
+      ],
+      "summary": "Previous and next for a cursor paged list with a status that says where the person is, and \"total: unknown\" when the owner cannot count.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Pagination from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Pagination"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "navigation",
+        "name": "The name is replaceable through labels.name.",
+        "keyboard": [
+          "Enter or Space on Previous page or Next page"
+        ],
+        "evidence": [
+          "packages/web/src/data/Pagination.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/Pagination.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/Pagination.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "FirstPage",
+        "loading": "Loading",
+        "empty": "NoRows",
+        "error": {
+          "na": "A failed page load is the LoadMore error or the ErrorState component."
+        },
+        "longText": {
+          "na": "The status is one short line."
+        },
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "PartialBanner",
+      "symbols": [
+        "PartialBanner",
+        "defaultPartialLabels"
+      ],
+      "summary": "Says which part of an answer is missing and why (3 of 5 sources, which ones, the reason); full coverage renders nothing.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use PartialBanner from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:PartialBanner"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "status",
+        "name": "The title is replaceable through labels.title.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/data/states.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/PartialBanner.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/states.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "A banner states a known coverage; loading is the Skeleton component."
+        },
+        "empty": "FullCoverage",
+        "error": {
+          "na": "A failure is the ErrorState component."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
       "name": "Popover",
       "symbols": [
         "Popover"
@@ -3754,6 +4942,158 @@
       }
     },
     {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "RedactedValue",
+      "symbols": [
+        "RedactedValue"
+      ],
+      "summary": "Stands where a withheld field would be: decorative bars, the word Redacted and the owner's reason; it carries no value to leak.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use RedactedValue from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:RedactedValue"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": null,
+        "name": "The word and the reason are its name.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/data/states.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/RedactedValue.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/states.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "A redaction is known when it is rendered."
+        },
+        "empty": "NoReason",
+        "error": {
+          "na": "A redaction is not a failure."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "SavedViewMenu",
+      "symbols": [
+        "SavedViewMenu",
+        "defaultSavedViewLabels"
+      ],
+      "summary": "Saves the filters, sort, columns and density a person set under a name and applies them again (carrier for CB-13); a blocked or corrupt storage is a notice, never a crash.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Native uses the same core store (createSavedViews) with an ActionMenu; there is no dedicated native component yet."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "dialog (a popover panel)",
+        "name": "The panel is named Saved views (replaceable).",
+        "keyboard": [
+          "Enter or Space on Views opens",
+          "Escape closes and returns focus"
+        ],
+        "evidence": [
+          "packages/web/src/data/SavedViewMenu.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts",
+          "packages/web/e2e/data.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/SavedViewMenu.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/SavedViewMenu.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The menu has no disabled state; a view that cannot be saved shows its reason."
+        },
+        "loading": "Default",
+        "empty": "Default",
+        "error": "StorageBlocked",
+        "longText": "WithViews",
+        "dense": "WithViews"
+      }
+    },
+    {
       "name": "SearchField",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -3823,6 +5163,82 @@
         },
         "empty": "Default",
         "error": "Invalid",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "SearchResults",
+      "symbols": [
+        "SearchResults",
+        "defaultSearchResultsLabels"
+      ],
+      "summary": "A result list that says what it searched and how much answered (carrier for CB-04): scope, count (unknown when not counted), coverage, a partial banner, and an honest empty state.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use SearchResults from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:SearchResults"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "region",
+        "name": "Required: aria-label names the region.",
+        "keyboard": [
+          "Tab reaches the result links"
+        ],
+        "evidence": [
+          "packages/web/src/data/SearchResults.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/SearchResults.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/SearchResults.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive beyond its links, so it has no disabled state."
+        },
+        "loading": {
+          "na": "A loading search is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "EmptyPartial",
         "longText": "LongText",
         "dense": "Dense"
       }
@@ -4054,8 +5470,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "Not built for native yet (roadmap ticket 18)."
+          "status": "fallback",
+          "reason": "Use Skeleton from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Skeleton"
         },
         "tauri": {
           "status": "available",

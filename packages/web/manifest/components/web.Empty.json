@@ -11,8 +11,9 @@
       "status": "available"
     },
     "native": {
-      "status": "unavailable",
-      "reason": "Not built for native yet (roadmap ticket 18)."
+      "status": "fallback",
+      "reason": "Use EmptyState from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:EmptyState"
     },
     "tauri": {
       "status": "available",

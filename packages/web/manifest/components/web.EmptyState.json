@@ -1,0 +1,80 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "EmptyState",
+  "symbols": [
+    "EmptyState",
+    "defaultEmptyLabels"
+  ],
+  "summary": "An observed zero: nothing exists, or nothing matches the filters (then it offers Clear filters). An unavailable source is not an empty state.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use EmptyState from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:EmptyState"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": null,
+    "name": "Required: title.",
+    "keyboard": [
+      "Clear filters is a button"
+    ],
+    "evidence": [
+      "packages/web/src/data/states.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/data/EmptyState.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/data/states.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "Not interactive, so it has no disabled state."
+    },
+    "loading": {
+      "na": "A loading list is the Skeleton component."
+    },
+    "empty": "Default",
+    "error": {
+      "na": "A failed request is the ErrorState component."
+    },
+    "longText": "LongText",
+    "dense": {
+      "na": "The component has one fixed size and no repeated form."
+    }
+  }
+}

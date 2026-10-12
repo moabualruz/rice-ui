@@ -1,4 +1,6 @@
+import { emptyView, type ViewState } from '@moabualruz/rice-ui-core/data';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 
 import { columnHelper, DataTable } from './DataTable';
 
@@ -38,3 +40,49 @@ export const Dense: Story = {
     data: Array.from({ length: 60 }, (_, i) => ({ id: `r${i}`, name: `job-${i}`, status: ['success', 'danger', 'info', 'warn'][i % 4], ms: 100 + ((i * 37) % 900) })),
   },
 };
+
+const many = Array.from({ length: 10_000 }, (_, i) => ({
+  id: `r${i}`,
+  name: `job-${i + 1}`,
+  status: ['success', 'danger', 'info', 'warn'][i % 4] as string,
+  ms: 100 + ((i * 37) % 900),
+}));
+
+function Controlled(props: Partial<React.ComponentProps<typeof DataTable<Run>>>) {
+  const [view, setView] = useState<ViewState>(emptyView());
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  return (
+    <div style={{ display: 'grid', gap: 8 }}>
+      <DataTable
+        aria-label="Pipeline runs"
+        data={rows}
+        columns={columns}
+        getRowId={(r: Run) => r.id}
+        view={view}
+        onViewChange={setView}
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+        {...props}
+      />
+      <output aria-label="State">{`selected ${selected.size}, density ${view.density}, hidden ${view.columns.hidden.join(',') || 'none'}, widths ${JSON.stringify(view.columns.widths)}`}</output>
+    </div>
+  );
+}
+
+export const Selectable: Story = { render: () => <Controlled selectionMode="multiple" /> };
+export const Resizable: Story = { render: () => <Controlled isResizable height={260} /> };
+export const ColumnsHidden: Story = { render: () => <Controlled view={{ ...emptyView(), columns: { order: ['ms', 'name'], hidden: ['status'], widths: {} } }} /> };
+export const Compact: Story = { render: () => <Controlled selectionMode="multiple" view={{ ...emptyView(), density: 'compact' }} /> };
+export const StickyHeader: Story = { args: { data: many.slice(0, 80), height: 260 } };
+export const Virtualized: Story = {
+  args: { 'aria-label': 'Ten thousand runs', data: many, height: 360, virtualized: true, selectionMode: 'multiple' },
+};
+export const Loading: Story = { args: { data: [], isLoading: true } };
+export const ErrorState: Story = {
+  args: {
+    data: [],
+    error: { class: 'unavailable-backend', code: 'index-offline', message: 'The index did not answer.', correlationId: 'req-7f3a', retry: { retryable: true, afterSeconds: 30 } },
+    onRetry: () => {},
+  },
+};
+export const Refreshing: Story = { args: { isRefreshing: true } };
