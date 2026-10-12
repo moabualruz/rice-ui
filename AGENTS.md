@@ -15,7 +15,10 @@ Packages (npm workspaces, scope `@moabualruz`):
 - `packages/web` (`@moabualruz/rice-ui-web`): StyleX primitives, charts and icons.
 - `packages/core` (`@moabualruz/rice-ui-core`): `createProductClient<Paths>()` over openapi-fetch,
   `useLoad`. It carries no product API types; each product binds its own generated paths.
-- `packages/native` (`@moabualruz/rice-ui-native`): placeholder until prototype ticket 05.
+- `packages/native` (`@moabualruz/rice-ui-native`): React Native Button, Dialog, FlashList data list and SVG line chart on the native token object; source-consumed by Metro; jest-expo tests.
+- `apps/native-playground`: Expo SDK 57 / React Native 0.86 app (no EAS). `apps/desktop`: Tauri 2 shell around the Storybook catalog build.
+- `docs/prototype-results.md`: per-target results of the cross-platform prototype (ticket 05); `docs/prototype-evidence/` holds its screenshots.
+- React, react-dom and react-native are pinned by root `overrides` (RN 0.86 needs react 19.2.3 exactly); keep one hoisted copy of each.
 
 ## Tracking and planning
 
