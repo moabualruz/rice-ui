@@ -8,3 +8,9 @@ coverage/
 storybook-static/
 test-results/
 playwright-report/
+
+# written by prepack, removed by postpack (scripts/third-party-licenses.mjs)
+packages/*/LICENSE
+packages/*/NOTICE
+packages/*/THIRD-PARTY-LICENSES.txt
+.pack/

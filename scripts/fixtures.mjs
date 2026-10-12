@@ -1,0 +1,96 @@
+// fixtures.mjs [--only web|expo|node]: run the consumer fixtures of fixtures/ against the packed tarballs of
+// scripts/pack-check.mjs (ticket rice-ui-v1/06). Each fixture is copied to <pack dir>/fixtures/<name>, gets file:
+// dependencies on the tarballs (and overrides, so a sibling dependency such as web -> tokens also resolves to the
+// tarball instead of the registry), is installed, and its check.mjs runs. Afterwards the copy is verified: no
+// node_modules entry is a symlink (a workspace link would mean the fixture did not test the tarball) and every
+// @moabualruz package in it is a real directory of the tarball's version.
+//
+//   RICE_UI_PACK_DIR  as for pack-check (default <repo>/.pack); run pack-check first
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const out = resolve(process.env.RICE_UI_PACK_DIR ?? join(repo, '.pack'));
+const reportPath = join(out, 'pack-report.json');
+if (!existsSync(reportPath)) {
+  console.error(`fixtures: ${reportPath} not found; run node scripts/pack-check.mjs first`);
+  process.exit(2);
+}
+const pack = JSON.parse(readFileSync(reportPath, 'utf8'));
+const tarballs = Object.fromEntries(pack.packages.map((p) => [p.name.replace('@moabualruz/rice-ui-', ''), { name: p.name, version: p.version, path: join(out, p.filename) }]));
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : undefined;
+const names = ['node', 'web', 'expo'].filter((n) => !only || n === only);
+const failures = [];
+const results = [];
+
+function run(command, args, cwd, label) {
+  const started = Date.now();
+  const r = spawnSync(command, args, { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+  const text = `${r.stdout}${r.stderr}`;
+  console.log(`${label}: exit ${r.status} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  return { status: r.status ?? 1, text, ms: Date.now() - started };
+}
+
+function symlinksIn(nm) {
+  const found = [];
+  for (const entry of readdirSync(nm)) {
+    if (entry === '.bin' || entry === '.package-lock.json' || entry === '.cache') continue;
+    const p = join(nm, entry);
+    if (lstatSync(p).isSymbolicLink()) found.push(p);
+    else if (entry.startsWith('@')) {
+      for (const sub of readdirSync(p)) if (lstatSync(join(p, sub)).isSymbolicLink()) found.push(join(p, sub));
+    }
+  }
+  return found;
+}
+
+for (const name of names) {
+  const dir = join(out, 'fixtures', name);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dirname(dir), { recursive: true });
+  cpSync(join(repo, 'fixtures', name), dir, { recursive: true });
+  const tpl = readFileSync(join(dir, 'package.template.json'), 'utf8');
+  rmSync(join(dir, 'package.template.json'));
+  const pkg = JSON.parse(tpl.replace(/@@TARBALL:(\w+)@@/g, (_m, k) => `file:${tarballs[k].path}`));
+  for (const t of Object.values(tarballs)) pkg.overrides[t.name] = `file:${t.path}`;
+  writeFileSync(join(dir, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
+
+  const result = { fixture: name, install: null, check: null, isolation: null };
+  const install = run('npm', ['install', '--no-audit', '--no-fund', '--no-workspaces', '--ignore-scripts=false'], dir, `${name}: npm install`);
+  result.install = { exit: install.status, ms: install.ms };
+  if (install.status !== 0) {
+    failures.push(`${name}: npm install failed:\n${install.text.split('\n').slice(-12).join('\n')}`);
+    results.push(result);
+    continue;
+  }
+  const iso = [];
+  const nm = join(dir, 'node_modules');
+  for (const link of symlinksIn(nm)) iso.push(`symlink in node_modules: ${link.slice(dir.length + 1)}`);
+  for (const t of Object.values(tarballs)) {
+    const p = join(nm, t.name, 'package.json');
+    if (!existsSync(p)) continue;
+    if (lstatSync(join(nm, t.name)).isSymbolicLink()) iso.push(`${t.name} is a symlink`);
+    const installed = JSON.parse(readFileSync(p, 'utf8'));
+    if (installed.version !== t.version) iso.push(`${t.name}: installed ${installed.version}, tarball ${t.version}`);
+  }
+  for (const used of Object.keys(pkg.dependencies).filter((d) => d.startsWith('@moabualruz/'))) {
+    if (!existsSync(join(nm, used, 'package.json'))) iso.push(`${used} is not installed in the fixture`);
+  }
+  result.isolation = iso;
+  if (iso.length > 0) failures.push(`${name}: isolation: ${iso.join('; ')}`);
+  else console.log(`${name}: isolation ok (no symlinked node_modules entry; @moabualruz packages are the tarballs' versions)`);
+
+  const check = run('node', ['check.mjs'], dir, `${name}: check`);
+  console.log(check.text.trim().split('\n').slice(-12).join('\n'));
+  result.check = { exit: check.status, ms: check.ms, tail: check.text.trim().split('\n').slice(-8) };
+  if (check.status !== 0) failures.push(`${name}: check failed:\n${check.text.split('\n').slice(-25).join('\n')}`);
+  results.push(result);
+}
+writeFileSync(join(out, 'fixtures-report.json'), `${JSON.stringify({ generatedAt: new Date().toISOString(), results, failures }, null, 2)}\n`);
+if (failures.length > 0) {
+  for (const f of failures) console.error(`FAIL ${f}`);
+  process.exit(1);
+}
+console.log('fixtures: ok');

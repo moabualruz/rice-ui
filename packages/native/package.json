@@ -1,26 +1,55 @@
 {
   "name": "@moabualruz/rice-ui-native",
   "version": "0.0.1",
-  "description": "Rice React Native components: Button, Dialog, a sortable list and a line chart on the shared tokens. Prototype, source-consumed by Metro.",
+  "description": "Rice React Native components: Button, Dialog, a sortable list and a line chart on the shared tokens.",
   "license": "Apache-2.0",
-  "private": true,
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moabualruz/rice-ui.git",
+    "directory": "packages/native"
+  },
+  "publishConfig": {
+    "registry": "http://100.77.52.131:8081/repository/npm-hosted/",
+    "access": "restricted"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "react-native": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "THIRD-PARTY-LICENSES.txt"
+  ],
   "scripts": {
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/fix-dts-extensions.mjs dist",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "prepublishOnly": "node ../../scripts/publish-guard.mjs",
+    "prepack": "node ../../scripts/third-party-licenses.mjs .",
+    "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
+  },
+  "dependencies": {
+    "@moabualruz/rice-ui-tokens": "0.0.1",
+    "@tanstack/react-table": "9.2.8"
   },
   "peerDependencies": {
     "@shopify/flash-list": "*",
     "react": "^19.2.0",
     "react-native": ">=0.86.0",
     "react-native-svg": "*"
-  },
-  "dependencies": {
-    "@moabualruz/rice-ui-tokens": "0.0.1",
-    "@tanstack/react-table": "9.2.8"
   },
   "devDependencies": {
     "@react-native/jest-preset": "^0.86.3",

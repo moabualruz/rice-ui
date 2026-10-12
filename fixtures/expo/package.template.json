@@ -1,0 +1,21 @@
+{
+  "name": "rice-ui-fixture-expo",
+  "private": true,
+  "version": "0.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "@moabualruz/rice-ui-native": "@@TARBALL:native@@",
+    "@moabualruz/rice-ui-tokens": "@@TARBALL:tokens@@",
+    "@shopify/flash-list": "2.0.2",
+    "expo": "57.0.27",
+    "react": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-svg": "15.15.4"
+  },
+  "overrides": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3"
+  }
+}

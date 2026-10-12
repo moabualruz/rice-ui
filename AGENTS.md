@@ -48,7 +48,7 @@ Packages (npm workspaces, scope `@moabualruz`):
 - No proprietary CuraOS UI is copied here.
 - Never commit credentials. Nexus auth stays in the user-level `~/.npmrc` or the environment. The
   repository `.npmrc` only maps `@moabualruz:registry` to the Nexus npm-hosted repository on mkh-pc.
-  Nothing is published from this repository until a ticket authorizes it.
+  Nothing is published from this repository until a ticket authorizes it: packing, the guard, the consumer fixtures and the CI `pack` job (dry run only) are described in `docs/publishing.md`. The four packages are versioned in lockstep (`node scripts/set-version.mjs X.Y.Z --lock`); `@moabualruz/rice-ui-native` ships compiled `dist`, so build before running Metro or the playground.
 
 ## Component contract
 

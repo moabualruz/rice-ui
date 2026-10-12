@@ -3,10 +3,11 @@
   "compilerOptions": {
     "noEmit": false,
     "declaration": true,
-    "allowImportingTsExtensions": false,
+    "allowImportingTsExtensions": true,
     "outDir": "dist",
     "rootDir": "src",
-    "types": []
+    "types": [],
+    "rewriteRelativeImportExtensions": true
   },
   "include": ["src/values.ts", "src/native.ts", "src/tones.ts"]
 }

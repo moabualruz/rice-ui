@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { checkFileList, globToRegExp } from './pack-lib.mjs';
+
+const allow = JSON.parse(readFileSync(new URL('./pack-allowlist.json', import.meta.url), 'utf8'));
+const web = allow['@moabualruz/rice-ui-web'];
+const good = [
+  'package.json',
+  'LICENSE',
+  'NOTICE',
+  'THIRD-PARTY-LICENSES.txt',
+  'dist/index.js',
+  'dist/assets/stylex.css',
+  'dist/types/index.d.ts',
+  'dist/types/ui/Button.d.ts',
+  'src/manifest/components.json',
+];
+
+test('glob: * stays inside a segment, ** crosses segments', () => {
+  assert.ok(globToRegExp('dist/*.js').test('dist/a.js'));
+  assert.ok(!globToRegExp('dist/*.js').test('dist/x/a.js'));
+  assert.ok(globToRegExp('dist/types/**/*.d.ts').test('dist/types/ui/Button.d.ts'));
+  assert.ok(globToRegExp('dist/types/**/*.d.ts').test('dist/types/index.d.ts'));
+  assert.ok(!globToRegExp('dist/*.js').test('dist/a.jsx'));
+  assert.ok(globToRegExp('a.b').test('a.b') && !globToRegExp('a.b').test('axb'));
+});
+
+test('an acceptable file list has no problems', () => {
+  assert.deepEqual(checkFileList('web', good, web), []);
+});
+
+test('negative control: files that must never ship are flagged', () => {
+  for (const extra of [
+    'src/ui/Button.test.tsx',
+    'dist/index.js.map',
+    '.env',
+    'docs/prototype-evidence/web-button.png',
+    'e2e/catalog-a11y.spec.ts',
+    'storybook-static/index.html',
+  ]) {
+    const problems = checkFileList('web', [...good, extra], web);
+    assert.equal(problems.length, 1, extra);
+    assert.match(problems[0], new RegExp(`unexpected file in the tarball: ${extra.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+  }
+});
+
+test('a missing required file (NOTICE, the third-party manifest) is flagged', () => {
+  const problems = checkFileList(
+    'web',
+    good.filter((f) => f !== 'NOTICE' && f !== 'THIRD-PARTY-LICENSES.txt'),
+    web,
+  );
+  assert.deepEqual(problems, ['web: required file missing from the tarball: NOTICE', 'web: required file missing from the tarball: THIRD-PARTY-LICENSES.txt']);
+});
+
+test('a package without an allow-list entry fails closed', () => {
+  assert.deepEqual(checkFileList('x', good, undefined), ['x: no entry in the allow-list']);
+});

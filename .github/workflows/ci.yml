@@ -187,3 +187,41 @@ jobs:
         run: |
           if pgrep -f "^$GITHUB_WORKSPACE/apps/desktop/src-tauri/target/release/rice-ui-desktop"; then echo "leftover app process"; exit 1; fi
           echo "no app process from this job remains"
+  pack:
+    # Pack the four packages, check the tarballs against the allow-list, dry-run publish to the Nexus npm-hosted repository
+    # (no write, no credential), run publint and attw, write CycloneDX SBOMs, then install the tarballs into the web, Expo and
+    # Node consumer fixtures. Nothing is uploaded to Actions or to a registry; no provenance (ticket rice-ui-v1/06).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, generic]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Prepare Node 24 and install
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+          source "$NVM_DIR/nvm.sh"
+          nvm install 24.18.0
+          nvm use 24.18.0
+          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
+          npm ci
+      - name: Build packages
+        shell: bash
+        run: npm run build
+      - name: Pack, inspect, dry-run publish, lint and SBOM
+        shell: bash
+        env:
+          RICE_UI_PACK_DIR: ${{ github.workspace }}/.pack
+        run: node scripts/pack-check.mjs
+      - name: Install Chromium (user space) for the web fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd packages/web
+          npx playwright install chromium
+      - name: Consumer fixtures from the tarballs (web, Expo 57, Node)
+        shell: bash
+        env:
+          RICE_UI_PACK_DIR: ${{ github.workspace }}/.pack
+        run: node scripts/fixtures.mjs

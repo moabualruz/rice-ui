@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useTheme } from './theme';
+import { useTheme } from './theme.tsx';
 
 export type DialogProps = {
   visible: boolean;

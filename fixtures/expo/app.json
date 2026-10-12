@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Rice UI Fixture",
+    "slug": "rice-ui-fixture",
+    "version": "0.0.1",
+    "newArchEnabled": true,
+    "ios": { "bundleIdentifier": "com.moabualruz.riceuifixture" },
+    "android": { "package": "com.moabualruz.riceuifixture" }
+  }
+}

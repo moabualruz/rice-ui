@@ -4,7 +4,7 @@
     "jsx": "react-jsx",
     "lib": ["ES2022"],
     "types": ["jest"],
-    "allowImportingTsExtensions": false
+    "allowImportingTsExtensions": true
   },
   "include": ["src"]
 }

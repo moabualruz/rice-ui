@@ -3,7 +3,18 @@
   "version": "0.0.1",
   "description": "Rice design tokens: three themes in CSS, StyleX constants and plain TypeScript values for React Native.",
   "license": "Apache-2.0",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moabualruz/rice-ui.git",
+    "directory": "packages/tokens"
+  },
+  "publishConfig": {
+    "registry": "http://100.77.52.131:8081/repository/npm-hosted/",
+    "access": "restricted"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "type": "module",
   "sideEffects": [
     "./src/themes.css"
@@ -33,14 +44,20 @@
     "dist",
     "src/themes.css",
     "src/tokens.stylex.ts",
-    "design/fonts"
+    "design/fonts",
+    "LICENSE",
+    "NOTICE",
+    "THIRD-PARTY-LICENSES.txt"
   ],
   "scripts": {
     "gen": "node scripts/gen-tokens.mjs",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/fix-dts-extensions.mjs dist",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:coverage": "vitest run"
+    "test:coverage": "vitest run",
+    "prepublishOnly": "node ../../scripts/publish-guard.mjs",
+    "prepack": "node ../../scripts/third-party-licenses.mjs .",
+    "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
   },
   "dependencies": {
     "@stylexjs/stylex": "0.19.1"

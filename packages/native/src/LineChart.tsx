@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import Svg, { Circle, Line, Polyline, Text as SvgText } from 'react-native-svg';
 
-import { useTheme } from './theme';
+import { useTheme } from './theme.tsx';
 
 export type LineChartProps = {
   /** Names the chart and states its takeaway for screen readers; the drawing itself is not read. */

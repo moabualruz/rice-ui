@@ -31,7 +31,7 @@ type Host = { props: Record<string, unknown>; parent: Host | null };
 const view = (name: string) => {
   let node: Host | null = screen.getByText(name, { includeHiddenElements: true }) as unknown as Host;
   while (node && node.props.role !== 'row') node = node.parent;
-  if (!node) throw new Error('no row above ' + name);
+  if (!node) throw new Error(`no row above ${name}`);
   return node;
 };
 

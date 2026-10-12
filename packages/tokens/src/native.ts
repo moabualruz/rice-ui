@@ -1,4 +1,4 @@
-import { scales, type ThemeMode, type ThemeName, themes } from './values';
+import { scales, type ThemeMode, type ThemeName, themes } from './values.ts';
 
 // The React Native view of the one token source. React Native's color parser does not take oklch(), so
 // every oklch() in the generated plain values (including those inside shadow strings) becomes an

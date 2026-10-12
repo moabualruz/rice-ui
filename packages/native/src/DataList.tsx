@@ -13,7 +13,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View, type ViewToken } from 'react-native';
 
-import { useTheme } from './theme';
+import { useTheme } from './theme.tsx';
 
 // Accessibility decisions (ticket rice-ui-v1/01 defects, verified with TalkBack and VoiceOver in the playground):
 // - Android: the table carries accessibilityCollection and every header and body cell accessibilityCollectionItem
@@ -97,14 +97,17 @@ export function DataList<T extends object>({ data, columns, getRowId, initialSor
     setRange((prev) => (prev && prev.first === next.first && prev.last === next.last ? prev : next));
   }, []);
 
-  // Announce a sort change once (not the initial state).
+  // Announce a sort change once (not the initial state). The words and the header names are read through a ref, so only
+  // a sort change, not a change of labels or columns, triggers the announcement.
+  const spoken = useRef({ words, headerLabel });
+  spoken.current = { words, headerLabel };
   const announced = useRef(sorting);
   useEffect(() => {
     if (announced.current === sorting) return;
     announced.current = sorting;
+    const { words: w, headerLabel: name } = spoken.current;
     const active = sorting[0];
-    AccessibilityInfo.announceForAccessibility(active ? words.announceSorted(headerLabel(active.id), active.desc ? words.descending : words.ascending) : words.announceUnsorted);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: only a sort change is announced, not a change of words or headers.
+    AccessibilityInfo.announceForAccessibility(active ? w.announceSorted(name(active.id), active.desc ? w.descending : w.ascending) : w.announceUnsorted);
   }, [sorting]);
 
   return (

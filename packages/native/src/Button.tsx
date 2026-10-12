@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { Pressable, type PressableProps, StyleSheet, Text } from 'react-native';
 
-import { useTheme } from './theme';
+import { useTheme } from './theme.tsx';
 
 export type ButtonProps = Omit<PressableProps, 'children' | 'style' | 'role'> & {
   children: ReactNode;
