@@ -8,6 +8,11 @@ name: Windows evaluation VM catalog (manual)
 # runtime version and the VM evaluation expiry. No hosted runner is used (T11).
 on:
   workflow_dispatch:
+    inputs:
+      reuse-build:
+        description: Keep the previous workspace and reuse its node_modules and release binary (diagnostic reruns only; the record then says so)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,14 +28,21 @@ jobs:
           Add-Content -Encoding ascii -Path $env:GITHUB_ENV -Value ("STARTED_AT=" + (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"))
           Add-Content -Path $env:GITHUB_PATH -Value "$env:USERPROFILE\.cargo\bin"
           Add-Content -Path $env:GITHUB_PATH -Value "C:\Program Files\Git\bin"
+      - name: Drop stale evidence files from an earlier run
+        shell: powershell
+        run: Remove-Item evidence\launch.json, evidence\webview2-*, evidence\cdp-*, evidence\evidence-DSK-windows-amd64.json -ErrorAction SilentlyContinue
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          clean: ${{ !inputs.reuse-build }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.18.0
       - name: Install
+        if: ${{ !inputs.reuse-build }}
         shell: bash
         run: npm ci
       - name: Build the catalog and the Tauri shell (binary only)
+        if: ${{ !inputs.reuse-build }}
         shell: bash
         run: |
           set -euo pipefail
@@ -117,7 +129,14 @@ jobs:
             if curl -fsS http://127.0.0.1:9222/json/version >evidence/cdp-version.json 2>evidence/cdp-curl.err; then up=1; break; fi
             sleep 1
           done
-          if [ "$up" -ne 1 ]; then echo "FAIL: the DevTools endpoint on 9222 did not answer in 60 s"; cat evidence/cdp-curl.err; exit 1; fi
+          if [ "$up" -ne 1 ]; then
+            echo "FAIL: the DevTools endpoint on 9222 did not answer in 60 s"; cat evidence/cdp-curl.err
+            echo "--- processes"; powershell -NoProfile -Command "Get-Process rice-ui-desktop,msedgewebview2 -ErrorAction SilentlyContinue | Format-Table Id,ProcessName,SessionId -AutoSize | Out-String -Width 200"
+            echo "--- webview2 command lines"; powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Select-Object -First 4 -ExpandProperty CommandLine"
+            echo "--- listeners"; netstat -ano | grep -E 'LISTENING' | head -20
+            echo "--- app log"; cat evidence/webview2-app.log
+            exit 1
+          fi
           cat evidence/cdp-version.json
           OUT=evidence/webview2-axe.json node apps/desktop/scripts/axe-webview2-cdp.mjs 2>&1 | tee evidence/webview2-axe.log
           exit "${PIPESTATUS[0]}"
@@ -143,6 +162,7 @@ jobs:
             axeRenders  = $(if ($axe) { "$($axe.checked) of 72 story renders, $($axe.violations.Count) serious or critical" } else { 'not run' })
             screenshot  = "sha256 $($l.screenshotSha256); $($l.windowDistinctColors) distinct colors in the window region"
             session     = "interactive auto-logon session $($l.sessionId)"
+            build       = $(if ($env:REUSE_BUILD -eq 'true') { 'reused from an earlier run (reuse-build)' } else { 'built in this run' })
           }
           $record = [ordered]@{
             schema           = 'qualification-evidence/v1'
@@ -166,6 +186,7 @@ jobs:
           Get-Content evidence\evidence-DSK-windows-amd64.json
         env:
           JOB_STATUS: ${{ job.status }}
+          REUSE_BUILD: ${{ inputs.reuse-build }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
