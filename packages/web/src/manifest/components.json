@@ -3,6 +3,100 @@
   "schemaVersion": 1,
   "components": [
     {
+      "name": "Attribution",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Attribution"
+      ],
+      "summary": "The accountable owner and the executing delegate as two separate accessible lines; an unreported delegate is unknown.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Attribution from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Attribution"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Attribution from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Attribution"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text (one element per line)",
+        "name": "The state and values are the accessibility label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/status.test.tsx",
+          "packages/core/src/status.property.test.ts",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/status.test.tsx"
+      ]
+    },
+    {
+      "name": "Badge",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Badge"
+      ],
+      "summary": "A small labelled chip; with a tone it draws that tone glyph, hidden from assistive technology, so color is never the only cue.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Badge from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Badge"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Badge from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Badge"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text",
+        "name": "The state and values are the accessibility label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/status.test.tsx",
+          "packages/core/src/status.property.test.ts",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/status.test.tsx"
+      ]
+    },
+    {
       "name": "Button",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -174,6 +268,147 @@
       ]
     },
     {
+      "name": "EvidencePanel",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "EvidencePanel"
+      ],
+      "summary": "Evidence read and evidence relied on as two headed lists; reliance without a read is flagged and empty lists say so.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is EvidencePanel from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:EvidencePanel"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is EvidencePanel from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:EvidencePanel"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "header and text",
+        "name": "The state and values are the accessibility label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/status.test.tsx",
+          "packages/core/src/status.property.test.ts",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/status.test.tsx"
+      ]
+    },
+    {
+      "name": "FreshnessBadge",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "FreshnessBadge"
+      ],
+      "summary": "The age of a reading against its freshness budget; one accessible element whose label carries the state, relative and absolute time and budget.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is FreshnessBadge from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:FreshnessBadge"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is FreshnessBadge from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:FreshnessBadge"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text (one element with a label)",
+        "name": "The state and values are the accessibility label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/status.test.tsx",
+          "packages/core/src/status.property.test.ts",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/status.test.tsx"
+      ]
+    },
+    {
+      "name": "IntegrationTile",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "IntegrationTile"
+      ],
+      "summary": "One connected product: version, scope, permission epoch, pending deliveries and the observation against its freshness budget.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is IntegrationTile from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:IntegrationTile"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is IntegrationTile from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:IntegrationTile"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text (one element with a label)",
+        "name": "The state and values are the accessibility label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/status.test.tsx",
+          "packages/core/src/status.property.test.ts",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/status.test.tsx"
+      ]
+    },
+    {
       "name": "LineChart",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -224,6 +459,153 @@
       "stories": [],
       "tests": [
         "packages/native/src/LineChart.test.tsx"
+      ]
+    },
+    {
+      "name": "MetricTile",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "MetricTile"
+      ],
+      "summary": "One number with its denominator, unknown count and observation time; a missing, unavailable or denied value is a word, never 0.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is MetricTile from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:MetricTile"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is MetricTile from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:MetricTile"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text (one element with a label)",
+        "name": "The state and values are the accessibility label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/status.test.tsx",
+          "packages/core/src/status.property.test.ts",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/status.test.tsx"
+      ]
+    },
+    {
+      "name": "RatioBar",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "RatioBar"
+      ],
+      "summary": "A share of a whole as an SVG bar: known part solid, unknown part hatched; one image named with the same text as the caption.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is RatioBar from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:RatioBar"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is RatioBar from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:RatioBar"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "image",
+        "name": "The state and values are the accessibility label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/status.test.tsx",
+          "packages/core/src/status.property.test.ts",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/status.test.tsx"
+      ]
+    },
+    {
+      "name": "StatusMatrix",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "StatusMatrix"
+      ],
+      "summary": "Several independent statuses (completeness, policy result, advisory; forge approval, policy, coverage), each one accessible element; never folded into one.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is StatusMatrix from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:StatusMatrix"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is StatusMatrix from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:StatusMatrix"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "summary (each status one element)",
+        "name": "Required: accessibilityLabel.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/status.test.tsx",
+          "packages/core/src/status.property.test.ts",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/status.test.tsx"
       ]
     },
     {
@@ -349,6 +731,76 @@
       }
     },
     {
+      "name": "Attribution",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Attribution",
+        "defaultAttributionLabels"
+      ],
+      "summary": "The accountable owner and the executing delegate as two separate lines; an unreported delegate is unknown, not nobody.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Attribution from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Attribution"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "term and definition pairs",
+        "name": "The two terms are the labels.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/status/Attribution.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/status.property.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/Attribution.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/Attribution.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The component is read-only status; it has no disabled state."
+        },
+        "loading": {
+          "na": "A reading not yet observed is Unknown; a loading view is the Skeleton component."
+        },
+        "empty": "NoOwner",
+        "error": "DelegateNotReported",
+        "longText": "LongNames",
+        "dense": {
+          "na": "Attribution always has exactly two lines; Dense has no meaning for it."
+        }
+      }
+    },
+    {
       "name": "Badge",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -361,8 +813,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "Not built for native yet (roadmap ticket 19)."
+          "status": "fallback",
+          "reason": "Use Badge from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Badge"
         },
         "tauri": {
           "status": "available",
@@ -800,6 +1253,74 @@
       }
     },
     {
+      "name": "EvidencePanel",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "EvidencePanel",
+        "defaultEvidenceLabels"
+      ],
+      "summary": "Evidence read and evidence relied on as two headed lists; reliance without a read is flagged and empty lists say so.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use EvidencePanel from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:EvidencePanel"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "region (two labelled sections)",
+        "name": "Each section is named by its heading.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/status/EvidencePanel.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/status.property.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/EvidencePanel.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/EvidencePanel.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The component is read-only status; it has no disabled state."
+        },
+        "loading": {
+          "na": "A reading not yet observed is Unknown; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "RelianceWithoutRead",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
       "name": "Failed",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -861,6 +1382,73 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      }
+    },
+    {
+      "name": "FreshnessBadge",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "FreshnessBadge"
+      ],
+      "summary": "The age of a reading against its freshness budget: the state word with a tone glyph and relative time, and the absolute time and budget in the accessible text.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use FreshnessBadge from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:FreshnessBadge"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "time (with a text label)",
+        "name": "The state, relative and absolute time and budget are text read by a screen reader.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/status/FreshnessBadge.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/status.property.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/FreshnessBadge.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/FreshnessBadge.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The component is read-only status; it has no disabled state."
+        },
+        "loading": {
+          "na": "A reading not yet observed is Unknown; a loading view is the Skeleton component."
+        },
+        "empty": "Unknown",
+        "error": "Unavailable",
+        "longText": "LongWords",
+        "dense": "Dense"
       }
     },
     {
@@ -1116,6 +1704,72 @@
       }
     },
     {
+      "name": "IntegrationTile",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "IntegrationTile",
+        "defaultIntegrationLabels"
+      ],
+      "summary": "One connected product: version, scope, permission epoch, pending deliveries and the observation against its freshness budget; unreported values are unknown.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use IntegrationTile from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:IntegrationTile"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "group",
+        "name": "The product name.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/status/IntegrationTile.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/status.property.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/IntegrationTile.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/IntegrationTile.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The component is read-only status; it has no disabled state."
+        },
+        "loading": "Unknown",
+        "empty": "NothingPending",
+        "error": "Unavailable",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
       "name": "Kbd",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -1367,6 +2021,138 @@
       }
     },
     {
+      "name": "MetricTile",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "MetricTile"
+      ],
+      "summary": "One number with its denominator, unknown count and observation time; a missing, unavailable or denied value is a word, never 0.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use MetricTile from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:MetricTile"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "group",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/status/MetricTile.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/status.property.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/MetricTile.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/MetricTile.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The component is read-only status; it has no disabled state."
+        },
+        "loading": "Unknown",
+        "empty": "NoItems",
+        "error": "Unavailable",
+        "longText": "LongLabel",
+        "dense": "Dense"
+      }
+    },
+    {
+      "name": "RatioBar",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "RatioBar"
+      ],
+      "summary": "A share of a whole as a bar: known part solid, unknown part hatched, one image named with the same text as the caption.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use RatioBar from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:RatioBar"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "img",
+        "name": "Required: label; the ratio text is appended.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/status/RatioBar.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/status.property.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/RatioBar.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/RatioBar.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The component is read-only status; it has no disabled state."
+        },
+        "loading": {
+          "na": "A reading not yet observed is Unknown; a loading view is the Skeleton component."
+        },
+        "empty": "NoItems",
+        "error": "Unavailable",
+        "longText": "LongLabel",
+        "dense": "Dense"
+      }
+    },
+    {
       "name": "Seg",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -1612,6 +2398,73 @@
         },
         "error": "Danger",
         "longText": "LongReason",
+        "dense": "Dense"
+      }
+    },
+    {
+      "name": "StatusMatrix",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "StatusMatrix"
+      ],
+      "summary": "Several independent statuses side by side (completeness, policy result, advisory; forge approval, policy, coverage); never folded into one.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use StatusMatrix from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:StatusMatrix"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "group (a description list of statuses)",
+        "name": "Required: aria-label; each status has a term.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/status/StatusMatrix.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/status.property.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/StatusMatrix.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/StatusMatrix.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The component is read-only status; it has no disabled state."
+        },
+        "loading": {
+          "na": "A reading not yet observed is Unknown; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "Unknown",
+        "longText": "LongText",
         "dense": "Dense"
       }
     },

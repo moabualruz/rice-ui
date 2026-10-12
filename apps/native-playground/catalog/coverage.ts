@@ -9,7 +9,7 @@ export function nativeComponents(entries: ManifestEntry[]): string[] {
 
 export function catalogProblems(
   entries: ManifestEntry[],
-  meta: Record<string, Record<string, { expect: string[]; labels?: string[] }>>,
+  meta: Record<string, Record<string, { expect?: string[]; labels?: string[] }>>,
   cases: Record<string, Record<string, unknown>>,
 ): string[] {
   const problems: string[] = [];
@@ -22,7 +22,7 @@ export function catalogProblems(
     if (!names.includes(name)) problems.push(`${name}: in the catalog but not a native component of the manifest`);
     for (const c of Object.keys(meta[name] ?? {})) {
       if (!cases[name]?.[c]) problems.push(`${name}/${c}: case has no renderer`);
-      if ((meta[name]?.[c]?.expect.length ?? 0) + (meta[name]?.[c]?.labels?.length ?? 0) === 0) problems.push(`${name}/${c}: case expects no text or label`);
+      if ((meta[name]?.[c]?.expect?.length ?? 0) + (meta[name]?.[c]?.labels?.length ?? 0) === 0) problems.push(`${name}/${c}: case expects no text or label`);
     }
     for (const c of Object.keys(cases[name] ?? {})) if (!meta[name]?.[c]) problems.push(`${name}/${c}: renderer has no meta entry`);
   }

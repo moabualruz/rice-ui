@@ -42,6 +42,7 @@
     "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
   },
   "dependencies": {
+    "@moabualruz/rice-ui-core": "0.0.1",
     "@moabualruz/rice-ui-tokens": "0.0.1",
     "@tanstack/react-table": "9.2.8"
   },

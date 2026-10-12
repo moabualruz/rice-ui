@@ -12,7 +12,21 @@ const MODES = ['dark', 'light'] as const;
 
 test('every native component of the manifest has catalog cases with renderers and expected texts, and nothing else is in the catalog', () => {
   expect(catalogProblems(entries, META, CASES)).toEqual([]);
-  expect(nativeComponents(entries).sort()).toEqual(['Button', 'DataList', 'Dialog', 'LineChart', 'ThemeProvider']);
+  expect(nativeComponents(entries).sort()).toEqual([
+    'Attribution',
+    'Badge',
+    'Button',
+    'DataList',
+    'Dialog',
+    'EvidencePanel',
+    'FreshnessBadge',
+    'IntegrationTile',
+    'LineChart',
+    'MetricTile',
+    'RatioBar',
+    'StatusMatrix',
+    'ThemeProvider',
+  ]);
 });
 
 test('negative control: a native export without a case, an orphan case and a case without text are all flagged', () => {
@@ -38,7 +52,7 @@ for (const [component, cases] of Object.entries(META)) {
             </ThemeProvider>,
           );
           const pattern = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-          for (const text of meta.expect) expect(screen.getByText(pattern(text), { includeHiddenElements: true })).toBeTruthy();
+          for (const text of meta.expect ?? []) expect(screen.getByText(pattern(text), { includeHiddenElements: true })).toBeTruthy();
           for (const label of meta.labels ?? []) expect(screen.getByLabelText(pattern(label), { includeHiddenElements: true })).toBeTruthy();
         });
       }

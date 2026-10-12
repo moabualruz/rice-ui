@@ -1,0 +1,53 @@
+{
+  "name": "RatioBar",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "RatioBar"
+  ],
+  "summary": "A share of a whole as an SVG bar: known part solid, unknown part hatched; one image named with the same text as the caption.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is RatioBar from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:RatioBar"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is RatioBar from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:RatioBar"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "react-native-svg",
+      "version": "15.15.4",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "image",
+    "name": "The state and values are the accessibility label.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/status/status.test.tsx",
+      "packages/core/src/status.property.test.ts",
+      "apps/native-playground/.maestro/catalog.yaml"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/status/status.test.tsx"
+  ]
+}

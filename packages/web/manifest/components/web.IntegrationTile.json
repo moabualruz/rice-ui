@@ -1,0 +1,66 @@
+{
+  "name": "IntegrationTile",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "IntegrationTile",
+    "defaultIntegrationLabels"
+  ],
+  "summary": "One connected product: version, scope, permission epoch, pending deliveries and the observation against its freshness budget; unreported values are unknown.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use IntegrationTile from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:IntegrationTile"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "group",
+    "name": "The product name.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/status/IntegrationTile.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/core/src/status.property.test.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/status/IntegrationTile.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/status/IntegrationTile.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "The component is read-only status; it has no disabled state."
+    },
+    "loading": "Unknown",
+    "empty": "NothingPending",
+    "error": "Unavailable",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

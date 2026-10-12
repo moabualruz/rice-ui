@@ -1,4 +1,14 @@
 {
+  "Attribution": {
+    "default": {
+      "labels": ["Accountable owner: Mo human", "Executed by: build-agent-7 agent"]
+    }
+  },
+  "Badge": {
+    "tones": {
+      "labels": ["Healthy", "Needs attention", "Failed", "Idle"]
+    }
+  },
   "Button": {
     "default": {
       "expect": ["Save changes"]
@@ -35,10 +45,47 @@
       "expect": ["Discard the draft", "Unsaved changes are lost."]
     }
   },
+  "EvidencePanel": {
+    "default": {
+      "expect": ["Evidence read", "Evidence relied on"],
+      "labels": ["Signed attestation, Relied on, not read"]
+    }
+  },
+  "FreshnessBadge": {
+    "fresh": {
+      "labels": ["Fresh, observed 2 minutes ago, 2026-10-12 13:58:00 UTC"]
+    },
+    "stale": {
+      "labels": ["Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC"]
+    }
+  },
+  "IntegrationTile": {
+    "default": {
+      "labels": ["Gateway, Version 1.4.2", "Fresh, observed 1 minute ago"]
+    }
+  },
   "LineChart": {
     "line": {
       "expect": [],
       "labels": ["Build time fell from 9 to 3 minutes over 5 days"]
+    }
+  },
+  "MetricTile": {
+    "default": {
+      "labels": ["Runners online, 7 of 10 (70%)"]
+    },
+    "unavailable": {
+      "labels": ["Runners online, Unavailable"]
+    }
+  },
+  "RatioBar": {
+    "partial": {
+      "labels": ["Checks passed: 5 of 10 (50%), 3 unknown"]
+    }
+  },
+  "StatusMatrix": {
+    "default": {
+      "labels": ["Change status", "Policy result, Failed"]
     }
   },
   "ThemeProvider": {

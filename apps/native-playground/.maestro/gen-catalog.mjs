@@ -35,7 +35,7 @@ for (const { theme, mode, tap } of COMBOS) {
       // header texts after it is closed.
       const header = [`- assertVisible: ${q(`Component: ${component}`)}`, `- assertVisible: ${q(`Case: ${name}`)}`];
       if (component !== 'Dialog') out.push(...header);
-      for (const text of meta.expect) out.push(`- assertVisible: ${q(`(?i).*${rx(text)}.*`)}`);
+      for (const text of meta.expect ?? []) out.push(`- assertVisible: ${q(`(?i).*${rx(text)}.*`)}`);
       for (const label of meta.labels ?? []) out.push(`- assertVisible: ${q(`.*${rx(label)}.*`)}`);
       const key = mode === 'dark' && VISUAL.includes(component) && Object.keys(cases)[0] === name;
       out.push(`- takeScreenshot: ${key ? `key-${theme}-${component}` : `all-${theme}-${mode}-${component}-${name}`}`);

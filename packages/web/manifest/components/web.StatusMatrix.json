@@ -1,0 +1,67 @@
+{
+  "name": "StatusMatrix",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "StatusMatrix"
+  ],
+  "summary": "Several independent statuses side by side (completeness, policy result, advisory; forge approval, policy, coverage); never folded into one.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use StatusMatrix from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:StatusMatrix"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "group (a description list of statuses)",
+    "name": "Required: aria-label; each status has a term.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/status/StatusMatrix.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/core/src/status.property.test.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/status/StatusMatrix.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/status/StatusMatrix.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "The component is read-only status; it has no disabled state."
+    },
+    "loading": {
+      "na": "A reading not yet observed is Unknown; a loading view is the Skeleton component."
+    },
+    "empty": "Empty",
+    "error": "Unknown",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

@@ -34,7 +34,7 @@ export default defineConfig({
   // runtime stay external; the token constants are inlined at compile time.
   build: {
     lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'index' },
-    rollupOptions: { external: ['react', 'react/jsx-runtime', /^@stylexjs\/stylex/, /^react-aria-components/, /^@tanstack\/react-table/] },
+    rollupOptions: { external: ['react', 'react/jsx-runtime', /^@stylexjs\/stylex/, /^react-aria-components/, /^@tanstack\/react-table/, /^@moabualruz\/rice-ui-core/] },
   },
   test: {
     globals: true,

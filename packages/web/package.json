@@ -37,13 +37,16 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "prestorybook": "npm run build -w @moabualruz/rice-ui-tokens -w @moabualruz/rice-ui-core",
     "storybook": "storybook dev -p 6006",
+    "prebuild-storybook": "npm run build -w @moabualruz/rice-ui-tokens -w @moabualruz/rice-ui-core",
     "build-storybook": "storybook build -o storybook-static --quiet",
     "prepublishOnly": "node ../../scripts/publish-guard.mjs",
     "prepack": "node ../../scripts/third-party-licenses.mjs .",
     "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
   },
   "dependencies": {
+    "@moabualruz/rice-ui-core": "0.0.1",
     "@moabualruz/rice-ui-tokens": "0.0.1",
     "@stylexjs/stylex": "0.19.1",
     "@tanstack/react-table": "^9.2.8",

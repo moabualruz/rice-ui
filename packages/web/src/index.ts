@@ -4,6 +4,33 @@ export type { DataTableColumns, DataTableProps } from './aria/DataTable';
 export { columnHelper, DataTable, dataTableFeatures } from './aria/DataTable';
 export type { DialogProps } from './aria/Dialog';
 export { Dialog } from './aria/Dialog';
+export type {
+  Actor,
+  AttributionLabels,
+  AttributionProps,
+  EvidenceItem,
+  EvidenceLabels,
+  EvidencePanelProps,
+  FreshnessBadgeProps,
+  IntegrationLabels,
+  IntegrationTileProps,
+  MetricTileProps,
+  RatioBarProps,
+  StatusMatrixItem,
+  StatusMatrixProps,
+} from './status';
+export {
+  Attribution,
+  defaultAttributionLabels,
+  defaultEvidenceLabels,
+  defaultIntegrationLabels,
+  EvidencePanel,
+  FreshnessBadge,
+  IntegrationTile,
+  MetricTile,
+  RatioBar,
+  StatusMatrix,
+} from './status';
 export type { Level, LevelWords, Series, Thresholds } from './ui/charts';
 export { BarChart, DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, LineChart, level, Meter, nice, Spark } from './ui/charts';
 export type { IconSymbols } from './ui/Icon';

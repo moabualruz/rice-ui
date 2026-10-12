@@ -1,0 +1,65 @@
+{
+  "name": "MetricTile",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "MetricTile"
+  ],
+  "summary": "One number with its denominator, unknown count and observation time; a missing, unavailable or denied value is a word, never 0.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use MetricTile from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:MetricTile"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "group",
+    "name": "Required: label.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/status/MetricTile.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/core/src/status.property.test.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/status/MetricTile.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/status/MetricTile.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "The component is read-only status; it has no disabled state."
+    },
+    "loading": "Unknown",
+    "empty": "NoItems",
+    "error": "Unavailable",
+    "longText": "LongLabel",
+    "dense": "Dense"
+  }
+}

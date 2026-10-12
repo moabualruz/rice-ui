@@ -21,18 +21,36 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
   const core = await import(/* @vite-ignore */ dist.href);
   expect(Object.keys(core).sort()).toEqual([
     'ApiError',
+    'STATUS_TONES',
+    'StatusError',
+    'aggregateStatus',
     'alwaysActive',
     'backoffDelay',
+    'classifyFreshness',
     'createProductClient',
+    'defaultAttributionLabels',
+    'defaultEvidenceLabels',
+    'defaultFreshnessLabels',
+    'defaultIntegrationLabels',
+    'defaultRatioLabels',
+    'describeFreshness',
+    'formatDuration',
+    'formatRatio',
+    'formatUtc',
     'isRetryableLoadError',
     'parseApiErrorObject',
     'parseRetryAfter',
     'subscribe',
+    'toMs',
+    'unreadReliance',
     'unwrap',
     'useLive',
     'useLoad',
     'visibilityActivity',
   ]);
+  // The status vocabulary also loads on its own subpath, without the client and hooks.
+  const status = await import(/* @vite-ignore */ new URL('status.js', dist).href);
+  expect(status.classifyFreshness({ observedAt: null, now: 0, budgetMs: 1 })).toBe('unknown');
 
   const client = core.createProductClient({ baseUrl: stub.url, getToken: () => 'dist-token' }) as import('openapi-fetch').Client<paths>;
   const { data } = await client.GET('/api/v1/echo');

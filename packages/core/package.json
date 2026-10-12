@@ -21,6 +21,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./status": {
+      "types": "./dist/status.d.ts",
+      "default": "./dist/status.js"
     }
   },
   "files": [
@@ -51,6 +55,7 @@
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
     "@vitest/coverage-v8": "^4.1.11",
+    "fast-check": "4.10.2",
     "jsdom": "^25.0.1",
     "openapi-typescript": "7.13.0",
     "react": "19.2.3",
