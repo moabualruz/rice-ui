@@ -17,7 +17,7 @@ jobs:
       - name: Record start time
         shell: powershell
         run: |
-          "STARTED_AT=$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          Add-Content -Encoding ascii -Path $env:GITHUB_ENV -Value ("STARTED_AT=" + (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"))
           Add-Content -Path $env:GITHUB_PATH -Value "$env:USERPROFILE\.cargo\bin"
           Add-Content -Path $env:GITHUB_PATH -Value "C:\Program Files\Git\bin"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
