@@ -123,6 +123,8 @@ jobs:
           exe=apps/desktop/src-tauri/target/release/rice-ui-desktop.exe
           cleanup() { taskkill //F //IM rice-ui-desktop.exe //T >/dev/null 2>&1 || true; }
           trap cleanup EXIT
+          echo "bash sees WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=[${WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS-unset}]"
+          powershell -NoProfile -Command "Write-Output (\"powershell child sees: [\" + [Environment]::GetEnvironmentVariable('WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS','Process') + ']')"
           "$exe" >evidence/webview2-app.log 2>&1 &
           up=0
           for _ in $(seq 1 60); do
