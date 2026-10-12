@@ -36,6 +36,8 @@ const ERROR_BY_STATUS: Record<number, { class: string; code: string; message: st
   503: { class: 'unavailable-backend', code: 'backend.unavailable', message: 'the backend is unavailable' },
 };
 
+export type StubEvent = { id: number; event: string; data: string };
+
 export class StubServer {
   readonly requests: RecordedRequest[] = [];
   // The token the /api/v1/secure route accepts. Tests change it to simulate expiry and refresh.
@@ -48,6 +50,20 @@ export class StubServer {
   private items = new Map<string, { id: string; name: string; version: number }>([['a', { id: 'a', name: 'alpha', version: 3 }]]);
   private requestCounter = 0;
   private forced = new Map<string, number[]>();
+
+  // Server-sent events on /api/v1/watch. The log survives restart(), so a reconnecting client with a
+  // Last-Event-ID gets what it missed.
+  readonly events: StubEvent[] = [];
+  // Send a retry: field to new subscribers, in milliseconds.
+  sseRetryMs: number | undefined;
+  // Send a comment line this often to each subscriber, in milliseconds. 0 sends none.
+  sseHeartbeatMs = 0;
+  // Require the Bearer token on /api/v1/watch.
+  sseRequireToken = false;
+  // Content type of the watch response; set to something else to test a non-event-stream answer.
+  sseContentType = 'text/event-stream';
+  private sseClients = new Set<ServerResponse>();
+  private nextEventId = 1;
 
   private build(): Server {
     const server = createServer((req, res) => {
@@ -98,12 +114,41 @@ export class StubServer {
     this.forced.set(path, [...(this.forced.get(path) ?? []), ...statuses]);
   }
 
+  get sseClientCount(): number {
+    return this.sseClients.size;
+  }
+
+  // publish appends an event to the log and sends it to every subscriber. Multi-line data becomes several
+  // data: lines.
+  publish(event: string, data: string, id = this.nextEventId++): StubEvent {
+    const entry = { id, event, data };
+    this.events.push(entry);
+    for (const client of this.sseClients) client.write(frame(entry));
+    return entry;
+  }
+
+  // writeRaw sends bytes to every subscriber as is (partial fields, CRLF, a BOM, comments).
+  writeRaw(text: string): void {
+    for (const client of this.sseClients) client.write(text);
+  }
+
+  // dropSse destroys every subscriber connection without ending the response (a dropped connection).
+  dropSse(): void {
+    for (const client of this.sseClients) client.socket?.destroy();
+  }
+
   // reset forgets recorded requests and forced answers and restores the defaults between tests.
   reset(): void {
     this.requests.length = 0;
     this.forced.clear();
     this.validToken = VALID_TOKEN;
     this.retryAfterSeconds = 2;
+    this.events.length = 0;
+    this.nextEventId = 1;
+    this.sseRetryMs = undefined;
+    this.sseHeartbeatMs = 0;
+    this.sseRequireToken = false;
+    this.sseContentType = 'text/event-stream';
   }
 
   last(): RecordedRequest {
@@ -194,6 +239,20 @@ export class StubServer {
       const code = Number(status[1]);
       return code >= 400 ? this.fail(req, res, code) : this.json(req, res, code, { ok: true });
     }
+    if (path === '/api/v1/watch') {
+      if (this.sseRequireToken && req.headers.authorization !== `Bearer ${this.validToken}`) return this.fail(req, res, 401);
+      res.writeHead(200, { 'content-type': this.sseContentType, 'cache-control': 'no-cache', ...this.cors(req) });
+      res.write(this.sseRetryMs === undefined ? ': connected\n\n' : `retry: ${this.sseRetryMs}\n\n`);
+      const last = Number(req.headers['last-event-id'] ?? 0);
+      for (const entry of this.events) if (entry.id > last) res.write(frame(entry));
+      this.sseClients.add(res);
+      const beat = this.sseHeartbeatMs > 0 ? setInterval(() => res.write(': heartbeat\n\n'), this.sseHeartbeatMs) : undefined;
+      res.on('close', () => {
+        clearInterval(beat);
+        this.sseClients.delete(res);
+      });
+      return new Promise<void>((resolve) => res.on('close', resolve));
+    }
     if (path === '/api/v1/html-error') {
       res.writeHead(502, { 'content-type': 'text/html', ...this.cors(req) });
       res.end('<html><body>Bad gateway</body></html>');
@@ -221,6 +280,14 @@ export class StubServer {
     }
     return this.fail(req, res, 404);
   }
+}
+
+function frame(entry: StubEvent): string {
+  const data = entry.data
+    .split('\n')
+    .map((line) => `data: ${line}`)
+    .join('\n');
+  return `id: ${entry.id}\nevent: ${entry.event}\n${data}\n\n`;
 }
 
 function safeJson(text: string): unknown {

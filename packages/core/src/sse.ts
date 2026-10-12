@@ -1,0 +1,263 @@
+// A fetch-based Server-Sent Events subscriber. The browser EventSource cannot send an Authorization header
+// and does not exist in React Native, so live updates go over a fetch stream instead: the same code runs in
+// the web page, the Tauri webview and React Native (with an injected streaming fetch such as expo/fetch).
+// Parser: eventsource-parser 4.1.1 (MIT, no dependencies, 96 kB unpacked on the registry, runtime agnostic:
+// it takes strings and reports events, so it needs no DOM). Rejected: @microsoft/fetch-event-source 2.0.1
+// (MIT, last published 2021, ties reconnects to page visibility and window timers), react-native-sse 1.2.1
+// (MIT, last published 2024-03, XMLHttpRequest based, no Authorization-aware reconnect, not preferred by the
+// spec).
+import { createParser } from 'eventsource-parser';
+
+import { parseRetryAfter } from './client.js';
+
+export type SseEvent = {
+  // id is the last event id the server has set at or before this event, if any.
+  id: string | undefined;
+  // event is the event type; "message" when the server sent none.
+  event: string;
+  data: string;
+};
+
+export type SseState = 'connecting' | 'open' | 'reconnecting' | 'closed' | 'failed';
+
+export type SseFailure = {
+  // reason separates what a UI should do: unauthorized (sign in again), forbidden, unsupported (this
+  // platform cannot stream; poll), http (another terminal status), protocol (not an event stream).
+  reason: 'unauthorized' | 'forbidden' | 'unsupported' | 'http' | 'protocol';
+  status?: number;
+  message: string;
+};
+
+export type SseBackoff = {
+  initialMs?: number;
+  maxMs?: number;
+  factor?: number;
+  // jitter is the fraction of the delay that may be randomly shaved off: the delay lies in
+  // [capped * (1 - jitter), capped]. 0 disables jitter.
+  jitter?: number;
+  random?: () => number;
+};
+
+export type SubscribeOptions = {
+  // getToken is awaited before every connection attempt, so a refreshed token is used on reconnect.
+  getToken?: () => string | null | undefined | Promise<string | null | undefined>;
+  // lastEventId starts the stream with a Last-Event-ID header, so the server replays what was missed.
+  lastEventId?: string;
+  signal?: AbortSignal;
+  // fetch replaces the global fetch; React Native passes expo/fetch, whose response body streams.
+  fetch?: (url: string, init: RequestInit) => Promise<Response>;
+  headers?: Record<string, string>;
+  credentials?: RequestCredentials;
+  backoff?: SseBackoff;
+  // heartbeatTimeoutMs reconnects when nothing (not even a comment line) arrives for this long.
+  // Default 45000; 0 disables.
+  heartbeatTimeoutMs?: number;
+  // onEvent may return a promise; the next chunk is not read until it settles (backpressure), and events
+  // are always delivered one at a time in order.
+  onEvent: (event: SseEvent) => void | Promise<void>;
+  onStateChange?: (state: SseState, failure?: SseFailure) => void;
+  // onError sees every failed attempt (network error, retryable status) and the terminal failure.
+  onError?: (error: unknown) => void;
+};
+
+export type Subscription = {
+  readonly state: SseState;
+  readonly lastEventId: string | undefined;
+  readonly failure: SseFailure | undefined;
+  close(): void;
+};
+
+const DEFAULT_BACKOFF = { initialMs: 500, maxMs: 30_000, factor: 2, jitter: 0.5 };
+const DEFAULT_HEARTBEAT_MS = 45_000;
+
+// backoffDelay is the reconnect delay for the nth consecutive failure (0 based): exponential, capped, then
+// jittered downwards so a fleet of clients does not reconnect in lockstep.
+export function backoffDelay(attempt: number, options: SseBackoff = {}, random: () => number = options.random ?? Math.random): number {
+  const { initialMs, maxMs, factor, jitter } = { ...DEFAULT_BACKOFF, ...options };
+  const capped = Math.min(maxMs, initialMs * factor ** Math.max(0, attempt));
+  return Math.round(capped * (1 - jitter * random()));
+}
+
+class TerminalError extends Error {
+  constructor(readonly failure: SseFailure) {
+    super(failure.message);
+    this.name = 'SseTerminalError';
+  }
+}
+
+// subscribe connects to an SSE endpoint and keeps the connection: it reconnects with jittered, capped
+// backoff after a network failure, a 5xx, 408 or 429 (honoring Retry-After), a closed stream or a heartbeat
+// timeout, sending Last-Event-ID so the server can replay. A 401 or 403 is terminal, as is any other 4xx, a
+// 204, a response that is not text/event-stream and a platform whose fetch cannot stream (state failed with
+// reason unsupported; the caller polls instead).
+export function subscribe(url: string, options: SubscribeOptions): Subscription {
+  const { fetch: custom, heartbeatTimeoutMs = DEFAULT_HEARTBEAT_MS } = options;
+  let state: SseState = 'connecting';
+  let failure: SseFailure | undefined;
+  let lastEventId = options.lastEventId;
+  let serverRetryMs: number | undefined;
+  let attempt = 0;
+  let attemptController: AbortController | undefined;
+  let wake: (() => void) | undefined;
+  let closed = false;
+
+  const setState = (next: SseState, why?: SseFailure) => {
+    if (state === next && !why) return;
+    state = next;
+    failure = why;
+    options.onStateChange?.(next, why);
+  };
+
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    attemptController?.abort();
+    wake?.();
+    setState('closed');
+  };
+
+  if (options.signal?.aborted) closed = true;
+  options.signal?.addEventListener('abort', close, { once: true });
+
+  // sleep waits for the reconnect delay; close() wakes it at once.
+  const sleep = (ms: number) =>
+    new Promise<void>((resolve) => {
+      const timer = setTimeout(done, ms);
+      function done() {
+        clearTimeout(timer);
+        wake = undefined;
+        resolve();
+      }
+      wake = done;
+    });
+
+  async function connect(): Promise<'ended'> {
+    const controller = new AbortController();
+    attemptController = controller;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timedOut = false;
+    const arm = () => {
+      if (!heartbeatTimeoutMs) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, heartbeatTimeoutMs);
+    };
+    try {
+      const token = await options.getToken?.();
+      if (closed) return 'ended';
+      const headers: Record<string, string> = { Accept: 'text/event-stream', 'Cache-Control': 'no-cache', ...options.headers };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      if (lastEventId !== undefined) headers['Last-Event-ID'] = lastEventId;
+      arm();
+      const response = await (custom ?? globalThis.fetch)(url, { method: 'GET', headers, signal: controller.signal, cache: 'no-store', credentials: options.credentials });
+      if (closed) return 'ended';
+      if (response.status === 401 || response.status === 403) {
+        throw new TerminalError({
+          reason: response.status === 401 ? 'unauthorized' : 'forbidden',
+          status: response.status,
+          message: `the server refused the stream: ${response.status}`,
+        });
+      }
+      if (response.status === 204) throw new TerminalError({ reason: 'http', status: 204, message: 'the server ended the stream with 204' });
+      if (!response.ok) {
+        const retryable = response.status >= 500 || response.status === 408 || response.status === 429;
+        if (!retryable) throw new TerminalError({ reason: 'http', status: response.status, message: `the stream request failed: ${response.status}` });
+        const error = Object.assign(new Error(`the stream request failed: ${response.status}`), {
+          status: response.status,
+          retryAfterMs: parseRetryAfter(response.headers.get('Retry-After')),
+        });
+        throw error;
+      }
+      if (!(response.headers.get('content-type') ?? '').toLowerCase().startsWith('text/event-stream')) {
+        throw new TerminalError({ reason: 'protocol', status: response.status, message: 'the response is not text/event-stream' });
+      }
+      const reader = response.body?.getReader?.();
+      if (!reader) throw new TerminalError({ reason: 'unsupported', message: 'this fetch cannot stream a response body' });
+
+      setState('open');
+      const decoder = new TextDecoder('utf-8');
+      let pending: SseEvent[] = [];
+      let bytes = false;
+      const parser = createParser({
+        onEvent: (event) => {
+          if (event.id !== undefined) lastEventId = event.id;
+          pending.push({ id: lastEventId, event: event.event ?? 'message', data: event.data });
+        },
+        onRetry: (ms) => {
+          serverRetryMs = ms;
+        },
+      });
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) return 'ended';
+        arm();
+        if (!bytes) {
+          bytes = true;
+          attempt = 0;
+        }
+        parser.feed(decoder.decode(value, { stream: true }));
+        const batch = pending;
+        pending = [];
+        for (const event of batch) {
+          if (closed) return 'ended';
+          await options.onEvent(event);
+        }
+      }
+    } catch (error) {
+      if (closed) return 'ended';
+      if (timedOut) throw new Error('heartbeat timeout');
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      controller.abort();
+    }
+  }
+
+  async function run() {
+    while (!closed) {
+      let hint: number | undefined;
+      try {
+        await connect();
+        if (closed) return;
+      } catch (error) {
+        if (closed) return;
+        if (error instanceof TerminalError) {
+          options.onError?.(error);
+          setState('failed', error.failure);
+          return;
+        }
+        options.onError?.(error);
+        hint = typeof (error as { retryAfterMs?: unknown })?.retryAfterMs === 'number' ? (error as { retryAfterMs: number }).retryAfterMs : undefined;
+      }
+      setState('reconnecting');
+      const base = serverRetryMs ?? backoffDelay(attempt, options.backoff);
+      const delay = hint !== undefined ? Math.max(base, Math.min(hint, options.backoff?.maxMs ?? DEFAULT_BACKOFF.maxMs)) : base;
+      attempt += 1;
+      await sleep(delay);
+      if (closed) return;
+      setState('connecting');
+    }
+  }
+
+  if (!closed) {
+    setState('connecting');
+    void run();
+  } else {
+    setState('closed');
+  }
+
+  return {
+    get state() {
+      return state;
+    },
+    get lastEventId() {
+      return lastEventId;
+    },
+    get failure() {
+      return failure;
+    },
+    close,
+  };
+}

@@ -23,6 +23,7 @@
     "gen:fixture": "openapi-typescript test/fixtures/items.openapi.yaml -o test/fixtures/items.paths.ts"
   },
   "dependencies": {
+    "eventsource-parser": "4.1.1",
     "openapi-fetch": "0.17.0"
   },
   "peerDependencies": {
