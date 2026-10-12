@@ -65,10 +65,15 @@ characters.
 
 ## Catalog job duration
 
-Local (early measurement), this MacBook, 2 Playwright workers, 89 stories before the negative control: axe 8.3 min for the nine width and theme
-tests, keyboard 5 s, reflow 2.0 min, forced colors plus reduced motion 2.0 min, target size 1.0 min. The CI job is split into three
-shards because the sum is close to the 15 minute budget. The elapsed time of each shard is written to the job summary; the
-measured CI figures are in the ticket evidence.
+Hosted, self-hosted pool, run 38290792406 (commit f491734, 105 stories in 73 Playwright tests): the `catalog` job is sharded in eight
+(`--shard=i/8`, each shard on its own free port). Shard times: 682, 752, 534, 105, 388, 278, 397 and 458 seconds (Playwright test
+time 10.0, 9.6, 8.3, 8 s, 2.1, 3.6, 4.6 and 4.7 minutes); the slowest job is 12.5 minutes including install and build, under the 15 minute
+budget. The earlier three-shard layout failed on a 20 minute timeout: Playwright deals tests out in order and one shard received only the
+two minute axe tests, so the job is sharded finer instead of raising the timeout. Every shard writes its elapsed time and the count of axe race
+retries to the job summary (the count was 0 in this run). The negative-control job `catalog-negative` ran 84 seconds and failed its Playwright
+run on `button-name (critical)` as required, then passed.
+
+Local, this MacBook, 2 workers, for scale only: the unsharded suite takes about 15 minutes.
 
 ## Biome accessibility rules in force
 
