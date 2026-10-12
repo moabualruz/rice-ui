@@ -1,0 +1,49 @@
+{
+  "Button": {
+    "default": {
+      "expect": ["Save changes"]
+    },
+    "primary": {
+      "expect": ["Create run"]
+    },
+    "ghost": {
+      "expect": ["Skip for now"]
+    },
+    "danger": {
+      "expect": ["Delete run"]
+    },
+    "disabled": {
+      "expect": ["Not available"]
+    }
+  },
+  "DataList": {
+    "default": {
+      "expect": ["NAME", "build", "deploy"]
+    },
+    "sorted": {
+      "expect": ["NAME", "MS", "test"]
+    },
+    "empty": {
+      "expect": ["No runs yet"]
+    }
+  },
+  "Dialog": {
+    "open": {
+      "expect": ["Delete the item", "This removes the item and its history."]
+    },
+    "alert": {
+      "expect": ["Discard the draft", "Unsaved changes are lost."]
+    }
+  },
+  "LineChart": {
+    "line": {
+      "expect": [],
+      "labels": ["Build time fell from 9 to 3 minutes over 5 days"]
+    }
+  },
+  "ThemeProvider": {
+    "tokens": {
+      "expect": ["Token bg", "Token accent"]
+    }
+  }
+}

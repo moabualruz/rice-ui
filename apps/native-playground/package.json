@@ -9,7 +9,9 @@
     "start": "expo start",
     "ios": "expo run:ios",
     "android": "expo run:android",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "test:coverage": "jest"
   },
   "dependencies": {
     "@shopify/flash-list": "2.0.2",
@@ -25,6 +27,12 @@
   },
   "devDependencies": {
     "@types/react": "~19.2.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@react-native/jest-preset": "^0.86.3",
+    "@testing-library/react-native": "^14.1.0",
+    "@types/jest": "^30.0.0",
+    "jest": "^30.5.2",
+    "jest-expo": "^57.0.5",
+    "test-renderer": "^1.3.0"
   }
 }

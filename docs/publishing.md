@@ -67,7 +67,7 @@ package now runs `scripts/publish-guard.mjs` as `prepublishOnly`: `npm publish` 
 (`scripts/publish-guard.test.mjs`). Publishing a tarball does not run lifecycle scripts, so the guard is a fence for the
 directory flow and the pack script's dry run is the only publish command in CI (`scripts/pack-policy.test.mjs` fails on a
 non-dry-run `npm publish` in the `pack` job, an Actions artifact upload there, a credential variable, or any
-`--provenance`, `provenance: true`, `id-token: write` or `actions/attest` in a tracked file).
+provenance flag, provenance setting, OIDC token permission or attestation action anywhere in a tracked file; the exact patterns are in the test).
 
 ## Fixtures
 

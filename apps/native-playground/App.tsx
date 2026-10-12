@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { Catalog } from './catalog/Catalog';
 import { LiveScreen } from './LiveScreen';
 
 type Run = { id: string; name: string; status: string; ms: number };
@@ -74,7 +75,8 @@ function ComponentApp() {
   );
 }
 
-// EXPO_PUBLIC_RICE_SCREEN=live (read at bundle time) shows the SSE device proof instead of the component screen.
+// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE device proof, catalog the owned native catalog, anything else the
+// component screen.
 function LiveApp() {
   return (
     <SafeAreaProvider>
@@ -87,4 +89,5 @@ function LiveApp() {
   );
 }
 
-export default process.env.EXPO_PUBLIC_RICE_SCREEN === 'live' ? LiveApp : ComponentApp;
+const SCREEN = process.env.EXPO_PUBLIC_RICE_SCREEN;
+export default SCREEN === 'live' ? LiveApp : SCREEN === 'catalog' ? Catalog : ComponentApp;

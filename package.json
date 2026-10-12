@@ -18,7 +18,7 @@
     "lint": "biome check",
     "test": "npm run test --workspaces --if-present",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm run build -w @moabualruz/rice-ui-tokens && npm run build -w @moabualruz/rice-ui-core -w @moabualruz/rice-ui-web -w @moabualruz/rice-ui-native",
     "check:dashes": "bash scripts/check-no-dashes.sh HEAD~1...HEAD",
     "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run build",
     "check:pins": "node scripts/check-pins.mjs",

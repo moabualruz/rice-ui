@@ -1,0 +1,79 @@
+import { Button, type ThemeMode, type ThemeName, ThemeProvider, useTheme } from '@moabualruz/rice-ui-native';
+import { useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import manifest from '../../../packages/web/src/manifest/components.json';
+
+import { CASES } from './cases';
+import { nativeComponents } from './coverage';
+
+// The owned native catalog (ticket rice-ui-v1/11, fallback B): lists the native components from the component manifest
+// (components.json, ticket 09), with a theme and mode switcher and a case picker. Everything a Maestro flow needs is on
+// screen as text: "Component: X", "Case: Y", "Theme: T", "Mode: M". Selected through EXPO_PUBLIC_RICE_SCREEN=catalog.
+const THEMES: ThemeName[] = ['observatory', 'atelier', 'terminal'];
+const MODES: ThemeMode[] = ['dark', 'light'];
+const COMPONENTS = nativeComponents(manifest.components as Parameters<typeof nativeComponents>[0]);
+
+function Body({ theme, mode, onTheme, onMode }: { theme: ThemeName; mode: ThemeMode; onTheme: () => void; onMode: () => void }) {
+  const t = useTheme();
+  const [component, setComponent] = useState(COMPONENTS[0] as string);
+  const [caseName, setCaseName] = useState(Object.keys(CASES[COMPONENTS[0] as string] ?? {})[0] as string);
+  const cases = Object.keys(CASES[component] ?? {});
+  const render = CASES[component]?.[caseName];
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
+      <ScrollView contentContainerStyle={{ padding: t.sp6, gap: t.sp4 }}>
+        <Text role="heading" style={{ color: t.fg, fontSize: t.fs5, fontWeight: '700' }}>
+          Rice UI native catalog
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.sp4 }}>
+          <Button onPress={onTheme}>{`Theme: ${theme}`}</Button>
+          <Button variant="ghost" onPress={onMode}>{`Mode: ${mode}`}</Button>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.sp4 }}>
+          {COMPONENTS.map((name) => (
+            <Button
+              key={name}
+              variant={name === component ? 'primary' : 'default'}
+              onPress={() => {
+                setComponent(name);
+                setCaseName(Object.keys(CASES[name] ?? {})[0] as string);
+              }}
+            >
+              {name}
+            </Button>
+          ))}
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.sp4 }}>
+          {cases.map((c) => (
+            <Button key={c} variant={c === caseName ? 'primary' : 'ghost'} onPress={() => setCaseName(c)}>
+              {`case ${c}`}
+            </Button>
+          ))}
+        </View>
+        <Text style={{ color: t.fg2 }}>{`Component: ${component}`}</Text>
+        <Text style={{ color: t.fg2 }}>{`Case: ${caseName}`}</Text>
+        <View key={`${component}/${caseName}`} testID="catalog-case" style={{ borderWidth: 1, borderColor: t.border, borderRadius: t.rMd, padding: t.sp6 }}>
+          {render ? render() : <Text style={{ color: t.danger }}>No case</Text>}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+export function Catalog() {
+  const [theme, setTheme] = useState<ThemeName>('observatory');
+  const [mode, setMode] = useState<ThemeMode>('dark');
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider theme={theme} mode={mode}>
+        <Body
+          theme={theme}
+          mode={mode}
+          onTheme={() => setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length] as ThemeName)}
+          onMode={() => setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length] as ThemeMode)}
+        />
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
