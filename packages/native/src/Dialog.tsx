@@ -1,0 +1,58 @@
+import type { ReactNode } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { useTheme } from './theme';
+
+export type DialogProps = {
+  visible: boolean;
+  title: string;
+  children: ReactNode;
+  /** Action buttons; rendered right-aligned under the content. */
+  actions?: ReactNode;
+  /** Called by the Android back button, the iOS escape gesture and a backdrop press. */
+  onRequestClose: () => void;
+  role?: 'dialog' | 'alertdialog';
+  testID?: string;
+};
+
+// Dialog is a Modal with the accessibility props the platforms need: the content container is marked
+// modal (accessibilityViewIsModal hides the content behind it from VoiceOver), has role dialog or
+// alertdialog and is named by its heading. The backdrop is not an accessibility element; dismissal for
+// assistive technology goes through onRequestClose (iOS magic tap/escape, Android back).
+export function Dialog({ visible, title, children, actions, onRequestClose, role = 'dialog', testID }: DialogProps) {
+  const t = useTheme();
+  return (
+    <Modal
+      testID={testID}
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onRequestClose}
+      accessibilityViewIsModal
+      supportedOrientations={['portrait', 'landscape']}
+    >
+      <View style={[styles.overlay, { backgroundColor: t.scrim }]}>
+        <Pressable accessible={false} importantForAccessibility="no" style={StyleSheet.absoluteFill} onPress={role === 'dialog' ? onRequestClose : undefined} />
+        <View
+          role={role}
+          accessibilityViewIsModal
+          aria-modal
+          accessibilityLabel={title}
+          style={[styles.card, { backgroundColor: t.surface, borderColor: t.border, borderRadius: t.rLg, padding: t.sp8, gap: t.sp6 }]}
+        >
+          <Text role="heading" accessibilityRole="header" style={{ color: t.fg, fontSize: t.fs4, fontWeight: '700' }}>
+            {title}
+          </Text>
+          <View>{typeof children === 'string' ? <Text style={{ color: t.fg2, fontSize: t.fs2, lineHeight: t.fs2 * t.lhBody }}>{children}</Text> : children}</View>
+          {actions ? <View style={[styles.actions, { gap: t.sp4 }]}>{actions}</View> : null}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
+  card: { width: '100%', maxWidth: 480, borderWidth: 1 },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end' },
+});

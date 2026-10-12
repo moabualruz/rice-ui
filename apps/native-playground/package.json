@@ -1,0 +1,29 @@
+{
+  "name": "@moabualruz/rice-ui-native-playground",
+  "version": "0.0.1",
+  "description": "Expo playground for the Rice React Native components (prototype ticket 05). Private, not published.",
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shopify/flash-list": "2.0.2",
+    "expo": "57.0.27",
+    "expo-status-bar": "57.0.1",
+    "react": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-svg": "15.15.4",
+    "@moabualruz/rice-ui-native": "0.0.1",
+    "@moabualruz/rice-ui-tokens": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0",
+    "typescript": "^5.9.3"
+  }
+}

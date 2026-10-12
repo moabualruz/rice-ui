@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Rice UI Playground",
+    "slug": "rice-ui-playground",
+    "version": "0.0.1",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.moabualruz.riceuiplayground" },
+    "android": { "package": "com.moabualruz.riceuiplayground" }
+  }
+}
