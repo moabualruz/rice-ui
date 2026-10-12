@@ -1,0 +1,25 @@
+{
+  "name": "rice-ui",
+  "dependencies": {
+    "@moabualruz/rice-ui-core": {
+      "version": "0.0.1",
+      "resolved": "file:../../packages/core",
+      "dependencies": {
+        "react-native": {
+          "version": "0.86.3",
+          "resolved": "https://registry.npmjs.org/react-native/-/react-native-0.86.3.tgz"
+        }
+      }
+    },
+    "some-rn-lib": {
+      "version": "1.0.0",
+      "resolved": "https://registry.npmjs.org/some-rn-lib/-/some-rn-lib-1.0.0.tgz",
+      "dependencies": {
+        "react-native": {
+          "version": "0.87.1",
+          "resolved": "https://registry.npmjs.org/react-native/-/react-native-0.87.1.tgz"
+        }
+      }
+    }
+  }
+}

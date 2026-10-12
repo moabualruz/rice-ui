@@ -1,0 +1,23 @@
+{
+  "lockfileVersion": 3,
+  "packages": {
+    "": {
+      "name": "rice-ui"
+    },
+    "node_modules/react": {
+      "version": "19.3.0"
+    },
+    "node_modules/react-dom": {
+      "version": "19.2.3"
+    },
+    "node_modules/react-native": {
+      "version": "0.86.3"
+    },
+    "node_modules/@shopify/flash-list": {
+      "version": "2.0.2"
+    },
+    "node_modules/react-native-svg": {
+      "version": "15.15.4"
+    }
+  }
+}

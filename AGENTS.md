@@ -18,7 +18,7 @@ Packages (npm workspaces, scope `@moabualruz`):
 - `packages/native` (`@moabualruz/rice-ui-native`): React Native Button, Dialog, FlashList data list and SVG line chart on the native token object; source-consumed by Metro; jest-expo tests.
 - `apps/native-playground`: Expo SDK 57 / React Native 0.86 app (no EAS). `apps/desktop`: Tauri 2 shell around the Storybook catalog build.
 - `docs/prototype-results.md`: per-target results of the cross-platform prototype (ticket 05); `docs/prototype-evidence/` holds its screenshots.
-- React, react-dom and react-native are pinned by root `overrides` (RN 0.86 needs react 19.2.3 exactly); keep one hoisted copy of each.
+- React, react-dom and react-native are pinned by root `overrides` (RN 0.86 needs react 19.2.3 exactly); keep one hoisted copy of each. See "Pinned React and React Native" below.
 
 ## Tracking and planning
 
@@ -45,12 +45,37 @@ Packages (npm workspaces, scope `@moabualruz`):
   repository `.npmrc` only maps `@moabualruz:registry` to the Nexus npm-hosted repository on mkh-pc.
   Nothing is published from this repository until a ticket authorizes it.
 
+## Pinned React and React Native
+
+The pins follow the installed Expo SDK (`node_modules/expo/bundledNativeModules.json`), never npm `latest`
+(RN 0.87.1 was `latest` while Expo 57 ships 0.86.3, and an unpinned install pulled a second React Native).
+`npm run check:pins` (`scripts/check-pins.mjs`, Node, no dependencies; CI `ci` job, before the build) fails when:
+root `overrides` for react, react-dom or react-native are not exact; more than one copy of any of the three
+resolves in the lockfile or `npm ls` (it names the package that pulled the extra copy); a resolved version differs
+from the SDK data; react does not satisfy react-native's own react peer range; a workspace peer range for them is
+unconstrained or excludes the pin; FlashList or react-native-svg (SDK-bound pins) differ from the SDK data.
+`npm run test:scripts` runs its negative tests against fixture lockfiles (`scripts/fixtures/pins`).
+
+Expo SDK bump procedure:
+
+1. Bump `expo` (and the SDK companions) in `apps/native-playground` and the packages, then `npm install`.
+2. Read the new `node_modules/expo/bundledNativeModules.json`; set the root `overrides` and the FlashList and
+   react-native-svg versions to its values, `npm install` again, and run `npm run check:pins` until it is green.
+3. Run the native tests (`npm run test:coverage -w @moabualruz/rice-ui-native`) and both device smoke flows
+   (`apps/native-playground/.maestro/smoke.yaml` on the iOS simulator and the Android emulator).
+4. Run `npm run probe:uiscene`. It prebuilds the playground for iOS without `plugins/with-ios-scene-lifecycle.js` and
+   prints `PLUGIN_REMOVABLE` or `PLUGIN_STILL_NEEDED` (exit 0 either way; Expo 57.0.27 prints
+   `PLUGIN_STILL_NEEDED`). On `PLUGIN_REMOVABLE` delete the plugin and its `app.json` entry in the same change.
+   `PROBE_KEEP_PLUGIN=1` is the positive control: it keeps the plugin and must print `PLUGIN_REMOVABLE`.
+
 ## Delivery checks
 
 Run before a push (CI runs the same on a self-hosted runner, Node 24):
 
 ```
 npm ci
+npm run check:pins
+npm run test:scripts
 npm run typecheck
 npx biome check
 npm run test:coverage     # vitest, 85 percent statements per file

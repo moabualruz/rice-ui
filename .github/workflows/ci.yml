@@ -39,6 +39,13 @@ jobs:
         shell: bash
         run: bash scripts/check-no-dashes.sh 599cb92babf740259d41b4fb4727b07c1fbee031...HEAD
 
+      - name: Pin policy guard (React and React Native follow the Expo SDK exactly)
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run check:pins
+          npm run test:scripts
+
       - name: Build packages
         shell: bash
         run: npm run build

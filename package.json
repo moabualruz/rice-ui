@@ -20,7 +20,10 @@
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "check:dashes": "bash scripts/check-no-dashes.sh HEAD~1...HEAD",
-    "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run build",
+    "check:pins": "node scripts/check-pins.mjs",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "probe:uiscene": "bash scripts/probe-uiscene.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",

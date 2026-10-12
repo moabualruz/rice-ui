@@ -1,0 +1,35 @@
+{
+  "name": "rice-ui",
+  "dependencies": {
+    "@moabualruz/rice-ui-core": {
+      "version": "0.0.1",
+      "resolved": "file:../../packages/core",
+      "dependencies": {
+        "react": {
+          "version": "19.2.3",
+          "resolved": "https://registry.npmjs.org/react/-/react-19.2.3.tgz"
+        },
+        "react-dom": {
+          "version": "19.2.3",
+          "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.2.3.tgz"
+        },
+        "react-native": {
+          "version": "0.86.3",
+          "resolved": "https://registry.npmjs.org/react-native/-/react-native-0.86.3.tgz"
+        }
+      }
+    },
+    "@moabualruz/rice-ui-web": {
+      "version": "0.0.1",
+      "resolved": "file:../../packages/web",
+      "dependencies": {
+        "react": {
+          "version": "19.2.3"
+        },
+        "react-dom": {
+          "version": "19.2.3"
+        }
+      }
+    }
+  }
+}
