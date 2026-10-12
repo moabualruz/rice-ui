@@ -2,6 +2,8 @@
 # answer: this app's processes, the WebView2 browser command lines of this app (does one carry
 # --remote-debugging-port?), and the listening TCP ports. Read only.
 $ErrorActionPreference = 'Continue'
+'--- integrity level of this process'
+whoami /groups | Select-String 'Mandatory Label'
 '--- processes'
 Get-Process rice-ui-desktop, msedgewebview2 -ErrorAction SilentlyContinue | Select-Object Id, ProcessName, SessionId | Format-Table -AutoSize | Out-String -Width 200
 '--- webview2 command lines of this app'

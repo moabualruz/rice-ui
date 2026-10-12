@@ -115,31 +115,43 @@ jobs:
             osBuild            = "$($os.OsName) $($os.OsVersion) build $($os.OsBuildNumber)"
           } | ConvertTo-Json | Set-Content -Encoding ascii evidence\launch.json
       - name: WebView2 accessibility, axe-core in the shell window over the DevTools protocol
-        shell: bash
-        env:
-          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
+        shell: powershell
         run: |
-          set -uo pipefail
-          exe=apps/desktop/src-tauri/target/release/rice-ui-desktop.exe
-          cleanup() { taskkill //F //IM rice-ui-desktop.exe //T >/dev/null 2>&1 || true; }
-          trap cleanup EXIT
-          echo "bash sees WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=[${WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS-unset}]"
-          powershell -NoProfile -Command "Write-Output (\"powershell child sees: [\" + [Environment]::GetEnvironmentVariable('WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS','Process') + ']')"
-          "$exe" >evidence/webview2-app.log 2>&1 &
-          up=0
-          for _ in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:9222/json/version >evidence/cdp-version.json 2>evidence/cdp-curl.err; then up=1; break; fi
-            sleep 1
-          done
-          if [ "$up" -ne 1 ]; then
-            echo "FAIL: the DevTools endpoint on 9222 did not answer in 60 s"; cat evidence/cdp-curl.err
-            powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows-webview2-diag.ps1
-            echo "--- app log"; cat evidence/webview2-app.log
-            exit 1
-          fi
-          cat evidence/cdp-version.json
-          OUT=evidence/webview2-axe.json node apps/desktop/scripts/axe-webview2-cdp.mjs 2>&1 | tee evidence/webview2-axe.log
-          exit "${PIPESTATUS[0]}"
+          $ErrorActionPreference = 'Stop'
+          # The runner is an elevated (High integrity) console session. WebView2 ignores
+          # WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS for an elevated host (measured: the browser command line had no
+          # --remote-debugging-port although bash and a child saw the variable), so the shell is started through a
+          # scheduled task of the same interactive user at the limited run level, with the variable set in its cmd.
+          "integrity: $((whoami /groups | Select-String 'Mandatory Label').ToString().Trim())"
+          $exe = (Resolve-Path 'apps\desktop\src-tauri\target\release\rice-ui-desktop.exe').Path
+          $launcher = "$PWD\evidence\launch-devtools.cmd"
+          Set-Content -Encoding ascii $launcher ("@echo off`r`nset WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`r`nstart `"`" `"$exe`"")
+          $task = 'rice-ui-devtools'
+          $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
+          Register-ScheduledTask -TaskName $task -Action (New-ScheduledTaskAction -Execute $launcher) -Principal $principal -Force | Out-Null
+          $rc = 1
+          try {
+            Start-ScheduledTask -TaskName $task
+            $up = $false
+            for ($i = 0; $i -lt 60 -and -not $up; $i++) {
+              try { $r = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:9222/json/version -TimeoutSec 2; $r.Content | Set-Content -Encoding ascii evidence\cdp-version.json; $up = $true } catch { Start-Sleep -Seconds 1 }
+            }
+            if (-not $up) {
+              'FAIL: the DevTools endpoint on 9222 did not answer in 60 s'
+              & powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows-webview2-diag.ps1
+            } else {
+              Get-Content evidence\cdp-version.json
+              $env:OUT = 'evidence\webview2-axe.json'
+              $ErrorActionPreference = 'Continue'
+              & node apps\desktop\scripts\axe-webview2-cdp.mjs 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath evidence\webview2-axe.log
+              $rc = $LASTEXITCODE
+              $ErrorActionPreference = 'Stop'
+            }
+          } finally {
+            Get-Process rice-ui-desktop -ErrorAction SilentlyContinue | Stop-Process -Force
+            Unregister-ScheduledTask -TaskName $task -Confirm:$false -ErrorAction SilentlyContinue
+          }
+          if ($rc -ne 0) { throw "the WebView2 accessibility run failed (exit $rc)" }
       - name: Evidence record
         if: always()
         shell: powershell
