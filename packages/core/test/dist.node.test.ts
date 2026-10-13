@@ -22,14 +22,12 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
   expect(Object.keys(core).sort()).toEqual([
     'ApiError',
     'LAYER_ORDER',
-    'OidcError',
     'STATUS_TONES',
     'SessionError',
     'StatusError',
     'aggregateStatus',
     'alwaysActive',
     'backoffDelay',
-    'buildAuthorizeUrl',
     'buildFields',
     'canAdvance',
     'classifyFreshness',
@@ -37,7 +35,6 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'configStandardSchema',
     'createDraftStore',
     'createMemoryTokenStore',
-    'createPkce',
     'createProductClient',
     'createSession',
     'createWebSession',
@@ -50,10 +47,8 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'defaultRatioLabels',
     'describeFreshness',
     'diffValues',
-    'discoverOidc',
     'displayValue',
     'editEffect',
-    'exchangeCode',
     'flattenValues',
     'formatDuration',
     'formatRatio',
@@ -93,6 +88,8 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'wizardReducer',
     'wizardStatuses',
   ]);
+  const oidc = await import(/* @vite-ignore */ new URL('oidc.js', dist).href);
+  expect(Object.keys(oidc).sort()).toEqual(['OidcError', 'buildAuthorizeUrl', 'createPkce', 'discoverOidc', 'exchangeCode']);
   // The status vocabulary also loads on its own subpath, without the client and hooks.
   const status = await import(/* @vite-ignore */ new URL('status.js', dist).href);
   expect(status.classifyFreshness({ observedAt: null, now: 0, budgetMs: 1 })).toBe('unknown');

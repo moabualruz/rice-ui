@@ -64,7 +64,8 @@ token stores, refresh responses or OIDC results.
 (GET/HEAD/OPTIONS are safe); the default header is `X-CSRF-Token`. A missing value or different origin
 fails before fetch. The server still owns cookie flags, session validation, CSRF verification and revocation.
 
-OIDC uses `oauth4webapi` 3.8.8 (MIT, panva's maintained OAuth/OIDC implementation, Fetch/Web Crypto,
+OIDC is an opt-in `@moabualruz/rice-ui-core/oidc` subpath, so the session/client root does not load its
+ESM-only dependency in a native Jest consumer. It uses `oauth4webapi` 3.8.8 (MIT, panva's maintained OAuth/OIDC implementation, Fetch/Web Crypto,
 Node and browsers) rather than a custom PKCE or protocol parser. `discoverOidc(issuer)` binds discovery to
 the configured issuer. `createPkce()` returns a memory-only verifier, S256 challenge, state and nonce.
 `buildAuthorizeUrl(provider, { clientId, redirectUri, pkce, scopes })` requests code flow only, never puts

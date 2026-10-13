@@ -21,8 +21,6 @@ export type { ConfigLabels } from './configLabels.js';
 export { defaultConfigLabels, displayValue, layerWord } from './configLabels.js';
 export type { DraftStorage, DraftStore } from './draftStore.js';
 export { createDraftStore } from './draftStore.js';
-export type { OidcOptions, OidcProvider, OidcTokens, Pkce } from './oidc.js';
-export { buildAuthorizeUrl, createPkce, discoverOidc, exchangeCode, OidcError } from './oidc.js';
 export type { FileRefObject, RedactedSecret, SecretRef, SecretScheme } from './secretRef.js';
 export { isRedactedSecret, isSecretRef, parseSecretRef, secretRefText } from './secretRef.js';
 export type { Session, SessionFailure, SessionOptions, SessionSnapshot, SessionState, TokenStore } from './session.js';
