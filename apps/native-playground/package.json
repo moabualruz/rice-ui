@@ -15,9 +15,9 @@
   },
   "dependencies": {
     "@hookform/resolvers": "5.9.1",
-    "@moabualruz/rice-ui-core": "0.2.0",
-    "@moabualruz/rice-ui-native": "0.2.0",
-    "@moabualruz/rice-ui-tokens": "0.2.0",
+    "@moabualruz/rice-ui-core": "0.3.0",
+    "@moabualruz/rice-ui-native": "0.3.0",
+    "@moabualruz/rice-ui-tokens": "0.3.0",
     "@react-native-community/slider": "5.2.0",
     "@shopify/flash-list": "2.0.2",
     "@shopify/react-native-skia": "2.6.2",

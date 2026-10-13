@@ -3,7 +3,9 @@
 All four packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
-## Unreleased
+## 0.3.0
+
+The api/v1 error with its correlation id (ticket 27), the code and diff viewer, log viewer and timeline (21), and the graph view, explain tree and impact preview (22). Pin exact versions; the 0.x line may change between minors. No change breaks a 0.2.0 consumer: `useLoad` keeps `error` as text, and `ApiErrorObject` only gained fields.
 
 - core: the api/v1 error (ticket 27). `parseApiErrorObject` reads every field of the rice-contracts error object
   (`correlationId`, `retry.retryable` and `retry.afterSeconds`, `requiredScopes`, `currentVersion`, `fields`) and keeps unknown fields under
@@ -27,6 +29,9 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
   (the required text form), `ExplainTree` (React Aria `Tree`; status, source, revision and permission epoch on every node, unknown said as unknown)
   and `ImpactPreview` (unknown never zero, blockers, advice with unknown denominators, a confirm gate). native: `GraphOutline`, `ExplainTree` (an owned
   tree list) and `ImpactPreview`; `GraphCanvas` is `unavailable` on native with `GraphOutline` named as its fallback. `@xyflow/react` is a new web dependency.
+- tooling: `scripts/set-version.mjs` also moves the base library version that the component manifest files record, and `scripts/manifest.mjs` resolves a base library under the package that depends on it first (`anser` 2.3.5 beside React Native's 1.x).
+
+Not in 0.3.0: core auth and session (13), the Tauri and Expo templates (14), the platform matrix additions (23) and the screen reader qualification closeout (25).
 
 ## 0.2.0
 
