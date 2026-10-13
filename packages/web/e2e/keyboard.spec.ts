@@ -10,6 +10,14 @@ const SETUPS = [
   { name: '200 percent zoom', viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 },
 ];
 
+// Firefox hands the focus to its own chrome when Tab leaves the last stop of a page, and then keeps reporting the old element as
+// document.activeElement while document.hasFocus() is false; Chromium and WebKit put the focus on the body. Both are "focus left the
+// document", which is what no keyboard trap means, so the specs accept either. Recorded in docs/platform-matrix.md.
+const left = (page: Page, inside: () => Promise<boolean>) =>
+  page
+    .evaluate(() => !document.hasFocus() || document.activeElement === document.body || document.activeElement === document.documentElement)
+    .then(async (gone) => gone || !(await inside()));
+
 const focusedName = (page: Page) =>
   page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
@@ -38,7 +46,7 @@ for (const setup of SETUPS) {
       await page.keyboard.press('Tab');
       await page.keyboard.press('Tab');
       // Past the last control focus has left the story: it is not trapped.
-      expect(await page.evaluate(() => document.activeElement === document.body || document.activeElement === document.documentElement)).toBe(true);
+      expect(await left(page, () => page.locator('#storybook-root').evaluate((el) => el.contains(document.activeElement)))).toBe(true);
       // A pending button ignores the keys.
       await openStory(page, 'aria-actionbutton--pending');
       await page.keyboard.press('Tab');
@@ -119,9 +127,17 @@ for (const setup of SETUPS) {
       await expect(name).toHaveAttribute('aria-sort', 'descending');
       expect(await firstRow()).toBe('test');
 
-      // No keyboard trap: Tab leaves the grid.
+      // No keyboard trap: Tab leaves the grid. A button is put after it, so the next stop exists in every engine (the grid is the
+      // story's only stop, and Firefox wraps to it when nothing follows).
+      await grid.evaluate((el) => {
+        const probe = document.createElement('button');
+        probe.id = 'after-grid';
+        probe.tabIndex = 0;
+        probe.textContent = 'After the grid';
+        el.after(probe);
+      });
       await page.keyboard.press('Tab');
-      expect(await grid.evaluate((el) => el.contains(document.activeElement))).toBe(false);
+      await expect(page.locator('#after-grid')).toBeFocused();
     });
   });
 }
