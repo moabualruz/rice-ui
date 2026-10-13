@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { AuthScreen } from './AuthScreen';
 import { ChartBenchScreen } from './ChartBenchScreen';
 import { Catalog, GraphCatalog, ViewersCatalog } from './catalog/Catalog';
 import { FormsScreen } from './FormsScreen';
@@ -133,21 +134,33 @@ function FormsApp() {
   );
 }
 
+function AuthApp() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider theme="observatory" mode="dark">
+        <AuthScreen />
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
 const SCREEN = process.env.EXPO_PUBLIC_RICE_SCREEN;
-export default SCREEN === 'live'
-  ? LiveApp
-  : SCREEN === 'catalog'
-    ? Catalog
-    : SCREEN === 'viewers'
-      ? ViewersCatalog
-      : SCREEN === 'graph'
-        ? GraphCatalog
-        : SCREEN === 'forms'
-          ? FormsApp
-          : SCREEN === 'list'
-            ? ListApp
-            : SCREEN === 'nav'
-              ? NavApp
-              : SCREEN === 'skia'
-                ? BenchApp
-                : ComponentApp;
+export default SCREEN === 'auth'
+  ? AuthApp
+  : SCREEN === 'live'
+    ? LiveApp
+    : SCREEN === 'catalog'
+      ? Catalog
+      : SCREEN === 'viewers'
+        ? ViewersCatalog
+        : SCREEN === 'graph'
+          ? GraphCatalog
+          : SCREEN === 'forms'
+            ? FormsApp
+            : SCREEN === 'list'
+              ? ListApp
+              : SCREEN === 'nav'
+                ? NavApp
+                : SCREEN === 'skia'
+                  ? BenchApp
+                  : ComponentApp;
