@@ -76,13 +76,17 @@ function Preview({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export function ConfirmDialog({ preview, destructive, confirmText, onConfirm, onCancel, labels, children, ...rest }: ConfirmDialogProps) {
+export function ConfirmDialog({ preview, destructive, confirmText, onConfirm, onCancel, onOpenChange, labels, children, ...rest }: ConfirmDialogProps) {
   const l = { ...defaultConfirmLabels, ...labels };
   const [typed, setTyped] = useState('');
   const blocked = confirmText !== undefined && typed !== confirmText;
   return (
     <Dialog
       {...rest}
+      onOpenChange={(open) => {
+        setTyped('');
+        onOpenChange?.(open);
+      }}
       role="alertdialog"
       actions={(close) => (
         <>

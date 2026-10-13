@@ -121,6 +121,54 @@ for (const setup of SETUPS) {
       await expect(confirm).toBeEnabled();
     });
 
+    for (const action of ['Confirm', 'Cancel']) {
+      test(`ConfirmDialog: ${action} dismisses on pointer press and restores trigger focus`, async ({ page }) => {
+        await openStory(page, 'overlays-confirmdialog--closed');
+        const trigger = page.getByRole('button', { name: 'Delete generation' });
+        await trigger.click();
+        const dialog = page.getByRole('alertdialog', { name: 'Delete generation 42' });
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole('button', { name: action, exact: true }).click();
+        await expect(dialog).toBeHidden();
+        await expect(trigger).toBeFocused();
+      });
+    }
+
+    for (const story of ['async-parent', 'controlled']) {
+      test(`ConfirmDialog: ${story} closes once despite parent updates`, async ({ page }) => {
+        await openStory(page, `overlays-confirmdialog--${story}`);
+        const trigger = page.getByRole('button', { name: 'Delete generation' });
+        await trigger.click();
+        const dialog = page.getByRole('alertdialog', { name: 'Delete generation 42' });
+        await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
+        await expect(dialog).toBeHidden();
+        await expect(page.getByLabel('Confirmations')).toHaveText('1');
+        if (story === 'async-parent') await expect(page.getByLabel('Revision')).toHaveText('2');
+        await expect(dialog).toBeHidden();
+        // A keyed replacement removes the original focus target. Focus return requires a stable trigger.
+        if (story === 'controlled') await expect(trigger).toBeFocused();
+        await trigger.click();
+        await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+        await expect(dialog).toBeHidden();
+        await expect(page.getByLabel('Confirmations')).toHaveText('1');
+      });
+    }
+
+    for (const action of ['Cancel', 'Escape']) {
+      test(`ConfirmDialog: ${action} clears typed authorization before reopening`, async ({ page }) => {
+        await openStory(page, 'overlays-confirmdialog--typed-confirmation');
+        const dialog = page.getByRole('alertdialog');
+        await page.getByRole('textbox', { name: 'Type gen-42 to confirm' }).fill('gen-42');
+        await expect(dialog.getByRole('button', { name: 'Confirm', exact: true })).toBeEnabled();
+        if (action === 'Escape') await page.keyboard.press('Escape');
+        else await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+        await expect(dialog).toBeHidden();
+        await page.getByRole('button', { name: 'Delete generation' }).click();
+        await expect(page.getByRole('textbox', { name: 'Type gen-42 to confirm' })).toHaveValue('');
+        await expect(dialog.getByRole('button', { name: 'Confirm', exact: true })).toBeDisabled();
+      });
+    }
+
     test('Toast: a status is announced politely, an error stays until dismissed with the keyboard', async ({ page }) => {
       await openStory(page, 'overlays-toast--default');
       await page.keyboard.press('Tab');

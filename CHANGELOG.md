@@ -29,6 +29,7 @@ The api/v1 error with its correlation id (ticket 27), the code and diff viewer, 
   (the required text form), `ExplainTree` (React Aria `Tree`; status, source, revision and permission epoch on every node, unknown said as unknown)
   and `ImpactPreview` (unknown never zero, blockers, advice with unknown denominators, a confirm gate). native: `GraphOutline`, `ExplainTree` (an owned
   tree list) and `ImpactPreview`; `GraphCanvas` is `unavailable` on native with `GraphOutline` named as its fallback. `@xyflow/react` is a new web dependency.
+- web: ConfirmDialog clears typed authorization on Cancel and Escape before reopening (ticket 28), with pointer, controlled and async-parent Chromium regression tests. The reported 0.2.0 button dismissal failure could not be reproduced; `docs/overlays.md` documents the supported lifecycle and stable-trigger focus requirement.
 - tooling: `scripts/set-version.mjs` also moves the base library version that the component manifest files record, and `scripts/manifest.mjs` resolves a base library under the package that depends on it first (`anser` 2.3.5 beside React Native's 1.x).
 
 Not in 0.3.0: core auth and session (13), the Tauri and Expo templates (14), the platform matrix additions (23) and the screen reader qualification closeout (25).

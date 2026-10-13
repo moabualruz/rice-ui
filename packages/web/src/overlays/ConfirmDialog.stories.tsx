@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 
 import { ActionButton } from '../aria/ActionButton';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -27,6 +28,42 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Closed: Story = {};
+export const AsyncParent: Story = {
+  render: (args) => {
+    const [count, setCount] = useState(0);
+    const [revision, setRevision] = useState(0);
+    return (
+      <>
+        <output aria-label="Confirmations">{count}</output>
+        <output aria-label="Revision">{revision}</output>
+        <ConfirmDialog
+          {...args}
+          trigger={<ActionButton key={revision}>Delete generation</ActionButton>}
+          onOpenChange={(open) => {
+            if (open) setRevision((value) => value + 1);
+          }}
+          onConfirm={async () => {
+            setCount((value) => value + 1);
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            setRevision((value) => value + 1);
+          }}
+        />
+      </>
+    );
+  },
+};
+export const Controlled: Story = {
+  render: (args) => {
+    const [open, setOpen] = useState(false);
+    const [count, setCount] = useState(0);
+    return (
+      <>
+        <output aria-label="Confirmations">{count}</output>
+        <ConfirmDialog {...args} isOpen={open} onOpenChange={setOpen} onConfirm={() => setCount((value) => value + 1)} />
+      </>
+    );
+  },
+};
 export const Open: Story = { args: { defaultOpen: true } };
 export const TypedConfirmation: Story = { args: { defaultOpen: true, confirmText: 'gen-42' } };
 export const NonDestructive: Story = {

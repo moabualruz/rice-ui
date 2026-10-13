@@ -84,6 +84,22 @@ test('confirmText keeps Confirm disabled until the exact text is typed, and the 
   expect(onConfirm).toHaveBeenCalledTimes(1);
 });
 
+test.each(['Cancel', 'Escape'])('%s clears a typed confirmation and forwards open state changes', async (action) => {
+  const user = userEvent.setup();
+  const change = vi.fn();
+  view({ confirmText: 'gen-42', onOpenChange: change });
+  await user.click(screen.getByRole('button', { name: 'Delete' }));
+  await user.type(await screen.findByRole('textbox', { name: 'Type gen-42 to confirm' }), 'gen-42');
+  if (action === 'Escape') await user.keyboard('{Escape}');
+  else await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+  expect(change).toHaveBeenLastCalledWith(false);
+  await user.click(screen.getByRole('button', { name: 'Delete' }));
+  expect(await screen.findByRole('textbox', { name: 'Type gen-42 to confirm' })).toHaveValue('');
+  expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+  expect(change.mock.calls.map(([open]) => open)).toEqual([true, false, true]);
+});
+
 test('a non destructive confirm renders and axe finds no violations with the preview and the typed field', async () => {
   view({ isOpen: true, trigger: undefined, destructive: false, confirmText: 'ok' });
   await screen.findByRole('alertdialog');

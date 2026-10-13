@@ -54,6 +54,21 @@ changes. The recorded fallback is `sonner` 2.0.8 (MIT) behind the same two names
   `onAccessibilityEscape` on the sheet). `returnFocusRef` puts screen reader focus back on the opener after the overlay
   has left (`packages/native/src/overlays/focus.ts`).
 
+## Confirmation lifecycle (0.3.0)
+
+An uncontrolled `ConfirmDialog` uses an `ActionButton` trigger and does not receive `isOpen`. Confirm invokes `onConfirm` once and
+closes immediately, including when the callback returns a promise; Cancel and Escape close without confirming. A controlled dialog
+passes `isOpen` with `onOpenChange` and the owner must apply the requested state. Keep the trigger's React key stable if focus must
+return to it: replacing that element after an API response removes the original focus target. Typed confirmation is cleared on
+open-state transitions, including Cancel and Escape, so reopening always requires a new acknowledgement.
+
+The rice-edit 0.2.0 report of buttons leaving an uncontrolled dialog open could not be reproduced: pointer press, async callbacks,
+parent updates and keyed trigger replacement all dismissed in Chromium. No original failing usage was retained. The regression did
+find a separate defect: Cancel and Escape kept the typed phrase on reopen, enabling a destructive action without retyping. Four
+Chromium cases failed before the reset fix and passed afterwards. The async keyed-trigger case also confirmed the documented focus
+limitation; it is not claimed to restore focus to an element that no longer exists. `overlays.spec.ts` has 14 confirmation tests at
+desktop and 200 percent zoom; `ConfirmDialog.test.tsx` has 7 unit tests. React Aria Components 1.22.1 (Apache-2.0) remains the base.
+
 ## Evidence
 
 All local, 2026-10-12 and 2026-10-13, this MacBook. Hosted CI runs no device flows.
