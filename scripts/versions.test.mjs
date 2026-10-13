@@ -50,6 +50,21 @@ test('setVersion moves all four packages and every sibling dependency, and the r
   }
 });
 
+test('template dependencies move with the package release and loose pins fail', () => {
+  const dir = scratch();
+  try {
+    const template = join(dir, 'templates/expo-app');
+    mkdirSync(template, { recursive: true });
+    writeFileSync(join(template, 'package.json'), JSON.stringify({ dependencies: { '@moabualruz/rice-ui-core': '^0.0.1' } }));
+    assert.match(checkLockstep(dir).join('\n'), /templates.*exact version/);
+    setVersion(dir, '9.9.9');
+    assert.equal(read(dir, 'templates/expo-app').dependencies['@moabualruz/rice-ui-core'], '9.9.9');
+    assert.deepEqual(checkLockstep(dir), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('negative control: a version mismatch and a loose sibling dependency both fail', () => {
   const dir = scratch();
   try {

@@ -1,0 +1,19 @@
+body {
+  margin: 0;
+}
+
+main {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 50rem;
+  margin-inline: auto;
+  padding: 1rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}

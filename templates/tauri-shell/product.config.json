@@ -1,0 +1,14 @@
+{
+  "name": "REPLACE_ME_PRODUCT",
+  "server": {
+    "enabled": false,
+    "url": "https://REPLACE_ME_SERVER.invalid"
+  },
+  "oidc": {
+    "enabled": false,
+    "issuer": "https://REPLACE_ME_ISSUER.invalid",
+    "authorizationEndpoint": "https://REPLACE_ME_ISSUER.invalid/authorize",
+    "tokenEndpoint": "https://REPLACE_ME_ISSUER.invalid/token",
+    "clientId": "REPLACE_ME_PUBLIC_CLIENT_ID"
+  }
+}

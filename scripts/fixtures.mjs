@@ -1,4 +1,4 @@
-// fixtures.mjs [--only web|expo|node]: run the consumer fixtures of fixtures/ against the packed tarballs of
+// fixtures.mjs [--only web|expo|node|embed]: run the consumer fixtures of fixtures/ against the packed tarballs of
 // scripts/pack-check.mjs (ticket rice-ui-v1/06). Each fixture is copied to <pack dir>/fixtures/<name>, gets file:
 // dependencies on the tarballs (and overrides, so a sibling dependency such as web -> tokens also resolves to the
 // tarball instead of the registry), is installed, and its check.mjs runs. Afterwards the copy is verified: no
@@ -25,7 +25,12 @@ const pack = JSON.parse(readFileSync(reportPath, 'utf8'));
 const tarballs = Object.fromEntries(pack.packages.map((p) => [p.name.replace('@moabualruz/rice-ui-', ''), { name: p.name, version: p.version, path: join(out, p.filename) }]));
 const registry = process.argv.includes('--registry') ? process.argv[process.argv.indexOf('--registry') + 1] : undefined;
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : undefined;
-const names = ['node', 'web', 'expo'].filter((n) => !only || n === only);
+const available = ['node', 'web', 'expo', 'embed'];
+if (process.argv.includes('--only') && !available.includes(only)) {
+  console.error(`fixtures: --only requires ${available.join('|')}`);
+  process.exit(2);
+}
+const names = available.filter((n) => !only || n === only);
 const failures = [];
 const results = [];
 

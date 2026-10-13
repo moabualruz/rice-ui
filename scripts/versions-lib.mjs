@@ -44,7 +44,7 @@ function publishedBases(entry) {
 
 function manifests(root) {
   const out = [];
-  for (const group of ['packages', 'apps']) {
+  for (const group of ['packages', 'apps', 'templates']) {
     let names = [];
     try {
       names = readdirSync(join(root, group));

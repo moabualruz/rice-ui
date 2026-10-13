@@ -1,0 +1,18 @@
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+main {
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding: var(--sp-8) var(--sp-6);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-5);
+}

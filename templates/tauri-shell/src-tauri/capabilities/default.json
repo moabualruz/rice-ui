@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Only the local main window can use its app-scoped session store and configured system-browser OIDC flow. No filesystem, shell, generic opener or updater commands.",
+  "local": true,
+  "windows": ["main"],
+  "permissions": ["allow-session-store-get", "allow-session-store-set", "allow-session-store-clear", "allow-oidc-loopback-authorize"]
+}

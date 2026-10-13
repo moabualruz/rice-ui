@@ -1,0 +1,40 @@
+{
+  "name": "replace-me-desktop",
+  "version": "0.0.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "tauri": "tauri",
+    "desktop:binary": "tauri build --ci --no-bundle",
+    "desktop:macos": "tauri build --ci --bundles app",
+    "desktop:linux": "tauri build --ci --bundles appimage",
+    "desktop:windows": "tauri build --ci --bundles nsis"
+  },
+  "dependencies": {
+    "@moabualruz/rice-ui-core": "0.4.0",
+    "@moabualruz/rice-ui-tokens": "0.4.0",
+    "@moabualruz/rice-ui-web": "0.4.0",
+    "@tauri-apps/api": "2.12.3",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.2",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3",
+    "vite": "8.3.4"
+  },
+  "overrides": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  }
+}

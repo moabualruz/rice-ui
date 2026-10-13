@@ -1,0 +1,15 @@
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: home-title
+- assertVisible: 'Theme: observatory, dark'
+- tapOn:
+    id: change-theme
+- assertVisible: 'Theme: atelier, dark'
+- tapOn:
+    id: change-mode
+- assertVisible: 'Theme: atelier, light'
+- assertVisible:
+    id: sign-in

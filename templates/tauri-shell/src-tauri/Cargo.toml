@@ -1,0 +1,30 @@
+[package]
+name = "replace-me-desktop"
+version = "0.0.1"
+description = "Standalone Rice product desktop shell"
+license = "Apache-2.0"
+edition = "2021"
+rust-version = "1.88"
+
+[workspace]
+
+[features]
+default = []
+updater = ["dep:tauri-plugin-updater"]
+
+[build-dependencies]
+tauri-build = { version = "=2.7.2", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.3", features = [] }
+tauri-plugin-opener = "=2.5.3"
+tauri-plugin-updater = { version = "=2.13.3", optional = true }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.154"
+tokio = { version = "=1.53.2", features = ["time", "rt", "macros", "net", "io-util"] }
+
+[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
+keyring = { version = "=4.2.0", default-features = false, features = ["v1"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+secret-service = { version = "=5.2.0", default-features = false, features = ["rt-tokio-crypto-rust"] }

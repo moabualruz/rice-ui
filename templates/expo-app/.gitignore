@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+.build/
+ios/
+android/
+dist/
+dist-release/
+.release/
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.pfx

@@ -1,0 +1,7 @@
+Rice UI product desktop shell template
+Copyright 2026 Mo Abualruz
+
+Includes the Rice UI desktop OS session store and system-browser OIDC bridge,
+redistributed under the Apache License 2.0 (see LICENSE). The OIDC bridge is
+adapted to enforce this template's disabled-by-default product configuration.
+The installed Rice UI packages retain their own bundled third-party notices.
