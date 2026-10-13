@@ -1,11 +1,18 @@
 use tauri::Manager;
 
+mod session_store;
+
 // RICE_UI_START_PATH (for example "probe.html?stub=http://127.0.0.1:8787") makes the main window navigate to
 // that path of the bundled catalog build at start. The webview CORS and streaming probe uses it
 // (scripts/probe.ts); unset, the shell opens the catalog as before.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            session_store::session_store_get,
+            session_store::session_store_set,
+            session_store::session_store_clear,
+        ])
         .setup(|app| {
             if let Ok(path) = std::env::var("RICE_UI_START_PATH") {
                 if let Some(window) = app.get_webview_window("main") {

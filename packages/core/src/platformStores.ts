@@ -16,15 +16,15 @@ async function secure<T>(operation: () => Promise<T>): Promise<T> {
 }
 
 export function createTauriTokenStore(invoke: TauriInvoke, account: string): TokenStore {
-  if (!account.trim() || account.length > 512) throw new SessionError('session-storage');
+  if (!/^[A-Za-z0-9._-]{1,128}$/.test(account)) throw new SessionError('session-storage');
   return {
     async get() {
-      const values = await secure(() => invoke<(string | null)[]>('plugin:keyring-store|get_passwords', { accounts: [account] }));
-      if (!Array.isArray(values) || values.length !== 1 || !(values[0] === null || typeof values[0] === 'string')) throw new SessionError('session-storage');
-      return values[0];
+      const value = await secure(() => invoke<string | null>('session_store_get', { account }));
+      if (!(value === null || typeof value === 'string')) throw new SessionError('session-storage');
+      return value;
     },
-    set: (token) => secure(() => invoke<void>('plugin:keyring-store|set_passwords', { entries: [{ account, secret: token }] })),
-    clear: () => secure(() => invoke<void>('plugin:keyring-store|delete_passwords', { accounts: [account] })),
+    set: (token) => secure(() => invoke<void>('session_store_set', { account, token })),
+    clear: () => secure(() => invoke<void>('session_store_clear', { account })),
   };
 }
 

@@ -85,12 +85,17 @@ bridge for its native browser/crypto lifecycle; platform adapter and device qual
 
 ### Platform token-store bridges (device qualification pending)
 
-`createTauriTokenStore(invoke, account)` delegates get/set/clear to the app-scoped
-`tauri-plugin-keyring-store` 0.2.0 IPC commands. Pass the installed `@tauri-apps/api/core` `invoke`, and
-register the Rust plugin with only `allow-get-passwords`, `allow-set-passwords`, `allow-delete-passwords`.
-Its missing-entry result is null; locked/unavailable backend and malformed IPC responses are errors,
-never an in-memory or file-store fallback. The service is the app identifier; use a distinct account for
-each product server. `createExpoTokenStore(SecureStore, key)` accepts the `expo-secure-store` namespace
+`createTauriTokenStore(invoke, account)` delegates to three owned Tauri commands:
+`session_store_get`, `session_store_set`, `session_store_clear`. Pass `@tauri-apps/api/core` `invoke`.
+The desktop shell uses exact `keyring` 4.2.0 (MIT OR Apache-2.0, Rust 1.88 minimum), its `v1` OS
+backends only: macOS Keychain, Linux Secret Service, Windows Credential Manager. No third-party Tauri
+credential plugin, backup, crypto database or Stronghold surface is registered. The build manifest
+restricts these commands through `allow-session-store-get`, `allow-session-store-set`, and
+`allow-session-store-clear` on the local main window only. The service is the app identifier, not an
+IPC argument; use a distinct ASCII account (letters, digits, dot, underscore, hyphen, 1 to 128 bytes)
+for each product server. Only native `NoEntry` becomes null/idempotent clear; locked or unavailable
+backends reject with stable errors, never an in-memory or file-store fallback. The Rust commands run
+blocking OS operations off the webview thread and return no backend details or secret-bearing errors. `createExpoTokenStore(SecureStore, key)` accepts the `expo-secure-store` namespace
 and uses getItemAsync/setItemAsync/deleteItemAsync with one validated key. Bridge failures are sanitized
 `SessionError('session-storage')`. Neither bridge imports a platform runtime into the core root.
 The factory tests prove delegation and refusal behavior only, not OS storage or device qualification.
