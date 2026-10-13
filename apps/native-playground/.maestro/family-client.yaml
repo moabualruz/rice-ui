@@ -1,0 +1,36 @@
+appId: com.moabualruz.riceuiplayground
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: "Family client proof"
+    timeout: 20000
+- tapOn: "Run family client proof"
+- extendedWaitUntil:
+    visible: "Family client passed"
+    timeout: 90000
+- takeScreenshot: family-client-pass
+- tapOn: "Linked context"
+- assertVisible: "Rice UI native federation"
+- assertVisible: "Component: FederationPanel"
+- scrollUntilVisible:
+    element: ".*Digest:.*"
+    direction: DOWN
+- takeScreenshot: family-federation-default
+- scrollUntilVisible:
+    element: "Rice UI native federation"
+    direction: UP
+- tapOn: "case states"
+- scrollUntilVisible:
+    element: ".*Unsupported version.*"
+    direction: DOWN
+- takeScreenshot: family-federation-states
+- scrollUntilVisible:
+    element: "Rice UI native federation"
+    direction: UP
+- tapOn: "case standalone"
+- assertVisible: ".*No sibling configured.*"
+- takeScreenshot: family-federation-standalone

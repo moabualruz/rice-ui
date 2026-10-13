@@ -52,6 +52,8 @@ export {
   SavedViewMenu,
   SearchResults,
 } from './data';
+export type { FederationPanelProps } from './FederationPanel';
+export { FederationPanel } from './FederationPanel';
 export type {
   CheckboxGroupProps,
   CheckboxProps,

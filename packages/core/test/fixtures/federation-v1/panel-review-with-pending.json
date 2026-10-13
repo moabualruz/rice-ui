@@ -1,0 +1,62 @@
+{
+  "consumed": [
+    {
+      "digest": "sha256:7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed",
+      "id": "rpt-5521",
+      "kind": "review.report",
+      "observedAt": "2026-10-12T11:00:00Z",
+      "product": "rice-review",
+      "version": "3"
+    }
+  ],
+  "links": [
+    {
+      "action": "view",
+      "href": "https://review.example.org/projects/proj-curaos/reports/rpt-5521",
+      "label": "Open report rpt-5521",
+      "object": {
+        "id": "rpt-5521",
+        "kind": "review.report"
+      },
+      "product": "rice-review",
+      "project": "proj-curaos",
+      "version": "3"
+    }
+  ],
+  "pending": [
+    {
+      "attempts": 3,
+      "operationId": "op-feed-6",
+      "product": "rice-observe",
+      "sequence": 6,
+      "since": "2026-10-12T11:01:00Z"
+    }
+  ],
+  "project": "proj-curaos",
+  "schema": "federation/v1/panel",
+  "sources": [
+    {
+      "budgetSeconds": 60,
+      "count": 0,
+      "denominator": {
+        "count": 12,
+        "unit": "reports"
+      },
+      "evaluatedAt": "2026-10-12T11:00:30Z",
+      "fetchedAt": "2026-10-12T11:00:01Z",
+      "filters": [
+        {
+          "field": "verdict",
+          "value": "failed"
+        }
+      ],
+      "observedAt": "2026-10-12T11:00:00Z",
+      "schema": "federation/v1/freshness",
+      "source": {
+        "instance": "review-hz-1",
+        "product": "rice-review"
+      },
+      "state": "observed"
+    }
+  ]
+}

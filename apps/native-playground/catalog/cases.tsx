@@ -1,4 +1,5 @@
 import { pageWindow } from '@moabualruz/rice-ui-core/data';
+import { type FederationState, federationRows, readPanelRecord } from '@moabualruz/rice-ui-core/federation';
 import {
   ActionMenu,
   type ApiError,
@@ -19,6 +20,7 @@ import {
   ErrorState,
   EvidencePanel,
   ExplainTree,
+  FederationPanel,
   FreshnessBadge,
   GraphOutline,
   Hint,
@@ -57,8 +59,22 @@ import {
 } from '@moabualruz/rice-ui-native';
 import { type ReactElement, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
+import federationFixture from '../../../packages/core/test/fixtures/federation-v1/panel-review-with-pending.json';
 import { EVENTS, EXPLAIN_NODES, effective, GRAPH_EDGES, GRAPH_NODES, HOSTILE_LINES, IMPACT_CATEGORIES, LOG_LINES, PATCH, schema, steps, values } from './fixtures';
 import meta from './meta.json';
+
+const federationPanel = readPanelRecord(federationFixture, federationFixture.project);
+const federationStates: FederationState[] = ['ok', 'stale', 'pending', 'unavailable', 'denied', 'unsupported-version'];
+const federationStateRows = federationStates.map((state) => ({
+  key: state,
+  product: 'rice-review',
+  kind: 'source' as const,
+  label: `${state} source`,
+  state,
+  count: 'unknown' as const,
+  denominator: 'unknown' as const,
+  unit: 'reports',
+}));
 
 type Run = { id: string; name: string; ms: number };
 const rows: Run[] = [
@@ -633,6 +649,11 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   Toast: {
     default: () => <ToastDemo />,
+  },
+  FederationPanel: {
+    default: () => <FederationPanel view={{ rows: federationRows(federationPanel, Date.parse(federationPanel.sources[0].evaluatedAt)), noSibling: false, loading: false }} />,
+    states: () => <FederationPanel view={{ rows: federationStateRows, noSibling: false, loading: false }} />,
+    standalone: () => <FederationPanel view={{ rows: [], noSibling: true, loading: false }} />,
   },
   GraphOutline: {
     default: () => (

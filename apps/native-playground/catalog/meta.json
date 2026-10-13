@@ -1,4 +1,18 @@
 {
+  "FederationPanel": {
+    "default": { "expect": ["Linked context", "Pending", "Digest:"] },
+    "states": {
+      "labels": [
+        "ok source, Observed",
+        "stale source, Stale",
+        "pending source, Pending",
+        "unavailable source, Unavailable",
+        "denied source, Access denied",
+        "unsupported-version source, Unsupported version"
+      ]
+    },
+    "standalone": { "expect": ["No sibling configured", "No linked context"] }
+  },
   "ActionMenu": {
     "default": {
       "expect": ["Run actions", "Last action: none"]

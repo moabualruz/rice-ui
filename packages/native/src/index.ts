@@ -58,6 +58,8 @@ export {
   Skeleton,
   type SkeletonProps,
 } from './data/index.ts';
+export type { FederationPanelProps } from './FederationPanel.tsx';
+export { FederationPanel } from './FederationPanel.tsx';
 export {
   Checkbox,
   CheckboxGroup,

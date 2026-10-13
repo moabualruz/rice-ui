@@ -81,6 +81,11 @@
           "description": "every exported value symbol this entry covers"
         },
         "summary": { "type": "string", "minLength": 10 },
+        "mediaQueries": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "pattern": "^@media \\(.+\\)$" },
+          "description": "Compile-time media constants exported through the media.stylex source subpath."
+        },
         "platforms": {
           "type": "object",
           "additionalProperties": false,

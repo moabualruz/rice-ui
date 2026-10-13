@@ -110,8 +110,8 @@ jobs:
   catalog:
     # Storybook 10 catalog build, then the full gate in Chromium over every story the catalog index lists: axe-core in
     # 3 themes x 2 modes at 320, 768 and 1280 px, keyboard specs, reflow and 200 percent zoom, target size, forced colors
-    # and reduced motion. Sharded in three (the pool host is shared and saturated, so at most 3 shards run in parallel; Playwright deals the tests out in order, so the last shard gets the slow axe tests and its timeout is 45 minutes); the elapsed time of every
-    # shard and the count of axe-race retries are written to the job summary.
+    # and reduced motion. Three shards deal tests round-robin within each spec, so every shard shares the costly all-story
+    # scans instead of the first receiving the contiguous axe block. The plan, elapsed time and axe-race retries reach the job summary.
     needs: changes
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
     runs-on: [self-hosted, linux, x64, generic]
@@ -155,7 +155,9 @@ jobs:
             if ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then break; fi
           done
           echo "catalog port $port"
-          CATALOG_PORT=$port CI=1 npx playwright test --shard=${{ matrix.shard }}/3
+          list="$RUNNER_TEMP/catalog-shard-${{ matrix.shard }}.txt"
+          node ../../scripts/catalog-shards.mjs --shard=${{ matrix.shard }}/3 --out "$list" | tee "$RUNNER_TEMP/catalog-plan-${{ matrix.shard }}.json"
+          CATALOG_PORT=$port CI=1 PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/catalog-result-${{ matrix.shard }}.json" npx playwright test --test-list "$list" --reporter=list,json
       - name: Job summary (elapsed time, axe-race retries)
         if: always()
         shell: bash
@@ -167,6 +169,10 @@ jobs:
           {
             echo "### Catalog gate, shard ${{ matrix.shard }} of 3"
             echo "- elapsed: ${elapsed} s (budget 2700 s per job)"
+            plan="$RUNNER_TEMP/catalog-plan-${{ matrix.shard }}.json"
+            if [ -f "$plan" ]; then cat "$plan"; fi
+            result="$RUNNER_TEMP/catalog-result-${{ matrix.shard }}.json"
+            if [ -f "$result" ]; then node -e 'const r=require(process.argv[1]);console.log(`- native test duration: ${r.stats.duration} ms; expected: ${r.stats.expected}; unexpected: ${r.stats.unexpected}; skipped: ${r.stats.skipped}`)' "$result"; fi
             echo "- axe 'Axe is already running' retries: ${retries}"
             if [ -f "$log" ]; then sed 's/^/  - /' "$log"; fi
           } >> "$GITHUB_STEP_SUMMARY"

@@ -5,7 +5,8 @@ import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AuthScreen } from './AuthScreen';
 import { ChartBenchScreen } from './ChartBenchScreen';
-import { Catalog, GraphCatalog, ViewersCatalog } from './catalog/Catalog';
+import { Catalog, FederationCatalog, GraphCatalog, ViewersCatalog } from './catalog/Catalog';
+import { FamilyClientScreen } from './FamilyClientScreen';
 import { FormsScreen } from './FormsScreen';
 import { ListScreen } from './ListScreen';
 import { LiveScreen } from './LiveScreen';
@@ -17,7 +18,15 @@ const runs: Run[] = [
   { id: 'b', name: 'lint', status: 'danger', ms: 90 },
   { id: 'c', name: 'deploy', status: 'info', ms: 1300 },
   { id: 'd', name: 'test', status: 'warn', ms: 2210 },
-  ...Array.from({ length: 200 }, (_, i): Run => ({ id: `r${i}`, name: `job-${i}`, status: 'neutral', ms: (i * 37) % 900 })),
+  ...Array.from(
+    { length: 200 },
+    (_, i): Run => ({
+      id: `r${i}`,
+      name: `job-${i}`,
+      status: 'neutral',
+      ms: (i * 37) % 900,
+    }),
+  ),
 ];
 const h = listColumnHelper<Run>();
 const columns = h.columns([h.accessor('name', { header: 'Name', sortFn: 'text' }), h.accessor('status', { header: 'Status', sortFn: 'text' }), h.accessor('ms', { header: 'ms' })]);
@@ -144,23 +153,44 @@ function AuthApp() {
   );
 }
 
+function FamilyClientApp() {
+  const [page, setPage] = useState<'client' | 'federation'>('client');
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider theme="observatory" mode="dark">
+        <SafeAreaView style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row' }}>
+            <Button onPress={() => setPage('client')}>Family client</Button>
+            <Button onPress={() => setPage('federation')}>Linked context</Button>
+          </View>
+          {page === 'client' ? <FamilyClientScreen /> : <FederationCatalog />}
+        </SafeAreaView>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
 const SCREEN = process.env.EXPO_PUBLIC_RICE_SCREEN;
-export default SCREEN === 'auth'
-  ? AuthApp
-  : SCREEN === 'live'
-    ? LiveApp
-    : SCREEN === 'catalog'
-      ? Catalog
-      : SCREEN === 'viewers'
-        ? ViewersCatalog
-        : SCREEN === 'graph'
-          ? GraphCatalog
-          : SCREEN === 'forms'
-            ? FormsApp
-            : SCREEN === 'list'
-              ? ListApp
-              : SCREEN === 'nav'
-                ? NavApp
-                : SCREEN === 'skia'
-                  ? BenchApp
-                  : ComponentApp;
+export default SCREEN === 'family-client'
+  ? FamilyClientApp
+  : SCREEN === 'federation'
+    ? FederationCatalog
+    : SCREEN === 'auth'
+      ? AuthApp
+      : SCREEN === 'live'
+        ? LiveApp
+        : SCREEN === 'catalog'
+          ? Catalog
+          : SCREEN === 'viewers'
+            ? ViewersCatalog
+            : SCREEN === 'graph'
+              ? GraphCatalog
+              : SCREEN === 'forms'
+                ? FormsApp
+                : SCREEN === 'list'
+                  ? ListApp
+                  : SCREEN === 'nav'
+                    ? NavApp
+                    : SCREEN === 'skia'
+                      ? BenchApp
+                      : ComponentApp;

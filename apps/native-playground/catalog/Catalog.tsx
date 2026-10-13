@@ -105,3 +105,4 @@ export const Catalog = () => <CatalogScreen />;
 export const ViewersCatalog = () => <CatalogScreen screen="viewers" />;
 // The catalog over the graph components (GraphOutline, ExplainTree, ImpactPreview), selected with EXPO_PUBLIC_RICE_SCREEN=graph.
 export const GraphCatalog = () => <CatalogScreen screen="graph" />;
+export const FederationCatalog = () => <CatalogScreen screen="federation" />;

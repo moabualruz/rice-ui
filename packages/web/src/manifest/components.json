@@ -188,7 +188,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -439,7 +439,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -629,7 +629,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -694,7 +694,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -750,7 +750,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -805,7 +805,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -913,7 +913,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -936,6 +936,51 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/explain.test.ts"
+      ]
+    },
+    {
+      "name": "FederationPanel",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "FederationPanel"
+      ],
+      "summary": "Read-only linked context with explicit six-state accessible row names, unknown counts and owner-authenticated deep-link descriptors.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "Use FederationPanel from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:FederationPanel"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "Use the web component in the Tauri webview.",
+          "counterpart": "@moabualruz/rice-ui-web:FederationPanel"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "heading, named text rows and owner links",
+        "name": "Each row's product, object, state and counts; owner links use their product-provided label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/FederationPanel.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/FederationPanel.test.tsx"
       ]
     },
     {
@@ -1023,7 +1068,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1080,7 +1125,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1141,7 +1186,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1196,7 +1241,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1306,7 +1351,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1364,7 +1409,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1425,7 +1470,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -1538,7 +1583,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1591,7 +1636,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1645,7 +1690,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1701,7 +1746,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1854,7 +1899,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1907,7 +1952,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1961,7 +2006,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2016,7 +2061,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2217,7 +2262,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2328,7 +2373,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2575,7 +2620,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2634,7 +2679,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3027,7 +3072,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -3870,7 +3915,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -4408,7 +4453,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -4546,6 +4591,72 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      }
+    },
+    {
+      "name": "FederationPanel",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "FederationPanel"
+      ],
+      "summary": "Read-only linked context: consumed immutable references, freshness and unknown counts, pending deliveries and credential-free owner navigation.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use FederationPanel from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:FederationPanel"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "Shared web component; family16 target rendering evidence remains pending."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "region with list items and owner links",
+        "name": "The panel label and each row's product, object, state and counts.",
+        "keyboard": [
+          "Tab focuses owner links; Enter opens the owning product."
+        ],
+        "evidence": [
+          "packages/web/src/FederationPanel.test.tsx",
+          "packages/core/src/useFederationPanel.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/FederationPanel.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/FederationPanel.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "No mutation or disabled action exists; inaccessible sources have no owner link."
+        },
+        "loading": "Loading",
+        "empty": "Empty",
+        "error": "Unavailable",
+        "longText": "LongText",
+        "dense": "Dense"
       }
     },
     {
@@ -4911,7 +5022,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -5005,7 +5116,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -5145,7 +5256,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -5353,7 +5464,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -5648,7 +5759,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -5783,7 +5894,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -7336,7 +7447,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -7613,7 +7724,14 @@
         "x",
         "bp"
       ],
-      "summary": "Shared StyleX style objects (table, text helpers) and the breakpoint constants, all on tokens.",
+      "summary": "Shared StyleX style objects (table, text helpers) and the breakpoint constants, all on tokens. Import compile-time media constants from @moabualruz/rice-ui-web/media.stylex.",
+      "mediaQueries": {
+        "hover": "@media (hover: hover)",
+        "belowWide": "@media (max-width: 1439px)",
+        "mid": "@media (max-width: 1100px)",
+        "narrow": "@media (max-width: 900px)",
+        "small": "@media (max-width: 600px)"
+      },
       "platforms": {
         "web": {
           "status": "available"
@@ -7884,7 +8002,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.4.0",
+          "version": "0.5.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },

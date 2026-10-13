@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
+import { transform as transformCss } from 'lightningcss';
 import { chromium } from 'playwright-core';
 
 const tsc = spawnSync('npx', ['tsc', '--noEmit'], { encoding: 'utf8' });
@@ -18,6 +19,27 @@ assert.ok(fonts.length > 0, 'the font from rice-ui-tokens/fonts/* is not in the 
 const allCss = css.map((f) => readFileSync(`dist/assets/${f}`, 'utf8')).join('\n');
 assert.match(allCss, /data-theme/, 'themes.css rules are missing from the build output');
 assert.match(allCss, /@layer|\.x[a-z0-9]{3,}/, 'the compiled stylex.css rules are missing from the build output');
+const mediaSource = readFileSync('node_modules/@moabualruz/rice-ui-web/src/ui/media.stylex.ts', 'utf8');
+assert.match(mediaSource, /stylex\.defineConsts\(\{/);
+const mediaConstants = Object.fromEntries([...mediaSource.matchAll(/\b(\w+):\s*'(@media [^']+)'/g)].map(([, name, value]) => [name, value]));
+const manifest = JSON.parse(readFileSync('node_modules/@moabualruz/rice-ui-web/src/manifest/components.json', 'utf8'));
+const documentedMedia = manifest.components.find((entry) => entry.name === 'Styles').mediaQueries;
+assert.deepEqual(mediaConstants, documentedMedia, 'published media constants drifted from the manifest');
+assert.equal(Object.keys(mediaConstants).length, 5, 'consumer must exercise every documented media constant');
+for (const query of Object.values(documentedMedia)) {
+  const canonical = transformCss({ filename: 'media-parity.css', code: Buffer.from(`${query}{.media-proof{padding:0}}`), minify: true })
+    .code.toString()
+    .split('{')[0];
+  assert.ok(allCss.replace(/\s+/g, '').includes(canonical.replace(/\s+/g, '')), `${query}: missing compiled media query`);
+}
+assert.doesNotMatch(allCss, /(?:@media\s*)?var\(--[^}]+\)\s*\{/, 'a CSS variable became an invalid at-rule selector');
+for (const [name, version] of [
+  ['@stylexjs/unplugin', '0.19.1'],
+  ['@babel/core', '7.29.7'],
+  ['lightningcss', '1.33.0'],
+])
+  assert.equal(JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8')).version, version);
+console.log('web fixture: published media.stylex compile-time constants match manifest; StyleX 0.19.1, Babel 7.29.7, LightningCSS 1.33.0; valid media selectors');
 console.log(`web fixture: built; css ${css.join(', ')}; fonts ${fonts.join(', ')}`);
 
 const port = 4179 + (process.pid % 200);
@@ -35,6 +57,34 @@ try {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   const problems = [];
+  await page.goto(`http://127.0.0.1:${port}/`);
+  await page.locator('[aria-label="Published media query consumer"]').waitFor({ state: 'attached' });
+  for (const [width, padding, marginTop, marginBottom, borderRadius] of [
+    [1600, '16px', '2px', '4px', '6px'],
+    [1200, '16px', '3px', '4px', '6px'],
+    [1000, '16px', '3px', '5px', '6px'],
+    [800, '8px', '3px', '5px', '6px'],
+    [390, '8px', '3px', '5px', '7px'],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    const observed = await page.locator('[aria-label="Published media query consumer"]').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        padding: style.padding,
+        marginTop: style.marginTop,
+        marginBottom: style.marginBottom,
+        borderRadius: style.borderRadius,
+        opacity: style.opacity,
+        hover: matchMedia('(hover: hover)').matches,
+      };
+    });
+    assert.deepEqual(
+      observed,
+      { padding, marginTop, marginBottom, borderRadius, opacity: observed.hover ? '1' : '0.99', hover: observed.hover },
+      `width ${width}: published media query did not take effect`,
+    );
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
   let renders = 0;
   for (const theme of ['observatory', 'atelier', 'terminal']) {
     for (const mode of ['dark', 'light']) {

@@ -40,7 +40,8 @@
       "dist/index.js",
       "dist/assets/stylex.css",
       "dist/types/index.d.ts",
-      "src/manifest/components.json"
+      "src/manifest/components.json",
+      "src/ui/media.stylex.ts"
     ],
     "allowed": [
       "package.json",
@@ -51,7 +52,8 @@
       "dist/index.js",
       "dist/assets/stylex.css",
       "dist/types/**/*.d.ts",
-      "src/manifest/components.json"
+      "src/manifest/components.json",
+      "src/ui/media.stylex.ts"
     ]
   },
   "@moabualruz/rice-ui-native": {

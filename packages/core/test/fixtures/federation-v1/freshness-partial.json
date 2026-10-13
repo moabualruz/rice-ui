@@ -1,0 +1,27 @@
+{
+  "budgetSeconds": 60,
+  "count": 4000,
+  "denominator": {
+    "count": 4821,
+    "unit": "files"
+  },
+  "evaluatedAt": "2026-10-12T11:00:10Z",
+  "fetchedAt": "2026-10-12T11:00:01Z",
+  "filters": [
+    {
+      "field": "language",
+      "value": "go"
+    }
+  ],
+  "observedAt": "2026-10-12T11:00:00Z",
+  "partial": {
+    "missing": "unknown",
+    "reason": "page-limit"
+  },
+  "schema": "federation/v1/freshness",
+  "source": {
+    "instance": "index-hz-1",
+    "product": "rice-index"
+  },
+  "state": "partial"
+}

@@ -4,7 +4,19 @@ import interUrl from '@moabualruz/rice-ui-tokens/fonts/inter-latin-wght-normal.w
 import '@moabualruz/rice-ui-tokens/themes.css';
 import { ActionButton, columnHelper, DataTable, Dialog } from '@moabualruz/rice-ui-web';
 import '@moabualruz/rice-ui-web/stylex.css';
+import { bp } from '@moabualruz/rice-ui-web/media.stylex';
+import * as stylex from '@stylexjs/stylex';
 import { createRoot } from 'react-dom/client';
+
+const responsive = stylex.create({
+  panel: {
+    padding: { default: 16, [bp.narrow]: 8 },
+    marginTop: { default: 2, [bp.belowWide]: 3 },
+    marginBottom: { default: 4, [bp.mid]: 5 },
+    borderRadius: { default: 6, [bp.small]: 7 },
+    opacity: { default: 0.99, [bp.hover]: 1 },
+  },
+});
 
 type Run = { id: string; name: string; ms: number };
 const rows: Run[] = [
@@ -26,6 +38,9 @@ createRoot(document.getElementById('root') as HTMLElement).render(
     data-fixture={JSON.stringify({ client: typeof client.GET, themes: Object.keys(themes), scales: Object.keys(scales).length })}
   >
     <h1>Fixture</h1>
+    <section aria-label="Published media query consumer" {...stylex.props(responsive.panel)}>
+      Published media breakpoints
+    </section>
     <ActionButton>Save changes</ActionButton>
     <Dialog trigger={<ActionButton>Open dialog</ActionButton>} title="Delete the item" defaultOpen>
       This removes the item and its history. It cannot be undone.

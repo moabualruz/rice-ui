@@ -30,6 +30,7 @@ test('every native component of the manifest has catalog cases with renderers an
     'ErrorState',
     'EvidencePanel',
     'ExplainTree',
+    'FederationPanel',
     'FreshnessBadge',
     'GraphOutline',
     'Hint',

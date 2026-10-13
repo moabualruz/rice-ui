@@ -153,6 +153,55 @@ try {
     document.addEventListener('securitypolicyviolation', (event) => window.__cspViolations.push(`${event.effectiveDirective}: ${event.blockedURI}`));
   });
   let renders = 0;
+  let chartToggles = 0;
+  const chartNames = ['Observe issues', 'Observe tests group', 'Observe tests stack', 'Observe tests diverge'];
+  async function checkCharts(target, activation) {
+    assert.equal(await target.getByRole('figure').count(), 4);
+    for (const name of chartNames) {
+      const figure = target.getByRole('figure', { name, exact: true });
+      assert.ok((await figure.locator('[data-plot-data]').count()) > 0, `${name}: no rendered series`);
+      assert.ok(
+        await figure.locator('[data-plot-data]').evaluateAll((elements) =>
+          elements.some((element) => {
+            const style = getComputedStyle(element);
+            return (style.fill !== 'none' || style.stroke !== 'none') && element.getBoundingClientRect().width > 0;
+          }),
+        ),
+        `${name}: rendered series lost styling`,
+      );
+      const toggle = figure.getByRole('button', { name: 'View as table', exact: true });
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+      if (activation === 'keyboard') {
+        await toggle.focus();
+        await target.keyboard.press('Enter');
+      } else {
+        await toggle.tap();
+      }
+      const back = figure.getByRole('button', { name: 'View as chart', exact: true });
+      assert.equal(await back.getAttribute('aria-pressed'), 'true');
+      assert.equal(await figure.getByRole('table').count(), 1);
+      assert.equal(await figure.locator('[data-plot-data]').count(), 0);
+      const table = await figure.getByRole('table').innerText();
+      for (const value of name === 'Observe issues' ? ['Date', 'open', 'blocked', '1 Sep', '10', '3'] : ['Run', 'pass', 'fail', 'Run 1', '8', '1'])
+        assert.ok(table.includes(value), `${name}: table missing ${value}`);
+      chartToggles++;
+    }
+    const tableViolations = await target.evaluate(async () =>
+      (await window.axe.run(document)).violations.map((violation) => `${violation.id} [${violation.impact}] ${violation.nodes.length}`),
+    );
+    assert.deepEqual(tableViolations, [], 'chart tables failed axe');
+    for (const name of chartNames) {
+      const back = target.getByRole('figure', { name, exact: true }).getByRole('button', { name: 'View as chart', exact: true });
+      if (activation === 'keyboard') {
+        await back.focus();
+        await target.keyboard.press('Space');
+      } else {
+        await back.tap();
+      }
+      assert.equal(await target.getByRole('figure', { name, exact: true }).getByRole('table').count(), 0);
+      chartToggles++;
+    }
+  }
   for (const theme of ['observatory', 'atelier', 'terminal']) {
     for (const mode of ['dark', 'light']) {
       await page.goto(url, { waitUntil: 'networkidle' });
@@ -181,6 +230,8 @@ try {
         (await window.axe.run(document)).violations.map((violation) => `${violation.id} [${violation.impact}] ${violation.nodes.length}`),
       );
       for (const violation of violations) problems.push(`${theme} ${mode}: ${violation}`);
+      await checkCharts(page, 'keyboard');
+      assert.equal(await page.locator('#react-aria-pressable-style').count(), 0, 'positive chart surface injected unsupported pressable styles');
       const policyViolations = await page.evaluate(() => window.__cspViolations);
       problems.push(...policyViolations);
       assert.equal(await page.locator('script:not([src])').count(), 0, 'inline script appeared at runtime');
@@ -191,7 +242,28 @@ try {
   await page.waitForURL(`${url}?view=relative`);
   await page.getByRole('button', { name: 'Save changes' }).waitFor();
   problems.push(...(await page.evaluate(() => window.__cspViolations)));
+  const touch = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  await touch.addInitScript(() => {
+    window.__cspViolations = [];
+    document.addEventListener('securitypolicyviolation', (event) => window.__cspViolations.push(`${event.effectiveDirective}: ${event.blockedURI}`));
+  });
+  await touch.goto(url, { waitUntil: 'networkidle' });
+  await touch.addScriptTag({ url: new URL(`assets/${axeName}`, url).href });
+  await checkCharts(touch, 'touch');
+  problems.push(...(await touch.evaluate(() => window.__cspViolations)));
+  await touch.close();
   assert.deepEqual(problems, [], `embedded fixture failed CSP, loading or axe:\n${problems.join('\n')}`);
+  const negative = await browser.newPage();
+  await negative.addInitScript(() => {
+    window.__cspViolations = [];
+    document.addEventListener('securitypolicyviolation', (event) => window.__cspViolations.push({ directive: event.effectiveDirective, blocked: event.blockedURI }));
+  });
+  await negative.goto(`${url}?unsupported-pressable`, { waitUntil: 'networkidle' });
+  await negative.getByRole('button', { name: 'Unsupported pressable' }).waitFor();
+  await negative.waitForFunction(() => window.__cspViolations.some((violation) => violation.directive === 'style-src-elem' && violation.blocked === 'inline'));
+  assert.equal(await negative.locator('#react-aria-pressable-style').count(), 1, 'negative control did not inject React Aria styles');
+  const unsupportedPressable = await negative.evaluate(() => window.__cspViolations);
+  await negative.close();
   const report = {
     version: expectedVersion,
     cgoEnabled: false,
@@ -199,6 +271,13 @@ try {
     base: './',
     servedBase: '/nested/ui/',
     renders,
+    chartNames,
+    chartToggles,
+    touch: true,
+    unsupportedPressable,
+    packages: Object.fromEntries(
+      ['core', 'tokens', 'web'].map((name) => [name, JSON.parse(readFileSync(join(dir, 'node_modules', '@moabualruz', `rice-ui-${name}`, 'package.json'), 'utf8')).version]),
+    ),
     axeVersion: JSON.parse(readFileSync(join(dir, 'node_modules/axe-core/package.json'), 'utf8')).version,
     violations: problems,
     binarySha256: sha256(readFileSync(binary)),

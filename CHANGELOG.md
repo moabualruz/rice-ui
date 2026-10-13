@@ -3,6 +3,19 @@
 All four packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## 0.5.0
+
+The federation API and linked-context reference panels, bounded Family15 client qualification tooling, the strict-CSP chart subset and the source-consumed media query export. Pin exact versions; the 0.x line may change between minors.
+
+- core: new `/federation` subpath exports `useFederationPanel`, `readPanelRecord`, `FederationReadError`, `federationRows`, `federationRowText`, `ownerLink`, `defaultFederationLabels`, `neutralize` and the typed panel, freshness, immutable-reference, pending-delivery, owner-link, row, state, view, label and GET-only loading contracts. Revocation and permission-epoch changes discard cached details. Unavailable counts and denominators remain unknown, never zero; standalone use says no sibling configured. The hook has no write or Edit apply method.
+- web and native: new `FederationPanel` reference component with named states, immutable context, freshness and owner authentication intent. The owned native catalog adds linked-context cases and the Family15 screen exposes a path into them.
+- web: new `@moabualruz/rice-ui-web/media.stylex` source export provides the existing `bp` StyleX constants. It intentionally ships literal `src/ui/media.stylex.ts` for the consuming StyleX build, with the same five media queries, rather than flattened JavaScript.
+- web: the supported strict-CSP LineChart area/dash and BarChart grouped/stacked/diverging subset uses the plain `Button` for the table toggle. This does not qualify React Aria pressables/overlays or other chart components under strict CSP; `docs/charts.md` states the boundary.
+- tooling: Family15 reuses the exact delivered fetch-event-source2.0.1 client for Tauri and react-native-sse1.2.1 for the native fixture. Qualification routes use existing OS-backed token stores, redact reports, own their fixture/driver cleanup and test replay, blocked-stream polling and terminal session/cursor failures. Tooling and isolated tests are not runtime acceptance; iOS, Android and Tauri qualification remain separate final-target evidence.
+- CI: the same three catalog jobs use per-spec round-robin native Playwright test lists, balancing expensive axe scans and retaining selection plans and native elapsed results. The earlier contiguous shard concentrated all catalog-a11y cases in one job; a balanced list is not a hosted duration measurement.
+
+Owner-navigation limitation: the rendered panel delivers a credential-free HTTPS descriptor with project/object/version context, and a focused proof opens actual Catalog37559d and completes fresh owner authentication (401 before login, real Dex S256 PKCE, 200 after login and the expected subject). Catalog37559d has no object/version URL router. `ownerSideContextApplied:false` means descriptor delivery only, not applied deep-link routing or completion of that broader acceptance.
+
 ## 0.3.0
 
 The api/v1 error with its correlation id (ticket 27), the code and diff viewer, log viewer and timeline (21), and the graph view, explain tree and impact preview (22). Pin exact versions; the 0.x line may change between minors. No change breaks a 0.2.0 consumer: `useLoad` keeps `error` as text, and `ApiErrorObject` only gained fields.

@@ -1,0 +1,22 @@
+{
+  "name": "FederationPanel",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": ["FederationPanel"],
+  "summary": "Read-only linked context with explicit six-state accessible row names, unknown counts and owner-authenticated deep-link descriptors.",
+  "platforms": {
+    "web": { "status": "fallback", "reason": "Use FederationPanel from @moabualruz/rice-ui-web.", "counterpart": "@moabualruz/rice-ui-web:FederationPanel" },
+    "native": { "status": "available" },
+    "tauri": { "status": "fallback", "reason": "Use the web component in the Tauri webview.", "counterpart": "@moabualruz/rice-ui-web:FederationPanel" }
+  },
+  "base": [{ "name": "react-native", "version": "0.86.3", "license": "MIT", "scope": "runtime" }],
+  "accessibility": {
+    "role": "heading, named text rows and owner links",
+    "name": "Each row's product, object, state and counts; owner links use their product-provided label.",
+    "keyboard": [],
+    "evidence": ["packages/native/src/FederationPanel.test.tsx"],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": ["packages/native/src/FederationPanel.test.tsx"]
+}

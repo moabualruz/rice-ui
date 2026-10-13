@@ -1,0 +1,18 @@
+{
+  "budgetSeconds": 60,
+  "count": "unknown",
+  "denominator": {
+    "count": "unknown",
+    "unit": "files"
+  },
+  "evaluatedAt": "2026-10-12T11:00:02Z",
+  "fetchedAt": "2026-10-12T11:00:01Z",
+  "filters": [],
+  "observedAt": null,
+  "schema": "federation/v1/freshness",
+  "source": {
+    "instance": "index-hz-1",
+    "product": "rice-index"
+  },
+  "state": "unavailable"
+}

@@ -12,12 +12,16 @@
     "@moabualruz/rice-ui-tokens": "@@TARBALL:tokens@@",
     "@moabualruz/rice-ui-web": "@@TARBALL:web@@",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "@stylexjs/stylex": "0.19.1"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.1.1",
+    "@stylexjs/unplugin": "0.19.1",
+    "@babel/core": "7.29.7",
+    "lightningcss": "1.33.0",
     "axe-core": "4.14.0",
     "playwright-core": "1.64.0",
     "typescript": "^5.9.3",

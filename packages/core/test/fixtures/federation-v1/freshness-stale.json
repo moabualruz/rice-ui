@@ -1,0 +1,18 @@
+{
+  "budgetSeconds": 300,
+  "count": 38,
+  "denominator": {
+    "count": 40,
+    "unit": "bindings"
+  },
+  "evaluatedAt": "2026-10-12T11:00:00Z",
+  "fetchedAt": "2026-10-12T10:00:01Z",
+  "filters": [],
+  "observedAt": "2026-10-12T10:00:00Z",
+  "schema": "federation/v1/freshness",
+  "source": {
+    "instance": "catalog-hz-1",
+    "product": "rice-catalog"
+  },
+  "state": "stale"
+}

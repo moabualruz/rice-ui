@@ -3,7 +3,7 @@ import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react';
 
-import { ActionButton } from '../aria/ActionButton';
+import { Button } from '../ui/kit';
 
 // The parts every chart shares (ticket rice-ui-v1/20): the frame with its text summary and the "view as table" toggle, the
 // legend (a marker shape and a fill pattern as well as a color, so a series is never told apart by color alone), the
@@ -145,9 +145,9 @@ export function ChartFrame({ label, summary, table, legend, idPrefix, words, chi
     <figure aria-label={label} {...stylex.props(s.figure)}>
       <figcaption {...stylex.props(s.caption)}>
         <p {...stylex.props(s.summary)}>{summary}</p>
-        <ActionButton small aria-controls={tableId} aria-pressed={asTable} onPress={() => setAsTable((v) => !v)}>
+        <Button small aria-controls={tableId} aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}>
           {asTable ? l.viewChart : l.viewTable}
-        </ActionButton>
+        </Button>
       </figcaption>
       <div id={tableId}>
         {asTable ? (
