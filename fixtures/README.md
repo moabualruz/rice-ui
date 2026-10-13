@@ -1,10 +1,17 @@
 # Consumer fixtures
 
-Three small consumers that install the packed tarballs (never workspace links) and prove they build and render
-(ticket rice-ui-v1/06). They are templates: `scripts/fixtures.mjs` copies each to `.pack/fixtures/<name>`, writes its
-`package.json` dependencies as `file:` references to the tarballs from `scripts/pack-check.mjs`, installs, runs the
-check, and then verifies that no `node_modules` entry of the copy is a symlink and that every `@moabualruz` package
-resolves inside the copy.
+Isolated consumers install packed tarballs, never workspace links, and prove they build and render.
+`scripts/fixtures.mjs` copies the templates to `<pack dir>/fixtures/<name>`, writes `file:` tarball
+dependencies and verifies package versions, isolation and registry integrity after installation.
+It normalizes public registry dependency URLs, preserves private/local dependency endpoints and
+integrity, then runs an actual `npm ci` and verifies the resulting portable lock did not change.
+A failed prerequisite stops that fixture's dependent checks; the overall runner returns nonzero.
+
+Generated locks are evidence/output, not source: change the generator rather than committing
+`.pack/fixtures/*/package-lock.json`. Generated `.npmrc` sets `replace-registry-host=always`;
+`NPM_CONFIG_REGISTRY` or explicit `--registry` selects the reachable endpoint. Public dependencies
+use canonical public URLs in locks. Registry-installed private `@moabualruz/*` packages retain exact
+Nexus URLs and require reachable private-scope configuration; they do not exist on public npm.
 
 - `web`: Vite 8 with React 19. Imports `@moabualruz/rice-ui-web` (ActionButton, Dialog, DataTable), `rice-ui-tokens`
   (`themes.css`, a font file, the value tables) and `rice-ui-core`; resolves `stylex.css`, `themes.css` and `fonts/*`;
@@ -15,4 +22,26 @@ resolves inside the copy.
 - `node`: plain Node 24 ESM importing `@moabualruz/rice-ui-core`, plus a `tsc --noEmit` with `module: node16` that
   proves the published declaration files resolve under Node's ESM rules.
 
-Run everything: `npm run build && node scripts/pack-check.mjs && node scripts/fixtures.mjs`.
+- `embed`: Go serves the relative-base production web build from embedded files, with no runtime
+  asset directory or CDN dependency; the browser check keeps its existing `default-src 'self'` policy.
+- `tauri`: the provenance-locked rice-release template, installed from the tarballs, runs its tests
+  and compiles a native Release binary. Run it explicitly with `--only tauri`; it does not launch an app.
+- `csp`: a separate clean-HOME packed web consumer with strict-CSP positive and failing controls.
+  Its bounded qualified subset and excluded components are documented in [CSP](../docs/CSP.md).
+  Chromium touch emulation is not physical-device qualification.
+
+The canonical `npm run gate -- --phase pack` builds, packs, installs Chromium, runs the default
+Node/web/Expo/embed consumers, then the independent CSP proof and Tauri native binary fixture.
+The complete local entry is `npm run gate`; CI calls its maintained `ci` and `pack` phases.
+See [repository prerequisites and registry policy](../README.md).
+
+For a narrower consumer check after building and packing:
+
+```sh
+node scripts/fixtures.mjs --only node
+node scripts/csp-fixture.mjs --pack-dir /absolute/disposable/pack --proof-dir /absolute/new/csp-proof
+```
+
+`RICE_UI_PACK_DIR` selects the pack output for the regular fixture runner. Pack-check replaces that
+directory; never select approved release packs as output. CSP reads and verifies pack bytes without
+modifying them; its proof directory must be new and outside the pack directory.

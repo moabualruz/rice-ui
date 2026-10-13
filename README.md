@@ -3,10 +3,65 @@
 Private shared React and React Native UI foundation for the Rice product family. See `AGENTS.md` for
 the rules, `docs/ORIGIN.md` for where the code came from and `packages/*/` for the individual packages.
 
+```sh
+npm run gate
 ```
-npm ci
-npm run check
+
+## Canonical qualification
+
+Run the gate from the repository root with Node 24.18.0 and npm. It installs dependencies, checks
+pins and package contracts, builds before dependent type checks, runs Biome and per-file coverage,
+then packs and checks isolated Node, web, Expo, Go embed, strict-CSP and vendored Tauri consumers.
+Each child failure stops dependent steps and returns a nonzero exit status. No registry publication
+or application/device launch is part of this entry.
+
+CI invokes the same maintained phases: `npm run gate -- --phase ci` for the fast contract/build job
+and `npm run gate -- --phase pack` for the packed consumer job. `--phase install` is the bounded
+portable-lock installation check used by the manual Windows workflow. The existing catalog shards,
+negative accessibility control, browser-engine and desktop jobs remain separate hosted checks;
+passing the root gate alone does not claim that matrix passed.
+
+The pack phase needs Chromium, Go, Rust/Cargo and the platform's Tauri build prerequisites. On Linux
+this includes `webkit2gtk-4.1` via pkg-config. The gate installs the pinned Playwright Chromium and
+adds `$HOME/.cargo/bin` to child PATH. `RICE_UI_PACK_DIR` selects a disposable pack output directory;
+pack-check replaces it, so never point it at approved release packs. `RICE_UI_CSP_PROOF_DIR` must be
+a new directory outside the pack output; when unset, the gate creates a unique `.csp-proof-*` path.
+See [consumer fixtures](fixtures/README.md) and the [bounded CSP contract](docs/CSP.md).
+
+For a logged run, use an explicit shell with failure propagation:
+
+```sh
+bash -o pipefail -c 'npm run gate 2>&1 | tee "$1"' gate /absolute/path/to/gate.log
 ```
+
+`npm run check` is the smaller build/typecheck/lint/coverage subset, not the complete qualification.
+It also builds first, so a fresh clone does not require pre-existing `dist` outputs.
+
+## Portable npm locks and registry selection
+
+The shared `.npmrc` sets `replace-registry-host=always`, not a fixed registry or private scope.
+Select the reachable registry in the operator or runner environment:
+
+```sh
+# Mac and Linux over NetBird
+NPM_CONFIG_REGISTRY=http://100.77.52.131:8081/repository/npm-group/ npm run gate
+# Windows portable-install lane only
+NPM_CONFIG_REGISTRY=https://registry.npmjs.org/ npm run gate -- --phase install
+```
+
+Public registry dependency URLs use `https://registry.npmjs.org/` in committed and generated locks;
+Nexus selection rewrites them during install without changing integrity. `npm run check:lock`
+checks the root lock. `node scripts/portable-lock.mjs package-lock.json` performs the narrowly scoped
+URL normalization, preserving explicit remote, file, git and link dependencies. This policy does
+not enable `allow-remote=all`; an intentional remote dependency needs its own explicit policy.
+
+Private `@moabualruz/*` packages are not published on public npm. Registry-consumer locks retain
+the exact private Nexus URL and integrity; they need reachable, environment-specific private-scope
+access. Do not replace those endpoints with fictitious public URLs. The public Windows installation
+lane installs the root workspaces and public dependencies only, not private registry consumers.
+Packed consumers use local approved tarballs instead. Independent installation evidence uses an
+empty HOME plus explicit empty npm user/global configuration so ambient scope mappings cannot hide
+an unreachable or missing package. See [adoption](docs/ADOPTION.md) for private/offline consumption.
 
 ## Linux browser gate
 

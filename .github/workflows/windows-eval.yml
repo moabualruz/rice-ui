@@ -13,6 +13,10 @@ on:
         description: Keep the previous workspace and reuse its node_modules and release binary (diagnostic reruns only; the record then says so)
         type: boolean
         default: false
+      install-only:
+        description: Qualify the portable public lockfile without building or launching a native app
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,8 +25,41 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+
 jobs:
+  portable-install:
+    if: inputs.install-only
+    runs-on: [self-hosted, windows-x64]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24.18.0
+      - name: Prepare isolated npm configuration
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP 'rice-ui-install-home') | Out-Null
+          New-Item -ItemType File -Force -Path (Join-Path $env:RUNNER_TEMP 'rice-ui-install-user.npmrc'), (Join-Path $env:RUNNER_TEMP 'rice-ui-install-global.npmrc') | Out-Null
+      - name: Install using the public registry and unchanged portable lock
+        shell: bash
+        env:
+          HOME: ${{ runner.temp }}/rice-ui-install-home
+          NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/rice-ui-install-user.npmrc
+          NPM_CONFIG_GLOBALCONFIG: ${{ runner.temp }}/rice-ui-install-global.npmrc
+          NPM_CONFIG_CACHE: ${{ runner.temp }}/rice-ui-install-cache-${{ github.run_id }}-${{ github.run_attempt }}
+          NPM_CONFIG_ALLOW_REMOTE: none
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          npm run gate -- --phase install
+          git diff --exit-code -- package-lock.json
+
   desktop-windows-eval:
+    if: ${{ !inputs.install-only }}
     runs-on: [self-hosted, windows-x64]
     timeout-minutes: 40
     steps:

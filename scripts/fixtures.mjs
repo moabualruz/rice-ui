@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { portableLock } from './portable-lock.mjs';
 import { vendorTemplate } from './vendor-template.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,8 +78,9 @@ for (const name of names) {
   }
   for (const t of Object.values(tarballs)) pkg.overrides[t.name] = registry ? t.version : `file:${t.path}`;
   writeFileSync(join(dir, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
+  writeFileSync(join(dir, '.npmrc'), 'replace-registry-host=always\n');
 
-  const result = { fixture: name, install: null, check: null, isolation: null };
+  const result = { fixture: name, install: null, portableLock: null, reinstall: null, check: null, isolation: null };
   const registryArgs = registry ? [`--registry=${registry}`, `--@moabualruz:registry=${registry}`] : [];
   const install = run(
     'npm',
@@ -116,8 +118,24 @@ for (const name of names) {
     }
   }
   result.isolation = iso;
-  if (iso.length > 0) failures.push(`${name}: isolation: ${iso.join('; ')}`);
-  else console.log(`${name}: isolation ok (no symlinked node_modules entry; @moabualruz packages are the tarballs' versions)`);
+  if (iso.length > 0) {
+    failures.push(`${name}: isolation: ${iso.join('; ')}`);
+    results.push(result);
+    continue;
+  }
+  console.log(`${name}: isolation ok (no symlinked node_modules entry; @moabualruz packages are the tarballs' versions)`);
+
+  const lockPath = join(dir, 'package-lock.json');
+  result.portableLock = { rewritten: portableLock(lockPath) };
+  const portableBytes = readFileSync(lockPath);
+  const reinstall = run('npm', ['ci', '--no-audit', '--no-fund', '--no-workspaces', '--ignore-scripts=false', ...registryArgs], dir, `${name}: portable lock npm ci`);
+  result.reinstall = { exit: reinstall.status, ms: reinstall.ms, lockUnchanged: portableBytes.equals(readFileSync(lockPath)) };
+  if (reinstall.status !== 0 || !result.reinstall.lockUnchanged) {
+    failures.push(`${name}: portable lock reinstall failed or changed the lock:\n${reinstall.text.split('\n').slice(-12).join('\n')}`);
+    results.push(result);
+    continue;
+  }
+  portableLock(lockPath, true);
 
   let check;
   if (name === 'tauri') {

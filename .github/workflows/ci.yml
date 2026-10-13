@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  NPM_CONFIG_REGISTRY: http://100.77.52.131:8081/repository/npm-group/
+
 # One run per ref: a newer push cancels the run it supersedes (the pool host is shared and saturated).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -58,7 +61,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Prepare Node 24 and install
+      - name: Prepare Node 24
         shell: bash
         run: |
           set -euo pipefail
@@ -71,41 +74,10 @@ jobs:
           printf 'NVM_DIR=%s\n' "$NVM_DIR" >> "$GITHUB_ENV"
           node --version
           npm --version
-          npm ci
 
-      - name: No em or en dashes in additions since the Observe seed
+      - name: Canonical install, contracts, build, typecheck, lint and coverage gate
         shell: bash
-        run: bash scripts/check-no-dashes.sh 599cb92babf740259d41b4fb4727b07c1fbee031...HEAD
-
-      - name: Pin policy guard (React and React Native follow the Expo SDK exactly)
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm run check:pins
-          npm run test:scripts
-
-      - name: Component contract (manifest, licenses, conventions)
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm run check:manifest
-          npm run check:conventions
-
-      - name: Build packages
-        shell: bash
-        run: npm run build
-
-      - name: Typecheck
-        shell: bash
-        run: npm run typecheck
-
-      - name: Biome (format, lint, accessibility rules)
-        shell: bash
-        run: npx biome check
-
-      - name: Tests with the per-file coverage floor
-        shell: bash
-        run: npm run test:coverage
+        run: npm run gate -- --phase ci
 
   catalog:
     # Storybook 10 catalog build, then the full gate in Chromium over every story the catalog index lists: axe-core in
@@ -354,7 +326,9 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Prepare Node 24 and install
+        with:
+          fetch-depth: 0
+      - name: Prepare Node 24
         shell: bash
         run: |
           set -euo pipefail
@@ -363,36 +337,10 @@ jobs:
           nvm install 24.18.0
           nvm use 24.18.0
           printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
-          npm ci
-      - name: Build packages
-        shell: bash
-        run: npm run build
-      - name: Pack, inspect, dry-run publish, lint and SBOM
+          printf '%s\n' "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Canonical pack, SBOM and isolated consumer gate
         shell: bash
         env:
           RICE_UI_PACK_DIR: ${{ github.workspace }}/.pack
-        run: node scripts/pack-check.mjs
-      - name: Install Chromium (user space) for the web fixture
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd packages/web
-          npx playwright install chromium
-      - name: Consumer fixtures from the tarballs (web, Expo 57, Node, Go embed)
-        shell: bash
-        env:
-          RICE_UI_PACK_DIR: ${{ github.workspace }}/.pack
-        run: node scripts/fixtures.mjs
-      - name: Vendored Tauri template Linux Release binary from the tarballs
-        shell: bash
-        env:
-          RICE_UI_PACK_DIR: ${{ github.workspace }}/.pack
-        run: |
-          set -euo pipefail
-          export PATH="$HOME/.cargo/bin:$PATH"
-          printf 'runner=%s\n' "$RUNNER_NAME"
-          df -h "$GITHUB_WORKSPACE"
-          rustc --version
-          pkg-config --modversion webkit2gtk-4.1
-          node scripts/fixtures.mjs --only tauri
-          file .pack/fixtures/tauri/src-tauri/target/release/replace-me-desktop
+          RICE_UI_CSP_PROOF_DIR: ${{ github.workspace }}/.csp-proof
+        run: npm run gate -- --phase pack

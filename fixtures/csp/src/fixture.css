@@ -1,0 +1,21 @@
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+main {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 1rem;
+}
+section {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}

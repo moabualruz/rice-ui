@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { phases, runGate } from './gate.mjs';
+
+const labels = (phase) => phases[phase].map(([command, args]) => `${command} ${args.join(' ')}`);
+
+test('canonical CI order builds before dependent checks and retains all native steps', () => {
+  assert.deepEqual(labels('ci'), [
+    'npm ci',
+    'bash scripts/check-no-dashes.sh 599cb92babf740259d41b4fb4727b07c1fbee031...HEAD',
+    'npm run check:pins',
+    'npm run test:scripts',
+    'npm run check:manifest',
+    'npm run check:conventions',
+    'npm run check:boundaries',
+    'node scripts/portable-lock.mjs --check package-lock.json',
+    'npm run build',
+    'npm run typecheck',
+    'npm exec -- biome check',
+    'npm run test:coverage',
+  ]);
+  assert.deepEqual(labels('pack'), [
+    'npm ci',
+    'npm run build',
+    'node scripts/pack-check.mjs',
+    'npm exec -- playwright install chromium',
+    'node scripts/fixtures.mjs',
+    'node scripts/csp-fixture.mjs',
+    'node scripts/gate-tauri.mjs',
+    'node scripts/fixtures.mjs --only tauri',
+    'node scripts/gate-tauri.mjs --check-binary',
+  ]);
+  assert.equal(phases.pack[3][2], 'packages/web');
+});
+
+test('CI calls the canonical phases instead of maintaining duplicate fast/pack sequences', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const ci = workflow.slice(workflow.indexOf('\n  ci:'), workflow.indexOf('\n  catalog:'));
+  const pack = workflow.slice(workflow.indexOf('\n  pack:'));
+  assert.match(ci, /run: npm run gate -- --phase ci/);
+  assert.match(pack, /run: npm run gate -- --phase pack/);
+  assert.doesNotMatch(ci, /run: (?:npm run (?:build|typecheck|test:coverage)|npx biome)/);
+  assert.doesNotMatch(pack, /run: node scripts\/(?:pack-check|fixtures)\.mjs/);
+});
+
+test('native child failure preserves its exit code and never starts dependent steps', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'rice-gate-'));
+  try {
+    const marker = join(directory, 'marker');
+    const first = join(directory, 'first.mjs');
+    const second = join(directory, 'second.mjs');
+    writeFileSync(first, `import { appendFileSync } from 'node:fs'; appendFileSync(${JSON.stringify(marker)}, 'first'); process.exit(37);\n`);
+    writeFileSync(second, `import { appendFileSync } from 'node:fs'; appendFileSync(${JSON.stringify(marker)}, 'second');\n`);
+    for (const script of [first, second]) assert.equal(spawnSync(process.execPath, ['--check', script]).status, 0);
+    assert.equal(
+      runGate(
+        [
+          ['node', [first]],
+          ['node', [second]],
+        ],
+        { cwd: directory },
+      ),
+      37,
+    );
+    assert.equal(readFileSync(marker, 'utf8'), 'first');
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('outer Bash logging pipeline preserves the failing gate result', { skip: process.platform === 'win32' }, () => {
+  const directory = mkdtempSync(join(tmpdir(), 'rice-gate-pipe-'));
+  try {
+    const script = join(directory, 'gate-failure.mjs');
+    const gateUrl = new URL('./gate.mjs', import.meta.url).href;
+    const failure = join(directory, 'failure.mjs');
+    const dependent = join(directory, 'dependent.mjs');
+    writeFileSync(failure, 'console.log("owned-failure"); process.exit(23);\n');
+    writeFileSync(dependent, 'console.log("dependent-started");\n');
+    writeFileSync(
+      script,
+      `import { runGate } from ${JSON.stringify(gateUrl)}; process.exitCode = runGate([['node', [${JSON.stringify(failure)}]], ['node', [${JSON.stringify(dependent)}]]]);\n`,
+    );
+    for (const path of [script, failure, dependent]) assert.equal(spawnSync(process.execPath, ['--check', path]).status, 0);
+    const payload = '"$@" 2>&1 | tee "$GATE_LOG"';
+    assert.equal(spawnSync('bash', ['-n'], { input: payload, encoding: 'utf8' }).status, 0);
+    const log = join(directory, 'gate.log');
+    const result = spawnSync('bash', ['-o', 'pipefail', '-c', payload, 'gate-log', process.execPath, script], { env: { ...process.env, GATE_LOG: log }, encoding: 'utf8' });
+    assert.equal(result.status, 23);
+    const output = readFileSync(log, 'utf8');
+    assert.match(output, /owned-failure/);
+    assert.doesNotMatch(output, /dependent-started/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('Tauri binary inspection fails closed when the expected Release output is absent', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'rice-gate-binary-'));
+  try {
+    const script = new URL('./gate-tauri.mjs', import.meta.url);
+    assert.equal(spawnSync(process.execPath, ['--check', script.pathname]).status, 0);
+    const result = spawnSync(process.execPath, [script.pathname, '--check-binary'], { cwd: directory, env: { ...process.env, RICE_UI_PACK_DIR: directory }, encoding: 'utf8' });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Release binary is missing/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('npm children use the actual npm entry point without a platform shell wrapper', () => {
+  const env = { npm_execpath: '/owned/npm-cli.js', PATH: '/owned/bin' };
+  const calls = [];
+  assert.equal(
+    runGate([['npm', ['ci']]], {
+      env,
+      spawn: (...args) => {
+        calls.push(args);
+        return { status: 0 };
+      },
+    }),
+    0,
+  );
+  assert.equal(calls[0][0], process.execPath);
+  assert.deepEqual(calls[0][1], ['/owned/npm-cli.js', 'ci']);
+  assert.equal(calls[0][2].env, env);
+});
+
+test('spawn errors and signals fail closed', () => {
+  assert.equal(runGate([['missing', []]], { spawn: () => ({ error: { code: 'ENOENT' } }) }), 1);
+  assert.equal(runGate([['terminated', []]], { spawn: () => ({ status: null, signal: 'SIGTERM' }) }), 1);
+});

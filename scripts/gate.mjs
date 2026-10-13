@@ -1,0 +1,71 @@
+import { spawnSync } from 'node:child_process';
+import { homedir } from 'node:os';
+import { delimiter, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const seed = '599cb92babf740259d41b4fb4727b07c1fbee031...HEAD';
+export const phases = {
+  install: [
+    ['npm', ['ci']],
+    ['node', ['scripts/portable-lock.mjs', '--check', 'package-lock.json']],
+  ],
+  ci: [
+    ['npm', ['ci']],
+    ['bash', ['scripts/check-no-dashes.sh', seed]],
+    ['npm', ['run', 'check:pins']],
+    ['npm', ['run', 'test:scripts']],
+    ['npm', ['run', 'check:manifest']],
+    ['npm', ['run', 'check:conventions']],
+    ['npm', ['run', 'check:boundaries']],
+    ['node', ['scripts/portable-lock.mjs', '--check', 'package-lock.json']],
+    ['npm', ['run', 'build']],
+    ['npm', ['run', 'typecheck']],
+    ['npm', ['exec', '--', 'biome', 'check']],
+    ['npm', ['run', 'test:coverage']],
+  ],
+  pack: [
+    ['npm', ['ci']],
+    ['npm', ['run', 'build']],
+    ['node', ['scripts/pack-check.mjs']],
+    ['npm', ['exec', '--', 'playwright', 'install', 'chromium'], 'packages/web'],
+    ['node', ['scripts/fixtures.mjs']],
+    ['node', ['scripts/csp-fixture.mjs']],
+    ['node', ['scripts/gate-tauri.mjs']],
+    ['node', ['scripts/fixtures.mjs', '--only', 'tauri']],
+    ['node', ['scripts/gate-tauri.mjs', '--check-binary']],
+  ],
+};
+
+export function runGate(steps, { cwd = root, env = process.env, spawn = spawnSync } = {}) {
+  for (const [command, args, directory] of steps) {
+    console.log(`gate: ${command} ${args.join(' ')}${directory ? ` (cwd ${directory})` : ''}`);
+    const executable = command === 'node' || (command === 'npm' && env.npm_execpath) ? process.execPath : command;
+    const arguments_ = command === 'npm' && env.npm_execpath ? [env.npm_execpath, ...args] : args;
+    const result = spawn(executable, arguments_, { cwd: directory ? join(cwd, directory) : cwd, env, stdio: 'inherit' });
+    if (result.error) {
+      console.error(`gate: could not start ${command}: ${result.error.code ?? 'spawn-error'}`);
+      return 1;
+    }
+    if (result.status !== 0) {
+      console.error(`gate: ${command} failed (${result.signal ?? result.status ?? 'unknown'})`);
+      return result.status ?? 1;
+    }
+  }
+  return 0;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  if (args.length && (args.length !== 2 || args[0] !== '--phase' || !Object.hasOwn(phases, args[1]))) {
+    console.error('usage: npm run gate [-- --phase ci|pack|install]');
+    process.exit(2);
+  }
+  const selected = args.length ? phases[args[1]] : [...phases.ci, ...phases.pack];
+  const env = {
+    ...process.env,
+    PATH: `${join(homedir(), '.cargo', 'bin')}${delimiter}${process.env.PATH ?? ''}`,
+    RICE_UI_CSP_PROOF_DIR: process.env.RICE_UI_CSP_PROOF_DIR ?? join(root, `.csp-proof-${Date.now()}-${process.pid}`),
+  };
+  process.exitCode = runGate(selected, { env });
+}
