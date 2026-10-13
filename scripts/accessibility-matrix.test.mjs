@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -95,6 +96,67 @@ test('missing files, directories, traversal and unsupported cells without reason
   });
 });
 
+function recordedMacFixture(directory, index) {
+  const path = 'macos-arm64-embedded-axe.json';
+  const source = new URL('../docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe.json', import.meta.url);
+  cpSync(source, join(directory, path));
+  const record = {
+    id: 'native-macos-record',
+    kind: 'axe',
+    sourceHead: '0'.repeat(40),
+    scope: 'Only the retained embedded macOS fixture scope.',
+    targets: ['DSK-macos-arm64'],
+    components: ['@moabualruz/rice-ui-web:Button'],
+    references: [path],
+    sha256: {
+      [path]: createHash('sha256')
+        .update(readFileSync(join(directory, path)))
+        .digest('hex'),
+    },
+    receipt: { path, format: 'embedded-axe' },
+  };
+  index.records.push(record);
+  return { path, record };
+}
+
+test('actual retained runtime bytes must match the indexed SHA256', () => {
+  mutate(({ directory, manifest, index }) => {
+    const { path } = recordedMacFixture(directory, index);
+    assert.equal(buildMatrix(manifest, index, directory).components[0].cells['DSK-macos-arm64'].qualification, 'partial-recorded-scope');
+    const receipt = JSON.parse(readFileSync(join(directory, path), 'utf8'));
+    receipt.ok = false;
+    receipt.checked = 0;
+    receipt.violations = [{ id: 'button-name', impact: 'critical' }];
+    writeFileSync(join(directory, path), JSON.stringify(receipt));
+    assert.throws(() => buildMatrix(manifest, index, directory), /evidence digest drift/);
+  });
+});
+
+test('failed, incomplete or violating existing embedded receipts fail even with refreshed digests', () => {
+  for (const change of [
+    (receipt) => {
+      receipt.ok = false;
+    },
+    (receipt) => {
+      receipt.checked = 0;
+    },
+    (receipt) => {
+      receipt.violations = [{ id: 'button-name', impact: 'critical' }];
+    },
+  ]) {
+    mutate(({ directory, manifest, index }) => {
+      const { path, record } = recordedMacFixture(directory, index);
+      const receipt = JSON.parse(readFileSync(join(directory, path), 'utf8'));
+      change(receipt);
+      writeFileSync(join(directory, path), JSON.stringify(receipt));
+      record.sha256[path] = createHash('sha256')
+        .update(readFileSync(join(directory, path)))
+        .digest('hex');
+      assert.throws(() => buildMatrix(manifest, index, directory), /embedded probe failed|not all scoped stories|webview had violations/);
+    });
+  }
+});
+
 test('unknown coverage or duplicate evidence records fail', () => {
   mutate(({ directory, manifest, index }) => {
     const record = {
@@ -105,6 +167,11 @@ test('unknown coverage or duplicate evidence records fail', () => {
       targets: ['WEB-chromium'],
       components: ['missing'],
       references: ['test.tsx'],
+      sha256: {
+        'test.tsx': createHash('sha256')
+          .update(readFileSync(join(directory, 'test.tsx')))
+          .digest('hex'),
+      },
     };
     index.records.push(record);
     assert.throws(() => buildMatrix(manifest, index, directory), /unknown component/);

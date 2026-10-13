@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateReport } from './desktop-embedded-axe.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manifestPath = 'packages/web/src/manifest/components.json';
@@ -46,7 +48,27 @@ export function buildMatrix(manifest, index, repository = root) {
     assert.ok(record.targets?.length > 0 && record.targets.every((id) => targetIds.has(id)), 'evidence references an unknown target');
     assert.ok(record.components?.length > 0 && record.components.every((id) => componentIds.has(id)), 'evidence references an unknown component');
     assert.ok(record.references?.length > 0, 'evidence requires a reference');
-    for (const path of record.references) reference(path);
+    for (const path of record.references) {
+      reference(path);
+      assert.match(record.sha256?.[path] ?? '', /^[a-f0-9]{64}$/, `evidence requires a SHA256: ${path}`);
+      assert.equal(
+        createHash('sha256')
+          .update(readFileSync(join(repository, path)))
+          .digest('hex'),
+        record.sha256[path],
+        `evidence digest drift: ${path}`,
+      );
+    }
+    assert.deepEqual(Object.keys(record.sha256).sort(), [...new Set(record.references)].sort(), 'evidence digests must match the retained references');
+    if (record.receipt) {
+      assert.ok(record.references.includes(record.receipt.path), 'runtime receipt must be a retained reference');
+      assert.equal(record.kind, 'axe', 'embedded receipt requires axe evidence');
+      assert.equal(record.receipt.format, 'embedded-axe', 'unknown runtime receipt format');
+      const receipt = JSON.parse(readFileSync(join(repository, record.receipt.path), 'utf8'));
+      validateReport(receipt);
+      assert.equal(receipt.origin, 'tauri://localhost', 'runtime receipt must come from the embedded origin');
+      assert.match(receipt.binarySha256, /^[a-f0-9]{64}$/, 'runtime receipt requires the actual binary digest');
+    }
     assert.match(record.sourceHead, /^[a-f0-9]{40}$/, 'observed evidence needs its actual source revision');
   }
   const rows = manifest.components.map((component) => {

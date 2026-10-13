@@ -23,7 +23,10 @@ export function checkAdoption(directory = fixture, installed = false) {
     if (installed && path) {
       assert.ok(path.startsWith('node_modules/'), 'package path must be inside the independent install');
       const actual = join(directory, path);
-      assert.ok(!lstatSync(actual).isSymbolicLink(), `${path}: symlink is forbidden`);
+      const stat = lstatSync(actual, { throwIfNoEntry: false });
+      assert.ok(stat || entry.optional === true, `${path}: required package missing`);
+      if (!stat) continue;
+      assert.ok(!stat.isSymbolicLink(), `${path}: symlink is forbidden`);
       assert.ok(realpathSync(actual).startsWith(`${realpathSync(join(directory, 'node_modules'))}${sep}`), `${path}: package escaped the independent install`);
     }
   }

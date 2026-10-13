@@ -27,5 +27,5 @@
   "endedAt": "2026-10-13T18:43:49.858030430Z",
   "exitStatus": 0,
   "logDigest": "27d931cb586708a7ecf7dc5f9498b6dc6d3ee715467a080d1d802434d9f5d03d",
-  "retainedLocation": "moabualruz/rice-ui docs/prototype-evidence/platform-matrix/linux-arm64-launch-and-axe.log and linux-arm64-catalog.png; full prerequisite/build logs and original oracle failure under /Users/mkh/.local/state/rice-ui-proofs/ui-23-25-wave-034a7dc/"
+  "retainedLocation": "moabualruz/rice-ui docs/prototype-evidence/platform-matrix/linux-arm64-launch-and-axe.log and linux-arm64-catalog.png; external proof ID ui-23-25-wave-034a7dc retains full prerequisite/build logs and the original oracle failure. Resolve through docs/accessibility-qualification.md, Retained proof locations."
 }

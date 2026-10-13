@@ -11,7 +11,10 @@ Products must qualify their own assembled surfaces, content, auth and transport 
 scoped records in `accessibility-evidence.json`. `npm run check:a11y-matrix` is in the canonical
 CI phase. It includes every exported manifest surface and all 13 required browser/native/desktop
 targets. A missing component reference, platform availability, required target, evidence file or
-unsupported reason fails. Negative tests prove these controls fail.
+unsupported reason fails. Every recorded evidence reference is bound to its SHA256, so altered
+retained bytes fail instead of silently preserving a qualification. Embedded macOS receipts also
+pass the native runner's canonical validator: successful status, every expected render, no violations
+and the embedded origin. Negative tests include actual failed and incomplete retained receipts.
 
 An `evidence` cell with `source-inspected-only` means only that its source/test references exist;
 it does not mean a runtime check passed. `partial-recorded-scope` means a named record covers
@@ -100,6 +103,19 @@ no-violations axe run cannot answer the remaining human and screen-reader questi
 - Full current-component native qualification, complete human family checks, physical devices
   and spoken iOS VoiceOver wording remain unqualified. Platform additions and actual device
   acceptance are separate requirements; this statement does not close their Rice dependencies.
+
+## Retained proof locations
+
+Repository-relative references under `docs/prototype-evidence/platform-matrix/` are the portable
+retained artifacts. External proof ID `ui-23-25-wave-034a7dc` identifies the operator-owned archive
+of full native prerequisites, builds, original failures and device events outside Git. Ask the Rice UI
+delivery owner to resolve that archive ID on its retaining machine; the ID is not a downloadable URL
+or a promise that every checkout contains the archive. The iPhone originals are in its
+`adoption-device/` subtree. Moving the archive preserves this ID and the cited artifact digests.
+
+The committed `adoption-ios-maestro.log` is a portable copy: only its absolute screenshot prefix was
+replaced with `[proof:ui-23-25-wave-034a7dc]`. Its scoped receipt binds the sanitized copy's digest.
+The original external log, build log and native events were not edited.
 
 ## Repeating the native macOS embedded scope
 

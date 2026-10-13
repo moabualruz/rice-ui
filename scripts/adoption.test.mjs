@@ -83,6 +83,41 @@ test('private package origin and integrity are required', () => {
   }
 });
 
+function installedFixture(directory) {
+  const optional = 'node_modules/lightningcss-android-arm64';
+  json(directory, 'package-lock.json', (lock) => {
+    assert.equal(lock.packages[optional].optional, true);
+    assert.deepEqual(lock.packages[optional].os, ['android']);
+    lock.packages = Object.fromEntries(Object.entries(lock.packages).filter(([path]) => !path || path.startsWith('node_modules/@moabualruz/rice-ui-') || path === optional));
+    for (const [path, entry] of Object.entries(lock.packages)) {
+      if (!path || entry.optional) continue;
+      mkdirSync(join(directory, path), { recursive: true });
+      writeFileSync(join(directory, path, 'package.json'), JSON.stringify({ version: entry.version }));
+    }
+  });
+  return optional;
+}
+
+test('npm may omit platform-optional packages but never a required package', () => {
+  mutated((directory) => {
+    installedFixture(directory);
+    assert.equal(checkAdoption(directory, true).packages, 4);
+    rmSync(join(directory, 'node_modules/@moabualruz/rice-ui-core'), { recursive: true });
+    assert.throws(() => checkAdoption(directory, true), /required package missing/);
+  });
+});
+
+test('a present optional package still cannot be a symlink', {
+  skip: process.platform === 'win32',
+}, () => {
+  mutated((directory) => {
+    const optional = installedFixture(directory);
+    mkdirSync(join(directory, 'outside'));
+    symlinkSync(join(directory, 'outside'), join(directory, optional));
+    assert.throws(() => checkAdoption(directory, true), /symlink is forbidden/);
+  });
+});
+
 test('a real installed-package symlink cannot masquerade as an independent consumer', {
   skip: process.platform === 'win32',
 }, () => {

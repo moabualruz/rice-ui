@@ -69,9 +69,10 @@
   "retained": {
     "docs/prototype-evidence/platform-matrix/adoption-ios-updated.png": "fbad25b9fd4d350ce90f4ff32012f3cfe7b2e399398d6a31d04001ce48ad5ccd",
     "docs/prototype-evidence/platform-matrix/adoption-ios-original-unsafe.png": "b62ea65f1aff81f69f68c8a63ae94f7cbdd9c7609c4d27ec14f43fe0c1566246",
-    "docs/prototype-evidence/platform-matrix/adoption-ios-maestro.log": "1cf9a8b51d469ecc896627442e709e416243a847d5fd8d25c278abfdcc03ac79"
+    "docs/prototype-evidence/platform-matrix/adoption-ios-maestro.log": "ef176f17442f49c16cb96cb3b7402f03577d189faa6f6c131a0ca42c4d27f50d"
   },
   "originalFailure": "Original Maestro text assertions passed, but screenshot inspection found title/status-bar overlap. Original screenshot is retained; product now supplies useSafeAreaInsets to ScreenContainer. Original build/run logs and native events remain in the proof root.",
-  "fullProofRoot": "/Users/mkh/.local/state/rice-ui-proofs/ui-23-25-wave-034a7dc",
+  "externalProofId": "ui-23-25-wave-034a7dc",
+  "externalProofResolution": "See docs/accessibility-qualification.md, Retained proof locations. The committed Maestro log copy replaces only the machine-specific screenshot prefix; the original external log is unchanged.",
   "cleanup": "Owned product app terminated with exit 0 and loopback stub closed after both flows. Router PAUSE at 2026-10-13T19:16:51Z verified zero owned device clients; simulators/emulator remain up without reset."
 }

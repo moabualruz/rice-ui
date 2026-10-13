@@ -78,7 +78,12 @@
         "docs/release-0.3.0.md",
         "packages/web/e2e/engines.spec.ts",
         "packages/web/e2e/keyboard.spec.ts"
-      ]
+      ],
+      "sha256": {
+        "docs/release-0.3.0.md": "61d55ee8146fb45239a15408a083d06d8969b5bdfa3de94957cc2130c57d357a",
+        "packages/web/e2e/engines.spec.ts": "41b233f2d4516acda4e2b44c0b5b60b25d1092c3a0c45a5bcd13556f39f928c8",
+        "packages/web/e2e/keyboard.spec.ts": "24e66d9e21d90aabab32ce02e699563e0be6c819f50c825a5e6b773fecaca9bd"
+      }
     },
     {
       "id": "native-macos-arm64-034a7dc",
@@ -97,7 +102,16 @@
         "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe.json",
         "apps/desktop/probe/accessibility.ts",
         "scripts/desktop-embedded-axe.mjs"
-      ]
+      ],
+      "sha256": {
+        "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe.json": "8ce493a202461184a7c37836a8bd39ef6cef15ace25ab7dd420c174ed9c21e55",
+        "apps/desktop/probe/accessibility.ts": "97ba5f21dbc58821fae53508a839828012864a17d6ff1293244918ae6517ad70",
+        "scripts/desktop-embedded-axe.mjs": "67a8acc1121570095e3fa989ec353bd839dd6b21c32227fffde44a4744fbad71"
+      },
+      "receipt": {
+        "path": "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe.json",
+        "format": "embedded-axe"
+      }
     },
     {
       "id": "native-linux-arm64-034a7dc",
@@ -116,7 +130,12 @@
         "docs/prototype-evidence/platform-matrix/evidence-DSK-linux-arm64.json",
         "docs/prototype-evidence/platform-matrix/linux-arm64-launch-and-axe.log",
         "docs/prototype-evidence/platform-matrix/linux-arm64-catalog.png"
-      ]
+      ],
+      "sha256": {
+        "docs/prototype-evidence/platform-matrix/evidence-DSK-linux-arm64.json": "09f0bc3eb2f8156a03bf7930cb44d773bf5f36458a899617efe3d6984f469ad5",
+        "docs/prototype-evidence/platform-matrix/linux-arm64-launch-and-axe.log": "27d931cb586708a7ecf7dc5f9498b6dc6d3ee715467a080d1d802434d9f5d03d",
+        "docs/prototype-evidence/platform-matrix/linux-arm64-catalog.png": "a0fb3739c635d401d027b9c0b330e0d305893a750db1198b0bec5e5bcc7db2bd"
+      }
     }
   ],
   "components": [

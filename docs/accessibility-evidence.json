@@ -1,19 +1,58 @@
 {
   "schemaVersion": 1,
   "targets": [
-    { "id": "WEB-chromium", "platform": "web" },
-    { "id": "WEB-firefox", "platform": "web" },
-    { "id": "WEB-webkit", "platform": "web" },
-    { "id": "MOB-ios-sim", "platform": "native" },
-    { "id": "MOB-ipados-sim", "platform": "native" },
-    { "id": "MOB-android-emu", "platform": "native" },
-    { "id": "MOB-android-amd64-emu", "platform": "native" },
-    { "id": "DSK-macos-arm64", "platform": "tauri" },
-    { "id": "DSK-macos-amd64", "platform": "tauri" },
-    { "id": "DSK-linux-amd64", "platform": "tauri" },
-    { "id": "DSK-linux-arm64", "platform": "tauri" },
-    { "id": "DSK-windows-amd64", "platform": "tauri" },
-    { "id": "DSK-windows-arm64", "platform": "tauri" }
+    {
+      "id": "WEB-chromium",
+      "platform": "web"
+    },
+    {
+      "id": "WEB-firefox",
+      "platform": "web"
+    },
+    {
+      "id": "WEB-webkit",
+      "platform": "web"
+    },
+    {
+      "id": "MOB-ios-sim",
+      "platform": "native"
+    },
+    {
+      "id": "MOB-ipados-sim",
+      "platform": "native"
+    },
+    {
+      "id": "MOB-android-emu",
+      "platform": "native"
+    },
+    {
+      "id": "MOB-android-amd64-emu",
+      "platform": "native"
+    },
+    {
+      "id": "DSK-macos-arm64",
+      "platform": "tauri"
+    },
+    {
+      "id": "DSK-macos-amd64",
+      "platform": "tauri"
+    },
+    {
+      "id": "DSK-linux-amd64",
+      "platform": "tauri"
+    },
+    {
+      "id": "DSK-linux-arm64",
+      "platform": "tauri"
+    },
+    {
+      "id": "DSK-windows-amd64",
+      "platform": "tauri"
+    },
+    {
+      "id": "DSK-windows-arm64",
+      "platform": "tauri"
+    }
   ],
   "records": [
     {
@@ -23,7 +62,12 @@
       "targets": ["WEB-firefox", "WEB-webkit"],
       "components": ["@moabualruz/rice-ui-web:ActionButton", "@moabualruz/rice-ui-web:Dialog", "@moabualruz/rice-ui-web:DataTable"],
       "scope": "Self-hosted Linux pinned Playwright Noble container: 12 original stories in observatory dark/light, keyboard at desktop and 200 percent zoom. Eight specs per engine passed in CI 38362130273. This is Linux WebKit, not physical Safari or a web screen-reader run; it is not all current stories.",
-      "references": ["docs/release-0.3.0.md", "packages/web/e2e/engines.spec.ts", "packages/web/e2e/keyboard.spec.ts"]
+      "references": ["docs/release-0.3.0.md", "packages/web/e2e/engines.spec.ts", "packages/web/e2e/keyboard.spec.ts"],
+      "sha256": {
+        "docs/release-0.3.0.md": "61d55ee8146fb45239a15408a083d06d8969b5bdfa3de94957cc2130c57d357a",
+        "packages/web/e2e/engines.spec.ts": "41b233f2d4516acda4e2b44c0b5b60b25d1092c3a0c45a5bcd13556f39f928c8",
+        "packages/web/e2e/keyboard.spec.ts": "24e66d9e21d90aabab32ce02e699563e0be6c819f50c825a5e6b773fecaca9bd"
+      }
     },
     {
       "id": "native-macos-arm64-034a7dc",
@@ -32,7 +76,16 @@
       "targets": ["DSK-macos-arm64"],
       "components": ["@moabualruz/rice-ui-web:ActionButton", "@moabualruz/rice-ui-web:Dialog", "@moabualruz/rice-ui-web:DataTable"],
       "scope": "Native arm64 Mach-O on macOS 27.0.1 build 26A434, actual WKWebView and tauri://localhost origin. Embedded same-origin probe: 30 Aria and Docs/Platform stories x six theme/modes, 180 renders, zero axe violations. The user agent reports Intel for compatibility; executable architecture is arm64. Not every current component, keyboard or VoiceOver. UI sources are at the recorded HEAD; the added probe is retained in this delivery.",
-      "references": ["docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe.json", "apps/desktop/probe/accessibility.ts", "scripts/desktop-embedded-axe.mjs"]
+      "references": ["docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe.json", "apps/desktop/probe/accessibility.ts", "scripts/desktop-embedded-axe.mjs"],
+      "sha256": {
+        "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe.json": "8ce493a202461184a7c37836a8bd39ef6cef15ace25ab7dd420c174ed9c21e55",
+        "apps/desktop/probe/accessibility.ts": "97ba5f21dbc58821fae53508a839828012864a17d6ff1293244918ae6517ad70",
+        "scripts/desktop-embedded-axe.mjs": "67a8acc1121570095e3fa989ec353bd839dd6b21c32227fffde44a4744fbad71"
+      },
+      "receipt": {
+        "path": "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe.json",
+        "format": "embedded-axe"
+      }
     },
     {
       "id": "native-linux-arm64-034a7dc",
@@ -45,7 +98,12 @@
         "docs/prototype-evidence/platform-matrix/evidence-DSK-linux-arm64.json",
         "docs/prototype-evidence/platform-matrix/linux-arm64-launch-and-axe.log",
         "docs/prototype-evidence/platform-matrix/linux-arm64-catalog.png"
-      ]
+      ],
+      "sha256": {
+        "docs/prototype-evidence/platform-matrix/evidence-DSK-linux-arm64.json": "09f0bc3eb2f8156a03bf7930cb44d773bf5f36458a899617efe3d6984f469ad5",
+        "docs/prototype-evidence/platform-matrix/linux-arm64-launch-and-axe.log": "27d931cb586708a7ecf7dc5f9498b6dc6d3ee715467a080d1d802434d9f5d03d",
+        "docs/prototype-evidence/platform-matrix/linux-arm64-catalog.png": "a0fb3739c635d401d027b9c0b330e0d305893a750db1198b0bec5e5bcc7db2bd"
+      }
     }
   ]
 }
