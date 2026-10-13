@@ -25,6 +25,9 @@ const headlessGlobals = new Set([
   'HeadersInit',
   'ReadableStream',
   'ReadableStreamDefaultReader',
+  'ReadableStreamReadResult',
+  'ReadableStreamReadDoneResult',
+  'ReadableStreamReadValueResult',
   'Request',
   'RequestCache',
   'RequestCredentials',
@@ -67,22 +70,76 @@ const auxiliary = (file) => {
 };
 const forbiddenPlatform = (name, specifier) => platformModule(specifier) && !(name === 'tokens' && bareName(specifier) === '@stylexjs/stylex');
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
-function resolvedIdentity(file) {
+function resolvedPackage(file) {
   for (let directory = dirname(file); dirname(directory) !== directory; directory = dirname(directory)) {
     const manifest = join(directory, 'package.json');
-    if (existsSync(manifest)) return json(manifest).name;
+    if (existsSync(manifest)) return { directory, pkg: json(manifest) };
   }
   return undefined;
 }
+const resolvedIdentity = (file) => resolvedPackage(file)?.pkg.name;
 
-function compilerOptions(directory, report) {
-  const config = join(directory, 'tsconfig.json');
-  if (!existsSync(config)) return { moduleResolution: ts.ModuleResolutionKind.Bundler, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, allowJs: true };
+function compilerConfig(directory, filename, report) {
+  const config = join(directory, filename);
+  if (!existsSync(config)) return undefined;
   const loaded = ts.readConfigFile(config, ts.sys.readFile);
   if (loaded.error) report(config, undefined, 'config', ts.flattenDiagnosticMessageText(loaded.error.messageText, ' '));
-  const parsed = ts.parseJsonConfigFileContent(loaded.config ?? {}, ts.sys, directory);
+  const parsed = ts.parseJsonConfigFileContent(loaded.config ?? {}, ts.sys, directory, undefined, config);
   for (const error of parsed.errors.filter((item) => item.code !== 18003)) report(config, undefined, 'config', ts.flattenDiagnosticMessageText(error.messageText, ' '));
-  return { ...parsed.options, allowJs: true, noEmit: true };
+  return parsed;
+}
+function compilerOptions(directory, report) {
+  const parsed = compilerConfig(directory, 'tsconfig.json', report);
+  return {
+    ...(parsed?.options ?? { moduleResolution: ts.ModuleResolutionKind.Bundler, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }),
+    allowJs: true,
+    noEmit: true,
+  };
+}
+function exportStrings(value) {
+  if (typeof value === 'string') return [value];
+  return value && typeof value === 'object' ? Object.values(value).flatMap(exportStrings) : [];
+}
+function exportEntries(value) {
+  if (value && typeof value === 'object' && Object.keys(value).some((key) => key.startsWith('.'))) return Object.entries(value);
+  return [['.', value]];
+}
+function patternCapture(pattern, value) {
+  const star = pattern.indexOf('*');
+  if (star < 0) return pattern === value ? '' : undefined;
+  const prefix = pattern.slice(0, star);
+  const suffix = pattern.slice(star + 1);
+  return value.startsWith(prefix) && value.endsWith(suffix) && value.length >= prefix.length + suffix.length ? value.slice(prefix.length, value.length - suffix.length) : undefined;
+}
+function exportTargets(exports, subpath) {
+  const entries = exportEntries(exports);
+  const selected =
+    entries.find(([key]) => key === subpath) ??
+    entries.filter(([key]) => key.includes('*') && patternCapture(key, subpath) !== undefined).sort(([a], [b]) => b.indexOf('*') - a.indexOf('*') || b.length - a.length)[0];
+  if (!selected) return [];
+  const capture = patternCapture(selected[0], subpath);
+  return exportStrings(selected[1])
+    .filter((target) => target.startsWith('./'))
+    .map((target) => target.replaceAll('*', capture));
+}
+function matchesPublicTarget(owner, subpath, destination) {
+  return exportTargets(owner.pkg.exports, subpath).some((target) => {
+    const path = resolve(owner.directory, target);
+    const declarations = path.replace(/\.(mjs|cjs|js)$/, (_extension, kind) => (kind === 'mjs' ? '.d.mts' : kind === 'cjs' ? '.d.cts' : '.d.ts'));
+    return destination === path || destination === declarations;
+  });
+}
+function publicSources(directory, files, exports, report) {
+  const build = compilerConfig(directory, 'tsconfig.build.json', report);
+  const patterns = exportStrings(exports)
+    .filter((target) => target.startsWith('./'))
+    .map((target) => resolve(directory, target).split(sep).join('/'));
+  return new Set(
+    files.filter((file) => {
+      const outputs = build ? ts.getOutputFileNames({ ...build, fileNames: files }, file, !ts.sys.useCaseSensitiveFileNames) : [];
+      return [file, ...outputs].some((path) => patterns.some((pattern) => patternCapture(pattern, path.split(sep).join('/')) !== undefined));
+    }),
+  );
 }
 
 // Core allows Fetch/Web Crypto/streams in Node and injected structural adapters, not a DOM runtime.
@@ -100,20 +157,37 @@ function originDefault(node) {
   );
 }
 
+const domSymbol = (symbol) => symbol?.declarations?.some((item) => /[/\\]lib\.dom(?:\.iterable)?\.d\.ts$/.test(item.getSourceFile().fileName)) ?? false;
+function headlessType(type) {
+  if (type.isUnion()) return type.types.every((part) => (part.flags & (ts.TypeFlags.Null | ts.TypeFlags.Undefined)) !== 0 || headlessType(part));
+  return (
+    headlessGlobals.has(type.getSymbol()?.getName()) ||
+    headlessGlobals.has(type.aliasSymbol?.getName()) ||
+    type.getConstructSignatures().some((signature) => headlessType(signature.getReturnType()))
+  );
+}
+function domProperty(name, receiver, checker) {
+  if (!name || headlessGlobals.has(name)) return false;
+  const type = checker.getTypeAtLocation(receiver);
+  return !headlessType(type) && domSymbol(type.getProperty(name)) ? name : false;
+}
 function domReference(node, checker) {
-  if (ts.isElementAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'globalThis' && ts.isStringLiteralLike(node.argumentExpression)) {
-    const name = node.argumentExpression.text;
-    const declarations = checker.getTypeAtLocation(node.expression).getProperty(name)?.declarations ?? [];
-    return !headlessGlobals.has(name) && declarations.length > 0 && declarations.some((item) => /[/\\]lib\.dom(?:\.iterable)?\.d\.ts$/.test(item.getSourceFile().fileName));
+  if (ts.isPropertyAccessExpression(node)) {
+    if (node.name.text === 'location' && originDefault(node.name)) return false;
+    if (node.name.text === 'origin' && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'location' && originDefault(node.expression.name))
+      return false;
+    return domProperty(node.name.text, node.expression, checker);
+  }
+  if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) return domProperty(node.argumentExpression.text, node.expression, checker);
+  if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent) && !node.dotDotDotToken) {
+    const name = node.propertyName ?? node.name;
+    if (ts.isIdentifier(name) || ts.isStringLiteralLike(name)) return domProperty(name.text, node.parent, checker);
   }
   if (!ts.isIdentifier(node)) return false;
   const parent = node.parent;
-  if (ts.isPropertyAccessExpression(parent) && parent.name === node && !(ts.isIdentifier(parent.expression) && parent.expression.text === 'globalThis')) return false;
+  if (ts.isPropertyAccessExpression(parent) && parent.name === node) return false;
   if ((ts.isPropertyAssignment(parent) || ts.isPropertySignature(parent) || ts.isMethodDeclaration(parent)) && parent.name === node) return false;
-  if (node.text === 'location' && originDefault(node)) return false;
-  const symbol = checker.getSymbolAtLocation(node);
-  const declarations = symbol?.declarations ?? [];
-  return !headlessGlobals.has(node.text) && declarations.length > 0 && declarations.some((item) => /[/\\]lib\.dom(?:\.iterable)?\.d\.ts$/.test(item.getSourceFile().fileName));
+  return !headlessGlobals.has(node.text) && domSymbol(checker.getSymbolAtLocation(node)) ? node.text : false;
 }
 
 export function checkBoundaries(repository = root) {
@@ -157,11 +231,13 @@ export function checkBoundaries(repository = root) {
     if (lstatSync(directory).isSymbolicLink() || lstatSync(join(directory, 'src')).isSymbolicLink())
       report(directory, undefined, 'source-link', 'package/source roots must not be symlinked');
     else walk(join(directory, 'src'));
-    metadata.set(name, { directory, options, dependencies, files, exports: pkg.exports });
+    metadata.set(name, { directory, options, dependencies, files, exports: pkg.exports, publicFiles: publicSources(directory, files, pkg.exports, report) });
   }
+  const publicFiles = new Set([...metadata.values()].flatMap((item) => [...item.publicFiles]));
+  const testOnly = (file) => auxiliary(file) && !publicFiles.has(file);
   const core = metadata.get('core');
   const program = ts.createProgram(
-    core.files.filter((file) => !auxiliary(file)),
+    core.files.filter((file) => !testOnly(file)),
     { ...core.options, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'] },
   );
   const checker = program.getTypeChecker();
@@ -180,7 +256,7 @@ export function checkBoundaries(repository = root) {
         if (isProduct(specifier)) return report(file, node, 'product', `product or generated API import ${specifier}`);
         if (specifier.startsWith('node:')) return;
         if (/^(?:https?:|data:|file:)/.test(specifier)) return report(file, node, 'source-link', `nonpackage import ${specifier}`);
-        if ((name === 'core' || name === 'tokens') && !auxiliary(file) && forbiddenPlatform(name, specifier))
+        if ((name === 'core' || name === 'tokens') && !testOnly(file) && forbiddenPlatform(name, specifier))
           return report(file, node, 'platform', `${name} cannot import ${specifier}`);
         const resolved = ts.resolveModuleName(specifier, file, options, ts.sys).resolvedModule;
         const target = names[bareName(specifier)];
@@ -193,8 +269,13 @@ export function checkBoundaries(repository = root) {
             (keys.length > 0 && !keys.some((key) => key === subpath || (key.includes('*') && subpath.startsWith(key.split('*')[0]) && subpath.endsWith(key.split('*')[1]))))
           )
             return report(file, node, 'source-link', `unpublished or traversing Rice UI subpath: ${specifier}`);
-          if (resolved && resolvedIdentity(realpathSync(resolved.resolvedFileName)) !== bareName(specifier))
-            return report(file, node, 'product', `published package alias resolves to another owner: ${specifier}`);
+          if (resolved) {
+            const destination = realpathSync(resolved.resolvedFileName);
+            const owner = resolvedPackage(destination);
+            if (owner?.pkg.name !== bareName(specifier)) return report(file, node, 'product', `published package alias resolves to another owner: ${specifier}`);
+            if (!matchesPublicTarget(owner, subpath, destination))
+              return report(file, node, 'source-link', `published package alias resolves outside its public export: ${specifier}`);
+          }
           if (!allowed[name].includes(target)) return report(file, node, 'package-edge', `${name} cannot import ${target}`);
           if (!dependencies.has(bareName(specifier))) report(file, node, 'undeclared', `undeclared package import ${specifier}`);
           return;
@@ -207,9 +288,9 @@ export function checkBoundaries(repository = root) {
             const identity = resolvedIdentity(destination);
             if (identity && isProduct(identity)) report(file, node, 'product', `resolved product or generated API dependency: ${specifier}`);
             if (identity && names[identity]) report(file, node, 'source-link', `Rice UI dependencies must use their published name: ${specifier}`);
-            if ((name === 'core' || name === 'tokens') && !auxiliary(file) && identity && forbiddenPlatform(name, identity))
+            if ((name === 'core' || name === 'tokens') && !testOnly(file) && identity && forbiddenPlatform(name, identity))
               report(file, node, 'platform', `${name} cannot import ${identity}`);
-            if ((!resolved || specifier.startsWith('.')) && !auxiliary(file))
+            if ((!resolved || specifier.startsWith('.')) && !testOnly(file))
               report(file, node, 'source-link', `production source must use a declared package import: ${specifier}`);
             if (!specifier.startsWith('.') && !isAbsolute(specifier) && !dependencies.has(bareName(specifier)))
               report(file, node, 'undeclared', `undeclared or alias package import ${specifier}`);
@@ -217,13 +298,13 @@ export function checkBoundaries(repository = root) {
           }
           const targetPackage = packages.find((candidate) => isInside(metadata.get(candidate).directory, destination));
           if (targetPackage && targetPackage !== name) {
-            if (auxiliary(file) && targetPackage === 'core' && destination.endsWith('.json') && isInside(join(core.directory, 'test', 'fixtures'), destination)) return;
+            if (testOnly(file) && targetPackage === 'core' && destination.endsWith('.json') && isInside(join(core.directory, 'test', 'fixtures'), destination)) return;
             return report(file, node, 'source-link', `cross-package source import ${specifier}; use an allowed published package`);
           }
           if (!isInside(directory, destination) && !destination.split(sep).includes('node_modules')) return report(file, node, 'product', `checkout escape ${specifier}`);
           if (isInside(directory, destination)) {
-            if (!auxiliary(file) && auxiliary(destination)) report(file, node, 'source-link', `production source imports test/story-only code: ${specifier}`);
-            if (!isInside(join(directory, 'src'), destination) && !auxiliary(file)) report(file, node, 'source-link', `production source imports outside src: ${specifier}`);
+            if (!testOnly(file) && testOnly(destination)) report(file, node, 'source-link', `production source imports test/story-only code: ${specifier}`);
+            if (!isInside(join(directory, 'src'), destination) && !testOnly(file)) report(file, node, 'source-link', `production source imports outside src: ${specifier}`);
             return;
           }
         }
@@ -232,7 +313,7 @@ export function checkBoundaries(repository = root) {
         if (!dependencies.has(bareName(specifier))) report(file, node, 'undeclared', `undeclared or unresolved alias import ${specifier}`);
       };
       for (const reference of [...source.referencedFiles, ...source.typeReferenceDirectives]) edge(reference.fileName, source);
-      if ((name === 'core' || name === 'tokens') && !auxiliary(file)) {
+      if ((name === 'core' || name === 'tokens') && !testOnly(file)) {
         for (const reference of source.libReferenceDirectives) if (/^dom(?:\.|$)/.test(reference.fileName)) report(file, source, 'dom', 'DOM lib reference in headless source');
       }
       const visit = (node) => {
@@ -245,7 +326,7 @@ export function checkBoundaries(repository = root) {
           const argument = node.arguments[0];
           if (argument && ts.isStringLiteralLike(argument)) edge(argument.text, argument);
           else if (
-            auxiliary(file) &&
+            testOnly(file) &&
             argument &&
             ts.isTemplateExpression(argument) &&
             argument.templateSpans.length === 1 &&
@@ -255,9 +336,11 @@ export function checkBoundaries(repository = root) {
             // Test-only JSON fixture enumeration has no runtime dependency edge. Production cannot import these loaders.
           } else report(file, node, 'computed-import', 'computed import/require cannot be checked; use a literal package specifier');
         }
-        if (name === 'core' && !auxiliary(file) && domReference(node, checker))
-          report(file, node, 'dom', `DOM-only reference ${ts.isElementAccessExpression(node) ? node.argumentExpression.text : node.text} in headless core`);
-        if ((name === 'core' || name === 'tokens') && !auxiliary(file) && (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)))
+        if (name === 'core' && !testOnly(file)) {
+          const reference = domReference(node, checker);
+          if (reference) report(file, node, 'dom', `DOM-only reference ${reference} in headless core`);
+        }
+        if ((name === 'core' || name === 'tokens') && !testOnly(file) && (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)))
           report(file, node, 'platform', 'headless source cannot render JSX');
         ts.forEachChild(node, visit);
       };

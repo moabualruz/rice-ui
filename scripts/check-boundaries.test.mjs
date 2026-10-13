@@ -139,6 +139,53 @@ test('negative control: core DOM imports, global references, type references and
   assert.ok(failures.some((failure) => failure.line === 7 && failure.rule === 'dom'));
 });
 
+test('P1 regression: globalThis aliases and destructuring cannot hide DOM properties', (t) => {
+  const { root, write } = fixture(t);
+  for (const source of [
+    'const browser = globalThis; export const element = browser.document.createElement("div");',
+    'const { document } = globalThis; export const element = document.createElement("div");',
+    'const { document: browserDocument } = globalThis; export const element = browserDocument.createElement("div");',
+  ]) {
+    write('packages/core/src/index.ts', source);
+    assert.ok(hasRule(checkBoundaries(root), 'dom'), source);
+  }
+  write(
+    'packages/core/src/index.ts',
+    'const runtime = globalThis; const { fetch: request, crypto } = runtime; export const signal = new AbortController().signal; signal.addEventListener("abort", () => {}); export const get = request; export const subtle = crypto.subtle;',
+  );
+  assert.deepEqual(checkBoundaries(root), []);
+});
+
+test('P1 regression: public Rice aliases cannot resolve to unpublished same-owner source', (t) => {
+  const { root, write, manifest } = fixture(t);
+  manifest('core', { exports: { '.': './dist/index.js' } });
+  manifest('web', { dependencies: { '@moabualruz/rice-ui-core': '0.5.0' } });
+  write('packages/core/src/private.ts', 'export const secret = 1;');
+  write('packages/web/tsconfig.json', { compilerOptions: { moduleResolution: 'bundler', module: 'esnext', paths: { '@moabualruz/rice-ui-core': ['../core/src/private.ts'] } } });
+  write('packages/web/src/index.ts', "import { secret } from '@moabualruz/rice-ui-core'; export { secret };");
+  assert.ok(hasRule(checkBoundaries(root), 'source-link'));
+  manifest('core', { exports: { '.': './src/index.ts' } });
+  write('packages/web/tsconfig.json', { compilerOptions: { moduleResolution: 'bundler', module: 'esnext', paths: { '@moabualruz/rice-ui-core': ['../core/src/index.ts'] } } });
+  assert.deepEqual(checkBoundaries(root), []);
+});
+
+test('P1 regression: exported auxiliary source receives production headless checks', (t) => {
+  const { root, write, manifest } = fixture(t);
+  manifest('core', { exports: { '.': './dist/index.js', './dom': './dist/dom.spec.js' } });
+  write('packages/core/tsconfig.build.json', {
+    compilerOptions: { rootDir: 'src', outDir: 'dist', moduleResolution: 'bundler', module: 'esnext', target: 'es2022' },
+    include: ['src'],
+    exclude: ['src/**/*.test.ts'],
+  });
+  write('packages/core/src/dom.spec.ts', 'export const element = document.createElement("div");');
+  const failures = checkBoundaries(root);
+  assert.ok(failures.some((failure) => failure.file === 'packages/core/src/dom.spec.ts' && failure.rule === 'dom'));
+  const result = spawnSync(process.execPath, [join(repository, 'scripts/check-boundaries.mjs'), root], { encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  manifest('core', { exports: { '.': './dist/index.js' } });
+  assert.deepEqual(checkBoundaries(root), []);
+});
+
 test('negative control: all manifest scopes prohibit products, npm aliases and checkout links', (t) => {
   const { root, manifest } = fixture(t);
   manifest('core', { devDependencies: { harmless: 'npm:@moabualruz/rice-observe-api@1.0.0', 'react-dom': '19.2.3' }, dependencies: { dom: 'npm:react-dom@19.2.3' } });
