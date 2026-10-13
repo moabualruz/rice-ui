@@ -1,0 +1,80 @@
+appId: com.moabualruz.riceuiplayground
+# The graph flow of ticket rice-ui-v1/22. The app must be a build with EXPO_PUBLIC_RICE_SCREEN=graph (the catalog over ExplainTree,
+# GraphOutline and ImpactPreview). It reads a cause chain with its unknown facts, collapses and expands a node, reads the text form
+# of a graph with a repeated node, shows that hostile labels are text with visible markers, and reads an impact with an unknown
+# count, advice with an unknown denominator and a blocked gate. Same flow on iOS and Android. The components are taller than the
+# screen under the pickers, so each is scrolled to and the page goes back to the top before the next tap.
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Rice UI native graph"
+
+# ExplainTree
+- tapOn: "^ExplainTree$"
+- assertVisible: "Component: ExplainTree"
+- scrollUntilVisible:
+    element: ".*Source: environment RICE_LISTEN.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: ".*Source: unknown, Revision: unknown, Permission epoch: unknown.*"
+    direction: DOWN
+- takeScreenshot: graph-explain
+- scrollUntilVisible:
+    element: "Collapse listen.address is 127.0.0.1:8080"
+    direction: UP
+- tapOn: "Collapse listen.address is 127.0.0.1:8080"
+- assertNotVisible: ".*repository config.*"
+- tapOn: "Expand listen.address is 127.0.0.1:8080"
+- scrollUntilVisible:
+    element: ".*repository config, overridden.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Rice UI native graph"
+    direction: UP
+
+# GraphOutline
+- tapOn: "^GraphOutline$"
+- assertVisible: "Component: GraphOutline"
+- scrollUntilVisible:
+    element: ".*Plan the release, task, done, level 1.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: ".*blocks, Build the packages, task, blocked, level 2.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: ".*already listed above.*"
+    direction: DOWN
+- takeScreenshot: graph-outline
+- scrollUntilVisible:
+    element: "Rice UI native graph"
+    direction: UP
+- tapOn: "case hostile"
+- scrollUntilVisible:
+    element: ".*evil<U\\+202E>gnp.exe.*"
+    direction: DOWN
+- takeScreenshot: graph-outline-hostile
+- scrollUntilVisible:
+    element: "Rice UI native graph"
+    direction: UP
+
+# ImpactPreview
+- tapOn: "^ImpactPreview$"
+- assertVisible: "Component: ImpactPreview"
+- scrollUntilVisible:
+    element: ".*Saved views: Unknown.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: ".*Documents: 128.*"
+    direction: UP
+- scrollUntilVisible:
+    element: ".*Filtered by views: 4 relevant, total unknown.*"
+    direction: DOWN
+- takeScreenshot: graph-impact
+- scrollUntilVisible:
+    element: "Rice UI native graph"
+    direction: UP
+- tapOn: "case blocked"
+- scrollUntilVisible:
+    element: ".*Resolve the blockers to continue.*"
+    direction: DOWN
+- takeScreenshot: graph-impact-blocked

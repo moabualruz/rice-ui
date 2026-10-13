@@ -21,6 +21,13 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
   list), `LogViewer` and `Timeline` over FlashList. tokens: five `syntax-*` roles with contrast pairs. The owned renderer over
   `diff` was chosen over `@codemirror/merge` and `@pierre/diffs` on screen reader output, axe and token theming (`docs/viewers.md`).
 
+- Graph view, explain tree and impact preview (ticket 22; `docs/graph.md`). core `/graph`: `buildGraph`, `layeredLayout`, `neighbor`, `outline`,
+  the explain model (`explainFacts`, `flattenExplain`) and the impact model (`summarizeImpact`, `adviceText`, `canConfirmImpact`). web: `GraphCanvas`
+  (`@xyflow/react` 12.12.0; one tab stop, arrow keys walk node, connection, node; a 2,000 node graph draws the nodes in view in 177 ms), `GraphOutline`
+  (the required text form), `ExplainTree` (React Aria `Tree`; status, source, revision and permission epoch on every node, unknown said as unknown)
+  and `ImpactPreview` (unknown never zero, blockers, advice with unknown denominators, a confirm gate). native: `GraphOutline`, `ExplainTree` (an owned
+  tree list) and `ImpactPreview`; `GraphCanvas` is `unavailable` on native with `GraphOutline` named as its fallback. `@xyflow/react` is a new web dependency.
+
 ## 0.2.0
 
 Overlays, data display, the navigation shell and charts (tickets 16 to 18 and 20). Pin exact versions; the 0.x line may change between minors.

@@ -42,6 +42,10 @@
       "types": "./dist/viewersEntry.d.ts",
       "default": "./dist/viewersEntry.js"
     },
+    "./graph": {
+      "types": "./dist/graphEntry.d.ts",
+      "default": "./dist/graphEntry.js"
+    },
     "./toast": {
       "types": "./dist/toast.d.ts",
       "default": "./dist/toast.js"

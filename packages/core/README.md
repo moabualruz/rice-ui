@@ -21,6 +21,9 @@ product binds its own generated `paths`.
   `lineAnchor`, `parseLogLine` (SGR colors only, every other terminal sequence removed, lines bounded and neutralized), `searchLines`,
   `highlightSpans`, `rowWindow`, `groupTimeline`, `neutralize`, `decodeUtf8`. `diff` 9.0.0 and `anser` 2.3.5 are its dependencies; it
   throws `ViewerError` with the codes `invalid-patch` and `input-too-large`. See `docs/viewers.md`.
+- `@moabualruz/rice-ui-core/graph`: the models behind `GraphCanvas`, `GraphOutline`, `ExplainTree` and `ImpactPreview` (ticket 22): `buildGraph`,
+  `layeredLayout`, `neighbor`, `outline`, `explainFacts`, `flattenExplain`, `summarizeImpact`, `adviceText`, `canConfirmImpact`; an unknown count, source,
+  revision or denominator is said as unknown and never becomes zero or a percent. See `docs/graph.md`.
 - `subscribe(url, options)`: fetch-based Server-Sent Events with Last-Event-ID replay, jittered capped
   backoff, server `retry:`, heartbeat timeout, abort and a terminal state for 401, 403 and other 4xx.
 - `useLive(load, deps, options)`: `useLoad` that refetches on events, coalesced to one refetch in flight,

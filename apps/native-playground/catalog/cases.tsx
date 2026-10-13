@@ -18,9 +18,12 @@ import {
   EmptyState,
   ErrorState,
   EvidencePanel,
+  ExplainTree,
   FreshnessBadge,
+  GraphOutline,
   Hint,
   Histogram,
+  ImpactPreview,
   IntegrationTile,
   LineChart,
   LoadMore,
@@ -54,7 +57,7 @@ import {
 } from '@moabualruz/rice-ui-native';
 import { type ReactElement, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
-import { EVENTS, effective, HOSTILE_LINES, LOG_LINES, PATCH, schema, steps, values } from './fixtures';
+import { EVENTS, EXPLAIN_NODES, effective, GRAPH_EDGES, GRAPH_NODES, HOSTILE_LINES, IMPACT_CATEGORIES, LOG_LINES, PATCH, schema, steps, values } from './fixtures';
 import meta from './meta.json';
 
 type Run = { id: string; name: string; ms: number };
@@ -630,6 +633,53 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   Toast: {
     default: () => <ToastDemo />,
+  },
+  GraphOutline: {
+    default: () => (
+      <View style={{ height: 360 }}>
+        <GraphOutline label="Release graph, text form" nodes={GRAPH_NODES} edges={GRAPH_EDGES} />
+      </View>
+    ),
+    hostile: () => (
+      <View style={{ height: 240 }}>
+        <GraphOutline label="Hostile graph" nodes={[{ id: 'x', label: 'evil\u202egnp.exe', kind: 'nul\u0000' }]} edges={[]} />
+      </View>
+    ),
+  },
+  ExplainTree: {
+    default: () => (
+      <View style={{ height: 420 }}>
+        <ExplainTree label="Why listen.address is 127.0.0.1:8080" nodes={EXPLAIN_NODES} />
+      </View>
+    ),
+  },
+  ImpactPreview: {
+    default: () => (
+      <View style={{ height: 620 }}>
+        <ImpactPreview
+          title="Delete the source gateway"
+          categories={IMPACT_CATEGORIES}
+          advice={[
+            { id: 'a', label: 'Cited by documents', relevant: 12, total: 128 },
+            { id: 'b', label: 'Filtered by views', relevant: 4 },
+          ]}
+          onConfirm={() => {}}
+          onCancel={() => {}}
+          confirmLabel="Delete the source"
+        />
+      </View>
+    ),
+    blocked: () => (
+      <View style={{ height: 620 }}>
+        <ImpactPreview
+          title="Delete the source gateway"
+          categories={IMPACT_CATEGORIES}
+          blockedBy={[{ id: 'r', label: 'Release 0.3.0 is running', reason: 'A release reads the source.' }]}
+          onConfirm={() => {}}
+          confirmLabel="Delete the source"
+        />
+      </View>
+    ),
   },
   Diff: {
     default: () => (

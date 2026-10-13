@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ChartBenchScreen } from './ChartBenchScreen';
-import { Catalog, ViewersCatalog } from './catalog/Catalog';
+import { Catalog, GraphCatalog, ViewersCatalog } from './catalog/Catalog';
 import { FormsScreen } from './FormsScreen';
 import { ListScreen } from './ListScreen';
 import { LiveScreen } from './LiveScreen';
@@ -140,12 +140,14 @@ export default SCREEN === 'live'
     ? Catalog
     : SCREEN === 'viewers'
       ? ViewersCatalog
-      : SCREEN === 'forms'
-        ? FormsApp
-        : SCREEN === 'list'
-          ? ListApp
-          : SCREEN === 'nav'
-            ? NavApp
-            : SCREEN === 'skia'
-              ? BenchApp
-              : ComponentApp;
+      : SCREEN === 'graph'
+        ? GraphCatalog
+        : SCREEN === 'forms'
+          ? FormsApp
+          : SCREEN === 'list'
+            ? ListApp
+            : SCREEN === 'nav'
+              ? NavApp
+              : SCREEN === 'skia'
+                ? BenchApp
+                : ComponentApp;

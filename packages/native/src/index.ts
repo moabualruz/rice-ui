@@ -79,6 +79,8 @@ export {
   TextField,
   type TextFieldProps,
 } from './forms/index.ts';
+export type { ExplainTreeProps, GraphOutlineProps, ImpactPreviewProps } from './graph/index.ts';
+export { ExplainTree, GraphOutline, ImpactPreview } from './graph/index.ts';
 export { LineChart, type LineChartProps } from './LineChart.tsx';
 export {
   ActionMenu,

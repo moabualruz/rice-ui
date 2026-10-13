@@ -53,3 +53,39 @@ export const EVENTS = [
   },
   { id: 'e3', at: null, title: 'Imported from the old tracker' },
 ];
+
+// Graph fixtures (ticket rice-ui-v1/22): a small task graph, a cause chain and an impact.
+export const GRAPH_NODES = [
+  { id: 'plan', label: 'Plan the release', kind: 'task', status: 'success' as const, statusLabel: 'done' },
+  { id: 'build', label: 'Build the packages', kind: 'task', status: 'danger' as const, statusLabel: 'blocked' },
+  { id: 'test', label: 'Run the tests', kind: 'task', status: 'info' as const, statusLabel: 'running' },
+  { id: 'ship', label: 'Publish', kind: 'task', status: 'unknown' as const, statusLabel: 'unknown' },
+];
+export const GRAPH_EDGES = [
+  { from: 'plan', to: 'build', label: 'blocks' },
+  { from: 'plan', to: 'test', label: 'blocks' },
+  { from: 'build', to: 'ship', label: 'blocks' },
+  { from: 'test', to: 'ship', label: 'blocks' },
+];
+
+export const EXPLAIN_NODES = [
+  {
+    id: 'win',
+    label: 'listen.address is 127.0.0.1:8080',
+    status: 'success' as const,
+    statusLabel: 'won',
+    source: 'environment RICE_LISTEN',
+    revision: '41',
+    permissionEpoch: 7,
+    children: [
+      { id: 'repo', label: 'repository config', status: 'neutral' as const, statusLabel: 'overridden', source: 'repo config', revision: '9', permissionEpoch: 7 },
+      { id: 'mystery', label: 'a layer nobody named', status: 'unknown' as const, statusLabel: 'unknown' },
+    ],
+  },
+];
+
+export const IMPACT_CATEGORIES = [
+  { id: 'docs', label: 'Documents', count: 128 },
+  { id: 'links', label: 'Links', count: 0 },
+  { id: 'views', label: 'Saved views' },
+];

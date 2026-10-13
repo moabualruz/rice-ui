@@ -70,6 +70,8 @@ export type {
   TextFieldProps,
 } from './forms';
 export { Checkbox, CheckboxGroup, ComboBox, defaultFormLabels, FieldError, Form, Radio, RadioGroup, SearchField, Select, Slider, Switch, TextArea, TextField } from './forms';
+export type { ExplainTreeProps, GraphCanvasProps, GraphOutlineProps, ImpactPreviewProps } from './graph';
+export { ExplainTree, GraphCanvas, GraphOutline, ImpactPreview } from './graph';
 export type {
   ConfirmDialogProps,
   ConfirmLabels,

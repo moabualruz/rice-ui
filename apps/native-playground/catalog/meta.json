@@ -127,12 +127,29 @@
       "labels": ["Signed attestation, Relied on, not read"]
     }
   },
+  "ExplainTree": {
+    "default": {
+      "labels": [
+        "listen.address is 127.0.0.1:8080, won, Source: environment RICE_LISTEN, Revision 41, Permission epoch 7, 2 causes, level 1",
+        "a layer nobody named, unknown, Source: unknown, Revision: unknown, Permission epoch: unknown, level 2"
+      ]
+    }
+  },
   "FreshnessBadge": {
     "fresh": {
       "labels": ["Fresh, observed 2 minutes ago, 2026-10-12 13:58:00 UTC"]
     },
     "stale": {
       "labels": ["Stale, observed 3 hours ago, 2026-10-12 11:00:00 UTC"]
+    }
+  },
+  "GraphOutline": {
+    "default": {
+      "expect": ["4 nodes, 4 connections"],
+      "labels": ["Plan the release, task, done, level 1", "blocks, Build the packages, task, blocked, level 2", "already listed above"]
+    },
+    "hostile": {
+      "labels": ["evil<U+202E>gnp.exe, nul<U+0000>, level 1"]
     }
   },
   "Hint": {
@@ -143,6 +160,16 @@
   "Histogram": {
     "default": {
       "expect": ["Build time distribution", "1 outside the range.", "1 unknown."]
+    }
+  },
+  "ImpactPreview": {
+    "default": {
+      "expect": ["128 things counted; 1 category was not counted."],
+      "labels": ["Documents: 128", "Links: 0", "Saved views: Unknown", "Cited by documents: 12 of 128 (9%)", "Filtered by views: 4 relevant, total unknown"]
+    },
+    "blocked": {
+      "expect": ["Resolve the blockers to continue."],
+      "labels": ["Blocked by: Release 0.3.0 is running. A release reads the source."]
     }
   },
   "IntegrationTile": {

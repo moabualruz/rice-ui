@@ -103,3 +103,5 @@ function CatalogScreen({ screen }: { screen?: keyof typeof screens }) {
 export const Catalog = () => <CatalogScreen />;
 // The catalog over the viewers (Diff, LogViewer, Timeline), selected with EXPO_PUBLIC_RICE_SCREEN=viewers.
 export const ViewersCatalog = () => <CatalogScreen screen="viewers" />;
+// The catalog over the graph components (GraphOutline, ExplainTree, ImpactPreview), selected with EXPO_PUBLIC_RICE_SCREEN=graph.
+export const GraphCatalog = () => <CatalogScreen screen="graph" />;

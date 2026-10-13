@@ -34,7 +34,18 @@ export default defineConfig({
   // runtime stay external; the token constants are inlined at compile time.
   build: {
     lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'index' },
-    rollupOptions: { external: ['react', 'react/jsx-runtime', /^@stylexjs\/stylex/, /^react-aria-components/, /^@tanstack\/react-table/, /^@moabualruz\/rice-ui-core/, /^shiki/] },
+    rollupOptions: {
+      external: [
+        'react',
+        'react/jsx-runtime',
+        /^@stylexjs\/stylex/,
+        /^react-aria-components/,
+        /^@tanstack\/react-table/,
+        /^@moabualruz\/rice-ui-core/,
+        /^shiki/,
+        /^@xyflow\/react$/,
+      ],
+    },
   },
   test: {
     globals: true,
@@ -49,7 +60,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**'],
-      exclude: [...coverageConfigDefaults.exclude, 'src/test/**', 'src/index.ts'],
+      exclude: [...coverageConfigDefaults.exclude, 'src/test/**', 'src/index.ts', 'src/**/samples.ts'],
       reporter: ['text'],
       thresholds: { perFile: true, statements: 85 },
     },
