@@ -47,7 +47,7 @@ jobs:
           pick() { if [ "$all" = true ] || printf '%s\n' "$changed" | grep -Eq "$2"; then echo "$1=true"; else echo "$1=false"; fi; }
           {
             pick web '^(packages/(web|tokens|core)/|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'
-            pick desktop '^(apps/desktop/|packages/(web|tokens)/|scripts/(desktop|virtual-display)|package(-lock)?\.json$)'
+            pick desktop '^(apps/desktop/|packages/(web|tokens)/|scripts/(desktop|virtual-display)|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'
             pick pack '^(packages/|fixtures/|scripts/|package(-lock)?\.json$|CHANGELOG\.md$|\.github/workflows/ci\.yml$)'
           } | tee -a "$GITHUB_OUTPUT"
 
