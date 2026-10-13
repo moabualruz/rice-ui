@@ -4,7 +4,7 @@ version = "0.0.1"
 description = "Tauri 2 shell for the Rice UI web catalog"
 license = "Apache-2.0"
 edition = "2021"
-rust-version = "1.88"
+rust-version = "1.90"
 
 [lib]
 name = "rice_ui_desktop_lib"
@@ -18,9 +18,18 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "=2.5.3"
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "=1.53.2", features = ["time", "rt", "macros", "net", "io-util"] }
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "=3.7.0"
+security-framework-sys = "=2.17.0"
+core-foundation = "=0.10.1"
+
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 keyring = { version = "=4.2.0", default-features = false, features = ["v1"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-secret-service = { version = "=5.2.0", default-features = false, features = ["rt-tokio-crypto-rust"] }
+oo7 = { version = "=0.5.0", default-features = false, features = ["tokio", "native_crypto", "unstable"] }
+zbus = { version = "=5.19.0", default-features = false, features = ["tokio"] }
 tokio = { version = "=1.53.2", features = ["time", "rt", "macros"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+zbus = { version = "=5.19.0", default-features = false, features = ["tokio", "p2p"] }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { vendorTemplate, verifyTemplate } from './vendor-template.mjs';
 
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), 'rice-ui-template-'));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'rice-ui-template-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const source = join(root, 'templates', 'expo-app');
   mkdirSync(join(source, '.maestro'), { recursive: true });

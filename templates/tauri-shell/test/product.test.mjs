@@ -3,7 +3,18 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { boundedFetch, requireConnection } from '../src/product.ts';
 
-const product = JSON.parse(await readFile(new URL('../product.config.json', import.meta.url), 'utf8'));
+const adopted = JSON.parse(await readFile(new URL('../product.config.json', import.meta.url), 'utf8'));
+const product = {
+  name: 'REPLACE_ME_PRODUCT',
+  server: { enabled: false, url: 'https://REPLACE_ME_SERVER.invalid' },
+  oidc: {
+    enabled: false,
+    issuer: 'https://REPLACE_ME_ISSUER.invalid',
+    authorizationEndpoint: 'https://REPLACE_ME_ISSUER.invalid/authorize',
+    tokenEndpoint: 'https://REPLACE_ME_ISSUER.invalid/token',
+    clientId: 'REPLACE_ME_CLIENT_ID',
+  },
+};
 const enabled = {
   ...product,
   server: { enabled: true, url: 'https://product.example' },
@@ -20,6 +31,14 @@ test('default and incomplete configurations cannot connect', () => {
   assert.throws(() => requireConnection(product), /product-connection-disabled/);
   assert.throws(() => requireConnection({ ...product, server: { ...product.server, enabled: true } }), /product-configuration/);
   assert.throws(() => requireConnection({ ...enabled, oidc: { ...enabled.oidc, enabled: false } }), /product-connection-disabled/);
+});
+
+test('adopted configuration is disabled or fully configured', () => {
+  if (!adopted.server.enabled && !adopted.oidc.enabled) {
+    assert.throws(() => requireConnection(adopted), /product-connection-disabled/);
+  } else {
+    assert.ok(requireConnection(adopted).origins.length > 0);
+  }
 });
 
 test('configured endpoints must be HTTPS without credentials, fragments or query', () => {

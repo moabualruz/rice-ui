@@ -5,6 +5,20 @@ use keyring::{Entry, Error};
 #[path = "linux_session_store.rs"]
 mod linux;
 
+#[cfg(target_os = "macos")]
+#[path = "macos_session_store.rs"]
+mod macos;
+
+#[cfg(target_os = "macos")]
+use macos::credential_operation as noninteractive;
+
+#[cfg(all(not(target_os = "linux"), not(target_os = "macos")))]
+fn noninteractive<T>(
+    operation: impl FnOnce() -> Result<T, &'static str>,
+) -> Result<T, &'static str> {
+    operation()
+}
+
 fn account_valid(account: &str) -> bool {
     !account.is_empty()
         && account.len() <= 128
@@ -15,6 +29,9 @@ fn account_valid(account: &str) -> bool {
 
 #[cfg(not(target_os = "linux"))]
 fn storage_error(error: Error) -> &'static str {
+    #[cfg(target_os = "macos")]
+    return macos::storage_error(error);
+    #[cfg(not(target_os = "macos"))]
     match error {
         Error::NoStorageAccess(_) => "session-storage-locked",
         _ => "session-storage-unavailable",
@@ -51,13 +68,16 @@ pub async fn session_store_get(
     app: tauri::AppHandle,
     account: String,
 ) -> Result<Option<String>, &'static str> {
+    if !account_valid(&account) {
+        return Err("session-storage-account");
+    }
     let service = app.config().identifier.clone();
     #[cfg(target_os = "linux")]
     return linux::run(&service, &account, linux::Operation::Get).await;
     #[cfg(not(target_os = "linux"))]
     {
         tauri::async_runtime::spawn_blocking(move || {
-            read_result(entry(&service, &account)?.get_password())
+            noninteractive(|| read_result(entry(&service, &account)?.get_password()))
         })
         .await
         .map_err(|_| "session-storage-unavailable")?
@@ -70,6 +90,9 @@ pub async fn session_store_set(
     account: String,
     token: String,
 ) -> Result<(), &'static str> {
+    if !account_valid(&account) {
+        return Err("session-storage-account");
+    }
     let service = app.config().identifier.clone();
     #[cfg(target_os = "linux")]
     return linux::run(&service, &account, linux::Operation::Set(&token))
@@ -78,9 +101,11 @@ pub async fn session_store_set(
     #[cfg(not(target_os = "linux"))]
     {
         tauri::async_runtime::spawn_blocking(move || {
-            entry(&service, &account)?
-                .set_password(&token)
-                .map_err(storage_error)
+            noninteractive(|| {
+                entry(&service, &account)?
+                    .set_password(&token)
+                    .map_err(storage_error)
+            })
         })
         .await
         .map_err(|_| "session-storage-unavailable")?
@@ -92,6 +117,9 @@ pub async fn session_store_clear(
     app: tauri::AppHandle,
     account: String,
 ) -> Result<(), &'static str> {
+    if !account_valid(&account) {
+        return Err("session-storage-account");
+    }
     let service = app.config().identifier.clone();
     #[cfg(target_os = "linux")]
     return linux::run(&service, &account, linux::Operation::Clear)
@@ -100,7 +128,7 @@ pub async fn session_store_clear(
     #[cfg(not(target_os = "linux"))]
     {
         tauri::async_runtime::spawn_blocking(move || {
-            clear_result(entry(&service, &account)?.delete_credential())
+            noninteractive(|| clear_result(entry(&service, &account)?.delete_credential()))
         })
         .await
         .map_err(|_| "session-storage-unavailable")?
@@ -127,7 +155,11 @@ mod tests {
             storage_error(Error::NoStorageAccess(Box::new(std::io::Error::other(
                 "private-backend-detail"
             )))),
-            "session-storage-locked"
+            if cfg!(target_os = "macos") {
+                "session-storage-unavailable"
+            } else {
+                "session-storage-locked"
+            }
         );
         assert_eq!(
             clear_result(Err(Error::BadEncoding(vec![42]))),
@@ -138,17 +170,22 @@ mod tests {
     #[test]
     #[ignore = "requires an available OS credential store and writes only a disposable public fixture"]
     fn os_store_roundtrip() {
-        let account = format!("public-fixture-{}", std::process::id());
-        let credential = entry("com.rice.ui.auth-proof", &account).expect("OS store unavailable");
-        assert_eq!(read_result(credential.get_password()), Ok(None));
-        credential
-            .set_password("public-nonsecret-fixture")
-            .expect("OS write failed");
-        let value = read_result(credential.get_password());
-        let removed = clear_result(credential.delete_credential());
-        assert_eq!(removed, Ok(()));
-        assert_eq!(value, Ok(Some("public-nonsecret-fixture".into())));
-        assert_eq!(read_result(credential.get_password()), Ok(None));
-        assert_eq!(clear_result(credential.delete_credential()), Ok(()));
+        noninteractive(|| {
+            let account = format!("public-fixture-{}", std::process::id());
+            let credential =
+                entry("com.rice.ui.auth-proof", &account).expect("OS store unavailable");
+            assert_eq!(read_result(credential.get_password()), Ok(None));
+            credential
+                .set_password("public-nonsecret-fixture")
+                .expect("OS write failed");
+            let value = read_result(credential.get_password());
+            let removed = clear_result(credential.delete_credential());
+            assert_eq!(removed, Ok(()));
+            assert_eq!(value, Ok(Some("public-nonsecret-fixture".into())));
+            assert_eq!(read_result(credential.get_password()), Ok(None));
+            assert_eq!(clear_result(credential.delete_credential()), Ok(()));
+            Ok(())
+        })
+        .unwrap();
     }
 }

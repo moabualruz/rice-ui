@@ -1,4 +1,4 @@
-// fixtures.mjs [--only web|expo|node|embed]: run the consumer fixtures of fixtures/ against the packed tarballs of
+// fixtures.mjs [--only web|expo|node|embed|tauri]: run the consumer fixtures of fixtures/ against the packed tarballs of
 // scripts/pack-check.mjs (ticket rice-ui-v1/06). Each fixture is copied to <pack dir>/fixtures/<name>, gets file:
 // dependencies on the tarballs (and overrides, so a sibling dependency such as web -> tokens also resolves to the
 // tarball instead of the registry), is installed, and its check.mjs runs. Afterwards the copy is verified: no
@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { vendorTemplate } from './vendor-template.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(process.env.RICE_UI_PACK_DIR ?? join(repo, '.pack'));
@@ -25,12 +26,12 @@ const pack = JSON.parse(readFileSync(reportPath, 'utf8'));
 const tarballs = Object.fromEntries(pack.packages.map((p) => [p.name.replace('@moabualruz/rice-ui-', ''), { name: p.name, version: p.version, path: join(out, p.filename) }]));
 const registry = process.argv.includes('--registry') ? process.argv[process.argv.indexOf('--registry') + 1] : undefined;
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : undefined;
-const available = ['node', 'web', 'expo', 'embed'];
+const available = ['node', 'web', 'expo', 'embed', 'tauri'];
 if (process.argv.includes('--only') && !available.includes(only)) {
   console.error(`fixtures: --only requires ${available.join('|')}`);
   process.exit(2);
 }
-const names = available.filter((n) => !only || n === only);
+const names = available.filter((n) => (only ? n === only : n !== 'tauri'));
 const failures = [];
 const results = [];
 
@@ -59,10 +60,21 @@ for (const name of names) {
   const dir = join(out, 'fixtures', name);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dirname(dir), { recursive: true });
-  cpSync(join(repo, 'fixtures', name), dir, { recursive: true });
-  const tpl = readFileSync(join(dir, 'package.template.json'), 'utf8');
-  rmSync(join(dir, 'package.template.json'));
-  const pkg = JSON.parse(tpl.replace(/@@TARBALL:(\w+)@@/g, (_m, k) => (registry ? tarballs[k].version : `file:${tarballs[k].path}`)));
+  let pkg;
+  if (name === 'tauri') {
+    vendorTemplate('tauri-shell', dir);
+    pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+    for (const t of Object.values(tarballs)) {
+      if (!pkg.dependencies[t.name]) continue;
+      if (pkg.dependencies[t.name] !== t.version) throw new Error(`${t.name}: template and tarball versions differ`);
+      pkg.dependencies[t.name] = registry ? t.version : `file:${t.path}`;
+    }
+  } else {
+    cpSync(join(repo, 'fixtures', name), dir, { recursive: true });
+    const tpl = readFileSync(join(dir, 'package.template.json'), 'utf8');
+    rmSync(join(dir, 'package.template.json'));
+    pkg = JSON.parse(tpl.replace(/@@TARBALL:(\w+)@@/g, (_m, k) => (registry ? tarballs[k].version : `file:${tarballs[k].path}`)));
+  }
   for (const t of Object.values(tarballs)) pkg.overrides[t.name] = registry ? t.version : `file:${t.path}`;
   writeFileSync(join(dir, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
 
@@ -107,7 +119,15 @@ for (const name of names) {
   if (iso.length > 0) failures.push(`${name}: isolation: ${iso.join('; ')}`);
   else console.log(`${name}: isolation ok (no symlinked node_modules entry; @moabualruz packages are the tarballs' versions)`);
 
-  const check = run('node', ['check.mjs'], dir, `${name}: check`);
+  let check;
+  if (name === 'tauri') {
+    const tests = run('npm', ['test'], dir, `${name}: template tests`);
+    const native = tests.status === 0 ? run('npm', ['run', process.platform === 'darwin' ? 'desktop:macos' : 'desktop:binary'], dir, `${name}: native Release`) : null;
+    check = { status: native?.status ?? tests.status, ms: tests.ms + (native?.ms ?? 0), text: `${tests.text}\n${native?.text ?? ''}` };
+    writeFileSync(join(dir, 'native-proof.log'), check.text);
+  } else {
+    check = run('node', ['check.mjs'], dir, `${name}: check`);
+  }
   console.log(check.text.trim().split('\n').slice(-12).join('\n'));
   result.check = { exit: check.status, ms: check.ms, tail: check.text.trim().split('\n').slice(-8) };
   if (check.status !== 0) failures.push(`${name}: check failed:\n${check.text.split('\n').slice(-25).join('\n')}`);

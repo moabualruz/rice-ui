@@ -165,7 +165,14 @@ try {
       );
       const button = page.getByRole('button', { name: 'Save changes' });
       await button.waitFor();
-      assert.equal(await button.evaluate((element) => getComputedStyle(element).display), 'inline-flex', 'extracted StyleX CSS did not style the component');
+      assert.deepEqual(
+        await button.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return { display: style.display, alignItems: style.alignItems, minHeight: style.minHeight };
+        }),
+        { display: 'flex', alignItems: 'center', minHeight: '34px' },
+        'extracted StyleX CSS did not style the grid item',
+      );
       assert.equal(await page.evaluate(() => JSON.parse(document.querySelector('main').dataset.fixture).client), 'function');
       await button.click();
       assert.equal(await page.getByRole('status').textContent(), 'Saved 1 times');

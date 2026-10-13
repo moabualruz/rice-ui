@@ -7,7 +7,7 @@ Do not substitute 0.3.0, `latest`, a workspace link or a prerelease to make inst
 
 ## Configure and build
 
-Use Node 24, npm 11+, Rust 1.88+ and the Tauri prerequisites for your OS. Once 0.4.0 is published,
+Use Node 24, npm 11+, Rust 1.90+ and the Tauri prerequisites for your OS. Once 0.4.0 is published,
 use your authenticated private npm registry or the same verified private Release tarballs. Keep npm
 credentials in user configuration or process input, never this directory. Generate and retain the
 product's `package-lock.json` and `src-tauri/Cargo.lock` before release builds; use `npm ci` and locked
@@ -51,6 +51,13 @@ its 120-second total limit, 5-second request limits, 8192-byte request cap and s
 Discovery/exchange fetches use a 15-second deadline, configured origins only and reject redirects.
 Production HTTP issuers are not supported by this template.
 
+ID-token claims are trusted only as the response to the direct HTTPS token exchange with the
+configured issuer's token endpoint, bound to the authorization code, PKCE, state and nonce. The
+client validates expected issuer, audience, expiry and nonce but does not fetch JWKS or verify the
+ID-token signature. Decoded claims are for display/session presentation, not permission or role
+decisions. The product server must independently authenticate the access token and authorize every
+protected operation; never authorize a request from a displayed ID-token claim.
+
 `src/auth.ts` exports the core session wired to the copied UI13 OS store: macOS Keychain, Windows
 Credential Manager, and Linux Secret Service (a 5-second bounded D-Bus operation). Linux needs an
 available unlocked Secret Service; failures remain closed, with no file or web-storage fallback.
@@ -78,6 +85,9 @@ updater permissions. Public key and endpoint configuration alone never enables u
 ## Dependencies
 
 Direct dependencies use Apache-2.0 or MIT: Rice UI, React, Tauri and its plugins, keyring,
-secret-service, Tokio, serde, serde_json, Vite, TypeScript and React type definitions. Generate the
+oo7, zbus, the Apple security/core-foundation crates, Tokio, serde, serde_json, Vite, TypeScript and React type definitions.
+Linux exact-pins oo7's unstable D-Bus API; upgrade only after its fake-provider and private
+Secret Service interoperability proofs pass. Store mutations dismiss returned prompt objects
+without invoking them; macOS operations disable interaction and reject locked keychains. Generate the
 product's dependency lockfiles and SBOM/license inventory with release tooling; this template does
 not certify a resolved transitive graph or native build.

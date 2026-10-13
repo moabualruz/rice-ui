@@ -372,8 +372,21 @@ jobs:
           set -euo pipefail
           cd packages/web
           npx playwright install chromium
-      - name: Consumer fixtures from the tarballs (web, Expo 57, Node)
+      - name: Consumer fixtures from the tarballs (web, Expo 57, Node, Go embed)
         shell: bash
         env:
           RICE_UI_PACK_DIR: ${{ github.workspace }}/.pack
         run: node scripts/fixtures.mjs
+      - name: Vendored Tauri template Linux Release binary from the tarballs
+        shell: bash
+        env:
+          RICE_UI_PACK_DIR: ${{ github.workspace }}/.pack
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          printf 'runner=%s\n' "$RUNNER_NAME"
+          df -h "$GITHUB_WORKSPACE"
+          rustc --version
+          pkg-config --modversion webkit2gtk-4.1
+          node scripts/fixtures.mjs --only tauri
+          file .pack/fixtures/tauri/src-tauri/target/release/replace-me-desktop

@@ -4,7 +4,7 @@ version = "0.0.1"
 description = "Standalone Rice product desktop shell"
 license = "Apache-2.0"
 edition = "2021"
-rust-version = "1.88"
+rust-version = "1.90"
 
 [workspace]
 
@@ -23,8 +23,17 @@ serde = { version = "=1.0.228", features = ["derive"] }
 serde_json = "=1.0.154"
 tokio = { version = "=1.53.2", features = ["time", "rt", "macros", "net", "io-util"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "=3.7.0"
+security-framework-sys = "=2.17.0"
+core-foundation = "=0.10.1"
+
 [target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
 keyring = { version = "=4.2.0", default-features = false, features = ["v1"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-secret-service = { version = "=5.2.0", default-features = false, features = ["rt-tokio-crypto-rust"] }
+oo7 = { version = "=0.5.0", default-features = false, features = ["tokio", "native_crypto", "unstable"] }
+zbus = { version = "=5.19.0", default-features = false, features = ["tokio"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+zbus = { version = "=5.19.0", default-features = false, features = ["tokio", "p2p"] }

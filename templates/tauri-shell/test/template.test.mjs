@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { lstat, readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { requireConnection } from '../src/product.ts';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const pkg = JSON.parse(await read('package.json'));
@@ -8,14 +9,24 @@ const tauri = JSON.parse(await read('src-tauri/tauri.conf.json'));
 const capability = JSON.parse(await read('src-tauri/capabilities/default.json'));
 const cargo = await read('src-tauri/Cargo.toml');
 
-test('standalone packages use exact next-wave and platform pins', () => {
-  for (const name of ['core', 'tokens', 'web']) {
-    assert.equal(pkg.dependencies[`@moabualruz/rice-ui-${name}`], '0.4.0');
+test('standalone packages use exact next-wave and platform pins', async () => {
+  const riceNames = ['core', 'tokens', 'web'].map((name) => `@moabualruz/rice-ui-${name}`);
+  for (const name of riceNames) {
+    const version = pkg.dependencies[name];
+    if (version.startsWith('file:')) {
+      assert.ok(version.endsWith(`/${name.replace('@moabualruz/', 'moabualruz-')}-0.4.0.tgz`));
+      const installed = new URL(`../node_modules/${name}/`, import.meta.url);
+      assert.equal((await lstat(installed)).isSymbolicLink(), false);
+      assert.equal(JSON.parse(await readFile(new URL('package.json', installed), 'utf8')).version, '0.4.0');
+    } else {
+      assert.equal(version, '0.4.0');
+    }
   }
   assert.equal(pkg.dependencies.react, '19.2.3');
   assert.equal(pkg.dependencies['react-dom'], '19.2.3');
   assert.equal(pkg.dependencies['@tauri-apps/api'], '2.12.3');
-  for (const version of Object.values({ ...pkg.dependencies, ...pkg.devDependencies })) {
+  for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
+    if (riceNames.includes(name) && version.startsWith('file:')) continue;
     assert.match(version, /^\d+\.\d+\.\d+$/);
   }
   assert.ok(!pkg.workspaces);
@@ -24,20 +35,44 @@ test('standalone packages use exact next-wave and platform pins', () => {
   assert.doesNotMatch(cargo, /(?:path|workspace)\s*=/);
 });
 
-test('production CSP permits only local assets and IPC', () => {
-  const directives = new Map(
-    tauri.app.security.csp.split(';').map((part) => {
-      const [name, ...values] = part.trim().split(/\s+/);
-      return [name, values];
-    }),
-  );
-  assert.deepEqual(directives.get('script-src'), ["'self'"]);
-  assert.deepEqual(directives.get('style-src'), ["'self'"]);
-  assert.deepEqual(directives.get('connect-src'), ['ipc:', 'http://ipc.localhost']);
-  for (const directive of ['object-src', 'base-uri', 'frame-src', 'frame-ancestors', 'form-action']) {
-    assert.deepEqual(directives.get(directive), ["'none'"]);
+function assertCsp(csp, origins) {
+  const entries = csp
+    .split(';')
+    .filter((part) => part.trim())
+    .map((part) => part.trim().split(/\s+/));
+  const directives = new Map(entries.map(([name, ...values]) => [name, values]));
+  assert.equal(directives.size, entries.length, 'duplicate CSP directive');
+  const expected = new Map([
+    ...['default-src', 'script-src', 'style-src', 'font-src', 'img-src'].map((name) => [name, ["'self'"]]),
+    ['connect-src', ['ipc:', 'http://ipc.localhost', ...origins]],
+    ...['object-src', 'base-uri', 'frame-src', 'frame-ancestors', 'form-action'].map((name) => [name, ["'none'"]]),
+  ]);
+  assert.deepEqual([...directives.keys()].sort(), [...expected.keys()].sort());
+  for (const [name, values] of expected) assert.deepEqual([...directives.get(name)].sort(), [...values].sort(), name);
+}
+
+const defaultCsp =
+  "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'none'";
+
+test('default CSP permits only local assets and IPC', () => {
+  assertCsp(defaultCsp, []);
+});
+
+test('adopted CSP permits only local assets, IPC and exact configured HTTPS origins', async () => {
+  const product = JSON.parse(await read('product.config.json'));
+  const origins = product.server.enabled || product.oidc.enabled ? requireConnection(product).origins : [];
+  assertCsp(tauri.app.security.csp, origins);
+});
+
+test('adopted CSP accepts exact origins and rejects broad, unsafe or mismatched sources', () => {
+  const origins = ['https://product.example', 'https://identity.example'];
+  const csp = defaultCsp.replace('connect-src ipc: http://ipc.localhost', `connect-src ipc: http://ipc.localhost ${origins.join(' ')}`);
+  assertCsp(csp, origins);
+  for (const source of ['https:', '*', 'https://*.example', 'https://unexpected.example', "'unsafe-inline'", "'unsafe-eval'"]) {
+    assert.throws(() => assertCsp(`${csp}; connect-src ${source}`, origins));
+    assert.throws(() => assertCsp(csp.replace('https://product.example', source), origins));
   }
-  assert.doesNotMatch(tauri.app.security.csp, /unsafe-|https:|\*/);
+  assert.throws(() => assertCsp(defaultCsp, origins));
 });
 
 test('local main window has only owned auth commands', () => {
