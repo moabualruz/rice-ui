@@ -8,17 +8,22 @@ import { build } from 'esbuild';
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(here, '../../../packages/web/storybook-static');
 mkdirSync(dist, { recursive: true });
-await build({
-  entryPoints: [join(here, '../probe/probe.ts')],
-  bundle: true,
-  format: 'iife',
-  target: 'es2022',
-  platform: 'browser',
-  outfile: join(dist, 'probe.js'),
-  logLevel: 'info',
-});
-writeFileSync(
-  join(dist, 'probe.html'),
-  '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>probe</title></head><body><pre id="out" style="font:16px monospace;white-space:pre-wrap">probe running</pre><script src="probe.js"></script></body></html>\n',
-);
+for (const [name, source] of [
+  ['probe', 'probe'],
+  ['auth-probe', 'auth'],
+]) {
+  await build({
+    entryPoints: [join(here, `../probe/${source}.ts`)],
+    bundle: true,
+    format: 'iife',
+    target: 'es2022',
+    platform: 'browser',
+    outfile: join(dist, `${name}.js`),
+    logLevel: 'info',
+  });
+  writeFileSync(
+    join(dist, `${name}.html`),
+    `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>${name}</title></head><body><pre id="out" style="font:16px monospace;white-space:pre-wrap">probe running</pre><script src="${name}.js"></script></body></html>\n`,
+  );
+}
 console.log(`probe written to ${dist}`);
