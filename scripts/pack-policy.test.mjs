@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { phases } from './gate.mjs';
 
 // Policy of ticket rice-ui-v1/06: no provenance anywhere, and the CI `pack` job on the pool never writes to a
 // registry, never uploads an Actions artifact and holds no credential.
@@ -44,9 +45,15 @@ test('the pack job runs on the pool and has no credential, no artifact upload an
   assert.match(block, /runs-on: \[self-hosted, linux, x64, generic\]/);
   assert.doesNotMatch(block, /upload-artifact/);
   assert.doesNotMatch(block, /NODE_AUTH_TOKEN|NPM_TOKEN|secrets\.|_authToken/);
-  assert.match(block, /node scripts\/pack-check\.mjs/);
-  assert.match(block, /node scripts\/fixtures\.mjs/);
-  for (const line of block.split('\n').filter((l) => /npm publish/.test(l))) assert.match(line, /--dry-run/, line);
+  assert.match(block, /run: npm run gate -- --phase pack/);
+  for (const script of ['scripts/pack-check.mjs', 'scripts/fixtures.mjs'])
+    assert.ok(
+      phases.pack.some(([command, args]) => command === 'node' && args.length === 1 && args[0] === script),
+      `canonical pack phase must execute ${script}`,
+    );
+  const commands = phases.pack.map(([command, args]) => `${command} ${args.join(' ')}`);
+  assert.doesNotMatch(commands.join('\n'), /NODE_AUTH_TOKEN|NPM_TOKEN|secrets\.|_authToken|upload-artifact/);
+  for (const line of [...block.split('\n'), ...commands].filter((l) => /npm publish/.test(l))) assert.match(line, /--dry-run/, line);
 });
 
 test('the only npm publish in the packing script is a dry run', () => {
