@@ -23,7 +23,7 @@ test('memory tokens stay in memory and session transitions publish stable snapsh
   const session = createSession({ store, onStateChange: changes });
   const listener = vi.fn();
   const detach = session.subscribe(listener);
-  expect(session.getSnapshot()).toEqual({ state: 'anonymous', revision: 0 });
+  expect(session.getSnapshot()).toEqual({ state: 'anonymous', revision: 0, epoch: 0 });
   expect(session.getSnapshot()).toBe(session.getSnapshot());
   expect(await session.getToken()).toBeNull();
   await session.authenticate('fixture-token');

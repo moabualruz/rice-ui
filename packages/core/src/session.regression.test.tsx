@@ -82,6 +82,57 @@ test('a late 401 from before logout never invokes refresh or restores the sessio
   expect(await store.get()).toBeNull();
 });
 
+test('a staggered old-token 401 retries with the token refreshed by another request', async () => {
+  const refresh = vi.fn(() => 'public-refreshed');
+  const session = createSession({ store: createMemoryTokenStore(), refresh });
+  await session.authenticate('public-old');
+  let finish!: (response: Response) => void;
+  const fetch = vi
+    .fn()
+    .mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    )
+    .mockResolvedValueOnce(json(denied, 401))
+    .mockImplementation(async () => json({ value: 'recovered' }));
+  const client = createProductClient<Paths>({ baseUrl: 'https://product.test', session, fetch });
+  const slow = client.GET('/items');
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+  const fast = await client.GET('/items');
+  expect(fast.response.status).toBe(200);
+  finish(json(denied, 401));
+  expect((await slow).response.status).toBe(200);
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(fetch).toHaveBeenCalledTimes(4);
+  expect(fetch.mock.calls[3]?.[0].headers.get('Authorization')).toBe('Bearer public-refreshed');
+  expect(session.getSnapshot().state).toBe('authenticated');
+});
+
+test('an old-token 401 cannot retry as a newly authenticated identity', async () => {
+  const refresh = vi.fn(() => 'public-refreshed');
+  const session = createSession({ store: createMemoryTokenStore(), refresh });
+  await session.authenticate('public-user-a');
+  let finish!: (response: Response) => void;
+  const fetch = vi.fn(
+    () =>
+      new Promise<Response>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const client = createProductClient<Paths>({ baseUrl: 'https://product.test', session, fetch });
+  const request = client.GET('/items');
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+  await session.authenticate('public-user-b');
+  finish(json(denied, 401));
+  expect((await request).response.status).toBe(401);
+  expect(refresh).not.toHaveBeenCalled();
+  expect(fetch).toHaveBeenCalledOnce();
+  expect(session.getSnapshot().state).toBe('authenticated');
+  expect(await session.getToken()).toBe('public-user-b');
+});
+
 test('403 headers fail closed before an unfinished error body is read', async () => {
   const store = createMemoryTokenStore();
   const session = createSession({ store });

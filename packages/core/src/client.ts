@@ -75,13 +75,14 @@ export function createProductClient<Paths extends object>(options: ProductClient
     fetch: async (request) => {
       const spare = session || onUnauthorized ? request.clone() : undefined;
       let revision = session?.getSnapshot().revision;
+      const epoch = session?.getSnapshot().epoch;
       const tokens = [await authorize(request)];
       let response = await send(request);
       if (response.status === 401 && spare) {
         const retry = session
-          ? session.getSnapshot().revision === revision && session.getSnapshot().state === 'authenticated' && (await session.refresh())
+          ? session.getSnapshot().epoch === epoch && session.getSnapshot().state === 'authenticated' && (session.getSnapshot().revision !== revision || (await session.refresh()))
           : (await onUnauthorized?.()) !== false;
-        if (retry) {
+        if (retry && (!session || (session.getSnapshot().epoch === epoch && session.getSnapshot().state === 'authenticated'))) {
           revision = session?.getSnapshot().revision;
           tokens.push(await authorize(spare));
           response = await send(spare);

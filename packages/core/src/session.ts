@@ -6,7 +6,7 @@ export type TokenStore = {
 
 export type SessionState = 'anonymous' | 'authenticated' | 'expired' | 'revoked' | 'denied';
 export type SessionFailure = { status: number; body: unknown; message?: string };
-export type SessionSnapshot = { state: SessionState; revision: number; failure?: SessionFailure };
+export type SessionSnapshot = { state: SessionState; revision: number; epoch: number; failure?: SessionFailure };
 export type SessionOptions = {
   store: TokenStore;
   refresh?: () => string | null | Promise<string | null>;
@@ -51,13 +51,13 @@ export function createMemoryTokenStore(): TokenStore {
 }
 
 export function createSession(options: SessionOptions): Session {
-  let snapshot: SessionSnapshot = { state: 'anonymous', revision: 0 };
+  let snapshot: SessionSnapshot = { state: 'anonymous', revision: 0, epoch: 0 };
   const listeners = new Set<() => void>();
   let queue: Promise<unknown> = Promise.resolve();
   let refreshing: Promise<boolean> | undefined;
   const cookieOrigin = options.cookie ? new URL(options.cookie.origin).origin : undefined;
-  const publish = (state: SessionState, failure?: SessionFailure) => {
-    snapshot = { state, revision: snapshot.revision + 1, ...(failure ? { failure } : {}) };
+  const publish = (state: SessionState, failure?: SessionFailure, refreshed = false) => {
+    snapshot = { state, revision: snapshot.revision + 1, epoch: snapshot.epoch + (refreshed ? 0 : 1), ...(failure ? { failure } : {}) };
     for (const listener of listeners) listener();
     options.onStateChange?.(snapshot);
   };
@@ -108,8 +108,10 @@ export function createSession(options: SessionOptions): Session {
         try {
           const token = await options.refresh?.();
           if (!token || revision !== snapshot.revision) return false;
-          await session.authenticate(token);
-          return snapshot.state === 'authenticated' && !sessionBlocked(session);
+          await storage(() => options.store.set(token));
+          if (revision !== snapshot.revision) return false;
+          publish('authenticated', undefined, true);
+          return true;
         } catch {
           return false;
         }

@@ -3,7 +3,7 @@ import { type DependencyList, useEffect, useRef, useState, useSyncExternalStore 
 import { ApiError, type ApiErrorObject } from './client.js';
 import { type Session, type SessionSnapshot, sessionBlocked } from './session.js';
 
-const noSession: SessionSnapshot = { state: 'anonymous', revision: 0 };
+const noSession: SessionSnapshot = { state: 'anonymous', revision: 0, epoch: 0 };
 const noSubscription = () => () => undefined;
 const noSnapshot = () => noSession;
 
