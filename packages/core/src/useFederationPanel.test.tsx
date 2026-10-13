@@ -96,6 +96,26 @@ test('a product works alone, preserving local references and saying no sibling i
   expect(result.current.rows).toHaveLength(3);
 });
 
+test('replacing a session at the same epoch immediately redacts local details until a new record binds', async () => {
+  const first = createSession({ store: createMemoryTokenStore() });
+  const replacement = createSession({ store: createMemoryTokenStore() });
+  await first.authenticate('first-disposable-fixture');
+  await replacement.authenticate('replacement-disposable-fixture');
+  expect(first.getSnapshot().epoch).toBe(replacement.getSnapshot().epoch);
+  const { result, rerender } = renderHook(({ session, local }) => useFederationPanel({ ...options, local, session }), {
+    initialProps: { session: first, local: panel },
+  });
+  expect(result.current.rows).toHaveLength(3);
+  rerender({ session: replacement, local: panel });
+  expect(result.current.rows).toHaveLength(1);
+  expect(result.current.rows[0]?.state).toBe('denied');
+  expect(JSON.stringify(result.current)).not.toContain('rpt-5521');
+  expect(JSON.stringify(result.current)).not.toContain('sha256:');
+  expect(result.current.rows.every((row) => !row.link)).toBe(true);
+  rerender({ session: replacement, local: { ...panel } });
+  expect(result.current.rows).toHaveLength(3);
+});
+
 test('revoking the session hides cached local details and does not fetch or reauthenticate', async () => {
   const session = createSession({ store: createMemoryTokenStore() });
   await session.authenticate('disposable-fixture');

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
@@ -107,6 +108,7 @@ export function sanitizeDesktopReport(value, fixtureSha, origins) {
     'cookieSessionStatus',
     'cookieDenied',
     'unlistedReadable',
+    'unlistedBrowserAttemptObserved',
     'unlistedOriginDenied',
   ]);
   if (!Array.isArray(row.cases) || row.cases.length > CASES.length) fail();
@@ -125,6 +127,7 @@ export function sanitizeDesktopReport(value, fixtureSha, origins) {
     cookieSessionStatus: member(row.cookieSessionStatus, [0, 403]),
     cookieDenied: bool(row.cookieDenied),
     unlistedReadable: bool(row.unlistedReadable),
+    unlistedBrowserAttemptObserved: bool(row.unlistedBrowserAttemptObserved),
     unlistedOriginDenied: bool(row.unlistedOriginDenied),
   };
   if (report.cases.some((item, index) => item.name !== CASES[index])) fail();
@@ -137,6 +140,7 @@ export function sanitizeDesktopReport(value, fixtureSha, origins) {
       report.cookieSessionStatus !== 403 ||
       !report.cookieDenied ||
       report.unlistedReadable ||
+      !report.unlistedBrowserAttemptObserved ||
       !report.unlistedOriginDenied)
   )
     fail();
@@ -157,7 +161,53 @@ export async function fixtureFromStdin(input) {
     clearTimeout(timeout);
   }
 }
-export function reportServer({ token, fixtureSha, outDir, targetIds = {}, origins = [] }) {
+export function unlistedFixtureProxy(upstreamUrl) {
+  const upstream = new URL(upstreamUrl);
+  if (upstream.protocol !== 'http:' || upstream.hostname !== '127.0.0.1' || upstream.pathname !== '/' || upstream.search || upstream.hash || upstream.username || upstream.password)
+    throw new Error('unlisted-upstream-contract');
+  const attempts = new Map();
+  const begin = (origin) => {
+    if (attempts.size >= 8) throw new Error('unlisted-attempt-limit');
+    const id = randomUUID();
+    attempts.set(id, { origin, browserAttemptObserved: false, originDenied: false });
+    return id;
+  };
+  const observed = (id, origin) => {
+    const attempt = attempts.get(id);
+    if (!attempt || attempt.origin !== origin) return { browserAttemptObserved: false, originDenied: false };
+    return { browserAttemptObserved: attempt.browserAttemptObserved, originDenied: attempt.originDenied };
+  };
+  const server = createServer(async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store');
+    const id = request.url?.match(/^\/probe\/bearer\/poll\/([a-f0-9-]{36})$/u)?.[1];
+    const attempt = attempts.get(id);
+    if (!attempt || request.headers.origin !== attempt.origin || !['GET', 'OPTIONS'].includes(request.method)) {
+      response.writeHead(404).end();
+      return;
+    }
+    attempt.browserAttemptObserved = true;
+    try {
+      const headers = Object.fromEntries(Object.entries(request.headers).filter(([key]) => !['host', 'connection', 'content-length'].includes(key)));
+      const denied = await fetch(new URL('/probe/bearer/poll', upstream), { method: request.method, headers, redirect: 'error', signal: AbortSignal.timeout(3000) });
+      const body = await denied.text();
+      if (Buffer.byteLength(body) > 4096) throw new Error('unlisted-response-size');
+      const error = JSON.parse(body);
+      attempt.originDenied ||= denied.status === 403 && error.class === 'denied' && error.code === 'origin-denied';
+      for (const key of ['content-type', 'access-control-allow-origin', 'access-control-allow-methods', 'access-control-allow-headers', 'vary']) {
+        const value = denied.headers.get(key);
+        if (value) response.setHeader(key, value);
+      }
+      response.writeHead(denied.status).end(body);
+    } catch {
+      response.writeHead(503).end();
+    }
+  });
+  server.requestTimeout = 5000;
+  server.headersTimeout = 5000;
+  server.timeout = 5000;
+  return { server, begin, observed };
+}
+export function reportServer({ token, fixtureSha, outDir, targetIds = {}, origins = [], unlisted }) {
   if (!token || !/^[a-f0-9]{40}$/.test(fixtureSha)) throw new Error('fixture-input-contract');
   const server = createServer(async (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
@@ -189,20 +239,24 @@ export function reportServer({ token, fixtureSha, outDir, targetIds = {}, origin
         return;
       }
     }
-    if (origin && request.method === 'GET' && request.url === '/unlisted-observed') {
+    if (origin && request.method === 'GET' && request.url === '/unlisted-start') {
       try {
-        const upstream = await fetch('http://127.0.0.1:8799/probe/bearer/poll', {
-          headers: { Authorization: `Bearer ${token}`, Origin: origin },
-          signal: AbortSignal.timeout(3000),
-        });
-        const status = upstream.status;
-        if (status !== 403) throw new Error('probe-unlisted-status');
-        const denied = await upstream.json();
+        const id = unlisted.begin(origin);
         response.setHeader('Content-Type', 'application/json');
-        response.end(JSON.stringify({ observed: denied.class === 'denied' && denied.code === 'origin-denied' }));
+        response.end(JSON.stringify({ id }));
       } catch {
         response.writeHead(503).end();
       }
+      return;
+    }
+    const attemptId = request.url?.match(/^\/unlisted-observed\/([a-f0-9-]{36})$/u)?.[1];
+    if (origin && request.method === 'GET' && attemptId) {
+      if (!unlisted) {
+        response.writeHead(503).end();
+        return;
+      }
+      response.setHeader('Content-Type', 'application/json');
+      response.end(JSON.stringify(unlisted.observed(attemptId, origin)));
       return;
     }
     if (request.method === 'GET' && request.url === '/health') {

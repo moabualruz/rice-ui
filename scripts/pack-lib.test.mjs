@@ -16,6 +16,7 @@ const good = [
   'dist/types/index.d.ts',
   'dist/types/ui/Button.d.ts',
   'src/manifest/components.json',
+  'src/ui/media.stylex.ts',
 ];
 
 test('glob: * stays inside a segment, ** crosses segments', () => {
@@ -53,6 +54,17 @@ test('a missing required file (NOTICE, the third-party manifest) is flagged', ()
     web,
   );
   assert.deepEqual(problems, ['web: required file missing from the tarball: NOTICE', 'web: required file missing from the tarball: THIRD-PARTY-LICENSES.txt']);
+});
+
+test('the consumer media source export is required in the tarball', () => {
+  assert.deepEqual(
+    checkFileList(
+      'web',
+      good.filter((file) => file !== 'src/ui/media.stylex.ts'),
+      web,
+    ),
+    ['web: required file missing from the tarball: src/ui/media.stylex.ts'],
+  );
 });
 
 test('a package without an allow-list entry fails closed', () => {

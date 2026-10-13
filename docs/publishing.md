@@ -34,6 +34,20 @@ node scripts/set-version.mjs --check        # verify lockstep
 npm run test:scripts                  # includes the guard, lockstep, allow-list and policy tests
 ```
 
+On npm 12, `allow-remote` defaults to `none`, which can refuse integrity-pinned Nexus tarball URLs in
+`package-lock.json` with `EALLOWREMOTE`. For this local gate, explicitly allow the locked tarball fetches
+in the command environment; do not change user or global npm configuration. Hosted runners use npm
+11.16 and do not need this compatibility setting. Registry/lockfile host alignment is tracked separately.
+For a Bash gate that captures output, `pipefail` must cover the outer pipeline so `tee` cannot hide a
+failed prerequisite:
+
+```sh
+set -o pipefail
+# npm 12 defaults allow-remote to none; retain the lockfile's sha512 integrity verification.
+export npm_config_allow_remote=all
+{ npm ci && npm run check:pins && npm run test:scripts && npm run check; } 2>&1 | tee gate.log
+```
+
 `RICE_UI_PACK_DIR` moves `.pack/` (default `<repo>/.pack`, gitignored, on the runner work disk). A RAM-backed
 directory (`/tmp`, `/dev/shm`, `/run`, `os.tmpdir()`) is refused. `pack-check` writes `pack-report.json` with the
 size, sha256, sha512, shasum, integrity and file list of each tarball and the dry-run, publint and attw results,

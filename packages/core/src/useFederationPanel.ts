@@ -155,9 +155,9 @@ export function useFederationPanel({ project, product, permissionEpoch, read, lo
   const blocked = sessionBlocked(session) || (!!session && snapshot.state !== 'authenticated');
   const [clock, setClock] = useState(Date.now);
   const evaluatedAt = now ?? clock;
-  const localBinding = useRef({ local, permissionEpoch, sessionEpoch: snapshot.epoch });
-  if (localBinding.current.local !== local) localBinding.current = { local, permissionEpoch, sessionEpoch: snapshot.epoch };
-  const localCurrent = localBinding.current.permissionEpoch === permissionEpoch && localBinding.current.sessionEpoch === snapshot.epoch;
+  const localBinding = useRef({ local, permissionEpoch, session, sessionEpoch: snapshot.epoch });
+  if (localBinding.current.local !== local) localBinding.current = { local, permissionEpoch, session, sessionEpoch: snapshot.epoch };
+  const localCurrent = localBinding.current.permissionEpoch === permissionEpoch && localBinding.current.session === session && localBinding.current.sessionEpoch === snapshot.epoch;
   const load = useLoad(
     () => (read && !blocked ? loadFederationPanel(read, project, permissionEpoch) : undefined),
     [read, project, permissionEpoch, ...reload],

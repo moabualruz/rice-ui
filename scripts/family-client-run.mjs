@@ -8,7 +8,7 @@ import { basename, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { reportServer } from './family-client-report.mjs';
+import { reportServer, unlistedFixtureProxy } from './family-client-report.mjs';
 
 export const FIXTURE_TARGET = '8a2eee1f8da8fcf20c9689deab0dade7b7788a49';
 const ORIGINS = ['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost'];
@@ -149,7 +149,7 @@ export async function runFamilyClient({ contracts, outDir, platform, device, tim
   assert.equal(execFileSync('git', ['-C', contracts, 'rev-parse', `${FIXTURE_TARGET}^{commit}`], { encoding: 'utf8' }).trim(), FIXTURE_TARGET);
   const reportPath = join(outDir, `${platform}.json`);
   await assert.rejects(access(reportPath), { code: 'ENOENT' });
-  for (const port of [8798, 8799, 18798]) await availablePort(port);
+  for (const port of [8798, 8799, 18798, 18899]) await availablePort(port);
   const source = join(outDir, 'fixture-source');
   const goTmp = join(outDir, 'go-tmp');
   await mkdir(source);
@@ -180,6 +180,7 @@ export async function runFamilyClient({ contracts, outDir, platform, device, tim
   };
   let allowed;
   let denied;
+  let unlisted;
   let reports;
   let driver;
   let driverOutput = '';
@@ -188,8 +189,11 @@ export async function runFamilyClient({ contracts, outDir, platform, device, tim
   };
   try {
     allowed = await fixture(binary, source, token, 8798, ORIGINS);
-    denied = await fixture(binary, source, token, 8799, []);
-    reports = reportServer({ token, fixtureSha: FIXTURE_TARGET, outDir, origins: ORIGINS, targetIds: NATIVE_DEVICES });
+    denied = await fixture(binary, source, token, 18899, []);
+    unlisted = unlistedFixtureProxy('http://127.0.0.1:18899');
+    unlisted.server.listen(8799, '127.0.0.1');
+    await once(unlisted.server, 'listening');
+    reports = reportServer({ token, fixtureSha: FIXTURE_TARGET, outDir, origins: ORIGINS, targetIds: NATIVE_DEVICES, unlisted });
     reports.listen(18798, '127.0.0.1');
     await once(reports, 'listening');
     operation.phase = 'driver';
@@ -215,6 +219,11 @@ export async function runFamilyClient({ contracts, outDir, platform, device, tim
     let cleaned = true;
     for (const close of [
       () => stop(driver, true),
+      async () => {
+        if (!unlisted) return;
+        unlisted.server.closeAllConnections();
+        await new Promise((resolveClose, reject) => unlisted.server.close((error) => (error ? reject(error) : resolveClose())));
+      },
       () => stop(denied),
       () => stop(allowed),
       async () => {

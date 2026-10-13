@@ -51,6 +51,7 @@ async function main() {
     cookieSessionStatus: 0,
     cookieDenied: false,
     unlistedReadable: false,
+    unlistedBrowserAttemptObserved: false,
     unlistedOriginDenied: false,
   };
   const store = createTauriTokenStore(invoke, `family-client-${crypto.randomUUID()}`);
@@ -122,17 +123,30 @@ async function main() {
     const cookie = await probe.subscribe({ baseUrl, mode: 'cookie' });
     results.cookieDenied = cookie.ids.length === 0 && cookie.error?.class === 'denied' && !cookie.error.retry.retryable && cookie.opens === 1;
     results.phase = 'unlisted';
+    const started = await fetch(`${reportsUrl}/unlisted-start`, { signal: AbortSignal.timeout(3000) });
+    if (started.status !== 200) throw new Error('probe-unlisted-start');
+    const { id } = (await started.json()) as { id: string };
+    if (!/^[a-f0-9-]{36}$/u.test(id)) throw new Error('probe-unlisted-attempt');
     try {
-      const response = await fetch('http://127.0.0.1:8799/probe/bearer/poll', { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(3000) });
+      const response = await fetch(`http://127.0.0.1:8799/probe/bearer/poll/${id}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(3000) });
       await response.text();
       results.unlistedReadable = true;
     } catch {
       results.unlistedReadable = false;
     }
-    const observed = await fetch(`${reportsUrl}/unlisted-observed`, { signal: AbortSignal.timeout(3000) });
+    const observed = await fetch(`${reportsUrl}/unlisted-observed/${id}`, { signal: AbortSignal.timeout(3000) });
     if (observed.status !== 200) throw new Error('probe-unlisted-observation');
-    results.unlistedOriginDenied = ((await observed.json()) as { observed: boolean }).observed === true;
-    results.ok = results.cases.length === names.length && results.cookieSessionStatus === 403 && results.cookieDenied && !results.unlistedReadable && results.unlistedOriginDenied;
+    const observation = (await observed.json()) as { browserAttemptObserved: boolean; originDenied: boolean };
+    results.unlistedBrowserAttemptObserved = observation.browserAttemptObserved === true;
+    results.unlistedOriginDenied = observation.originDenied === true;
+    if (!results.unlistedBrowserAttemptObserved) throw new Error('probe-unlisted-setup-no-request');
+    results.ok =
+      results.cases.length === names.length &&
+      results.cookieSessionStatus === 403 &&
+      results.cookieDenied &&
+      !results.unlistedReadable &&
+      results.unlistedBrowserAttemptObserved &&
+      results.unlistedOriginDenied;
   } catch {
     results.ok = false;
   } finally {
