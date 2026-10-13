@@ -5,9 +5,15 @@
 // caching of reads.
 import createClient, { type Client } from 'openapi-fetch';
 
+import type { Session } from './session.js';
+
+const responseTokens = new WeakMap<Response, string[]>();
+const safeMessage = (message: string, tokens: string[]) => tokens.reduce((text, token) => (token ? text.split(token).join('[redacted]') : text), message);
+
 type Token = string | null | undefined;
 
 export type ProductClientOptions = {
+  session?: Session;
   // baseUrl is the API origin. It defaults to the page origin (same-origin web); native and Tauri pass the
   // product's server URL. The client builds a Request, which needs an absolute URL outside a browser.
   baseUrl?: string;
@@ -43,31 +49,56 @@ export function bypassCache(url: string, origin: string | undefined = globalThis
 
 // createProductClient is the openapi-fetch client over a product's generated paths.
 export function createProductClient<Paths extends object>(options: ProductClientOptions = {}): Client<Paths> {
-  const { getToken, onUnauthorized, timeoutMs, fetch: custom } = options;
+  const { session, getToken, onUnauthorized, timeoutMs, fetch: custom } = options;
+  if (session && (getToken || onUnauthorized)) throw new TypeError('session owns getToken and onUnauthorized');
 
   async function send(request: Request): Promise<Response> {
     const init: RequestInit = {};
     if (request.method === 'GET' && bypassCache(request.url)) init.cache = 'no-store';
+    if (session?.credentials) init.credentials = session.credentials;
     if (timeoutMs !== undefined) init.signal = AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]);
     return (custom ?? globalThis.fetch)(request, Object.keys(init).length > 0 ? init : undefined);
   }
 
   async function authorize(request: Request) {
-    const token = getToken ? await getToken() : undefined;
-    if (token) request.headers.set('Authorization', `Bearer ${token}`);
+    if (session) await session.authorize(request);
+    else {
+      const token = await getToken?.();
+      if (getToken) request.headers.delete('Authorization');
+      if (token) request.headers.set('Authorization', `Bearer ${token}`);
+    }
+    return request.headers.get('Authorization')?.replace(/^Bearer /, '') ?? '';
   }
 
   return createClient<Paths>({
     baseUrl: options.baseUrl ?? globalThis.location?.origin ?? '',
     fetch: async (request) => {
-      // The body of a request can be read once, so keep a spare for the single retry.
-      const spare = onUnauthorized ? request.clone() : undefined;
-      await authorize(request);
-      const response = await send(request);
-      if (response.status !== 401 || !onUnauthorized || !spare) return response;
-      if ((await onUnauthorized()) === false) return response;
-      await authorize(spare);
-      return send(spare);
+      const spare = session || onUnauthorized ? request.clone() : undefined;
+      let revision = session?.getSnapshot().revision;
+      const tokens = [await authorize(request)];
+      let response = await send(request);
+      if (response.status === 401 && spare) {
+        const retry = session
+          ? (session.getSnapshot().revision !== revision && session.getSnapshot().state === 'authenticated') || (await session.refresh())
+          : (await onUnauthorized?.()) !== false;
+        if (retry) {
+          revision = session?.getSnapshot().revision;
+          tokens.push(await authorize(spare));
+          response = await send(spare);
+        }
+      }
+      responseTokens.set(response, tokens);
+      if (session && (response.status === 401 || response.status === 403) && revision === session.getSnapshot().revision) {
+        const body: unknown = await response
+          .clone()
+          .json()
+          .catch(() => undefined);
+        const code = parseApiErrorObject(body)?.code ?? '';
+        const state = response.status === 403 ? 'denied' : code.includes('revoked') ? 'revoked' : 'expired';
+        const message = safeMessage(parseApiErrorObject(body)?.message ?? `request failed: ${response.status}`, tokens);
+        await session.invalidate(state, { status: response.status, body, message });
+      }
+      return response;
     },
   });
 }
@@ -211,7 +242,13 @@ export class ApiError extends Error {
 // success (204) has no data and returns undefined.
 export function unwrap<D>(result: { data?: D; error?: unknown; response: Response }): D {
   if (result.error !== undefined || !result.response.ok) {
-    throw new ApiError(result.response.status, result.error, undefined, parseRetryAfter(result.response.headers.get('Retry-After')));
+    const message = parseApiErrorObject(result.error)?.message ?? `request failed: ${result.response.status}`;
+    throw new ApiError(
+      result.response.status,
+      result.error,
+      safeMessage(message, responseTokens.get(result.response) ?? []),
+      parseRetryAfter(result.response.headers.get('Retry-After')),
+    );
   }
   return result.data as D;
 }

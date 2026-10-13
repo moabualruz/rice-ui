@@ -8,7 +8,8 @@
 // spec).
 import { createParser } from 'eventsource-parser';
 
-import { bypassCache, parseRetryAfter } from './client.js';
+import { bypassCache, parseApiErrorObject, parseRetryAfter } from './client.js';
+import { type Session, sessionBlocked } from './session.js';
 
 export type SseEvent = {
   // id is the last event id the server has set at or before this event, if any.
@@ -39,6 +40,7 @@ export type SseBackoff = {
 };
 
 export type SubscribeOptions = {
+  session?: Session;
   // getToken is awaited before every connection attempt, so a refreshed token is used on reconnect.
   getToken?: () => string | null | undefined | Promise<string | null | undefined>;
   // lastEventId starts the stream with a Last-Event-ID header, so the server replays what was missed.
@@ -100,6 +102,7 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
   let attemptController: AbortController | undefined;
   let wake: (() => void) | undefined;
   let closed = false;
+  let detachSession: (() => void) | undefined;
 
   const setState = (next: SseState, why?: SseFailure) => {
     if (state === next && !why) return;
@@ -111,13 +114,21 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
   const close = () => {
     if (closed) return;
     closed = true;
+    detachSession?.();
+    options.signal?.removeEventListener('abort', close);
     attemptController?.abort();
     wake?.();
     setState('closed');
   };
 
-  if (options.signal?.aborted) closed = true;
-  options.signal?.addEventListener('abort', close, { once: true });
+  if (options.session && options.getToken) throw new TypeError('session owns getToken');
+  if (options.signal?.aborted || sessionBlocked(options.session)) closed = true;
+  if (!closed) {
+    options.signal?.addEventListener('abort', close, { once: true });
+    detachSession = options.session?.subscribe(() => {
+      if (sessionBlocked(options.session) || options.session?.getSnapshot().state === 'anonymous') close();
+    });
+  }
 
   // sleep waits for the reconnect delay; close() wakes it at once.
   const sleep = (ms: number) =>
@@ -150,16 +161,29 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
       const headers: Record<string, string> = { Accept: 'text/event-stream', ...options.headers };
       if (token) headers.Authorization = `Bearer ${token}`;
       if (lastEventId !== undefined) headers['Last-Event-ID'] = lastEventId;
+      if (options.session) {
+        const request = new Request(url, { headers });
+        await options.session.authorize(request);
+        for (const key of Object.keys(headers)) delete headers[key];
+        for (const [key, value] of request.headers) headers[key] = value;
+      }
+      if (closed) return 'ended';
+      const revision = options.session?.getSnapshot().revision;
       arm();
       const response = await (custom ?? globalThis.fetch)(url, {
         method: 'GET',
         headers,
         signal: controller.signal,
         cache: bypassCache(url) ? 'no-store' : undefined,
-        credentials: options.credentials,
+        credentials: options.session?.credentials ?? options.credentials,
       });
       if (closed) return 'ended';
       if (response.status === 401 || response.status === 403) {
+        if (options.session && revision === options.session.getSnapshot().revision) {
+          const body: unknown = await response.json().catch(() => undefined);
+          const code = parseApiErrorObject(body)?.code ?? '';
+          await options.session.invalidate(response.status === 403 ? 'denied' : code.includes('revoked') ? 'revoked' : 'expired', { status: response.status, body });
+        }
         throw new TerminalError({
           reason: response.status === 401 ? 'unauthorized' : 'forbidden',
           status: response.status,
@@ -232,6 +256,8 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
         if (error instanceof TerminalError) {
           options.onError?.(error);
           setState('failed', error.failure);
+          detachSession?.();
+          options.signal?.removeEventListener('abort', close);
           return;
         }
         options.onError?.(error);

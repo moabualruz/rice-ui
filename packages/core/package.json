@@ -83,6 +83,7 @@
     "anser": "2.3.5",
     "diff": "9.0.0",
     "eventsource-parser": "4.1.1",
+    "oauth4webapi": "3.8.8",
     "openapi-fetch": "0.17.0"
   },
   "peerDependencies": {

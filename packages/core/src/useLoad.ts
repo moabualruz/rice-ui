@@ -1,11 +1,21 @@
-import { type DependencyList, useEffect, useRef, useState } from 'react';
+import { type DependencyList, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import type { ApiErrorObject } from './client.js';
+import { ApiError, type ApiErrorObject } from './client.js';
+import { type Session, type SessionSnapshot, sessionBlocked } from './session.js';
+
+const noSession: SessionSnapshot = { state: 'anonymous', revision: 0 };
+const noSubscription = () => () => undefined;
+const noSnapshot = () => noSession;
+
+export function useSessionSnapshot(session?: Session): SessionSnapshot {
+  return useSyncExternalStore(session?.subscribe ?? noSubscription, session?.getSnapshot ?? noSnapshot, session?.getSnapshot ?? noSnapshot);
+}
 
 const FIRST_RETRY_DELAY_MS = 500;
 const MAX_RETRY_DELAY_MS = 30_000;
 
 export type LoadOptions = {
+  session?: Session;
   // isRetryable decides whether a failure is worth an automatic retry with backoff. The default retries
   // network failures (TypeError) and errors carrying an HTTP status of 408, 429 or 5xx (see ApiError).
   isRetryable?: (error: unknown) => boolean;
@@ -68,8 +78,17 @@ export function isRetryableLoadError(error: unknown): boolean {
 // retried automatically with exponential backoff until it succeeds or the query changes; any other
 // failure stays in error until deps change. error is the failure as text (unchanged since 0.1.0); loadError is the
 // same failure as data (code, class, correlation id, retryable), null while there is none.
-export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyList, keep = false, queryDeps: DependencyList = deps, options: LoadOptions = {}) {
-  const { isRetryable = isRetryableLoadError, firstRetryDelayMs = FIRST_RETRY_DELAY_MS, maxRetryDelayMs = MAX_RETRY_DELAY_MS } = options;
+export function useLoad<T>(
+  load: () => Promise<T> | undefined,
+  deps: DependencyList,
+  keep = false,
+  queryDeps: DependencyList = deps,
+  options: LoadOptions = {},
+): { data: T | null; error: string | null; loadError: LoadError | null; stale?: boolean } {
+  const { session, isRetryable = isRetryableLoadError, firstRetryDelayMs = FIRST_RETRY_DELAY_MS, maxRetryDelayMs = MAX_RETRY_DELAY_MS } = options;
+  const snapshot = useSessionSnapshot(session);
+  const blocked = sessionBlocked(session);
+  const authenticatedRevision = snapshot.state === 'authenticated' ? snapshot.revision : -1;
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<LoadError | null>(null);
@@ -98,6 +117,11 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
       retryDelay.current = firstRetryDelayMs;
       setData(null);
     }
+    if (sessionBlocked(session)) {
+      clearTimeout(retryTimer.current);
+      return;
+    }
+    const requestSession = session?.getSnapshot().revision;
     const requestQuery = queryVersion.current;
     const n = ++asked.current;
     retryTimer.current = undefined;
@@ -108,7 +132,7 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
     if (!request) return;
     request
       .then((answer) => {
-        if (!mounted.current || requestQuery !== queryVersion.current) return;
+        if (!mounted.current || requestQuery !== queryVersion.current || sessionBlocked(session) || requestSession !== session?.getSnapshot().revision) return;
         if (!(n === asked.current || (keep && n > shown.current))) return;
         if (n === asked.current) retryDelay.current = firstRetryDelayMs;
         shown.current = n;
@@ -116,7 +140,7 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
       })
       .catch((e) => {
         if (!mounted.current || requestQuery !== queryVersion.current || n !== asked.current) return;
-        const retryable = isRetryable(e);
+        const retryable = !sessionBlocked(session) && isRetryable(e);
         setError(String(e));
         setLoadError(toLoadError(e, retryable));
         if (!retryable) return;
@@ -134,7 +158,14 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
     return () => {
       clearTimeout(retryTimer.current);
     };
-  }, [...deps, ...queryDeps, retry]);
+  }, [...deps, ...queryDeps, retry, session, authenticatedRevision]);
 
-  return { data: sameQuery ? data : null, error: sameQuery ? error : null, loadError: sameQuery ? loadError : null };
+  const failure = snapshot.failure;
+  const sessionError = blocked && failure ? new ApiError(failure.status, failure.body, failure.message ?? `request failed: ${failure.status}`) : undefined;
+  const result = {
+    data: sameQuery ? data : null,
+    error: sameQuery ? (sessionError ? String(sessionError) : error) : null,
+    loadError: sameQuery ? (sessionError ? toLoadError(sessionError, false) : loadError) : null,
+  };
+  return session ? { ...result, stale: data !== null && (blocked || error !== null || snapshot.state !== 'authenticated') } : result;
 }

@@ -1,5 +1,6 @@
 import { type DependencyList, useCallback, useEffect, useRef, useState } from 'react';
 
+import { sessionBlocked } from './session.js';
 import { type SseEvent, type SseFailure, type SseState, type SubscribeOptions, subscribe } from './sse.js';
 import { type LoadError, type LoadOptions, useLoad } from './useLoad.js';
 
@@ -71,6 +72,10 @@ const DEFAULT_POLL_MS = 15_000;
 // the platform cannot stream the hook polls instead.
 export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyList, options: LiveOptions = {}): LiveResult<T> {
   const { url, stream, isRelevant, activity = alwaysActive, polling = 'auto', pollIntervalMs = DEFAULT_POLL_MS, ...loadOptions } = options;
+  const session = options.session ?? stream?.session;
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
+  const blocked = sessionBlocked(session);
   const [rev, setRev] = useState(0);
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(() => activity.isActive());
@@ -88,6 +93,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
   relevantRef.current = isRelevant;
 
   const refresh = useCallback(() => {
+    if (sessionBlocked(sessionRef.current)) return;
     if (inflight.current) dirty.current = true;
     else setRev((value) => value + 1);
   }, []);
@@ -118,7 +124,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
     );
   }, []);
 
-  const result = useLoad(fetcher, [...deps, rev], true, deps, loadOptions);
+  const result = useLoad(fetcher, [...deps, rev], true, deps, { ...loadOptions, session });
 
   useEffect(() => {
     setActive(activity.isActive());
@@ -136,6 +142,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
   const wasInactive = useRef(false);
   const polls = polling === 'always' || fallback;
   useEffect(() => {
+    if (blocked) return;
     if (!active) {
       wasInactive.current = true;
       return;
@@ -152,6 +159,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
     let opened = false;
     const handle = subscribe(url, {
       ...streamRef.current,
+      session,
       lastEventId: lastEventId.current,
       onEvent: (event) => {
         lastEventId.current = event.id ?? lastEventId.current;
@@ -172,11 +180,11 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
       if (handle.lastEventId !== undefined) lastEventId.current = handle.lastEventId;
       handle.close();
     };
-  }, [url, active, polls, polling, pollIntervalMs, refresh]);
+  }, [url, active, blocked, session, polls, polling, pollIntervalMs, refresh]);
 
-  const mode: LiveMode = !url ? 'idle' : !active ? 'paused' : polls ? 'poll' : 'stream';
+  const mode: LiveMode = !url ? 'idle' : !active || blocked ? 'paused' : polls ? 'poll' : 'stream';
   const connection: LiveResult<T>['state'] = mode === 'idle' ? 'idle' : mode === 'paused' ? 'paused' : mode === 'poll' ? 'polling' : state;
   const hasData = result.data !== null;
-  const stale = hasData && (failed || result.error !== null || mode === 'paused' || (mode === 'stream' && state !== 'open'));
+  const stale = hasData && (result.stale || blocked || failed || result.error !== null || mode === 'paused' || (mode === 'stream' && state !== 'open'));
   return { data: result.data, error: result.error, loadError: result.loadError, stale, mode, state: connection, failure, refresh };
 }

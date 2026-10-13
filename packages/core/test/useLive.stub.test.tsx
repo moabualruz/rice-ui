@@ -1,7 +1,8 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 
 import { createProductClient, unwrap } from '../src/client';
+import { createMemoryTokenStore, createSession } from '../src/session';
 import { type Activity, useLive } from '../src/useLive';
 import type { paths } from './fixtures/items.paths';
 import { type StubServer, startStub } from './stub-server';
@@ -19,7 +20,7 @@ afterEach(async () => {
 const client = () => createProductClient<paths>({ baseUrl: stub.url });
 const load = () => client().GET('/api/v1/items').then(unwrap);
 const watch = () => `${stub.url}/api/v1/watch`;
-const until = (check: () => boolean, ms = 3000) => vi.waitFor(() => expect(check()).toBe(true), { timeout: ms, interval: 5 });
+const until = (check: () => boolean, ms = 3000) => waitFor(() => expect(check()).toBe(true), { timeout: ms, interval: 5 });
 const stream = { backoff: { initialMs: 10, maxMs: 40, jitter: 0 } };
 
 function manualActivity(): Activity & { set(value: boolean): void } {
@@ -149,6 +150,45 @@ test('polling "never" reports the failure; "always" never opens a stream', async
   await until(() => stub.count('/api/v1/items') >= 3);
   expect(stub.count('/api/v1/watch')).toBe(0);
   always.unmount();
+});
+
+test.each([401, 403])('a real HTTP %i closes a shared session stream and makes the retained 200 stale', async (status) => {
+  const store = createMemoryTokenStore();
+  const session = createSession({ store });
+  await session.authenticate('good-token');
+  const api = createProductClient<paths>({ baseUrl: stub.url, session });
+  const get = () => api.GET('/api/v1/items').then(unwrap);
+  const live = renderHook(() => useLive(get, [], { session, url: watch(), stream }));
+  await until(() => live.result.current.data !== null && live.result.current.state === 'open');
+  expect(live.result.current.stale).toBe(false);
+  stub.failNext('/api/v1/items', status);
+  act(() => live.result.current.refresh());
+  await until(() => live.result.current.loadError?.status === status && stub.sseClientCount === 0);
+  expect(live.result.current.data?.items).toHaveLength(1);
+  expect(live.result.current.stale).toBe(true);
+  expect(live.result.current.mode).toBe('paused');
+  expect(await store.get()).toBeNull();
+  expect(session.getSnapshot().failure?.body).toMatchObject({ code: status === 401 ? 'auth.unauthenticated' : 'auth.forbidden' });
+  const before = stub.count('/api/v1/items');
+  act(() => live.result.current.refresh());
+  expect(stub.count('/api/v1/items')).toBe(before);
+  live.unmount();
+});
+
+test('a stream-side 403 invalidates the session, including when no API request is failing', async () => {
+  const store = createMemoryTokenStore();
+  const session = createSession({ store });
+  await session.authenticate('good-token');
+  const api = createProductClient<paths>({ baseUrl: stub.url, session });
+  const live = renderHook(() => useLive(() => api.GET('/api/v1/items').then(unwrap), [], { session, url: watch(), stream }));
+  await until(() => live.result.current.data !== null && live.result.current.state === 'open');
+  stub.failNext('/api/v1/watch', 403);
+  stub.dropSse();
+  await until(() => live.result.current.loadError?.status === 403);
+  expect(live.result.current.stale).toBe(true);
+  expect(session.getSnapshot().state).toBe('denied');
+  expect(await store.get()).toBeNull();
+  live.unmount();
 });
 
 test('a 401 on the stream is reported as a failure and not retried; no url means plain keep-alive loading', async () => {

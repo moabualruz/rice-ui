@@ -29,6 +29,54 @@ product binds its own generated `paths`.
 - `useLive(load, deps, options)`: `useLoad` that refetches on events, coalesced to one refetch in flight,
   paused while inactive, polling when the platform cannot stream, with a `stale` flag.
 
+## Sessions and OIDC (unreleased UI13 additions)
+
+`TokenStore` has `get`, `set` and `clear`, synchronous or asynchronous. `createMemoryTokenStore()` never
+persists to browser storage. `createSession({ store, refresh, onStateChange })` publishes a stable snapshot
+with `state` (`anonymous`, `authenticated`, `expired`, `revoked`, `denied`) and a monotonically increasing
+`revision`. Restore a secure-store credential with `await session.authenticate(await store.get() ?? undefined)`;
+restore a cookie session only after the product's session endpoint confirms it with `session.authenticate()`.
+`refresh` returns a fresh access token or null; concurrent refreshes share one promise. Storage writes are
+ordered and a late refresh cannot resurrect a revoked session. `session.invalidate('anonymous')` logs out.
+A storage refusal throws a sanitized `SessionError` and never falls back to a less secure store.
+
+```ts
+const session = createSession({ store: createMemoryTokenStore(), refresh: productRefresh });
+const client = createProductClient<paths>({ baseUrl: productOrigin, session });
+const live = useLive(() => client.GET('/api/v1/items').then(unwrap), [scope], {
+  session,
+  url: `${productOrigin}/api/v1/watch`,
+});
+```
+
+Pass the same session to the client and every shared `useLoad`, `useLive` or standalone `subscribe`.
+Session mode owns Bearer and the single 401 refresh; combining it with legacy `getToken` or
+`onUnauthorized` is rejected. A terminal 401 becomes expired (revoked when the product code contains
+`revoked`), and 403 becomes denied without retry. Both clear the store, close streams, stop polling/retries,
+prevent late successful responses landing, and retain cached data only as stale. A `useLoad` with a session
+adds `stale`; existing calls without one keep their return shape. `useSessionSnapshot(session)` renders
+session changes. The raw product error is in `session.getSnapshot().failure.body` and `ApiError.body`,
+unchanged; `ApiError.message` redacts request tokens even if a server echoes them. Do not log raw bodies,
+token stores, refresh responses or OIDC results.
+
+`createWebSession({ origin, csrf, header })` uses a same-origin HttpOnly cookie, no Bearer token, and
+`credentials: 'same-origin'`. The async CSRF provider must return a value on every non-safe method
+(GET/HEAD/OPTIONS are safe); the default header is `X-CSRF-Token`. A missing value or different origin
+fails before fetch. The server still owns cookie flags, session validation, CSRF verification and revocation.
+
+OIDC uses `oauth4webapi` 3.8.8 (MIT, panva's maintained OAuth/OIDC implementation, Fetch/Web Crypto,
+Node and browsers) rather than a custom PKCE or protocol parser. `discoverOidc(issuer)` binds discovery to
+the configured issuer. `createPkce()` returns a memory-only verifier, S256 challenge, state and nonce.
+`buildAuthorizeUrl(provider, { clientId, redirectUri, pkce, scopes })` requests code flow only, never puts
+access/refresh tokens or the verifier in a URL. `exchangeCode(provider, { clientId, redirectUri, callbackUrl,
+pkce })` checks the callback origin/path/state, rejects fragments and reuse of the same transaction,
+posts the verifier, checks nonce and returns `accessToken`, optional `refreshToken`/`expiresIn`, and
+`displayClaims`. HTTPS is mandatory, except explicit `allowLoopbackHttp: true` for a local test OP.
+Errors expose only stable `OidcError.code`, not provider response details. The library performs OIDC
+protocol/claim checks, not JWT signature verification here. Display claims are not authorization:
+products validate access tokens and own identity/group mapping and SCIM. Expo uses its auth-session
+bridge for its native browser/crypto lifecycle; platform adapter and device qualification is still pending.
+
 ## Live updates (`subscribe`, `useLive`)
 
 States: `connecting`, `open`, `reconnecting`, `closed`, `failed`. A `failed` stream carries a reason:
