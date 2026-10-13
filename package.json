@@ -29,6 +29,9 @@
     "probe:uiscene": "bash scripts/probe-uiscene.sh",
     "gen:manifest": "node scripts/manifest.mjs gen",
     "check:manifest": "node scripts/manifest.mjs check",
+    "gen:a11y-matrix": "node scripts/accessibility-matrix.mjs gen",
+    "check:a11y-matrix": "node scripts/accessibility-matrix.mjs check",
+    "check:adoption": "node scripts/adoption.mjs --check",
     "check:conventions": "node scripts/check-conventions.mjs"
   },
   "devDependencies": {

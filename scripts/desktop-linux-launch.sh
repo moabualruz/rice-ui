@@ -4,8 +4,8 @@
 # tear everything down (no display server or app process may remain).
 #
 # Display route (scripts/virtual-display.sh): Xvfb when installed, otherwise weston headless plus a rootful
-# Xwayland, both already present on the mkh-pc pool host. Nothing is installed. Linux x86-64 only
-# (ticket rice-ui-v1/02); Wayland-native rendering is out of scope.
+# Xwayland, both already present on the mkh-pc pool host. Nothing is installed. Linux x86-64 and arm64
+# (tickets rice-ui-v1/02 and 23); Wayland-native rendering is out of scope.
 #
 # Environment:
 #   BIN            binary path (default apps/desktop/src-tauri/target/release/rice-ui-desktop)
@@ -46,8 +46,15 @@ for t in xprop xdotool import; do
   command -v "$t" >/dev/null || { fail "$t is required on the runner"; exit 1; }
 done
 IM=""
-if command -v magick >/dev/null; then IM="magick"; elif command -v convert >/dev/null; then IM="convert"; fi
-[ -n "$IM" ] || { fail "ImageMagick magick or convert is required"; exit 1; }
+IDENTIFY=()
+if command -v magick >/dev/null; then
+  IM="magick"
+  IDENTIFY=(magick identify)
+elif command -v convert >/dev/null && command -v identify >/dev/null; then
+  IM="convert"
+  IDENTIFY=(identify)
+fi
+[ -n "$IM" ] || { fail "ImageMagick magick or convert plus identify is required"; exit 1; }
 [ -x "$BIN" ] || { fail "binary not found or not executable: $BIN"; exit 1; }
 log "binary: $(file -b "$BIN" | cut -c1-80); $(stat -c %s "$BIN") bytes"
 
@@ -83,7 +90,7 @@ log "app still up after ${HOLD_SECONDS}s"
 
 SHOT="$WORK/catalog.png"
 import -display "$DISPLAY" -window root "$SHOT" || { fail "import failed"; exit 1; }
-DIM="$($IM identify -format '%wx%h' "$SHOT" 2>/dev/null)"
+DIM="$("${IDENTIFY[@]}" -format '%wx%h' "$SHOT" 2>/dev/null)"
 STD="$($IM "$SHOT" -colorspace Gray -format '%[fx:standard_deviation]' info: 2>/dev/null)"
 COLORS="$($IM "$SHOT" -format '%k' info: 2>/dev/null)"
 log "screenshot: dimensions=$DIM gray-stddev=$STD unique-colors=$COLORS"

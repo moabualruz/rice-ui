@@ -1,0 +1,5 @@
+appId: com.example.riceadoption
+---
+- assertVisible: Product-owned inventory
+- assertVisible: 'Live: open'
+- assertVisible: Updated through product SSE

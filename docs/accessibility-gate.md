@@ -1,7 +1,9 @@
 # Web catalog and the accessibility gate
 
 Ticket rice-ui-v1/10. This is the recipe a product copies to get the same catalog gate, plus the Biome rule list and the
-WCAG 2.2 AA manual checklist.
+WCAG 2.2 AA manual checklist. [Current qualification scope](accessibility-qualification.md) distinguishes
+manifest coverage, recorded runtime subsets and remaining manual/native checks. The generated
+[component/platform matrix](accessibility-matrix.json) is a provenance inventory, not a conformance certificate.
 
 ## What runs and where
 

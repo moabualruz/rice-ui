@@ -15,6 +15,9 @@
       "!packages/tokens/src/tokens.stylex.ts",
       "!packages/tokens/design",
       "!packages/core/test/fixtures/items.paths.ts",
+      "!fixtures/adoption/shared/paths.ts",
+      "!fixtures/adoption/mobile/template",
+      "!docs/accessibility-matrix.json",
       "!scripts/fixtures",
       "!packages/web/manifest/components",
       "!packages/web/src/manifest"

@@ -1,0 +1,11 @@
+{
+  "binarySha256": "5f5997fd678703d8f98f87b908303a977ec79a498f9da900405b3a1848af9a54",
+  "origin": "tauri://localhost",
+  "ok": true,
+  "probe": "rice-ui-embedded-a11y",
+  "scope": "Aria primitives and platform docs, 1280x800, three themes and two modes; no keyboard or screen-reader qualification",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+  "checked": 180,
+  "expected": 180,
+  "violations": []
+}

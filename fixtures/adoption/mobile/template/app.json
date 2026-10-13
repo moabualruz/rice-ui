@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "RiceProduct",
+    "slug": "rice-product-mobile",
+    "scheme": "riceproduct",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.riceproduct"
+    },
+    "android": {
+      "package": "com.example.riceproduct"
+    },
+    "plugins": ["./plugins/with-ios-scene-lifecycle.js", ["expo-secure-store", { "configureAndroidBackup": true }]],
+    "extra": {
+      "product": {
+        "clientId": "product-mobile",
+        "issuer": "https://identity.example.com",
+        "serverUrl": "https://api.example.com",
+        "scheme": "riceproduct"
+      }
+    }
+  }
+}

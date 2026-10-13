@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "targets": [
+    { "id": "WEB-chromium", "platform": "web" },
+    { "id": "WEB-firefox", "platform": "web" },
+    { "id": "WEB-webkit", "platform": "web" },
+    { "id": "MOB-ios-sim", "platform": "native" },
+    { "id": "MOB-ipados-sim", "platform": "native" },
+    { "id": "MOB-android-emu", "platform": "native" },
+    { "id": "MOB-android-amd64-emu", "platform": "native" },
+    { "id": "DSK-macos-arm64", "platform": "tauri" },
+    { "id": "DSK-macos-amd64", "platform": "tauri" },
+    { "id": "DSK-linux-amd64", "platform": "tauri" },
+    { "id": "DSK-linux-arm64", "platform": "tauri" },
+    { "id": "DSK-windows-amd64", "platform": "tauri" },
+    { "id": "DSK-windows-arm64", "platform": "tauri" }
+  ],
+  "records": [
+    {
+      "id": "linux-browser-originals-d15f221",
+      "kind": "axe",
+      "sourceHead": "d15f221b858bbee1df0404343f020326f0db1963",
+      "targets": ["WEB-firefox", "WEB-webkit"],
+      "components": ["@moabualruz/rice-ui-web:ActionButton", "@moabualruz/rice-ui-web:Dialog", "@moabualruz/rice-ui-web:DataTable"],
+      "scope": "Self-hosted Linux pinned Playwright Noble container: 12 original stories in observatory dark/light, keyboard at desktop and 200 percent zoom. Eight specs per engine passed in CI 38362130273. This is Linux WebKit, not physical Safari or a web screen-reader run; it is not all current stories.",
+      "references": ["docs/release-0.3.0.md", "packages/web/e2e/engines.spec.ts", "packages/web/e2e/keyboard.spec.ts"]
+    },
+    {
+      "id": "native-macos-arm64-034a7dc",
+      "kind": "axe",
+      "sourceHead": "034a7dc236696070e778601fc07c56c2a3787bcf",
+      "targets": ["DSK-macos-arm64"],
+      "components": ["@moabualruz/rice-ui-web:ActionButton", "@moabualruz/rice-ui-web:Dialog", "@moabualruz/rice-ui-web:DataTable"],
+      "scope": "Native arm64 Mach-O on macOS 27.0.1 build 26A434, actual WKWebView and tauri://localhost origin. Embedded same-origin probe: 30 Aria and Docs/Platform stories x six theme/modes, 180 renders, zero axe violations. The user agent reports Intel for compatibility; executable architecture is arm64. Not every current component, keyboard or VoiceOver. UI sources are at the recorded HEAD; the added probe is retained in this delivery.",
+      "references": ["docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe.json", "apps/desktop/probe/accessibility.ts", "scripts/desktop-embedded-axe.mjs"]
+    },
+    {
+      "id": "native-linux-arm64-034a7dc",
+      "kind": "axe",
+      "sourceHead": "034a7dc236696070e778601fc07c56c2a3787bcf",
+      "targets": ["DSK-linux-arm64"],
+      "components": ["@moabualruz/rice-ui-web:ActionButton", "@moabualruz/rice-ui-web:Dialog", "@moabualruz/rice-ui-web:DataTable"],
+      "scope": "Native aarch64 Debian 12 Docker Desktop VM: actual Tauri ELF build and nonblank Xvfb screenshot; WebKitWebDriver with axe over 30 Aria and Docs/Platform stories x six theme/modes, 180 renders, zero violations. Not every current component, not Wayland-native, not a screen-reader run.",
+      "references": [
+        "docs/prototype-evidence/platform-matrix/evidence-DSK-linux-arm64.json",
+        "docs/prototype-evidence/platform-matrix/linux-arm64-launch-and-axe.log",
+        "docs/prototype-evidence/platform-matrix/linux-arm64-catalog.png"
+      ]
+    }
+  ]
+}

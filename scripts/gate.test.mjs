@@ -15,6 +15,8 @@ test('canonical CI order builds before dependent checks and retains all native s
     'npm run check:pins',
     'npm run test:scripts',
     'npm run check:manifest',
+    'npm run check:a11y-matrix',
+    'npm run check:adoption',
     'npm run check:conventions',
     'npm run check:boundaries',
     'node scripts/portable-lock.mjs --check package-lock.json',
@@ -30,6 +32,7 @@ test('canonical CI order builds before dependent checks and retains all native s
     'npm exec -- playwright install chromium',
     'node scripts/fixtures.mjs',
     'node scripts/csp-fixture.mjs',
+    'node scripts/adoption.mjs',
     'node scripts/gate-tauri.mjs',
     'node scripts/fixtures.mjs --only tauri',
     'node scripts/gate-tauri.mjs --check-binary',
@@ -72,7 +75,9 @@ test('native child failure preserves its exit code and never starts dependent st
   }
 });
 
-test('outer Bash logging pipeline preserves the failing gate result', { skip: process.platform === 'win32' }, () => {
+test('outer Bash logging pipeline preserves the failing gate result', {
+  skip: process.platform === 'win32',
+}, () => {
   const directory = mkdtempSync(join(tmpdir(), 'rice-gate-pipe-'));
   try {
     const script = join(directory, 'gate-failure.mjs');
@@ -104,7 +109,11 @@ test('Tauri binary inspection fails closed when the expected Release output is a
   try {
     const script = new URL('./gate-tauri.mjs', import.meta.url);
     assert.equal(spawnSync(process.execPath, ['--check', script.pathname]).status, 0);
-    const result = spawnSync(process.execPath, [script.pathname, '--check-binary'], { cwd: directory, env: { ...process.env, RICE_UI_PACK_DIR: directory }, encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [script.pathname, '--check-binary'], {
+      cwd: directory,
+      env: { ...process.env, RICE_UI_PACK_DIR: directory },
+      encoding: 'utf8',
+    });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Release binary is missing/);
   } finally {
@@ -131,6 +140,16 @@ test('npm children use the actual npm entry point without a platform shell wrapp
 });
 
 test('spawn errors and signals fail closed', () => {
-  assert.equal(runGate([['missing', []]], { spawn: () => ({ error: { code: 'ENOENT' } }) }), 1);
-  assert.equal(runGate([['terminated', []]], { spawn: () => ({ status: null, signal: 'SIGTERM' }) }), 1);
+  assert.equal(
+    runGate([['missing', []]], {
+      spawn: () => ({ error: { code: 'ENOENT' } }),
+    }),
+    1,
+  );
+  assert.equal(
+    runGate([['terminated', []]], {
+      spawn: () => ({ status: null, signal: 'SIGTERM' }),
+    }),
+    1,
+  );
 });

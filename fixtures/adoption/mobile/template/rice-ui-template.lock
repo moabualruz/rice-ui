@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "template": "expo-app",
+  "tag": "rice-ui-v0.5.0",
+  "version": "0.5.0",
+  "files": {
+    ".gitignore": "2478f0a57599f3a8ae258d96883c1758eed3e736f5df740ae3e3e962130bec41",
+    ".maestro/home.yaml": "0ef448c0a205f399c7b62a5c63bf32d129c00208d11d9c7e6fdfb368746aba3e",
+    "App.tsx": "f943f39f4231313a900706c77f32d27b6e2ed97449a502a8f5cf9ab998c91efb",
+    "AuthScreen.tsx": "d397fa27697c29225acccd4aa496bf752d106b73e0df17cb2e0410faae0f1099",
+    "README.md": "d3fe1f57277fd5a99e39b7f295d39fae84ed596185fa484f1602b30586265044",
+    "app.config.js": "c9b51776d69db4ab58e9f6d500bc240c2c9d036d8f39005f8d1e66b74781c81f",
+    "app.json": "8a06ab350f993ed1e236cbff26f9ba529d638723fc80daaaab7b741aadfe17e7",
+    "auth.ts": "442b73ed2e62559d401b7f5cecea57023eeb2f58df8b8bc5c07cd72a2e44698a",
+    "index.js": "3cc816440c81db1b45a7d796c25ee6b45e19cfa2d64f1f934e42b1384c82d90b",
+    "metro.config.js": "06a45b05ac915e92601c44abf4573a4ae4e5e4952cd1095e87a31318b49c7746",
+    "package.json": "5d37f62cb8f11129875f1e4e7d8c880ce17c8cf60167ba9431da86de30510f68",
+    "plugins/with-ios-scene-lifecycle.js": "c8345776531cf25a4bb580302c9d44510f107d33760c540cd94c3d6c1efa3b98",
+    "scripts/build-ios-simulator.sh": "e908f8c16e876aa831f44ab3b8d17870482f5205aff9f7455f379a6b61c3b564",
+    "tsconfig.json": "e7f17b0aa12b53d3a36f60227f4a9c93d92e0521ae5dff4f47f0ea6b6dcc5308"
+  }
+}

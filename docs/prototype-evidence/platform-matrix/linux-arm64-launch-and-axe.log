@@ -1,0 +1,30 @@
+RESUME_RETAINED_BINARY
+ec406d93b4e437e189c964c220c7faf37d8aa37e5ee122c7ba35d8249d50535a  /work/target/release/rice-ui-desktop
+[launch] binary: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked; 22364408 bytes
+[display] route: Xvfb Unrecognized option: -version
+[display] display :90 is up
+[launch] app pid 27
+[launch] window id 2097155: WM_NAME(STRING) = "Rice UI Catalog"
+[launch] title assertion passed
+[launch] holding for 30s
+[launch] app still up after 30s
+[launch] screenshot: dimensions=1280x800 gray-stddev=0.457737 unique-colors=2041
+[launch] screenshot sha256 a0fb3739c635d401d027b9c0b330e0d305893a750db1198b0bec5e5bcc7db2bd
+[launch] copied screenshot to /evidence/linux-arm64-catalog.png
+[launch] PASS
+[display] teardown: pids checked=2 leftover=0
+[launch] exit status 0
+[display] route: Xvfb Unrecognized option: -version
+[display] display :90 is up
+[axe] WebKitWebDriver: /usr/bin/WebKitWebDriver (Usage: /usr/bin/WebKitWebDriver options); tauri-driver: absent
+[axe] route webkit (driver pid 190)
+axe-core 4.14.0; driver webkit at http://127.0.0.1:4454; 30 stories x 3 themes x 2 modes
+webview user agent: Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15
+window document title: "storybook - Storybook"; start url: tauri://localhost
+checked 180 story renders in the webview; axe version(s) that ran: 4.14.0
+serious or critical violations: 0
+minor or moderate violations: 0
+[axe] PASS
+[display] teardown: pids checked=2 leftover=0
+[axe] exit status 0
+LINUX_ARM64_PROOF_PASS

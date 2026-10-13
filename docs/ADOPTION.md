@@ -288,6 +288,20 @@ ownership rule to their source/dependency graph: importing Rice UI does not perm
 sibling product's UI/store or moving domain vocabulary into a shared library. The lint is a static
 boundary guard, not a proof that arbitrary code or every external dependency is runtime-neutral.
 
+## Published web plus native reference
+
+[`fixtures/adoption/`](../fixtures/adoption/README.md) is an independent product using published
+exact 0.5.0 packages and a committed portable npm lock. It owns its OpenAPI paths, typed GET and
+SSE refresh hook; web renders AppShell/DataTable, while Expo renders ScreenContainer/DataList.
+The unchanged Expo template baseline has its own release-specific provenance lock.
+
+`npm run check:adoption` rejects workspace links, nonregistry sources, incorrect pins and template
+drift. The canonical pack phase installs that lock independently, verifies generated paths,
+type-checks both surfaces, builds Vite and both Hermes outputs, then exercises actual HTTP/SSE and
+full-page Chromium axe. It does not start device tools. Native execution evidence, when available,
+is recorded separately; a Hermes build alone cannot satisfy a Maestro or screen-reader criterion.
+This reference targets 0.5.0, not compatibility with the historical 0.1.0 adoption ticket baseline.
+
 ## 7. Upgrade as a product change
 
 1. Select the new immutable release/tag and read its changes/platform availability. Update every

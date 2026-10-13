@@ -1,0 +1,26 @@
+owned product stub http://127.0.0.1:4187
+owned xcrun pid 16022; born 2026-10-13T19:07:35.048Z
+owned xcrun pid 16022 exit 0
+owned maestro pid 16051; born 2026-10-13T19:07:35.865Z
+Running on iPhone 17 - iOS 27.0 - A4643D56-C12B-4181-9E15-E7A08DA42C47
+ > Flow smoke
+Launch app "com.example.riceadoption"... COMPLETED
+Assert that "Product-owned inventory" is visible... COMPLETED
+Assert that "Live: open" is visible... COMPLETED
+Assert that "Loaded from product API" is visible... COMPLETED
+owned maestro pid 16051 exit 0
+owned maestro pid 16986; born 2026-10-13T19:07:50.637Z
+Running on iPhone 17 - iOS 27.0 - A4643D56-C12B-4181-9E15-E7A08DA42C47
+ > Flow updated
+Assert that "Product-owned inventory" is visible... COMPLETED
+Assert that "Live: open" is visible... COMPLETED
+Assert that "Updated through product SSE" is visible... COMPLETED
+owned maestro pid 16986 exit 0
+owned xcrun pid 17984; born 2026-10-13T19:08:00.844Z
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 6EF2626E-1A7B-42B6-9299-527E4FBA7C12 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/mkh/.local/state/rice-ui-proofs/ui-23-25-wave-034a7dc/adoption-device/adoption-ios-updated.png
+owned xcrun pid 17984 exit 0
+adoption actual iPhone Release Maestro GET and real SSE refresh PASS
+owned xcrun pid 18036; born 2026-10-13T19:08:01.240Z
+owned xcrun pid 18036 exit 0

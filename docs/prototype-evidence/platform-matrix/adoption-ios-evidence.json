@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "product": "rice-product-adoption-reference",
+  "sourceBaseHead": "034a7dc236696070e778601fc07c56c2a3787bcf",
+  "scope": "Independent published Rice UI 0.5.0 product fixture, corrected iPhone Release build: typed HTTP GET, live SSE-triggered refresh, both actual Maestro flows, safe-area screenshot inspection. Not current catalog, Android, physical device or screen-reader qualification.",
+  "packageVersion": "0.5.0",
+  "template": "rice-ui-v0.5.0",
+  "target": "iPhone 17 simulator, iOS 27.0 on arm64 Mac; universal x86_64/arm64 Mach-O Release-iphonesimulator binary",
+  "device": "A4643D56-C12B-4181-9E15-E7A08DA42C47",
+  "startedAt": "2026-10-13T19:07:35.845Z",
+  "endedAt": "2026-10-13T19:08:01.472Z",
+  "binarySha256": "fb10a7b894b710f5ba1187a8416ae3073aa1db928ddf14a9378613fc5d7ce8f1",
+  "inputs": {
+    "fixtures/adoption/package.json": "2d76a7df8efe1d14078c22e83d8102dd7cca4077b9c9f7a712c8a687fd8abc9b",
+    "fixtures/adoption/package-lock.json": "a3711c3f9253fc0701e19e93dcd7b2d70e328ed1b7999c75cba5695dd4af4407",
+    "fixtures/adoption/.npmrc": "a414b2095cb5dc05020a794541d5f5ed8d1503e052c2fe30fbbdb340f55dc80b",
+    "fixtures/adoption/app.json": "ab71b12d7d928ff50f3d69c13f18d26a5692bc416f5329e1b85dc724093f4366",
+    "fixtures/adoption/index.js": "27a2568b9a7641f7353d78040a6783633ad6a85bc1bfb5d05d6c57a76ba1a17b",
+    "fixtures/adoption/metro.config.js": "06a45b05ac915e92601c44abf4573a4ae4e5e4952cd1095e87a31318b49c7746",
+    "fixtures/adoption/mobile/Product.tsx": "b6be490dd62151ada3dcc8e0e98cd41733c1b5fed95a9268de27b10d8a4defa8",
+    "fixtures/adoption/mobile/smoke.yaml": "4c001e61187f29a85f018c19551b0e4455e7bd2783f6c332222bb3b57db07559",
+    "fixtures/adoption/mobile/updated.yaml": "384b456a4a1d82b5387ef16f8cf8690bf4b674edcb13f389216f62702a91c4b7",
+    "fixtures/adoption/shared/useItems.ts": "4589762a5c49bc0f9a16f327c695ca2b93880fb67abbdff1bc6c1c0771b5f5e7",
+    "fixtures/adoption/shared/api.json": "2457e5cd35d2d05ef987d1ee403f82228c2a08e47deb44c687e03c8f1b99baa6",
+    "fixtures/adoption/shared/paths.ts": "5458311621c69653ccc3cd7330e0c295d3a419b5d8535e9adebdec6156df8f3e",
+    "fixtures/adoption/stub.mjs": "1e2ddbb1cf82f69ac869fda00304dde3cbfb86294d14a115a91171ddfdafd9ef",
+    "fixtures/adoption/mobile/template/rice-ui-template.lock": "f9019a149db79327895b735292e31a5e1b50bcc0e6e367ebbbb588b052eb0ae7",
+    "fixtures/adoption/mobile/template/plugins/with-ios-scene-lifecycle.js": "c8345776531cf25a4bb580302c9d44510f107d33760c540cd94c3d6c1efa3b98"
+  },
+  "runtime": {
+    "expo": "57.0.27",
+    "react": "19.2.3",
+    "reactNative": "0.86.3",
+    "safeAreaContext": "5.7.0",
+    "transport": "expo/fetch streaming fetch; product loopback HTTP/SSE stub on 127.0.0.1:4187"
+  },
+  "results": [
+    {
+      "phase": "install",
+      "status": 0,
+      "signal": null,
+      "at": "2026-10-13T19:07:35.845Z"
+    },
+    {
+      "phase": "initial-get-maestro",
+      "status": 0,
+      "signal": null,
+      "at": "2026-10-13T19:07:50.606Z"
+    },
+    {
+      "phase": "sse-update-maestro",
+      "status": 0,
+      "signal": null,
+      "at": "2026-10-13T19:08:00.841Z"
+    },
+    {
+      "phase": "io",
+      "status": 0,
+      "signal": null,
+      "at": "2026-10-13T19:08:01.232Z"
+    },
+    {
+      "phase": "terminate",
+      "status": 0,
+      "signal": null,
+      "at": "2026-10-13T19:08:01.472Z"
+    }
+  ],
+  "retained": {
+    "docs/prototype-evidence/platform-matrix/adoption-ios-updated.png": "fbad25b9fd4d350ce90f4ff32012f3cfe7b2e399398d6a31d04001ce48ad5ccd",
+    "docs/prototype-evidence/platform-matrix/adoption-ios-original-unsafe.png": "b62ea65f1aff81f69f68c8a63ae94f7cbdd9c7609c4d27ec14f43fe0c1566246",
+    "docs/prototype-evidence/platform-matrix/adoption-ios-maestro.log": "1cf9a8b51d469ecc896627442e709e416243a847d5fd8d25c278abfdcc03ac79"
+  },
+  "originalFailure": "Original Maestro text assertions passed, but screenshot inspection found title/status-bar overlap. Original screenshot is retained; product now supplies useSafeAreaInsets to ScreenContainer. Original build/run logs and native events remain in the proof root.",
+  "fullProofRoot": "/Users/mkh/.local/state/rice-ui-proofs/ui-23-25-wave-034a7dc",
+  "cleanup": "Owned product app terminated with exit 0 and loopback stub closed after both flows. Router PAUSE at 2026-10-13T19:16:51Z verified zero owned device clients; simulators/emulator remain up without reset."
+}

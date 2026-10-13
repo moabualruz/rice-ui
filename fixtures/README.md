@@ -30,8 +30,15 @@ Nexus URLs and require reachable private-scope configuration; they do not exist 
   Its bounded qualified subset and excluded components are documented in [CSP](../docs/CSP.md).
   Chromium touch emulation is not physical-device qualification.
 
+- `adoption`: a committed-lock Vite plus Expo product using published exact 0.5.0 packages, its own
+  generated API paths, AppShell/DataTable/ScreenContainer/DataList and real GET/SSE state.
+  Its vendored Expo template has a release-specific provenance lock. The runner rejects workspace
+  links and performs independent install, types, both Hermes exports and full-page Chromium axe.
+  Prepared Maestro inputs are not native-run evidence. See [the reference](adoption/README.md).
+
 The canonical `npm run gate -- --phase pack` builds, packs, installs Chromium, runs the default
-Node/web/Expo/embed consumers, then the independent CSP proof and Tauri native binary fixture.
+Node/web/Expo/embed consumers, then the independent CSP proof, published adoption reference and
+Tauri native binary fixture.
 The complete local entry is `npm run gate`; CI calls its maintained `ci` and `pack` phases.
 See [repository prerequisites and registry policy](../README.md).
 

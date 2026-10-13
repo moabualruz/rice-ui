@@ -16,6 +16,8 @@ export const phases = {
     ['npm', ['run', 'check:pins']],
     ['npm', ['run', 'test:scripts']],
     ['npm', ['run', 'check:manifest']],
+    ['npm', ['run', 'check:a11y-matrix']],
+    ['npm', ['run', 'check:adoption']],
     ['npm', ['run', 'check:conventions']],
     ['npm', ['run', 'check:boundaries']],
     ['node', ['scripts/portable-lock.mjs', '--check', 'package-lock.json']],
@@ -31,6 +33,7 @@ export const phases = {
     ['npm', ['exec', '--', 'playwright', 'install', 'chromium'], 'packages/web'],
     ['node', ['scripts/fixtures.mjs']],
     ['node', ['scripts/csp-fixture.mjs']],
+    ['node', ['scripts/adoption.mjs']],
     ['node', ['scripts/gate-tauri.mjs']],
     ['node', ['scripts/fixtures.mjs', '--only', 'tauri']],
     ['node', ['scripts/gate-tauri.mjs', '--check-binary']],
@@ -42,7 +45,11 @@ export function runGate(steps, { cwd = root, env = process.env, spawn = spawnSyn
     console.log(`gate: ${command} ${args.join(' ')}${directory ? ` (cwd ${directory})` : ''}`);
     const executable = command === 'node' || (command === 'npm' && env.npm_execpath) ? process.execPath : command;
     const arguments_ = command === 'npm' && env.npm_execpath ? [env.npm_execpath, ...args] : args;
-    const result = spawn(executable, arguments_, { cwd: directory ? join(cwd, directory) : cwd, env, stdio: 'inherit' });
+    const result = spawn(executable, arguments_, {
+      cwd: directory ? join(cwd, directory) : cwd,
+      env,
+      stdio: 'inherit',
+    });
     if (result.error) {
       console.error(`gate: could not start ${command}: ${result.error.code ?? 'spawn-error'}`);
       return 1;

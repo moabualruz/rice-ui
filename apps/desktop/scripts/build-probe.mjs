@@ -10,10 +10,13 @@ import { build } from 'esbuild';
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(here, '../../../packages/web/storybook-static');
 mkdirSync(dist, { recursive: true });
+const require = createRequire(import.meta.url);
+writeFileSync(join(dist, 'probe-axe.min.js'), readFileSync(require.resolve('axe-core/axe.min.js')));
 for (const [name, source] of [
   ['probe', 'probe'],
   ['auth-probe', 'auth'],
   ['oidc-probe', 'oidc'],
+  ['accessibility-probe', 'accessibility'],
 ]) {
   await build({
     entryPoints: [join(here, `../probe/${source}.ts`)],
@@ -39,7 +42,14 @@ if (process.env.RICE_CONTRACTS_ROOT) {
   const entry = join(root, 'tools/clientprobe/client.mjs');
   const require = createRequire(entry);
   if (JSON.parse(readFileSync(require.resolve('@microsoft/fetch-event-source/package.json'), 'utf8')).version !== '2.0.1') throw new Error('family-client-transport-version');
-  await build({ entryPoints: [entry], bundle: true, format: 'iife', target: 'es2022', platform: 'browser', outfile: join(dist, 'family15-client.js') });
+  await build({
+    entryPoints: [entry],
+    bundle: true,
+    format: 'iife',
+    target: 'es2022',
+    platform: 'browser',
+    outfile: join(dist, 'family15-client.js'),
+  });
   await build({
     entryPoints: [join(here, '../probe/family-client.ts')],
     bundle: true,

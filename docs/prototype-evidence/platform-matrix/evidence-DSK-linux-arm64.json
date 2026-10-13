@@ -1,0 +1,31 @@
+{
+  "schema": "qualification-evidence/v1",
+  "row": "DSK-linux-arm64",
+  "product": "rice-ui",
+  "version": "0.5.0",
+  "artifactSha256": "ec406d93b4e437e189c964c220c7faf37d8aa37e5ee122c7ba35d8249d50535a",
+  "channel": "macbook-linux-arm64-container",
+  "state": "locally-tested",
+  "execution": "native",
+  "toolVersions": {
+    "node": "24.18.0",
+    "npm": "11.16.0",
+    "rustc": "1.98.1",
+    "cargo": "1.98.1",
+    "tauri": "2.12.3",
+    "webkit2gtk": "2.50.6",
+    "gtk": "3.24.38",
+    "axe-core": "4.14.0",
+    "container": "rust:1.98.1-slim-bookworm@sha256:ff521445a372125ed4f76e1453a1f8098f2d05332d1601d30db1c1f62757e730",
+    "source": "034a7dc236696070e778601fc07c56c2a3787bcf; retained binary reused after the ImageMagick 6 identify oracle correction",
+    "display": "Xvfb, 1280x800, X11; 30-second process hold; 2041 colors; gray deviation 0.457737",
+    "screenshotSha256": "a0fb3739c635d401d027b9c0b330e0d305893a750db1198b0bec5e5bcc7db2bd",
+    "accessibilityScope": "WebKitWebDriver direct route, 30 Aria and Docs/Platform stories x 3 themes x 2 modes, 180 renders; zero serious, critical, minor or moderate violations. Not the full catalog or a screen-reader run."
+  },
+  "osBuild": "Debian GNU/Linux 12 bookworm, aarch64 Linux 7.0.14-linuxkit; Docker Desktop native arm64 VM on macOS 27.0.1 build 26A434; local context desktop-linux",
+  "startedAt": "2026-10-13T18:42:00.350913046Z",
+  "endedAt": "2026-10-13T18:43:49.858030430Z",
+  "exitStatus": 0,
+  "logDigest": "27d931cb586708a7ecf7dc5f9498b6dc6d3ee715467a080d1d802434d9f5d03d",
+  "retainedLocation": "moabualruz/rice-ui docs/prototype-evidence/platform-matrix/linux-arm64-launch-and-axe.log and linux-arm64-catalog.png; full prerequisite/build logs and original oracle failure under /Users/mkh/.local/state/rice-ui-proofs/ui-23-25-wave-034a7dc/"
+}

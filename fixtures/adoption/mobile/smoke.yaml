@@ -1,0 +1,6 @@
+appId: com.example.riceadoption
+---
+- launchApp
+- assertVisible: Product-owned inventory
+- assertVisible: 'Live: open'
+- assertVisible: Loaded from product API

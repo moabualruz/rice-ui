@@ -1,0 +1,53 @@
+{
+  "name": "rice-product-adoption-reference",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "main": "index.js",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "gen:api": "openapi-typescript shared/api.json -o shared/paths.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.mobile.json",
+    "build:web": "vite build --config web/vite.config.mjs",
+    "build:mobile": "expo export --platform ios --platform android --output-dir dist-mobile",
+    "stub": "node stub.mjs",
+    "start": "expo start"
+  },
+  "dependencies": {
+    "@moabualruz/rice-ui-core": "0.5.0",
+    "@moabualruz/rice-ui-native": "0.5.0",
+    "@moabualruz/rice-ui-tokens": "0.5.0",
+    "@moabualruz/rice-ui-web": "0.5.0",
+    "@react-native-community/slider": "5.2.0",
+    "@shopify/flash-list": "2.0.2",
+    "@stylexjs/stylex": "0.19.1",
+    "expo": "57.0.27",
+    "expo-status-bar": "57.0.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "5.7.0",
+    "react-native-svg": "15.15.4",
+    "shiki": "4.5.0"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.7",
+    "@stylexjs/unplugin": "0.19.1",
+    "@types/react": "19.2.0",
+    "@types/react-dom": "19.2.0",
+    "@vitejs/plugin-react": "6.1.1",
+    "axe-core": "4.14.0",
+    "lightningcss": "1.33.0",
+    "openapi-typescript": "7.13.0",
+    "playwright-core": "1.64.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.0"
+  },
+  "overrides": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Adoption reference",
+    "slug": "rice-product-adoption-reference",
+    "version": "0.1.0",
+    "orientation": "default",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.riceadoption"
+    },
+    "android": { "package": "com.example.riceadoption" },
+    "plugins": ["./mobile/template/plugins/with-ios-scene-lifecycle.js"]
+  }
+}
