@@ -43,7 +43,7 @@ jobs:
           echo "changed files: $(printf '%s' "$changed" | grep -c . || true) (all=$all)"
           pick() { if [ "$all" = true ] || printf '%s\n' "$changed" | grep -Eq "$2"; then echo "$1=true"; else echo "$1=false"; fi; }
           {
-            pick web '^(packages/(web|tokens|core)/|package(-lock)?\.json$)'
+            pick web '^(packages/(web|tokens|core)/|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'
             pick desktop '^(apps/desktop/|packages/(web|tokens)/|scripts/(desktop|virtual-display)|package(-lock)?\.json$)'
             pick pack '^(packages/|fixtures/|scripts/|package(-lock)?\.json$|CHANGELOG\.md$|\.github/workflows/ci\.yml$)'
           } | tee -a "$GITHUB_OUTPUT"
@@ -216,55 +216,35 @@ jobs:
           echo "### Negative control: failed on button-name as required" >> "$GITHUB_STEP_SUMMARY"
 
   engines:
-    # Firefox and WebKit (ticket rice-ui-v1/23): the keyboard specs and the axe sample of 12 original stories on Playwright's other
-    # engines, on a Linux pool slot. Browsers are installed in user space; a slot that lacks a system library of WebKit cannot run it,
-    # which the log then shows, so this job reports and does not gate (continue-on-error). Runs only when the web packages change.
+    # Match the image to @playwright/test; Noble supplies WebKit's system libraries independently of the pool host OS.
     needs: changes
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
     runs-on: [self-hosted, linux, x64, generic]
-    continue-on-error: true
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
+      options: --init --shm-size=1g
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Prepare Node 24 and install
+      - name: Verify the image version and install
         shell: bash
         run: |
           set -euo pipefail
-          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-          source "$NVM_DIR/nvm.sh"
-          nvm install 24.18.0
-          nvm use 24.18.0
-          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
+          node --version
           npm ci
+          node --input-type=module -e 'import {createRequire} from "node:module"; const require = createRequire(import.meta.url); if (require("@playwright/test/package.json").version !== "1.64.0") throw new Error("Update the pinned Playwright image with the test package");'
       - name: Build the catalog
         shell: bash
         run: npm run build-storybook -w @moabualruz/rice-ui-web
-      - name: Android x86_64 qualification availability on this pool slot
-        shell: bash
-        run: |
-          uname -srm
-          id -un
-          if [[ -r /dev/kvm && -w /dev/kvm ]]; then echo 'KVM: read-write access'; else echo 'KVM: unavailable'; fi
-          for tool in adb emulator sdkmanager avdmanager maestro; do
-            if command -v "$tool"; then :; else echo "$tool: not available on this slot"; fi
-          done
-          df -h "$RUNNER_TEMP"
       - name: Firefox and WebKit, one engine at a time
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
           cd packages/web
-          for _ in $(seq 1 50); do
-            port=$((20000 + RANDOM % 20000))
-            if ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then break; fi
-          done
-          rc=0
           for engine in firefox webkit; do
             echo "### $engine"
-            npx playwright install "$engine" || { echo "### $engine: install failed"; rc=1; continue; }
-            PW_ENGINES=$engine CATALOG_PORT=$port CI=1 npx playwright test --project=$engine || { echo "### $engine: specs failed"; rc=1; }
+            PW_ENGINES=$engine CATALOG_PORT=6007 CI=1 npx playwright test --project=$engine
           done
-          exit $rc
 
   desktop-linux:
     # The Tauri 2 shell around the catalog build, compiled on the Linux runner (webkit2gtk-4.1 is on the host).

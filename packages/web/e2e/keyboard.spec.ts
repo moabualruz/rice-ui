@@ -10,14 +10,6 @@ const SETUPS = [
   { name: '200 percent zoom', viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 },
 ];
 
-// Firefox hands the focus to its own chrome when Tab leaves the last stop of a page, and then keeps reporting the old element as
-// document.activeElement while document.hasFocus() is false; Chromium and WebKit put the focus on the body. Both are "focus left the
-// document", which is what no keyboard trap means, so the specs accept either. Recorded in docs/platform-matrix.md.
-const left = (page: Page, inside: () => Promise<boolean>) =>
-  page
-    .evaluate(() => !document.hasFocus() || document.activeElement === document.body || document.activeElement === document.documentElement)
-    .then(async (gone) => gone || !(await inside()));
-
 const focusedName = (page: Page) =>
   page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
@@ -31,6 +23,14 @@ for (const setup of SETUPS) {
     test('Button: Tab order skips the disabled button, Enter and Space activate, Shift+Tab goes back, Tab leaves (no trap)', async ({ page }) => {
       await openStory(page, 'aria-actionbutton--sequence');
       const count = page.getByLabel('Activations');
+      // Firefox can wrap at the document boundary; an external stop proves that the component releases focus.
+      await page.locator('#storybook-root').evaluate((el) => {
+        const probe = document.createElement('button');
+        probe.id = 'after-story';
+        probe.tabIndex = 0;
+        probe.textContent = 'After the story';
+        el.after(probe);
+      });
       await page.keyboard.press('Tab');
       expect(await focusedName(page)).toBe('First');
       await page.keyboard.press('Enter');
@@ -46,7 +46,7 @@ for (const setup of SETUPS) {
       await page.keyboard.press('Tab');
       await page.keyboard.press('Tab');
       // Past the last control focus has left the story: it is not trapped.
-      expect(await left(page, () => page.locator('#storybook-root').evaluate((el) => el.contains(document.activeElement)))).toBe(true);
+      await expect(page.locator('#after-story')).toBeFocused();
       // A pending button ignores the keys.
       await openStory(page, 'aria-actionbutton--pending');
       await page.keyboard.press('Tab');
