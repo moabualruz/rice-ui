@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "The local catalog can read, replace and clear its app-scoped session credential. No backup, crypto, filesystem or shell permissions.",
   "windows": ["main"],
-  "permissions": ["core:default", "allow-session-store-get", "allow-session-store-set", "allow-session-store-clear"]
+  "permissions": ["core:default", "allow-session-store-get", "allow-session-store-set", "allow-session-store-clear", "allow-oidc-loopback-authorize"]
 }

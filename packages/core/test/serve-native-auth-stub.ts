@@ -27,14 +27,16 @@ const server = createServer(async (request, response) => {
       if (redirect !== 'riceuiproof://callback' || url.searchParams.get('client_id') !== 'public-native-client' || url.searchParams.get('code_challenge_method') !== 'S256')
         throw new Error('invalid public fixture request');
       const code = randomUUID();
-      codes.set(code, { challenge: url.searchParams.get('code_challenge') ?? '', nonce: url.searchParams.get('nonce') ?? '', redirect, issuer: origin });
+      codes.set(code, {
+        challenge: url.searchParams.get('code_challenge') ?? '',
+        nonce: url.searchParams.get('nonce') ?? '',
+        redirect,
+        issuer: origin,
+      });
       const callback = new URL(redirect);
       callback.searchParams.set('code', code);
       callback.searchParams.set('state', url.searchParams.get('state') ?? '');
-      response.setHeader('content-type', 'text/html');
-      response.end(
-        `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Public fixture OP</title><h1>Public fixture OP</h1><a style="font-size:24px" href="${callback.href.replaceAll('&', '&amp;')}">Authorize public fixture</a></html>`,
-      );
+      response.writeHead(302, { location: callback.href }).end();
     } else if (url.pathname === '/token' && request.method === 'POST') {
       let body = '';
       for await (const chunk of request) {

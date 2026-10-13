@@ -1,4 +1,9 @@
+#[cfg(not(target_os = "linux"))]
 use keyring::{Entry, Error};
+
+#[cfg(target_os = "linux")]
+#[path = "linux_session_store.rs"]
+mod linux;
 
 fn account_valid(account: &str) -> bool {
     !account.is_empty()
@@ -8,6 +13,7 @@ fn account_valid(account: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte))
 }
 
+#[cfg(not(target_os = "linux"))]
 fn storage_error(error: Error) -> &'static str {
     match error {
         Error::NoStorageAccess(_) => "session-storage-locked",
@@ -15,6 +21,7 @@ fn storage_error(error: Error) -> &'static str {
     }
 }
 
+#[cfg(not(target_os = "linux"))]
 fn read_result(result: keyring::Result<String>) -> Result<Option<String>, &'static str> {
     match result {
         Ok(value) => Ok(Some(value)),
@@ -23,6 +30,7 @@ fn read_result(result: keyring::Result<String>) -> Result<Option<String>, &'stat
     }
 }
 
+#[cfg(not(target_os = "linux"))]
 fn clear_result(result: keyring::Result<()>) -> Result<(), &'static str> {
     match result {
         Ok(()) | Err(Error::NoEntry) => Ok(()),
@@ -30,6 +38,7 @@ fn clear_result(result: keyring::Result<()>) -> Result<(), &'static str> {
     }
 }
 
+#[cfg(not(target_os = "linux"))]
 fn entry(service: &str, account: &str) -> Result<Entry, &'static str> {
     if !account_valid(account) {
         return Err("session-storage-account");
@@ -43,11 +52,16 @@ pub async fn session_store_get(
     account: String,
 ) -> Result<Option<String>, &'static str> {
     let service = app.config().identifier.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        read_result(entry(&service, &account)?.get_password())
-    })
-    .await
-    .map_err(|_| "session-storage-unavailable")?
+    #[cfg(target_os = "linux")]
+    return linux::run(&service, &account, linux::Operation::Get).await;
+    #[cfg(not(target_os = "linux"))]
+    {
+        tauri::async_runtime::spawn_blocking(move || {
+            read_result(entry(&service, &account)?.get_password())
+        })
+        .await
+        .map_err(|_| "session-storage-unavailable")?
+    }
 }
 
 #[tauri::command]
@@ -57,13 +71,20 @@ pub async fn session_store_set(
     token: String,
 ) -> Result<(), &'static str> {
     let service = app.config().identifier.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        entry(&service, &account)?
-            .set_password(&token)
-            .map_err(storage_error)
-    })
-    .await
-    .map_err(|_| "session-storage-unavailable")?
+    #[cfg(target_os = "linux")]
+    return linux::run(&service, &account, linux::Operation::Set(&token))
+        .await
+        .map(|_| ());
+    #[cfg(not(target_os = "linux"))]
+    {
+        tauri::async_runtime::spawn_blocking(move || {
+            entry(&service, &account)?
+                .set_password(&token)
+                .map_err(storage_error)
+        })
+        .await
+        .map_err(|_| "session-storage-unavailable")?
+    }
 }
 
 #[tauri::command]
@@ -72,14 +93,21 @@ pub async fn session_store_clear(
     account: String,
 ) -> Result<(), &'static str> {
     let service = app.config().identifier.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        clear_result(entry(&service, &account)?.delete_credential())
-    })
-    .await
-    .map_err(|_| "session-storage-unavailable")?
+    #[cfg(target_os = "linux")]
+    return linux::run(&service, &account, linux::Operation::Clear)
+        .await
+        .map(|_| ());
+    #[cfg(not(target_os = "linux"))]
+    {
+        tauri::async_runtime::spawn_blocking(move || {
+            clear_result(entry(&service, &account)?.delete_credential())
+        })
+        .await
+        .map_err(|_| "session-storage-unavailable")?
+    }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_os = "linux")))]
 mod tests {
     use super::*;
 

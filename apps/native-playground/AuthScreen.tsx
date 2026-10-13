@@ -7,6 +7,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { jwtDecode } from 'jwt-decode';
 import { useState } from 'react';
 import { Platform, ScrollView, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 WebBrowser.maybeCompleteAuthSession();
 const issuer = `http://${Platform.OS === 'android' ? '10.0.2.2' : 'localhost'}:18789`;
@@ -17,6 +18,7 @@ interface Paths {
 
 export function AuthScreen() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const [status, setStatus] = useState('idle');
   const [phase, setPhase] = useState('ready');
   const [report, setReport] = useState('');
@@ -56,7 +58,11 @@ export function AuthScreen() {
       });
       const authorizationUrl = await request.makeAuthUrlAsync(discovery);
       const response = await request.promptAsync(discovery);
+      setPhase(
+        response.type === 'error' && response.error?.code === 'state_mismatch' ? `callback-state-${response.params.state ? 'present' : 'absent'}` : `callback-${response.type}`,
+      );
       if (response.type !== 'success' || !request.codeVerifier || !response.params.code || response.params.state !== request.state) throw new Error('auth-proof-callback');
+      setPhase('callback-url');
       const callback = new URL(response.url);
       const expected = new URL(redirectUri);
       if (callback.protocol !== expected.protocol || callback.host !== expected.host || callback.pathname !== expected.pathname || callback.hash)
@@ -108,7 +114,10 @@ export function AuthScreen() {
     );
   }
   return (
-    <ScrollView contentContainerStyle={{ padding: theme.sp6, gap: theme.sp4 }} style={{ backgroundColor: theme.bg }}>
+    <ScrollView
+      contentContainerStyle={{ padding: theme.sp6, paddingTop: insets.top + theme.sp6, paddingBottom: insets.bottom + theme.sp6, gap: theme.sp4 }}
+      style={{ backgroundColor: theme.bg }}
+    >
       <Text role="heading" style={{ color: theme.fg, fontSize: theme.fs5 }}>
         Public auth proof
       </Text>

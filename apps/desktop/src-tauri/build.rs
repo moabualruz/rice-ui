@@ -4,6 +4,7 @@ fn main() {
             "session_store_get",
             "session_store_set",
             "session_store_clear",
+            "oidc_loopback_authorize",
         ]),
     ))
     .expect("failed to build desktop permissions")

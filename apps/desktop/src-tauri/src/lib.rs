@@ -1,5 +1,6 @@
 use tauri::Manager;
 
+mod oidc_loopback;
 mod session_store;
 
 // RICE_UI_START_PATH (for example "probe.html?stub=http://127.0.0.1:8787") makes the main window navigate to
@@ -8,10 +9,12 @@ mod session_store;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             session_store::session_store_get,
             session_store::session_store_set,
             session_store::session_store_clear,
+            oidc_loopback::oidc_loopback_authorize,
         ])
         .setup(|app| {
             if let Ok(path) = std::env::var("RICE_UI_START_PATH") {

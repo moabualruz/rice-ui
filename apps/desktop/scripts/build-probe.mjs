@@ -11,6 +11,7 @@ mkdirSync(dist, { recursive: true });
 for (const [name, source] of [
   ['probe', 'probe'],
   ['auth-probe', 'auth'],
+  ['oidc-probe', 'oidc'],
 ]) {
   await build({
     entryPoints: [join(here, `../probe/${source}.ts`)],

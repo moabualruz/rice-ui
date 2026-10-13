@@ -1,0 +1,25 @@
+appId: com.moabualruz.riceuiplayground
+---
+- launchApp
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: "Public auth proof"
+    timeout: 20000
+- tapOn: "Run public auth proof"
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Use without an account"
+    optional: true
+- tapOn:
+    text: "No thanks"
+    optional: true
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: "Auth proof passed"
+    timeout: 20000
