@@ -107,9 +107,11 @@ test('empty input is an empty diff, and input over the bound is input-too-large'
 test('a 5,000 line change is built quickly and keeps every line', () => {
   const before = Array.from({ length: 5000 }, (_, i) => `line ${i}`).join('\n');
   const after = Array.from({ length: 5000 }, (_, i) => (i % 7 === 0 ? `line ${i} changed` : `line ${i}`)).join('\n');
-  const started = performance.now();
+  // Shared-runner scheduling is not compute work; preserve the 2 s budget for actual process CPU.
+  const started = process.cpuUsage();
   const model = buildDiff({ before, after, context: 3 });
-  expect(performance.now() - started).toBeLessThan(2000);
+  const cpu = process.cpuUsage(started);
+  expect((cpu.user + cpu.system) / 1000).toBeLessThan(2000);
   expect(model.removed).toBe(Math.ceil(5000 / 7));
   expect(model.added).toBe(model.removed);
   expect(model.lines).toBeGreaterThan(5000);

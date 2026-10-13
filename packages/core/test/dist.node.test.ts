@@ -114,8 +114,12 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
   // the SSE subscriber runs in Node too
   const events: unknown[] = [];
   const live = core.subscribe(`${stub.url}/api/v1/watch`, { onEvent: (e: unknown) => events.push(e) });
-  await vi.waitFor(() => expect(stub.sseClientCount).toBe(1), { timeout: 2000 });
-  stub.publish('tick', 'from dist');
-  await vi.waitFor(() => expect(events).toHaveLength(1), { timeout: 2000 });
-  live.close();
-});
+  try {
+    await vi.waitFor(() => expect(stub.sseClientCount).toBe(1), { timeout: 2000 });
+    stub.publish('tick', 'from dist');
+    await vi.waitFor(() => expect(events).toHaveLength(1), { timeout: 2000 });
+  } finally {
+    live.close();
+  }
+  // Cold dist/subpath imports took 12.56 s on a shared runner; 20 s retains a bounded integration deadline.
+}, 20_000);

@@ -41,12 +41,16 @@ test('a network failure (the server is down) is retried until the server returns
   const port = Number(new URL(down.url).port);
   await down.stop();
   const client = createProductClient<paths>({ baseUrl: `http://127.0.0.1:${port}` });
-  const { result } = renderHook(() => useLoad(() => client.GET('/api/v1/items').then(unwrap), [], false, [], { firstRetryDelayMs: 20 }));
-  await new Promise((resolve) => setTimeout(resolve, 60));
-  expect(result.current.error).toContain('TypeError');
-  await down.start(port);
-  await waitFor(() => expect(result.current.data?.items).toHaveLength(1), { timeout: 3000 });
-  await down.stop();
+  const { result, unmount } = renderHook(() => useLoad(() => client.GET('/api/v1/items').then(unwrap), [], false, [], { firstRetryDelayMs: 20 }));
+  try {
+    // Await the observed network failure, not a 60 ms scheduling assumption on a shared runner.
+    await waitFor(() => expect(result.current.error).toContain('TypeError'), { timeout: 3000 });
+    await down.start(port);
+    await waitFor(() => expect(result.current.data?.items).toHaveLength(1), { timeout: 3000 });
+  } finally {
+    unmount();
+    await down.stop();
+  }
 });
 
 // Decision: Retry-After is honored. A 429 or 503 that says when to come back delays the retry by at least
