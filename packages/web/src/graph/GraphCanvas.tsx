@@ -138,6 +138,13 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
   const [active, setActive] = useState<Active | undefined>(() => (model.nodes[0] ? { kind: 'node', id: model.nodes[0].id } : undefined));
   const [status, setStatus] = useState('');
   const moved = useRef(false);
+  const recoveryFrame = useRef<number | undefined>(undefined);
+  const focusedElement = useRef<HTMLElement | null>(null);
+  const cancelRecovery = useCallback(() => {
+    moved.current = false;
+    if (recoveryFrame.current !== undefined) cancelAnimationFrame(recoveryFrame.current);
+    recoveryFrame.current = undefined;
+  }, []);
 
   // Edge indexes follow the order of model.edges.
   const edgeIndex = useMemo(() => new Map(model.edges.map((e, i) => [e, i])), [model]);
@@ -186,26 +193,30 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
   useEffect(() => {
     if (!moved.current || !active) return;
     let tries = 0;
-    let frame_ = 0;
     const attempt = () => {
+      recoveryFrame.current = undefined;
+      if (!moved.current) return;
       const target = frame.current?.querySelector<HTMLElement>(`[data-rice-key="${CSS.escape(activeKey)}"]`);
       const here = document.activeElement;
-      // Take the focus back only while it is lost (on the body) or still inside the canvas; a person who has tabbed away keeps it.
-      if (here !== null && here !== document.body && !frame.current?.contains(here)) {
-        moved.current = false;
+      // Body focus is recoverable only after the previously focused graph element was removed.
+      if ((here === document.body && focusedElement.current?.isConnected) || (here !== null && here !== document.body && !frame.current?.contains(here))) {
+        cancelRecovery();
         return;
       }
       if (target && here !== target) target.focus({ preventScroll: true });
       if (target && document.activeElement === target && tries >= 2) {
-        moved.current = false;
+        cancelRecovery();
         return;
       }
-      if (++tries < 8) frame_ = requestAnimationFrame(attempt);
-      else moved.current = false;
+      if (++tries < 8) recoveryFrame.current = requestAnimationFrame(attempt);
+      else cancelRecovery();
     };
     attempt();
-    return () => cancelAnimationFrame(frame_);
-  }, [active, activeKey]);
+    return () => {
+      if (recoveryFrame.current !== undefined) cancelAnimationFrame(recoveryFrame.current);
+      recoveryFrame.current = undefined;
+    };
+  }, [active, activeKey, cancelRecovery]);
 
   const follow = useCallback(
     (a: Active) => {
@@ -235,6 +246,10 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
   );
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Tab') {
+      cancelRecovery();
+      return;
+    }
     if (!active) return;
     const key = e.key;
     if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter', ' '].includes(key)) return;
@@ -300,9 +315,15 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
         {...stylex.props(s.frame)}
         onKeyDown={onKeyDown}
         onFocus={(e) => {
-          const key = (e.target as HTMLElement).getAttribute('data-rice-key');
-          if (!key || key === activeKey) return;
+          const target = e.target as HTMLElement;
+          const key = target.getAttribute('data-rice-key');
+          if (!key) return;
+          focusedElement.current = target;
+          if (key === activeKey) return;
           setActive(key.startsWith('n:') ? { kind: 'node', id: key.slice(2) } : { kind: 'edge', index: Number(key.slice(2)) });
+        }}
+        onBlur={(e) => {
+          if (e.relatedTarget !== null && !e.currentTarget.contains(e.relatedTarget)) cancelRecovery();
         }}
       >
         <ReactFlow

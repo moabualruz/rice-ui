@@ -40,6 +40,65 @@ test('GraphCanvas: one tab stop; arrows walk node to connection to node, sibling
   expect(await frame.evaluate((el) => el.contains(document.activeElement))).toBe(false);
 });
 
+async function holdAnimationFrames(page: import('@playwright/test').Page) {
+  await page.evaluate(() => {
+    let nextId = 1;
+    const callbacks = new Map<number, FrameRequestCallback>();
+    window.requestAnimationFrame = (callback) => {
+      const id = nextId++;
+      callbacks.set(id, callback);
+      return id;
+    };
+    window.cancelAnimationFrame = (id) => {
+      callbacks.delete(id);
+    };
+    Object.assign(window, {
+      flushGraphFrames: () => {
+        const pending = [...callbacks.values()];
+        callbacks.clear();
+        for (const callback of pending) callback(performance.now());
+      },
+      pendingGraphFrames: () => callbacks.size,
+    });
+  });
+}
+
+async function flushAnimationFrames(page: import('@playwright/test').Page) {
+  await page.evaluate(() => (window as unknown as { flushGraphFrames: () => void }).flushGraphFrames());
+}
+
+for (const reverse of [false, true]) {
+  test(`GraphCanvas: pending focus recovery cannot undo ${reverse ? 'Shift+Tab' : 'Tab'} leaving the canvas`, async ({ page }) => {
+    await openStory(page, 'graph-graphcanvas--default');
+    const frame = page.getByRole('group', { name: 'Release frontier graph' });
+    await frame.getByRole('group', { name: /^Plan the release,/ }).focus();
+    await holdAnimationFrames(page);
+    await page.keyboard.press('End');
+    await expect.poll(() => key(page)).toMatch(/^Publish/);
+    await page.keyboard.press('Home');
+    await expect.poll(() => key(page)).toMatch(/^Plan the release/);
+    expect(await page.evaluate(() => (window as unknown as { pendingGraphFrames: () => number }).pendingGraphFrames())).toBeGreaterThan(0);
+    await page.keyboard.press(reverse ? 'Shift+Tab' : 'Tab');
+    await expect.poll(() => frame.evaluate((el) => el.contains(document.activeElement))).toBe(false);
+    await flushAnimationFrames(page);
+    await flushAnimationFrames(page);
+    expect(await frame.evaluate((el) => el.contains(document.activeElement))).toBe(false);
+  });
+}
+
+test('GraphCanvas: pending recovery restores the focused node after its DOM element is replaced', async ({ page }) => {
+  await openStory(page, 'graph-graphcanvas--default');
+  const frame = page.getByRole('group', { name: 'Release frontier graph' });
+  await frame.getByRole('group', { name: /^Plan the release,/ }).focus();
+  await holdAnimationFrames(page);
+  await page.keyboard.press('End');
+  await expect.poll(() => key(page)).toMatch(/^Publish/);
+  await frame.locator('[data-rice-key][tabindex="0"]').evaluate((el) => el.replaceWith(el.cloneNode(true)));
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await flushAnimationFrames(page);
+  await expect.poll(() => key(page)).toMatch(/^Publish/);
+});
+
 test('GraphCanvas: the focused node stays in view as the keys move, and Reset view fits the graph', async ({ page }) => {
   await openStory(page, 'graph-graphcanvas--dense');
   const frame = page.getByRole('group', { name: 'Release frontier graph' });

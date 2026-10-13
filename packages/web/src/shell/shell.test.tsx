@@ -79,6 +79,34 @@ test('on navigation the title is set, the page heading takes focus, the new titl
   expect(live).toBeTruthy();
 });
 
+test('deferred navigation focus does not steal focus from a field chosen before the animation frame', () => {
+  const pending = new Map<number, FrameRequestCallback>();
+  let nextId = 1;
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    const id = nextId++;
+    pending.set(id, callback);
+    return id;
+  });
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => pending.delete(id));
+  const page = (title: string) => (
+    <AppShell appName="App" pageTitle={title} navigationKey={title} topBar={null} rail={null}>
+      <PageHeading>{title}</PageHeading>
+      <input aria-label="New route field" />
+    </AppShell>
+  );
+  const { rerender } = render(page('One'));
+  screen.getByRole('heading', { name: 'One' }).focus();
+  rerender(page('Two'));
+  const field = screen.getByRole('textbox', { name: 'New route field' });
+  field.focus();
+  expect(pending.size).toBeGreaterThan(0);
+  act(() => {
+    for (const callback of pending.values()) callback(performance.now());
+    pending.clear();
+  });
+  expect(field).toHaveFocus();
+});
+
 test('a page without a heading gets focus on main; updateDocumentTitle=false leaves the title alone', async () => {
   document.title = 'kept';
   const { rerender } = render(

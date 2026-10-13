@@ -242,7 +242,9 @@ export function AppShell({
     }
     setAnnouncement(l.navigated(pageTitle));
     if (narrow && railOpen) setRail(false);
+    const previousFocus = document.activeElement;
     const frame = requestAnimationFrame(() => {
+      if (document.activeElement !== previousFocus && document.activeElement !== document.body) return;
       const target = main.current?.querySelector<HTMLElement>('[data-page-heading]') ?? main.current;
       target?.focus();
     });
