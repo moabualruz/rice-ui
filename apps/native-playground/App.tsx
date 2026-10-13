@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { ChartBenchScreen } from './ChartBenchScreen';
 import { Catalog } from './catalog/Catalog';
 import { FormsScreen } from './FormsScreen';
 import { ListScreen } from './ListScreen';
@@ -78,7 +79,7 @@ function ComponentApp() {
   );
 }
 
-// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE device proof, catalog the owned native catalog, list the full-screen list, nav the header, tabs and search route, forms the
+// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE device proof, catalog the owned native catalog, list the full-screen list, nav the header, tabs and search route, skia the chart drawing bench, forms the
 // form controls, configuration form and wizard, anything else the component screen.
 function LiveApp() {
   return (
@@ -112,6 +113,16 @@ function NavApp() {
   );
 }
 
+function BenchApp() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider theme="observatory" mode="dark">
+        <ChartBenchScreen />
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
 function FormsApp() {
   return (
     <SafeAreaProvider>
@@ -133,4 +144,6 @@ export default SCREEN === 'live'
         ? ListApp
         : SCREEN === 'nav'
           ? NavApp
-          : ComponentApp;
+          : SCREEN === 'skia'
+            ? BenchApp
+            : ComponentApp;

@@ -1,0 +1,13 @@
+appId: com.moabualruz.riceuiplayground
+# Step 2 of bench/skia-vs-svg.sh: press Run ${IMPL} (svg or skia) and wait for the result line the screen prints.
+---
+- runFlow:
+    when:
+      true: ${POINTS == '50000'}
+    commands:
+      - tapOn: "Use 50000 points"
+- tapOn: "Run ${IMPL}"
+- extendedWaitUntil:
+    visible: "Result: ${IMPL} points ${POINTS}.*"
+    timeout: 120000
+- takeScreenshot: bench-${IMPL}-${POINTS}

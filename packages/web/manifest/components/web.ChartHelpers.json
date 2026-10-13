@@ -15,7 +15,7 @@
     },
     "native": {
       "status": "unavailable",
-      "reason": "Pure functions; native charts will share them when they move to core (ticket 20)."
+      "reason": "Pure functions; the shared headless twins are in @moabualruz/rice-ui-core/charts (niceTop, bands, summaries)."
     },
     "tauri": {
       "status": "available",
@@ -28,14 +28,12 @@
     "name": "Not rendered.",
     "keyboard": [],
     "evidence": [
-      "packages/web/src/ui/charts.test.tsx",
-      "packages/web/src/ui/plots.test.tsx"
+      "packages/web/src/ui/charts.test.tsx"
     ],
     "screenReader": "none"
   },
   "stories": [],
   "tests": [
-    "packages/web/src/ui/charts.test.tsx",
-    "packages/web/src/ui/plots.test.tsx"
+    "packages/web/src/ui/charts.test.tsx"
   ]
 }

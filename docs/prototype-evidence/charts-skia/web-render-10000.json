@@ -1,0 +1,45 @@
+{
+  "throttle": 1,
+  "results": {
+    "dense 120 points": {
+      "runs": 7,
+      "svgNodes": 275,
+      "taskMs": 175,
+      "scriptMs": 90,
+      "layoutMs": 2,
+      "styleMs": 2,
+      "longTasks": 1,
+      "longTaskMs": 75
+    },
+    "10,000 points, thinned to 400": {
+      "runs": 7,
+      "svgNodes": 834,
+      "taskMs": 245,
+      "scriptMs": 109,
+      "layoutMs": 6,
+      "styleMs": 2,
+      "longTasks": 1,
+      "longTaskMs": 102
+    },
+    "10,000 points, thinned to 2000": {
+      "runs": 7,
+      "svgNodes": 4034,
+      "taskMs": 752,
+      "scriptMs": 354,
+      "layoutMs": 7,
+      "styleMs": 5,
+      "longTasks": 2,
+      "longTaskMs": 645
+    },
+    "10,000 points, every point drawn": {
+      "runs": 7,
+      "svgNodes": 20034,
+      "taskMs": 979,
+      "scriptMs": 133,
+      "layoutMs": 9,
+      "styleMs": 18,
+      "longTasks": 1,
+      "longTaskMs": 69
+    }
+  }
+}

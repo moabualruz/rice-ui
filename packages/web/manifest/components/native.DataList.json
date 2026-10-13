@@ -62,9 +62,6 @@
       "packages/native/src/DataList.features.test.tsx",
       "apps/native-playground/.maestro/list.yaml",
       "docs/data-display.md",
-      "packages/native/src/DataList.features.test.tsx",
-      "apps/native-playground/.maestro/list.yaml",
-      "docs/data-display.md",
       "apps/native-playground/a11y/android-list-scenarios.sh",
       "apps/native-playground/a11y/ios-list-scenarios.sh",
       "docs/prototype-evidence/data-display/android-s12-walk.tsv",
@@ -77,7 +74,6 @@
     "packages/native/src/DataList.test.tsx",
     "packages/native/src/DataList.order.test.tsx",
     "packages/native/src/DataList.a11y.test.tsx",
-    "packages/native/src/DataList.features.test.tsx",
     "packages/native/src/DataList.features.test.tsx"
   ]
 }

@@ -32,8 +32,7 @@
     "name": "Decorative; the adjacent number carries the meaning.",
     "keyboard": [],
     "evidence": [
-      "packages/web/src/ui/charts.test.tsx",
-      "packages/web/src/ui/plots.test.tsx"
+      "packages/web/src/ui/charts.test.tsx"
     ],
     "screenReader": "none"
   },
@@ -41,8 +40,7 @@
     "packages/web/src/ui/Spark.stories.tsx"
   ],
   "tests": [
-    "packages/web/src/ui/charts.test.tsx",
-    "packages/web/src/ui/plots.test.tsx"
+    "packages/web/src/ui/charts.test.tsx"
   ],
   "storyConventions": {
     "default": "Default",

@@ -27,14 +27,14 @@ test('the repository is in lockstep: four equal versions and exact sibling depen
 test('setVersion moves all four packages and every sibling dependency, and the result is in lockstep', () => {
   const dir = scratch();
   try {
-    const changed = setVersion(dir, '0.2.0');
+    const changed = setVersion(dir, '9.9.9');
     assert.ok(changed.length >= 5, `changed ${changed.length} files`);
-    for (const p of PUBLISHED) assert.equal(read(dir, p.dir).version, '0.2.0', p.name);
-    assert.equal(read(dir, 'packages/web').dependencies['@moabualruz/rice-ui-tokens'], '0.2.0');
-    assert.equal(read(dir, 'packages/native').dependencies['@moabualruz/rice-ui-tokens'], '0.2.0');
-    assert.equal(read(dir, 'apps/native-playground').dependencies['@moabualruz/rice-ui-native'], '0.2.0');
+    for (const p of PUBLISHED) assert.equal(read(dir, p.dir).version, '9.9.9', p.name);
+    assert.equal(read(dir, 'packages/web').dependencies['@moabualruz/rice-ui-tokens'], '9.9.9');
+    assert.equal(read(dir, 'packages/native').dependencies['@moabualruz/rice-ui-tokens'], '9.9.9');
+    assert.equal(read(dir, 'apps/native-playground').dependencies['@moabualruz/rice-ui-native'], '9.9.9');
     assert.deepEqual(checkLockstep(dir), []);
-    assert.deepEqual(setVersion(dir, '0.2.0'), [], 'a second run changes nothing');
+    assert.deepEqual(setVersion(dir, '9.9.9'), [], 'a second run changes nothing');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

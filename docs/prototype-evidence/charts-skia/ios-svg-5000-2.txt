@@ -1,0 +1,1 @@
+svg points 5000 init 16 ms frames 240 median 16.7 ms p95 18.1 ms max 18.3 ms over 33 ms 0

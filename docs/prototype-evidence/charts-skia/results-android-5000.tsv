@@ -1,0 +1,7 @@
+platform	impl	run	init_ms	median_ms	p95_ms	max_ms	over33	native_total_frames	native_janky	native_p50	native_p90	native_p95	native_p99	mem_kb	cpu_time
+android	svg	1	22	16.6	19.7	25.6	0	242	4	24	27	29	32	127850	
+android	svg	2	24	16.7	19.1	23.3	0	243	2	17	17	18	18	126878	
+android	svg	3	20	16.7	19.2	22.7	0	243	2	17	17	18	18	135537	
+android	skia	1	15	16.7	18.8	93.5	1	241	4	12	16	16	18	156682	
+android	skia	2	18	16.7	23.0	44.2	1	240	4	12	16	17	18	156825	
+android	skia	3	17	16.7	22.6	29.0	0	243	2	18	23	24	28	157255	

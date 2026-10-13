@@ -1,0 +1,6 @@
+appId: com.moabualruz.riceuiplayground
+# Step 1 of bench/skia-vs-svg.sh: a fresh launch of the chart bench screen (EXPO_PUBLIC_RICE_SCREEN=skia).
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Rice UI chart bench"

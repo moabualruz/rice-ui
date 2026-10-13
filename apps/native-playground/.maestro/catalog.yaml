@@ -25,6 +25,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Failed.*"
 - assertVisible: ".*Idle.*"
 - takeScreenshot: all-observatory-dark-Badge-tones
+- tapOn: "^BarChart$"
+- assertVisible: "Component: BarChart"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Runs per day: 2 series, 4 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-observatory-dark-BarChart-default
 - tapOn: "^Button$"
 - assertVisible: "Component: Button"
 - assertVisible: "Case: default"
@@ -198,6 +204,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: default"
 - assertVisible: "(?i).*Retry.*"
 - takeScreenshot: all-observatory-dark-Hint-default
+- tapOn: "^Histogram$"
+- assertVisible: "Component: Histogram"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Build time distribution.*"
+- assertVisible: "(?i).*1 outside the range\\..*"
+- assertVisible: "(?i).*1 unknown\\..*"
+- takeScreenshot: all-observatory-dark-Histogram-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -209,6 +222,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: line"
 - assertVisible: ".*Build time fell from 9 to 3 minutes over 5 days.*"
 - takeScreenshot: key-observatory-LineChart
+- tapOn: "case series"
+- assertVisible: "Component: LineChart"
+- assertVisible: "Case: series"
+- assertVisible: "(?i).*Disk use over a week: 1 series, 5 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- assertVisible: "(?i).*Watch \\(70 to 85\\).*"
+- takeScreenshot: all-observatory-dark-LineChart-series
 - tapOn: "^LoadMore$"
 - assertVisible: "Component: LoadMore"
 - assertVisible: "Case: default"
@@ -338,6 +358,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*90 days.*"
 - assertVisible: ".*Retention \\(days\\).*"
 - takeScreenshot: all-observatory-dark-Slider-default
+- tapOn: "^StackedRatioBar$"
+- assertVisible: "Component: StackedRatioBar"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Passed 42 \\(84%\\).*"
+- assertVisible: "(?i).*Unknown 3 \\(6%\\).*"
+- assertVisible: "(?i).*of 50.*"
+- takeScreenshot: all-observatory-dark-StackedRatioBar-default
 - tapOn: "^StatusMatrix$"
 - assertVisible: "Component: StatusMatrix"
 - assertVisible: "Case: default"
@@ -403,6 +430,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Failed.*"
 - assertVisible: ".*Idle.*"
 - takeScreenshot: all-observatory-light-Badge-tones
+- tapOn: "^BarChart$"
+- assertVisible: "Component: BarChart"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Runs per day: 2 series, 4 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-observatory-light-BarChart-default
 - tapOn: "^Button$"
 - assertVisible: "Component: Button"
 - assertVisible: "Case: default"
@@ -576,6 +609,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: default"
 - assertVisible: "(?i).*Retry.*"
 - takeScreenshot: all-observatory-light-Hint-default
+- tapOn: "^Histogram$"
+- assertVisible: "Component: Histogram"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Build time distribution.*"
+- assertVisible: "(?i).*1 outside the range\\..*"
+- assertVisible: "(?i).*1 unknown\\..*"
+- takeScreenshot: all-observatory-light-Histogram-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -587,6 +627,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: line"
 - assertVisible: ".*Build time fell from 9 to 3 minutes over 5 days.*"
 - takeScreenshot: all-observatory-light-LineChart-line
+- tapOn: "case series"
+- assertVisible: "Component: LineChart"
+- assertVisible: "Case: series"
+- assertVisible: "(?i).*Disk use over a week: 1 series, 5 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- assertVisible: "(?i).*Watch \\(70 to 85\\).*"
+- takeScreenshot: all-observatory-light-LineChart-series
 - tapOn: "^LoadMore$"
 - assertVisible: "Component: LoadMore"
 - assertVisible: "Case: default"
@@ -716,6 +763,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*90 days.*"
 - assertVisible: ".*Retention \\(days\\).*"
 - takeScreenshot: all-observatory-light-Slider-default
+- tapOn: "^StackedRatioBar$"
+- assertVisible: "Component: StackedRatioBar"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Passed 42 \\(84%\\).*"
+- assertVisible: "(?i).*Unknown 3 \\(6%\\).*"
+- assertVisible: "(?i).*of 50.*"
+- takeScreenshot: all-observatory-light-StackedRatioBar-default
 - tapOn: "^StatusMatrix$"
 - assertVisible: "Component: StatusMatrix"
 - assertVisible: "Case: default"
@@ -781,6 +835,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Failed.*"
 - assertVisible: ".*Idle.*"
 - takeScreenshot: all-atelier-light-Badge-tones
+- tapOn: "^BarChart$"
+- assertVisible: "Component: BarChart"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Runs per day: 2 series, 4 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-atelier-light-BarChart-default
 - tapOn: "^Button$"
 - assertVisible: "Component: Button"
 - assertVisible: "Case: default"
@@ -954,6 +1014,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: default"
 - assertVisible: "(?i).*Retry.*"
 - takeScreenshot: all-atelier-light-Hint-default
+- tapOn: "^Histogram$"
+- assertVisible: "Component: Histogram"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Build time distribution.*"
+- assertVisible: "(?i).*1 outside the range\\..*"
+- assertVisible: "(?i).*1 unknown\\..*"
+- takeScreenshot: all-atelier-light-Histogram-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -965,6 +1032,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: line"
 - assertVisible: ".*Build time fell from 9 to 3 minutes over 5 days.*"
 - takeScreenshot: all-atelier-light-LineChart-line
+- tapOn: "case series"
+- assertVisible: "Component: LineChart"
+- assertVisible: "Case: series"
+- assertVisible: "(?i).*Disk use over a week: 1 series, 5 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- assertVisible: "(?i).*Watch \\(70 to 85\\).*"
+- takeScreenshot: all-atelier-light-LineChart-series
 - tapOn: "^LoadMore$"
 - assertVisible: "Component: LoadMore"
 - assertVisible: "Case: default"
@@ -1094,6 +1168,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*90 days.*"
 - assertVisible: ".*Retention \\(days\\).*"
 - takeScreenshot: all-atelier-light-Slider-default
+- tapOn: "^StackedRatioBar$"
+- assertVisible: "Component: StackedRatioBar"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Passed 42 \\(84%\\).*"
+- assertVisible: "(?i).*Unknown 3 \\(6%\\).*"
+- assertVisible: "(?i).*of 50.*"
+- takeScreenshot: all-atelier-light-StackedRatioBar-default
 - tapOn: "^StatusMatrix$"
 - assertVisible: "Component: StatusMatrix"
 - assertVisible: "Case: default"
@@ -1159,6 +1240,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Failed.*"
 - assertVisible: ".*Idle.*"
 - takeScreenshot: all-atelier-dark-Badge-tones
+- tapOn: "^BarChart$"
+- assertVisible: "Component: BarChart"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Runs per day: 2 series, 4 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-atelier-dark-BarChart-default
 - tapOn: "^Button$"
 - assertVisible: "Component: Button"
 - assertVisible: "Case: default"
@@ -1332,6 +1419,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: default"
 - assertVisible: "(?i).*Retry.*"
 - takeScreenshot: all-atelier-dark-Hint-default
+- tapOn: "^Histogram$"
+- assertVisible: "Component: Histogram"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Build time distribution.*"
+- assertVisible: "(?i).*1 outside the range\\..*"
+- assertVisible: "(?i).*1 unknown\\..*"
+- takeScreenshot: all-atelier-dark-Histogram-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -1343,6 +1437,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: line"
 - assertVisible: ".*Build time fell from 9 to 3 minutes over 5 days.*"
 - takeScreenshot: key-atelier-LineChart
+- tapOn: "case series"
+- assertVisible: "Component: LineChart"
+- assertVisible: "Case: series"
+- assertVisible: "(?i).*Disk use over a week: 1 series, 5 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- assertVisible: "(?i).*Watch \\(70 to 85\\).*"
+- takeScreenshot: all-atelier-dark-LineChart-series
 - tapOn: "^LoadMore$"
 - assertVisible: "Component: LoadMore"
 - assertVisible: "Case: default"
@@ -1472,6 +1573,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*90 days.*"
 - assertVisible: ".*Retention \\(days\\).*"
 - takeScreenshot: all-atelier-dark-Slider-default
+- tapOn: "^StackedRatioBar$"
+- assertVisible: "Component: StackedRatioBar"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Passed 42 \\(84%\\).*"
+- assertVisible: "(?i).*Unknown 3 \\(6%\\).*"
+- assertVisible: "(?i).*of 50.*"
+- takeScreenshot: all-atelier-dark-StackedRatioBar-default
 - tapOn: "^StatusMatrix$"
 - assertVisible: "Component: StatusMatrix"
 - assertVisible: "Case: default"
@@ -1537,6 +1645,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Failed.*"
 - assertVisible: ".*Idle.*"
 - takeScreenshot: all-terminal-dark-Badge-tones
+- tapOn: "^BarChart$"
+- assertVisible: "Component: BarChart"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Runs per day: 2 series, 4 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-terminal-dark-BarChart-default
 - tapOn: "^Button$"
 - assertVisible: "Component: Button"
 - assertVisible: "Case: default"
@@ -1710,6 +1824,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: default"
 - assertVisible: "(?i).*Retry.*"
 - takeScreenshot: all-terminal-dark-Hint-default
+- tapOn: "^Histogram$"
+- assertVisible: "Component: Histogram"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Build time distribution.*"
+- assertVisible: "(?i).*1 outside the range\\..*"
+- assertVisible: "(?i).*1 unknown\\..*"
+- takeScreenshot: all-terminal-dark-Histogram-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -1721,6 +1842,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: line"
 - assertVisible: ".*Build time fell from 9 to 3 minutes over 5 days.*"
 - takeScreenshot: key-terminal-LineChart
+- tapOn: "case series"
+- assertVisible: "Component: LineChart"
+- assertVisible: "Case: series"
+- assertVisible: "(?i).*Disk use over a week: 1 series, 5 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- assertVisible: "(?i).*Watch \\(70 to 85\\).*"
+- takeScreenshot: all-terminal-dark-LineChart-series
 - tapOn: "^LoadMore$"
 - assertVisible: "Component: LoadMore"
 - assertVisible: "Case: default"
@@ -1850,6 +1978,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*90 days.*"
 - assertVisible: ".*Retention \\(days\\).*"
 - takeScreenshot: all-terminal-dark-Slider-default
+- tapOn: "^StackedRatioBar$"
+- assertVisible: "Component: StackedRatioBar"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Passed 42 \\(84%\\).*"
+- assertVisible: "(?i).*Unknown 3 \\(6%\\).*"
+- assertVisible: "(?i).*of 50.*"
+- takeScreenshot: all-terminal-dark-StackedRatioBar-default
 - tapOn: "^StatusMatrix$"
 - assertVisible: "Component: StatusMatrix"
 - assertVisible: "Case: default"
@@ -1915,6 +2050,12 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Failed.*"
 - assertVisible: ".*Idle.*"
 - takeScreenshot: all-terminal-light-Badge-tones
+- tapOn: "^BarChart$"
+- assertVisible: "Component: BarChart"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Runs per day: 2 series, 4 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-terminal-light-BarChart-default
 - tapOn: "^Button$"
 - assertVisible: "Component: Button"
 - assertVisible: "Case: default"
@@ -2088,6 +2229,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: default"
 - assertVisible: "(?i).*Retry.*"
 - takeScreenshot: all-terminal-light-Hint-default
+- tapOn: "^Histogram$"
+- assertVisible: "Component: Histogram"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Build time distribution.*"
+- assertVisible: "(?i).*1 outside the range\\..*"
+- assertVisible: "(?i).*1 unknown\\..*"
+- takeScreenshot: all-terminal-light-Histogram-default
 - tapOn: "^IntegrationTile$"
 - assertVisible: "Component: IntegrationTile"
 - assertVisible: "Case: default"
@@ -2099,6 +2247,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Case: line"
 - assertVisible: ".*Build time fell from 9 to 3 minutes over 5 days.*"
 - takeScreenshot: all-terminal-light-LineChart-line
+- tapOn: "case series"
+- assertVisible: "Component: LineChart"
+- assertVisible: "Case: series"
+- assertVisible: "(?i).*Disk use over a week: 1 series, 5 points\\..*"
+- assertVisible: "(?i).*View as table.*"
+- assertVisible: "(?i).*Watch \\(70 to 85\\).*"
+- takeScreenshot: all-terminal-light-LineChart-series
 - tapOn: "^LoadMore$"
 - assertVisible: "Component: LoadMore"
 - assertVisible: "Case: default"
@@ -2228,6 +2383,13 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*90 days.*"
 - assertVisible: ".*Retention \\(days\\).*"
 - takeScreenshot: all-terminal-light-Slider-default
+- tapOn: "^StackedRatioBar$"
+- assertVisible: "Component: StackedRatioBar"
+- assertVisible: "Case: default"
+- assertVisible: "(?i).*Passed 42 \\(84%\\).*"
+- assertVisible: "(?i).*Unknown 3 \\(6%\\).*"
+- assertVisible: "(?i).*of 50.*"
+- takeScreenshot: all-terminal-light-StackedRatioBar-default
 - tapOn: "^StatusMatrix$"
 - assertVisible: "Component: StatusMatrix"
 - assertVisible: "Case: default"

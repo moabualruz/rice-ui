@@ -1,0 +1,5 @@
+Running on iPhone 17 - iOS 27.0 - A4643D56-C12B-4181-9E15-E7A08DA42C47
+ > Flow bench-run
+Tap on "Run ${IMPL}"... COMPLETED
+Assert that "Result: ${IMPL} points.*" is visible... COMPLETED
+Take screenshot bench-${IMPL}... COMPLETED

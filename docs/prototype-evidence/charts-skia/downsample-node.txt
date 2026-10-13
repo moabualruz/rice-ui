@@ -1,0 +1,3 @@
+10000 points to 400: median 0.020 ms, p95 0.079 ms
+10000 points to 2000: median 0.071 ms, p95 0.139 ms
+100000 points to 400: median 0.137 ms, p95 0.208 ms

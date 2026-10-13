@@ -5,6 +5,8 @@ export type { DataTableColumns, DataTableLabels, DataTableProps } from './aria/D
 export { columnHelper, DataTable, dataTableFeatures, defaultDataTableLabels } from './aria/DataTable';
 export type { DialogProps } from './aria/Dialog';
 export { Dialog } from './aria/Dialog';
+export type { BarChartProps, HistogramProps, LineChartProps, RatioSegment, StackedRatioBarProps } from './charts';
+export { BarChart, Histogram, LineChart, StackedRatioBar } from './charts';
 export type { ConfigFormProps, ConfigPreviewContext, SecretFieldProps, WizardProps } from './config';
 export { ConfigForm, SecretField, Wizard } from './config';
 export type {
@@ -131,7 +133,7 @@ export {
   StatusMatrix,
 } from './status';
 export type { Level, LevelWords, Series, Thresholds } from './ui/charts';
-export { BarChart, DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, LineChart, level, Meter, nice, Spark } from './ui/charts';
+export { DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, level, Meter, nice, Spark } from './ui/charts';
 export type { IconSymbols } from './ui/Icon';
 export { Icon, IconSprite } from './ui/Icon';
 export type { SegOption, Tone } from './ui/kit';

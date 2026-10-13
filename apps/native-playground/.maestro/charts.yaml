@@ -1,0 +1,73 @@
+appId: com.moabualruz.riceuiplayground
+# The chart flow of ticket rice-ui-v1/20. The app must be a build with EXPO_PUBLIC_RICE_SCREEN=catalog. For each native chart
+# it shows the summary, swaps the drawing for its table (the other reading of the same data) and back. Same flow on iOS and
+# Android. The chart is one image element with its summary (iOS also folds a table row into one element, Android keeps the cells).
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Rice UI native catalog"
+
+# BarChart: grouped, with an unknown reading that the table names.
+- tapOn: "^BarChart$"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: DOWN
+- assertVisible: "(?i).*Runs per day: 2 series, 4 points\\..*"
+- tapOn: "View as table"
+- scrollUntilVisible:
+    element: "(.*Passed Unknown.*|Unknown)"
+    direction: DOWN
+- takeScreenshot: chart-bar-table
+- tapOn: "View as chart"
+- assertVisible: "View as table"
+
+- scrollUntilVisible:
+    element: "^Histogram$"
+    direction: UP
+
+# Histogram: the outside and unknown counts are in the summary, the bins are in the table.
+- tapOn: "^Histogram$"
+- scrollUntilVisible:
+    element: "Component: Histogram"
+    direction: DOWN
+- assertVisible: "(?i).*1 outside the range\\..*"
+- assertVisible: "(?i).*1 unknown\\..*"
+- takeScreenshot: chart-histogram
+- tapOn: "View as table"
+- assertVisible: "View as chart"
+- tapOn: "View as chart"
+
+- scrollUntilVisible:
+    element: "^LineChart$"
+    direction: UP
+
+# LineChart with series: summary, a band named in the legend, an unknown reading in the table.
+- tapOn: "^LineChart$"
+- scrollUntilVisible:
+    element: "Component: LineChart"
+    direction: DOWN
+- tapOn: "case series"
+- assertVisible: "Case: series"
+- assertVisible: "(?i).*Disk use over a week: 1 series, 5 points\\..*"
+- takeScreenshot: chart-line
+- tapOn: "View as table"
+- scrollUntilVisible:
+    element: "(Wed: .*Unknown.*|Unknown)"
+    direction: DOWN
+- takeScreenshot: chart-line-table
+- tapOn: "View as chart"
+- assertVisible: "View as table"
+
+- scrollUntilVisible:
+    element: "^StackedRatioBar$"
+    direction: UP
+
+# StackedRatioBar: every part with its count and percent, unknown inside the whole.
+- tapOn: "^StackedRatioBar$"
+- scrollUntilVisible:
+    element: "Component: StackedRatioBar"
+    direction: DOWN
+- assertVisible: "(?i).*Passed 42 \\(84%\\).*"
+- assertVisible: "(?i).*Unknown 3 \\(6%\\).*"
+- assertVisible: "(?i).*of 50.*"
+- takeScreenshot: chart-ratio

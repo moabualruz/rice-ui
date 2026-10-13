@@ -14,6 +14,11 @@
       "labels": ["Healthy", "Needs attention", "Failed", "Idle"]
     }
   },
+  "BarChart": {
+    "default": {
+      "expect": ["Runs per day: 2 series, 4 points.", "View as table"]
+    }
+  },
   "Button": {
     "default": {
       "expect": ["Save changes"]
@@ -126,6 +131,11 @@
       "expect": ["Retry"]
     }
   },
+  "Histogram": {
+    "default": {
+      "expect": ["Build time distribution", "1 outside the range.", "1 unknown."]
+    }
+  },
   "IntegrationTile": {
     "default": {
       "labels": ["Gateway, Version 1.4.2", "Fresh, observed 1 minute ago"]
@@ -135,6 +145,9 @@
     "line": {
       "expect": [],
       "labels": ["Build time fell from 9 to 3 minutes over 5 days"]
+    },
+    "series": {
+      "expect": ["Disk use over a week: 1 series, 5 points.", "View as table", "Watch (70 to 85)"]
     }
   },
   "LoadMore": {
@@ -237,6 +250,11 @@
     "default": {
       "labels": ["Retention (days)"],
       "expect": ["90 days"]
+    }
+  },
+  "StackedRatioBar": {
+    "default": {
+      "expect": ["Passed 42 (84%)", "Unknown 3 (6%)", "of 50"]
     }
   },
   "StatusMatrix": {

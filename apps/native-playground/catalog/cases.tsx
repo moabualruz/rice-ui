@@ -4,6 +4,7 @@ import {
   type ApiError,
   Attribution,
   Badge,
+  BarChart,
   Button,
   Checkbox,
   ConfigForm,
@@ -18,6 +19,7 @@ import {
   EvidencePanel,
   FreshnessBadge,
   Hint,
+  Histogram,
   IntegrationTile,
   LineChart,
   LoadMore,
@@ -38,6 +40,7 @@ import {
   Sheet,
   Skeleton,
   Slider,
+  StackedRatioBar,
   StatusMatrix,
   Switch,
   TextField,
@@ -414,7 +417,51 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   IntegrationTile: {
     default: () => <IntegrationTile product="Gateway" version="1.4.2" scope="read: work, evidence" permissionEpoch={12} pendingDeliveries={3} freshness={freshAt(MIN)} />,
   },
+  BarChart: {
+    default: () => (
+      <BarChart
+        label="Runs per day"
+        labels={['Mon', 'Tue', 'Wed', 'Thu']}
+        series={[
+          { name: 'Passed', values: [12, 18, null, 22] },
+          { name: 'Failed', values: [2, 1, 4, 3] },
+        ]}
+        yTitle="Runs"
+        xTitle="Day"
+        width={300}
+      />
+    ),
+  },
+  Histogram: {
+    default: () => (
+      <Histogram label="Build time distribution" xTitle="Seconds" values={[12, 14, 15, 15, 18, 22, 25, 25, 25, 31, 40, 95, null]} min={0} max={60} bins={6} unit=" s" width={300} />
+    ),
+  },
+  StackedRatioBar: {
+    default: () => (
+      <StackedRatioBar
+        label="Checks of the last run"
+        segments={[
+          { id: 'p', label: 'Passed', count: 42 },
+          { id: 'f', label: 'Failed', count: 5 },
+        ]}
+        unknown={3}
+        width={300}
+      />
+    ),
+  },
   LineChart: {
+    series: () => (
+      <LineChart
+        label="Disk use over a week"
+        labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']}
+        series={[{ name: 'Disk used', values: [52, 58, null, 81, 88], area: true }]}
+        yTitle="Percent"
+        unit="%"
+        bands={[{ id: 'watch', name: 'Watch', from: 70, to: 85, tone: 'warn' }]}
+        width={300}
+      />
+    ),
     line: () => (
       <LineChart accessibilityLabel="Build time fell from 9 to 3 minutes over 5 days" values={[9, 7, 6, 4, 3]} labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} width={320} />
     ),

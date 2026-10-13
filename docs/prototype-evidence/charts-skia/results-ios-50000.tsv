@@ -1,0 +1,7 @@
+platform	impl	run	init_ms	median_ms	p95_ms	max_ms	over33	native_total_frames	native_janky	native_p50	native_p90	native_p95	native_p99	mem_kb	cpu_time
+ios	svg	1	36	36.1	55.9	158.4	240							300736	0:28.97
+ios	svg	2	37	36.3	65.9	192.2	240							245856	0:29.62
+ios	svg	3	37	36.5	68.6	324.3	240							236096	0:30.05
+ios	skia	1	17	16.7	18.1	18.1	0							140400	0:13.76
+ios	skia	2	12	16.8	18.1	18.1	0							174704	0:13.25
+ios	skia	3	17	16.7	18.1	18.6	0							306368	0:14.40

@@ -1,6 +1,6 @@
 {
   "name": "@moabualruz/rice-ui-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Rice headless core: a typed openapi-fetch client factory and the useLoad data hook, for web, React Native and Tauri.",
   "license": "Apache-2.0",
   "repository": {
@@ -33,6 +33,10 @@
     "./shell": {
       "types": "./dist/shell.d.ts",
       "default": "./dist/shell.js"
+    },
+    "./charts": {
+      "types": "./dist/chartsEntry.d.ts",
+      "default": "./dist/chartsEntry.js"
     },
     "./toast": {
       "types": "./dist/toast.d.ts",

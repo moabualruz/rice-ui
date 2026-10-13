@@ -16,6 +16,6 @@
     "axe-core": "^4.14.0",
     "playwright-core": "^1.64.0",
     "esbuild": "0.28.2",
-    "@moabualruz/rice-ui-core": "0.1.0"
+    "@moabualruz/rice-ui-core": "0.2.0"
   }
 }

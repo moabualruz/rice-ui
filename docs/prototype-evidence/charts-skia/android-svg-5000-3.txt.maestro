@@ -1,0 +1,5 @@
+Running on rice-ui-p05
+ > Flow bench-run
+Tap on "Run ${IMPL}"... COMPLETED
+Assert that "Result: ${IMPL} points.*" is visible... COMPLETED
+Take screenshot bench-${IMPL}... COMPLETED

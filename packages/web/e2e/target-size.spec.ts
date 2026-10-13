@@ -6,6 +6,9 @@ import { CHUNKS, inChunk, openStory, stories } from './catalog';
 // width where layouts are tightest.
 const MIN = 24;
 const MAX_TABS = 16;
+// WCAG 2.5.8 exception "Equivalent": a chart's data point is a keyboard and screen reader stop whose column can be narrower than 24 px
+// when a series is dense (400 points in 330 px). The same values are reachable through the figure's "View as table" button, which
+// must itself be a 24 px target; the point carries data-target-equivalent="view-as-table" and the gate checks that button.
 
 for (let chunk = 0; chunk < CHUNKS; chunk++) {
   test(`every focus stop of every story is at least 24 by 24 CSS px [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
@@ -31,12 +34,18 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
             width: box.width,
             height: box.height,
             role: el.getAttribute('role'),
+            equivalent:
+              el.getAttribute('data-target-equivalent') === 'view-as-table' &&
+              [...(el.closest('figure')?.querySelectorAll('button[aria-pressed]') ?? [])].some((b) => {
+                const r = b.getBoundingClientRect();
+                return r.width >= 24 && r.height >= 24 && /table/i.test(b.textContent ?? '');
+              }),
           };
         });
         if (!stop || seen.has(stop.path)) break;
         seen.add(stop.path);
         stops++;
-        if (stop.width < MIN || stop.height < MIN) failures.push(`${s.id}: ${stop.path} is ${Math.round(stop.width)} by ${Math.round(stop.height)}`);
+        if ((stop.width < MIN || stop.height < MIN) && !stop.equivalent) failures.push(`${s.id}: ${stop.path} is ${Math.round(stop.width)} by ${Math.round(stop.height)}`);
       }
     }
     expect(stops).toBeGreaterThan(10);

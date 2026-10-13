@@ -5,14 +5,14 @@
   "symbols": [
     "LineChart"
   ],
-  "summary": "A multi-series SVG line chart with labelled axes and a text summary.",
+  "summary": "A multi-series SVG line chart: a marker shape per series, hatched areas, threshold bands from the product, unknown readings as gaps, a keyboard step reading, LTTB thinning for long series, a text summary, the legend and a view as table toggle.",
   "platforms": {
     "web": {
       "status": "available"
     },
     "native": {
       "status": "fallback",
-      "reason": "A react-native-svg LineChart exists in @moabualruz/rice-ui-native.",
+      "reason": "A react-native-svg LineChart with the same props exists in @moabualruz/rice-ui-native.",
       "counterpart": "@moabualruz/rice-ui-native:LineChart"
     },
     "tauri": {
@@ -26,24 +26,43 @@
       "version": "0.19.1",
       "license": "MIT",
       "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "0.2.0",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
     }
   ],
   "accessibility": {
-    "role": "img",
-    "name": "Required: label.",
-    "keyboard": [],
+    "role": "figure with a group of steps (one tab stop)",
+    "name": "Required: label names the figure; the summary is generated unless given.",
+    "keyboard": [
+      "Tab reaches the plot (one stop)",
+      "ArrowLeft and ArrowRight move between x steps, Home and End jump",
+      "The view as table button swaps the drawing for a table"
+    ],
     "evidence": [
-      "packages/web/src/ui/charts.test.tsx",
-      "packages/web/src/ui/plots.test.tsx"
+      "packages/web/src/charts/charts.test.tsx",
+      "packages/core/src/charts.test.ts",
+      "packages/web/e2e/charts.spec.ts",
+      "docs/charts.md",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
     ],
     "screenReader": "none"
   },
   "stories": [
-    "packages/web/src/ui/LineChart.stories.tsx"
+    "packages/web/src/charts/LineChart.stories.tsx"
   ],
   "tests": [
-    "packages/web/src/ui/charts.test.tsx",
-    "packages/web/src/ui/plots.test.tsx"
+    "packages/web/src/charts/charts.test.tsx"
   ],
   "storyConventions": {
     "default": "Default",
@@ -54,9 +73,7 @@
       "na": "The component has no loading state; a loading view is the Skeleton component."
     },
     "empty": "NoData",
-    "error": {
-      "na": "The component has no error state of its own; a failure is shown by the Failed component."
-    },
+    "error": "UnknownReadings",
     "longText": "LongLabels",
     "dense": "Dense"
   }

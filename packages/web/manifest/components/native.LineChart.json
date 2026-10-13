@@ -5,7 +5,7 @@
   "symbols": [
     "LineChart"
   ],
-  "summary": "A single-series SVG line chart on react-native-svg with a text summary.",
+  "summary": "A react-native-svg line chart: with series it is the framed chart (markers, bands, unknown readings, LTTB thinning, summary, legend, view as table); with values it is the bare single series chart of ticket 11.",
   "platforms": {
     "web": {
       "status": "fallback",
@@ -33,6 +33,12 @@
       "version": "15.15.4",
       "license": "MIT",
       "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "0.2.0",
+      "license": "Apache-2.0",
+      "scope": "runtime"
     }
   ],
   "accessibility": {
@@ -42,12 +48,16 @@
     "evidence": [
       "packages/native/src/LineChart.test.tsx",
       "apps/native-playground/.maestro/smoke.yaml",
-      "docs/prototype-results.md"
+      "docs/prototype-results.md",
+      "packages/native/src/charts/charts.test.tsx",
+      "apps/native-playground/.maestro/charts.yaml",
+      "docs/charts.md"
     ],
     "screenReader": "none"
   },
   "stories": [],
   "tests": [
-    "packages/native/src/LineChart.test.tsx"
+    "packages/native/src/LineChart.test.tsx",
+    "packages/native/src/charts/charts.test.tsx"
   ]
 }

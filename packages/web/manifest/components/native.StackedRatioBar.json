@@ -1,0 +1,61 @@
+{
+  "name": "StackedRatioBar",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "StackedRatioBar"
+  ],
+  "summary": "The parts of one whole as pattern filled segments with an unknown segment inside the denominator.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is StackedRatioBar from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:StackedRatioBar"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is StackedRatioBar from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:StackedRatioBar"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "react-native-svg",
+      "version": "15.15.4",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "0.2.0",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "img (one element with the summary); a table of text rows",
+    "name": "Required: label.",
+    "keyboard": [
+      "Touch: tap View as table"
+    ],
+    "evidence": [
+      "packages/native/src/charts/charts.test.tsx",
+      "apps/native-playground/.maestro/charts.yaml",
+      "docs/charts.md"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/charts/charts.test.tsx"
+  ]
+}

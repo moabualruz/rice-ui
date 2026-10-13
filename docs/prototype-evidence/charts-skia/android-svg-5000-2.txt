@@ -1,0 +1,132 @@
+Applications Graphics Acceleration Info:
+Uptime: 55554856 Realtime: 55554856
+
+** Graphics info for pid 31996 [com.moabualruz.riceuiplayground] **
+
+Stats since: 55539251689941ns
+Total frames rendered: 243
+Janky frames: 2 (0.82%)
+Janky frames (legacy): 0 (0.00%)
+50th percentile: 17ms
+90th percentile: 17ms
+95th percentile: 18ms
+99th percentile: 18ms
+Number Missed Vsync: 0
+Number High input latency: 241
+Number Slow UI thread: 1
+Number Slow bitmap uploads: 0
+Number Slow issue draw commands: 1
+Number Frame deadline missed: 2
+Number Frame deadline missed (legacy): 0
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=1 15ms=2 16ms=104 17ms=119 18ms=15 19ms=1 20ms=1 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=0 48ms=0 53ms=0 57ms=0 61ms=0 65ms=0 69ms=0 73ms=0 77ms=0 81ms=0 85ms=0 89ms=0 93ms=0 97ms=0 101ms=0 105ms=0 109ms=0 113ms=0 117ms=0 121ms=0 125ms=0 129ms=0 133ms=0 150ms=0 200ms=0 250ms=0 300ms=0 350ms=0 400ms=0 450ms=0 500ms=0 550ms=0 600ms=0 650ms=0 700ms=0 750ms=0 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 10ms
+90th gpu percentile: 11ms
+95th gpu percentile: 12ms
+99th gpu percentile: 13ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=1 5ms=2 6ms=1 7ms=6 8ms=8 9ms=34 10ms=81 11ms=93 12ms=13 13ms=2 14ms=1 15ms=1 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=0
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 49.25 KB (1 entry)
+  Glyph Count: 9 
+Total CPU memory usage:
+  50430 bytes, 49.25 KB (0.00 bytes is purgeable)
+GPU Caches:
+  Other:
+    Other: 4.77 KB (1 entry)
+  Image:
+    Texture: 4.83 MB (3 entries)
+  Scratch:
+    Buffer Object: 112.00 KB (3 entries)
+    Texture: 10.06 MB (6 entries)
+Total GPU memory usage:
+  15733168 bytes, 15.00 MB (11.34 MB is purgeable)
+
+GraphicBufferAllocator buffers:
+            Handle |         Size |     W (Stride) x H | Layers |   Format |      Usage | Requestor
+0xb4000075289240f0 |      unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#0(BLAST Consumer)0
+0xb400007528928ed0 |      unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#0(BLAST Consumer)0
+0xb400007528929bf0 |      unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#0(BLAST Consumer)0
+Total allocated by GraphicBufferAllocator (estimate): 0.00 KB
+Imported gralloc buffers:
++ name:VRI[MainActivity]#0(BLAST Consumer)0, id:3340, size:10125.31KiB, w/h:1080x2400, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[MainActivity]#0(BLAST Consumer)0, id:3339, size:10125.31KiB, w/h:1080x2400, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[MainActivity]#0(BLAST Consumer)0, id:3338, size:10125.31KiB, w/h:1080x2400, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
+Total imported by gralloc: 30375.94KiB
+
+Profile data in ms:
+
+	com.moabualruz.riceuiplayground/com.moabualruz.riceuiplayground.MainActivity/android.view.ViewRootImpl@38ea9ab (visibility=0)
+View hierarchy:
+
+  com.moabualruz.riceuiplayground/com.moabualruz.riceuiplayground.MainActivity/android.view.ViewRootImpl@38ea9ab
+  19 views, 36.99 kB of render nodes
+
+
+Total ViewRootImpl   : 1
+Total attached Views : 19
+Total RenderNode     : 36.99 kB (used) / 119.53 kB (capacity)
+Applications Memory Usage (in Kilobytes):
+Uptime: 55554903 Realtime: 55554903
+
+** MEMINFO in pid 31996 [com.moabualruz.riceuiplayground] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    38566    38552        8       32    39456    57880    44811     8331
+  Dalvik Heap     6007     5912       84      101     6596    11163     5582     5581
+ Dalvik Other     2797     2708        0        0     3384                           
+        Stack      652      652        0        0      660                           
+       Ashmem       10        0        0        0      616                           
+    Other dev       20        4       12        0      252                           
+     .so mmap     5680      276     3148        8    34892                           
+    .jar mmap     1491        0      276        0    35612                           
+    .apk mmap    23989      800    22800        0    25912                           
+    .ttf mmap    10419        0     9968        0    11076                           
+    .dex mmap    16125        0    16116        0    17036                           
+    .oat mmap      519        0      120        0    11580                           
+    .art mmap     1226      740      112      190    18636                           
+   Other mmap     4425        4     4352        0     5280                           
+      Unknown    14620    14540       76        1    15080                           
+        TOTAL   126878    64188    57072      332   226068    69043    50393    13912
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     6764                          25232
+         Native Heap:    38552                          39456
+                Code:    53508                         136288
+               Stack:      652                            660
+            Graphics:        0                              0
+       Private Other:    21784
+              System:     5618
+             Unknown:                                   24432
+ 
+           TOTAL PSS:   126878            TOTAL RSS:   226068       TOTAL SWAP PSS:      332
+ 
+ Objects
+               Views:       19         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       54
+       Parcel memory:        8         Parcel count:       29
+    Death Recipients:        0             WebViews:        0
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+    Other (malloced):      419                             38
+ Other (nonmalloced):       81                             60
+   Bitmap (malloced):        1                           1649
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+svg points 5000 init 24 ms frames 240 median 16.7 ms p95 19.1 ms max 23.3 ms over 33 ms 0

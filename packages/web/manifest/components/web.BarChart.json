@@ -5,14 +5,15 @@
   "symbols": [
     "BarChart"
   ],
-  "summary": "A bar chart with labelled axes; every bar carries its value in text or an accessible name.",
+  "summary": "Grouped, stacked and diverging bars: a fill pattern per series as well as a color, unknown readings as a question mark, bands, a keyboard step reading, a text summary, the legend and a view as table toggle.",
   "platforms": {
     "web": {
       "status": "available"
     },
     "native": {
-      "status": "unavailable",
-      "reason": "Not built for native yet (roadmap ticket 20)."
+      "status": "fallback",
+      "reason": "A react-native-svg BarChart (grouped and stacked) with the same props exists in @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:BarChart"
     },
     "tauri": {
       "status": "available",
@@ -25,24 +26,42 @@
       "version": "0.19.1",
       "license": "MIT",
       "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "0.2.0",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
     }
   ],
   "accessibility": {
-    "role": "img",
-    "name": "Required: label.",
-    "keyboard": [],
+    "role": "figure with a group of steps (one tab stop)",
+    "name": "Required: label names the figure.",
+    "keyboard": [
+      "Tab reaches the plot (one stop)",
+      "ArrowLeft and ArrowRight move between groups, Home and End jump"
+    ],
     "evidence": [
-      "packages/web/src/ui/charts.test.tsx",
-      "packages/web/src/ui/plots.test.tsx"
+      "packages/web/src/charts/charts.test.tsx",
+      "packages/core/src/charts.test.ts",
+      "packages/web/e2e/charts.spec.ts",
+      "docs/charts.md",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
     ],
     "screenReader": "none"
   },
   "stories": [
-    "packages/web/src/ui/BarChart.stories.tsx"
+    "packages/web/src/charts/BarChart.stories.tsx"
   ],
   "tests": [
-    "packages/web/src/ui/charts.test.tsx",
-    "packages/web/src/ui/plots.test.tsx"
+    "packages/web/src/charts/charts.test.tsx"
   ],
   "storyConventions": {
     "default": "Default",
@@ -53,9 +72,7 @@
       "na": "The component has no loading state; a loading view is the Skeleton component."
     },
     "empty": "NoData",
-    "error": {
-      "na": "The component has no error state of its own; a failure is shown by the Failed component."
-    },
+    "error": "UnknownReadings",
     "longText": "LongLabels",
     "dense": "Dense"
   }

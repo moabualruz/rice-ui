@@ -1,0 +1,40 @@
+Running on iPhone 17 - iOS 27.0 - A4643D56-C12B-4181-9E15-E7A08DA42C47
+ > Flow charts
+Launch app "com.moabualruz.riceuiplayground" with clear state... COMPLETED
+Assert that "Rice UI native catalog" is visible... COMPLETED
+Tap on "^BarChart$"... COMPLETED
+Scrolling DOWN until "Component: BarChart" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that "(?i).*Runs per day: 2 series, 4 points\..*" is visible... COMPLETED
+Tap on "View as table"... COMPLETED
+Scrolling DOWN until "(.*Passed Unknown.*|Unknown)" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Take screenshot chart-bar-table... COMPLETED
+Tap on "View as chart"... COMPLETED
+Assert that "View as table" is visible... COMPLETED
+Scrolling UP until "^Histogram$" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "^Histogram$"... COMPLETED
+Scrolling DOWN until "Component: Histogram" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that "(?i).*1 outside the range\..*" is visible... COMPLETED
+Assert that "(?i).*1 unknown\..*" is visible... COMPLETED
+Take screenshot chart-histogram... COMPLETED
+Tap on "View as table"... COMPLETED
+Assert that "View as chart" is visible... COMPLETED
+Tap on "View as chart"... COMPLETED
+Scrolling UP until "^LineChart$" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "^LineChart$"... COMPLETED
+Scrolling DOWN until "Component: LineChart" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "case series"... COMPLETED
+Assert that "Case: series" is visible... COMPLETED
+Assert that "(?i).*Disk use over a week: 1 series, 5 points\..*" is visible... COMPLETED
+Take screenshot chart-line... COMPLETED
+Tap on "View as table"... COMPLETED
+Scrolling DOWN until "(Wed: .*Unknown.*|Unknown)" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Take screenshot chart-line-table... COMPLETED
+Tap on "View as chart"... COMPLETED
+Assert that "View as table" is visible... COMPLETED
+Scrolling UP until "^StackedRatioBar$" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "^StackedRatioBar$"... COMPLETED
+Scrolling DOWN until "Component: StackedRatioBar" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that "(?i).*Passed 42 \(84%\).*" is visible... COMPLETED
+Assert that "(?i).*Unknown 3 \(6%\).*" is visible... COMPLETED
+Assert that "(?i).*of 50.*" is visible... COMPLETED
+Take screenshot chart-ratio... COMPLETED

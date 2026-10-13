@@ -3,6 +3,16 @@ export type { PaletteItem, PaletteSection } from '@moabualruz/rice-ui-core/shell
 export type { ToastContent, ToastTone } from '@moabualruz/rice-ui-core/toast';
 export { Button, type ButtonProps } from './Button.tsx';
 export {
+  type ChartSeriesInput,
+  Histogram,
+  type HistogramProps,
+  type RatioSegment,
+  SeriesBarChart as BarChart,
+  type SeriesBarChartProps as BarChartProps,
+  StackedRatioBar,
+  type StackedRatioBarProps,
+} from './charts/index.ts';
+export {
   ConfigForm,
   type ConfigFormProps,
   type ConfigPreviewContext,

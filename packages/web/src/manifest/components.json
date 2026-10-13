@@ -151,6 +151,67 @@
       ]
     },
     {
+      "name": "BarChart",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "BarChart"
+      ],
+      "summary": "Grouped and stacked react-native-svg bars: a pattern per series, unknown readings as a question mark, bands, summary, legend and view as table.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is BarChart from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:BarChart"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is BarChart from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:BarChart"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "img (one element with the summary); a table of text rows",
+        "name": "Required: label.",
+        "keyboard": [
+          "Touch: tap View as table"
+        ],
+        "evidence": [
+          "packages/native/src/charts/charts.test.tsx",
+          "apps/native-playground/.maestro/charts.yaml",
+          "docs/charts.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/charts/charts.test.tsx"
+      ]
+    },
+    {
       "name": "Button",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -378,7 +439,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -463,9 +524,6 @@
           "packages/native/src/DataList.features.test.tsx",
           "apps/native-playground/.maestro/list.yaml",
           "docs/data-display.md",
-          "packages/native/src/DataList.features.test.tsx",
-          "apps/native-playground/.maestro/list.yaml",
-          "docs/data-display.md",
           "apps/native-playground/a11y/android-list-scenarios.sh",
           "apps/native-playground/a11y/ios-list-scenarios.sh",
           "docs/prototype-evidence/data-display/android-s12-walk.tsv",
@@ -478,7 +536,6 @@
         "packages/native/src/DataList.test.tsx",
         "packages/native/src/DataList.order.test.tsx",
         "packages/native/src/DataList.a11y.test.tsx",
-        "packages/native/src/DataList.features.test.tsx",
         "packages/native/src/DataList.features.test.tsx"
       ]
     },
@@ -567,7 +624,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -623,7 +680,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -678,7 +735,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -827,7 +884,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -848,6 +905,67 @@
       "stories": [],
       "tests": [
         "packages/native/src/overlays/overlays.test.tsx"
+      ]
+    },
+    {
+      "name": "Histogram",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Histogram"
+      ],
+      "summary": "Values binned and drawn as bars with the outside and unknown counts in the summary.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Histogram from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Histogram"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Histogram from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Histogram"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "img (one element with the summary); a table of text rows",
+        "name": "Required: label.",
+        "keyboard": [
+          "Touch: tap View as table"
+        ],
+        "evidence": [
+          "packages/native/src/charts/charts.test.tsx",
+          "apps/native-playground/.maestro/charts.yaml",
+          "docs/charts.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/charts/charts.test.tsx"
       ]
     },
     {
@@ -904,7 +1022,7 @@
       "symbols": [
         "LineChart"
       ],
-      "summary": "A single-series SVG line chart on react-native-svg with a text summary.",
+      "summary": "A react-native-svg line chart: with series it is the framed chart (markers, bands, unknown readings, LTTB thinning, summary, legend, view as table); with values it is the bare single series chart of ticket 11.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -932,6 +1050,12 @@
           "version": "15.15.4",
           "license": "MIT",
           "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
         }
       ],
       "accessibility": {
@@ -941,13 +1065,17 @@
         "evidence": [
           "packages/native/src/LineChart.test.tsx",
           "apps/native-playground/.maestro/smoke.yaml",
-          "docs/prototype-results.md"
+          "docs/prototype-results.md",
+          "packages/native/src/charts/charts.test.tsx",
+          "apps/native-playground/.maestro/charts.yaml",
+          "docs/charts.md"
         ],
         "screenReader": "none"
       },
       "stories": [],
       "tests": [
-        "packages/native/src/LineChart.test.tsx"
+        "packages/native/src/LineChart.test.tsx",
+        "packages/native/src/charts/charts.test.tsx"
       ]
     },
     {
@@ -983,7 +1111,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1086,7 +1214,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1139,7 +1267,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1193,7 +1321,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1249,7 +1377,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1402,7 +1530,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1455,7 +1583,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1509,7 +1637,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1564,7 +1692,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1765,7 +1893,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1836,6 +1964,67 @@
       "stories": [],
       "tests": [
         "packages/native/src/forms/forms.test.tsx"
+      ]
+    },
+    {
+      "name": "StackedRatioBar",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "StackedRatioBar"
+      ],
+      "summary": "The parts of one whole as pattern filled segments with an unknown segment inside the denominator.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is StackedRatioBar from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:StackedRatioBar"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is StackedRatioBar from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:StackedRatioBar"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "img (one element with the summary); a table of text rows",
+        "name": "Required: label.",
+        "keyboard": [
+          "Touch: tap View as table"
+        ],
+        "evidence": [
+          "packages/native/src/charts/charts.test.tsx",
+          "apps/native-playground/.maestro/charts.yaml",
+          "docs/charts.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/charts/charts.test.tsx"
       ]
     },
     {
@@ -2058,7 +2247,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2427,14 +2616,15 @@
       "symbols": [
         "BarChart"
       ],
-      "summary": "A bar chart with labelled axes; every bar carries its value in text or an accessible name.",
+      "summary": "Grouped, stacked and diverging bars: a fill pattern per series as well as a color, unknown readings as a question mark, bands, a keyboard step reading, a text summary, the legend and a view as table toggle.",
       "platforms": {
         "web": {
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "Not built for native yet (roadmap ticket 20)."
+          "status": "fallback",
+          "reason": "A react-native-svg BarChart (grouped and stacked) with the same props exists in @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:BarChart"
         },
         "tauri": {
           "status": "available",
@@ -2447,24 +2637,42 @@
           "version": "0.19.1",
           "license": "MIT",
           "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
         }
       ],
       "accessibility": {
-        "role": "img",
-        "name": "Required: label.",
-        "keyboard": [],
+        "role": "figure with a group of steps (one tab stop)",
+        "name": "Required: label names the figure.",
+        "keyboard": [
+          "Tab reaches the plot (one stop)",
+          "ArrowLeft and ArrowRight move between groups, Home and End jump"
+        ],
         "evidence": [
-          "packages/web/src/ui/charts.test.tsx",
-          "packages/web/src/ui/plots.test.tsx"
+          "packages/web/src/charts/charts.test.tsx",
+          "packages/core/src/charts.test.ts",
+          "packages/web/e2e/charts.spec.ts",
+          "docs/charts.md",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
         ],
         "screenReader": "none"
       },
       "stories": [
-        "packages/web/src/ui/BarChart.stories.tsx"
+        "packages/web/src/charts/BarChart.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/ui/charts.test.tsx",
-        "packages/web/src/ui/plots.test.tsx"
+        "packages/web/src/charts/charts.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
@@ -2475,9 +2683,7 @@
           "na": "The component has no loading state; a loading view is the Skeleton component."
         },
         "empty": "NoData",
-        "error": {
-          "na": "The component has no error state of its own; a failure is shown by the Failed component."
-        },
+        "error": "UnknownReadings",
         "longText": "LongLabels",
         "dense": "Dense"
       }
@@ -2561,7 +2767,7 @@
         },
         "native": {
           "status": "unavailable",
-          "reason": "Pure functions; native charts will share them when they move to core (ticket 20)."
+          "reason": "Pure functions; the shared headless twins are in @moabualruz/rice-ui-core/charts (niceTop, bands, summaries)."
         },
         "tauri": {
           "status": "available",
@@ -2574,15 +2780,13 @@
         "name": "Not rendered.",
         "keyboard": [],
         "evidence": [
-          "packages/web/src/ui/charts.test.tsx",
-          "packages/web/src/ui/plots.test.tsx"
+          "packages/web/src/ui/charts.test.tsx"
         ],
         "screenReader": "none"
       },
       "stories": [],
       "tests": [
-        "packages/web/src/ui/charts.test.tsx",
-        "packages/web/src/ui/plots.test.tsx"
+        "packages/web/src/ui/charts.test.tsx"
       ]
     },
     {
@@ -4059,8 +4263,7 @@
         "name": "Required: label.",
         "keyboard": [],
         "evidence": [
-          "packages/web/src/ui/charts.test.tsx",
-          "packages/web/src/ui/plots.test.tsx"
+          "packages/web/src/ui/charts.test.tsx"
         ],
         "screenReader": "none"
       },
@@ -4068,8 +4271,7 @@
         "packages/web/src/ui/Gauge.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/ui/charts.test.tsx",
-        "packages/web/src/ui/plots.test.tsx"
+        "packages/web/src/ui/charts.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
@@ -4143,6 +4345,84 @@
         "error": {
           "na": "Hints are static help text with no error state."
         },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "Histogram",
+      "symbols": [
+        "Histogram"
+      ],
+      "summary": "Values binned (Sturges unless set) and drawn as bars; the count outside a given range and of unknown readings are in the summary, never dropped.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Histogram from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Histogram"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "figure",
+        "name": "Required: label.",
+        "keyboard": [
+          "ArrowLeft and ArrowRight move between bins"
+        ],
+        "evidence": [
+          "packages/web/src/charts/charts.test.tsx",
+          "packages/core/src/charts.test.ts",
+          "packages/web/e2e/charts.spec.ts",
+          "docs/charts.md",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/charts/Histogram.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/charts/charts.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A chart is a read-only graphic with no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": "NoData",
+        "error": "WithUnknownAndOutside",
         "longText": "LongText",
         "dense": "Dense"
       }
@@ -4478,14 +4758,14 @@
       "symbols": [
         "LineChart"
       ],
-      "summary": "A multi-series SVG line chart with labelled axes and a text summary.",
+      "summary": "A multi-series SVG line chart: a marker shape per series, hatched areas, threshold bands from the product, unknown readings as gaps, a keyboard step reading, LTTB thinning for long series, a text summary, the legend and a view as table toggle.",
       "platforms": {
         "web": {
           "status": "available"
         },
         "native": {
           "status": "fallback",
-          "reason": "A react-native-svg LineChart exists in @moabualruz/rice-ui-native.",
+          "reason": "A react-native-svg LineChart with the same props exists in @moabualruz/rice-ui-native.",
           "counterpart": "@moabualruz/rice-ui-native:LineChart"
         },
         "tauri": {
@@ -4499,24 +4779,43 @@
           "version": "0.19.1",
           "license": "MIT",
           "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
         }
       ],
       "accessibility": {
-        "role": "img",
-        "name": "Required: label.",
-        "keyboard": [],
+        "role": "figure with a group of steps (one tab stop)",
+        "name": "Required: label names the figure; the summary is generated unless given.",
+        "keyboard": [
+          "Tab reaches the plot (one stop)",
+          "ArrowLeft and ArrowRight move between x steps, Home and End jump",
+          "The view as table button swaps the drawing for a table"
+        ],
         "evidence": [
-          "packages/web/src/ui/charts.test.tsx",
-          "packages/web/src/ui/plots.test.tsx"
+          "packages/web/src/charts/charts.test.tsx",
+          "packages/core/src/charts.test.ts",
+          "packages/web/e2e/charts.spec.ts",
+          "docs/charts.md",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
         ],
         "screenReader": "none"
       },
       "stories": [
-        "packages/web/src/ui/LineChart.stories.tsx"
+        "packages/web/src/charts/LineChart.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/ui/charts.test.tsx",
-        "packages/web/src/ui/plots.test.tsx"
+        "packages/web/src/charts/charts.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
@@ -4527,9 +4826,7 @@
           "na": "The component has no loading state; a loading view is the Skeleton component."
         },
         "empty": "NoData",
-        "error": {
-          "na": "The component has no error state of its own; a failure is shown by the Failed component."
-        },
+        "error": "UnknownReadings",
         "longText": "LongLabels",
         "dense": "Dense"
       }
@@ -4723,8 +5020,7 @@
         "name": "Required: label.",
         "keyboard": [],
         "evidence": [
-          "packages/web/src/ui/charts.test.tsx",
-          "packages/web/src/ui/plots.test.tsx"
+          "packages/web/src/ui/charts.test.tsx"
         ],
         "screenReader": "none"
       },
@@ -4732,8 +5028,7 @@
         "packages/web/src/ui/Meter.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/ui/charts.test.tsx",
-        "packages/web/src/ui/plots.test.tsx"
+        "packages/web/src/ui/charts.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
@@ -6042,8 +6337,7 @@
         "name": "Decorative; the adjacent number carries the meaning.",
         "keyboard": [],
         "evidence": [
-          "packages/web/src/ui/charts.test.tsx",
-          "packages/web/src/ui/plots.test.tsx"
+          "packages/web/src/ui/charts.test.tsx"
         ],
         "screenReader": "none"
       },
@@ -6051,8 +6345,7 @@
         "packages/web/src/ui/Spark.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/ui/charts.test.tsx",
-        "packages/web/src/ui/plots.test.tsx"
+        "packages/web/src/ui/charts.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
@@ -6069,6 +6362,81 @@
         "longText": {
           "na": "The component shows no free text."
         },
+        "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "StackedRatioBar",
+      "symbols": [
+        "StackedRatioBar"
+      ],
+      "summary": "The parts of one whole as pattern filled segments with counts and percents; an unknown count is its own segment inside the denominator (carrier for CB-22 and CB-17).",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use StackedRatioBar from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:StackedRatioBar"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "figure with a list",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/charts/charts.test.tsx",
+          "packages/web/e2e/charts.spec.ts",
+          "docs/charts.md",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/charts/StackedRatioBar.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/charts/charts.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A chart is a read-only graphic with no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "WithUnknown",
+        "longText": "LongText",
         "dense": "Dense"
       }
     },

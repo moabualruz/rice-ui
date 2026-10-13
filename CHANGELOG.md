@@ -3,6 +3,36 @@
 All four packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## 0.2.0
+
+Overlays, data display, the navigation shell and charts (tickets 16 to 18 and 20). Pin exact versions; the 0.x line may change between minors.
+
+- core: new subpaths. `/toast` (one toast policy: status toasts close after a timeout of at least 5 seconds, an error or an action
+  never auto closes, assertive only for errors; a store with a limit, pause and resume), `/data` (view state, saved views over any
+  storage, selection helpers, counts that never invent a total, cursor paging for the api/v1 page object, `ApiError` and
+  coverage, redaction and export descriptions), `/shell` (a conflict checked shortcut registry, a palette model with sections,
+  recents and an async search where the newest request wins) and `/charts` (series checks, generated summaries, table rows,
+  stack totals, histogram bins, threshold bands, the LTTB `downsample`, default words). Error codes are lowercase kebab-case.
+- web: overlays (Popover, Menu, Tooltip, Drawer, ConfirmDialog, Notice and the toast region); the DataTable rewrite (selection,
+  column resize and visibility, saved view state, a windowed body on the React Aria Virtualizer measured against TanStack
+  Virtual), FilterBar, SavedViewMenu, Pagination, LoadMore, EmptyState, ErrorState, PartialBanner, CountText, RedactedValue,
+  DownloadAction and SearchResults; AppShell, RailNav, TopBar, StatusLine and a CommandPalette on React Aria Autocomplete with a
+  skip link, landmarks, a title and heading announcement on navigation; LineChart (with threshold bands), BarChart (grouped,
+  stacked, diverging), Histogram and StackedRatioBar, each with a text summary, a keyboard stepped plot and a "View as table"
+  toggle. Gauge, Meter and Spark are unchanged. `react-aria-components` is pinned exactly at 1.22.1.
+- native: Sheet, ActionMenu, ConfirmDialog, Toast, Notice and Hint; DataList with selection, pull to refresh, load more and the
+  standard states, with native counterparts of the state components; `useNavigationOptions`, `ScreenContainer` and
+  `SearchScreen`; LineChart gains `series` (bands, several series, unknown readings) and BarChart, Histogram and
+  StackedRatioBar are added, each one image element with the summary and a table view. The `values` form of LineChart is
+  unchanged. Skia was measured and not adopted (`docs/charts.md`).
+- Dialog focus returns to its opener on native (`returnFocusRef`; `Button` forwards its ref).
+- Accessibility evidence: TalkBack and VoiceOver runs for the overlays and the list, Maestro flows for overlays, list, navigation
+  and charts on the Android emulator and the iPhone 17 simulator; every new story passes the catalog gate (axe, reflow, target
+  size, forced colors, reduced motion).
+- Manifest: 114 entries (67 at 0.1.0).
+
+Not in 0.2.0: graph view, diff, log and timeline viewers (tickets 21 to 22), and the screen reader qualification closeout (ticket 25).
+
 ## 0.1.0
 
 The first publish. Pin exact versions; the 0.x line may change between minors.
