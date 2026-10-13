@@ -11,15 +11,20 @@ const cargo = await read('src-tauri/Cargo.toml');
 
 test('standalone packages use exact next-wave and platform pins', async () => {
   const riceNames = ['core', 'tokens', 'web'].map((name) => `@moabualruz/rice-ui-${name}`);
+  const coreSpec = pkg.dependencies[riceNames[0]];
+  const expectedVersion = coreSpec.startsWith('file:')
+    ? JSON.parse(await readFile(new URL(`../node_modules/${riceNames[0]}/package.json`, import.meta.url), 'utf8')).version
+    : coreSpec;
+  assert.match(expectedVersion, /^\d+\.\d+\.\d+$/);
   for (const name of riceNames) {
     const version = pkg.dependencies[name];
     if (version.startsWith('file:')) {
-      assert.ok(version.endsWith(`/${name.replace('@moabualruz/', 'moabualruz-')}-0.4.0.tgz`));
+      assert.ok(version.endsWith(`/${name.replace('@moabualruz/', 'moabualruz-')}-${expectedVersion}.tgz`));
       const installed = new URL(`../node_modules/${name}/`, import.meta.url);
       assert.equal((await lstat(installed)).isSymbolicLink(), false);
-      assert.equal(JSON.parse(await readFile(new URL('package.json', installed), 'utf8')).version, '0.4.0');
+      assert.equal(JSON.parse(await readFile(new URL('package.json', installed), 'utf8')).version, expectedVersion);
     } else {
-      assert.equal(version, '0.4.0');
+      assert.equal(version, expectedVersion);
     }
   }
   assert.equal(pkg.dependencies.react, '19.2.3');

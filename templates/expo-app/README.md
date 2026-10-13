@@ -4,9 +4,9 @@ Standalone Expo 57.0.27, React 19.2.3 and React Native 0.86.3 for iOS/iPadOS sim
 
 ## Adopt
 
-Vendor this directory into the product repository, outside any rice-ui npm workspace. Rice packages are pinned to **0.4.0**. Install only when that exact release is available, or use its matching offline tarballs. Use your authenticated private registry configuration for `@moabualruz`; never copy a registry credential into this app. After publication, run `npm install` in the standalone directory, commit its generated `package-lock.json`, then use `npm ci`.
+Vendor this directory into the product repository, outside any rice-ui npm workspace. Rice packages use the exact release pins in `package.json`. Install only when that exact release is available, or use its matching offline tarballs. Use your authenticated private registry configuration for `@moabualruz`; never copy a registry credential into this app. After publication, run `npm install` in the standalone directory, commit its generated `package-lock.json`, then use `npm ci`.
 
-For isolated prepublication proof, the integration owner may substitute the three exact-version 0.4.0 packed tarballs in the copied manifest. No workspace symlinks or source aliases: Metro resolves only this app's `node_modules`, with no repository watch folders. This source template intentionally has no dependency lock until those packages exist.
+For isolated prepublication proof, the integration owner may substitute the three packed tarballs matching the manifest's exact versions in the copied manifest. No workspace symlinks or source aliases: Metro resolves only this app's `node_modules`, with no repository watch folders. This source template intentionally has no dependency lock until those packages exist.
 
 Rename the package, Expo name/slug, bundle identifier and Android package in `package.json` and `app.json`. The Xcode scheme follows the Expo name; set `MOBILE_SCHEME` after renaming. Update the smoke `APP_ID` to the matching identifier.
 

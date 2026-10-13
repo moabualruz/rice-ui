@@ -2,12 +2,12 @@
 
 Copy this directory into your product with the Rice UI vendoring tool and retain its template lock.
 It is standalone: npm packages are exact pins, Rust has its own workspace, and no checkout paths or
-workspace packages are used. Rice UI 0.4.0 is the next authorized package wave, not currently published.
-Do not substitute 0.3.0, `latest`, a workspace link or a prerelease to make installation pass.
+workspace packages are used. Rice UI packages use the exact release pins in `package.json`.
+Do not substitute another version, `latest`, a workspace link or a prerelease to make installation pass.
 
 ## Configure and build
 
-Use Node 24, npm 11+, Rust 1.90+ and the Tauri prerequisites for your OS. Once 0.4.0 is published,
+Use Node 24, npm 11+, Rust 1.90+ and the Tauri prerequisites for your OS. Once the pinned release is published,
 use your authenticated private npm registry or the same verified private Release tarballs. Keep npm
 credentials in user configuration or process input, never this directory. Generate and retain the
 product's `package-lock.json` and `src-tauri/Cargo.lock` before release builds; use `npm ci` and locked

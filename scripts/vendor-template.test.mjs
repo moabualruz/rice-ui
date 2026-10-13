@@ -1,18 +1,20 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { vendorTemplate, verifyTemplate } from './vendor-template.mjs';
 
-function fixture(t) {
+const templateVersion = JSON.parse(readFileSync(new URL('../templates/expo-app/package.json', import.meta.url), 'utf8')).dependencies['@moabualruz/rice-ui-core'];
+
+function fixture(t, version = templateVersion) {
   const root = mkdtempSync(join(realpathSync(tmpdir()), 'rice-ui-template-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const source = join(root, 'templates', 'expo-app');
   mkdirSync(join(source, '.maestro'), { recursive: true });
-  writeFileSync(join(source, 'package.json'), JSON.stringify({ dependencies: { '@moabualruz/rice-ui-core': '0.4.0', '@moabualruz/rice-ui-native': '0.4.0' } }));
+  writeFileSync(join(source, 'package.json'), JSON.stringify({ dependencies: { '@moabualruz/rice-ui-core': version, '@moabualruz/rice-ui-native': version } }));
   writeFileSync(join(source, '.maestro', 'smoke.yaml'), 'appId: test\n');
   writeFileSync(join(source, 'App.tsx'), 'export const app = true;\n');
   return { root, source, target: join(root, 'consumer') };
@@ -21,10 +23,51 @@ function fixture(t) {
 test('vendoring binds exact tag and every file including dot directories', (t) => {
   const { root, target } = fixture(t);
   const lock = vendorTemplate('expo-app', target, root);
-  assert.equal(lock.tag, 'rice-ui-v0.4.0');
+  assert.equal(lock.tag, `rice-ui-v${templateVersion}`);
   assert.equal(Object.keys(lock.files).length, 3);
   assert.match(lock.files['.maestro/smoke.yaml'], /^[a-f0-9]{64}$/);
   assert.deepEqual(verifyTemplate(target), lock);
+});
+
+test('vendoring follows a later manifest version without a release literal', (t) => {
+  const version = '9.8.7';
+  const { root, target } = fixture(t, version);
+  assert.equal(vendorTemplate('expo-app', target, root).tag, `rice-ui-v${version}`);
+});
+
+test('Tauri package assertion follows manifest pins and installed tarball versions', (t) => {
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'rice-ui-tauri-version-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  cpSync(new URL('../templates/tauri-shell/', import.meta.url), root, { recursive: true });
+  const manifest = join(root, 'package.json');
+  const pkg = JSON.parse(readFileSync(manifest, 'utf8'));
+  const names = Object.keys(pkg.dependencies).filter((name) => name.startsWith('@moabualruz/'));
+  const version = '9.8.7';
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const run = () => spawnSync(process.execPath, ['--test', '--test-name-pattern=standalone packages', join(root, 'test/template.test.mjs')], { encoding: 'utf8', cwd: root, env });
+  const save = () => writeFileSync(manifest, JSON.stringify(pkg));
+  for (const name of names) pkg.dependencies[name] = version;
+  save();
+  let result = run();
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  for (const name of names) {
+    const installed = join(root, 'node_modules', name);
+    mkdirSync(installed, { recursive: true });
+    writeFileSync(join(installed, 'package.json'), JSON.stringify({ name, version }));
+    pkg.dependencies[name] = `file:${join(root, `${name.replace('@moabualruz/', 'moabualruz-')}-${version}.tgz`)}`;
+  }
+  save();
+  result = run();
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  pkg.dependencies[names[1]] = pkg.dependencies[names[1]].replace(`${version}.tgz`, '9.8.6.tgz');
+  save();
+  result = run();
+  assert.equal(result.status, 1, `mismatched tarball version must fail: ${result.stdout}${result.stderr}`);
+  pkg.dependencies[names[1]] = pkg.dependencies[names[1]].replace('9.8.6.tgz', `${version}.tgz`);
+  writeFileSync(join(root, 'node_modules', names[1], 'package.json'), JSON.stringify({ name: names[1], version: '9.8.6' }));
+  save();
+  assert.equal(run().status, 1, 'mismatched installed version must fail');
 });
 
 test('negative control: edited and missing vendored files fail verification', (t) => {
