@@ -19,7 +19,9 @@ Overlays, data display, the navigation shell and charts (tickets 16 to 18 and 20
   DownloadAction and SearchResults; AppShell, RailNav, TopBar, StatusLine and a CommandPalette on React Aria Autocomplete with a
   skip link, landmarks, a title and heading announcement on navigation; LineChart (with threshold bands), BarChart (grouped,
   stacked, diverging), Histogram and StackedRatioBar, each with a text summary, a keyboard stepped plot and a "View as table"
-  toggle. Gauge, Meter and Spark are unchanged. `react-aria-components` is pinned exactly at 1.22.1.
+  toggle. Gauge, Meter and Spark are unchanged. LineChart and BarChart keep their 0.1.0 props and add optional ones (`summary`, `unit`,
+  `format`, `bands`, `maxPoints`, `words`; a series value may be `null`); they now render a figure with a legend and a table toggle,
+  and a series whose length does not match `labels`, or a value that is not finite, throws `invalid-chart-data` instead of drawing. `react-aria-components` is pinned exactly at 1.22.1.
 - native: Sheet, ActionMenu, ConfirmDialog, Toast, Notice and Hint; DataList with selection, pull to refresh, load more and the
   standard states, with native counterparts of the state components; `useNavigationOptions`, `ScreenContainer` and
   `SearchScreen`; LineChart gains `series` (bands, several series, unknown readings) and BarChart, Histogram and
