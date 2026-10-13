@@ -44,19 +44,14 @@ jobs:
           New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP 'rice-ui-install-home') | Out-Null
           New-Item -ItemType File -Force -Path (Join-Path $env:RUNNER_TEMP 'rice-ui-install-user.npmrc'), (Join-Path $env:RUNNER_TEMP 'rice-ui-install-global.npmrc') | Out-Null
       - name: Install using the public registry and unchanged portable lock
-        shell: bash
+        shell: powershell
         env:
           HOME: ${{ runner.temp }}/rice-ui-install-home
           NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/rice-ui-install-user.npmrc
           NPM_CONFIG_GLOBALCONFIG: ${{ runner.temp }}/rice-ui-install-global.npmrc
           NPM_CONFIG_CACHE: ${{ runner.temp }}/rice-ui-install-cache-${{ github.run_id }}-${{ github.run_attempt }}
           NPM_CONFIG_ALLOW_REMOTE: none
-        run: |
-          set -euo pipefail
-          node --version
-          npm --version
-          npm run gate -- --phase install
-          git diff --exit-code -- package-lock.json
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows-install.ps1
 
   desktop-windows-eval:
     if: ${{ !inputs.install-only }}
