@@ -19,6 +19,7 @@ export type Session = {
   getToken(): Promise<string | null>;
   authenticate(token?: string): Promise<void>;
   invalidate(state: 'expired' | 'revoked' | 'denied' | 'anonymous', failure?: SessionFailure): Promise<void>;
+  recordFailure(failure: SessionFailure, revision: number, state?: 'expired' | 'revoked' | 'denied'): void;
   refresh(): Promise<boolean>;
   authorize(request: Request): Promise<void>;
   readonly credentials: RequestCredentials | undefined;
@@ -92,9 +93,16 @@ export function createSession(options: SessionOptions): Session {
       publish(state, failure);
       await storage(() => options.store.clear());
     },
+    recordFailure(failure, revision, state) {
+      if (snapshot.revision !== revision || !sessionBlocked(session)) return;
+      snapshot = { ...snapshot, state: state ?? snapshot.state, failure };
+      for (const listener of listeners) listener();
+      options.onStateChange?.(snapshot);
+    },
     refresh() {
+      if (snapshot.state !== 'authenticated') return Promise.resolve(false);
       if (refreshing) return refreshing;
-      if (!options.refresh || sessionBlocked(session)) return Promise.resolve(false);
+      if (!options.refresh) return Promise.resolve(false);
       const revision = snapshot.revision;
       refreshing = (async () => {
         try {

@@ -79,7 +79,7 @@ export function createProductClient<Paths extends object>(options: ProductClient
       let response = await send(request);
       if (response.status === 401 && spare) {
         const retry = session
-          ? (session.getSnapshot().revision !== revision && session.getSnapshot().state === 'authenticated') || (await session.refresh())
+          ? session.getSnapshot().revision === revision && session.getSnapshot().state === 'authenticated' && (await session.refresh())
           : (await onUnauthorized?.()) !== false;
         if (retry) {
           revision = session?.getSnapshot().revision;
@@ -89,6 +89,9 @@ export function createProductClient<Paths extends object>(options: ProductClient
       }
       responseTokens.set(response, tokens);
       if (session && (response.status === 401 || response.status === 403) && revision === session.getSnapshot().revision) {
+        const clearing = session.invalidate(response.status === 403 ? 'denied' : 'expired', { status: response.status, body: undefined });
+        const failureRevision = session.getSnapshot().revision;
+        await clearing;
         const body: unknown = await response
           .clone()
           .json()
@@ -96,7 +99,7 @@ export function createProductClient<Paths extends object>(options: ProductClient
         const code = parseApiErrorObject(body)?.code ?? '';
         const state = response.status === 403 ? 'denied' : code.includes('revoked') ? 'revoked' : 'expired';
         const message = safeMessage(parseApiErrorObject(body)?.message ?? `request failed: ${response.status}`, tokens);
-        await session.invalidate(state, { status: response.status, body, message });
+        session.recordFailure({ status: response.status, body, message }, failureRevision, state);
       }
       return response;
     },

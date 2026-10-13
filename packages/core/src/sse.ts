@@ -180,9 +180,16 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
       if (closed) return 'ended';
       if (response.status === 401 || response.status === 403) {
         if (options.session && revision === options.session.getSnapshot().revision) {
+          // This is an HTTP error body, not an event stream. Close subscriptions now, but keep this
+          // bounded read long enough to retain the product error without aborting it in close().
+          attemptController = undefined;
+          if (!heartbeatTimeoutMs) timer = setTimeout(() => controller.abort(), DEFAULT_HEARTBEAT_MS);
+          const clearing = options.session.invalidate(response.status === 403 ? 'denied' : 'expired', { status: response.status, body: undefined });
+          const failureRevision = options.session.getSnapshot().revision;
+          await clearing;
           const body: unknown = await response.json().catch(() => undefined);
           const code = parseApiErrorObject(body)?.code ?? '';
-          await options.session.invalidate(response.status === 403 ? 'denied' : code.includes('revoked') ? 'revoked' : 'expired', { status: response.status, body });
+          options.session.recordFailure({ status: response.status, body }, failureRevision, response.status === 403 ? 'denied' : code.includes('revoked') ? 'revoked' : 'expired');
         }
         throw new TerminalError({
           reason: response.status === 401 ? 'unauthorized' : 'forbidden',

@@ -98,6 +98,7 @@ export function useLoad<T>(
   const mounted = useRef(false);
   const asked = useRef(0); // requests started
   const shown = useRef(0); // the request whose answer is on screen
+  const dataSession = useRef<{ session: Session; revision: number } | undefined>(undefined);
   const currentQuery = useRef(queryDeps.slice());
   const queryVersion = useRef(0);
   const sameQuery = currentQuery.current.length === queryDeps.length && currentQuery.current.every((dep, i) => Object.is(dep, queryDeps[i]));
@@ -125,7 +126,7 @@ export function useLoad<T>(
     const requestQuery = queryVersion.current;
     const n = ++asked.current;
     retryTimer.current = undefined;
-    if (!keep) setData(null);
+    if (!keep || (session && (dataSession.current?.session !== session || dataSession.current.revision !== requestSession))) setData(null);
     setError(null);
     setLoadError(null);
     const request = load();
@@ -136,6 +137,7 @@ export function useLoad<T>(
         if (!(n === asked.current || (keep && n > shown.current))) return;
         if (n === asked.current) retryDelay.current = firstRetryDelayMs;
         shown.current = n;
+        dataSession.current = session ? { session, revision: session.getSnapshot().revision } : undefined;
         setData(answer);
       })
       .catch((e) => {
@@ -162,10 +164,11 @@ export function useLoad<T>(
 
   const failure = snapshot.failure;
   const sessionError = blocked && failure ? new ApiError(failure.status, failure.body, failure.message ?? `request failed: ${failure.status}`) : undefined;
+  const sameSession = !session || (dataSession.current?.session === session && (blocked || dataSession.current.revision === snapshot.revision));
   const result = {
-    data: sameQuery ? data : null,
+    data: sameQuery && sameSession ? data : null,
     error: sameQuery ? (sessionError ? String(sessionError) : error) : null,
     loadError: sameQuery ? (sessionError ? toLoadError(sessionError, false) : loadError) : null,
   };
-  return session ? { ...result, stale: data !== null && (blocked || error !== null || snapshot.state !== 'authenticated') } : result;
+  return session ? { ...result, stale: result.data !== null && (blocked || error !== null || snapshot.state !== 'authenticated') } : result;
 }

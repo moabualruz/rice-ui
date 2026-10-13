@@ -121,6 +121,21 @@ test.each(['state', 'origin', 'path', 'fragment', 'code'])('a mismatched callbac
   expect(tokenRequests).toBe(before);
 });
 
+test.each(['different-app://callback', 'rice://different-host'])('a native callback with the wrong scheme or authority %s is rejected before exchange', async (redirectBase) => {
+  const provider = await discoverOidc(origin, options);
+  const pkce = await createPkce();
+  await redirect(pkce);
+  const callbackUrl = new URL(redirectBase);
+  callbackUrl.searchParams.set('state', pkce.state);
+  callbackUrl.searchParams.set('code', 'public-fixture-code');
+  callbackUrl.searchParams.set('iss', origin);
+  const before = tokenRequests;
+  await expect(exchangeCode(provider, { ...options, clientId: 'fixture-client', redirectUri: 'rice://callback', callbackUrl: callbackUrl.href, pkce })).rejects.toThrow(
+    'oidc-callback',
+  );
+  expect(tokenRequests).toBe(before);
+});
+
 test('nonce mismatches and provider errors yield only stable sanitized errors', async () => {
   const provider = await discoverOidc(origin, options);
   for (const failure of ['nonce', 'token', 'type']) {

@@ -72,7 +72,16 @@ export async function exchangeCode(provider: OidcProvider, options: { clientId: 
   try {
     const callback = new URL(options.callbackUrl);
     const redirect = new URL(options.redirectUri);
-    if (consumed.has(options.pkce) || callback.origin !== redirect.origin || callback.pathname !== redirect.pathname || callback.hash) throw new OidcError('oidc-callback');
+    if (
+      consumed.has(options.pkce) ||
+      callback.protocol !== redirect.protocol ||
+      callback.host !== redirect.host ||
+      callback.pathname !== redirect.pathname ||
+      callback.username ||
+      callback.password ||
+      callback.hash
+    )
+      throw new OidcError('oidc-callback');
     parameters = oauth.validateAuthResponse(provider, client, callback, options.pkce.state);
     if (!parameters.get('code')) throw new OidcError('oidc-callback');
     consumed.add(options.pkce);

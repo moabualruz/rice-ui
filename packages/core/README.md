@@ -53,7 +53,11 @@ Pass the same session to the client and every shared `useLoad`, `useLive` or sta
 Session mode owns Bearer and the single 401 refresh; combining it with legacy `getToken` or
 `onUnauthorized` is rejected. A terminal 401 becomes expired (revoked when the product code contains
 `revoked`), and 403 becomes denied without retry. Both clear the store, close streams, stop polling/retries,
-prevent late successful responses landing, and retain cached data only as stale. A `useLoad` with a session
+prevent late successful responses landing, and retain cached data only as stale. Reauthentication or a
+replacement session hides all previous-session data immediately, including while its first reload is pending.
+A late 401 from before logout cannot refresh or retry. Denial headers invalidate immediately; reading the
+product error body happens afterward, and its revision-bound update cannot invalidate a newer login.
+A `useLoad` with a session
 adds `stale`; existing calls without one keep their return shape. `useSessionSnapshot(session)` renders
 session changes. The raw product error is in `session.getSnapshot().failure.body` and `ApiError.body`,
 unchanged; `ApiError.message` redacts request tokens even if a server echoes them. Do not log raw bodies,
@@ -70,13 +74,26 @@ Node and browsers) rather than a custom PKCE or protocol parser. `discoverOidc(i
 the configured issuer. `createPkce()` returns a memory-only verifier, S256 challenge, state and nonce.
 `buildAuthorizeUrl(provider, { clientId, redirectUri, pkce, scopes })` requests code flow only, never puts
 access/refresh tokens or the verifier in a URL. `exchangeCode(provider, { clientId, redirectUri, callbackUrl,
-pkce })` checks the callback origin/path/state, rejects fragments and reuse of the same transaction,
+pkce })` checks the callback scheme/authority/path/state (including native opaque-origin URLs), rejects
+fragments and reuse of the same transaction,
 posts the verifier, checks nonce and returns `accessToken`, optional `refreshToken`/`expiresIn`, and
 `displayClaims`. HTTPS is mandatory, except explicit `allowLoopbackHttp: true` for a local test OP.
 Errors expose only stable `OidcError.code`, not provider response details. The library performs OIDC
 protocol/claim checks, not JWT signature verification here. Display claims are not authorization:
 products validate access tokens and own identity/group mapping and SCIM. Expo uses its auth-session
 bridge for its native browser/crypto lifecycle; platform adapter and device qualification is still pending.
+
+### Platform token-store bridges (device qualification pending)
+
+`createTauriTokenStore(invoke, account)` delegates get/set/clear to the app-scoped
+`tauri-plugin-keyring-store` 0.2.0 IPC commands. Pass the installed `@tauri-apps/api/core` `invoke`, and
+register the Rust plugin with only `allow-get-passwords`, `allow-set-passwords`, `allow-delete-passwords`.
+Its missing-entry result is null; locked/unavailable backend and malformed IPC responses are errors,
+never an in-memory or file-store fallback. The service is the app identifier; use a distinct account for
+each product server. `createExpoTokenStore(SecureStore, key)` accepts the `expo-secure-store` namespace
+and uses getItemAsync/setItemAsync/deleteItemAsync with one validated key. Bridge failures are sanitized
+`SessionError('session-storage')`. Neither bridge imports a platform runtime into the core root.
+The factory tests prove delegation and refusal behavior only, not OS storage or device qualification.
 
 ## Live updates (`subscribe`, `useLive`)
 
