@@ -1,0 +1,44 @@
+{
+  "name": "createShikiHighlighter",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "utility",
+  "symbols": [
+    "createShikiHighlighter"
+  ],
+  "summary": "The Highlighter for Diff on shiki with its JavaScript regex engine, loaded on first use; token scopes map to the five syntax roles of the themes, so highlighted code keeps the contrast gate.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "The native Diff is a plain read-only list; shiki's grammars are too large to ship in an app for it."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "shiki",
+      "version": "4.5.0",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Not rendered.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/viewers/highlight.test.ts",
+      "docs/viewers.md"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/web/src/viewers/highlight.test.ts"
+  ]
+}

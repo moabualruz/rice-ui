@@ -29,7 +29,9 @@ Every other new role is additive.
 
 Per theme and mode, with text, tint and border: `stale-*`, `unknown-*`, `partial-*` (`fg`, `bg`, `border`).
 Single roles: `focus-ring`, `selection`, `overlay-scrim`, `diff-add`, `diff-remove`, `diff-context`,
-`log-stderr`. Diff tints are translucent and are meant to be drawn over a surface; a diff line also carries
+`log-stderr`, and the five syntax roles of the code viewers (`syntax-keyword`, `syntax-string`, `syntax-number`, `syntax-name`,
+`syntax-comment`; ticket 21), each measured over the sunk surface and the three diff tints in the contrast gate. The log viewer's
+ANSI colors read the status roles over the sunk surface, which the gate also measures. Diff tints are translucent and are meant to be drawn over a surface; a diff line also carries
 a `+` or `-` marker, never color alone.
 
 ## Gates

@@ -53,12 +53,17 @@
     "react-aria-components": "1.22.1"
   },
   "peerDependencies": {
-    "react": "^19.2.0"
+    "react": "^19.2.0",
+    "shiki": "4.5.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@cfworker/json-schema": "4.1.1",
+    "@codemirror/merge": "6.12.2",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.14",
     "@hookform/resolvers": "5.9.1",
+    "@pierre/diffs": "1.5.2",
     "@playwright/test": "^1.64.0",
     "@storybook/addon-a11y": "^10.6.1",
     "@storybook/react-vite": "^10.6.1",
@@ -75,12 +80,19 @@
     "@vitest/coverage-v8": "^4.1.11",
     "axe-core": "^4.14.0",
     "jsdom": "^25.0.1",
+    "parse-diff": "0.12.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-hook-form": "7.90.0",
+    "shiki": "4.5.0",
     "storybook": "^10.6.1",
     "typescript": "^5.9.3",
     "vite": "^8.3.0",
     "vitest": "^4.1.11"
+  },
+  "peerDependenciesMeta": {
+    "shiki": {
+      "optional": true
+    }
   }
 }

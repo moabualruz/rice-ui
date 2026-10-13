@@ -11,6 +11,15 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
   `ApiError.retryable` carries the server's retry word, and `isRetryableLoadError` follows it over the status. `useLoad` and `useLive`
   return `loadError` (code, class, correlation id, status, retryable, retry hint, the whole object) next to `error`, which is
   still the text and unchanged. The 0.1.0 names and the snake_case spellings keep parsing; `ApiErrorObject` only gained fields.
+- Code and diff viewer, log viewer and timeline (ticket 21; `docs/viewers.md` has the comparison and the measurements).
+  core `/viewers`: the diff, log and timeline models, `neutralize` (bidirectional, zero width and control characters shown as
+  `<U+XXXX>`), `decodeUtf8`, `ViewerError` (`invalid-patch`, `input-too-large`); `diff` 9.0.0 and `anser` 2.3.5 are new dependencies.
+  web: `Diff` (unified or split, per hunk controls slot, line anchors, `]` and `[` between changes, rows named "Added line 12:
+  text"), `LogViewer` (virtualized `role="log"`, follow and pause, search, anchors, ANSI colors with every other terminal sequence
+  removed, announcements off until turned on; 100,000 lines cost 15 MB of heap and 31 rows), `Timeline` (days, attribution, status
+  words, links) and `createShikiHighlighter` (shiki 4.5.0, optional peer, JavaScript regex engine). native: `Diff` (read-only unified
+  list), `LogViewer` and `Timeline` over FlashList. tokens: five `syntax-*` roles with contrast pairs. The owned renderer over
+  `diff` was chosen over `@codemirror/merge` and `@pierre/diffs` on screen reader output, axe and token theming (`docs/viewers.md`).
 
 ## 0.2.0
 

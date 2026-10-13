@@ -8,7 +8,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const META = JSON.parse(readFileSync(join(here, '../catalog/meta.json'), 'utf8'));
+const ALL = JSON.parse(readFileSync(join(here, '../catalog/meta.json'), 'utf8'));
+// Components that are taller than the first screen under the pickers have their own screen (catalog/screens.json) and their own
+// flow (.maestro/viewers.yaml), so the 44 short ones keep every picker and header text on one screen.
+const OWN_SCREEN = new Set(Object.values(JSON.parse(readFileSync(join(here, '../catalog/screens.json'), 'utf8'))).flat());
+const META = Object.fromEntries(Object.entries(ALL).filter(([name]) => !OWN_SCREEN.has(name)));
 // The theme button cycles observatory > atelier > terminal, the mode button dark > light. Visit order keeps the taps few.
 const COMBOS = [
   { theme: 'observatory', mode: 'dark', tap: [] },

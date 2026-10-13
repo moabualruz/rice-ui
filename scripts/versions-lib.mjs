@@ -1,6 +1,8 @@
 // versions-lib.mjs: lockstep versioning of the four published packages (ticket rice-ui-v1/06). One version for
 // @moabualruz/rice-ui-tokens, -core, -web and -native, and every dependency on a sibling (in packages and apps) is
-// pinned to exactly that version. `setVersion` rewrites; `checkLockstep` reports every mismatch.
+// pinned to exactly that version. A component manifest entry that names one of the four packages as a base library
+// (the headless logic of a component) records the same version, in the entry files and in the generated
+// components.json; `setVersion` rewrites all of it and `checkLockstep` reports every mismatch.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -8,6 +10,37 @@ export const SCOPE = '@moabualruz/rice-ui-';
 export const PUBLISHED = ['tokens', 'core', 'web', 'native'].map((d) => ({ dir: join('packages', d), name: `${SCOPE}${d}` }));
 const DEP_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies'];
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+
+const MANIFEST_DIR = join('packages', 'web', 'manifest', 'components');
+const MANIFEST_BUNDLE = join('packages', 'web', 'src', 'manifest', 'components.json');
+
+// manifestFiles lists the component manifest files with the entries each holds: one entry per file, and the generated
+// bundle, which holds all of them under `components`. A missing directory or bundle is simply absent (the scratch
+// copies of the tests carry only package.json files).
+function manifestFiles(root) {
+  const out = [];
+  let names = [];
+  try {
+    names = readdirSync(join(root, MANIFEST_DIR)).filter((n) => n.endsWith('.json'));
+  } catch {}
+  for (const n of names) {
+    const file = join(root, MANIFEST_DIR, n);
+    const json = JSON.parse(readFileSync(file, 'utf8'));
+    out.push({ file, json, entries: [json] });
+  }
+  try {
+    const file = join(root, MANIFEST_BUNDLE);
+    const json = JSON.parse(readFileSync(file, 'utf8'));
+    out.push({ file, json, entries: Array.isArray(json.components) ? json.components : [] });
+  } catch {}
+  return out;
+}
+
+// publishedBases are the base library records of an entry that name one of the four packages.
+function publishedBases(entry) {
+  const names = new Set(PUBLISHED.map((p) => p.name));
+  return Array.isArray(entry.base) ? entry.base.filter((b) => names.has(b.name)) : [];
+}
 
 function manifests(root) {
   const out = [];
@@ -52,6 +85,15 @@ export function checkLockstep(root) {
       }
     }
   }
+  if (version !== undefined) {
+    for (const { file, entries } of manifestFiles(root)) {
+      for (const entry of entries) {
+        for (const base of publishedBases(entry)) {
+          if (base.version !== version) problems.push(`${file}: ${entry.name} records base ${base.name}@${base.version}, expected ${version}`);
+        }
+      }
+    }
+  }
   return problems;
 }
 
@@ -69,6 +111,21 @@ export function setVersion(root, version) {
       for (const dep of Object.keys(json[field] ?? {})) {
         if (dep.startsWith(SCOPE) && json[field][dep] !== version) {
           json[field][dep] = version;
+          touched = true;
+        }
+      }
+    }
+    if (touched) {
+      writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`);
+      changed.push(file);
+    }
+  }
+  for (const { file, json, entries } of manifestFiles(root)) {
+    let touched = false;
+    for (const entry of entries) {
+      for (const base of publishedBases(entry)) {
+        if (base.version !== version) {
+          base.version = version;
           touched = true;
         }
       }

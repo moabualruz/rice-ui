@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ChartBenchScreen } from './ChartBenchScreen';
-import { Catalog } from './catalog/Catalog';
+import { Catalog, ViewersCatalog } from './catalog/Catalog';
 import { FormsScreen } from './FormsScreen';
 import { ListScreen } from './ListScreen';
 import { LiveScreen } from './LiveScreen';
@@ -79,7 +79,7 @@ function ComponentApp() {
   );
 }
 
-// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE device proof, catalog the owned native catalog, list the full-screen list, nav the header, tabs and search route, skia the chart drawing bench, forms the
+// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE device proof, catalog the owned native catalog, viewers the catalog over the viewers, list the full-screen list, nav the header, tabs and search route, skia the chart drawing bench, forms the
 // form controls, configuration form and wizard, anything else the component screen.
 function LiveApp() {
   return (
@@ -138,12 +138,14 @@ export default SCREEN === 'live'
   ? LiveApp
   : SCREEN === 'catalog'
     ? Catalog
-    : SCREEN === 'forms'
-      ? FormsApp
-      : SCREEN === 'list'
-        ? ListApp
-        : SCREEN === 'nav'
-          ? NavApp
-          : SCREEN === 'skia'
-            ? BenchApp
-            : ComponentApp;
+    : SCREEN === 'viewers'
+      ? ViewersCatalog
+      : SCREEN === 'forms'
+        ? FormsApp
+        : SCREEN === 'list'
+          ? ListApp
+          : SCREEN === 'nav'
+            ? NavApp
+            : SCREEN === 'skia'
+              ? BenchApp
+              : ComponentApp;

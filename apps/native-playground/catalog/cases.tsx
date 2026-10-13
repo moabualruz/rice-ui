@@ -13,6 +13,7 @@ import {
   createToastQueue,
   DataList,
   Dialog,
+  Diff,
   DownloadAction,
   EmptyState,
   ErrorState,
@@ -23,6 +24,7 @@ import {
   IntegrationTile,
   LineChart,
   LoadMore,
+  LogViewer,
   listColumnHelper,
   MetricTile,
   Notice,
@@ -44,6 +46,7 @@ import {
   StatusMatrix,
   Switch,
   TextField,
+  Timeline,
   ToastRegion,
   useNavigationOptions,
   useTheme,
@@ -51,7 +54,7 @@ import {
 } from '@moabualruz/rice-ui-native';
 import { type ReactElement, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
-import { effective, schema, steps, values } from './fixtures';
+import { EVENTS, effective, HOSTILE_LINES, LOG_LINES, PATCH, schema, steps, values } from './fixtures';
 import meta from './meta.json';
 
 type Run = { id: string; name: string; ms: number };
@@ -627,6 +630,37 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   Toast: {
     default: () => <ToastDemo />,
+  },
+  Diff: {
+    default: () => (
+      <View style={{ height: 360 }}>
+        <Diff label="Changes to resolver.ts" patch={PATCH} />
+      </View>
+    ),
+    hostile: () => (
+      <View style={{ height: 240 }}>
+        <Diff label="Hostile content" before={'ok\n'} after={'evil\u202egnp.exe\nnul\u0000 byte\n<script>alert(1)</script>\n'} />
+      </View>
+    ),
+  },
+  LogViewer: {
+    default: () => (
+      <View style={{ height: 480 }}>
+        <LogViewer label="Build log, job 4471" lines={LOG_LINES} defaultFollow={false} height={260} />
+      </View>
+    ),
+    hostile: () => (
+      <View style={{ height: 480 }}>
+        <LogViewer label="Hostile log" lines={HOSTILE_LINES} defaultFollow={false} height={260} />
+      </View>
+    ),
+  },
+  Timeline: {
+    default: () => (
+      <View style={{ height: 380 }}>
+        <Timeline label="Claim and plan history" events={EVENTS} />
+      </View>
+    ),
   },
   ThemeProvider: {
     tokens: () => <Tokens />,

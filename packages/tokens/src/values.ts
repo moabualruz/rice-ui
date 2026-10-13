@@ -99,7 +99,12 @@ export const themes = {
       "diffAdd": "oklch(0.79 0.15 155 / 0.18)",
       "diffRemove": "oklch(0.72 0.17 25 / 0.2)",
       "diffContext": "oklch(0.8 0.02 232 / 0.07)",
-      "logStderr": "oklch(0.78 0.13 25)"
+      "logStderr": "oklch(0.78 0.13 25)",
+      "syntaxKeyword": "oklch(0.760 0.120 252)",
+      "syntaxString": "oklch(0.790 0.150 155)",
+      "syntaxNumber": "oklch(0.830 0.140 82)",
+      "syntaxName": "oklch(0.845 0.115 205)",
+      "syntaxComment": "oklch(0.680 0.013 228)"
     },
     "light": {
       "fontDisplay": "\"Avenir Next\", \"Segoe UI Variable Display\", \"Helvetica Neue\", system-ui, sans-serif",
@@ -148,7 +153,12 @@ export const themes = {
       "diffAdd": "oklch(0.49 0.13 155 / 0.14)",
       "diffRemove": "oklch(0.53 0.19 27 / 0.13)",
       "diffContext": "oklch(0.4 0.02 232 / 0.07)",
-      "logStderr": "oklch(0.45 0.17 27)"
+      "logStderr": "oklch(0.45 0.17 27)",
+      "syntaxKeyword": "oklch(0.450 0.140 256)",
+      "syntaxString": "oklch(0.420 0.130 155)",
+      "syntaxNumber": "oklch(0.435 0.120 70)",
+      "syntaxName": "oklch(0.445 0.100 214)",
+      "syntaxComment": "oklch(0.435 0.016 232)"
     }
   },
   "atelier": {
@@ -199,7 +209,12 @@ export const themes = {
       "diffAdd": "oklch(0.79 0.15 155 / 0.18)",
       "diffRemove": "oklch(0.72 0.17 25 / 0.2)",
       "diffContext": "oklch(0.8 0.02 55 / 0.07)",
-      "logStderr": "oklch(0.78 0.13 25)"
+      "logStderr": "oklch(0.78 0.13 25)",
+      "syntaxKeyword": "oklch(0.760 0.100 245)",
+      "syntaxString": "oklch(0.780 0.130 150)",
+      "syntaxNumber": "oklch(0.840 0.140 88)",
+      "syntaxName": "oklch(0.800 0.115 52)",
+      "syntaxComment": "oklch(0.680 0.015 65)"
     },
     "light": {
       "fontDisplay": "\"Iowan Old Style\", Charter, \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -248,7 +263,12 @@ export const themes = {
       "diffAdd": "oklch(0.49 0.13 155 / 0.14)",
       "diffRemove": "oklch(0.53 0.19 27 / 0.13)",
       "diffContext": "oklch(0.4 0.02 55 / 0.07)",
-      "logStderr": "oklch(0.45 0.17 27)"
+      "logStderr": "oklch(0.45 0.17 27)",
+      "syntaxKeyword": "oklch(0.440 0.120 250)",
+      "syntaxString": "oklch(0.420 0.120 150)",
+      "syntaxNumber": "oklch(0.430 0.120 72)",
+      "syntaxName": "oklch(0.460 0.135 40)",
+      "syntaxComment": "oklch(0.435 0.020 55)"
     }
   },
   "terminal": {
@@ -299,7 +319,12 @@ export const themes = {
       "diffAdd": "oklch(0.79 0.15 155 / 0.18)",
       "diffRemove": "oklch(0.72 0.17 25 / 0.2)",
       "diffContext": "oklch(0.8 0.02 150 / 0.07)",
-      "logStderr": "oklch(0.78 0.13 25)"
+      "logStderr": "oklch(0.78 0.13 25)",
+      "syntaxKeyword": "oklch(0.790 0.120 225)",
+      "syntaxString": "oklch(0.820 0.150 170)",
+      "syntaxNumber": "oklch(0.860 0.150 85)",
+      "syntaxName": "oklch(0.900 0.180 138)",
+      "syntaxComment": "oklch(0.730 0.060 148)"
     },
     "light": {
       "fontDisplay": "ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace",
@@ -348,7 +373,12 @@ export const themes = {
       "diffAdd": "oklch(0.49 0.13 155 / 0.14)",
       "diffRemove": "oklch(0.53 0.19 27 / 0.13)",
       "diffContext": "oklch(0.4 0.02 150 / 0.07)",
-      "logStderr": "oklch(0.45 0.17 27)"
+      "logStderr": "oklch(0.45 0.17 27)",
+      "syntaxKeyword": "oklch(0.420 0.130 250)",
+      "syntaxString": "oklch(0.410 0.110 170)",
+      "syntaxNumber": "oklch(0.430 0.120 70)",
+      "syntaxName": "oklch(0.390 0.130 145)",
+      "syntaxComment": "oklch(0.380 0.040 150)"
     }
   }
 } as const;

@@ -140,3 +140,7 @@ export type { SegOption, Tone } from './ui/kit';
 export { Badge, Button, Empty, Failed, Hints, IconButton, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, tb, ViewHead, x } from './ui/kit';
 export { bp } from './ui/media.stylex';
 export { useMedia } from './useMedia';
+export type { DiffHunkContext, DiffProps, Highlighter, HighlightToken, LogViewerProps, SyntaxKind, TimelineProps } from './viewers';
+export { Diff, LogViewer, Timeline } from './viewers';
+export type { ShikiHighlighterOptions } from './viewers/highlight';
+export { createShikiHighlighter } from './viewers/highlight';

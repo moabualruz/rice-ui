@@ -24,4 +24,4 @@ The same tarballs, the four CycloneDX SBOMs and `SHA256SUMS.txt` are attached to
 
 - The write policy is still `ALLOW_ONCE`: 0.2.0 cannot be redeployed; rollback is fixing forward (0.2.1).
 - Optional signature over the digest list (release spec R-5): deferred, as in 0.1.0; it needs an existing signing key reference and none was used.
-- The manifest records the `@moabualruz/rice-ui-core` base library version in each component file; `scripts/set-version.mjs` does not move those, so the 24 files that name it were edited by hand for 0.2.0 (a follow-up for the script).
+- The manifest records the `@moabualruz/rice-ui-core` base library version in each component file; from 0.3.0 `scripts/set-version.mjs` moves those too (the 24 files that name it were edited by hand for 0.2.0), and `--check` reports a stale one.

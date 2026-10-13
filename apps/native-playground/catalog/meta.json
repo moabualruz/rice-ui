@@ -94,6 +94,15 @@
       "expect": ["Discard the draft", "Unsaved changes are lost."]
     }
   },
+  "Diff": {
+    "default": {
+      "expect": ["Change 1 of 2"],
+      "labels": ["Added line 12:", "Removed line 11:"]
+    },
+    "hostile": {
+      "labels": ["Added line 1: evil<U+202E>gnp.exe", "Added line 2: nul<U+0000> byte"]
+    }
+  },
   "DownloadAction": {
     "default": {
       "expect": ["Download audit export", "CSV, 2 KB, 1204 rows"]
@@ -156,6 +165,15 @@
     },
     "allLoaded": {
       "expect": ["4213 of 4213 loaded", "All results loaded"]
+    }
+  },
+  "LogViewer": {
+    "default": {
+      "expect": ["Paused", "Lines 1 to"],
+      "labels": ["2026-10-13T03:00:00Z starting job 4471", "FAIL", "ab"]
+    },
+    "hostile": {
+      "labels": ["user<U+202E>exe.txt", "nul<U+0000> byte", "<script>alert(1)</script>"]
     }
   },
   "MetricTile": {
@@ -279,6 +297,16 @@
   "ThemeProvider": {
     "tokens": {
       "expect": ["Token bg", "Token accent"]
+    }
+  },
+  "Timeline": {
+    "default": {
+      "expect": ["2026-10-13"],
+      "labels": [
+        "08:12:00, Claim released, by agent-7 (agent), from claims log, released",
+        "21:05:10, Plan approved, by review-team (team), from plan lineage, approved",
+        "time not recorded, Imported from the old tracker"
+      ]
     }
   },
   "Toast": {

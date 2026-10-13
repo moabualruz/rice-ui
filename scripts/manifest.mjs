@@ -91,9 +91,17 @@ export function storyExports(file) {
 
 export const STORY_CASES = ['default', 'disabled', 'loading', 'empty', 'error', 'longText', 'dense'];
 
+// A library can be installed under the workspace package that depends on it when the hoisted copy at the root is another
+// version (anser: React Native's tooling needs 1.x, @moabualruz/rice-ui-core pins 2.3.5). The packages are searched first,
+// so the manifest records the version the shipped package resolves, then the root.
+const WORKSPACES = ['packages/core', 'packages/web', 'packages/native', 'packages/tokens'];
+
 function installedPackage(root, name) {
-  const file = join(root, 'node_modules', name, 'package.json');
-  return existsSync(file) ? readJson(file) : undefined;
+  for (const base of [...WORKSPACES, '.']) {
+    const file = join(root, base, 'node_modules', name, 'package.json');
+    if (existsSync(file)) return readJson(file);
+  }
+  return undefined;
 }
 
 /**

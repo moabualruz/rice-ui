@@ -38,6 +38,10 @@
       "types": "./dist/chartsEntry.d.ts",
       "default": "./dist/chartsEntry.js"
     },
+    "./viewers": {
+      "types": "./dist/viewersEntry.d.ts",
+      "default": "./dist/viewersEntry.js"
+    },
     "./toast": {
       "types": "./dist/toast.d.ts",
       "default": "./dist/toast.js"
@@ -72,12 +76,14 @@
     "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
   },
   "dependencies": {
+    "anser": "2.3.5",
+    "diff": "9.0.0",
     "eventsource-parser": "4.1.1",
     "openapi-fetch": "0.17.0"
   },
   "peerDependencies": {
-    "ajv": "8.20.0",
     "@cfworker/json-schema": "4.1.1",
+    "ajv": "8.20.0",
     "react": "^19.2.0"
   },
   "devDependencies": {

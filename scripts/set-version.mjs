@@ -1,5 +1,5 @@
 // set-version.mjs X.Y.Z [--lock]: one command sets the version of the four published packages and every sibling
-// dependency (scripts/versions-lib.mjs). With --lock the lockfile is refreshed offline. `node scripts/set-version.mjs
+// dependency, and the base library version the component manifest files record for those packages (scripts/versions-lib.mjs). With --lock the lockfile is refreshed offline. `node scripts/set-version.mjs
 // --check` only verifies lockstep and exits 1 on a mismatch (CI runs it through the tests as well).
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';

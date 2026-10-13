@@ -1,0 +1,79 @@
+appId: com.moabualruz.riceuiplayground
+# The viewers flow of ticket rice-ui-v1/21. The app must be a build with EXPO_PUBLIC_RICE_SCREEN=viewers (the catalog over Diff, LogViewer and Timeline). It reads a diff in
+# words, searches a log and steps through the matches, shows that hostile lines are text with visible markers, and reads a
+# timeline. Same flow on iOS and Android. The viewers are taller than the screen under the pickers, so each is scrolled to
+# and the page goes back to the top before the next tap.
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Rice UI native viewers"
+
+# Diff: every line is read as what happened to it.
+- tapOn: "^Diff$"
+- assertVisible: "Component: Diff"
+- scrollUntilVisible:
+    element: "(?i).*Change 1 of 2.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: ".*Added line 12:.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: ".*Removed line 11:.*"
+    direction: DOWN
+- takeScreenshot: viewers-diff
+- scrollUntilVisible:
+    element: "Rice UI native viewers"
+    direction: UP
+- tapOn: "case hostile"
+- scrollUntilVisible:
+    element: ".*Added line 1: evil<U\\+202E>gnp.exe.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: ".*Added line 2: nul<U\\+0000> byte.*"
+    direction: DOWN
+- takeScreenshot: viewers-diff-hostile
+- scrollUntilVisible:
+    element: "Rice UI native viewers"
+    direction: UP
+
+# LogViewer: search, step through matches, pause and follow.
+- tapOn: "^LogViewer$"
+- assertVisible: "Component: LogViewer"
+- scrollUntilVisible:
+    element: ".*starting job 4471.*"
+    direction: DOWN
+- assertVisible: "Paused"
+- tapOn: "Search the log"
+- inputText: "charts"
+- hideKeyboard
+- assertVisible: "1 of 1"
+- tapOn: "Follow"
+- assertVisible: "Following the end of the log"
+- tapOn: "Pause"
+- assertVisible: "Paused"
+- takeScreenshot: viewers-log
+- scrollUntilVisible:
+    element: "Rice UI native viewers"
+    direction: UP
+- tapOn: "case hostile"
+- scrollUntilVisible:
+    element: ".*user<U\\+202E>exe.txt.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: ".*<script>alert\\(1\\)</script>.*"
+    direction: DOWN
+- takeScreenshot: viewers-log-hostile
+- scrollUntilVisible:
+    element: "Rice UI native viewers"
+    direction: UP
+
+# Timeline: days in order, an unrecorded time said in words.
+- tapOn: "^Timeline$"
+- assertVisible: "Component: Timeline"
+- scrollUntilVisible:
+    element: ".*2026-10-13.*"
+    direction: DOWN
+- assertVisible: ".*2026-10-12.*"
+- assertVisible: ".*Time not recorded.*"
+- assertVisible: ".*Plan approved.*"
+- takeScreenshot: viewers-timeline

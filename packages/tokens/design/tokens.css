@@ -72,6 +72,8 @@
   /* Interaction and viewer roles. */
   --focus-ring: oklch(0.845 0.115 205); --selection: oklch(0.42 0.09 205); --overlay-scrim: oklch(0.1 0.01 232 / 0.62);
   --diff-add: oklch(0.79 0.15 155 / 0.18); --diff-remove: oklch(0.72 0.17 25 / 0.2); --diff-context: oklch(0.8 0.02 232 / 0.07); --log-stderr: oklch(0.78 0.13 25);
+  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
+  --syntax-keyword: oklch(0.760 0.120 252); --syntax-string: oklch(0.790 0.150 155); --syntax-number: oklch(0.830 0.140 82); --syntax-name: oklch(0.845 0.115 205); --syntax-comment: oklch(0.680 0.013 228);
 }
 [data-theme="observatory"][data-mode="light"] {
   --bg: oklch(0.972 0.005 220); --surface: oklch(0.992 0.003 220); --surface-2: oklch(0.950 0.007 220); --surface-sunk: oklch(0.940 0.008 220);
@@ -92,6 +94,8 @@
   /* Interaction and viewer roles. */
   --focus-ring: oklch(0.500 0.110 214); --selection: oklch(0.88 0.06 205); --overlay-scrim: oklch(0.25 0.02 232 / 0.38);
   --diff-add: oklch(0.49 0.13 155 / 0.14); --diff-remove: oklch(0.53 0.19 27 / 0.13); --diff-context: oklch(0.4 0.02 232 / 0.07); --log-stderr: oklch(0.45 0.17 27);
+  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
+  --syntax-keyword: oklch(0.450 0.140 256); --syntax-string: oklch(0.420 0.130 155); --syntax-number: oklch(0.435 0.120 70); --syntax-name: oklch(0.445 0.100 214); --syntax-comment: oklch(0.435 0.016 232);
 }
 
 /* Atelier: warm clay and amber, serif display. */
@@ -115,6 +119,8 @@
   /* Interaction and viewer roles. */
   --focus-ring: oklch(0.800 0.115 52); --selection: oklch(0.42 0.09 48); --overlay-scrim: oklch(0.1 0.01 55 / 0.62);
   --diff-add: oklch(0.79 0.15 155 / 0.18); --diff-remove: oklch(0.72 0.17 25 / 0.2); --diff-context: oklch(0.8 0.02 55 / 0.07); --log-stderr: oklch(0.78 0.13 25);
+  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
+  --syntax-keyword: oklch(0.760 0.100 245); --syntax-string: oklch(0.780 0.130 150); --syntax-number: oklch(0.840 0.140 88); --syntax-name: oklch(0.800 0.115 52); --syntax-comment: oklch(0.680 0.015 65);
 }
 [data-theme="atelier"][data-mode="light"] {
   --bg: oklch(0.970 0.006 75); --surface: oklch(0.990 0.004 75); --surface-2: oklch(0.945 0.009 72); --surface-sunk: oklch(0.935 0.010 70);
@@ -135,6 +141,8 @@
   /* Interaction and viewer roles. */
   --focus-ring: oklch(0.510 0.135 40); --selection: oklch(0.88 0.06 48); --overlay-scrim: oklch(0.25 0.02 55 / 0.38);
   --diff-add: oklch(0.49 0.13 155 / 0.14); --diff-remove: oklch(0.53 0.19 27 / 0.13); --diff-context: oklch(0.4 0.02 55 / 0.07); --log-stderr: oklch(0.45 0.17 27);
+  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
+  --syntax-keyword: oklch(0.440 0.120 250); --syntax-string: oklch(0.420 0.120 150); --syntax-number: oklch(0.430 0.120 72); --syntax-name: oklch(0.460 0.135 40); --syntax-comment: oklch(0.435 0.020 55);
 }
 
 /* Terminal: high-contrast phosphor, mono display. */
@@ -158,6 +166,8 @@
   /* Interaction and viewer roles. */
   --focus-ring: oklch(0.900 0.180 138); --selection: oklch(0.42 0.09 138); --overlay-scrim: oklch(0.1 0.01 150 / 0.62);
   --diff-add: oklch(0.79 0.15 155 / 0.18); --diff-remove: oklch(0.72 0.17 25 / 0.2); --diff-context: oklch(0.8 0.02 150 / 0.07); --log-stderr: oklch(0.78 0.13 25);
+  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
+  --syntax-keyword: oklch(0.790 0.120 225); --syntax-string: oklch(0.820 0.150 170); --syntax-number: oklch(0.860 0.150 85); --syntax-name: oklch(0.900 0.180 138); --syntax-comment: oklch(0.730 0.060 148);
 }
 [data-theme="terminal"][data-mode="light"] {
   --bg: oklch(0.975 0.010 140); --surface: oklch(0.993 0.005 140); --surface-2: oklch(0.945 0.016 140); --surface-sunk: oklch(0.935 0.018 140);
@@ -178,6 +188,8 @@
   /* Interaction and viewer roles. */
   --focus-ring: oklch(0.440 0.130 145); --selection: oklch(0.88 0.06 138); --overlay-scrim: oklch(0.25 0.02 150 / 0.38);
   --diff-add: oklch(0.49 0.13 155 / 0.14); --diff-remove: oklch(0.53 0.19 27 / 0.13); --diff-context: oklch(0.4 0.02 150 / 0.07); --log-stderr: oklch(0.45 0.17 27);
+  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
+  --syntax-keyword: oklch(0.420 0.130 250); --syntax-string: oklch(0.410 0.110 170); --syntax-number: oklch(0.430 0.120 70); --syntax-name: oklch(0.390 0.130 145); --syntax-comment: oklch(0.380 0.040 150);
 }
 
 /* ================= BASE ================= */
@@ -505,6 +517,7 @@ dialog.pal::backdrop { background: var(--scrim); }
     --stale-fg: CanvasText; --unknown-fg: GrayText; --partial-fg: CanvasText;
     --stale-border: CanvasText; --unknown-border: GrayText; --partial-border: CanvasText;
     --log-stderr: CanvasText;
+    --syntax-keyword: CanvasText; --syntax-string: CanvasText; --syntax-number: CanvasText; --syntax-name: CanvasText; --syntax-comment: GrayText;
   }
   :focus-visible, [data-focus-visible="true"] { outline: 2px solid Highlight !important; }
   button, input, select, textarea, [role="dialog"], [role="alertdialog"], [role="grid"], [role="tooltip"] { border: 1px solid CanvasText !important; }
@@ -577,7 +590,35 @@ dialog.pal::backdrop { background: var(--scrim); }
    text fg diff-remove over surface-sunk
    text fg diff-context over surface-sunk
    text log-stderr surface-sunk
+   text syntax-keyword surface-sunk
+   text syntax-keyword diff-add over surface-sunk
+   text syntax-keyword diff-remove over surface-sunk
+   text syntax-keyword diff-context over surface-sunk
+   text syntax-string surface-sunk
+   text syntax-string diff-add over surface-sunk
+   text syntax-string diff-remove over surface-sunk
+   text syntax-string diff-context over surface-sunk
+   text syntax-number surface-sunk
+   text syntax-number diff-add over surface-sunk
+   text syntax-number diff-remove over surface-sunk
+   text syntax-number diff-context over surface-sunk
+   text syntax-name surface-sunk
+   text syntax-name diff-add over surface-sunk
+   text syntax-name diff-remove over surface-sunk
+   text syntax-name diff-context over surface-sunk
+   text syntax-comment surface-sunk
+   text syntax-comment diff-add over surface-sunk
+   text syntax-comment diff-remove over surface-sunk
+   text syntax-comment diff-context over surface-sunk
    text log-stderr surface
+   # log text on the sunk surface of the log viewer: body, line numbers, the dim style and the four status hues
+   text fg surface-sunk
+   text fg-2 surface-sunk
+   text fg-3 surface-sunk
+   text success surface-sunk
+   text warn surface-sunk
+   text danger surface-sunk
+   text info surface-sunk
    # control edges, focus and status marks against the surfaces they sit on
    non-text border-strong surface
    non-text border-strong bg

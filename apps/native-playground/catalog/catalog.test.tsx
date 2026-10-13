@@ -24,6 +24,7 @@ test('every native component of the manifest has catalog cases with renderers an
     'CountText',
     'DataList',
     'Dialog',
+    'Diff',
     'DownloadAction',
     'EmptyState',
     'ErrorState',
@@ -34,6 +35,7 @@ test('every native component of the manifest has catalog cases with renderers an
     'IntegrationTile',
     'LineChart',
     'LoadMore',
+    'LogViewer',
     'MetricTile',
     'NavigationOptions',
     'Notice',
@@ -55,6 +57,7 @@ test('every native component of the manifest has catalog cases with renderers an
     'Switch',
     'TextField',
     'ThemeProvider',
+    'Timeline',
     'Toast',
     'Wizard',
   ]);

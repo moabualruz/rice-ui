@@ -94,4 +94,9 @@ export const t = stylex.defineConsts({
   diffRemove: 'var(--diff-remove)',
   diffContext: 'var(--diff-context)',
   logStderr: 'var(--log-stderr)',
+  syntaxKeyword: 'var(--syntax-keyword)',
+  syntaxString: 'var(--syntax-string)',
+  syntaxNumber: 'var(--syntax-number)',
+  syntaxName: 'var(--syntax-name)',
+  syntaxComment: 'var(--syntax-comment)',
 });

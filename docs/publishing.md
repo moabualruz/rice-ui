@@ -29,7 +29,7 @@ BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, OFL-1.1, BlueOak-1.0.0, CC0-1.0, Unlicens
 npm run build                         # all packages
 node scripts/pack-check.mjs           # pack, allow-list, dry-run publish, publint, attw, SBOMs -> .pack/
 node scripts/fixtures.mjs             # web, Expo and Node consumers from the tarballs (needs the pack first)
-node scripts/set-version.mjs 0.1.0 --lock   # lockstep version for all four and every sibling dependency
+node scripts/set-version.mjs 0.1.0 --lock   # lockstep version for all four, every sibling dependency and the base library version recorded in the component manifest files (entries and generated bundle)
 node scripts/set-version.mjs --check        # verify lockstep
 npm run test:scripts                  # includes the guard, lockstep, allow-list and policy tests
 ```

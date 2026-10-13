@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -19,6 +19,16 @@ function scratch() {
   return dir;
 }
 const read = (dir, rel) => JSON.parse(readFileSync(join(dir, rel, 'package.json'), 'utf8'));
+
+// A scratch copy that also carries the component manifest, the entry files and the generated bundle.
+function scratchWithManifest() {
+  const dir = scratch();
+  for (const rel of ['packages/web/manifest/components', 'packages/web/src/manifest']) {
+    mkdirSync(join(dir, rel), { recursive: true });
+    cpSync(join(repo, rel), join(dir, rel), { recursive: true });
+  }
+  return dir;
+}
 
 test('the repository is in lockstep: four equal versions and exact sibling dependencies', () => {
   assert.deepEqual(checkLockstep(repo), []);
@@ -64,6 +74,50 @@ test('a version that is not semver is refused', () => {
   try {
     assert.throws(() => setVersion(dir, 'latest'), /not a semantic version/);
     assert.throws(() => setVersion(dir, '1.0'), /not a semantic version/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('setVersion also moves the base library version recorded in every manifest entry and in the bundle', () => {
+  const dir = scratchWithManifest();
+  try {
+    const entries = (rel) => readdirSync(join(dir, rel)).map((n) => JSON.parse(readFileSync(join(dir, rel, n), 'utf8')));
+    const own = (entry) => (entry.base ?? []).filter((b) => b.name.startsWith('@moabualruz/rice-ui-'));
+    const before = entries('packages/web/manifest/components').flatMap(own);
+    assert.ok(before.length >= 24, `entries naming a rice-ui package as base: ${before.length}`);
+    const changed = setVersion(dir, '9.9.9');
+    assert.ok(changed.some((f) => f.endsWith('native.CountText.json')) || changed.length > 5);
+    for (const b of entries('packages/web/manifest/components').flatMap(own)) assert.equal(b.version, '9.9.9', b.name);
+    const bundle = JSON.parse(readFileSync(join(dir, 'packages/web/src/manifest/components.json'), 'utf8'));
+    for (const b of bundle.components.flatMap(own)) assert.equal(b.version, '9.9.9', b.name);
+    assert.deepEqual(checkLockstep(dir), []);
+    assert.deepEqual(setVersion(dir, '9.9.9'), [], 'a second run changes nothing');
+    // Only the version moved: every other base record and the formatting are as they were.
+    const entry = JSON.parse(readFileSync(join(dir, 'packages/web/manifest/components/native.ActionMenu.json'), 'utf8'));
+    assert.equal(entry.base[0].name, 'react-native');
+    assert.equal(entry.base[0].version, '0.86.3');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('negative control: a stale base version in an entry or in the bundle is reported', () => {
+  const dir = scratchWithManifest();
+  try {
+    const file = join(dir, 'packages/web/manifest/components/native.CountText.json');
+    const json = JSON.parse(readFileSync(file, 'utf8'));
+    const own = json.base.find((b) => b.name === '@moabualruz/rice-ui-core');
+    assert.ok(own, 'native.CountText names the core package as a base');
+    own.version = '0.0.1';
+    writeFileSync(file, JSON.stringify(json, null, 2));
+    assert.match(checkLockstep(dir).join('\n'), /native\.CountText.json: CountText records base @moabualruz\/rice-ui-core@0\.0\.1, expected /);
+    const bundleFile = join(dir, 'packages/web/src/manifest/components.json');
+    const bundle = JSON.parse(readFileSync(bundleFile, 'utf8'));
+    for (const c of bundle.components.filter((c) => c.name === 'CountText' && c.package === '@moabualruz/rice-ui-native'))
+      c.base.find((b) => b.name === '@moabualruz/rice-ui-core').version = '0.0.1';
+    writeFileSync(bundleFile, JSON.stringify(bundle, null, 2));
+    assert.equal(checkLockstep(dir).filter((p) => p.includes('records base')).length, 2);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

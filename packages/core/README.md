@@ -17,6 +17,10 @@ product binds its own generated `paths`.
   as text; `loadError` is the same failure as data (`message`, `status`, `class`, `code`, `correlationId`, `retryable`,
   `retryAfterMs`, `details`), so a product can show the code and correlation id and decide on its own retry. `useLive`
   returns `loadError` too.
+- `@moabualruz/rice-ui-core/viewers`: the models behind `Diff`, `LogViewer` and `Timeline` (ticket 21): `buildDiff`, `splitRows`,
+  `lineAnchor`, `parseLogLine` (SGR colors only, every other terminal sequence removed, lines bounded and neutralized), `searchLines`,
+  `highlightSpans`, `rowWindow`, `groupTimeline`, `neutralize`, `decodeUtf8`. `diff` 9.0.0 and `anser` 2.3.5 are its dependencies; it
+  throws `ViewerError` with the codes `invalid-patch` and `input-too-large`. See `docs/viewers.md`.
 - `subscribe(url, options)`: fetch-based Server-Sent Events with Last-Event-ID replay, jittered capped
   backoff, server `retry:`, heartbeat timeout, abort and a terminal state for 401, 403 and other 4xx.
 - `useLive(load, deps, options)`: `useLoad` that refetches on events, coalesced to one refetch in flight,

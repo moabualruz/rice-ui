@@ -592,6 +592,76 @@
       ]
     },
     {
+      "name": "Diff",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Diff"
+      ],
+      "summary": "Read-only unified list of a patch or of a before and after text over FlashList, with the same line numbers, anchors and words as the web Diff, a per hunk controls slot and bounded rendering; no split layout and no syntax coloring on native.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Diff from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Diff"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Diff from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Diff"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@shopify/flash-list",
+          "version": "2.0.2",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "diff",
+          "version": "9.0.0",
+          "license": "BSD-3-Clause",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "each line one element named \"Added line 12: text\", \"Removed line 12: text\" or \"Unchanged line 12: text\"; file and change headings",
+        "name": "Required: label.",
+        "keyboard": [
+          "Touch: tap a line to select its anchor, tap Show more for more lines"
+        ],
+        "evidence": [
+          "packages/core/src/diff.test.ts",
+          "packages/native/src/viewers/viewers.test.tsx",
+          "apps/native-playground/.maestro/viewers.yaml",
+          "docs/viewers.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/viewers/viewers.test.tsx",
+        "packages/core/src/diff.test.ts",
+        "packages/core/src/viewerText.test.ts"
+      ]
+    },
+    {
       "name": "DownloadAction",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -1132,6 +1202,77 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
+      ]
+    },
+    {
+      "name": "LogViewer",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "LogViewer"
+      ],
+      "summary": "Log lines over FlashList with follow and pause, search, line anchors, ANSI colors with every other terminal sequence removed, and one coalesced announcement of new lines that is off until the switch is on.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LogViewer from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LogViewer"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LogViewer from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LogViewer"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@shopify/flash-list",
+          "version": "2.0.2",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "anser",
+          "version": "2.3.5",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "list of lines; each line named by its plain text",
+        "name": "Required: label.",
+        "keyboard": [
+          "Touch: type in the search field, tap Next match and Previous match, Pause and Follow",
+          "Touch: tap a line number to report its anchor"
+        ],
+        "evidence": [
+          "packages/core/src/logs.test.ts",
+          "packages/native/src/viewers/viewers.test.tsx",
+          "apps/native-playground/.maestro/viewers.yaml",
+          "docs/viewers.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/viewers/viewers.test.tsx",
+        "packages/core/src/logs.test.ts",
+        "packages/core/src/viewerText.test.ts"
       ]
     },
     {
@@ -2214,6 +2355,69 @@
       ]
     },
     {
+      "name": "Timeline",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Timeline"
+      ],
+      "summary": "Events grouped by day over FlashList; each event one element read as time, title, who and which record, with status words and link buttons; an unrecorded time is said, never guessed.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Timeline from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Timeline"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Timeline from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Timeline"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@shopify/flash-list",
+          "version": "2.0.2",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "day headings, each event one element, links as separate buttons",
+        "name": "Required: label; each event is named with its time, title, actor and source.",
+        "keyboard": [
+          "Touch: tap a link, tap Show more"
+        ],
+        "evidence": [
+          "packages/core/src/timeline.test.ts",
+          "packages/native/src/viewers/viewers.test.tsx",
+          "apps/native-playground/.maestro/viewers.yaml",
+          "docs/viewers.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/viewers/viewers.test.tsx",
+        "packages/core/src/timeline.test.ts"
+      ]
+    },
+    {
       "name": "Toast",
       "package": "@moabualruz/rice-ui-native",
       "kind": "utility",
@@ -3259,6 +3463,50 @@
       }
     },
     {
+      "name": "createShikiHighlighter",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "utility",
+      "symbols": [
+        "createShikiHighlighter"
+      ],
+      "summary": "The Highlighter for Diff on shiki with its JavaScript regex engine, loaded on first use; token scopes map to the five syntax roles of the themes, so highlighted code keeps the contrast gate.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "The native Diff is a plain read-only list; shiki's grammars are too large to ship in an app for it."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "shiki",
+          "version": "4.5.0",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not rendered.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/viewers/highlight.test.ts",
+          "docs/viewers.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/viewers/highlight.test.ts"
+      ]
+    },
+    {
       "name": "DataTable",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -3423,6 +3671,100 @@
         "error": {
           "na": "A dialog shows a failure with the Failed component in its body."
         },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "diff",
+          "version": "9.0.0",
+          "license": "BSD-3-Clause",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "Diff",
+      "symbols": [
+        "Diff"
+      ],
+      "summary": "Read-only unified or split view of a patch or of a before and after text, with per line anchors, hunk navigation and a per hunk controls slot; apply never lives here.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Diff from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Diff"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "grid of rows, each row named by what happened to the line",
+        "name": "Required: label; every row is named \"Added line 12: text\", \"Removed line 12: text\" or \"Unchanged line 12: text\".",
+        "keyboard": [
+          "ArrowDown and ArrowUp move between lines and change headers",
+          "PageDown, PageUp, Home and End jump",
+          "] and [ move to the next and previous change",
+          "Enter selects the line anchor"
+        ],
+        "evidence": [
+          "packages/web/e2e/viewers.spec.ts",
+          "packages/core/src/diff.test.ts",
+          "docs/viewers.md",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/viewers/Diff.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/viewers/Diff.test.tsx",
+        "packages/core/src/diff.test.ts",
+        "packages/core/src/viewerText.test.ts"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A viewer is read only; nothing in it can be disabled."
+        },
+        "loading": {
+          "na": "The component shows what it is given; a loading view is the Skeleton component."
+        },
+        "empty": "NoChanges",
+        "error": "InvalidPatch",
         "longText": "LongText",
         "dense": "Dense"
       }
@@ -4903,6 +5245,99 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "anser",
+          "version": "2.3.5",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "LogViewer",
+      "symbols": [
+        "LogViewer"
+      ],
+      "summary": "Virtualized log with follow and pause, search, line anchors, ANSI colors with every other terminal sequence removed, and announcements off until turned on.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use LogViewer from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:LogViewer"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "log",
+        "name": "Required: label.",
+        "keyboard": [
+          "Tab reaches the log; arrow keys, PageUp, PageDown, Home and End scroll it",
+          "End resumes following",
+          "Enter and Shift+Enter in the search field step through matches"
+        ],
+        "evidence": [
+          "packages/web/e2e/viewers.spec.ts",
+          "packages/core/src/logs.test.ts",
+          "docs/viewers.md",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/viewers/LogViewer.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/viewers/LogViewer.test.tsx",
+        "packages/core/src/logs.test.ts",
+        "packages/core/src/viewerText.test.ts"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A viewer is read only; nothing in it can be disabled."
+        },
+        "loading": {
+          "na": "The component shows what it is given; a loading view is the Skeleton component."
+        },
+        "empty": "NoLines",
+        "error": "ErrorLines",
+        "longText": "LongText",
+        "dense": "Dense"
       }
     },
     {
@@ -6909,6 +7344,92 @@
         },
         "empty": "Default",
         "error": "Invalid",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "Timeline",
+      "symbols": [
+        "Timeline"
+      ],
+      "summary": "Events grouped by day with time, actor and source attribution, status words and links into a diff or a lineage view; an unrecorded time is said, never guessed.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Timeline from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Timeline"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "region with a heading and an ordered list per day",
+        "name": "Required: label; each day is a section named with its event count.",
+        "keyboard": [
+          "Tab moves through the links and the Show more button"
+        ],
+        "evidence": [
+          "packages/web/e2e/viewers.spec.ts",
+          "packages/core/src/timeline.test.ts",
+          "docs/viewers.md",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/viewers/Timeline.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/viewers/Timeline.test.tsx",
+        "packages/core/src/timeline.test.ts"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A timeline is read only; nothing in it can be disabled."
+        },
+        "loading": {
+          "na": "The component shows what it is given; a loading view is the Skeleton component."
+        },
+        "empty": "NoEvents",
+        "error": {
+          "na": "A timeline shows the events it is given; a failed load is the ErrorState of the product screen."
+        },
         "longText": "LongText",
         "dense": "Dense"
       }
