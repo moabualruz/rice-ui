@@ -6,10 +6,17 @@ product binds its own generated `paths`.
 
 - `createProductClient<Paths>(options)`: openapi-fetch client with Bearer from `getToken`, one refresh and
   retry after a 401 (`onUnauthorized`), `timeoutMs`, `cache: no-store` reads and an injectable `fetch`.
-- `unwrap`, `ApiError` (status, raw body, normalized `ApiErrorObject`, `retryAfterMs`), `parseApiErrorObject`,
-  `parseRetryAfter`.
+- `unwrap`, `ApiError` (status, raw body, normalized `ApiErrorObject`, `retryAfterMs`, `retryable`), `parseApiErrorObject`,
+  `serializeApiErrorObject`, `parseRetryAfter`. The error object carries every field of the rice-contracts api/v1 error
+  (`class`, `code`, `message`, `correlationId`, `retry`, `requiredScopes`, `currentVersion`, `fields`); a field this version
+  does not know is kept under `extra` and written back by `serializeApiErrorObject`. The 0.1.0 names (`requestId`,
+  `retryAfterSeconds`, `requiredScope`) and the snake_case spellings still parse.
 - `useLoad`: keep-alive data hook with automatic retry of network failures, 408, 429 and 5xx (Retry-After is
-  honored, capped at `maxRetryDelayMs`; a request timeout counts as retryable).
+  honored, capped at `maxRetryDelayMs`; a request timeout counts as retryable; an error that carries `retryable`, such as an
+  `ApiError` with the server's `retry.retryable`, is retried or not by that word whatever its status). `error` is the failure
+  as text; `loadError` is the same failure as data (`message`, `status`, `class`, `code`, `correlationId`, `retryable`,
+  `retryAfterMs`, `details`), so a product can show the code and correlation id and decide on its own retry. `useLive`
+  returns `loadError` too.
 - `subscribe(url, options)`: fetch-based Server-Sent Events with Last-Event-ID replay, jittered capped
   backoff, server `retry:`, heartbeat timeout, abort and a terminal state for 401, 403 and other 4xx.
 - `useLive(load, deps, options)`: `useLoad` that refetches on events, coalesced to one refetch in flight,

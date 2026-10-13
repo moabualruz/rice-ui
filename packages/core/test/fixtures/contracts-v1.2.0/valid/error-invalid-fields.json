@@ -1,0 +1,12 @@
+{
+  "class": "invalid",
+  "code": "validation-failed",
+  "correlationId": "corr-01HZX8",
+  "fields": [
+    {
+      "code": "out-of-range",
+      "pointer": "/limit"
+    }
+  ],
+  "message": "One input is not valid."
+}

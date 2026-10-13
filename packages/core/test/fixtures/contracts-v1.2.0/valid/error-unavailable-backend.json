@@ -1,0 +1,10 @@
+{
+  "class": "unavailable-backend",
+  "code": "store-unreachable",
+  "correlationId": "corr-01HZX5",
+  "message": "The shared store did not answer.",
+  "retry": {
+    "afterSeconds": 30,
+    "retryable": true
+  }
+}

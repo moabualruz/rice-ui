@@ -3,6 +3,15 @@
 All four packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## Unreleased
+
+- core: the api/v1 error (ticket 27). `parseApiErrorObject` reads every field of the rice-contracts error object
+  (`correlationId`, `retry.retryable` and `retry.afterSeconds`, `requiredScopes`, `currentVersion`, `fields`) and keeps unknown fields under
+  `extra`; `serializeApiErrorObject` writes it back, and every golden error fixture of rice-contracts v1.2.0 round trips.
+  `ApiError.retryable` carries the server's retry word, and `isRetryableLoadError` follows it over the status. `useLoad` and `useLive`
+  return `loadError` (code, class, correlation id, status, retryable, retry hint, the whole object) next to `error`, which is
+  still the text and unchanged. The 0.1.0 names and the snake_case spellings keep parsing; `ApiErrorObject` only gained fields.
+
 ## 0.2.0
 
 Overlays, data display, the navigation shell and charts (tickets 16 to 18 and 20). Pin exact versions; the 0.x line may change between minors.

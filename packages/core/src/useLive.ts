@@ -1,7 +1,7 @@
 import { type DependencyList, useCallback, useEffect, useRef, useState } from 'react';
 
 import { type SseEvent, type SseFailure, type SseState, type SubscribeOptions, subscribe } from './sse.js';
-import { type LoadOptions, useLoad } from './useLoad.js';
+import { type LoadError, type LoadOptions, useLoad } from './useLoad.js';
 
 // Activity tells useLive whether the app or tab is in the foreground. Inactive means no stream and no
 // polling; becoming active again reconnects (with Last-Event-ID) and refetches at once. Web passes
@@ -51,6 +51,8 @@ export type LiveMode = 'stream' | 'poll' | 'paused' | 'idle';
 export type LiveResult<T> = {
   data: T | null;
   error: string | null;
+  // loadError is the failed load as data (code, class, correlation id, retryable); failure below is the stream's.
+  loadError: LoadError | null;
   // stale is true whenever the data on screen may be behind the server: the stream is not open, the last
   // refetch failed, or the app is inactive. UIs show such data as stale, never as fresh (doc 50).
   stale: boolean;
@@ -176,5 +178,5 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
   const connection: LiveResult<T>['state'] = mode === 'idle' ? 'idle' : mode === 'paused' ? 'paused' : mode === 'poll' ? 'polling' : state;
   const hasData = result.data !== null;
   const stale = hasData && (failed || result.error !== null || mode === 'paused' || (mode === 'stream' && state !== 'open'));
-  return { data: result.data, error: result.error, stale, mode, state: connection, failure, refresh };
+  return { data: result.data, error: result.error, loadError: result.loadError, stale, mode, state: connection, failure, refresh };
 }

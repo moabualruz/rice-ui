@@ -72,38 +72,107 @@ export function createProductClient<Paths extends object>(options: ProductClient
   });
 }
 
-// ApiErrorObject is the normalized error object of the Rice api/v1 conventions: a class (denied,
-// stale-version, not-found, invalid, unavailable-backend, canceled, rate-limited, unsupported, conflict),
-// a stable code, a message, and optional hints. The golden fixture from rice-contracts (rice-family-v1
-// issue 03) replaces this local type when v1 ships.
+// ApiErrorObject is the normalized error object of the Rice api/v1 conventions (rice-contracts
+// schemas/api/v1/error.schema.json, golden fixtures fixtures/api/valid/error-*.json): a class (denied, stale-version,
+// not-found, invalid, unavailable-backend, canceled, rate-limited, unsupported, conflict), a stable kebab-case code, a
+// message and a correlation id, plus optional hints. Every wire field is read; a field this version does not know is
+// kept under extra, so the object survives a round trip (serializeApiErrorObject). requestId, retryAfterSeconds and
+// requiredScope are the 0.1.0 names, kept as mirrors of correlationId, retry.afterSeconds and the first requiredScopes entry.
 export type ApiErrorObject = {
   class: string;
   code: string;
   message: string;
+  // correlationId is required by the contract. It is optional here because an older or non conforming server may omit it.
+  correlationId?: string;
+  retry?: { retryable: boolean; afterSeconds?: number };
+  // retryable mirrors retry.retryable; absent when the server said nothing about retrying.
+  retryable?: boolean;
+  requiredScopes?: string[];
+  currentVersion?: string;
+  fields?: { pointer: string; code: string }[];
+  // extra holds the wire fields this version does not interpret, unchanged.
+  extra?: Record<string, unknown>;
   requestId?: string;
   retryAfterSeconds?: number;
   requiredScope?: string;
 };
 
 const text = (value: unknown): string | undefined => (typeof value === 'string' && value !== '' ? value : undefined);
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const seconds = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined);
 
-// parseApiErrorObject normalizes a failed response body: the object itself or an object under an `error`
-// key, with the request id under correlation_id, request_id or requestId. Anything that has no class,
-// code and message (a proxy's HTML page, a plain string) is not an api/v1 error and yields undefined.
+// The wire keys parseApiErrorObject interprets: the contract's and the 0.1.0 aliases. Anything else goes to extra.
+const KNOWN_KEYS = new Set([
+  'class',
+  'code',
+  'message',
+  'correlationId',
+  'retry',
+  'requiredScopes',
+  'currentVersion',
+  'fields',
+  'correlation_id',
+  'request_id',
+  'requestId',
+  'retry_after_seconds',
+  'retryAfterSeconds',
+  'required_scope',
+  'requiredScope',
+]);
+
+// parseApiErrorObject normalizes a failed response body: the object itself or an object under an `error` key. The
+// contract's camelCase fields are read, and the 0.1.0 snake_case and request id spellings still are. Anything that has
+// no class, code and message (a proxy's HTML page, a plain string) is not an api/v1 error and yields undefined. A known
+// field of the wrong type is dropped rather than failing the whole error, because the message and code are still what a
+// person needs.
 export function parseApiErrorObject(body: unknown): ApiErrorObject | undefined {
-  if (typeof body !== 'object' || body === null) return undefined;
-  const nested = (body as { error?: unknown }).error;
-  const source = (typeof nested === 'object' && nested !== null ? nested : body) as Record<string, unknown>;
+  if (!isRecord(body)) return undefined;
+  const source = isRecord(body.error) ? body.error : body;
   const [errorClass, code, message] = [text(source.class), text(source.code), text(source.message)];
   if (!errorClass || !code || !message) return undefined;
   const parsed: ApiErrorObject = { class: errorClass, code, message };
-  const requestId = text(source.correlation_id) ?? text(source.request_id) ?? text(source.requestId);
-  if (requestId) parsed.requestId = requestId;
-  const retry = source.retry_after_seconds ?? source.retryAfterSeconds;
-  if (typeof retry === 'number' && Number.isFinite(retry) && retry >= 0) parsed.retryAfterSeconds = retry;
-  const scope = text(source.required_scope) ?? text(source.requiredScope);
-  if (scope) parsed.requiredScope = scope;
+  const correlationId = text(source.correlationId) ?? text(source.correlation_id) ?? text(source.request_id) ?? text(source.requestId);
+  if (correlationId) {
+    parsed.correlationId = correlationId;
+    parsed.requestId = correlationId;
+  }
+  const retry = isRecord(source.retry) ? source.retry : undefined;
+  const retryable = typeof retry?.retryable === 'boolean' ? retry.retryable : undefined;
+  const afterSeconds = seconds(retry?.afterSeconds) ?? seconds(source.retry_after_seconds) ?? seconds(source.retryAfterSeconds);
+  if (retryable !== undefined) {
+    parsed.retry = afterSeconds === undefined ? { retryable } : { retryable, afterSeconds };
+    parsed.retryable = retryable;
+  }
+  if (afterSeconds !== undefined) parsed.retryAfterSeconds = afterSeconds;
+  const scopes = Array.isArray(source.requiredScopes) ? source.requiredScopes.filter((s): s is string => text(s) !== undefined) : [];
+  const legacyScope = text(source.required_scope) ?? text(source.requiredScope);
+  if (scopes.length > 0) parsed.requiredScopes = scopes;
+  else if (legacyScope) parsed.requiredScopes = [legacyScope];
+  if (parsed.requiredScopes) parsed.requiredScope = parsed.requiredScopes[0];
+  const currentVersion = text(source.currentVersion);
+  if (currentVersion) parsed.currentVersion = currentVersion;
+  if (Array.isArray(source.fields)) {
+    const fields = source.fields.flatMap((f) =>
+      isRecord(f) && typeof f.pointer === 'string' && typeof f.code === 'string' && f.code !== '' ? [{ pointer: f.pointer, code: f.code }] : [],
+    );
+    if (fields.length > 0) parsed.fields = fields;
+  }
+  // Object.fromEntries defines own properties, so a hostile "__proto__" key stays data and never changes a prototype.
+  const extra = Object.fromEntries(Object.entries(source).filter(([key]) => !KNOWN_KEYS.has(key)));
+  if (Object.keys(extra).length > 0) parsed.extra = extra;
   return parsed;
+}
+
+// serializeApiErrorObject writes a parsed error back as the contract's wire object: the contract's fields, then the
+// unknown ones from extra. A body that conforms to the schema comes back as the same JSON value.
+export function serializeApiErrorObject(error: ApiErrorObject): Record<string, unknown> {
+  const wire: Record<string, unknown> = { ...error.extra, class: error.class, code: error.code, message: error.message };
+  if (error.correlationId !== undefined) wire.correlationId = error.correlationId;
+  if (error.retry !== undefined) wire.retry = error.retry;
+  if (error.requiredScopes !== undefined) wire.requiredScopes = error.requiredScopes;
+  if (error.currentVersion !== undefined) wire.currentVersion = error.currentVersion;
+  if (error.fields !== undefined) wire.fields = error.fields;
+  return wire;
 }
 
 // parseRetryAfter reads a Retry-After header, in delta seconds or an HTTP date, as milliseconds from now.
@@ -123,6 +192,8 @@ export class ApiError extends Error {
   readonly body: unknown;
   readonly error?: ApiErrorObject;
   readonly retryAfterMs?: number;
+  // retryable is the server's own word (error.retry.retryable); absent when it said nothing, so useLoad falls back to the status.
+  readonly retryable?: boolean;
   constructor(status: number, body?: unknown, message?: string, retryAfterMs?: number) {
     const error = parseApiErrorObject(body);
     super(message ?? error?.message ?? `request failed: ${status}`);
@@ -130,6 +201,7 @@ export class ApiError extends Error {
     this.status = status;
     this.body = body;
     if (error) this.error = error;
+    if (error?.retryable !== undefined) this.retryable = error.retryable;
     const hint = retryAfterMs ?? (error?.retryAfterSeconds !== undefined ? error.retryAfterSeconds * 1000 : undefined);
     if (hint !== undefined) this.retryAfterMs = hint;
   }

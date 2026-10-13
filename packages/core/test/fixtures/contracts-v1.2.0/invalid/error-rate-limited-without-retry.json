@@ -1,0 +1,6 @@
+{
+  "class": "rate-limited",
+  "code": "quota-exceeded",
+  "correlationId": "corr-01HZX7",
+  "message": "Too many requests."
+}

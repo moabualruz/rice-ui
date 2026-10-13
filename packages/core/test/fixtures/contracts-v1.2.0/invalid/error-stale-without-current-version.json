@@ -1,0 +1,6 @@
+{
+  "class": "stale-version",
+  "code": "version-mismatch",
+  "correlationId": "corr-01HZX4",
+  "message": "The resource changed since it was read."
+}

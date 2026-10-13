@@ -1,0 +1,7 @@
+{
+  "class": "denied",
+  "code": "scope-missing",
+  "correlationId": "corr-01HZX3",
+  "message": "failed reading /Users/mkh/.ssh/config",
+  "requiredScopes": ["review:report:write"]
+}

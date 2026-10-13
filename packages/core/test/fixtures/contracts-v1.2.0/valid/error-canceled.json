@@ -1,0 +1,6 @@
+{
+  "class": "canceled",
+  "code": "operation-canceled",
+  "correlationId": "corr-01HZX6",
+  "message": "The operation was canceled before it finished."
+}

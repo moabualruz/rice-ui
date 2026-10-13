@@ -44,6 +44,9 @@ export class StubServer {
   validToken = VALID_TOKEN;
   // Retry-After seconds sent with a 429. Undefined sends no header.
   retryAfterSeconds: number | undefined = 2;
+  // When true, failures use the rice-contracts api/v1 error shape (correlationId, retry.retryable and afterSeconds)
+  // instead of the snake_case shape of ticket 04.
+  contractErrors = false;
   private server: Server = this.build();
   private sockets = new Set<import('node:net').Socket>();
   private port = 0;
@@ -145,6 +148,7 @@ export class StubServer {
     this.forced.clear();
     this.validToken = VALID_TOKEN;
     this.retryAfterSeconds = 2;
+    this.contractErrors = false;
     this.events.length = 0;
     this.nextEventId = 1;
     this.sseRetryMs = undefined;
@@ -182,7 +186,11 @@ export class StubServer {
 
   private fail(req: IncomingMessage, res: ServerResponse, status: number, extra: Record<string, string> = {}) {
     const known = ERROR_BY_STATUS[status] ?? ERROR_BY_STATUS[500];
-    const body: ErrorBody = { ...known, correlation_id: `req-${this.requestCounter + 1}` };
+    const id = `req-${this.requestCounter + 1}`;
+    const retryable = status === 408 || status === 429 || status >= 500;
+    const body: ErrorBody | Record<string, unknown> = this.contractErrors
+      ? { ...known, correlationId: id, retry: { retryable, ...(status === 429 && this.retryAfterSeconds !== undefined ? { afterSeconds: this.retryAfterSeconds } : {}) } }
+      : { ...known, correlation_id: id };
     if (status === 429 && this.retryAfterSeconds !== undefined) extra = { 'retry-after': String(this.retryAfterSeconds), ...extra };
     this.json(req, res, status, body, extra);
   }

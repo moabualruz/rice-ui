@@ -1,5 +1,7 @@
 import { type DependencyList, useEffect, useRef, useState } from 'react';
 
+import type { ApiErrorObject } from './client.js';
+
 const FIRST_RETRY_DELAY_MS = 500;
 const MAX_RETRY_DELAY_MS = 30_000;
 
@@ -11,13 +13,47 @@ export type LoadOptions = {
   maxRetryDelayMs?: number;
 };
 
-// isRetryableLoadError is the default retry rule. An error that sets retryable to false is never retried.
-// A request timeout (a DOMException named TimeoutError) is retryable like a 408.
+// LoadError is a failed load as data: what a product shows (message, code, correlation id) and what it decides on
+// (class, retryable). It is built from whatever load rejected with. An ApiError fills status, class, code,
+// correlationId and details (the whole normalized api/v1 error object); any other error has the message only.
+// retryable is the retry decision the hook applied: true while it retries on its own, false when the failure stays
+// until the query changes. retryAfterMs is the server's Retry-After hint.
+export type LoadError = {
+  message: string;
+  retryable: boolean;
+  status?: number;
+  class?: string;
+  code?: string;
+  correlationId?: string;
+  retryAfterMs?: number;
+  details?: ApiErrorObject;
+};
+
+// toLoadError reads a rejection without trusting its shape: only the fields of the expected types are taken.
+export function toLoadError(error: unknown, retryable: boolean): LoadError {
+  const out: LoadError = { message: error instanceof Error ? error.message : String(error), retryable };
+  if (typeof error !== 'object' || error === null) return out;
+  const e = error as { status?: unknown; retryAfterMs?: unknown; error?: unknown };
+  if (typeof e.status === 'number') out.status = e.status;
+  if (typeof e.retryAfterMs === 'number') out.retryAfterMs = e.retryAfterMs;
+  const details = e.error as ApiErrorObject | undefined;
+  if (typeof details === 'object' && details !== null && typeof details.code === 'string') {
+    out.details = details;
+    out.class = details.class;
+    out.code = details.code;
+    if (details.correlationId !== undefined) out.correlationId = details.correlationId;
+  }
+  return out;
+}
+
+// isRetryableLoadError is the default retry rule. An error that sets retryable (an ApiError carries the server's
+// retry.retryable) is retried or not by that word, whatever its status. Otherwise network failures, a request
+// timeout (a DOMException named TimeoutError, like a 408), 408, 429 and 5xx are retryable.
 export function isRetryableLoadError(error: unknown): boolean {
   if (error instanceof TypeError) return true;
   if (!(error instanceof Error)) return false;
+  if ('retryable' in error && typeof error.retryable === 'boolean') return error.retryable;
   if (error.name === 'TimeoutError') return true;
-  if ('retryable' in error && error.retryable === false) return false;
   const status = 'status' in error && typeof error.status === 'number' ? error.status : 0;
   return status === 408 || status === 429 || status >= 500;
 }
@@ -30,11 +66,13 @@ export function isRetryableLoadError(error: unknown): boolean {
 // skips the fetch (nothing to load yet). queryDeps separates query identity from reload dependencies;
 // by default every dependency change replaces the query and clears its data. A retryable failure is
 // retried automatically with exponential backoff until it succeeds or the query changes; any other
-// failure stays in error until deps change.
+// failure stays in error until deps change. error is the failure as text (unchanged since 0.1.0); loadError is the
+// same failure as data (code, class, correlation id, retryable), null while there is none.
 export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyList, keep = false, queryDeps: DependencyList = deps, options: LoadOptions = {}) {
   const { isRetryable = isRetryableLoadError, firstRetryDelayMs = FIRST_RETRY_DELAY_MS, maxRetryDelayMs = MAX_RETRY_DELAY_MS } = options;
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<LoadError | null>(null);
   const [retry, setRetry] = useState(0);
   const retryDelay = useRef(firstRetryDelayMs);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -65,6 +103,7 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
     retryTimer.current = undefined;
     if (!keep) setData(null);
     setError(null);
+    setLoadError(null);
     const request = load();
     if (!request) return;
     request
@@ -77,8 +116,10 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
       })
       .catch((e) => {
         if (!mounted.current || requestQuery !== queryVersion.current || n !== asked.current) return;
+        const retryable = isRetryable(e);
         setError(String(e));
-        if (!isRetryable(e)) return;
+        setLoadError(toLoadError(e, retryable));
+        if (!retryable) return;
         // A server that says when to come back (Retry-After on a 429 or 503) is honored, up to the same cap
         // as the backoff, and never earlier than the backoff itself.
         const hinted = 'retryAfterMs' in e && typeof e.retryAfterMs === 'number' ? Math.min(e.retryAfterMs, maxRetryDelayMs) : 0;
@@ -95,5 +136,5 @@ export function useLoad<T>(load: () => Promise<T> | undefined, deps: DependencyL
     };
   }, [...deps, ...queryDeps, retry]);
 
-  return { data: sameQuery ? data : null, error: sameQuery ? error : null };
+  return { data: sameQuery ? data : null, error: sameQuery ? error : null, loadError: sameQuery ? loadError : null };
 }

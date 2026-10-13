@@ -72,7 +72,7 @@ test('query replacement clears retained data while a new query is loading', asyn
 test('load returning undefined skips the fetch', async () => {
   const { result } = renderHook(() => useLoad<string>(() => undefined, []));
   await act(async () => {});
-  expect(result.current).toEqual({ data: null, error: null });
+  expect(result.current).toEqual({ data: null, error: null, loadError: null });
 });
 
 test('a failure that is not retryable stays in error and is not retried', async () => {
@@ -190,4 +190,50 @@ test('the default rule retries network failures and 408, 429 and 5xx, never othe
   expect(isRetryableLoadError('503')).toBe(false);
   expect(isRetryableLoadError(Object.assign(new ApiError(503), { retryable: false }))).toBe(false);
   expect(isRetryableLoadError(new DOMException('The operation was aborted', 'AbortError'))).toBe(false);
+});
+
+test('loadError keeps an api/v1 failure as data: code, class, correlation id and the retry decision', async () => {
+  vi.useFakeTimers();
+  const body = { class: 'rate-limited', code: 'quota-exceeded', message: 'Too many requests.', correlationId: 'corr-01HZX7', retry: { retryable: true, afterSeconds: 5 } };
+  const load = vi.fn().mockRejectedValueOnce(new ApiError(429, body)).mockResolvedValueOnce('ok');
+  const { result } = renderHook(() => useLoad(load, []));
+  await act(async () => {});
+  expect(result.current.error).toContain('Too many requests.');
+  expect(result.current.loadError).toMatchObject({
+    message: 'Too many requests.',
+    status: 429,
+    class: 'rate-limited',
+    code: 'quota-exceeded',
+    correlationId: 'corr-01HZX7',
+    retryable: true,
+    retryAfterMs: 5000,
+  });
+  expect(result.current.loadError?.details?.retry).toEqual({ retryable: true, afterSeconds: 5 });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(5000);
+  });
+  expect(result.current.data).toBe('ok');
+  expect(result.current.loadError).toBeNull();
+});
+
+test('loadError of a failure that stays says retryable false; a plain error has the message only', async () => {
+  const denied = { class: 'denied', code: 'scope-missing', message: 'The caller lacks a required scope.', correlationId: 'corr-01HZX3', requiredScopes: ['review:report:write'] };
+  const { result } = renderHook(() => useLoad(() => Promise.reject(new ApiError(403, denied)), []));
+  await act(async () => {});
+  expect(result.current.loadError).toMatchObject({ status: 403, class: 'denied', code: 'scope-missing', correlationId: 'corr-01HZX3', retryable: false });
+  expect(result.current.loadError?.details?.requiredScopes).toEqual(['review:report:write']);
+
+  const plain = renderHook(() => useLoad(() => Promise.reject(new Error('boom')), []));
+  await act(async () => {});
+  expect(plain.result.current.loadError).toEqual({ message: 'boom', retryable: false });
+  const text = renderHook(() => useLoad(() => Promise.reject('just text'), []));
+  await act(async () => {});
+  expect(text.result.current.loadError).toEqual({ message: 'just text', retryable: false });
+});
+
+test('the contract retry word beats the status in both directions', () => {
+  const stopped = new ApiError(503, { class: 'unavailable-backend', code: 'store-unreachable', message: 'm', correlationId: 'c', retry: { retryable: false } });
+  const go = new ApiError(409, { class: 'conflict', code: 'busy', message: 'm', correlationId: 'c', retry: { retryable: true } });
+  expect(isRetryableLoadError(stopped)).toBe(false);
+  expect(isRetryableLoadError(go)).toBe(true);
 });

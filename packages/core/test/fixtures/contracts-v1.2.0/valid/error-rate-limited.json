@@ -1,0 +1,10 @@
+{
+  "class": "rate-limited",
+  "code": "quota-exceeded",
+  "correlationId": "corr-01HZX7",
+  "message": "Too many requests.",
+  "retry": {
+    "afterSeconds": 5,
+    "retryable": true
+  }
+}

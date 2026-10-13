@@ -1,0 +1,11 @@
+{
+  "class": "denied",
+  "code": "scope-missing",
+  "correlationId": "corr-01HZX3",
+  "message": "The caller lacks a required scope.",
+  "requiredScopes": ["review:report:write"],
+  "retry": {
+    "afterSeconds": -1,
+    "retryable": true
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "class": "denied",
+  "code": "scope-missing",
+  "message": "The caller lacks a required scope.",
+  "requiredScopes": ["review:report:write"]
+}

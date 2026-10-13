@@ -1,5 +1,5 @@
 export type { ApiErrorObject, ProductClientOptions } from './client.js';
-export { ApiError, createProductClient, parseApiErrorObject, parseRetryAfter, unwrap } from './client.js';
+export { ApiError, createProductClient, parseApiErrorObject, parseRetryAfter, serializeApiErrorObject, unwrap } from './client.js';
 export type {
   ConfigField,
   ConfigKey,
@@ -66,7 +66,7 @@ export type { ConfigFormApi, ConfigFormOptions, WizardApi, WizardOptions } from 
 export { useConfigForm, useWizard } from './useConfigForm.js';
 export type { Activity, LiveMode, LiveOptions, LiveResult } from './useLive.js';
 export { alwaysActive, useLive, visibilityActivity } from './useLive.js';
-export type { LoadOptions } from './useLoad.js';
-export { isRetryableLoadError, useLoad } from './useLoad.js';
+export type { LoadError, LoadOptions } from './useLoad.js';
+export { isRetryableLoadError, toLoadError, useLoad } from './useLoad.js';
 export type { WizardAction, WizardDraft, WizardState, WizardStatus, WizardStep } from './wizard.js';
 export { canAdvance, createWizardState, isDirty, parseDraft, shouldConfirmLeave, toDraft, valuesDiffer, wizardReducer, wizardStatuses } from './wizard.js';

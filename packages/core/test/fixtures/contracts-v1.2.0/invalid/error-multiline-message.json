@@ -1,0 +1,7 @@
+{
+  "class": "denied",
+  "code": "scope-missing",
+  "correlationId": "corr-01HZX3",
+  "message": "boom\n\tat main.run(main.go:12)",
+  "requiredScopes": ["review:report:write"]
+}

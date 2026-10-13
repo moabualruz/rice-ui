@@ -200,8 +200,10 @@ test('parseApiErrorObject accepts the object itself or one under error, and reje
     class: 'denied',
     code: 'c',
     message: 'm',
+    correlationId: 'r1',
     requestId: 'r1',
     requiredScope: 'read',
+    requiredScopes: ['read'],
     retryAfterSeconds: 3,
   });
   expect(parseApiErrorObject({ error: { class: 'invalid', code: 'c', message: 'm', requestId: 'r2' } })?.requestId).toBe('r2');
@@ -218,4 +220,15 @@ test('parseRetryAfter reads delta seconds and HTTP dates and ignores garbage', (
   expect(parseRetryAfter('soon')).toBeUndefined();
   expect(parseRetryAfter(null)).toBeUndefined();
   expect(parseRetryAfter('')).toBeUndefined();
+});
+
+test('a contract shaped failure from the server reaches ApiError with its correlation id and retry word', async () => {
+  stub.contractErrors = true;
+  const limited = await client().GET('/api/v1/status/{code}', { params: { path: { code: 429 } } });
+  const error = capture(() => unwrap(limited));
+  expect(error?.error).toMatchObject({ class: 'rate-limited', code: 'rate.limited', retry: { retryable: true, afterSeconds: 2 } });
+  expect(error?.error?.correlationId).toMatch(/^req-/);
+  expect(error?.retryable).toBe(true);
+  const missing = await client().GET('/api/v1/status/{code}', { params: { path: { code: 404 } } });
+  expect(capture(() => unwrap(missing))).toMatchObject({ retryable: false, error: { class: 'not-found' } });
 });
