@@ -76,6 +76,7 @@ export function ConfigForm({
   return (
     <ScrollView
       accessibilityLabel={accessibilityLabel}
+      nestedScrollEnabled
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       contentContainerStyle={{ gap: t.sp8, padding: t.sp6 }}
