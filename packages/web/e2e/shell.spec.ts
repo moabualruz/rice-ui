@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openStory } from './catalog';
+import { afterStory, openStory } from './catalog';
 
 // Keyboard specs for the navigation shell and the command palette in a real Chromium (ticket rice-ui-v1/17): the skip link,
 // focus on the page heading after a navigation, rail roving focus, the overlay rail on a narrow screen, the detail drawer trap,
@@ -36,10 +36,11 @@ test.describe('AppShell', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1, name: 'Items' })).toBeFocused();
     await expect(page).toHaveTitle('Items - Rice Observe');
+    const next = await afterStory(page);
     // Tab from the rail leaves it: it is one stop, not a trap.
     await nav.getByRole('link', { name: /Items/ }).focus();
     await page.keyboard.press('Tab');
-    expect(await nav.evaluate((el) => el.contains(document.activeElement))).toBe(false);
+    await expect(next).toBeFocused();
   });
 
   test('a layout of 320 px has no horizontal page scroll', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openStory } from './catalog';
+import { afterStory, openStory } from './catalog';
 
 // Form control behavior in a real Chromium: the keyboard patterns of the WAI-ARIA authoring practices (radio group
 // arrows, select type-ahead, combo box Escape, switch and checkbox Space, slider arrows, search Escape) and the
@@ -121,11 +121,14 @@ test('an invalid field is announced: aria-invalid and aria-describedby point at 
 
 test('Form: a server error is shown on its field and clears when the field commits', async ({ page }) => {
   await openStory(page, 'forms-form--server-errors');
+  const next = await afterStory(page);
   const input = page.getByRole('textbox', { name: 'Listen address' });
   await expect(input).toHaveAttribute('aria-invalid', 'true');
   await expect(input).toHaveAccessibleDescription(/already in use/);
   await input.fill('127.0.0.1:7451');
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
   await page.keyboard.press('Tab');
+  await expect(next).toBeFocused();
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
   expect(await focusedLabel(page)).not.toBeNull();
 });

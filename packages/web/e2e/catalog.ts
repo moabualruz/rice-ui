@@ -1,6 +1,6 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { APIRequestContext, Page } from '@playwright/test';
+import { type APIRequestContext, type Page, test } from '@playwright/test';
 
 // Shared helpers of the catalog gate. Stories are read from Storybook's index.json, never from a hand list, so
 // a new story is covered with no spec edit.
@@ -27,13 +27,28 @@ export async function stories(request: APIRequestContext, { negative = false }: 
 }
 
 export async function openStory(page: Page, id: string, theme: string = THEMES[0], mode: string = MODES[0]) {
-  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { timeout: 30_000 });
-  await page.waitForSelector('body.sb-show-main', { timeout: 15_000 });
-  await page.waitForLoadState('networkidle', { timeout: 15_000 });
-  await page
-    .locator('html')
-    .and(page.locator(`[data-theme="${theme}"][data-mode="${mode}"]`))
-    .waitFor({ state: 'attached', timeout: 15_000 });
+  await test.step(`open ${id} [${theme} ${mode}]`, async () => {
+    const response = await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { timeout: 30_000 });
+    if (!response?.ok()) throw new Error(`Story ${id} failed with HTTP ${response?.status() ?? 'no-response'}`);
+    await page.waitForSelector('body.sb-show-main', { timeout: 30_000 });
+    await page.waitForLoadState('networkidle', { timeout: 15_000 });
+    await page
+      .locator('html')
+      .and(page.locator(`[data-theme="${theme}"][data-mode="${mode}"]`))
+      .waitFor({ state: 'attached', timeout: 15_000 });
+  });
+}
+
+// A real next stop distinguishes component focus containment from Firefox's document-boundary wrap.
+export async function afterStory(page: Page) {
+  await page.locator('#storybook-root').evaluate((el) => {
+    const next = document.createElement('button');
+    next.id = 'after-story';
+    next.tabIndex = 0;
+    next.textContent = 'After the story';
+    el.after(next);
+  });
+  return page.locator('#after-story');
 }
 
 // switchMode flips the theme and mode attributes the preview decorator sets from the globals, without a reload.
