@@ -121,7 +121,8 @@ describe('LogViewer', () => {
 
   test('a read-only log does not expose line links without an anchor callback', async () => {
     await render(<LogViewer label="Build log" lines={lines} defaultFollow={false} />);
-    expect(screen.getByLabelText('Line 2: ERROR disk full')).toBeOnTheScreen();
+    expect(screen.getByRole('text', { name: 'Line 2: ERROR disk full' })).toBeOnTheScreen();
+    expect(screen.getByRole('text', { name: 'Line 2: ERROR disk full' }).props.accessible).toBe(true);
     expect(screen.queryByRole('link', { name: 'Link to this line 2' })).toBeNull();
   });
 

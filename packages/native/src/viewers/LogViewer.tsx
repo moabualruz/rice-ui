@@ -110,6 +110,8 @@ const Row = memo(function Row({ index, raw, query, maxChars, selected, error, hi
         <Text style={{ color: selected ? t.fg : t.fg2, fontSize: t.fs1, fontFamily: monoFamily }}>{n}</Text>
       </LineNumber>
       <Text
+        accessible
+        accessibilityRole="text"
         accessibilityLabel={labels.line(n, `${error ? labels.errorPrefix : ''}${parsed.plain}`)}
         style={{ flex: 1, color: error && !selected ? t.logStderr : t.fg, fontSize: t.fs1, fontFamily: monoFamily, paddingVertical: 4, paddingEnd: t.sp3 }}
       >
