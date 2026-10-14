@@ -110,7 +110,7 @@ shot() { adb exec-out screencap -p >"$1"; }
 tree() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null
   adb exec-out cat /sdcard/ui.xml | grep -o '<node [^>]*>' |
-    sed -n 's/.*text="\([^"]*\)".*content-desc="\([^"]*\)".*clickable="\([a-z]*\)".*bounds="\(\[[0-9,]*\]\[[0-9,]*\]\)".*/\4\ttext=\1\tdesc=\2\tclickable=\3/p' |
+    sed -n 's/.*text="\([^"]*\)".*content-desc="\([^"]*\)".*[[:space:]]clickable="\([a-z]*\)".*bounds="\(\[[0-9,]*\]\[[0-9,]*\]\)".*/\4\ttext=\1\tdesc=\2\tclickable=\3/p' |
     grep -v -E 'text=\s+desc=\s+'
 }
 

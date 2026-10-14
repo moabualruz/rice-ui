@@ -87,6 +87,7 @@ type RowProps = {
 
 const Row = memo(function Row({ index, raw, query, maxChars, selected, error, hidden, labels, onAnchor }: RowProps) {
   const t = useTheme();
+  const LineNumber = onAnchor ? Pressable : View;
   const parsed = useMemo(() => parseLogLine(raw, { maxChars }), [raw, maxChars]);
   const spans = useMemo(() => (query ? highlightSpans(parsed.spans, query) : parsed.spans), [parsed, query]);
   const n = index + 1;
@@ -97,14 +98,17 @@ const Row = memo(function Row({ index, raw, query, maxChars, selected, error, hi
       style={{ flexDirection: 'row', backgroundColor: selected ? t.selection : undefined }}
       testID={`log-line-${n}`}
     >
-      <Pressable
-        role="link"
-        accessibilityLabel={`${labels.copyLink} ${n}`}
+      <LineNumber
+        role={onAnchor ? 'link' : undefined}
+        accessible={Boolean(onAnchor)}
+        accessibilityElementsHidden={!onAnchor}
+        importantForAccessibility={onAnchor ? 'auto' : 'no-hide-descendants'}
+        accessibilityLabel={onAnchor ? `${labels.copyLink} ${n}` : undefined}
         onPress={onAnchor ? () => onAnchor(logAnchor(n)) : undefined}
         style={{ minWidth: 52, minHeight: 28, paddingHorizontal: t.sp3, justifyContent: 'center', alignItems: 'flex-end' }}
       >
         <Text style={{ color: selected ? t.fg : t.fg2, fontSize: t.fs1, fontFamily: monoFamily }}>{n}</Text>
-      </Pressable>
+      </LineNumber>
       <Text
         accessibilityLabel={labels.line(n, `${error ? labels.errorPrefix : ''}${parsed.plain}`)}
         style={{ flex: 1, color: error && !selected ? t.logStderr : t.fg, fontSize: t.fs1, fontFamily: monoFamily, paddingVertical: 4, paddingEnd: t.sp3 }}

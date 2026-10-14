@@ -50,10 +50,16 @@ describe('Diff', () => {
     expect(screen.getByRole('heading', { name: /^Change 1 of 2: @@ -1,5 \+1,6 @@/ })).toBeOnTheScreen();
   });
 
+  test('a read-only line is text rather than an inactive action', async () => {
+    await render(<Diff label="Changes" patch={PATCH} />);
+    expect(screen.getByRole('text', { name: 'Added line 2: TWO' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Added line 2: TWO' })).toBeNull();
+  });
+
   test('pressing a line reports its anchor; the selected line is marked selected', async () => {
     const onAnchor = jest.fn();
     await render(<Diff label="Changes" patch={PATCH} onAnchor={onAnchor} anchor="diff-f0-R2" />);
-    await fireEvent.press(screen.getByLabelText('Added line 3: two and a half'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Added line 3: two and a half' }));
     expect(onAnchor).toHaveBeenCalledWith('diff-f0-R3');
     expect(screen.getByLabelText('Added line 2: TWO').props.accessibilityState).toMatchObject({ selected: true });
   });
@@ -111,6 +117,12 @@ describe('LogViewer', () => {
     expect(screen.getByLabelText('Line 2: ERROR disk full')).toBeOnTheScreen();
     expect(screen.queryByText(/\[31m/)).toBeNull();
     expect(screen.getByText(/^Lines 1 to \d+ of 4$/)).toBeOnTheScreen();
+  });
+
+  test('a read-only log does not expose line links without an anchor callback', async () => {
+    await render(<LogViewer label="Build log" lines={lines} defaultFollow={false} />);
+    expect(screen.getByLabelText('Line 2: ERROR disk full')).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'Link to this line 2' })).toBeNull();
   });
 
   test('line context labels can be localized without changing escaped visible text', async () => {

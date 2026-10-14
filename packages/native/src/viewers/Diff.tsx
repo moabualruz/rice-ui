@@ -52,6 +52,7 @@ export type DiffProps = DiffInput & {
 
 export function Diff(props: DiffProps) {
   const { label, anchor, onAnchor, renderHunkControls, maxLineChars = 500, maxLines = 5000, labels } = props;
+  const LineRow = onAnchor ? Pressable : View;
   const t = useTheme();
   const words = useMemo<Words>(() => ({ ...defaultWords, ...labels }), [labels]);
   const input: DiffInput =
@@ -168,9 +169,10 @@ export function Diff(props: DiffProps) {
           const tint = line.kind === 'add' ? t.diffAdd : line.kind === 'remove' ? t.diffRemove : 'transparent';
           const mark = line.kind === 'add' ? '+' : line.kind === 'remove' ? '-' : line.kind === 'note' ? '\\' : ' ';
           return (
-            <Pressable
+            <LineRow
               {...hide}
               role={onAnchor ? 'button' : undefined}
+              accessibilityRole={onAnchor ? undefined : 'text'}
               accessible
               accessibilityLabel={describeLine({ ...line, text: safe.text }, words) + (safe.hidden > 0 ? `. ${words.charactersHidden(safe.hidden)}` : '')}
               accessibilityState={{ selected }}
@@ -210,7 +212,7 @@ export function Diff(props: DiffProps) {
                 {safe.text}
                 {safe.hidden > 0 ? ` ${words.charactersHidden(safe.hidden)}` : ''}
               </Text>
-            </Pressable>
+            </LineRow>
           );
         }}
       />
