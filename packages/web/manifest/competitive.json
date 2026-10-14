@@ -1,0 +1,433 @@
+{
+  "$schema": "./competitive.schema.json",
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "CB-01",
+      "priority": "P0",
+      "owner": "all five products",
+      "cmpRows": ["CMP-01", "CMP-10", "CMP-62"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "Status", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Empty", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Form", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Dialog", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "EmptyState", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ConfigForm", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "Dialog", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-02",
+      "priority": "P0",
+      "owner": "review",
+      "cmpRows": ["CMP-13", "CMP-14", "CMP-16", "CMP-21", "CMP-22", "CMP-58", "CMP-59"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "LogViewer", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "LogViewer", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-03",
+      "priority": "P0",
+      "owner": "catalog",
+      "cmpRows": ["CMP-06", "CMP-08", "CMP-10", "CMP-17", "CMP-23", "CMP-34", "CMP-56", "CMP-65", "CMP-66", "CMP-68"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "ExplainTree", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Diff", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ConfigForm", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ExplainTree", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "Diff", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ConfigForm", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-04",
+      "priority": "P0",
+      "owner": "index",
+      "cmpRows": ["CMP-29", "CMP-30", "CMP-32"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "SearchResults", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "PartialBanner", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "FreshnessBadge", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "SearchResults", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "PartialBanner", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "FreshnessBadge", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-05",
+      "priority": "P0",
+      "owner": "index",
+      "cmpRows": ["CMP-33", "CMP-37", "CMP-38"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "MetricTile", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ImpactPreview", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "MetricTile", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ImpactPreview", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-06",
+      "priority": "P0",
+      "owner": "edit",
+      "cmpRows": ["CMP-36", "CMP-41", "CMP-42", "CMP-43"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "Diff", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Timeline", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Diff", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "Timeline", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-07",
+      "priority": "P0",
+      "owner": "platform AI backbone",
+      "cmpRows": ["CMP-57"],
+      "ui": {
+        "status": "none",
+        "reason": "Model capability and support profiles are owned by the platform AI backbone; no product UI component beyond the base set is required from rice-ui.",
+        "carriers": []
+      }
+    },
+    {
+      "id": "CB-08",
+      "priority": "P0",
+      "owner": "memory application owners",
+      "cmpRows": ["CMP-44", "CMP-46", "CMP-47"],
+      "ui": {
+        "status": "none",
+        "reason": "Version-bound memory adapters and recovery are owned by memory application owners; no product UI component beyond the base set is required from rice-ui.",
+        "carriers": []
+      }
+    },
+    {
+      "id": "CB-09",
+      "priority": "P0",
+      "owner": "review",
+      "cmpRows": ["CMP-15", "CMP-52", "CMP-53", "CMP-67"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-10",
+      "priority": "P1",
+      "owner": "observe",
+      "cmpRows": ["CMP-02"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "Attribution", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Attribution", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-11",
+      "priority": "P1",
+      "owner": "observe",
+      "cmpRows": ["CMP-03", "CMP-64"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "RedactedValue", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "DownloadAction", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "RedactedValue", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DownloadAction", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-12",
+      "priority": "P1",
+      "owner": "observe",
+      "cmpRows": ["CMP-04"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "Diff", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Timeline", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Diff", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "Timeline", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-13",
+      "priority": "P1",
+      "owner": "observe and review",
+      "cmpRows": ["CMP-01", "CMP-24"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "FilterBar", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "SavedViewMenu", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Toast", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "Toast", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-14",
+      "priority": "P1",
+      "owner": "review adapter and observe transaction",
+      "cmpRows": ["CMP-25", "CMP-27", "CMP-28"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-15",
+      "priority": "P1",
+      "owner": "observe federation and linked-context panels",
+      "cmpRows": ["CMP-31", "CMP-45", "CMP-48", "CMP-50"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "IntegrationTile", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "EvidencePanel", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "IntegrationTile", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "EvidencePanel", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-16",
+      "priority": "P1",
+      "owner": "each product independently",
+      "cmpRows": ["CMP-12", "CMP-20", "CMP-35"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Form", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ErrorState", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ConfigForm", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ErrorState", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-17",
+      "priority": "P1",
+      "owner": "review",
+      "cmpRows": ["CMP-51", "CMP-54"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "LineChart", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Histogram", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "MetricTile", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "LineChart", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "Histogram", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "MetricTile", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-18",
+      "priority": "P1",
+      "owner": "review proposes, edit applies, package manager verifies",
+      "cmpRows": ["CMP-61"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "Diff", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Diff", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-19",
+      "priority": "P1",
+      "owner": "catalog and observe; memory owners keep inference",
+      "cmpRows": ["CMP-39"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "Diff", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Form", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Diff", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ConfigForm", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-20",
+      "priority": "P1",
+      "owner": "review and catalog",
+      "cmpRows": ["CMP-19", "CMP-55", "CMP-09"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "Form", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Timeline", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ConfigForm", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "Timeline", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-21",
+      "priority": "P1",
+      "owner": "catalog",
+      "cmpRows": ["CMP-19", "CMP-55", "CMP-09"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "Form", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Timeline", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ConfigForm", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "Timeline", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-22",
+      "priority": "P2",
+      "owner": "catalog, review and observe",
+      "cmpRows": ["CMP-05", "CMP-11", "CMP-18", "CMP-69"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "MetricTile", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "LineChart", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "StackedRatioBar", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "MetricTile", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "LineChart", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "StackedRatioBar", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-23",
+      "priority": "P2",
+      "owner": "review optional producers",
+      "cmpRows": ["CMP-26", "CMP-60"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "ExplainTree", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ExplainTree", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-24",
+      "priority": "P2",
+      "owner": "owning product and source contracts",
+      "cmpRows": ["HYP-1", "HYP-2", "HYP-3"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "ExplainTree", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ImpactPreview", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "SearchResults", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ExplainTree", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ImpactPreview", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "SearchResults", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-25",
+      "priority": "P2",
+      "owner": "honcho owner and observe source adapter",
+      "cmpRows": ["CMP-49"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "Timeline", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ExplainTree", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Timeline", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "ExplainTree", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-26",
+      "priority": "P2",
+      "owner": "review adapter and backbone/source routing owner",
+      "cmpRows": ["CMP-63"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "Form", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Status", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ConfigForm", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    },
+    {
+      "id": "CB-27",
+      "priority": "P2",
+      "owner": "observe source workflow adapter",
+      "cmpRows": ["CMP-07"],
+      "ui": {
+        "status": "carriers",
+        "carriers": [
+          { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "Status", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
+          { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+        ]
+      }
+    }
+  ]
+}

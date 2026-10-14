@@ -15,6 +15,7 @@ test('canonical CI order builds before dependent checks and retains all native s
     'npm run check:pins',
     'npm run test:scripts',
     'npm run check:manifest',
+    'npm run check:competitive',
     'npm run check:a11y-matrix',
     'npm run check:adoption',
     'npm run check:conventions',

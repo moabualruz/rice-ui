@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moabualruz/rice-ui/packages/web/manifest/competitive.schema.json",
+  "title": "Rice UI competitive carrier manifest",
+  "description": "The stable CB-01 through CB-27 contract for the product capability rows that rice-ui carries or explicitly does not render.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "items"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "items": {
+      "type": "array",
+      "minItems": 27,
+      "maxItems": 27,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "carrierId": { "type": "string", "pattern": "^CB-(0[1-9]|1[0-9]|2[0-7])$" },
+    "comparisonRow": { "type": "string", "pattern": "^(CMP-[0-9]{2}|HYP-[1-3])$" },
+    "package": { "enum": ["@moabualruz/rice-ui-web", "@moabualruz/rice-ui-native"] },
+    "priority": { "enum": ["P0", "P1", "P2"] },
+    "platform": { "enum": ["web", "tauri", "native"] },
+    "carrier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component", "package", "platforms"],
+      "properties": {
+        "component": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" },
+        "package": { "$ref": "#/$defs/package" },
+        "platforms": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/platform" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "package": { "const": "@moabualruz/rice-ui-web" } } },
+          "then": { "properties": { "platforms": { "const": ["web", "tauri"] } } }
+        },
+        {
+          "if": { "properties": { "package": { "const": "@moabualruz/rice-ui-native" } } },
+          "then": { "properties": { "platforms": { "const": ["native"] } } }
+        }
+      ]
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "carriers"],
+      "properties": {
+        "status": { "enum": ["carriers", "none"] },
+        "reason": { "type": "string", "minLength": 20 },
+        "carriers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/carrier" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "carriers" } } },
+          "then": {
+            "required": ["carriers"],
+            "properties": { "carriers": { "type": "array", "minItems": 1 }, "reason": false }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "none" } } },
+          "then": {
+            "required": ["reason"],
+            "properties": { "carriers": { "type": "array", "maxItems": 0 } }
+          }
+        }
+      ]
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "priority", "owner", "cmpRows", "ui"],
+      "properties": {
+        "id": { "$ref": "#/$defs/carrierId" },
+        "priority": { "$ref": "#/$defs/priority" },
+        "owner": { "type": "string", "minLength": 3 },
+        "cmpRows": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/comparisonRow" }
+        },
+        "ui": { "$ref": "#/$defs/ui" }
+      }
+    }
+  }
+}
