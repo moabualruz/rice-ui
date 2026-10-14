@@ -68,8 +68,8 @@ export function parseShortcut(text: string): Chord[] {
 export type Platform = 'apple' | 'other';
 
 /** The platform the keys are read for; the browser says it in navigator, a native app in its own Platform module. */
-export function detectPlatform(userAgent: string | undefined): Platform {
-  return /Mac|iPhone|iPad|iPod/i.test(userAgent ?? '') ? 'apple' : 'other';
+export function detectPlatform(userAgent: string | undefined, platform?: string): Platform {
+  return /Mac|iPhone|iPad|iPod/i.test(platform ?? userAgent ?? '') ? 'apple' : 'other';
 }
 
 /** A chord with Mod resolved to Meta (Apple) or Ctrl (other), written in a fixed order so equal chords have equal text. */

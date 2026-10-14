@@ -11,7 +11,7 @@ const editable = (target: EventTarget | null) => {
 };
 
 export function useShortcutRegistry(platform?: Platform): ShortcutRegistry {
-  const p = platform ?? detectPlatform(typeof navigator === 'undefined' ? undefined : navigator.userAgent);
+  const p = platform ?? (typeof navigator === 'undefined' ? detectPlatform(undefined) : detectPlatform(navigator.userAgent, navigator.platform));
   const registry = useMemo(() => createShortcutRegistry({ platform: p }), [p]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -13,6 +13,7 @@ export default defineConfig({
   // No blanket retry: the only retry the gate allows is the known 'Axe is already running' race, inside the axe
   // spec (e2e/catalog.ts withAxeRetry), and every retry is counted in the job summary.
   retries: 0,
+  globalSetup: './e2e/global-setup.ts',
   workers: process.env.CI ? 2 : undefined,
   reporter: [['list']],
   use: { baseURL: `http://127.0.0.1:${port}` },

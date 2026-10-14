@@ -74,7 +74,9 @@ describe('match and format', () => {
     expect(formatShortcut(shortcut, platform)).toBe(shown);
   });
 
-  test('the platform is read from the user agent', () => {
+  test('the platform is read from the browser platform when available', () => {
+    expect(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X)', 'Linux x86_64')).toBe('other');
+    expect(detectPlatform('Mozilla/5.0 (X11; Linux x86_64)', 'MacIntel')).toBe('apple');
     expect(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X)')).toBe('apple');
     expect(detectPlatform('Mozilla/5.0 (X11; Linux x86_64)')).toBe('other');
     expect(detectPlatform(undefined)).toBe('other');
