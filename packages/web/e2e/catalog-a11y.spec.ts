@@ -26,15 +26,17 @@ for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 800 });
         const failures: string[] = [];
         for (const s of inChunk(await stories(request), chunk)) {
-          await openStory(page, s.id, theme, MODES[0]);
           for (const mode of MODES) {
-            if (mode !== MODES[0]) await switchMode(page, theme, mode);
-            // The whole page, not #storybook-root: a modal story renders in a portal outside it.
-            const result = await withAxeRetry(`${s.id} ${theme} ${mode} ${width}`, () => new AxeBuilder({ page }).disableRules(PAGE_RULES).analyze());
-            for (const v of result.violations) {
-              if (v.impact === 'serious' || v.impact === 'critical') failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} ${v.help} (${v.nodes.length})`);
-              else failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} (${v.impact}) ${v.help} (${v.nodes.length})`);
-            }
+            await test.step(`${s.id} ${theme} ${mode} ${width}px`, async () => {
+              if (mode === MODES[0]) await openStory(page, s.id, theme, mode);
+              else await switchMode(page, theme, mode);
+              // The whole page, not #storybook-root: a modal story renders in a portal outside it.
+              const result = await withAxeRetry(`${s.id} ${theme} ${mode} ${width}`, () => new AxeBuilder({ page }).disableRules(PAGE_RULES).analyze());
+              for (const v of result.violations) {
+                if (v.impact === 'serious' || v.impact === 'critical') failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} ${v.help} (${v.nodes.length})`);
+                else failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} (${v.impact}) ${v.help} (${v.nodes.length})`);
+              }
+            });
           }
         }
         expect(failures).toEqual([]);

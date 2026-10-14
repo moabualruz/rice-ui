@@ -128,7 +128,7 @@ jobs:
           done
           echo "catalog port $port"
           list="$RUNNER_TEMP/catalog-shard-${{ matrix.shard }}.txt"
-          node ../../scripts/catalog-shards.mjs --shard=${{ matrix.shard }}/3 --out "$list" | tee "$RUNNER_TEMP/catalog-plan-${{ matrix.shard }}.json"
+          node ../../scripts/catalog-shards.mjs --engine=chromium --shard=${{ matrix.shard }}/3 --out "$list" | tee "$RUNNER_TEMP/catalog-plan-${{ matrix.shard }}.json"
           CATALOG_PORT=$port CI=1 PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/catalog-result-${{ matrix.shard }}.json" npx playwright test --test-list "$list" --reporter=list,json
       - name: Job summary (elapsed time, axe-race retries)
         if: always()
@@ -195,13 +195,24 @@ jobs:
 
   engines:
     # Match the image to @playwright/test; Noble supplies WebKit's system libraries independently of the pool host OS.
+    # Firefox and WebKit run the same full catalog and family interaction specs as Chromium, split into three native shards.
     needs: changes
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
     runs-on: [self-hosted, linux, x64, generic]
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
       options: --init --shm-size=1g
-    timeout-minutes: 30
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { engine: firefox, shard: 1 }
+          - { engine: firefox, shard: 2 }
+          - { engine: firefox, shard: 3 }
+          - { engine: webkit, shard: 1 }
+          - { engine: webkit, shard: 2 }
+          - { engine: webkit, shard: 3 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Verify the image version and install
@@ -214,15 +225,14 @@ jobs:
       - name: Build the catalog
         shell: bash
         run: npm run build-storybook -w @moabualruz/rice-ui-web
-      - name: Firefox and WebKit, one engine at a time
+      - name: Run ${{ matrix.engine }} catalog shard ${{ matrix.shard }} of 3
         shell: bash
         run: |
           set -euo pipefail
           cd packages/web
-          for engine in firefox webkit; do
-            echo "### $engine"
-            PW_ENGINES=$engine CATALOG_PORT=6007 CI=1 npx playwright test --project=$engine
-          done
+          list="$RUNNER_TEMP/${{ matrix.engine }}-catalog-shard-${{ matrix.shard }}.txt"
+          node ../../scripts/catalog-shards.mjs --engine=${{ matrix.engine }} --shard=${{ matrix.shard }}/3 --out "$list"
+          PW_ENGINES=${{ matrix.engine }} CATALOG_PORT=6007 CI=1 npx playwright test --project=${{ matrix.engine }} --test-list "$list" --reporter=list
 
   desktop-linux:
     # The Tauri 2 shell around the catalog build, compiled on the Linux runner (webkit2gtk-4.1 is on the host).

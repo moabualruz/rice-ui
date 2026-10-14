@@ -27,13 +27,13 @@ export async function stories(request: APIRequestContext, { negative = false }: 
 }
 
 export async function openStory(page: Page, id: string, theme: string = THEMES[0], mode: string = MODES[0]) {
-  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`);
-  await page.waitForSelector('body.sb-show-main');
-  await page.waitForLoadState('networkidle');
+  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { timeout: 30_000 });
+  await page.waitForSelector('body.sb-show-main', { timeout: 15_000 });
+  await page.waitForLoadState('networkidle', { timeout: 15_000 });
   await page
     .locator('html')
     .and(page.locator(`[data-theme="${theme}"][data-mode="${mode}"]`))
-    .waitFor({ state: 'attached' });
+    .waitFor({ state: 'attached', timeout: 15_000 });
 }
 
 // switchMode flips the theme and mode attributes the preview decorator sets from the globals, without a reload.
@@ -46,7 +46,7 @@ export async function switchMode(page: Page, theme: string, mode: string) {
     },
     [theme, mode],
   );
-  await page.locator(`html[data-theme="${theme}"][data-mode="${mode}"]`).waitFor({ state: 'attached' });
+  await page.locator(`html[data-theme="${theme}"][data-mode="${mode}"]`).waitFor({ state: 'attached', timeout: 15_000 });
 }
 
 // The only retry the gate allows: axe-core throws this when two analyses overlap on a loaded host.
@@ -70,5 +70,5 @@ export async function withAxeRetry<T>(label: string, fn: () => Promise<T>): Prom
 
 // The all-stories specs are cut into CHUNKS tests, each taking every CHUNKS-th story, so one test stays well inside its
 // timeout on a slow shared runner and Playwright can spread the chunks over workers and CI shards.
-export const CHUNKS = 6;
+export const CHUNKS = 12;
 export const inChunk = <T>(list: readonly T[], chunk: number): T[] => list.filter((_, i) => i % CHUNKS === chunk);

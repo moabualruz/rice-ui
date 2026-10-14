@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { catalogShards } from './catalog-shards.mjs';
 
-const enumeration = (files) => {
-  const lines = Object.entries(files).flatMap(([file, count]) => Array.from({ length: count }, (_, index) => `[chromium] › ${file}:${index + 1}:1 › test ${index + 1}`));
+const enumeration = (files, engine = 'chromium') => {
+  const lines = Object.entries(files).flatMap(([file, count]) => Array.from({ length: count }, (_, index) => `[${engine}] › ${file}:${index + 1}:1 › test ${index + 1}`));
   return `${lines.join('\n')}\nTotal: ${lines.length} tests in ${Object.keys(files).length} files\n`;
 };
 test('every costly story spec is evenly dealt and no native test is lost or duplicated', () => {
@@ -17,7 +17,7 @@ test('every costly story spec is evenly dealt and no native test is lost or dupl
     'charts.spec.ts': 6,
   };
   const input = enumeration(files);
-  const plan = catalogShards(input, 3);
+  const plan = catalogShards(input, 3, 'chromium');
   const all = plan.shards.flat();
   assert.equal(
     all.length,
@@ -30,12 +30,21 @@ test('every costly story spec is evenly dealt and no native test is lost or dupl
   }
   const counts = plan.shards.map((shard) => shard.length);
   assert.ok(Math.max(...counts) - Math.min(...counts) <= 1);
-  assert.deepEqual(plan, catalogShards(input, 3));
+  assert.deepEqual(plan, catalogShards(input, 3, 'chromium'));
+});
+test('the selected engine is required and only its native tests are partitioned', () => {
+  const input = enumeration({ 'one.spec.ts': 3 }, 'webkit');
+  const plan = catalogShards(input, 2, 'webkit');
+  assert.equal(plan.count, 3);
+  assert.deepEqual(plan.shards.flat().sort(), catalogShards(input, 2, 'webkit').shards.flat().sort());
+  assert.throws(() => catalogShards(input, 2), /invalid-engine/);
+  assert.throws(() => catalogShards(input, 2, 'chromium'), /invalid-native-test-list/);
+  assert.throws(() => catalogShards(input, 2, 'safari'), /invalid-engine/);
 });
 test('malformed, duplicate or incomplete native enumeration refuses a partial gate', () => {
   const input = enumeration({ 'one.spec.ts': 3 });
-  assert.throws(() => catalogShards(input, 0), /invalid-shard-count/);
-  assert.throws(() => catalogShards(input.replace('Total: 3', 'Total: 4'), 3), /invalid-native-test-list/);
-  assert.throws(() => catalogShards(input.replace('one.spec.ts:2:1 › test 2', 'one.spec.ts:1:1 › test 1'), 3), /invalid-native-test-list/);
-  assert.throws(() => catalogShards(input.replaceAll('one.spec.ts', 'one.ts'), 3), /invalid-native-test-file/);
+  assert.throws(() => catalogShards(input, 0, 'chromium'), /invalid-shard-count/);
+  assert.throws(() => catalogShards(input.replace('Total: 3', 'Total: 4'), 3, 'chromium'), /invalid-native-test-list/);
+  assert.throws(() => catalogShards(input.replace('one.spec.ts:2:1 › test 2', 'one.spec.ts:1:1 › test 1'), 3, 'chromium'), /invalid-native-test-list/);
+  assert.throws(() => catalogShards(input.replaceAll('one.spec.ts', 'one.ts'), 3, 'chromium'), /invalid-native-test-file/);
 });

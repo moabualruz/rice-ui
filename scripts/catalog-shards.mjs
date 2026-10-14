@@ -4,13 +4,17 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-export function catalogShards(output, total) {
+const ENGINES = ['chromium', 'firefox', 'webkit'];
+
+export function catalogShards(output, total, engine) {
+  if (!ENGINES.includes(engine)) throw new Error('invalid-engine');
   if (!Number.isInteger(total) || total < 1) throw new Error('invalid-shard-count');
   const files = new Map();
+  const prefix = `[${engine}] › `;
   const lines = output
     .split('\n')
     .map((line) => line.trim())
-    .filter((line) => /^\[chromium\] › /.test(line));
+    .filter((line) => line.startsWith(prefix));
   const count = Number(output.match(/Total: (\d+) tests?/)?.[1]);
   if (!count || count !== lines.length || new Set(lines).size !== lines.length) throw new Error('invalid-native-test-list');
   for (const line of lines) {
@@ -30,22 +34,25 @@ export function catalogShards(output, total) {
   return { shards, files: [...files.keys()], count };
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  const { values } = parseArgs({ options: { shard: { type: 'string' }, out: { type: 'string' } } });
+  const { values } = parseArgs({ options: { engine: { type: 'string' }, shard: { type: 'string' }, out: { type: 'string' } } });
+  const engine = values.engine;
   const match = /^(\d+)\/(\d+)$/.exec(values.shard ?? '');
   const current = Number(match?.[1]);
   const total = Number(match?.[2]);
-  if (!values.out || !match || current < 1 || current > total) throw new Error('usage: catalog-shards.mjs --shard N/T --out PATH');
+  if (!engine || !ENGINES.includes(engine) || !values.out || !match || current < 1 || current > total)
+    throw new Error('usage: catalog-shards.mjs --engine ENGINE --shard N/T --out PATH');
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const output = execFileSync(process.execPath, [resolve(root, 'node_modules/.bin/playwright'), 'test', '--list', '--project=chromium'], {
+  const output = execFileSync(process.execPath, [resolve(root, 'node_modules/.bin/playwright'), 'test', '--list', `--project=${engine}`], {
     cwd: resolve(root, 'packages/web'),
     encoding: 'utf8',
     env: { ...process.env, FORCE_COLOR: '0' },
     maxBuffer: 4 * 1024 * 1024,
   });
-  const plan = catalogShards(output, total);
+  const plan = catalogShards(output, total, engine);
   await writeFile(values.out, `${plan.shards[current - 1].join('\n')}\n`);
   console.log(
     JSON.stringify({
+      engine,
       shard: `${current}/${total}`,
       tests: plan.shards[current - 1].length,
       total: plan.count,

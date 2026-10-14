@@ -21,7 +21,6 @@ export default defineConfig({
     url: `http://127.0.0.1:${port}/index.json`,
     reuseExistingServer: !process.env.CI,
   },
-  // Chromium runs every spec. PW_ENGINES=chromium,firefox,webkit adds the other engines (ticket rice-ui-v1/23), which run the keyboard
-  // specs and the axe sample of the original stories (engines.spec.ts) and nothing else.
-  projects: ENGINES.map((name) => ({ name, use: { browserName: name }, ...(name === 'chromium' ? {} : { testMatch: /(keyboard|engines)\.spec\.ts$/ }) })),
+  // Each selected engine runs the same catalog and family interaction specs. CI selects one engine per job and shards its native list.
+  projects: ENGINES.map((name) => ({ name, use: { browserName: name } })),
 });
