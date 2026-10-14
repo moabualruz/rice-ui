@@ -155,11 +155,13 @@ export function RedactedValue({ value, labels }: RedactedValueProps) {
   const t = useTheme();
   const text = describeRedaction(value, labels);
   return (
-    <View accessible accessibilityLabel={text} style={{ flexDirection: 'row', alignItems: 'center', gap: t.sp3 }} testID="redacted">
+    <View accessible accessibilityRole="text" accessibilityLabel={text} style={{ flexDirection: 'row', alignItems: 'center', gap: t.sp3 }} testID="redacted">
       <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg3 }}>
         ████
       </Text>
-      <Text style={{ color: t.fg3, fontSize: t.fs1 }}>{text}</Text>
+      <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg3, fontSize: t.fs1 }}>
+        {text}
+      </Text>
     </View>
   );
 }

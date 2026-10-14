@@ -66,13 +66,46 @@ final class AuditTests: XCTestCase {
     try audit("dialog", behindModal: true)
   }
 
-  private func scrollTo(_ element: XCUIElement, up: Bool) throws {
+  @discardableResult
+  private func scrollTo(_ locate: @autoclosure () -> XCUIElement, up: Bool) throws -> XCUIElement {
+    var element = locate()
     for _ in 0..<20 {
-      if element.exists && element.isHittable { return }
-      if up { app.swipeDown() } else { app.swipeUp() }
+      element = locate()
+      var container: XCUIElement = app
+      var towardTop = up
+      if element.exists {
+        let identity = element.identifier.isEmpty
+          ? NSPredicate(format: "label == %@", element.label)
+          : NSPredicate(format: "identifier == %@", element.identifier)
+        let ancestors = app.scrollViews.containing(identity).allElementsBoundByIndex
+        let visible = ancestors.reduce(app.frame) { $0.intersection($1.frame) }
+        if element.isHittable && visible.contains(element.frame) { return element }
+        if let index = ancestors.indices.last(where: { index in
+          let visible = ancestors.prefix(index).reduce(app.frame) { $0.intersection($1.frame) }
+          return visible.contains(ancestors[index].frame)
+        }) {
+          container = ancestors[index]
+          let target = index + 1 < ancestors.count ? ancestors[index + 1].frame : element.frame
+          if !target.isEmpty { towardTop = target.midY < container.frame.intersection(app.frame).midY }
+        }
+      }
+      let viewport = container.frame.intersection(app.frame)
+      let origin = app.coordinate(withNormalizedOffset: .zero)
+      let start = origin.withOffset(CGVector(dx: viewport.midX - app.frame.minX, dy: viewport.minY + viewport.height * (towardTop ? 0.25 : 0.75) - app.frame.minY))
+      let end = origin.withOffset(CGVector(dx: viewport.midX - app.frame.minX, dy: viewport.minY + viewport.height * (towardTop ? 0.75 : 0.25) - app.frame.minY))
+      start.press(forDuration: 0.05, thenDragTo: end)
     }
-    XCTFail("catalog element is unreachable: \(element.label)")
-    throw CatalogSetupError.unreachable(element.label)
+    let name = element.exists ? element.label : "no matching accessibility element"
+    XCTFail("catalog element is unreachable: \(name)")
+    throw CatalogSetupError.unreachable(name)
+  }
+
+  private func expectedElement(_ text: String) -> XCUIElement {
+    let prefix = NSPredicate(format: "label BEGINSWITH[c] %@", text)
+    let contains = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@ OR value == %@", text, text))
+    let named = app.descendants(matching: .any).matching(prefix)
+    if let visible = named.allElementsBoundByIndex.first(where: { $0.isHittable }) { return visible }
+    return named.firstMatch.exists ? named.firstMatch : contains.firstMatch
   }
 
   func testCatalogCases() throws {
@@ -108,8 +141,7 @@ final class AuditTests: XCTestCase {
         if !modal {
           try scrollTo(app.staticTexts["Component: \(item.component)"].firstMatch, up: true)
         }
-        let element = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", expected)).firstMatch
-        try scrollTo(element, up: false)
+        let element = try scrollTo(expectedElement(expected), up: false)
         XCTAssertTrue(element.isHittable, "intended case content did not render")
         try audit("\(scene)/\(item.component)/\(item.name)/viewport-\(index)", behindModal: modal)
       }

@@ -95,6 +95,14 @@ setup failure. This does not erase a simulator/emulator or change another device
 `CATALOG_COMPONENTS` subset gives focused evidence only. Omitting the scene retains the original
 main/dialog audits. Catalog mode audits visible viewports for each case expectation, reports the
 expected and audited case counts, and fails on an unreachable fixture or unclassified audit issue.
+The locator accepts an exact accessibility value as well as the case's visible label, including
+the platform Slider's formatted value. It retains the 20-gesture bound and requires the intended
+element to fit its visible ancestor scroll viewports. Nested scrolling first exposes a clipped
+child scroll view, then scrolls that child to its target. XCTest audit failures and attachments
+remain retained; optional OS test diagnostics are disabled to avoid a separate sysdiagnose wait
+after the test has already finished.
+The native result bundle is written directly under `OUT_DIR`, outside DerivedData's rolling
+result retention, so a later audit cannot prune its retained attachments.
 The historical behind-modal element-less exception remains restricted to Dialog. Audit-only
 evidence is separate from VoiceOver cursor labels and actual spoken screen-reader output.
 

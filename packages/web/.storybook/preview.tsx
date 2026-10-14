@@ -1,13 +1,19 @@
 import type { Preview } from '@storybook/react-vite';
-import { STORY_RENDERED } from 'storybook/internal/core-events';
-import { addons } from 'storybook/preview-api';
+import { type ReactNode, useLayoutEffect } from 'react';
 import '@moabualruz/rice-ui-tokens/themes.css';
 import { IconSprite } from '../src/ui/Icon';
 
-// The gate observes the completed story render separately from background addon requests.
-addons.getChannel().on(STORY_RENDERED, (id: string) => {
-  document.documentElement.dataset.storyRendered = id;
-});
+function RenderedStory({ id, theme, mode, children }: { id: string; theme: string; mode: string; children: ReactNode }) {
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.mode = mode;
+    document.documentElement.dataset.storyRendered = id;
+    return () => {
+      if (document.documentElement.dataset.storyRendered === id) delete document.documentElement.dataset.storyRendered;
+    };
+  }, [id, theme, mode]);
+  return children;
+}
 
 const preview: Preview = {
   globalTypes: {
@@ -17,13 +23,11 @@ const preview: Preview = {
   initialGlobals: { theme: 'observatory', mode: 'dark' },
   decorators: [
     (Story, ctx) => {
-      document.documentElement.dataset.theme = ctx.globals.theme;
-      document.documentElement.dataset.mode = ctx.globals.mode;
       return (
-        <>
+        <RenderedStory id={ctx.id} theme={ctx.globals.theme} mode={ctx.globals.mode}>
           <IconSprite />
           <Story />
-        </>
+        </RenderedStory>
       );
     },
   ],

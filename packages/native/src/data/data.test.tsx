@@ -65,7 +65,7 @@ describe('states', () => {
 
   test('RedactedValue is named by the word and the reason, never by a value', async () => {
     const { rerender } = await render(<RedactedValue value={{ redacted: true, reason: 'retention policy' }} />);
-    expect(screen.getByLabelText('Redacted: retention policy')).toBeOnTheScreen();
+    expect(screen.getByRole('text', { name: 'Redacted: retention policy' })).toBeOnTheScreen();
     await rerender(<RedactedValue value={{ redacted: true }} labels={{ redacted: 'Geschwaerzt' }} />);
     expect(screen.getByLabelText('Geschwaerzt')).toBeOnTheScreen();
   });

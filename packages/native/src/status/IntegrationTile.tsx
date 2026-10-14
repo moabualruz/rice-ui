@@ -35,7 +35,7 @@ export function IntegrationTile({ product, version, scope, permissionEpoch, pend
       style={[styles.tile, { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: theme.rLg, padding: theme.sp5, gap: theme.sp4 }]}
       testID="integration-tile"
     >
-      <View accessible accessibilityLabel={label} style={{ gap: theme.sp3 }}>
+      <View accessible accessibilityRole="text" accessibilityLabel={label} style={{ gap: theme.sp3 }}>
         <Text style={{ color: theme.fg, fontSize: theme.fs3, fontWeight: '700' }}>{product}</Text>
         {rows.map(([term, value]) => (
           <View key={term} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.sp4 }}>

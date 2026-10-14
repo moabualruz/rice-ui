@@ -15,19 +15,24 @@ export function Switch({ label, value, onValueChange, isDisabled }: SwitchProps)
   const t = useTheme();
   return (
     <Pressable
-      accessible={false}
+      accessible
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value, disabled: !!isDisabled }}
       disabled={isDisabled}
       onPress={() => onValueChange(!value)}
       style={{ flexDirection: 'row', alignItems: 'center', gap: t.sp5, minHeight: 44, opacity: isDisabled ? 0.55 : 1 }}
       testID="switch"
     >
       <NativeSwitch
+        // Fabric applies disabled traits to its wrapper instead of the UISwitch accessibility element.
+        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
         value={value}
         onValueChange={onValueChange}
         disabled={isDisabled}
-        accessibilityRole="switch"
-        accessibilityLabel={label}
-        accessibilityState={{ checked: value, disabled: !!isDisabled }}
+        testID="switch-control"
         trackColor={{ false: t.borderStrong, true: t.accent }}
         thumbColor={value ? t.accentFg : t.fg2}
       />

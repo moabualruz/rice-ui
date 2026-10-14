@@ -177,8 +177,8 @@ describe('StatusMatrix', () => {
 describe('Attribution', () => {
   test('the accountable owner and the executing delegate are two separate elements', async () => {
     await render(<Attribution owner={{ name: 'Mo', kind: 'human' }} delegate={{ name: 'build-agent-7', kind: 'agent' }} />);
-    expect(screen.getByLabelText('Accountable owner: Mo human')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Executed by: build-agent-7 agent')).toBeOnTheScreen();
+    expect(screen.getByRole('text', { name: 'Accountable owner: Mo human' })).toBeOnTheScreen();
+    expect(screen.getByRole('text', { name: 'Executed by: build-agent-7 agent' })).toBeOnTheScreen();
   });
 
   test('an unreported delegate is unknown; null means the owner acted directly; a missing owner is unknown', async () => {
@@ -200,7 +200,7 @@ describe('EvidencePanel', () => {
   test('read and relied-upon evidence are two headed sections; unread reliance is flagged', async () => {
     await render(<EvidencePanel read={read} reliedOn={[read[1], { id: 'x', label: 'Signed attestation' }]} />);
     expect(screen.getAllByRole('header').map((h) => h.props.children)).toEqual(['Evidence read', 'Evidence relied on']);
-    expect(screen.getByLabelText('Build log, a1b2c3d')).toBeOnTheScreen();
+    expect(screen.getByRole('text', { name: 'Build log, a1b2c3d' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Signed attestation, Relied on, not read')).toBeOnTheScreen();
     expect(screen.getAllByLabelText('Test report')).toHaveLength(2);
   });
@@ -217,7 +217,7 @@ describe('IntegrationTile', () => {
 
   test('the tile lists product, version, scope, epoch and pending in one element, and the observation in another', async () => {
     await render(<IntegrationTile {...props} />);
-    expect(screen.getByLabelText('Gateway, Version 1.4.2, Scope read: work, evidence, Permission epoch 12, Pending deliveries 3')).toBeOnTheScreen();
+    expect(screen.getByRole('text', { name: 'Gateway, Version 1.4.2, Scope read: work, evidence, Permission epoch 12, Pending deliveries 3' })).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Fresh, observed 1 minute ago/)).toBeOnTheScreen();
   });
 

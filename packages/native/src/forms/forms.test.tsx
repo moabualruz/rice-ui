@@ -95,8 +95,9 @@ describe('Switch', () => {
   test('one switch element named by the label with its state; the platform control toggles it', async () => {
     await render(<Wrapped />);
     const sw = screen.getByRole('switch', { name: 'Require TLS' });
+    expect(screen.getAllByRole('switch')).toHaveLength(1);
     expect(sw).not.toBeChecked();
-    await fireEvent(sw, 'valueChange', true);
+    await fireEvent(screen.getByTestId('switch-control', { includeHiddenElements: true }), 'valueChange', true);
     expect(screen.getByRole('switch', { name: 'Require TLS' })).toBeChecked();
   });
   test('pressing the label toggles it and a disabled switch is disabled', async () => {
@@ -106,6 +107,8 @@ describe('Switch', () => {
     expect(screen.getByRole('switch', { name: 'Require TLS' })).toBeChecked();
     await rerender(<Wrapped isDisabled />);
     expect(screen.getByRole('switch', { name: 'Require TLS' })).toBeDisabled();
+    await user.press(screen.getByRole('switch', { name: 'Require TLS' }));
+    expect(screen.getByRole('switch', { name: 'Require TLS' })).toBeChecked();
   });
 });
 

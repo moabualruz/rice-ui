@@ -36,6 +36,12 @@ The only retry is `withAxeRetry` in `e2e/catalog.ts`: it retries once, and only 
 analyses overlapping on a loaded host). Each retry is appended to `AXE_RETRY_LOG` and the CI job summary prints the count.
 Playwright's own `retries` is 0.
 
+Story navigation requires a successful HTTP response, the exact story's React layout commit in
+the requested theme and mode, Storybook's visible main state, and loaded rendered fonts. The
+commit marker belongs to the preview decorator, so background addon requests or a missing addon
+completion event do not delay a rendered component. Focused regressions withhold the real story
+module, font and completion event separately; the HTTP refusal remains a failing setup result.
+
 ### Negative control pattern
 
 `src/docs/NegativeControl.stories.tsx` renders `<button type="button" />` with the tag `negative`. Helpers skip stories with that

@@ -61,6 +61,8 @@ set +e
 TEST_RUNNER_AUDIT_LABEL="$label" TEST_RUNNER_APP_ID="${APP_ID:-com.moabualruz.riceuiplayground}" \
   TEST_RUNNER_CATALOG_SCENE="${CATALOG_SCENE:-}" TEST_RUNNER_CATALOG_CASES="$cases" \
   xcodebuild test -project "$here/ios-audit/RiceUIAudit.xcodeproj" -scheme AuditTests \
+  -collect-test-diagnostics never \
+  -resultBundlePath "$OUT_DIR/ios-audit-$label.xcresult" \
   -test-timeouts-enabled YES -default-test-execution-time-allowance 1800 -maximum-test-execution-time-allowance 1800 \
   -destination "platform=iOS Simulator,id=$IOS_UDID" -derivedDataPath "${DERIVED_DATA:-${XDG_CACHE_HOME:-$HOME/.cache}/rice-ui-audit-dd}" >"$audit_log" 2>&1 &
 audit_pid=$!

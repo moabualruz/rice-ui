@@ -29,6 +29,7 @@ function Section({ title, empty, items, flagged }: { title: string; empty: strin
             <View
               key={item.id}
               accessible
+              accessibilityRole="text"
               accessibilityLabel={[item.label, item.revision, flag].filter(Boolean).join(', ')}
               style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.sp3 }}
             >

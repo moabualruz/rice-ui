@@ -85,6 +85,18 @@ export async function openStory(page: Page, id: string, theme: string = THEMES[0
         .locator('body')
         .getAttribute('class', { timeout: 500 })
         .catch(() => null);
+      const rendered = await page
+        .locator('html')
+        .evaluate(
+          (element) => ({
+            story: element.dataset.storyRendered?.slice(0, 200) ?? null,
+            theme: element.dataset.theme?.slice(0, 200) ?? null,
+            mode: element.dataset.mode?.slice(0, 200) ?? null,
+          }),
+          undefined,
+          { timeout: 500 },
+        )
+        .catch(() => null);
       console.error(
         'STORY_SETUP_FAILURE',
         JSON.stringify({
@@ -95,6 +107,7 @@ export async function openStory(page: Page, id: string, theme: string = THEMES[0
           status,
           elapsedMs: Math.round(performance.now() - started),
           bodyClass,
+          rendered,
           pending: [...pending.values()].slice(0, 8),
           httpErrors,
           pageErrors,

@@ -37,7 +37,12 @@ export function MetricTile({ label, value, denominator, unknown, unit, state, fr
       style={[styles.tile, { backgroundColor: theme.surface, borderColor: theme.border, borderRadius: theme.rLg, padding: theme.sp5, gap: theme.sp3 }]}
       testID="metric-tile"
     >
-      <View accessible accessibilityLabel={[label, word ?? ratio?.text ?? shown, ratio ? undefined : unknownCount].filter(Boolean).join(', ')} style={{ gap: theme.sp2 }}>
+      <View
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={[label, word ?? ratio?.text ?? shown, ratio ? undefined : unknownCount].filter(Boolean).join(', ')}
+        style={{ gap: theme.sp2 }}
+      >
         <Text style={{ color: theme.fg2, fontSize: theme.fs1, fontWeight: '600', textTransform: 'uppercase' }}>{label}</Text>
         <Text style={{ color: word !== undefined ? theme.fg2 : theme.fg, fontSize: word !== undefined ? theme.fs4 : theme.fs5, fontWeight: '700' }}>
           {shown}

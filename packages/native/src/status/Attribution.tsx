@@ -17,7 +17,7 @@ function Line({ term, actor, empty }: { term: string; actor: Actor | null | unde
   const theme = useTheme();
   const value = actor ? `${actor.name}${actor.kind ? ` ${actor.kind}` : ''}` : empty.word;
   return (
-    <View accessible accessibilityLabel={`${term}: ${value}`} style={{ gap: theme.sp2 }} testID={`attribution-${term}`}>
+    <View accessible accessibilityRole="text" accessibilityLabel={`${term}: ${value}`} style={{ gap: theme.sp2 }} testID={`attribution-${term}`}>
       <Text style={{ color: theme.fg3, fontSize: theme.fs1, fontWeight: '600', textTransform: 'uppercase' }}>{term}</Text>
       {actor ? (
         <Text style={{ color: theme.fg, fontSize: theme.fs2 }}>
