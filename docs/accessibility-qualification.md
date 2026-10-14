@@ -63,6 +63,23 @@ content does not prove transition, background exclusion or focus return. All-com
 recycling, overlays and text scaling remain open. A real post-contact exit-71 fixture verifies the
 maintained helper's EXIT contact release; interrupt/termination cleanup is not independently proved.
 
+The [readonly viewer receipt](prototype-evidence/platform-matrix/native-readonly-viewers-2c5990c.json)
+records actual Android TalkBack speech at 2c5990c: default and hostile Diff, default and hostile
+LogViewer, and one Timeline fixture. All expected line context and escaped text were spoken;
+the focused nodes were passive, and corrected Diff/log content was explicitly focusable.
+Callback-free Diff rows use text semantics and decorative log numbers are hidden from accessibility.
+Log content retains its localized line name and explicit text accessibility. Callback-enabled
+anchors remain separate actions, covered by their retained unit tests; this run does not qualify
+their native activation or complete traversal.
+
+The original inactive-action RED, stale generated-package build and skipped default log speech
+remain preserved. The final native flows succeeded, while their original supervisor rejected an
+additional focusability check on a Timeline heading that TalkBack actually read. A separate closeout
+validates the retained raw XML, utterances, immutable flows, artifact and exact cleanup; it preserves
+that supervisor failure and limits explicit focusability to the corrected content rows. No successful
+flow was replayed or expected speech weakened. This default-theme/font scope does not qualify every
+native component, six-mode runtime, scaling, other platform or spoken VoiceOver.
+
 A [fresh native macOS receipt](prototype-evidence/platform-matrix/macos-arm64-embedded-axe-0c7aa04.json)
 records the same 180-render Aria/Docs scope at 0c7aa04, zero findings and owned native app cleanup.
 It does not replace broader desktop, keyboard or screen-reader requirements.
@@ -134,6 +151,11 @@ assembled product. Full native component and desktop acceptance stays separate.
   and spoken iOS VoiceOver wording remain unqualified. Platform additions and actual device
   acceptance are separate requirements; this statement does not close their Rice dependencies.
 
+- Android readonly Diff/log inactive actions and skipped log content: corrected at 2c5990c with
+  actual passive-node and spoken-label evidence in the readonly viewer receipt. Their original RED
+  and setup refusals remain retained. Complete component/state traversal and native anchor actions
+  remain open at this scope.
+
 ## Retained proof locations
 
 Repository-relative references under `docs/prototype-evidence/platform-matrix/` are the portable
@@ -150,6 +172,17 @@ file's byte count and SHA256 before and after relocation. These generated logs a
 are recovery evidence outside the active source tree; the portable orientation screenshots and
 flow inputs remain in `docs/prototype-evidence/platform-matrix/`. They preserve the original failed
 setup and retries and do not establish a split-view pass.
+
+The same `ui-takeover-787e3ed7` proof ID resolves current native receipts under `native-current/`.
+The readonly viewer receipt binds every raw hierarchy, focus record, utterance and native flow by
+digest. It retains the original failed supervisor separately from its qualified closeout.
+Inactive heavy baseline payloads formerly under `frozen-ios/`, `frozen-android/`, `audit-01cf8c2/`
+and `ios-catalog/` are preserved on the runner-owned PC archive
+`/home/mkh/rice-ui-retained-native-baselines-451100f/payload/`, with the same subtree names.
+Full file hashes matched before removal of only the recorded heavy local payload; original local
+metadata and other logs remain. The preservation receipt has SHA256
+`7eb65348f6692b29dc4f03f50886aadd643385203e6ade617ce4642076194a16`.
+Original paths resolve through that archive; moving them does not qualify a newer source or runtime.
 
 The committed `adoption-ios-maestro.log` is a portable copy: only its absolute screenshot prefix was
 replaced with `[proof:ui-23-25-wave-034a7dc]`. Its scoped receipt binds the sanitized copy's digest.

@@ -212,6 +212,18 @@
         "path": "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe-0c7aa04.json",
         "format": "embedded-axe"
       }
+    },
+    {
+      "id": "android-readonly-viewers-2c5990c",
+      "kind": "screen-reader-focus",
+      "sourceHead": "2c5990c0877121ebb206d2416441d359935cbc86",
+      "targets": ["MOB-android-emu"],
+      "components": ["@moabualruz/rice-ui-native:Diff", "@moabualruz/rice-ui-native:LogViewer", "@moabualruz/rice-ui-native:Timeline"],
+      "scope": "Actual Android Pixel7/API36/arm64 TalkBack touch-focused readonly content, five default-theme/font fixtures: two Diff, two LogViewer and one Timeline. Complete expected names and escaped text spoken, native nodes passive; Diff/log body explicitly focusable. Exact settings/driver cleanup retained. Original supervisor focusability-header setup refusal preserved with qualified closeout of existing native evidence. Not full current component/state/traversal/action/scaling or other platform acceptance.",
+      "references": ["docs/prototype-evidence/platform-matrix/native-readonly-viewers-2c5990c.json"],
+      "sha256": {
+        "docs/prototype-evidence/platform-matrix/native-readonly-viewers-2c5990c.json": "05f32a34eb3fa535aeec555559332743e3f2522d137c13a382d2896d6a446853"
+      }
     }
   ]
 }

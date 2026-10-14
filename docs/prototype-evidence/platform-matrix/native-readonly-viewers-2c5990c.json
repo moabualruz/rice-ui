@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "sourceHead": "2c5990c0877121ebb206d2416441d359935cbc86",
+  "statement": "Scoped actual Android readonly content speech, default theme/font only. All current native, theme/mode, text-scaling, complete AT/action and other platform qualification remain open.",
+  "target": "MOB-android-emu",
+  "device": {
+    "platform": "Android",
+    "apiLevel": 36,
+    "architecture": "arm64-v8a",
+    "model": "Pixel 7 emulator",
+    "ownerAvd": "rice-ui-p05"
+  },
+  "artifact": {
+    "apkSha256": "c6caa76921725db1ddb4d5d3e836ecd3b27db3e6c01aff197f194f79e09ea18d",
+    "hermesSha256": "b0b8c973f39f51c44933d74d4c07ed19b05feca9895df857e0f82fd439f0635b"
+  },
+  "observedAt": "2026-10-14T22:01:14.452Z",
+  "qualification": {
+    "proofId": "ui-takeover-787e3ed7",
+    "path": "native-current/talkback-viewers-dist-2c5990c/qualified-retained-native.json",
+    "sha256": "e802af5c44ae50110a65b54dc92cdef587302b6a09df7f1daee99c023e46d1b2",
+    "operation": 31704
+  },
+  "originalSupervisor": {
+    "exitCode": 1,
+    "preserved": true,
+    "classification": "setup-oracle-refusal",
+    "record": {
+      "proofId": "ui-takeover-787e3ed7",
+      "path": "native-current/talkback-viewers-dist-2c5990c/run.json",
+      "sha256": "656f6aa66932126e91924a77046d12a71f5a512729d08a815f420db0424581be"
+    },
+    "reason": "Additional global keyboard-focusability assertion selected an actually spoken Timeline heading. Existing passive-node and spoken-label criteria all succeeded. Explicit focusability belongs to corrected Diff/Log content rows; Timeline event remains nativefocusable and actually spoken."
+  },
+  "buildQualification": {
+    "proofId": "ui-takeover-787e3ed7",
+    "path": "native-current/android-scenes-dist-2c5990c/qualification.json",
+    "sha256": "9d07347d91745e62e083e4e4d0cf49af6069aeb76e04675f2fc6dcfbb331f43a",
+    "operation": 34127,
+    "scope": "Four actual arm64 scene builds after required native package generation. Runtime speech below qualifies only five readonly viewer fixtures."
+  },
+  "cases": [
+    {
+      "component": "Diff",
+      "name": "default",
+      "pass": true,
+      "expected": ["Added line 12:"],
+      "actual": [
+        {
+          "expected": "Added line 12:",
+          "spoken": "focus\tAdded line 12:     continue; | Changes to resolver.ts",
+          "nativeNodes": [
+            {
+              "class": "android.widget.TextView",
+              "clickable": "false",
+              "focusable": "true",
+              "contentDescription": "Added line 12:     continue;"
+            }
+          ]
+        }
+      ],
+      "flowSha256": "c50a68156c4419a64e7684d0952d497ffd1b90632b8ab38e66e6b1e3194c1151",
+      "nativeFlowSha256": "de60e250feb07bcc5d278a6a11ebc516bbef6eb72044ad530cf43b54da892b8c",
+      "rawTreeSha256": "af43ac9275ded2d9b24607c0a70c0e59950c6dee08e82a4ed9c83f0a03cec509",
+      "focusSha256": "f1f70f1fc115f40a433f2586fdc0c50488a27c7c9622cfb3ad8e57c59088a474",
+      "utterancesSha256": "db21d3fcca00007071eccc0bdb17a0e8d16d8a96b1188e3537359ccd87905699",
+      "scope": "Actual touch-focused names and passive text semantics; not every state, full linear traversal or action qualification."
+    },
+    {
+      "component": "Diff",
+      "name": "hostile",
+      "pass": true,
+      "expected": ["Added line 1:", "evil<U+202E>gnp.exe"],
+      "actual": [
+        {
+          "expected": "Added line 1:",
+          "spoken": "focus\tAdded line 1: evil<U+202E>gnp.exe | Hostile content",
+          "nativeNodes": [
+            {
+              "class": "android.widget.TextView",
+              "clickable": "false",
+              "focusable": "true",
+              "contentDescription": "Added line 1: evil<U+202E>gnp.exe"
+            }
+          ]
+        },
+        {
+          "expected": "evil<U+202E>gnp.exe",
+          "spoken": "focus\tAdded line 1: evil<U+202E>gnp.exe | Hostile content",
+          "nativeNodes": [
+            {
+              "class": "android.widget.TextView",
+              "clickable": "false",
+              "focusable": "true",
+              "contentDescription": "Added line 1: evil<U+202E>gnp.exe"
+            }
+          ]
+        }
+      ],
+      "flowSha256": "c118e80791d2343996b67bf9f385a34eda0b0c18f27748ac8203c0af0f00d5c1",
+      "nativeFlowSha256": "7a15a5b2f8a424fb5d57d06128081a24931c898fc5cf92c6c4fe895bd28f675e",
+      "rawTreeSha256": "ccda0e549f75e66f915d524ad04e5cff48d7c46784d2b088f6d2cf1a34c41617",
+      "focusSha256": "24403403fe9b512656a7387598e47c4e7e506631b19e1225b16fbac20952342f",
+      "utterancesSha256": "b29a2facadb8e60379ce11b9edae5915c68758ccd8e8ffc6820ba43578d784ca",
+      "scope": "Actual touch-focused names and passive text semantics; not every state, full linear traversal or action qualification."
+    },
+    {
+      "component": "LogViewer",
+      "name": "default",
+      "pass": true,
+      "expected": ["Line 6", "done in 41.7s"],
+      "actual": [
+        {
+          "expected": "Line 6",
+          "spoken": "focus\tLine 6: done in 41.7s | Build log, job 4471 | Build log, job 4471",
+          "nativeNodes": [
+            {
+              "class": "android.widget.TextView",
+              "clickable": "false",
+              "focusable": "true",
+              "contentDescription": "Line 6: done in 41.7s"
+            }
+          ]
+        },
+        {
+          "expected": "done in 41.7s",
+          "spoken": "focus\tLine 6: done in 41.7s | Build log, job 4471 | Build log, job 4471",
+          "nativeNodes": [
+            {
+              "class": "android.widget.TextView",
+              "clickable": "false",
+              "focusable": "true",
+              "contentDescription": "Line 6: done in 41.7s"
+            }
+          ]
+        }
+      ],
+      "flowSha256": "74088ed967fd6e20c152d741f7f74ef700d143eb3af99536bab3cace322f92b9",
+      "nativeFlowSha256": "1140cf4cf3d9958ec8704df63d935ed706a7032475230c761cad2b78934b5cd1",
+      "rawTreeSha256": "ea312d2f5b6a701674bded8bc5e53b30487981dab6ad74e48a0ef1ef48427fce",
+      "focusSha256": "c2e4a9d24f2dd3c2fc6bb0cc3005875c152bffeb0912f571f5d99fa3daff86b9",
+      "utterancesSha256": "14ce51f393463bcd1c90a5bfe6c8b238961d7b3d33d363cc1630bc7c134ee8fa",
+      "scope": "Actual touch-focused names and passive text semantics; not every state, full linear traversal or action qualification."
+    },
+    {
+      "component": "LogViewer",
+      "name": "hostile",
+      "pass": true,
+      "expected": ["Line 3", "<script>alert(1)</script>"],
+      "actual": [
+        {
+          "expected": "Line 3",
+          "spoken": "focus\tLine 3: <script>alert(1)</script> | Hostile log | Hostile log",
+          "nativeNodes": [
+            {
+              "class": "android.widget.TextView",
+              "clickable": "false",
+              "focusable": "true",
+              "contentDescription": "Line 3: <script>alert(1)</script>"
+            }
+          ]
+        },
+        {
+          "expected": "<script>alert(1)</script>",
+          "spoken": "focus\tLine 3: <script>alert(1)</script> | Hostile log | Hostile log",
+          "nativeNodes": [
+            {
+              "class": "android.widget.TextView",
+              "clickable": "false",
+              "focusable": "true",
+              "contentDescription": "Line 3: <script>alert(1)</script>"
+            }
+          ]
+        }
+      ],
+      "flowSha256": "adab0d7486b6ad5cbcbd1b413c574946662ee036a2e4577f4673ba17d63cb3f0",
+      "nativeFlowSha256": "7ebd121dd2b94870acf24a756a0a020fe1fc606f3f39f41962f69e4ac8eb4c75",
+      "rawTreeSha256": "444151c7d9da225770c3f230d93a325a5850b0d8d7d048e7f0ab39203f1e23f7",
+      "focusSha256": "51c097f78c496994ad2a7f89ca4562cb3a7c12c87aa68e7a401d414d598f1ebd",
+      "utterancesSha256": "4b7047c24453eee366f08886958db0dd4d2a2f460eacc31705637a765bb810cb",
+      "scope": "Actual touch-focused names and passive text semantics; not every state, full linear traversal or action qualification."
+    },
+    {
+      "component": "Timeline",
+      "name": "default",
+      "pass": true,
+      "expected": ["time not recorded", "Imported from the old tracker"],
+      "actual": [
+        {
+          "expected": "time not recorded",
+          "spoken": "focus\tTime not recorded, 1 event | Claim and plan history",
+          "nativeNodes": [
+            {
+              "class": "android.view.View",
+              "clickable": "false",
+              "focusable": "false",
+              "contentDescription": "Time not recorded, 1 event"
+            }
+          ]
+        },
+        {
+          "expected": "Imported from the old tracker",
+          "spoken": "focus\ttime not recorded, Imported from the old tracker | Claim and plan history",
+          "nativeNodes": [
+            {
+              "class": "android.widget.TextView",
+              "clickable": "false",
+              "focusable": "true",
+              "contentDescription": "time not recorded, Imported from the old tracker"
+            }
+          ]
+        }
+      ],
+      "flowSha256": "af6652be5eb0bc12a69445fe4bf2cc4b4980f64c0e806c2ca04626985a82e481",
+      "nativeFlowSha256": "c83dc8a78f9cb5f3fcdd2da37f1588fd86902b1dff74a6dfd838c7614c2756d0",
+      "rawTreeSha256": "76e6024a4f0fe41d6c99e6ec4f02b088c2ec35c79421811d3d51df2952f5245b",
+      "focusSha256": "fe2989cd7efc0f9ef4dcead9637e30675d743b09924f72349b75d2dbe03d089d",
+      "utterancesSha256": "e0b943cca62b010313bc06f270758e236b98f748d127df68260f0945e05241a1",
+      "scope": "Actual touch-focused names and passive text semantics; not every state, full linear traversal or action qualification."
+    }
+  ],
+  "cleanup": {
+    "exactPreferencesAndSettingsRestored": true,
+    "ownedHostAndDeviceDriversAbsent": true,
+    "appStopped": true,
+    "protectedBirthsUnchangedAtScope": true,
+    "generatedConsumerUnchanged": true
+  },
+  "preservedFailures": [
+    {
+      "proofId": "ui-takeover-787e3ed7",
+      "path": "native-current/talkback-viewers-b9c01f3/run.json",
+      "sha256": "2b73ac711e0d8e48b5cf7b4812f7a004bb35e75fc7b9f81aead9268ea06a40dd",
+      "operation": 96129,
+      "scope": "Actual inactive readonly Diff/log action roles and activation hints; raw XML authoritative."
+    },
+    {
+      "proofId": "ui-takeover-787e3ed7",
+      "path": "native-current/android-scenes-451100f/artifact-qualification-refused.json",
+      "sha256": "e70b73d4b049fd1b32494413490ef75f4af8d7c3a1e91de1ab46d79b6931b71a",
+      "operation": 91074,
+      "scope": "Native commands passed but generated package consumer was stale; no changed artifact qualification."
+    },
+    {
+      "proofId": "ui-takeover-787e3ed7",
+      "path": "native-current/talkback-viewers-dist-451100f/run.json",
+      "sha256": "faa5be410486755008ed6efaa7cdeddff1993ac6f8788170132f65562a6b53d6",
+      "operation": 3583,
+      "scope": "Default log content passive but nonfocusable, actual expected body absent from speech; all five completed and exact restoration passed."
+    }
+  ],
+  "externalProofResolution": "See docs/accessibility-qualification.md, Retained proof locations. Original native run31704 remains failed by its broader focusability oracle; closeout qualifies retained raw passive nodes and actual speech, with explicit focusability limited to corrected Diff/Log content rows. No successful runtime replay or changed budget."
+}
