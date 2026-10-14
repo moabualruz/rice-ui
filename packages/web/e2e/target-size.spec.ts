@@ -62,7 +62,8 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
 
 test('the check can fail: a 10 px control is reported', async ({ page }) => {
   await page.setContent('<button style="width:10px;height:10px;padding:0">x</button>');
-  await page.keyboard.press('Tab');
+  await page.getByRole('button', { name: 'x' }).focus();
+  await expect(page.getByRole('button', { name: 'x' })).toBeFocused();
   const box = await page.evaluate(() => (document.activeElement as HTMLElement).getBoundingClientRect().width);
   expect(box).toBeLessThan(MIN);
 });

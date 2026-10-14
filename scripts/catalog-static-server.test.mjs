@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import { fork } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { get } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
+
+test('aborting catalog asset responses closes their actual file descriptors', { timeout: 10_000 }, async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'rice-catalog-stream-'));
+  await writeFile(join(root, 'asset.js'), Buffer.alloc(8 * 1024 * 1024, 32));
+  const server = fork(new URL('../packages/web/scripts/serve-static.mjs', import.meta.url), [root, '0'], {
+    execArgv: ['--import', new URL('./fixtures/catalog-stream-observer.mjs', import.meta.url).href],
+    stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+  });
+  t.diagnostic(`owned catalog server pid ${server.pid}`);
+  const opened = new Map();
+  const closed = new Map();
+  server.on('message', ({ event, id, descriptor }) => {
+    if (event === 'open') opened.set(id, descriptor);
+    if (event === 'close') closed.set(id, descriptor);
+  });
+  const exited = once(server, 'exit');
+  t.after(async () => {
+    if (server.exitCode === null && server.signalCode === null) {
+      server.kill('SIGTERM');
+      const force = setTimeout(() => server.kill('SIGKILL'), 1_000);
+      await exited;
+      clearTimeout(force);
+    }
+    await rm(root, { recursive: true, force: true });
+  });
+  const [output] = await Promise.race([
+    once(server.stdout, 'data'),
+    exited.then(([code, signal]) => {
+      throw new Error(`owned catalog server exited before readiness (${signal ?? code})`);
+    }),
+  ]);
+  const port = Number(String(output).match(/http:\/\/127\.0\.0\.1:(\d+)/)?.[1]);
+  assert.ok(port > 0, 'native server reported its actual assigned port');
+  await Promise.all(
+    Array.from(
+      { length: 16 },
+      () =>
+        new Promise((resolve, reject) => {
+          const request = get(`http://127.0.0.1:${port}/asset.js`, (response) => {
+            if (response.statusCode !== 200) {
+              response.destroy();
+              reject(new Error(`asset response HTTP ${response.statusCode}`));
+              return;
+            }
+            response.once('data', () => {
+              response.destroy();
+              request.destroy();
+              resolve();
+            });
+            response.on('error', (error) => {
+              if (error.code !== 'ECONNRESET') reject(error);
+            });
+          });
+          request.on('error', reject);
+        }),
+    ),
+  );
+  const deadline = Date.now() + 1_000;
+  while (closed.size < 16 && Date.now() < deadline) await delay(10);
+  assert.equal(opened.size, 16, 'all requests opened a real asset stream');
+  assert.ok([...opened.values()].every(Number.isInteger), 'native open events bound file descriptors');
+  assert.deepEqual(closed, opened, 'aborted response streams retained file descriptors');
+});

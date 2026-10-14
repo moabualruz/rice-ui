@@ -24,5 +24,13 @@ createServer((req, res) => {
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   if (!existsSync(file)) return void res.writeHead(404).end('not found');
   res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
-  createReadStream(file).pipe(res);
-}).listen(port, '127.0.0.1', () => console.log(`serving ${root} on http://127.0.0.1:${port}`));
+  const stream = createReadStream(file);
+  res.once('close', () => stream.destroy());
+  stream.once('error', () => {
+    if (res.headersSent) res.destroy();
+    else res.writeHead(500).end('file read failed');
+  });
+  stream.pipe(res);
+}).listen(port, '127.0.0.1', function () {
+  console.log(`serving ${root} on http://127.0.0.1:${this.address().port}`);
+});

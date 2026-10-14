@@ -65,18 +65,21 @@ export async function openStory(page: Page, id: string, theme: string = THEMES[0
     let phase = 'navigation';
     let status: number | null = null;
     try {
-      const response = await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { timeout: 30_000 });
+      const response = await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { waitUntil: 'domcontentloaded', timeout: 30_000 });
       status = response?.status() ?? null;
       if (!response?.ok()) throw new Error(`Story ${id} failed with HTTP ${status ?? 'no-response'}`);
-      phase = 'story-visible';
-      await page.waitForSelector('body.sb-show-main', { timeout: 30_000 });
-      phase = 'network-idle';
-      await page.waitForLoadState('networkidle', { timeout: 15_000 });
-      phase = 'theme';
-      await page
-        .locator('html')
-        .and(page.locator(`[data-theme="${theme}"][data-mode="${mode}"]`))
-        .waitFor({ state: 'attached', timeout: 15_000 });
+      phase = 'story-rendered';
+      await page.waitForFunction(
+        ([story, th, m]) =>
+          document.documentElement.dataset.storyRendered === story &&
+          document.documentElement.dataset.theme === th &&
+          document.documentElement.dataset.mode === m &&
+          document.body.classList.contains('sb-show-main'),
+        [id, theme, mode],
+        { timeout: 30_000 },
+      );
+      phase = 'fonts';
+      await page.waitForFunction(() => document.fonts.status === 'loaded', undefined, { timeout: 30_000 });
     } catch (error) {
       const bodyClass = await page
         .locator('body')

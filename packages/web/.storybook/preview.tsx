@@ -1,6 +1,13 @@
 import type { Preview } from '@storybook/react-vite';
+import { STORY_RENDERED } from 'storybook/internal/core-events';
+import { addons } from 'storybook/preview-api';
 import '@moabualruz/rice-ui-tokens/themes.css';
 import { IconSprite } from '../src/ui/Icon';
+
+// The gate observes the completed story render separately from background addon requests.
+addons.getChannel().on(STORY_RENDERED, (id: string) => {
+  document.documentElement.dataset.storyRendered = id;
+});
 
 const preview: Preview = {
   globalTypes: {
