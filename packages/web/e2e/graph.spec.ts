@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openStory } from './catalog';
+import { afterStory, openStory } from './catalog';
 
 // Keyboard and reading specs for the graph canvas, the explain tree and the impact preview in a real Chromium (ticket
 // rice-ui-v1/22): the canvas is one tab stop and its arrow keys walk node, connection, node; the tree is the platform tree; the
@@ -10,6 +10,7 @@ const key = (page: import('@playwright/test').Page) => page.evaluate(() => docum
 
 test('GraphCanvas: one tab stop; arrows walk node to connection to node, siblings with up and down, Home and End jump', async ({ page }) => {
   await openStory(page, 'graph-graphcanvas--default');
+  const next = await afterStory(page);
   const frame = page.getByRole('group', { name: 'Release frontier graph' });
   await expect(frame.locator('[data-rice-key][tabindex="0"]')).toHaveCount(1);
   await expect(frame.getByRole('group', { name: /^Plan the release, task, done\./ })).toBeVisible();
@@ -37,6 +38,7 @@ test('GraphCanvas: one tab stop; arrows walk node to connection to node, sibling
   // Tab leaves the canvas to the next control: one stop.
   await expect(page.locator(':focus')).toHaveAttribute('aria-label', /^Plan the release/);
   await page.keyboard.press('Tab');
+  await expect(next).toBeFocused();
   expect(await frame.evaluate((el) => el.contains(document.activeElement))).toBe(false);
 });
 
@@ -70,6 +72,7 @@ async function flushAnimationFrames(page: import('@playwright/test').Page) {
 for (const reverse of [false, true]) {
   test(`GraphCanvas: pending focus recovery cannot undo ${reverse ? 'Shift+Tab' : 'Tab'} leaving the canvas`, async ({ page }) => {
     await openStory(page, 'graph-graphcanvas--default');
+    const next = await afterStory(page);
     const frame = page.getByRole('group', { name: 'Release frontier graph' });
     await frame.getByRole('group', { name: /^Plan the release,/ }).focus();
     await holdAnimationFrames(page);
@@ -79,6 +82,7 @@ for (const reverse of [false, true]) {
     await expect.poll(() => key(page)).toMatch(/^Plan the release/);
     expect(await page.evaluate(() => (window as unknown as { pendingGraphFrames: () => number }).pendingGraphFrames())).toBeGreaterThan(0);
     await page.keyboard.press(reverse ? 'Shift+Tab' : 'Tab');
+    if (!reverse) await expect(next).toBeFocused();
     await expect.poll(() => frame.evaluate((el) => el.contains(document.activeElement))).toBe(false);
     await flushAnimationFrames(page);
     await flushAnimationFrames(page);

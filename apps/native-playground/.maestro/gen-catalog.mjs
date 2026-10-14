@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const ALL = JSON.parse(readFileSync(join(here, '../catalog/meta.json'), 'utf8'));
 // Components that are taller than the first screen under the pickers have their own screen (catalog/screens.json) and their own
-// flow (.maestro/viewers.yaml), so the 44 short ones keep every picker and header text on one screen.
+// flow (.maestro/viewers.yaml). The picker list and selected case can also require scrolling on a phone.
 const OWN_SCREEN = new Set(Object.values(JSON.parse(readFileSync(join(here, '../catalog/screens.json'), 'utf8'))).flat());
 const META = Object.fromEntries(Object.entries(ALL).filter(([name]) => !OWN_SCREEN.has(name)));
 // The theme button cycles observatory > atelier > terminal, the mode button dark > light. Visit order keeps the taps few.
@@ -27,23 +27,47 @@ const q = (s) => JSON.stringify(s);
 const rx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const out = ['appId: com.moabualruz.riceuiplayground', '---', '- launchApp:', '    clearState: true', '- assertVisible: "Rice UI native catalog"'];
+const scrollTo = (selector, direction) => out.push('- scrollUntilVisible:', `    element: ${q(selector)}`, `    direction: ${direction}`, '    timeout: 20000');
 for (const { theme, mode, tap } of COMBOS) {
+  scrollTo('Rice UI native catalog', 'UP');
   for (const t of tap) out.push(`- tapOn: ${q(`${t}: .*`)}`);
   out.push(`- assertVisible: ${q(`Theme: ${theme}`)}`, `- assertVisible: ${q(`Mode: ${mode}`)}`);
   for (const [component, cases] of Object.entries(META)) {
+    scrollTo('Rice UI native catalog', 'UP');
+    scrollTo(`^${component}$`, 'DOWN');
     out.push(`- tapOn: ${q(`^${component}$`)}`);
     for (const [index, [name, meta]] of Object.entries(cases).entries()) {
       // Selecting a component selects its first case (the Dialog case opens at once and covers the pickers).
-      if (index > 0) out.push(`- tapOn: ${q(`case ${name}`)}`);
+      if (index > 0) {
+        scrollTo(`case ${name}`, 'UP');
+        out.push(`- tapOn: ${q(`case ${name}`)}`);
+      }
       // A dialog covers the page and hides the header texts from the accessibility tree, so its checks run first and the
       // header texts after it is closed.
-      const header = [`- assertVisible: ${q(`Component: ${component}`)}`, `- assertVisible: ${q(`Case: ${name}`)}`];
-      if (component !== 'Dialog') out.push(...header);
-      for (const text of meta.expect ?? []) out.push(`- assertVisible: ${q(`(?i).*${rx(text)}.*`)}`);
-      for (const label of meta.labels ?? []) out.push(`- assertVisible: ${q(`.*${rx(label)}.*`)}`);
+      const header = () => {
+        for (const selector of [`Component: ${component}`, `Case: ${name}`]) {
+          scrollTo(selector, 'DOWN');
+          out.push(`- assertVisible: ${q(selector)}`);
+        }
+      };
+      if (component !== 'Dialog') {
+        header();
+      }
+      // ConfigForm has its own scroll view: read its first field before scrolling to the pending changes below it.
+      const expected = component === 'ConfigForm' ? [meta.expect.at(-1), ...meta.expect.slice(0, -1)] : (meta.expect ?? []);
+      for (const selector of [...expected.map((text) => `(?i).*${rx(text)}.*`), ...(meta.labels ?? []).map((label) => `.*${rx(label)}.*`)]) {
+        if (component !== 'Dialog') {
+          scrollTo(`Component: ${component}`, 'UP');
+          scrollTo(selector, 'DOWN');
+        }
+        out.push(`- assertVisible: ${q(selector)}`);
+      }
       const key = mode === 'dark' && VISUAL.includes(component) && Object.keys(cases)[0] === name;
       out.push(`- takeScreenshot: ${key ? `key-${theme}-${component}` : `all-${theme}-${mode}-${component}-${name}`}`);
-      if (component === 'Dialog') out.push('- tapOn: "Cancel"', `- assertNotVisible: ${q(meta.expect[0])}`, ...header);
+      if (component === 'Dialog') {
+        out.push('- tapOn: "Cancel"', `- assertNotVisible: ${q(meta.expect[0])}`);
+        header();
+      }
     }
   }
 }

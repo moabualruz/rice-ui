@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openStory } from './catalog';
+import { afterStory, openStory } from './catalog';
 
 // Keyboard and reading specs for the charts in a real Chromium (ticket rice-ui-v1/20): the plot is one tab stop with arrow
 // stepping, every step is named with its values, the table toggle swaps the drawing for a table, unknown readings read as
@@ -8,6 +8,7 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 test('LineChart: Tab reaches one step, arrows and Home and End move, each step is read with its values, and the toggle shows the table', async ({ page }) => {
   await openStory(page, 'charts-linechart--default');
+  const next = await afterStory(page);
   const figure = page.getByRole('figure', { name: 'Runs per day' });
   await expect(figure).toContainText('Runs per day: 2 series, 7 points.');
   const steps = figure.getByRole('img', { name: /: Builds / });
@@ -24,6 +25,7 @@ test('LineChart: Tab reaches one step, arrows and Home and End move, each step i
   await expect(steps.first()).toBeFocused();
   // One tab stop: Tab leaves the plot.
   await page.keyboard.press('Tab');
+  await expect(next).toBeFocused();
   expect(await figure.evaluate((el) => el.querySelector('svg')?.contains(document.activeElement))).toBe(false);
   await page.getByRole('button', { name: 'View as table' }).click();
   const table = figure.getByRole('table', { name: 'Runs per day, data table' });

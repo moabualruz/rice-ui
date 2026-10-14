@@ -3,6 +3,8 @@
 #   IOS_UDID   required, a booted simulator; the playground Release build must be installed
 #   APP_ID     default com.moabualruz.riceuiplayground
 #   CONTENT_SIZE  optional simctl content size (for example accessibility-extra-extra-extra-large)
+#   CATALOG_SCENE optional catalog | viewers | graph | federation, matching the installed build
+#   CATALOG_COMPONENTS optional comma-separated subset for a focused audit; the receipt retains that scope
 #   OUT_DIR    default docs/prototype-evidence/a11y
 # Exit status is xcodebuild's: non-zero when the audit reports issues.
 set -euo pipefail
@@ -10,25 +12,76 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${IOS_UDID:?set IOS_UDID to a booted simulator}"
 OUT_DIR="${OUT_DIR:-$here/../../../docs/prototype-evidence/a11y}"
 mkdir -p "$OUT_DIR"
-work="$(mktemp -d "${TMPDIR:-/tmp}/rice-ui-audit.XXXXXX")"
-trap 'rm -rf "$work"' EXIT
+audit_pid=""
+audit_birth=""
+stop_audit() {
+  [ -n "$audit_pid" ] || return 0
+  if [ "$(ps -p "$audit_pid" -o lstart= 2>/dev/null || true)" = "$audit_birth" ]; then
+    kill "$audit_pid" 2>/dev/null || true
+    for _ in $(seq 1 20); do
+      kill -0 "$audit_pid" 2>/dev/null || break
+      sleep 0.1
+    done
+    if [ "$(ps -p "$audit_pid" -o lstart= 2>/dev/null || true)" = "$audit_birth" ]; then
+      kill -KILL "$audit_pid" 2>/dev/null || true
+    fi
+  fi
+  wait "$audit_pid" 2>/dev/null || true
+}
+trap stop_audit EXIT
+cases="[]"
+if [ -n "${CATALOG_SCENE:-}" ]; then
+  cases="$(node --input-type=module - "$here/../catalog" "$CATALOG_SCENE" "${CATALOG_COMPONENTS:-}" <<'NODE'
+import fs from 'node:fs';
+const [root, scene, subset] = process.argv.slice(2);
+const meta = JSON.parse(fs.readFileSync(`${root}/meta.json`));
+const screens = JSON.parse(fs.readFileSync(`${root}/screens.json`));
+if (scene !== 'catalog' && !(scene in screens)) throw new Error('invalid catalog scene');
+const own = new Set(Object.values(screens).flat());
+const allowed = scene === 'catalog' ? Object.keys(meta).filter(name => !own.has(name)) : screens[scene];
+const selected = subset ? subset.split(',') : allowed;
+if (!selected.length || new Set(selected).size !== selected.length || selected.some(name => !allowed.includes(name))) throw new Error('invalid component subset');
+const cases = selected.flatMap(component => Object.entries(meta[component]).map(([name, entry]) => {
+  const expected = component === 'ConfigForm' ? [entry.expect.at(-1), ...entry.expect.slice(0, -1)] : (entry.expect ?? []);
+  return {component, name, expected: [...expected, ...(entry.labels ?? [])]};
+}));
+if (cases.some(item => !item.expected.length || item.expected.some(text => typeof text !== 'string' || !text))) throw new Error('invalid catalog expectations');
+process.stdout.write(JSON.stringify(cases));
+NODE
+  )"
+fi
+label="${CONTENT_SIZE:-default}"
+audit_log="$OUT_DIR/ios-audit-$label-xcodebuild.log"
+[ ! -e "$audit_log" ] || { echo "refusing to replace retained audit output" >&2; exit 2; }
+printf '%s\n' "$cases" >"$OUT_DIR/ios-audit-$label-cases.json"
 # VoiceOver changes how XCTest touches are handled; the audit runs with it off
 xcrun simctl spawn "$IOS_UDID" defaults write com.apple.Accessibility VoiceOverTouchEnabled -bool false
-label="${CONTENT_SIZE:-default}"
 [ -n "${CONTENT_SIZE:-}" ] && xcrun simctl ui "$IOS_UDID" content_size "$CONTENT_SIZE"
 set +e
 TEST_RUNNER_AUDIT_LABEL="$label" TEST_RUNNER_APP_ID="${APP_ID:-com.moabualruz.riceuiplayground}" \
+  TEST_RUNNER_CATALOG_SCENE="${CATALOG_SCENE:-}" TEST_RUNNER_CATALOG_CASES="$cases" \
   xcodebuild test -project "$here/ios-audit/RiceUIAudit.xcodeproj" -scheme AuditTests \
-  -destination "platform=iOS Simulator,id=$IOS_UDID" -derivedDataPath "${DERIVED_DATA:-${XDG_CACHE_HOME:-$HOME/.cache}/rice-ui-audit-dd}" >"$work/xcodebuild.log" 2>&1
+  -test-timeouts-enabled YES -default-test-execution-time-allowance 1800 -maximum-test-execution-time-allowance 1800 \
+  -destination "platform=iOS Simulator,id=$IOS_UDID" -derivedDataPath "${DERIVED_DATA:-${XDG_CACHE_HOME:-$HOME/.cache}/rice-ui-audit-dd}" >"$audit_log" 2>&1 &
+audit_pid=$!
+audit_birth="$(ps -p "$audit_pid" -o lstart= 2>/dev/null || true)"
+printf 'owned-audit-pid\t%s\nbirth\t%s\ndevice\t%s\n' "$audit_pid" "$audit_birth" "$IOS_UDID"
+wait "$audit_pid"
 status=$?
+stop_audit
 set -e
+if [ -z "$audit_birth" ] && [ "$status" -eq 0 ]; then
+  echo "could not bind the owned audit process" >&2
+  status=1
+fi
 [ -n "${CONTENT_SIZE:-}" ] && xcrun simctl ui "$IOS_UDID" content_size large
 {
   echo "xcodebuild-exit	$status"
   echo "xcode	$(xcodebuild -version | paste -sd' ' -)"
-  { grep -E 'AUDIT-SUMMARY' "$work/xcodebuild.log" || true; } | sort -u
-  { grep -E 'error: .*AUDIT setting=' "$work/xcodebuild.log" || true; } | sed -E 's/^.*failed - //' | sort | uniq -c
-  { grep -E 'Executed [0-9]+ tests' "$work/xcodebuild.log" || grep -E 'error:' "$work/xcodebuild.log" | head -5; } | tail -1
+  { grep -E 'AUDIT-SUMMARY|AUDIT-CATALOG' "$audit_log" || true; } | sort -u
+  { grep -E 'error: .*AUDIT setting=' "$audit_log" || true; } | sed -E 's/^.*failed - //' | sort | uniq -c
+  { grep -E 'Executed [0-9]+ tests' "$audit_log" || grep -E 'error:' "$audit_log" | head -5; } | tail -1
 } >"$OUT_DIR/ios-audit-$label.txt"
+printf 'owned-audit-pid\t%s\nbirth\t%s\ndevice\t%s\ncatalog-scene\t%s\n' "$audit_pid" "$audit_birth" "$IOS_UDID" "${CATALOG_SCENE:-original-playground}" >>"$OUT_DIR/ios-audit-$label.txt"
 cat "$OUT_DIR/ios-audit-$label.txt"
 exit "$status"

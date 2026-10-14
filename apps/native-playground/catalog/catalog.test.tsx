@@ -1,7 +1,8 @@
 import { ThemeProvider } from '@moabualruz/rice-ui-native';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import manifest from '../../../packages/web/src/manifest/components.json';
-
+import { Catalog } from './Catalog';
 import { CASES } from './cases';
 import { catalogProblems, type ManifestEntry, nativeComponents } from './coverage';
 import META from './meta.json';
@@ -9,6 +10,16 @@ import META from './meta.json';
 const entries = manifest.components as ManifestEntry[];
 const THEMES = ['observatory', 'atelier', 'terminal'] as const;
 const MODES = ['dark', 'light'] as const;
+
+test('selecting a catalog component opens the first case specified by its generated Maestro contract', async () => {
+  await render(
+    <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
+      <Catalog />
+    </SafeAreaProvider>,
+  );
+  await fireEvent.press(screen.getByText('LineChart'));
+  expect(screen.getByText('Case: line')).toBeTruthy();
+});
 
 test('every native component of the manifest has catalog cases with renderers and expected texts, and nothing else is in the catalog', () => {
   expect(catalogProblems(entries, META, CASES)).toEqual([]);

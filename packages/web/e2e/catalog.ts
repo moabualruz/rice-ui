@@ -1,6 +1,6 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { type APIRequestContext, type Page, test } from '@playwright/test';
+import { type APIRequestContext, type Page, type Request, type Response, test } from '@playwright/test';
 
 // Shared helpers of the catalog gate. Stories are read from Storybook's index.json, never from a hand list, so
 // a new story is covered with no spec edit.
@@ -28,14 +28,84 @@ export async function stories(request: APIRequestContext, { negative = false }: 
 
 export async function openStory(page: Page, id: string, theme: string = THEMES[0], mode: string = MODES[0]) {
   await test.step(`open ${id} [${theme} ${mode}]`, async () => {
-    const response = await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { timeout: 30_000 });
-    if (!response?.ok()) throw new Error(`Story ${id} failed with HTTP ${response?.status() ?? 'no-response'}`);
-    await page.waitForSelector('body.sb-show-main', { timeout: 30_000 });
-    await page.waitForLoadState('networkidle', { timeout: 15_000 });
-    await page
-      .locator('html')
-      .and(page.locator(`[data-theme="${theme}"][data-mode="${mode}"]`))
-      .waitFor({ state: 'attached', timeout: 15_000 });
+    const pending = new Map<Request, string>();
+    const httpErrors: { path: string; status: number }[] = [];
+    const pageErrors: string[] = [];
+    const failures: { path: string; code: string }[] = [];
+    const path = (url: string) => {
+      try {
+        return new URL(url).pathname;
+      } catch {
+        return 'non-http-request';
+      }
+    };
+    const requested = (request: Request) => pending.set(request, path(request.url()));
+    const finished = (request: Request) => pending.delete(request);
+    const failed = (request: Request) => {
+      pending.delete(request);
+      failures.push({ path: path(request.url()), code: request.failure()?.errorText.match(/(?:ERR|NS_ERROR)_[A-Z_]+/)?.[0] ?? 'request-failed' });
+      if (failures.length > 8) failures.shift();
+    };
+    const responded = (response: Response) => {
+      if (response.status() >= 400) {
+        httpErrors.push({ path: path(response.url()), status: response.status() });
+        if (httpErrors.length > 8) httpErrors.shift();
+      }
+    };
+    const errored = (error: Error) => {
+      pageErrors.push(error.name);
+      if (pageErrors.length > 8) pageErrors.shift();
+    };
+    page.on('request', requested);
+    page.on('requestfinished', finished);
+    page.on('requestfailed', failed);
+    page.on('response', responded);
+    page.on('pageerror', errored);
+    const started = performance.now();
+    let phase = 'navigation';
+    let status: number | null = null;
+    try {
+      const response = await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { timeout: 30_000 });
+      status = response?.status() ?? null;
+      if (!response?.ok()) throw new Error(`Story ${id} failed with HTTP ${status ?? 'no-response'}`);
+      phase = 'story-visible';
+      await page.waitForSelector('body.sb-show-main', { timeout: 30_000 });
+      phase = 'network-idle';
+      await page.waitForLoadState('networkidle', { timeout: 15_000 });
+      phase = 'theme';
+      await page
+        .locator('html')
+        .and(page.locator(`[data-theme="${theme}"][data-mode="${mode}"]`))
+        .waitFor({ state: 'attached', timeout: 15_000 });
+    } catch (error) {
+      const bodyClass = await page
+        .locator('body')
+        .getAttribute('class', { timeout: 500 })
+        .catch(() => null);
+      console.error(
+        'STORY_SETUP_FAILURE',
+        JSON.stringify({
+          id,
+          theme,
+          mode,
+          phase,
+          status,
+          elapsedMs: Math.round(performance.now() - started),
+          bodyClass,
+          pending: [...pending.values()].slice(0, 8),
+          httpErrors,
+          pageErrors,
+          failures,
+        }),
+      );
+      throw error;
+    } finally {
+      page.off('request', requested);
+      page.off('requestfinished', finished);
+      page.off('requestfailed', failed);
+      page.off('response', responded);
+      page.off('pageerror', errored);
+    }
   });
 }
 

@@ -96,6 +96,7 @@ const s = stylex.create({
   tdCompact: { paddingBlock: t.sp2 },
   tdFocus: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '-2px', outlineColor: t.focus },
   select: { width: '44px', textAlign: 'center' },
+  selectControl: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '24px', minHeight: '24px' },
   row: { outlineStyle: 'none', backgroundColor: 'transparent' },
   rowHovered: { backgroundColor: t.surface },
   rowSelected: { backgroundColor: t.accentSoft },
@@ -138,7 +139,7 @@ const s = stylex.create({
 
 function SelectBox() {
   return (
-    <Checkbox slot="selection" className={stylex.props(s.select).className ?? ''}>
+    <Checkbox slot="selection" className={stylex.props(s.selectControl).className ?? ''}>
       {({ isSelected, isIndeterminate, isFocusVisible }) => (
         <span {...stylex.props(s.box, (isSelected || isIndeterminate) && s.boxOn, isFocusVisible && s.boxFocus)}>
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

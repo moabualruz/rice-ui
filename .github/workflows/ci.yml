@@ -90,6 +90,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         include:
           - { shard: 1, total: 4 }
@@ -157,7 +158,9 @@ jobs:
     needs: changes
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
     runs-on: [self-hosted, linux, x64, generic]
-    timeout-minutes: 15
+    # The previous 15-minute job expired in npm ci before the negative control ran.
+    # This is a bounded setup allowance; the control's Playwright limits stay unchanged.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Prepare Node 24 and install
@@ -206,6 +209,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         include:
           - { engine: firefox, shard: 1, total: 5 }
@@ -338,7 +342,9 @@ jobs:
     needs: changes
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.pack == 'true'
     runs-on: [self-hosted, linux, x64, generic]
-    timeout-minutes: 40
+    # The prior run completed adoption but reached Tauri only at minute 39 after installs.
+    # Allow native compilation within a bounded job; fixture acceptance limits are unchanged.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

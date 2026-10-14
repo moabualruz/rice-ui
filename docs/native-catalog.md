@@ -68,3 +68,38 @@ Run in a throwaway clone of the repository at 0f11b68, never in the working tree
   `android/app/build/generated/assets` when switching screens (see AGENTS.md).
 
 iPad layout is ticket 23 and screen-reader runs are ticket 01 (this catalog is also the surface those harnesses can use).
+
+## Current catalog qualification tooling
+
+The original results above apply to the five-component prototype. The current manifest has 51 native
+components and 79 cases; the default catalog holds 44 components and 66 cases, with viewers, graph
+and federation in their named screens. The picker now takes case order from `catalog/meta.json`,
+matching the generated Maestro contract even when renderer declaration order differs. The flow
+scrolls to picker, component, case and expected content individually, including nested ConfigForm
+field-before-pending-change order; it retains every expected visibility assertion.
+
+For retained qualification, use Node 24 on macOS/Linux:
+
+```sh
+node apps/native-playground/.maestro/run-flow.mjs DEVICE FLOW OUT_DIR
+```
+
+The runner refuses to overwrite a retained run, records Maestro PID/PGID/birth before waiting,
+retains raw native artifacts and reaps only recorded owned process-group members. Its default
+whole-flow deadline is 2700 seconds, set by `MAESTRO_DEADLINE_SECONDS`. It reuses the installed driver
+unless `MAESTRO_REINSTALL_DRIVER=1` requests the supported device-scoped reinstall after a diagnosed
+setup failure. This does not erase a simulator/emulator or change another device.
+
+`a11y/ios-audit.sh` retains actual XCUITest audit output and the decoded case list. Set
+`CATALOG_SCENE=catalog|viewers|graph|federation` to match the installed Release scene; an optional
+`CATALOG_COMPONENTS` subset gives focused evidence only. Omitting the scene retains the original
+main/dialog audits. Catalog mode audits visible viewports for each case expectation, reports the
+expected and audited case counts, and fails on an unreachable fixture or unclassified audit issue.
+The historical behind-modal element-less exception remains restricted to Dialog. Audit-only
+evidence is separate from VoiceOver cursor labels and actual spoken screen-reader output.
+
+Current runtime acceptance is still required for every claimed component/platform. New harness
+source, type checks and passing historical records do not close those cells. The failed current
+catalog setup attempts and corrected prerequisites are retained in external archive
+`ui-takeover-787e3ed7/native-current/`, including original viewport, case-order and native driver
+HTTP bind failures.

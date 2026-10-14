@@ -8,13 +8,29 @@ import XCTest
 final class AuditTests: XCTestCase {
   private var app: XCUIApplication!
   private let label = ProcessInfo.processInfo.environment["AUDIT_LABEL"] ?? "default"
+  private let scene = ProcessInfo.processInfo.environment["CATALOG_SCENE"] ?? ""
+
+  private struct CatalogCase: Decodable {
+    let component: String
+    let name: String
+    let expected: [String]
+  }
+
+  private enum CatalogSetupError: Error {
+    case invalidCases
+    case unreachable(String)
+  }
 
   override func setUpWithError() throws {
     continueAfterFailure = true
     let id = ProcessInfo.processInfo.environment["APP_ID"] ?? "com.moabualruz.riceuiplayground"
     app = XCUIApplication(bundleIdentifier: id)
     app.launch()
-    XCTAssertTrue(app.staticTexts["Rice UI playground"].waitForExistence(timeout: 20), "playground did not render")
+    let title = scene.isEmpty ? "Rice UI playground" : "Rice UI native \(scene)"
+    guard app.staticTexts[title].waitForExistence(timeout: 20) else {
+      XCTFail("intended playground scene did not render")
+      throw CatalogSetupError.unreachable(title)
+    }
   }
 
   // behindModal: with the dialog open, the playground screen is still drawn (dimmed) behind the scrim and is hidden from
@@ -38,11 +54,69 @@ final class AuditTests: XCTestCase {
     print("AUDIT-SUMMARY setting=\(self.label) screen=\(screen) issues=\(count) behindModalElementless=\(expected)")
   }
 
-  func testMainScreen() throws { try audit("main") }
+  func testMainScreen() throws {
+    guard scene.isEmpty else { throw XCTSkip("catalog cases have their own audit") }
+    try audit("main")
+  }
 
   func testDialogOpen() throws {
+    guard scene.isEmpty else { throw XCTSkip("catalog cases have their own audit") }
     app.buttons["Open dialog"].tap()
     XCTAssertTrue(app.staticTexts["Delete the item"].waitForExistence(timeout: 10), "dialog did not open")
     try audit("dialog", behindModal: true)
+  }
+
+  private func scrollTo(_ element: XCUIElement, up: Bool) throws {
+    for _ in 0..<20 {
+      if element.exists && element.isHittable { return }
+      if up { app.swipeDown() } else { app.swipeUp() }
+    }
+    XCTFail("catalog element is unreachable: \(element.label)")
+    throw CatalogSetupError.unreachable(element.label)
+  }
+
+  func testCatalogCases() throws {
+    guard !scene.isEmpty else { throw XCTSkip("original playground has its own audits") }
+    guard ["catalog", "viewers", "graph", "federation"].contains(scene),
+          let data = ProcessInfo.processInfo.environment["CATALOG_CASES"]?.data(using: .utf8) else {
+      throw CatalogSetupError.invalidCases
+    }
+    let cases = try JSONDecoder().decode([CatalogCase].self, from: data)
+    guard !cases.isEmpty && cases.allSatisfy({ !$0.component.isEmpty && !$0.name.isEmpty && !$0.expected.isEmpty }) else {
+      throw CatalogSetupError.invalidCases
+    }
+    var selected = ""
+    var audited = 0
+    for item in cases {
+      if item.component != selected {
+        try scrollTo(app.staticTexts["Rice UI native \(scene)"].firstMatch, up: true)
+        let picker = app.buttons[item.component].firstMatch
+        try scrollTo(picker, up: false)
+        picker.tap()
+        selected = item.component
+      } else {
+        let picker = app.buttons["case \(item.name)"].firstMatch
+        try scrollTo(picker, up: true)
+        picker.tap()
+      }
+      let modal = item.component == "Dialog"
+      if !modal {
+        try scrollTo(app.staticTexts["Component: \(item.component)"].firstMatch, up: false)
+        try scrollTo(app.staticTexts["Case: \(item.name)"].firstMatch, up: false)
+      }
+      for (index, expected) in item.expected.enumerated() {
+        if !modal {
+          try scrollTo(app.staticTexts["Component: \(item.component)"].firstMatch, up: true)
+        }
+        let element = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", expected)).firstMatch
+        try scrollTo(element, up: false)
+        XCTAssertTrue(element.isHittable, "intended case content did not render")
+        try audit("\(scene)/\(item.component)/\(item.name)/viewport-\(index)", behindModal: modal)
+      }
+      audited += 1
+      if modal { app.buttons["Cancel"].tap() }
+    }
+    XCTAssertEqual(audited, cases.count)
+    print("AUDIT-CATALOG scene=\(scene) expectedCases=\(cases.count) auditedCases=\(audited)")
   }
 }

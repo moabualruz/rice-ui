@@ -20,7 +20,25 @@ set -euo pipefail
 : "${IOS_UDID:?set IOS_UDID to a booted simulator}"
 APP_ID="${APP_ID:-com.moabualruz.riceuiplayground}"
 work="$(mktemp -d "${TMPDIR:-/tmp}/rice-ui-vo.XXXXXX")"
-trap 'rm -rf "$work"; pkill -f "log stream --level debug --style compact --predicate process == \"vot\"" 2>/dev/null || true' EXIT
+log_pid=""
+log_birth=""
+stop_log() {
+  [ -n "$log_pid" ] || return 0
+  if [ "$(ps -p "$log_pid" -o lstart= 2>/dev/null || true)" = "$log_birth" ]; then
+    kill "$log_pid" 2>/dev/null || true
+    for _ in $(seq 1 20); do
+      kill -0 "$log_pid" 2>/dev/null || break
+      sleep 0.1
+    done
+    if [ "$(ps -p "$log_pid" -o lstart= 2>/dev/null || true)" = "$log_birth" ]; then
+      kill -KILL "$log_pid" 2>/dev/null || true
+    fi
+  fi
+  wait "$log_pid" 2>/dev/null || true
+  log_pid=""
+  log_birth=""
+}
+trap 'stop_log; rm -rf "$work"' EXIT
 sim() { xcrun simctl spawn "$IOS_UDID" "$@"; }
 
 vo_on() {
@@ -43,13 +61,24 @@ swipe_left() { printf -- '- swipe:\n    start: "80%%,70%%"\n    end: "20%%,70%%"
 
 # run_observed FLOW OUT : run a Maestro flow while recording the VoiceOver cursor targets as TSV
 run_observed() {
-  local flow=$1 out=$2
+  local flow=$1 out=$2 status=0
   xcrun simctl spawn "$IOS_UDID" log stream --level debug --style compact --predicate 'process == "vot"' >"$work/vot.log" 2>&1 &
+  log_pid=$!
+  log_birth="$(ps -p "$log_pid" -o lstart= 2>/dev/null || true)"
+  if [ -z "$log_birth" ]; then
+    cp "$work/vot.log" "${out%.tsv}-vot.log"
+    echo "Could not bind the owned log process" >&2
+    return 1
+  fi
+  printf 'owned-log-pid\t%s\nbirth\t%s\ndevice\t%s\n' "$log_pid" "$log_birth" "$IOS_UDID"
   sleep 2
-  maestro --device "$IOS_UDID" test "$flow" >"$work/maestro.log" 2>&1 || { echo "maestro failed:"; tail -5 "$work/maestro.log"; }
+  maestro --device "$IOS_UDID" test "$flow" >"$work/maestro.log" 2>&1 || status=$?
   sleep 3
-  pkill -f "log stream --level debug --style compact --predicate process == \"vot\"" || true
+  stop_log
   sed -nE 's/^[0-9-]+ ([0-9:.]+) .*Proposing current element: VOTElement 0x[0-9a-f]+ \{ <AXUIElement: 0x[0-9a-f]+> \} (.*) \{\{([0-9.]+), ([0-9.]+)\}, \{([0-9.]+), ([0-9.]+)\}\} (.*)$/\1\t\2\t\3,\4,\5,\6\t\7/p' "$work/vot.log" >"$out"
+  cp "$work/vot.log" "${out%.tsv}-vot.log"
+  cp "$work/maestro.log" "${out%.tsv}-maestro.log"
+  return "$status"
 }
 
 # tree OUT : accessibility labels in tree order with bounds, from the Maestro hierarchy (VoiceOver off)

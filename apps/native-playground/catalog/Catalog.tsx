@@ -6,6 +6,7 @@ import manifest from '../../../packages/web/src/manifest/components.json';
 
 import { CASES } from './cases';
 import { nativeComponents } from './coverage';
+import META from './meta.json';
 import screens from './screens.json';
 
 // The owned native catalog (ticket rice-ui-v1/11, fallback B): lists the native components from the component manifest
@@ -17,6 +18,7 @@ const NATIVE = nativeComponents(manifest.components as Parameters<typeof nativeC
 const OWN_SCREEN = new Set(Object.values(screens).flat());
 // The catalog lists the short components; the ones in screens.json have a screen of their own (the same Catalog over a list).
 const DEFAULT_COMPONENTS = NATIVE.filter((name) => !OWN_SCREEN.has(name));
+const caseNames = (name: string) => Object.keys(META[name as keyof typeof META] ?? {});
 
 function Body({
   theme,
@@ -35,8 +37,8 @@ function Body({
 }) {
   const t = useTheme();
   const [component, setComponent] = useState(components[0] as string);
-  const [caseName, setCaseName] = useState(Object.keys(CASES[components[0] as string] ?? {})[0] as string);
-  const cases = Object.keys(CASES[component] ?? {});
+  const [caseName, setCaseName] = useState(caseNames(components[0] as string)[0] as string);
+  const cases = caseNames(component);
   const render = CASES[component]?.[caseName];
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
@@ -55,7 +57,7 @@ function Body({
               variant={name === component ? 'primary' : 'default'}
               onPress={() => {
                 setComponent(name);
-                setCaseName(Object.keys(CASES[name] ?? {})[0] as string);
+                setCaseName(caseNames(name)[0] as string);
               }}
             >
               {name}
