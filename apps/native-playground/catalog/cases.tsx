@@ -715,16 +715,8 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     ),
   },
   LogViewer: {
-    default: () => (
-      <View style={{ height: 480 }}>
-        <LogViewer label="Build log, job 4471" lines={LOG_LINES} defaultFollow={false} height={260} />
-      </View>
-    ),
-    hostile: () => (
-      <View style={{ height: 480 }}>
-        <LogViewer label="Hostile log" lines={HOSTILE_LINES} defaultFollow={false} height={260} />
-      </View>
-    ),
+    default: () => <LogViewer label="Build log, job 4471" lines={LOG_LINES} defaultFollow={false} height={260} />,
+    hostile: () => <LogViewer label="Hostile log" lines={HOSTILE_LINES} defaultFollow={false} height={260} />,
   },
   Timeline: {
     default: () => (

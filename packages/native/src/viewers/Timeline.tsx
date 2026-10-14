@@ -96,7 +96,12 @@ export function Timeline({ label, events, timeZone, order, onOpen, limit = 100, 
           const e = entry.event;
           return (
             <View {...hide} style={{ borderStartColor: t.border, borderStartWidth: 2, paddingStart: t.sp5, paddingVertical: t.sp4, gap: t.sp3 }} testID={`timeline-event-${e.id}`}>
-              <View accessible accessibilityLabel={describeEntry(entry, l, timeZone) + (e.status ? `, ${neutralize(e.status)}` : '')} style={{ gap: t.sp2 }}>
+              <View
+                accessible
+                accessibilityRole="text"
+                accessibilityLabel={describeEntry(entry, l, timeZone) + (e.status ? `, ${neutralize(e.status)}` : '')}
+                style={{ gap: t.sp2 }}
+              >
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: t.sp4 }}>
                   <Text style={{ color: t.fg2, fontSize: t.fs1, fontVariant: ['tabular-nums'] }}>{entry.ms === undefined ? l.unknownTime : clockTime(entry.ms, timeZone)}</Text>
                   <Text style={{ color: t.fg, fontSize: t.fs2, fontWeight: '600', flexShrink: 1 }}>{neutralize(e.title)}</Text>

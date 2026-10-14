@@ -104,6 +104,114 @@
         "docs/prototype-evidence/platform-matrix/linux-arm64-launch-and-axe.log": "27d931cb586708a7ecf7dc5f9498b6dc6d3ee715467a080d1d802434d9f5d03d",
         "docs/prototype-evidence/platform-matrix/linux-arm64-catalog.png": "a0fb3739c635d401d027b9c0b330e0d305893a750db1198b0bec5e5bcc7db2bd"
       }
+    },
+    {
+      "id": "ios-catalog-graph-federation-audit-0c7aa04",
+      "kind": "audit-only",
+      "sourceHead": "0c7aa04e4c63af4469425f0127b755623f39fff9",
+      "targets": ["MOB-ios-sim"],
+      "components": [
+        "@moabualruz/rice-ui-native:ActionMenu",
+        "@moabualruz/rice-ui-native:Attribution",
+        "@moabualruz/rice-ui-native:Badge",
+        "@moabualruz/rice-ui-native:BarChart",
+        "@moabualruz/rice-ui-native:Button",
+        "@moabualruz/rice-ui-native:Checkbox",
+        "@moabualruz/rice-ui-native:ConfigForm",
+        "@moabualruz/rice-ui-native:ConfirmDialog",
+        "@moabualruz/rice-ui-native:CountText",
+        "@moabualruz/rice-ui-native:DataList",
+        "@moabualruz/rice-ui-native:Dialog",
+        "@moabualruz/rice-ui-native:DownloadAction",
+        "@moabualruz/rice-ui-native:EmptyState",
+        "@moabualruz/rice-ui-native:ErrorState",
+        "@moabualruz/rice-ui-native:EvidencePanel",
+        "@moabualruz/rice-ui-native:FreshnessBadge",
+        "@moabualruz/rice-ui-native:Hint",
+        "@moabualruz/rice-ui-native:Histogram",
+        "@moabualruz/rice-ui-native:IntegrationTile",
+        "@moabualruz/rice-ui-native:LineChart",
+        "@moabualruz/rice-ui-native:LoadMore",
+        "@moabualruz/rice-ui-native:MetricTile",
+        "@moabualruz/rice-ui-native:Notice",
+        "@moabualruz/rice-ui-native:Pagination",
+        "@moabualruz/rice-ui-native:PartialBanner",
+        "@moabualruz/rice-ui-native:RadioGroup",
+        "@moabualruz/rice-ui-native:RatioBar",
+        "@moabualruz/rice-ui-native:RedactedValue",
+        "@moabualruz/rice-ui-native:ScreenContainer",
+        "@moabualruz/rice-ui-native:SearchResults",
+        "@moabualruz/rice-ui-native:SearchScreen",
+        "@moabualruz/rice-ui-native:SecretField",
+        "@moabualruz/rice-ui-native:Select",
+        "@moabualruz/rice-ui-native:Sheet",
+        "@moabualruz/rice-ui-native:Skeleton",
+        "@moabualruz/rice-ui-native:Slider",
+        "@moabualruz/rice-ui-native:StackedRatioBar",
+        "@moabualruz/rice-ui-native:StatusMatrix",
+        "@moabualruz/rice-ui-native:Switch",
+        "@moabualruz/rice-ui-native:TextField",
+        "@moabualruz/rice-ui-native:Wizard",
+        "@moabualruz/rice-ui-native:ExplainTree",
+        "@moabualruz/rice-ui-native:GraphOutline",
+        "@moabualruz/rice-ui-native:ImpactPreview",
+        "@moabualruz/rice-ui-native:FederationPanel"
+      ],
+      "scope": "Actual iPhone17/iOS27 native default-size audit at exact0c7 source: catalog66cases/134viewports, graph5/15, federation3/11, zeroeveryfinding. Separate scene binaries and native cleanup retained. No theme/mode, changed-source, Android, text scaling, Maestro or spoken VoiceOver qualification.",
+      "references": ["docs/prototype-evidence/platform-matrix/native-scoped-0c7aa04.json"],
+      "sha256": {
+        "docs/prototype-evidence/platform-matrix/native-scoped-0c7aa04.json": "0378bd2d638fb3422651eacc722a3be4ee03cb0859d7a3976e231c834cb0656c"
+      }
+    },
+    {
+      "id": "ios-viewers-frozen-correction-0c7aa04",
+      "kind": "audit-only",
+      "sourceHead": "0c7aa04e4c63af4469425f0127b755623f39fff9",
+      "targets": ["MOB-ios-sim"],
+      "components": ["@moabualruz/rice-ui-native:Diff", "@moabualruz/rice-ui-native:LogViewer", "@moabualruz/rice-ui-native:Timeline"],
+      "scope": "Actual iPhone17 viewers audit at0c7 base plus exact five-source WIP delta in portable receipt: original5cases/17viewports/zeroissues. Corrected fixed-height caller, readable localized log line context and read-only Timeline text trait. Strictoriginalassertions/20gestures unchanged. No released-head/fulltheme/Android/spoken claim.",
+      "references": ["docs/prototype-evidence/platform-matrix/native-scoped-0c7aa04.json"],
+      "sha256": {
+        "docs/prototype-evidence/platform-matrix/native-scoped-0c7aa04.json": "0378bd2d638fb3422651eacc722a3be4ee03cb0859d7a3976e231c834cb0656c"
+      }
+    },
+    {
+      "id": "android-talkback-nine-fixtures-0c7aa04",
+      "kind": "screen-reader-focus",
+      "sourceHead": "0c7aa04e4c63af4469425f0127b755623f39fff9",
+      "targets": ["MOB-android-emu"],
+      "components": [
+        "@moabualruz/rice-ui-native:Button",
+        "@moabualruz/rice-ui-native:Checkbox",
+        "@moabualruz/rice-ui-native:Switch",
+        "@moabualruz/rice-ui-native:Dialog",
+        "@moabualruz/rice-ui-native:DataList",
+        "@moabualruz/rice-ui-native:LineChart",
+        "@moabualruz/rice-ui-native:Attribution",
+        "@moabualruz/rice-ui-native:MetricTile"
+      ],
+      "scope": "Actual Pixel7/API36 arm64 TalkBack16 with retained exact0c7 APK: ninefixtures across eightcomponents, named utterances/roles/states at recorded scope, Switch off-to-on action. Five completed family fixtures before DataList setup failure plus separately passing remainder. Chart image role and Dialog focus transition/return not proved; no all-component/current-correction qualification.",
+      "references": ["docs/prototype-evidence/platform-matrix/native-scoped-0c7aa04.json"],
+      "sha256": {
+        "docs/prototype-evidence/platform-matrix/native-scoped-0c7aa04.json": "0378bd2d638fb3422651eacc722a3be4ee03cb0859d7a3976e231c834cb0656c"
+      }
+    },
+    {
+      "id": "macos-arm64-embedded-axe-0c7aa04",
+      "kind": "axe",
+      "sourceHead": "0c7aa04e4c63af4469425f0127b755623f39fff9",
+      "targets": ["DSK-macos-arm64"],
+      "components": ["@moabualruz/rice-ui-web:ActionButton", "@moabualruz/rice-ui-web:Dialog", "@moabualruz/rice-ui-web:DataTable"],
+      "scope": "Native arm64 macOS27 actual Tauri Release/WKWebView at0c7:180 Aria/Docs renders at1280x800,three themes/two modes,zeroeveryaxe severity,tauri://localhost. Source570inputs and owned app absence verified. Not every current story, keyboard or VoiceOver. Intel compatibility user-agent is not executable architecture.",
+      "references": ["docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe-0c7aa04.json", "docs/prototype-evidence/platform-matrix/native-scoped-0c7aa04.json"],
+      "sha256": {
+        "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe-0c7aa04.json": "ba27baa43dab102229828fa8c7712257db39226a0c00fa3ed19bf4a149f639c2",
+        "docs/prototype-evidence/platform-matrix/native-scoped-0c7aa04.json": "0378bd2d638fb3422651eacc722a3be4ee03cb0859d7a3976e231c834cb0656c"
+      },
+      "receipt": {
+        "path": "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe-0c7aa04.json",
+        "format": "embedded-axe"
+      }
     }
   ]
 }

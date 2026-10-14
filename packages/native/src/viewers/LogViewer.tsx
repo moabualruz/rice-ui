@@ -29,6 +29,7 @@ import { isHiddenRow, monoFamily, useViewableRange } from './range.ts';
 // AccessibilityInfo.announceForAccessibility ("12 new lines", at most one per 2 seconds) and only while following.
 
 type Theme = ReturnType<typeof UseTheme>;
+type NativeLogLabels = LogLabels & { newLines: (count: number) => string; line: (number: number, text: string) => string };
 
 const ANNOUNCE_EVERY_MS = 2000;
 
@@ -80,7 +81,7 @@ type RowProps = {
   selected: boolean;
   error: boolean;
   hidden: boolean;
-  labels: LogLabels;
+  labels: NativeLogLabels;
   onAnchor?: (anchor: string) => void;
 };
 
@@ -105,7 +106,7 @@ const Row = memo(function Row({ index, raw, query, maxChars, selected, error, hi
         <Text style={{ color: selected ? t.fg : t.fg2, fontSize: t.fs1, fontFamily: monoFamily }}>{n}</Text>
       </Pressable>
       <Text
-        accessibilityLabel={`${error ? labels.errorPrefix : ''}${parsed.plain}`}
+        accessibilityLabel={labels.line(n, `${error ? labels.errorPrefix : ''}${parsed.plain}`)}
         style={{ flex: 1, color: error && !selected ? t.logStderr : t.fg, fontSize: t.fs1, fontFamily: monoFamily, paddingVertical: 4, paddingEnd: t.sp3 }}
       >
         {spans.map((span, i) => (
@@ -133,7 +134,7 @@ export type LogViewerProps = {
   onAnchor?: (anchor: string) => void;
   isError?: (index: number) => boolean;
   maxLineChars?: number;
-  labels?: Partial<LogLabels & { newLines: (count: number) => string }>;
+  labels?: Partial<NativeLogLabels>;
 };
 
 export function LogViewer({
@@ -154,7 +155,10 @@ export function LogViewer({
   labels,
 }: LogViewerProps) {
   const t = useTheme();
-  const l = useMemo(() => ({ ...defaultLogLabels, newLines: (count: number) => `${count} new lines`, ...labels }), [labels]);
+  const l = useMemo<NativeLogLabels>(
+    () => ({ ...defaultLogLabels, newLines: (count) => `${count} new lines`, line: (number, text) => `Line ${number}: ${text}`, ...labels }),
+    [labels],
+  );
   const list = useRef<FlashListRef<string>>(null);
   const [innerFollow, setInnerFollow] = useState(defaultFollow);
   const following = follow ?? innerFollow;

@@ -106,11 +106,17 @@ describe('Diff', () => {
 describe('LogViewer', () => {
   const lines = ['start', `${E}[31mERROR${E}[0m disk full`, 'ok', 'error again'];
 
-  test('lines are named by their plain text; sequences are not shown; the range is stated', async () => {
+  test('lines are named by their number and plain text; sequences are not shown; the range is stated', async () => {
     await render(<LogViewer label="Build log" lines={lines} defaultFollow={false} />);
-    expect(screen.getByLabelText('ERROR disk full')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Line 2: ERROR disk full')).toBeOnTheScreen();
     expect(screen.queryByText(/\[31m/)).toBeNull();
     expect(screen.getByText(/^Lines 1 to \d+ of 4$/)).toBeOnTheScreen();
+  });
+
+  test('line context labels can be localized without changing escaped visible text', async () => {
+    await render(<LogViewer label="Log" lines={['user\u202eexe.txt']} defaultFollow={false} labels={{ line: (number, text) => `Entry ${number}: ${text}` }} />);
+    expect(screen.getByLabelText('Entry 1: user<U+202E>exe.txt')).toBeOnTheScreen();
+    expect(screen.getByText('user<U+202E>exe.txt')).toBeOnTheScreen();
   });
 
   test('search counts and steps through matches', async () => {
@@ -161,10 +167,10 @@ describe('LogViewer', () => {
     const { rerender } = await render(
       <LogViewer label="Log" lines={['user\u202eexe.txt', 'nul\u0000', `a${E}]0;pwned\u0007b`, 'boom']} defaultFollow={false} isError={(i) => i === 3} />,
     );
-    expect(screen.getByLabelText('user<U+202E>exe.txt')).toBeOnTheScreen();
-    expect(screen.getByLabelText('nul<U+0000>')).toBeOnTheScreen();
-    expect(screen.getByLabelText('ab')).toBeOnTheScreen();
-    expect(screen.getByLabelText('error: boom')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Line 1: user<U+202E>exe.txt')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Line 2: nul<U+0000>')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Line 3: ab')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Line 4: error: boom')).toBeOnTheScreen();
     await rerender(<LogViewer label="Log" lines={[]} />);
     expect(screen.getByText('No log lines yet')).toBeOnTheScreen();
   });
@@ -181,7 +187,7 @@ describe('Timeline', () => {
     await render(<Timeline label="History" events={events} />);
     expect(screen.getAllByRole('heading').map((h) => h.props.children)).toEqual(['2026-10-13', '2026-10-12', 'Time not recorded']);
     expect(screen.getByLabelText('10:05:09, Claimed, by agent-7 (agent), from claims log, active')).toBeOnTheScreen();
-    expect(screen.getByLabelText('time not recorded, Imported without a time')).toBeOnTheScreen();
+    expect(screen.getByRole('text', { name: 'time not recorded, Imported without a time' })).toBeOnTheScreen();
   });
 
   test('a link reports itself and its event', async () => {

@@ -30,25 +30,45 @@ case "$ANDROID_SERIAL" in emulator-*) ;; *) echo "refusing a non-emulator serial
 sx() { echo $(($1 * 32767 / SCREEN_W)); }
 sy() { echo $(($1 * 32767 / SCREEN_H)); }
 
-# touch X1 Y1 X2 Y2 : one finger down at (X1,Y1), moves to (X2,Y2) in 8 steps, up. Pixels.
+touch_active=0
+release_touch() {
+  [ "$touch_active" -eq 1 ] || return 0
+  adb emu event send EV_ABS:ABS_MT_PRESSURE:0 EV_ABS:ABS_MT_TRACKING_ID:-1 EV_KEY:BTN_TOUCH:0 EV_SYN:0:0 >/dev/null
+  touch_active=0
+}
+trap 'release_touch || true' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+touch_down() {
+  touch_active=1
+  adb emu event send EV_ABS:ABS_MT_SLOT:0 "EV_ABS:ABS_MT_TRACKING_ID:$((RANDOM % 60000 + 1))" "EV_ABS:ABS_MT_POSITION_X:$(sx "$1")" "EV_ABS:ABS_MT_POSITION_Y:$(sy "$2")" EV_ABS:ABS_MT_PRESSURE:512 EV_KEY:BTN_TOUCH:1 EV_SYN:0:0 >/dev/null
+}
+
+# Pressure distinguishes contact from hover on the Pixel 7 API 36 touch device.
 touch() {
-  local x1=$1 y1=$2 x2=$3 y2=$4 i x y a
-  a="EV_ABS:ABS_MT_SLOT:0 EV_ABS:ABS_MT_TRACKING_ID:$((RANDOM % 60000 + 1)) EV_ABS:ABS_MT_POSITION_X:$(sx "$x1") EV_ABS:ABS_MT_POSITION_Y:$(sy "$y1") EV_KEY:BTN_TOUCH:1 EV_SYN:0:0"
+  local x1=$1 y1=$2 x2=$3 y2=$4 i x y
+  touch_down "$x1" "$y1"
+  sleep 0.04
   for i in 1 2 3 4 5 6 7 8; do
     x=$((x1 + (x2 - x1) * i / 8)); y=$((y1 + (y2 - y1) * i / 8))
-    a="$a EV_ABS:ABS_MT_POSITION_X:$(sx "$x") EV_ABS:ABS_MT_POSITION_Y:$(sy "$y") EV_SYN:0:0"
+    adb emu event send "EV_ABS:ABS_MT_POSITION_X:$(sx "$x")" "EV_ABS:ABS_MT_POSITION_Y:$(sy "$y")" EV_SYN:0:0 >/dev/null
+    sleep 0.04
   done
-  a="$a EV_ABS:ABS_MT_TRACKING_ID:-1 EV_KEY:BTN_TOUCH:0 EV_SYN:0:0"
-  # shellcheck disable=SC2086
-  adb emu event send $a >/dev/null
+  release_touch
 }
 
 next() { touch 200 $((SCREEN_H * 3 / 4)) 900 $((SCREEN_H * 3 / 4)); }
 prev() { touch 900 $((SCREEN_H * 3 / 4)) 200 $((SCREEN_H * 3 / 4)); }
-double_tap() {
-  touch 540 $((SCREEN_H * 4 / 5)) 540 $((SCREEN_H * 4 / 5)); sleep 0.08
-  touch 540 $((SCREEN_H * 4 / 5)) 540 $((SCREEN_H * 4 / 5))
+focus() { touch "${FOCUS_X:?}" "${FOCUS_Y:?}" "${FOCUS_X:?}" "${FOCUS_Y:?}"; }
+
+tap() {
+  touch_down 540 "$((SCREEN_H * 4 / 5))"
+  sleep 0.04
+  release_touch
 }
+
+double_tap() { tap; sleep 0.08; tap; }
 
 # heard : the utterances TalkBack logged since the last mark, joined with " | "
 heard() {
@@ -100,6 +120,7 @@ case "$cmd" in
   disable) disable ;;
   launch) launch ;;
   heard) heard ;;
+  focus) FOCUS_X="${1:?x}" FOCUS_Y="${2:?y}" step focus focus ;;
   next) step "${1:-next}" next ;;
   prev) step "${1:-prev}" prev ;;
   activate) step "${1:-activate}" double_tap ;;
@@ -107,5 +128,5 @@ case "$cmd" in
     for i in $(seq 1 "${1:?count}"); do step "$i" next; done ;;
   shot) shot "${1:?path}" ;;
   tree) tree ;;
-  *) echo "usage: $0 prepare|disable|launch|next|prev|activate|walk N|shot PATH|tree" >&2; exit 2 ;;
+  *) echo "usage: $0 prepare|disable|launch|focus X Y|next|prev|activate|walk N|shot PATH|tree" >&2; exit 2 ;;
 esac

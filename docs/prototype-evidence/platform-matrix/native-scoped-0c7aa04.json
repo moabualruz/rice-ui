@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-10-14T18:02:21.172Z",
+  "sourceHead": "0c7aa04e4c63af4469425f0127b755623f39fff9",
+  "proofId": "ui-takeover-787e3ed7",
+  "statement": "Observed scoped native evidence only. Independent scene binaries and a frozen uncommitted viewers correction are recorded separately; no full changed-head/theme/mode/text-scaling/Maestro/VoiceOver qualification.",
+  "ios": {
+    "device": "iPhone17 / iOS27 / A4643D56-C12B-4181-9E15-E7A08DA42C47",
+    "contentSize": "large (default iOS category)",
+    "evidenceKind": "audit-only",
+    "audits": [
+      {
+        "scene": "catalog",
+        "sourceHead": "0c7aa04e4c63af4469425f0127b755623f39fff9",
+        "componentNames": [
+          "ActionMenu",
+          "Attribution",
+          "Badge",
+          "BarChart",
+          "Button",
+          "Checkbox",
+          "ConfigForm",
+          "ConfirmDialog",
+          "CountText",
+          "DataList",
+          "Dialog",
+          "DownloadAction",
+          "EmptyState",
+          "ErrorState",
+          "EvidencePanel",
+          "FreshnessBadge",
+          "Hint",
+          "Histogram",
+          "IntegrationTile",
+          "LineChart",
+          "LoadMore",
+          "MetricTile",
+          "Notice",
+          "Pagination",
+          "PartialBanner",
+          "RadioGroup",
+          "RatioBar",
+          "RedactedValue",
+          "ScreenContainer",
+          "SearchResults",
+          "SearchScreen",
+          "SecretField",
+          "Select",
+          "Sheet",
+          "Skeleton",
+          "Slider",
+          "StackedRatioBar",
+          "StatusMatrix",
+          "Switch",
+          "TextField",
+          "Wizard"
+        ],
+        "expectedCases": 66,
+        "auditedCases": 66,
+        "viewports": 134,
+        "issues": 0,
+        "scope": "Full66-case current iPhone catalog audit at default text size; no other scene, theme/mode runtime matrix, Android or spoken qualification",
+        "qualification": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/full-audit-0c7aa04/qualification.json",
+          "sha256": "a9b13f38507e02fde0ea12027a55a93223c4ded0f02142da92b29473dd8aedcc"
+        },
+        "nativeRun": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/full-audit-0c7aa04/run.json",
+          "sha256": "d8eeed9a98713ccad6ede0fc75656cfd6f54cb925d2ccd2e5fab7bcd4ac026b6"
+        },
+        "log": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/full-audit-0c7aa04/xcodebuild.log",
+          "sha256": "903d5e9f7bfd50826ffab8f9548c9ecea9b35d91e4830ffecad4f02ec3a10c5c"
+        },
+        "casesSha256": "03a78e684c6c8a3ae814d0221594152ce0516d4cd40259fbc1a7d1b11d251640",
+        "cleanupVerified": true
+      },
+      {
+        "scene": "graph",
+        "sourceHead": "0c7aa04e4c63af4469425f0127b755623f39fff9",
+        "componentNames": ["ExplainTree", "GraphOutline", "ImpactPreview"],
+        "expectedCases": 5,
+        "auditedCases": 5,
+        "viewports": 15,
+        "issues": 0,
+        "scope": "Five current graph scene cases, default text size, actual native audit only; no theme/mode runtime or spoken claim",
+        "qualification": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/scenes-audit-0c7aa04/graph/qualification.json",
+          "sha256": "583cce02b7bbc8fcad22869c857cc65ef21bdc373d5adbc7bea299632221aa12"
+        },
+        "nativeRun": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/scenes-audit-0c7aa04/graph/run.json",
+          "sha256": "25887363c79bb7c905d5717702f559a85188861b33bfe9ba1ba78ecd8a907edf"
+        },
+        "log": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/scenes-audit-0c7aa04/graph/xcodebuild.log",
+          "sha256": "2d0f1ffcfce5aa389593d1d5722ee9df50f8bc79e2074222762da5d754c41f43"
+        },
+        "casesSha256": "27207a24e5788564ffba0cb6f8a6e642e3c2900b92a081b2068994bc34e0b524",
+        "cleanupVerified": true
+      },
+      {
+        "scene": "federation",
+        "sourceHead": "0c7aa04e4c63af4469425f0127b755623f39fff9",
+        "componentNames": ["FederationPanel"],
+        "expectedCases": 3,
+        "auditedCases": 3,
+        "viewports": 11,
+        "issues": 0,
+        "scope": "Three current federation scene cases, default text size, actual native audit only; no theme/mode runtime or spoken claim",
+        "qualification": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/scenes-audit-0c7aa04/federation/qualification.json",
+          "sha256": "23ef395a90df2e39bb6f7573f2b45b883ab61fc67cceb42b0718116658569b1b"
+        },
+        "nativeRun": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/scenes-audit-0c7aa04/federation/run.json",
+          "sha256": "4a57076766c29001bff4fd425f6bc81165ca2fb2d4e7397dfbe2e0d6646d710a"
+        },
+        "log": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/scenes-audit-0c7aa04/federation/xcodebuild.log",
+          "sha256": "c9b38acdfefbf39204751ea0e1d1edf6b08e0ddd0776b4c6581cbbf23f2a336d"
+        },
+        "casesSha256": "d27d8711dd71a1ce9fdbe84e2fe778473263be4990df3e0cb8c533afd16f7703",
+        "cleanupVerified": true
+      },
+      {
+        "scene": "viewers",
+        "sourceHead": "0c7aa04e4c63af4469425f0127b755623f39fff9",
+        "sourceDelta": {
+          "apps/native-playground/a11y/android-talkback.sh": "2b01528476e70468dc42bae1e5cdcfeacfc9da0623900fbdb1f5e108abd79cd9",
+          "apps/native-playground/catalog/cases.tsx": "34e0254f336d7572e622c8b7e6850c0a795e13443e4afbf49bd0955b214c6f73",
+          "packages/native/src/viewers/LogViewer.tsx": "9fef9d53674b4956ee928faf9c88b47898659d3cb611dcb737929e31944a975c",
+          "packages/native/src/viewers/Timeline.tsx": "ef8e20094a9065694daa57ed5f82b0e1223665c708cee0ae298e249f4051a732",
+          "packages/native/src/viewers/viewers.test.tsx": "db3c141fc5d67c32b3f2c987365ec31264d8e420688f111e1c1d45f96be26c9d"
+        },
+        "componentNames": ["Diff", "LogViewer", "Timeline"],
+        "expectedCases": 5,
+        "auditedCases": 5,
+        "viewports": 17,
+        "issues": 0,
+        "scope": "Fiveactualviewerscases17viewports/defaultlargecontent category, frozenfive-sourceWIPcorrectionon0c7base; no theme/mode/Android/spoken orcurrentreleaseaggregateclaim",
+        "qualification": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/viewers-readable-audit-0c7aa04/qualification.json",
+          "sha256": "b828e81f82d269cae936ed8b0e372664474701ca034888ab45e4ffa17a68f73c"
+        },
+        "nativeRun": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/viewers-readable-audit-0c7aa04/run.json",
+          "sha256": "1b134f79ca307fd64d832d12afded6fc019a4ddd1de86f1af0467a03935c9c3f"
+        },
+        "log": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/viewers-readable-audit-0c7aa04/xcodebuild.log",
+          "sha256": "d5cbe05047e6d8ec5ab9f0ec8f8cc2c3f18e92aefad70236cde457b24fa3a7e7"
+        },
+        "casesSha256": "6280040b3019c2116981f3df254bede5e601fb52196bcc545ec39274f00fb277",
+        "cleanupVerified": true
+      }
+    ]
+  },
+  "android": {
+    "device": "Pixel7 / API36arm64 / rice-ui-p05 / emulator-5558",
+    "apkSha256": "c187b019fac8c7b60f433c019827dbb099d68f6d2b8e6c25af9b2c66b3561522",
+    "talkBackVersion": "16.0.0.738667889",
+    "evidenceKind": "screen-reader-focus",
+    "cases": [
+      {
+        "component": "Button",
+        "name": "default",
+        "expectedSpokenNames": ["Save changes"],
+        "nativeUtterances": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/talkback-families-0c7aa04/Button-default/utterances.tsv",
+          "sha256": "f3cd242e549c39cf012622edb29b5baeca528a8a3fab1b5c2dacd68a87a0f42e"
+        },
+        "scope": "Actual spoken names/traversal, roles and states retained verbatim for qualification"
+      },
+      {
+        "component": "Button",
+        "name": "disabled",
+        "expectedSpokenNames": ["Not available"],
+        "nativeUtterances": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/talkback-families-0c7aa04/Button-disabled/utterances.tsv",
+          "sha256": "e78567d80b5b71b3d4dbec827beeab97fb9ea72292139b12084a206d36b42c18"
+        },
+        "scope": "Actual spoken names/traversal, roles and states retained verbatim for qualification"
+      },
+      {
+        "component": "Checkbox",
+        "name": "states",
+        "expectedSpokenNames": ["Send me a summary", "Notify me", "Some repositories"],
+        "nativeUtterances": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/talkback-families-0c7aa04/Checkbox-states/utterances.tsv",
+          "sha256": "2556cfce4c604035956e1b6e26387be3ddcb4c26a455f43aa940727f4b60b477"
+        },
+        "scope": "Actual spoken names/traversal, roles and states retained verbatim for qualification"
+      },
+      {
+        "component": "Switch",
+        "name": "off",
+        "expectedSpokenNames": ["Require TLS"],
+        "nativeUtterances": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/talkback-remainder-0c7aa04/Switch-off/utterances.tsv",
+          "sha256": "fb12e6cadaa60384f88e6b8e54ef32d504ec94e6741ca6bf15a8821658413071"
+        },
+        "scope": "Actual spoken names/traversal, roles and states retained verbatim for qualification"
+      },
+      {
+        "component": "Dialog",
+        "name": "open",
+        "expectedSpokenNames": ["Delete the item", "This removes the item and its history."],
+        "nativeUtterances": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/talkback-families-0c7aa04/Dialog-open/utterances.tsv",
+          "sha256": "fa9e2d2fc73ce1d662b329cbb1f3fb7090e1d94593388b595fbd054638012cde"
+        },
+        "scope": "Already-open modal traversal, no focus-transition claim"
+      },
+      {
+        "component": "DataList",
+        "name": "sorted",
+        "expectedSpokenNames": ["NAME", "MS", "test"],
+        "nativeUtterances": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/talkback-remainder-0c7aa04/DataList-sorted/utterances.tsv",
+          "sha256": "8c1ae48af2a2f360474adbf2e395d9b138c4418fb18cfe17b8019bce71c95a99"
+        },
+        "scope": "Actual spoken names/traversal, roles and states retained verbatim for qualification"
+      },
+      {
+        "component": "LineChart",
+        "name": "line",
+        "expectedSpokenNames": ["Build time fell from 9 to 3 minutes over 5 days"],
+        "nativeUtterances": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/talkback-remainder-0c7aa04/LineChart-line/utterances.tsv",
+          "sha256": "95afd02b90745d6313b51c3f323156981bbbaad46037eb83ce8c0e64ca0da791"
+        },
+        "scope": "Actual spoken names/traversal, roles and states retained verbatim for qualification"
+      },
+      {
+        "component": "Attribution",
+        "name": "default",
+        "expectedSpokenNames": ["Accountable owner: Mo human", "Executed by: build-agent-7 agent"],
+        "nativeUtterances": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/talkback-remainder-0c7aa04/Attribution-default/utterances.tsv",
+          "sha256": "6e81b0884d4dde9c3c69d698f875e74b1203c3efb8539d237c05dddb6f71e10d"
+        },
+        "scope": "Actual spoken names/traversal, roles and states retained verbatim for qualification"
+      },
+      {
+        "component": "MetricTile",
+        "name": "default",
+        "expectedSpokenNames": ["Runners online, 7 of 10 (70%)"],
+        "nativeUtterances": {
+          "proof": "ui-takeover-787e3ed7",
+          "path": "native-current/talkback-remainder-0c7aa04/MetricTile-default/utterances.tsv",
+          "sha256": "1c5b31a1bb44513198df168de78e8976ca519cb392daf7f86420c115a54efd03"
+        },
+        "scope": "Actual spoken names/traversal, roles and states retained verbatim for qualification"
+      }
+    ],
+    "receipts": [
+      {
+        "proof": "ui-takeover-787e3ed7",
+        "path": "native-current/talkback-families-0c7aa04/run.json",
+        "sha256": "3ba2a8e0327b4fe1c791d0ae1f5fa76b323532d9d2d3b026b27ed73f64004e47"
+      },
+      {
+        "proof": "ui-takeover-787e3ed7",
+        "path": "native-current/talkback-remainder-0c7aa04/run.json",
+        "sha256": "c3edc51c9a92353f5e3b1c4f5bd0e1f7411a7624859245c540b2f59b379166a7"
+      }
+    ],
+    "qualifiedActions": ["Switch off -> short-contact activation on -> subsequent on state"],
+    "limitations": [
+      "Nine fixtures across eight components; first family attempt terminated at DataList picker setup after five completed fixtures. Corrected remainder is separately passing.",
+      "Chart summary is spoken; image role is not spoken or claimed.",
+      "Dialog already-open content only; focus transition, background exclusion and return remain unqualified.",
+      "Full component traversal/recycling/text scaling/overlay actions remain open."
+    ]
+  },
+  "contactCleanup": {
+    "scope": "Actual post-contact exit71 triggers maintained EXIT release; native InputReader touching 0x80000000 -> zero and hovering zero. Not an independent INT/TERM proof.",
+    "helperSha256": "2b01528476e70468dc42bae1e5cdcfeacfc9da0623900fbdb1f5e108abd79cd9",
+    "qualification": {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/talkback-contact-cleanup-ready-0c7aa04/qualification.json",
+      "sha256": "3f5ee96b52667516ee35bafb438da00f11a8709222317e69cc676de253b01251"
+    }
+  },
+  "preservedFailures": [
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/scenes-audit-0c7aa04/viewers/run.json",
+      "sha256": "701fe4655825cb1b5ad191099762f8fbca925b26adbd50cfdeaad1d7375e1a3b"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/viewers-edge-0c7aa04/run.json",
+      "sha256": "a5cafed30220fa492f84c94b80047ce3438f1f78d8a6f35964f9e04cef51540f"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/viewers-column-audit-0c7aa04/run.json",
+      "sha256": "05fa9069ce8ab88e19a93b9512771a6979d135c0759dde3cbf6ac5d3fa154010"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/viewers-margin-audit-0c7aa04/run.json",
+      "sha256": "2bacc71b2c9fffb56f313b675ac53d0d7adbf0bb0177393ced09fbcdb9d3eb09"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/viewers-margin-state-0c7aa04/run.json",
+      "sha256": "7808e6e01a5fe09fb1044f3288865c2d471e5bec9c3af75023d3317370181063"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/viewers-natural-audit-0c7aa04/run.json",
+      "sha256": "6ab7a93769dc2ccfa3c460685b2a003aa54550f84795db9ff0203b8d7439fb23"
+    }
+  ],
+  "remaining": [
+    "Full finite current Maestro/theme/mode population",
+    "Complete Android component/action/spoken scope",
+    "Actual spoken VoiceOver where claimed",
+    "Required text scaling",
+    "iPad genuine split renderer dependency",
+    "mkh-pc Android x86_64 owner SDK license decision"
+  ],
+  "desktop": {
+    "sourceHead": "0c7aa04e4c63af4469425f0127b755623f39fff9",
+    "checked": 180,
+    "violations": 0,
+    "origin": "tauri://localhost",
+    "binarySha256": "37134e38ad67f7e82b4020bac6feaba04b12af2db78eaddc17b211678603c9c1",
+    "cleanupVerified": true,
+    "ownedNativeAppAbsent": true,
+    "scope": "Aria primitives and platform docs, 1280x800, three themes and two modes; no keyboard or screen-reader qualification",
+    "nativeRuntime": {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "desktop-0c7aa04/runtime.json",
+      "sha256": "310e533be6ed1efe32bba51d7ad4ab2e61ae5cd847bcee3ff01b0464ed5e2ffc"
+    },
+    "nativeBuild": {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "desktop-0c7aa04/build.json",
+      "sha256": "255adad8730da12967b7deb1fc837877b94e11a97f658a2833fc19ebfde719e9"
+    },
+    "originalNativeReport": {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "desktop-0c7aa04/embedded-axe.json",
+      "sha256": "ba27baa43dab102229828fa8c7712257db39226a0c00fa3ed19bf4a149f639c2"
+    },
+    "originalFailedCloseout": {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "desktop-0c7aa04/closeout-ps-setup-failure.json",
+      "sha256": "2f9c2d36e4e4e54bbc680487a941faa94fbd761731f7b640893097c17abe720f"
+    }
+  }
+}

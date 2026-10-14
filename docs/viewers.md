@@ -187,3 +187,10 @@ unchanged by this ticket) fails at its first header assertion on both devices ("
 pickers of the 44 components fill the first screen; `catalog-run.log` files in the evidence folder). It was last run when the
 catalog had a dozen components (ticket 11) and has not been fixed here; the component specific flows (overlays, list, charts and
 now viewers) scroll to what they read.
+
+Native log line names include the line number and escaped plain text. Products can localize this
+context through `LogViewer`'s `labels.line(number, text)` without changing visible bytes or ANSI
+neutralization. Read-only Timeline entries expose the native text accessibility trait; their links
+remain separate actions. The native catalog lets the LogViewer controls and range footer determine
+outer height while retaining the explicit inner list viewport. Scoped audit evidence and preserved
+failures are in [accessibility qualification](accessibility-qualification.md).

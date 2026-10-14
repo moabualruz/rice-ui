@@ -47,6 +47,26 @@ qualify a changed component or a different runtime.
   [prototype results](prototype-results.md) and their original logs. Their scopes, versions,
   audit-only cases and failures are not erased by this inventory.
 
+The [portable native receipt](prototype-evidence/platform-matrix/native-scoped-0c7aa04.json) binds
+actual default-size iPhone catalog (66 cases, 134 viewports), graph (5, 15) and federation (3, 11)
+audits at 0c7aa04, each with zero findings. The viewers audit is recorded separately at the same
+base plus its exact frozen source delta: 5 cases, 17 viewports, zero findings. Its unchanged strict
+assertions and 20-gesture limit cover the corrected outer catalog height, native log line names and
+read-only Timeline text traits. These are separate binary/input scopes, not a full changed-head,
+all-theme, text-scaling, Maestro or spoken VoiceOver qualification.
+
+The same receipt records nine Android TalkBack fixtures across eight components on the retained
+0c7aa04 catalog APK. It includes actual names, selected roles/states and a Switch off-to-on action.
+The first family attempt stopped at a picker setup failure after five completed fixtures; the
+corrected remainder passed separately. Chart image role remains unspoken, and already-open Dialog
+content does not prove transition, background exclusion or focus return. All-component traversal,
+recycling, overlays and text scaling remain open. A real post-contact exit-71 fixture verifies the
+maintained helper's EXIT contact release; interrupt/termination cleanup is not independently proved.
+
+A [fresh native macOS receipt](prototype-evidence/platform-matrix/macos-arm64-embedded-axe-0c7aa04.json)
+records the same 180-render Aria/Docs scope at 0c7aa04, zero findings and owned native app cleanup.
+It does not replace broader desktop, keyboard or screen-reader requirements.
+
 The desktop scoped probes disable the same three page-level landmark rules as catalog story
 frames because a component story is not a product page. The adoption fixture checks the entire
 assembled page without those exemptions. Neither scope can substitute for the other.
