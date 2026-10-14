@@ -82,7 +82,7 @@ jobs:
   catalog:
     # Storybook 10 catalog build, then the full gate in Chromium over every story the catalog index lists: axe-core in
     # 3 themes x 2 modes at 320, 768 and 1280 px, keyboard specs, reflow and 200 percent zoom, target size, forced colors
-    # and reduced motion. Three shards deal tests round-robin within each spec, so every shard shares the costly all-story
+    # and reduced motion. Four shards deal tests round-robin within each spec, so every shard shares the costly all-story
     # scans instead of the first receiving the contiguous axe block. The plan, elapsed time and axe-race retries reach the job summary.
     needs: changes
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
@@ -92,9 +92,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { shard: 1 }
-          - { shard: 2 }
-          - { shard: 3 }
+          - { shard: 1, total: 4 }
+          - { shard: 2, total: 4 }
+          - { shard: 3, total: 4 }
+          - { shard: 4, total: 4 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Start the shard clock
@@ -113,7 +114,7 @@ jobs:
       - name: Build the catalog
         shell: bash
         run: npm run build-storybook -w @moabualruz/rice-ui-web
-      - name: Install Chromium (user space) and run the catalog gate (shard ${{ matrix.shard }} of 3)
+      - name: Install Chromium (user space) and run the catalog gate (shard ${{ matrix.shard }} of ${{ matrix.total }})
         shell: bash
         env:
           AXE_RETRY_LOG: ${{ github.workspace }}/packages/web/test-results/axe-retries.jsonl
@@ -128,7 +129,7 @@ jobs:
           done
           echo "catalog port $port"
           list="$RUNNER_TEMP/catalog-shard-${{ matrix.shard }}.txt"
-          node ../../scripts/catalog-shards.mjs --engine=chromium --shard=${{ matrix.shard }}/3 --out "$list" | tee "$RUNNER_TEMP/catalog-plan-${{ matrix.shard }}.json"
+          node ../../scripts/catalog-shards.mjs --engine=chromium --shard=${{ matrix.shard }}/${{ matrix.total }} --out "$list" | tee "$RUNNER_TEMP/catalog-plan-${{ matrix.shard }}.json"
           CATALOG_PORT=$port CI=1 PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/catalog-result-${{ matrix.shard }}.json" npx playwright test --test-list "$list" --reporter=list,json
       - name: Job summary (elapsed time, axe-race retries)
         if: always()
@@ -139,7 +140,7 @@ jobs:
           log=packages/web/test-results/axe-retries.jsonl
           if [ -f "$log" ]; then retries=$(wc -l < "$log" | tr -d ' '); fi
           {
-            echo "### Catalog gate, shard ${{ matrix.shard }} of 3"
+            echo "### Catalog gate, shard ${{ matrix.shard }} of ${{ matrix.total }}"
             echo "- elapsed: ${elapsed} s (budget 2700 s per job)"
             plan="$RUNNER_TEMP/catalog-plan-${{ matrix.shard }}.json"
             if [ -f "$plan" ]; then cat "$plan"; fi
@@ -195,7 +196,7 @@ jobs:
 
   engines:
     # Match the image to @playwright/test; Noble supplies WebKit's system libraries independently of the pool host OS.
-    # Firefox and WebKit run the same full catalog and family interaction specs as Chromium, split into three native shards.
+    # Firefox and WebKit run the same full catalog and family interaction specs as Chromium, split into five native shards so each stays well inside the 45-minute bound.
     needs: changes
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
     runs-on: [self-hosted, linux, x64, generic]
@@ -207,12 +208,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { engine: firefox, shard: 1 }
-          - { engine: firefox, shard: 2 }
-          - { engine: firefox, shard: 3 }
-          - { engine: webkit, shard: 1 }
-          - { engine: webkit, shard: 2 }
-          - { engine: webkit, shard: 3 }
+          - { engine: firefox, shard: 1, total: 5 }
+          - { engine: firefox, shard: 2, total: 5 }
+          - { engine: firefox, shard: 3, total: 5 }
+          - { engine: firefox, shard: 4, total: 5 }
+          - { engine: firefox, shard: 5, total: 5 }
+          - { engine: webkit, shard: 1, total: 5 }
+          - { engine: webkit, shard: 2, total: 5 }
+          - { engine: webkit, shard: 3, total: 5 }
+          - { engine: webkit, shard: 4, total: 5 }
+          - { engine: webkit, shard: 5, total: 5 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Verify the image version and install
@@ -225,13 +230,13 @@ jobs:
       - name: Build the catalog
         shell: bash
         run: npm run build-storybook -w @moabualruz/rice-ui-web
-      - name: Run ${{ matrix.engine }} catalog shard ${{ matrix.shard }} of 3
+      - name: Run ${{ matrix.engine }} catalog shard ${{ matrix.shard }} of ${{ matrix.total }}
         shell: bash
         run: |
           set -euo pipefail
           cd packages/web
           list="$RUNNER_TEMP/${{ matrix.engine }}-catalog-shard-${{ matrix.shard }}.txt"
-          node ../../scripts/catalog-shards.mjs --engine=${{ matrix.engine }} --shard=${{ matrix.shard }}/3 --out "$list"
+          node ../../scripts/catalog-shards.mjs --engine=${{ matrix.engine }} --shard=${{ matrix.shard }}/${{ matrix.total }} --out "$list"
           PW_ENGINES=${{ matrix.engine }} CATALOG_PORT=6007 CI=1 npx playwright test --project=${{ matrix.engine }} --test-list "$list" --reporter=list
 
   desktop-linux:
