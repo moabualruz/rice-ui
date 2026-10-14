@@ -1,0 +1,25 @@
+appId: com.moabualruz.riceuiplayground
+---
+- launchApp:
+    clearState: true
+- setOrientation: PORTRAIT
+- scrollUntilVisible:
+    element:
+      text: "^LineChart$"
+    direction: DOWN
+- tapOn: "^LineChart$"
+- scrollUntilVisible:
+    element:
+      text: "case line"
+    direction: DOWN
+- tapOn: "case line"
+- scrollUntilVisible:
+    element:
+      text: ".*Build time fell from 9 to 3 minutes over 5 days.*"
+    direction: DOWN
+- assertVisible: ".*Build time fell from 9 to 3 minutes over 5 days.*"
+- takeScreenshot: ipad-portrait-linechart
+- setOrientation: LANDSCAPE_LEFT
+- assertVisible: ".*Build time fell from 9 to 3 minutes over 5 days.*"
+- takeScreenshot: ipad-landscape-linechart
+- setOrientation: PORTRAIT

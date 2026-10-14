@@ -1,0 +1,84 @@
+appId: com.moabualruz.riceuiplayground
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "^Cancel$"
+    optional: true
+- setOrientation: PORTRAIT
+- assertVisible: "Rice UI native catalog"
+- tapOn: "^Button$"
+- scrollUntilVisible:
+    element:
+      text: "Component: Button"
+    direction: DOWN
+- assertVisible: "(?i).*Save changes.*"
+- takeScreenshot: ipad-portrait-button
+- setOrientation: LANDSCAPE_LEFT
+- assertVisible: "(?i).*Save changes.*"
+- takeScreenshot: ipad-landscape-button
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "^Cancel$"
+    optional: true
+- setOrientation: PORTRAIT
+- scrollUntilVisible:
+    element:
+      text: "^Dialog$"
+    direction: DOWN
+- tapOn: "^Dialog$"
+- assertVisible: "(?i).*Delete the item.*"
+- assertVisible: "(?i).*This removes the item and its history\\..*"
+- takeScreenshot: ipad-portrait-dialog
+- setOrientation: LANDSCAPE_LEFT
+- assertVisible: "(?i).*Delete the item.*"
+- assertVisible: "(?i).*This removes the item and its history\\..*"
+- takeScreenshot: ipad-landscape-dialog
+- tapOn: "^Cancel$"
+- assertNotVisible: "Delete the item"
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "^Cancel$"
+    optional: true
+- setOrientation: PORTRAIT
+- scrollUntilVisible:
+    element:
+      text: "^DataList$"
+    direction: DOWN
+- tapOn: "^DataList$"
+- scrollUntilVisible:
+    element:
+      text: "Component: DataList"
+    direction: DOWN
+- assertVisible: "(?i).*NAME.*"
+- assertVisible: "(?i).*build.*"
+- assertVisible: "(?i).*deploy.*"
+- takeScreenshot: ipad-portrait-datalist
+- setOrientation: LANDSCAPE_LEFT
+- assertVisible: "(?i).*NAME.*"
+- assertVisible: "(?i).*build.*"
+- assertVisible: "(?i).*deploy.*"
+- takeScreenshot: ipad-landscape-datalist
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "^Cancel$"
+    optional: true
+- setOrientation: PORTRAIT
+- scrollUntilVisible:
+    element:
+      text: "^LineChart$"
+    direction: DOWN
+- tapOn: "^LineChart$"
+- scrollUntilVisible:
+    element:
+      text: "Component: LineChart"
+    direction: DOWN
+- assertVisible: ".*Build time fell from 9 to 3 minutes over 5 days.*"
+- takeScreenshot: ipad-portrait-linechart
+- setOrientation: LANDSCAPE_LEFT
+- assertVisible: ".*Build time fell from 9 to 3 minutes over 5 days.*"
+- takeScreenshot: ipad-landscape-linechart
+- setOrientation: PORTRAIT

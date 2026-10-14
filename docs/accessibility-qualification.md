@@ -116,6 +116,14 @@ delivery owner to resolve that archive ID on its retaining machine; the ID is no
 or a promise that every checkout contains the archive. The iPhone originals are in its
 `adoption-device/` subtree. Moving the archive preserves this ID and the cited artifact digests.
 
+External proof ID `ui-takeover-787e3ed7` retains the unchanged earlier iPad Maestro attempts in
+`original-ipad-attempts/ipad-attempt/` and `original-ipad-attempts/ipad-retry/`. The delivery owner
+resolves this archive on the retaining machine. Its `ipad-attempt-preservation.json` binds every
+file's byte count and SHA256 before and after relocation. These generated logs and command JSON
+are recovery evidence outside the active source tree; the portable orientation screenshots and
+flow inputs remain in `docs/prototype-evidence/platform-matrix/`. They preserve the original failed
+setup and retries and do not establish a split-view pass.
+
 The committed `adoption-ios-maestro.log` is a portable copy: only its absolute screenshot prefix was
 replaced with `[proof:ui-23-25-wave-034a7dc]`. Its scoped receipt binds the sanitized copy's digest.
 The original external log, build log and native events were not edited.

@@ -1,0 +1,19 @@
+date	2026-10-13
+row	MOB-ipados-sim
+channel	iOS simulator on Apple silicon MacBook, not physical iPad
+runtime	iOS 27.0 build 24A434
+device	iPad mini (A17 Pro), F8156A40-D740-4078-8287-DD7141470612
+maestro	2.11.0
+artifact	RiceUIPlayground, com.moabualruz.riceuiplayground, version 0.0.1 build 1, catalog Release
+artifact-sha256	5d0d886cb02322fb9ed0f609e5ba9f7100a4c5acef170e198ee746fa6563428c
+four-component-flow	ui-ipad-four-components.yaml
+four-component-exit	1
+four-component-result	Button, Dialog and DataList assertions and screenshots passed in PORTRAIT and LANDSCAPE_LEFT. Dialog Cancel dismissed. LineChart assertion failed because the selected default was case series but the oracle expected case line.
+failure-image	ipad-chart-setup-failure.png
+corrected-chart-flow	ui-ipad-linechart.yaml
+corrected-chart-exit	0
+corrected-chart-result	Explicitly selected case line. Takeaway assertion and screenshots passed in PORTRAIT and LANDSCAPE_LEFT. Only the failed chart stage was repeated.
+original-attempt	ipad-attempt/2026-10-13_093051; launch prompt blocked the first header oracle, setup failure
+button-retry	ipad-retry/2026-10-13_093230; prompt dismissed, Button portrait and landscape passed
+full-matrix-result	partial, not a platform qualification pass
+remaining	iPad split view, complete clipping and scale review, release evidence schema validation
