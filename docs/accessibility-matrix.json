@@ -76,12 +76,12 @@
       "scope": "Self-hosted Linux pinned Playwright Noble container: 12 original stories in observatory dark/light, keyboard at desktop and 200 percent zoom. Eight specs per engine passed in CI 38362130273. This is Linux WebKit, not physical Safari or a web screen-reader run; it is not all current stories.",
       "references": [
         "docs/release-0.3.0.md",
-        "packages/web/e2e/engines.spec.ts",
+        "docs/prototype-evidence/web/linux-browser-originals-d15f221-engines.spec.ts",
         "packages/web/e2e/keyboard.spec.ts"
       ],
       "sha256": {
         "docs/release-0.3.0.md": "61d55ee8146fb45239a15408a083d06d8969b5bdfa3de94957cc2130c57d357a",
-        "packages/web/e2e/engines.spec.ts": "41b233f2d4516acda4e2b44c0b5b60b25d1092c3a0c45a5bcd13556f39f928c8",
+        "docs/prototype-evidence/web/linux-browser-originals-d15f221-engines.spec.ts": "41b233f2d4516acda4e2b44c0b5b60b25d1092c3a0c45a5bcd13556f39f928c8",
         "packages/web/e2e/keyboard.spec.ts": "24e66d9e21d90aabab32ce02e699563e0be6c819f50c825a5e6b773fecaca9bd"
       }
     },
