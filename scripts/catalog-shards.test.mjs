@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { catalogShards } from './catalog-shards.mjs';
+import { catalogShards, plannerEnvironment } from './catalog-shards.mjs';
 
 const enumeration = (files, engine = 'chromium') => {
   const lines = Object.entries(files).flatMap(([file, count]) => Array.from({ length: count }, (_, index) => `[${engine}] › ${file}:${index + 1}:1 › test ${index + 1}`));
@@ -47,4 +47,14 @@ test('malformed, duplicate or incomplete native enumeration refuses a partial ga
   assert.throws(() => catalogShards(input.replace('Total: 3', 'Total: 4'), 3, 'chromium'), /invalid-native-test-list/);
   assert.throws(() => catalogShards(input.replace('one.spec.ts:2:1 › test 2', 'one.spec.ts:1:1 › test 1'), 3, 'chromium'), /invalid-native-test-list/);
   assert.throws(() => catalogShards(input.replaceAll('one.spec.ts', 'one.ts'), 3, 'chromium'), /invalid-native-test-file/);
+});
+
+test('planner enables the requested Playwright engine even when the caller did not', () => {
+  for (const engine of ['chromium', 'firefox', 'webkit']) {
+    const env = plannerEnvironment(engine, { PATH: '/bin' });
+    assert.equal(env.PW_ENGINES, engine);
+    assert.equal(env.FORCE_COLOR, '0');
+    assert.equal(env.PATH, '/bin');
+  }
+  assert.equal(plannerEnvironment('webkit', { PW_ENGINES: 'chromium' }).PW_ENGINES, 'webkit');
 });

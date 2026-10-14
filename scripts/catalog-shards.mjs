@@ -33,6 +33,11 @@ export function catalogShards(output, total, engine) {
   }
   return { shards, files: [...files.keys()], count };
 }
+// playwright.config.ts defines only the Chromium project unless PW_ENGINES selects others,
+// so the planner enables the engine it was asked to enumerate.
+export function plannerEnvironment(engine, base = process.env) {
+  return { ...base, FORCE_COLOR: '0', PW_ENGINES: engine };
+}
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const { values } = parseArgs({ options: { engine: { type: 'string' }, shard: { type: 'string' }, out: { type: 'string' } } });
   const engine = values.engine;
@@ -45,7 +50,7 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   const output = execFileSync(process.execPath, [resolve(root, 'node_modules/.bin/playwright'), 'test', '--list', `--project=${engine}`], {
     cwd: resolve(root, 'packages/web'),
     encoding: 'utf8',
-    env: { ...process.env, FORCE_COLOR: '0' },
+    env: plannerEnvironment(engine),
     maxBuffer: 4 * 1024 * 1024,
   });
   const plan = catalogShards(output, total, engine);
