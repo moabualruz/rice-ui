@@ -118,6 +118,7 @@ export function Wizard({
               style={{
                 minHeight: 44,
                 flexDirection: 'row',
+                flexWrap: 'wrap',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: t.sp4,
