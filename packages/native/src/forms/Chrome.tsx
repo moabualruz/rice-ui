@@ -9,10 +9,23 @@ import { useTheme } from '../theme.tsx';
 // screen reader reads before the options, because a plain group container is not an accessibility element. The error is a polite live region (TalkBack) and is announced on iOS by
 // useAnnounceError.
 
-export function FieldLabel({ children, required, requiredLabel, hidden = true }: { children: string; required?: boolean; requiredLabel: string; hidden?: boolean }) {
+export function FieldLabel({
+  children,
+  required,
+  requiredLabel,
+  hidden = true,
+  nativeID,
+}: {
+  children: string;
+  required?: boolean;
+  requiredLabel: string;
+  hidden?: boolean;
+  nativeID?: string;
+}) {
   const t = useTheme();
   return (
     <Text
+      nativeID={nativeID}
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? 'no' : 'auto'}
       accessibilityRole={hidden ? undefined : 'header'}

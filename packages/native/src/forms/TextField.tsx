@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { TextInput, type TextInputProps, View } from 'react-native';
+import { useId, useState } from 'react';
+import { Platform, TextInput, type TextInputProps, View } from 'react-native';
 
 import { useTheme } from '../theme.tsx';
 import { useAnnounceError } from './announce.ts';
@@ -21,11 +21,13 @@ export type TextFieldProps = Omit<TextInputProps, 'style' | 'accessibilityLabel'
 export function TextField({ label, description, error, isRequired, isDisabled, labels, multiline, onFocus, onBlur, ...rest }: TextFieldProps) {
   const t = useTheme();
   const l = { ...defaultFormLabels, ...labels };
+  const labelID = useId();
+  const androidLabelID = Platform.OS === 'android' ? labelID : undefined;
   const [focused, setFocused] = useState(false);
   useAnnounceError(error, l.errorPrefix);
   return (
     <View style={{ gap: t.sp2 }} testID="text-field">
-      <FieldLabel required={isRequired} requiredLabel={l.required}>
+      <FieldLabel required={isRequired} requiredLabel={l.required} nativeID={androidLabelID}>
         {label}
       </FieldLabel>
       <TextInput
@@ -33,6 +35,7 @@ export function TextField({ label, description, error, isRequired, isDisabled, l
         multiline={multiline}
         editable={!isDisabled}
         accessibilityLabel={isRequired ? `${label}, ${l.required}` : label}
+        accessibilityLabelledBy={androidLabelID}
         accessibilityHint={hintOf(description, error, l.errorPrefix)}
         accessibilityState={{ disabled: !!isDisabled }}
         placeholderTextColor={t.fg3}

@@ -22,8 +22,32 @@ describe('TextField', () => {
     await render(<TextField label="Display name" description="Shown next to your work." />);
     expect(screen.getByLabelText('Display name')).toBeOnTheScreen();
     expect(screen.getByLabelText('Display name').props.accessibilityHint).toBe('Shown next to your work.');
+    expect(screen.getByLabelText('Display name').props.accessibilityLabelledBy).toBeUndefined();
     expect(screen.queryByText('Display name')).toBeNull();
     expect(screen.getByText('Display name', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  test('populated Android inputs retain distinct stable native label associations', async () => {
+    Platform.OS = 'android';
+    const fields = (value: string) => (
+      <>
+        <TextField label="Token reference" value={value} />
+        <TextField label="Other reference" value="env:RICE_OTHER" />
+      </>
+    );
+    const { rerender } = await render(fields('env:RICE_TOKEN'));
+    const input = screen.getByLabelText('Token reference');
+    const other = screen.getByLabelText('Other reference');
+    const firstID = input.props.accessibilityLabelledBy;
+    const secondID = other.props.accessibilityLabelledBy;
+    expect(typeof firstID).toBe('string');
+    expect(firstID).not.toBe(secondID);
+    expect(screen.getByText('Token reference', { includeHiddenElements: true }).props.nativeID).toBe(firstID);
+    expect(screen.getByText('Other reference', { includeHiddenElements: true }).props.nativeID).toBe(secondID);
+    expect(input).toHaveDisplayValue('env:RICE_TOKEN');
+    await rerender(fields('env:RICE_CHANGED'));
+    expect(screen.getByLabelText('Token reference').props.accessibilityLabelledBy).toBe(firstID);
+    expect(screen.getByLabelText('Token reference')).toHaveDisplayValue('env:RICE_CHANGED');
   });
 
   test('a required field says so in its name and in visible text', async () => {
