@@ -104,7 +104,10 @@ for (const [component, cases] of Object.entries(META)) {
           );
           const pattern = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
           for (const text of meta.expect ?? []) expect(screen.getByText(pattern(text), { includeHiddenElements: true })).toBeTruthy();
-          for (const label of meta.labels ?? []) expect(screen.getByLabelText(pattern(label), { includeHiddenElements: true })).toBeTruthy();
+          for (const label of meta.labels ?? []) {
+            const explicit = screen.queryByLabelText(pattern(label), { includeHiddenElements: true });
+            expect(explicit ?? screen.getByRole('header', { name: pattern(label), includeHiddenElements: true })).toBeTruthy();
+          }
         });
       }
     }

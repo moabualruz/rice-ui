@@ -60,16 +60,16 @@ log "binary: $(file -b "$BIN" | cut -c1-80); $(stat -c %s "$BIN") bytes"
 
 vd_start || { fail "virtual display did not start"; exit 1; }
 
-"$BIN" >"$WORK/app.log" 2>&1 &
-APP_PID=$!
-PIDS+=("$APP_PID")
+vd_spawn app "$BIN" >"$WORK/app.log" 2>&1 || { fail "owned app launch failed"; exit 1; }
+APP_OWNER=$VD_OWNER
+APP_PID=$VD_PID
 log "app pid $APP_PID"
 
 WID=""
 for _ in $(seq 1 100); do
   WID="$(xdotool search --name "^${TITLE}\$" 2>/dev/null | head -1)"
   [ -n "$WID" ] && break
-  kill -0 "$APP_PID" 2>/dev/null || break
+  vd_running "$APP_OWNER" || break
   sleep 0.2
 done
 if [ -z "$WID" ]; then
@@ -83,7 +83,7 @@ case "$WM_NAME" in *"\"$TITLE\""*) log "title assertion passed" ;; *) fail "WM_N
 
 log "holding for ${HOLD_SECONDS}s"
 for _ in $(seq 1 "$HOLD_SECONDS"); do
-  if ! kill -0 "$APP_PID" 2>/dev/null; then fail "app exited during the hold"; tail -30 "$WORK/app.log" >&2; exit 1; fi
+  if ! vd_running "$APP_OWNER"; then fail "app exited during the hold"; tail -30 "$WORK/app.log" >&2; exit 1; fi
   sleep 1
 done
 log "app still up after ${HOLD_SECONDS}s"
