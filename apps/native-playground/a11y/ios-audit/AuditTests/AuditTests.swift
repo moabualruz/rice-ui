@@ -96,11 +96,12 @@ final class AuditTests: XCTestCase {
         nestedSearches += 1
         print("AUDIT-SEARCH missing-target nested=\(nested.frame) towardTop=\(towardTop) attempt=\(nestedSearches)")
       }
-      let viewport = container.frame.intersection(app.frame)
-      let origin = app.coordinate(withNormalizedOffset: .zero)
-      let start = origin.withOffset(CGVector(dx: viewport.midX - app.frame.minX, dy: viewport.minY + viewport.height * (towardTop ? 0.25 : 0.75) - app.frame.minY))
-      let end = origin.withOffset(CGVector(dx: viewport.midX - app.frame.minX, dy: viewport.minY + viewport.height * (towardTop ? 0.75 : 0.25) - app.frame.minY))
-      start.press(forDuration: 0.05, thenDragTo: end)
+      print("AUDIT-SCROLL ownerType=\(container.elementType.rawValue) ownerFrame=\(container.frame) target=\(element.exists ? element.label : "missing") towardTop=\(towardTop)")
+      if towardTop {
+        container.swipeDown()
+      } else {
+        container.swipeUp()
+      }
     }
     let name = element.exists ? element.label : "no matching accessibility element"
     let screenshot = XCTAttachment(screenshot: app.screenshot())
