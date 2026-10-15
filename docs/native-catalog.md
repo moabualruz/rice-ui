@@ -98,7 +98,7 @@ expected and audited case counts, and fails on an unreachable fixture or unclass
 The locator accepts an exact accessibility value as well as the case's visible label, including
 the platform Slider's formatted value. It retains the 20-gesture bound and requires the intended
 element to fit its visible ancestor scroll viewports. Nested scrolling first exposes a clipped
-child scroll view, then scrolls that child to its target. XCTest audit failures and attachments
+child scroll view, then scrolls that child to its target. A missing virtualized row is searched within the unique inner scroll view geometrically contained by the selected catalog-case card; an ambiguous owner is not guessed. Catalog fixture viewports must fit their complete accessible rows at the largest tested text size. This keeps the same twenty-attempt, full-frame and hittability checks. XCTest audit failures and attachments
 remain retained; optional OS test diagnostics are disabled to avoid a separate sysdiagnose wait
 after the test has already finished.
 The native result bundle is written directly under `OUT_DIR`, outside DerivedData's rolling

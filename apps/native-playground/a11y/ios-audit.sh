@@ -91,7 +91,7 @@ fi
   echo "xcode	$(xcodebuild -version | paste -sd' ' -)"
   { grep -E 'AUDIT-SUMMARY|AUDIT-CATALOG|VOICEOVER-CATALOG|VOICEOVER-CASE|VOICEOVER-CLEANUP' "$audit_log" || true; } | sort -u
   { grep -E 'error: .*AUDIT setting=' "$audit_log" || true; } | sed -E 's/^.*failed - //' | sort | uniq -c
-  { grep -E 'Executed [0-9]+ tests' "$audit_log" || grep -E 'error:' "$audit_log" | head -5; } | tail -1
+  { grep -E 'Executed [0-9]+ tests?' "$audit_log" || grep -E 'error:' "$audit_log" | head -5; } | tail -1
 } >"$summary"
 printf 'owned-audit-pid\t%s\nbirth\t%s\ndevice\t%s\ncatalog-scene\t%s\n' "$audit_pid" "$audit_birth" "$IOS_UDID" "${CATALOG_SCENE:-original-playground}" >>"$summary"
 cat "$summary"

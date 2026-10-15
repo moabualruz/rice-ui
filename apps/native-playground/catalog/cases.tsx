@@ -657,12 +657,12 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   GraphOutline: {
     default: () => (
-      <View style={{ height: 360 }}>
+      <View style={{ height: 400 }}>
         <GraphOutline label="Release graph, text form" nodes={GRAPH_NODES} edges={GRAPH_EDGES} />
       </View>
     ),
     hostile: () => (
-      <View style={{ height: 240 }}>
+      <View style={{ height: 320 }}>
         <GraphOutline label="Hostile graph" nodes={[{ id: 'x', label: 'evil\u202egnp.exe', kind: 'nul\u0000' }]} edges={[]} />
       </View>
     ),
@@ -704,7 +704,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   Diff: {
     default: () => (
-      <View style={{ height: 360 }}>
+      <View style={{ height: 400 }}>
         <Diff label="Changes to resolver.ts" patch={PATCH} />
       </View>
     ),
@@ -720,7 +720,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   Timeline: {
     default: () => (
-      <View style={{ height: 380 }}>
+      <View style={{ height: 440 }}>
         <Timeline label="Claim and plan history" events={EVENTS} />
       </View>
     ),

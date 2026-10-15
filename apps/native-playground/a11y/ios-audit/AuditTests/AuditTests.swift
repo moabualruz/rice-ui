@@ -136,6 +136,13 @@ final class AuditTests: XCTestCase {
     throw CatalogSetupError.unreachable(name)
   }
 
+  private func catalogScrollView() -> XCUIElement? {
+    let card = app.otherElements["catalog-case"].firstMatch
+    guard card.exists else { return nil }
+    let candidates = app.scrollViews.allElementsBoundByIndex.filter { card.frame.contains($0.frame) }
+    return candidates.count == 1 ? candidates.first : nil
+  }
+
   private func expectedElement(_ text: String) -> XCUIElement {
     let prefix = NSPredicate(format: "label BEGINSWITH[c] %@", text)
     let contains = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@ OR value == %@", text, text))
@@ -177,7 +184,7 @@ final class AuditTests: XCTestCase {
         if !modal {
           try scrollTo(app.staticTexts["Component: \(item.component)"].firstMatch, up: true)
         }
-        let list: XCUIElement? = item.component == "DataList" ? app.otherElements["data-list-scroll"].scrollViews.firstMatch : nil
+        let list = catalogScrollView()
         let element = try scrollTo(expectedElement(expected), up: false, missingIn: list)
         XCTAssertTrue(element.isHittable, "intended case content did not render")
         try audit("\(scene)/\(item.component)/\(item.name)/viewport-\(index)", behindModal: modal)
@@ -230,7 +237,7 @@ final class AuditTests: XCTestCase {
         if !modal {
           try scrollTo(app.staticTexts["Component: \(item.component)"].firstMatch, up: true)
         }
-        let list: XCUIElement? = item.component == "DataList" ? app.otherElements["data-list-scroll"].scrollViews.firstMatch : nil
+        let list = catalogScrollView()
         let element = try scrollTo(expectedElement(expected), up: false, missingIn: list)
         guard !element.label.isEmpty else {
           XCTFail("Expected native target has no accessible name: \(expected)")
