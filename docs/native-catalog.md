@@ -84,6 +84,47 @@ For retained qualification, use Node 24 on macOS/Linux:
 node apps/native-playground/.maestro/run-flow.mjs DEVICE FLOW OUT_DIR
 ```
 
+For the iPad split-view qualification, the installed Maestro 2.11.0 driver has two distinct
+geometry problems: it offsets already global native AX frames, then infers a landscape viewport
+from a narrow portrait-shaped window. Its private pointer transform also misses the intended
+target. The qualification-only pinned patch in `.maestro/ipad-driver/` preserves observed native
+window frames, reports the actual partial-window viewport and uses supported XCTest coordinates
+for taps and swipes. Every branch requires `RICE_NATIVE_WINDOW_FRAMES=1` and a matching actual
+partial native window. The default driver path and app code are unchanged.
+
+Prepare it with Node 24, Git, curl, tar and GNU `gtimeout` on macOS:
+
+```sh
+node apps/native-playground/.maestro/build-ipad-driver.mjs /absolute/new/external/output
+```
+
+The script pins the public upstream commit, complete source archive SHA256, Apache-2.0 license,
+patch digest and the before/after digests of all four changed Swift files. `--archive PATH` accepts
+only the same exact archive; `--build` compiles the arm64 simulator runner using local ad-hoc
+identity, deployment target 15, an owned TMPDIR/DerivedData/package directory and a 900-second native
+timeout plus 15-second grace. The output parent must already exist, and the physical output must
+be new and outside this repository. `run.json` preserves native results, observed PID/births and
+any remaining compiler helpers. A cleanup refusal never turns a successful compiler phase into a
+reason to rebuild; close out its exact retained owners separately.
+
+Use an explicitly owned simulator, installed app and retained original flow. Confirm the device's
+runner job and TCP 22087 listener are absent after the previous native Xcode has exited. Start the
+CLI client first with `USE_XCODE_TEST_RUNNER=1` and `test --driver-host-port 22087`; confirm its
+selected-device/port line before starting `xcodebuild test-without-building` for the prepared
+`maestro-driver-ios_iphonesimulator27.0-arm64.xctestrun`, target
+`maestro-driver-iosUITests/maestro_driver_iosUITests/testHttpServer`. Pass
+`TEST_RUNNER_RICE_NATIVE_WINDOW_FRAMES=1` and `TEST_RUNNER_PORT=22087` to Xcode. A server started
+first makes the CLI refuse an occupied requested port; an old listener can silently admit a client
+before the current server exists. Keep both native lifetimes bounded within the owned device lease.
+After the flow, terminate only the owned runner through `simctl`, await native Xcode exit, verify
+the runner job/listener again and shut down only the owned device. Retain server termination 65 and
+any detached Apple helper observation separately from the actual Maestro assertion result.
+
+The retained current original split flow covers Button, Dialog, DataList and LineChart. A successful
+Button prefix can be joined to the byte-exact remaining original suffix; it is not replayed to
+repair bookkeeping. The four native screenshots and strict assertions remain required. This pinned
+driver is tooling evidence, not broader assistive-technology or platform qualification.
+
 The runner refuses to overwrite a retained run, records Maestro PID/PGID/birth before waiting,
 retains raw native artifacts and reaps only recorded owned process-group members. Its default
 whole-flow deadline is 2700 seconds, set by `MAESTRO_DEADLINE_SECONDS`. It reuses the installed driver

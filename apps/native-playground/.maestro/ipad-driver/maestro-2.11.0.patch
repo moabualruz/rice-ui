@@ -1,0 +1,110 @@
+diff --git a/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/ViewHierarchyHandler.swift b/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/ViewHierarchyHandler.swift
+index 1561f4d..293e3bd 100644
+--- a/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/ViewHierarchyHandler.swift
++++ b/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/ViewHierarchyHandler.swift
+@@ -74,6 +74,16 @@ struct ViewHierarchyHandler: HTTPHandler {
+         ]
+         let appFrame = appHierarchy.frame
+         
++        if ProcessInfo.processInfo.environment["RICE_NATIVE_WINDOW_FRAMES"] == "1",
++           let appWidth = appFrame["Width"], let appHeight = appFrame["Height"],
++           appWidth > 0, appHeight > 0, appWidth < Double(deviceFrame.width),
++           foregroundApp.windows.allElementsBoundByIndex.contains(where: {
++             abs(Double($0.frame.width) - appWidth) < 1.0 && abs(Double($0.frame.height) - appHeight) < 1.0
++           }) {
++            NSLog("Preserving native partial-window hierarchy frames")
++            return AXElement(children: [appHierarchy, AXElement(children: statusBars), safariWebViewHierarchy].compactMap { $0 })
++        }
++
+         if deviceAxFrame != appFrame {
+             guard
+                 let deviceWidth = deviceAxFrame["Width"], deviceWidth > 0,
+diff --git a/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Helpers/ScreenSizeHelper.swift b/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Helpers/ScreenSizeHelper.swift
+index 90fbfbc..9056c82 100644
+--- a/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Helpers/ScreenSizeHelper.swift
++++ b/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Helpers/ScreenSizeHelper.swift
+@@ -53,6 +53,21 @@ struct ScreenSizeHelper {
+         }
+     }
+ 
++
++    static func nativePartialWindowCoordinate(at point: CGPoint) -> XCUICoordinate? {
++        guard ProcessInfo.processInfo.environment["RICE_NATIVE_WINDOW_FRAMES"] == "1",
++              let app = RunningApp.getForegroundApp() else { return nil }
++        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
++        let screenFrame = screen.frame
++        let appFrame = app.frame
++        guard appFrame.width > 0, appFrame.height > 0, appFrame.width < screenFrame.width,
++              app.windows.allElementsBoundByIndex.contains(where: {
++                  abs($0.frame.width - appFrame.width) < 1 && abs($0.frame.height - appFrame.height) < 1
++              }), screenFrame.contains(point) else { return nil }
++        return screen.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
++            .withOffset(CGVector(dx: point.x - screenFrame.minX, dy: point.y - screenFrame.minY))
++    }
++
+     private static func actualOrientation() -> UIDeviceOrientation {
+         let orientation = XCUIDevice.shared.orientation
+         if orientation == .unknown {
+@@ -86,6 +101,19 @@ struct ScreenSizeHelper {
+     {
+         let orientation = actualOrientation()
+ 
++        if ProcessInfo.processInfo.environment["RICE_NATIVE_WINDOW_FRAMES"] == "1",
++           let app = RunningApp.getForegroundApp() {
++            let appFrame = app.frame
++            let screenFrame = XCUIApplication(bundleIdentifier: "com.apple.springboard").frame
++            if appFrame.width > 0, appFrame.height > 0, appFrame.width < screenFrame.width,
++               app.windows.allElementsBoundByIndex.contains(where: {
++                   abs($0.frame.width - appFrame.width) < 1 && abs($0.frame.height - appFrame.height) < 1
++               }) {
++                NSLog("Using actual partial-window viewport dimensions without orientation swapping")
++                return (Float(appFrame.width), Float(appFrame.height), orientation)
++            }
++        }
++
+         let (width, height) = physicalScreenSize()
+         let isLandscape = orientation == .landscapeLeft || orientation == .landscapeRight
+         let dimsAlreadyMatchOrientation = isLandscape ? (width > height) : (width <= height)
+diff --git a/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/TouchRouteHandler.swift b/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/TouchRouteHandler.swift
+index 648b7a1..90149ca 100644
+--- a/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/TouchRouteHandler.swift
++++ b/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/TouchRouteHandler.swift
+@@ -17,6 +17,18 @@ struct TouchRouteHandler: HTTPHandler {
+             return AppError(type: .precondition, message: "incorrect request body provided for tap route").httpResponse
+         }
+         
++        if let coordinate = ScreenSizeHelper.nativePartialWindowCoordinate(
++            at: CGPoint(x: CGFloat(requestBody.x), y: CGFloat(requestBody.y))
++        ) {
++            NSLog("Using native partial-window XCTest coordinate tap")
++            if let duration = requestBody.duration {
++                coordinate.press(forDuration: duration)
++            } else {
++                coordinate.tap()
++            }
++            return HTTPResponse(statusCode: .ok)
++        }
++
+         let (width, height) = ScreenSizeHelper.physicalScreenSize()
+         let point = ScreenSizeHelper.orientationAwarePoint(
+             width: width,
+diff --git a/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/SwipeRouteHandlerV2.swift b/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/SwipeRouteHandlerV2.swift
+index 57a32b8..d4e2e02 100644
+--- a/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/SwipeRouteHandlerV2.swift
++++ b/maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/SwipeRouteHandlerV2.swift
+@@ -38,6 +38,15 @@ struct SwipeRouteHandlerV2: HTTPHandler {
+     }
+ 
+     func swipePrivateAPI(_ request: SwipeRequest) async throws {
++        if let start = ScreenSizeHelper.nativePartialWindowCoordinate(at: request.start),
++           let end = ScreenSizeHelper.nativePartialWindowCoordinate(at: request.end) {
++            let distance = hypot(request.end.x - request.start.x, request.end.y - request.start.y)
++            let velocity = request.duration > 0 ? XCUIGestureVelocity(rawValue: distance / request.duration) : .fast
++            NSLog("Using native partial-window XCTest coordinate swipe")
++            start.press(forDuration: 0, thenDragTo: end, withVelocity: velocity, thenHoldForDuration: 0)
++            return
++        }
++
+         let (width, height) = ScreenSizeHelper.physicalScreenSize()
+         let startPoint = ScreenSizeHelper.orientationAwarePoint(
+             width: width,

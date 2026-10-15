@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "version": "2.11.0",
+  "commit": "c8c361be1cc89b2e742f185466a302a22778be6b",
+  "archiveURL": "https://api.github.com/repos/mobile-dev-inc/Maestro/tarball/c8c361be1cc89b2e742f185466a302a22778be6b",
+  "archiveSHA256": "62497627b3d4348e9ab875794e205953d9905650a1e3cf1854d28dcca0d54fab",
+  "patchSHA256": "0affe20b3f2ae1fb50469fa0a1065f9752e3f52b1ec35a81dd2bfa0287d0e70d",
+  "license": {
+    "id": "Apache-2.0",
+    "path": "LICENSE.upstream",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  "files": [
+    {
+      "path": "maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/ViewHierarchyHandler.swift",
+      "upstreamSHA256": "cc55cb4523b9208a6852f85851fef57355b105114bf202932d3d0a2f87ac76a8",
+      "patchedSHA256": "dbb601755ce63a6c3c1fa86b6e33a9f9d1bfd6dba899e622e377a96fc5e7722a"
+    },
+    {
+      "path": "maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Helpers/ScreenSizeHelper.swift",
+      "upstreamSHA256": "9499bb8147f90227b08ae4192adbb9ccef1fc52d254b5e916bf12271e7d05a2d",
+      "patchedSHA256": "5efc6bb0cde241550ce2b16005f6d1c5df1b0685c7599e3ac4d5efc16176a671"
+    },
+    {
+      "path": "maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/TouchRouteHandler.swift",
+      "upstreamSHA256": "a0b652c5b9a559595107790d42e29563e2d9c2b5f997f823b1d3d58bb587941a",
+      "patchedSHA256": "a8538772906a2e41a0bd38786a4a0fd08a0ffb7db30f18cb79c51d11930372bb"
+    },
+    {
+      "path": "maestro-ios-xctest-runner/maestro-driver-iosUITests/Routes/Handlers/SwipeRouteHandlerV2.swift",
+      "upstreamSHA256": "2206fda55a7cf72a51648984f1ee4d1072d5c51b48641aeaa98ed805b17c71c4",
+      "patchedSHA256": "1f35b3800d43480e35375b6693d90e361ce86b56a8c4caada39a34e4dcd3c64f"
+    }
+  ]
+}
