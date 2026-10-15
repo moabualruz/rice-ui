@@ -157,7 +157,7 @@ describe('StatusMatrix', () => {
 
   test('each status is its own element with its own tone and nothing is aggregated', async () => {
     await render(<StatusMatrix accessibilityLabel="Change status" items={items} />);
-    expect(screen.getByLabelText('Change status')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Change status' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Forge approval, Approved')).toBeOnTheScreen();
     expect(screen.getByLabelText('Policy result, Failed, Rule signed-commits did not pass')).toBeOnTheScreen();
     expect(screen.getByLabelText('Coverage, Partial')).toBeOnTheScreen();
@@ -168,9 +168,9 @@ describe('StatusMatrix', () => {
     expect(screen.getAllByTestId(/^badge-/, hidden)).toHaveLength(3);
   });
 
-  test('an empty matrix renders an empty named group', async () => {
+  test('an empty matrix retains its accessible collection heading', async () => {
     await render(<StatusMatrix accessibilityLabel="Nothing" items={[]} />);
-    expect(screen.getByLabelText('Nothing')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Nothing' })).toBeOnTheScreen();
   });
 });
 
