@@ -157,6 +157,15 @@ catalog setup attempts and corrected prerequisites are retained in external arch
 `ui-takeover-787e3ed7/native-current/`, including original viewport, case-order and native driver
 HTTP bind failures.
 
+For Android name-based touch exploration, the Node 24 helper
+`a11y/android-accessible-owner.mjs` selects one matching focusable native node from the decoded
+UIAutomator attributes. Field labels and slider values can also occur in decorative TextViews;
+charts expose their combined description on a named ImageView. The helper refuses missing or
+ambiguous owners and invalid viewport bounds. It returns the complete native name and the
+observed owner's center, so the caller can use `android-talkback.sh focus X Y` and require that
+complete name in actual TalkBack output. A metadata substring locates the owner; it does not
+replace the full spoken-name oracle. This helper alone proves no native speech or role.
+
 ## Native VoiceOver spoken-name traversal
 
 On iOS 27 simulators, the installed XCTest VoiceOver service exposes actual speech as
