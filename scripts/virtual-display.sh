@@ -35,7 +35,7 @@ vd_anchor() {
   read -r -a fields <<< "$stat"
   [ "${fields[2]}" = "$$" ] || return 1
   exec 3>"$directory/events"
-  "$@" </dev/null &
+  "$@" </dev/null 3>&- &
   child=$!
   printf 'ready %s %s %s\n' "$$" "${fields[19]}" "$child" >&3
   while IFS= read -r request; do

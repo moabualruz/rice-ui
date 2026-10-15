@@ -115,3 +115,23 @@ grep -q 'inventory-refused' "$WORK/vd-owner-$owner/result"
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   t.diagnostic(result.stdout.trim());
 });
+
+test('the launched tool cannot write the anchor event descriptor', {
+  skip: process.platform !== 'linux',
+}, (t) => {
+  const result = fixture(`set -euo pipefail
+WORK=$2
+source "$1"
+trap 'vd_reap' EXIT
+vd_spawn descriptor bash -c 'if [ -e /proc/self/fd/3 ]; then exit 23; fi; printf closed > "$1/descriptor"; exec sleep 30' child "$WORK"
+owner=$VD_OWNER
+for _ in {1..100}; do [ -s "$WORK/descriptor" ] && break; sleep 0.02; done
+[ "$(cat "$WORK/descriptor")" = closed ]
+vd_running "$owner"
+vd_stop "$owner"
+vd_reap
+trap - EXIT
+`);
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  t.diagnostic(result.stdout.trim());
+});
