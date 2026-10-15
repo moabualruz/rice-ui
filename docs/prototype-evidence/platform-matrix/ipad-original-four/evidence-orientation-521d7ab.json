@@ -1,0 +1,29 @@
+{
+  "schema": "qualification-evidence/v1",
+  "row": "MOB-ipados-sim",
+  "product": "rice-ui",
+  "version": "0.5.0",
+  "artifactSha256": "b42baa99f2aaa47c77a4b6c699e54e3b6af9deae2461eefcc50f04ff5e128472",
+  "channel": "macbook-ipados-simulator",
+  "state": "locally-tested",
+  "execution": "emulated",
+  "osBuild": "Historical native receipts bind an iPad (A16), iOS 27.0 simulator. Retrospective read-only observation at 2026-10-15T19:58:30.287Z: macOS 27.0.1 build 26A434 arm64 host and installed iOS-27-0 runtime build 24A434. Exact historical build fields were not captured in those receipts.",
+  "exitStatus": 0,
+  "toolVersions": {
+    "maestro": "2.11.0 (retained native debug log)",
+    "xcode": "27.0 build 27A266a (selected native tool observed retrospectively at 2026-10-15T19:58:30.287Z)",
+    "reactNative": "0.86.3",
+    "expo": "57.0.27",
+    "libraryVersion": "0.5.0 at each actual source; fixture app version 0.0.1",
+    "runtimeMetadata": "Read-only post-run metadata at 2026-10-15T19:58:30.287Z. No historical build-field or continuous-invariance claim is created. Native receipts bind the iOS 27.0/A16 simulator and actual source/artifacts.",
+    "executionScope": "Native macOS arm64 Maestro/XCTest tooling, simulated iOS target; no physical iPad or native iOS-kernel claim.",
+    "source": "521d7abfd5cda00b77002192a540c5d91fda7849",
+    "hermesSha256": "af6f6dbaa4cba83746fb47faef5e6aebfe12cada986b0e85d7e167c9c8d74fc1",
+    "scope": "Original Button/default, Dialog/open, DataList/default and LineChart/line in portrait and landscape. Eight images complete/unclipped; observatory/dark/ordinary text. Original 521 artifact, endpoint-only invariance, no full AT/all-component run.",
+    "metadataRecord": "docs/prototype-evidence/platform-matrix/ipad-original-four/metadata-observation.json (current observation only; historical build fields remain uncaptured)"
+  },
+  "startedAt": "2026-10-15T05:08:38.666Z",
+  "endedAt": "2026-10-15T05:09:47.984Z",
+  "logDigest": "c4a2628b3fbd56dc8b54b03aa13971f9bb16b42ad4680cc157c0cf42fd4ef72d",
+  "retainedLocation": "docs/prototype-evidence/platform-matrix/ipad-original-four/orientation-maestro.log and eight ipad-portrait/landscape PNGs; original native qualification retained unchanged beside this record. Accepted case-local bridge is accepted-ipad-criterion.json with independent accepted-standards.json/accepted-spec.json. Full original archive resolves through docs/accessibility-qualification.md, proof ID ui-takeover-787e3ed7."
+}

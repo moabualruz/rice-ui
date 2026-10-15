@@ -1,0 +1,40 @@
+{
+  "schema": "rice-retrospective-tool-metadata/v1",
+  "startedAt": "2026-10-15T19:58:30.287Z",
+  "endedAt": "2026-10-15T19:58:30.645Z",
+  "scope": "Read-only current host/tool/runtime metadata, separate from the original historical native runs. No simulator boot, app action, permission request or acceptance replay.",
+  "commands": [
+    {
+      "executable": "/usr/bin/sw_vers",
+      "args": [],
+      "exitStatus": 0,
+      "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0.1\nBuildVersion:\t\t26A434"
+    },
+    {
+      "executable": "/usr/bin/xcodebuild",
+      "args": ["-version"],
+      "exitStatus": 0,
+      "stdout": "Xcode 27.0\nBuild version 27A266a"
+    },
+    {
+      "executable": "/usr/bin/xcode-select",
+      "args": ["-p"],
+      "exitStatus": 0,
+      "stdout": "/Applications/Xcode.app/Contents/Developer"
+    }
+  ],
+  "runtimeQuery": {
+    "executable": "/usr/bin/xcrun",
+    "args": ["simctl", "list", "runtimes", "--json"],
+    "exitStatus": 0,
+    "matchingRuntimes": [
+      {
+        "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-0",
+        "version": "27.0",
+        "buildversion": "24A434",
+        "isAvailable": true
+      }
+    ]
+  },
+  "historicalBuildFieldsCaptured": false
+}

@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "target": "521d7abfd5cda00b77002192a540c5d91fda7849",
+  "state": "qualified-orientation",
+  "qualifiedAt": "2026-10-15T05:13:51.536Z",
+  "device": "53DD8392-1FD0-4D7F-AF57-8982D335CC15",
+  "scope": "Original four current catalog components in portrait and landscape, observatory dark/ordinary text; all original Maestro assertions plus visual inspection of eight actual native screenshots, no clipping in tested content. Split flow separate.",
+  "result": {
+    "code": 0,
+    "signal": null
+  },
+  "cleanupVerified": true,
+  "recordedNativeOwnersAbsent": true,
+  "inputCount": 565,
+  "sourceInputEndpointsUnchanged": true,
+  "installedArtifactEndpointsUnchanged": true,
+  "continuousInputInvarianceClaimed": false,
+  "installedArtifact": {
+    "path": "/Users/mkh/Library/Developer/CoreSimulator/Devices/53DD8392-1FD0-4D7F-AF57-8982D335CC15/data/Containers/Bundle/Application/1C40C35A-3121-4615-B6B9-009751DE9902/com.moabualruz.riceuiplayground-1792040972385.app",
+    "executableSha256": "b42baa99f2aaa47c77a4b6c699e54e3b6af9deae2461eefcc50f04ff5e128472",
+    "hermesBundleSha256": "af6f6dbaa4cba83746fb47faef5e6aebfe12cada986b0e85d7e167c9c8d74fc1"
+  },
+  "nativeContainerResolutionAfterSupportedClearState": true,
+  "priorCloseoutRefusal": "Initial installed container path was stale after native Maestro clearState rebinding; closeout resolves current path by stable device/bundle identity without runtime replay.",
+  "images": [
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-portrait-button.png",
+      "sha256": "f1fcaf3e37425193ac221871802107678ec65d1ab3a004fbafa0f422ab4e036e",
+      "component": "button",
+      "orientation": "portrait",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-portrait-dialog.png",
+      "sha256": "0f23cdd8184bdcb644f8e383601a87b0fd3d5774885e601645ba57274507134c",
+      "component": "dialog",
+      "orientation": "portrait",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-portrait-datalist.png",
+      "sha256": "2f9678e148fd33d778ce0578decd8cf9836f976362b0d9046c4ad439f6b80ff6",
+      "component": "datalist",
+      "orientation": "portrait",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-portrait-linechart.png",
+      "sha256": "44ae65ff75e4dda2cfe81d974bcc86af47ec5e0ba42926214609adf702b1cc5a",
+      "component": "linechart",
+      "orientation": "portrait",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-landscape-button.png",
+      "sha256": "eb70a1f703e14135c766352c3e779191e26edafc43a0ad5f579299cf07e9180e",
+      "component": "button",
+      "orientation": "landscape",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-landscape-dialog.png",
+      "sha256": "10c856a42ec596f41a308737ac20cbf8255f2e725fd1d495ada3b3afa602e8f9",
+      "component": "dialog",
+      "orientation": "landscape",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-landscape-datalist.png",
+      "sha256": "827c00def64f96025cc8ea7c9840cebadc07f1c5049ac6af190159fcbf9842b8",
+      "component": "datalist",
+      "orientation": "landscape",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-landscape-linechart.png",
+      "sha256": "b265c24341efee5c5944fce452c43d8eaae298d4785d90970ff08e13a83f0299",
+      "component": "linechart",
+      "orientation": "landscape",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    }
+  ],
+  "native": {
+    "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/run.json",
+    "sha256": "62a88ddbfb4fe0bdfaf07a0dc30e4038d3c3dc849c0270b6c23d02c59e71c22b"
+  },
+  "prepared": {
+    "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/prepared-orientation.json",
+    "sha256": "10bdb175baa62d50e8194dc646e99fc9aa1e9bf3bcfe610b4327b73cf52b4ebe"
+  }
+}

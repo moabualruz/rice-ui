@@ -1,0 +1,54 @@
+Running on rice-ui-p23-787e3-current-A16-1105627 - iOS 27.0 - 53DD8392-1FD0-4D7F-AF57-8982D335CC15
+ > Flow orientation-current
+Launch app "com.moabualruz.riceuiplayground" with clear state... COMPLETED
+Tap on (Optional) "^Cancel$"... WARNED
+Set orientation PORTRAIT... COMPLETED
+Assert that "Rice UI native catalog" is visible... COMPLETED
+Tap on "^Button component$"... COMPLETED
+Scrolling DOWN until "Component: Button" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that "(?i).*Save changes.*" is visible... COMPLETED
+Take screenshot ipad-portrait-button... COMPLETED
+Set orientation LANDSCAPE_LEFT... COMPLETED
+Assert that "(?i).*Save changes.*" is visible... COMPLETED
+Take screenshot ipad-landscape-button... COMPLETED
+Launch app "com.moabualruz.riceuiplayground" with clear state... COMPLETED
+Tap on (Optional) "^Cancel$"... WARNED
+Set orientation PORTRAIT... COMPLETED
+Scrolling DOWN until "^Dialog$" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "^Dialog$"... COMPLETED
+Assert that "(?i).*Delete the item.*" is visible... COMPLETED
+Assert that "(?i).*This removes the item and its history\..*" is visible... COMPLETED
+Take screenshot ipad-portrait-dialog... COMPLETED
+Set orientation LANDSCAPE_LEFT... COMPLETED
+Assert that "(?i).*Delete the item.*" is visible... COMPLETED
+Assert that "(?i).*This removes the item and its history\..*" is visible... COMPLETED
+Take screenshot ipad-landscape-dialog... COMPLETED
+Tap on "^Cancel$"... COMPLETED
+Assert that "Delete the item" is not visible... COMPLETED
+Launch app "com.moabualruz.riceuiplayground" with clear state... COMPLETED
+Tap on (Optional) "^Cancel$"... WARNED
+Set orientation PORTRAIT... COMPLETED
+Scrolling DOWN until "^DataList$" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "^DataList$"... COMPLETED
+Scrolling DOWN until "Component: DataList" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that "(?i).*NAME.*" is visible... COMPLETED
+Assert that "(?i).*build.*" is visible... COMPLETED
+Assert that "(?i).*deploy.*" is visible... COMPLETED
+Take screenshot ipad-portrait-datalist... COMPLETED
+Set orientation LANDSCAPE_LEFT... COMPLETED
+Assert that "(?i).*NAME.*" is visible... COMPLETED
+Assert that "(?i).*build.*" is visible... COMPLETED
+Assert that "(?i).*deploy.*" is visible... COMPLETED
+Take screenshot ipad-landscape-datalist... COMPLETED
+Launch app "com.moabualruz.riceuiplayground" with clear state... COMPLETED
+Tap on (Optional) "^Cancel$"... WARNED
+Set orientation PORTRAIT... COMPLETED
+Scrolling DOWN until "^LineChart$" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "^LineChart$"... COMPLETED
+Scrolling DOWN until "Component: LineChart" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Assert that ".*Build time fell from 9 to 3 minutes over 5 days.*" is visible... COMPLETED
+Take screenshot ipad-portrait-linechart... COMPLETED
+Set orientation LANDSCAPE_LEFT... COMPLETED
+Assert that ".*Build time fell from 9 to 3 minutes over 5 days.*" is visible... COMPLETED
+Take screenshot ipad-landscape-linechart... COMPLETED
+Set orientation PORTRAIT... COMPLETED

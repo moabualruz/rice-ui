@@ -29,6 +29,12 @@
     "indentWidth": 2,
     "lineWidth": 180
   },
+  "overrides": [
+    {
+      "includes": ["docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-*.json"],
+      "formatter": { "enabled": false }
+    }
+  ],
   "javascript": {
     "formatter": {
       "quoteStyle": "single",

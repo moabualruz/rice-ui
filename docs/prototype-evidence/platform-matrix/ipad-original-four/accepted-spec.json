@@ -1,0 +1,253 @@
+{
+  "schema": "rice/independent-scoped-acceptance-review/v1",
+  "at": "2026-10-15T18:16:54.769Z",
+  "reviewer": "catalog_release_delivery",
+  "axis": "Spec/P0/P1 and literal row acceptance",
+  "verdict": "PASS",
+  "findings": [],
+  "candidate": {
+    "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-original-four-b7db2ee/qualified-original-four-ipad-criterion.json",
+    "sha256": "d5457e28675f9fa6dcbba9af5278817e03e18d5610edfe9cf4b56a01f0bc331d"
+  },
+  "validator": {
+    "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-original-four-b7db2ee/qualify-original-four.mjs",
+    "sha256": "7635715bdc6d37e31976a4d616a0e3357f70e3aa05d26c737504bbbfb047bb38",
+    "readOnlyReviewProgramSHA256": "a25f594cb840df1ad8781b0fd114efce801b1599218734a5eb3ab6b1b4516f97"
+  },
+  "task": {
+    "id": "rice-kb:.scratch/rice-ui-v1/issues/23-platform-matrix-additions.md",
+    "revision": 10,
+    "sha256": "7b62d2e98b146e03c600033b291f9510eff5561ec2b5717502cdc52120e0d22b"
+  },
+  "target": "b7db2eee381294ed414ffc00fa7f8443754e065c",
+  "criterion": "MOB-ipados-sim: original four catalog components in portrait, landscape and true two-app split; clipping/scale defects fixed or listed",
+  "caseKeys": [
+    "Button/default",
+    "Dialog/open",
+    "DataList/default",
+    "LineChart/line"
+  ],
+  "scope": "Case-local current-source acceptance of the literal original four-component iPad row. Original native artifacts, endpoint-only invariance, earlier native65/cleanupfalse and separate final positive cleanup stay exact. Maintained pinned driver source is now delivered. This is not a new current-artifact native run, full accessibility proof, ConfigForm/Diff or Android pool row.",
+  "references": [
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/qualified-original-four-orientation-current-source.json",
+      "sha256": "4b5c917a8b3fdf414d85dbe1c76b204e20046d88696f6e976ae09275ca51f394"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/qualified-orientation-current.json",
+      "sha256": "a99cc3e854e33930af758fe27ea268b20a06fb54cc0c87c083b6706202d1aca0"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/prepared-orientation.json",
+      "sha256": "10bdb175baa62d50e8194dc646e99fc9aa1e9bf3bcfe610b4327b73cf52b4ebe"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/run.json",
+      "sha256": "62a88ddbfb4fe0bdfaf07a0dc30e4038d3c3dc849c0270b6c23d02c59e71c22b"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/virtualized-geometry-a30/hostile-case-correction/focused-hostile/viewers/audit-prepared.json",
+      "sha256": "96ac528b93d291192e209421b732fcfda4cd7f236202671068be4ecce664ddbb"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/wizard-wrap-521d7ab/unaffected-cases-qualified.json",
+      "sha256": "ba5c9528be0d20b6ec2e64467a368f10da4e9b6f1c7be4028c711f3ff429a275"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/wizard-wrap-521d7ab/index-standards-unaffected-cases-f839668.json",
+      "sha256": "70d5db2d9c26b7063883f85387112fde3c63c660cfde928e0a8fd1af97b1b9e4"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/wizard-wrap-521d7ab/catalog-spec-65case-reuse.json",
+      "sha256": "9efccb3e46fa667e56857d27c154bce9b7bcda1bf3ab98b38d976eaf0b5c6c8d"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation-current.yaml",
+      "sha256": "6fd2823a38fb48c5cd4c2164fda20dfec6df32fbc6125653df1a5a8779495d67"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/maestro.log",
+      "sha256": "c4a2628b3fbd56dc8b54b03aa13971f9bb16b42ad4680cc157c0cf42fd4ef72d"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-portrait-button.png",
+      "sha256": "f1fcaf3e37425193ac221871802107678ec65d1ab3a004fbafa0f422ab4e036e"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-portrait-dialog.png",
+      "sha256": "0f23cdd8184bdcb644f8e383601a87b0fd3d5774885e601645ba57274507134c"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-portrait-datalist.png",
+      "sha256": "2f9678e148fd33d778ce0578decd8cf9836f976362b0d9046c4ad439f6b80ff6"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-portrait-linechart.png",
+      "sha256": "44ae65ff75e4dda2cfe81d974bcc86af47ec5e0ba42926214609adf702b1cc5a"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-landscape-button.png",
+      "sha256": "eb70a1f703e14135c766352c3e779191e26edafc43a0ad5f579299cf07e9180e"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-landscape-dialog.png",
+      "sha256": "10c856a42ec596f41a308737ac20cbf8255f2e725fd1d495ada3b3afa602e8f9"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-landscape-datalist.png",
+      "sha256": "827c00def64f96025cc8ea7c9840cebadc07f1c5049ac6af190159fcbf9842b8"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-1105627/orientation/artifacts/2026-10-15_080840/orientation-current/takeScreenshot/ipad-landscape-linechart.png",
+      "sha256": "b265c24341efee5c5944fce452c43d8eaae298d4785d90970ff08e13a83f0299"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/virtualized-geometry-a30/hostile-case-correction/current-scenes/catalog/prepared.json",
+      "sha256": "b9f8e822b03af2a2aeecf1f89817dd454275b4400f4092759a77cd4b9fc1e796"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/virtualized-geometry-a30/hostile-case-correction/current-scenes/build-batch.json",
+      "sha256": "83c6ffe181f07b0bc03649ed812ba09de044f031db6e1fdaa0f96a0290e69e48"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/root-standards-original-four-orientation-current-source.json",
+      "sha256": "498d8153a73e7bcacccf8e1eb603085ec087bd4d84f2673469bd5dfc03236435"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/catalog-spec-orientation-current-source.json",
+      "sha256": "6715891432979f3457d4b6d80f01de9fbb853a6304a7d4efa7397baa4a7a1233"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/qualified-original-four-split.json",
+      "sha256": "cb079a9d4163bc4ea30f3ebcd074dd6f0278e2a7b7e56735349b0c31f15b32e1"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/prepared.json",
+      "sha256": "8e16734ee081bad9518bf83ad8d08db44f800ac7ccac9a801f751f8c6c96f45c"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/finalized-driver-products.json",
+      "sha256": "0dc902f7d6277995897b5d394f4dc8ac89483f92d268c769bc5cb0dc1fcff41f"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/driver-build-native-coordinate-operation.json",
+      "sha256": "8a3ff2c1de7c8959657ee913a6dda8b5d75dd6e9b90118301a8a92f84565b16a"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/device-info-actual-partial.json",
+      "sha256": "74197017010d27dc801351d80efd9f3c84c2309da8188a74c32cc8569f202c20"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/actual-two-app-before-driver.png",
+      "sha256": "203397f7bf94f2d92ae9d25a67a3d6b1956610b42ae828e9164982ae8ce829c1"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/button/operation.json",
+      "sha256": "97a3a3f51ed7b4867ed951d98927c7e406b90058d24537440c64c7d81a35c0da"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/button/native.log",
+      "sha256": "2f50fed0e5ac439cf6d288d430635dd8c62ca8da226b0cbeda55c2551e6c765e"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/button/junit.xml",
+      "sha256": "42f4d2a69202b35e68cd6c05dfb79f029a5b5980013e342a7465e678ef8986ac"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/button/debug/maestro.log",
+      "sha256": "2557d5f6c4bc7891509c5c2279b2d26d18a2ee161f938da3e0a952450ef8527b"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-original/suffix/operation.json",
+      "sha256": "e1890b389f2a78aba1612cbbf79e1a0b533b21db1a0acc894470e8fad8c2c537"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-original/window-dimensions-server-operation.json",
+      "sha256": "f87730f623ca696d332e20c6fe86270482fa03b3084cf84b8fa53432e219141e"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/positive-runner-port-absence.json",
+      "sha256": "c5adf41f1b8f26246b93667afbb8bd1ec659fc70477869f56463b5a078c74332"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/original-suffix.yaml",
+      "sha256": "05e619e20c06286bc45eb9977b9fb70a52513919966bec85c1b32f110064d8a5"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/suffix/operation.json",
+      "sha256": "f5d43811415771461ffeebfed94c7d3e97fe5e462072b4257ed3f6dc00774782"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/suffix/native.log",
+      "sha256": "d17fb0bf1fe1655f2842b0d61f4168c26e130089cf539a6dbfbe64fec2f0363f"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/suffix/debug/maestro.log",
+      "sha256": "21ef710cc09233767a5bea54bf4721abfa3d91aad835b0807d541a27c757c232"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/suffix/junit.xml",
+      "sha256": "3f29768cf8b2725f27e5b2cfc924160c223eb879bac0775f2b157697bb8684a7"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/window-dimensions-server-operation.json",
+      "sha256": "34d1745e7ed53015f0674d67d75d160ee6d6e808daccfa370899f1938960759d"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/window-dimensions-server-operation.json",
+      "sha256": "888a2d84ee228224b167251bbddc78fb786e5ad99e1d1e330f513a629560b787"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/runtime/resident.json",
+      "sha256": "bfcb9030f6fd11990f902ccf157ed660fc23912f6396a19d7e73056a6b5ac5d4"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/owned-runtime-final-closeout.json",
+      "sha256": "d221da26309ef40da5b8a000cf990de96e7b11ca5afa198f2dcdc88d017edefc"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/root-standards-original-four-split.json",
+      "sha256": "7b8c3aff3ac16a97cc4f0dd4404e81c5ca77f4a66a91e840dedcb8f71e34aaeb"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/catalog-spec-original-four-split.json",
+      "sha256": "2d530c0ab413222c3136e46ee2e80b344c4f4611cce4581e3616cb88ebf5f824"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/canonical-07d5709/qualified-delivery.json",
+      "sha256": "e28cc6d87410f27ec6cb5246d4cdaa3d093d6351a319e51ce7bd39c4d0a66ed7"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/canonical-b7db2ee/qualified-delivery.json",
+      "sha256": "e76c9a25e1fa2ebe716ae87af3b6ef5a00f8190c8ecb26891527a02d684e1779"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/explaintree-heading-a3b8447/ios-affected/fixture-height-1000/qualified-fixture-height.json",
+      "sha256": "5b95cc8f2813842719fd5db9a6f8705ef0b00f1fa195f0d25ab9589e95d08082"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/virtualized-geometry-a30/hostile-case-correction/current-scenes/catalog/prepared.json",
+      "sha256": "b9f8e822b03af2a2aeecf1f89817dd454275b4400f4092759a77cd4b9fc1e796"
+    }
+  ],
+  "verified": {
+    "references": 50,
+    "currentProductInputs": 516,
+    "selectedUnchangedCaseFunctions": 4,
+    "sharedCatalogSetupUnchanged": true,
+    "unselectedChangedModulesWithIdenticalImportsAndTopLevelExecution": 4,
+    "orientations": 3,
+    "retainedImages": 12,
+    "originalBothAxisReviewsRebound": true,
+    "maintainedDriverDelivered": true,
+    "currentB7DeliveryVerified": true
+  },
+  "notes": [
+    "The complete adjacent qualifier was read. A read-only form executes its same Git/hash/TypeScript AST checks with the final file-write tail removed; it performs no native runtime/test/device action. Exact50ref/516input/four-case/shared setup/module facts reproduced.",
+    "Prior both-axis orientation8-image and true two-app split4-image evidence is reused at exact original521/089 source/artifact scope. Four selected functions and dependencies are unchanged through currentb7, including lazy selected render.",
+    "Changed FieldLabel/TextField/ExplainTree/StatusMatrix functions are not selected dependencies; import modules/top-level executable statements and other functions are byte-equivalent by AST.",
+    "Original native failures/cleanupfalse, endpoint-only invariance limits and separate final positive cleanup remain preserved. No new current-artifact runtime, universal accessibility, ConfigForm/Diff, Android KVM or metadata-row/full23 closure.",
+    "Initial reviewer schema/filename guesses failed only as reads; exact candidate keys and manifest-bound task were then read."
+  ],
+  "reviewerActions": "Read-only metadata, hash and AST validation; no tests, proof replay, device or source writes."
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "qualification-evidence/v1",
+  "row": "MOB-ipados-sim",
+  "product": "rice-ui",
+  "version": "0.5.0",
+  "artifactSha256": "b42baa99f2aaa47c77a4b6c699e54e3b6af9deae2461eefcc50f04ff5e128472",
+  "channel": "macbook-ipados-simulator",
+  "state": "locally-tested",
+  "execution": "emulated",
+  "osBuild": "Historical native receipts bind an iPad (A16), iOS 27.0 simulator. Retrospective read-only observation at 2026-10-15T19:58:30.287Z: macOS 27.0.1 build 26A434 arm64 host and installed iOS-27-0 runtime build 24A434. Exact historical build fields were not captured in those receipts.",
+  "exitStatus": 0,
+  "toolVersions": {
+    "maestro": "2.11.0 (retained native debug log)",
+    "xcode": "27.0 build 27A266a (selected native tool observed retrospectively at 2026-10-15T19:58:30.287Z)",
+    "reactNative": "0.86.3",
+    "expo": "57.0.27",
+    "libraryVersion": "0.5.0 at each actual source; fixture app version 0.0.1",
+    "runtimeMetadata": "Read-only post-run metadata at 2026-10-15T19:58:30.287Z. No historical build-field or continuous-invariance claim is created. Native receipts bind the iOS 27.0/A16 simulator and actual source/artifacts.",
+    "executionScope": "Native macOS arm64 Maestro/XCTest tooling, simulated iOS target; no physical iPad or native iOS-kernel claim.",
+    "source": "089afd15a6f9c4dc361aca6128a3a498e4593165",
+    "hermesSha256": "6c1ead72fe8b08da4b80fa4bcbc0159a614edf925afce13fafe0b125d8ac937e",
+    "driver": "Same pinned native-coordinate/actual-partial-window driver as the Button prefix; native product516 unchanged for selected cases.",
+    "scope": "Byte-exact original Dialog/open, DataList/default and LineChart/line suffix in true Rice UI/Calendar split. Three complete unclipped PNGs. First EOF setup failure remains history; no passed Button replay or new whole-run claim.",
+    "metadataRecord": "docs/prototype-evidence/platform-matrix/ipad-original-four/metadata-observation.json (current observation only; historical build fields remain uncaptured)"
+  },
+  "startedAt": "2026-10-15T11:42:04.052Z",
+  "endedAt": "2026-10-15T11:42:41.062Z",
+  "logDigest": "d17fb0bf1fe1655f2842b0d61f4168c26e130089cf539a6dbfbe64fec2f0363f",
+  "retainedLocation": "docs/prototype-evidence/platform-matrix/ipad-original-four/split-suffix-maestro.log and three ipad-split PNGs; original-split-qualification.json and accepted-ipad-criterion.json retain actual old089 artifact and separate supported final cleanup."
+}

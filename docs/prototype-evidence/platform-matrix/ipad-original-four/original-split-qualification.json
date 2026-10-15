@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "state": "qualified-native-subset",
+  "qualifiedAt": "2026-10-15T11:48:00.133Z",
+  "sourceTarget": "089afd15a6f9c4dc361aca6128a3a498e4593165",
+  "scope": "Original four catalog components in true current Rice-left/Calendar-right iPad split view, observatory dark/ordinary text. Button original unchanged preflight then exact original remaining Dialog/DataList/LineChart suffix. Native strict assertions and visual layout pass; no portrait/landscape reuse, full AT or other component inference.",
+  "device": "53DD8392-1FD0-4D7F-AF57-8982D335CC15",
+  "product": {
+    "path": "/Users/mkh/Library/Developer/CoreSimulator/Devices/53DD8392-1FD0-4D7F-AF57-8982D335CC15/data/Containers/Bundle/Application/97D8D48C-27BE-4B7C-AAE8-7E95E02A068A/RiceUIPlayground.app",
+    "executableSha256": "b42baa99f2aaa47c77a4b6c699e54e3b6af9deae2461eefcc50f04ff5e128472",
+    "hermesBundleSha256": "6c1ead72fe8b08da4b80fa4bcbc0159a614edf925afce13fafe0b125d8ac937e"
+  },
+  "nativeInputCount": 780,
+  "all780UnchangedAtFinalRead": true,
+  "finalizedDriverProductCount": 34,
+  "driverProductsUnchanged": true,
+  "nativeViewport": {
+    "heightPoints": 820,
+    "widthPoints": 585,
+    "heightPixels": 1640,
+    "widthPixels": 1170
+  },
+  "cases": [
+    {
+      "component": "Button",
+      "case": "default",
+      "nativeExit": 0,
+      "flow": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-current-a30f75a/split-activation-preflight/split-current.yaml",
+      "flowSHA256": "4df51da6dd06a8c09b980be0ef1e4869cee02795cc478e00ee2c42f49924913f"
+    },
+    {
+      "component": "Dialog",
+      "case": "open",
+      "nativeExit": 0,
+      "cancelDismissal": true
+    },
+    {
+      "component": "DataList",
+      "case": "default",
+      "nativeExit": 0
+    },
+    {
+      "component": "LineChart",
+      "case": "line",
+      "nativeExit": 0
+    }
+  ],
+  "originalSuffixByteExact": true,
+  "images": [
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/button/debug/split-current/takeScreenshot/ipad-split-right-button.png",
+      "sha256": "c3b65a7e3745cba56fb9108eff66c92994b7ccad1c69510ff672336e6582933e",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/suffix/debug/original-suffix/takeScreenshot/ipad-split-dialog.png",
+      "sha256": "7363d02915413b6f6a695811e9f43b6c82dbc79ca7785fd8ebda457611f0c667",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/suffix/debug/original-suffix/takeScreenshot/ipad-split-datalist.png",
+      "sha256": "8cec799c6b62db3f0b0272d645693885927790b1612fac7674f0460d16881bc2",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/suffix/debug/original-suffix/takeScreenshot/ipad-split-linechart.png",
+      "sha256": "2051762686084cf453716491f0c812b9f77bf1c234d277a3adff2ec80a1d7185",
+      "visuallyInspected": true,
+      "clippingObserved": false
+    }
+  ],
+  "cleanup": {
+    "supportedDeviceShutdown": true,
+    "allRecordedRuntimeOwnersAbsent": true,
+    "port22087Absent": true,
+    "allCompilerHelpersNowAbsent": true,
+    "originalServerExit65AndCleanupFalsePreserved": true
+  },
+  "limitations": [
+    "External pinned driver patch not yet maintained/delivered",
+    "No one new whole-run claim",
+    "Earlier incorrect private pointer/viewport failures retained",
+    "First suffix transportEOF before currentserver startup retained, corrected positive runner/port absence is setup correction",
+    "No ConfigForm/Diff claim: those are absent from original caller",
+    "No global device/ADB/service changes"
+  ],
+  "references": [
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/prepared.json",
+      "sha256": "8e16734ee081bad9518bf83ad8d08db44f800ac7ccac9a801f751f8c6c96f45c"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/finalized-driver-products.json",
+      "sha256": "0dc902f7d6277995897b5d394f4dc8ac89483f92d268c769bc5cb0dc1fcff41f"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/driver-build-native-coordinate-operation.json",
+      "sha256": "8a3ff2c1de7c8959657ee913a6dda8b5d75dd6e9b90118301a8a92f84565b16a"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/device-info-actual-partial.json",
+      "sha256": "74197017010d27dc801351d80efd9f3c84c2309da8188a74c32cc8569f202c20"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/actual-two-app-before-driver.png",
+      "sha256": "203397f7bf94f2d92ae9d25a67a3d6b1956610b42ae828e9164982ae8ce829c1"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/button/operation.json",
+      "sha256": "97a3a3f51ed7b4867ed951d98927c7e406b90058d24537440c64c7d81a35c0da"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/button/native.log",
+      "sha256": "2f50fed0e5ac439cf6d288d430635dd8c62ca8da226b0cbeda55c2551e6c765e"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/button/junit.xml",
+      "sha256": "42f4d2a69202b35e68cd6c05dfb79f029a5b5980013e342a7465e678ef8986ac"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/button/debug/maestro.log",
+      "sha256": "2557d5f6c4bc7891509c5c2279b2d26d18a2ee161f938da3e0a952450ef8527b"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-original/suffix/operation.json",
+      "sha256": "e1890b389f2a78aba1612cbbf79e1a0b533b21db1a0acc894470e8fad8c2c537"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-original/window-dimensions-server-operation.json",
+      "sha256": "f87730f623ca696d332e20c6fe86270482fa03b3084cf84b8fa53432e219141e"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/positive-runner-port-absence.json",
+      "sha256": "c5adf41f1b8f26246b93667afbb8bd1ec659fc70477869f56463b5a078c74332"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/original-suffix.yaml",
+      "sha256": "05e619e20c06286bc45eb9977b9fb70a52513919966bec85c1b32f110064d8a5"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/suffix/operation.json",
+      "sha256": "f5d43811415771461ffeebfed94c7d3e97fe5e462072b4257ed3f6dc00774782"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/suffix/native.log",
+      "sha256": "d17fb0bf1fe1655f2842b0d61f4168c26e130089cf539a6dbfbe64fec2f0363f"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/suffix/debug/maestro.log",
+      "sha256": "21ef710cc09233767a5bea54bf4721abfa3d91aad835b0807d541a27c757c232"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/suffix/junit.xml",
+      "sha256": "3f29768cf8b2725f27e5b2cfc924160c223eb879bac0775f2b157697bb8684a7"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/window-dimensions-server-operation.json",
+      "sha256": "34d1745e7ed53015f0674d67d75d160ee6d6e808daccfa370899f1938960759d"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/window-dimensions-server-operation.json",
+      "sha256": "888a2d84ee228224b167251bbddc78fb786e5ad99e1d1e330f513a629560b787"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/runtime/resident.json",
+      "sha256": "bfcb9030f6fd11990f902ccf157ed660fc23912f6396a19d7e73056a6b5ac5d4"
+    },
+    {
+      "path": "/Users/mkh/.local/state/rice-ui-proofs/takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/owned-runtime-final-closeout.json",
+      "sha256": "d221da26309ef40da5b8a000cf990de96e7b11ca5afa198f2dcdc88d017edefc"
+    }
+  ]
+}

@@ -289,6 +289,104 @@
       "sha256": {
         "docs/prototype-evidence/platform-matrix/native-readonly-viewers-2c5990c.json": "05f32a34eb3fa535aeec555559332743e3f2522d137c13a382d2896d6a446853"
       }
+    },
+    {
+      "id": "ipad-original-four-orientation-521d7ab",
+      "kind": "build-launch",
+      "sourceHead": "521d7abfd5cda00b77002192a540c5d91fda7849",
+      "targets": [
+        "MOB-ipados-sim"
+      ],
+      "components": [
+        "@moabualruz/rice-ui-native:Button",
+        "@moabualruz/rice-ui-native:Dialog",
+        "@moabualruz/rice-ui-native:DataList",
+        "@moabualruz/rice-ui-native:LineChart"
+      ],
+      "scope": "Actual iPad A16/iOS 27.0 simulator original four cases in portrait and landscape, eight unclipped screenshots. Retained 521 executable/Hermes and endpoint-only invariance. Both independent literal case-local reviews at b7 accepted selected functions/shared setup unchanged; current 77f product 516 equal. Emulated iOS target, native Mac toolchain; no full-component/AT/current-artifact run.",
+      "references": [
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/evidence-orientation-521d7ab.json",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/original-orientation-qualification.json",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/orientation-maestro.log",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-portrait-button.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-portrait-dialog.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-portrait-datalist.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-portrait-linechart.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-landscape-button.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-landscape-dialog.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-landscape-datalist.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-landscape-linechart.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-ipad-criterion.json",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-standards.json",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-spec.json",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/README.md",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/metadata-observation.json"
+      ],
+      "sha256": {
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/evidence-orientation-521d7ab.json": "5807be60d38cc47a714b28e2e56a7199cfe7bc7ff9f761c3536aa9a56c52c4a8",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/original-orientation-qualification.json": "a99cc3e854e33930af758fe27ea268b20a06fb54cc0c87c083b6706202d1aca0",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/orientation-maestro.log": "c4a2628b3fbd56dc8b54b03aa13971f9bb16b42ad4680cc157c0cf42fd4ef72d",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-portrait-button.png": "f1fcaf3e37425193ac221871802107678ec65d1ab3a004fbafa0f422ab4e036e",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-portrait-dialog.png": "0f23cdd8184bdcb644f8e383601a87b0fd3d5774885e601645ba57274507134c",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-portrait-datalist.png": "2f9678e148fd33d778ce0578decd8cf9836f976362b0d9046c4ad439f6b80ff6",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-portrait-linechart.png": "44ae65ff75e4dda2cfe81d974bcc86af47ec5e0ba42926214609adf702b1cc5a",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-landscape-button.png": "eb70a1f703e14135c766352c3e779191e26edafc43a0ad5f579299cf07e9180e",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-landscape-dialog.png": "10c856a42ec596f41a308737ac20cbf8255f2e725fd1d495ada3b3afa602e8f9",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-landscape-datalist.png": "827c00def64f96025cc8ea7c9840cebadc07f1c5049ac6af190159fcbf9842b8",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-landscape-linechart.png": "b265c24341efee5c5944fce452c43d8eaae298d4785d90970ff08e13a83f0299",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-ipad-criterion.json": "d5457e28675f9fa6dcbba9af5278817e03e18d5610edfe9cf4b56a01f0bc331d",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-standards.json": "571f2203acb1be37299667e28028e1bf2ffc8f6a8564d8440e989a5b760ad3e0",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-spec.json": "b5a635eadd6ed2c53a300a8ff915afa4fd0661977f17ff14bb1ceb5481a2cc78",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/README.md": "c553d2842c708a09a745b8c3aeba66bf4c2dfa20b71dfc72a340f731d575246c",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/metadata-observation.json": "727eacda5806875473a2f99837415ee359836937687a14f000d2d744652f7b9a"
+      }
+    },
+    {
+      "id": "ipad-original-four-split-089afd1",
+      "kind": "build-launch",
+      "sourceHead": "089afd15a6f9c4dc361aca6128a3a498e4593165",
+      "targets": [
+        "MOB-ipados-sim"
+      ],
+      "components": [
+        "@moabualruz/rice-ui-native:Button",
+        "@moabualruz/rice-ui-native:Dialog",
+        "@moabualruz/rice-ui-native:DataList",
+        "@moabualruz/rice-ui-native:LineChart"
+      ],
+      "scope": "Actual true Rice UI/Calendar side-by-side iPad A16/iOS 27.0 simulator: original Button prefix plus byte-exact Dialog/DataList/LineChart suffix, four unclipped screenshots and strict assertions. Retained 089 artifact, pinned native-coordinate driver and separate final cleanup; original exit 65/cleanup failure/EOF preserved. Both axes accept literal case-local bridge, no new whole-run/AT/current-artifact claim.",
+      "references": [
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/evidence-split-button-089afd1.json",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/evidence-split-suffix-089afd1.json",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/original-split-qualification.json",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/split-button-maestro.log",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/split-suffix-maestro.log",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-split-right-button.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-split-dialog.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-split-datalist.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-split-linechart.png",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-ipad-criterion.json",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-standards.json",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-spec.json",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/README.md",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/metadata-observation.json"
+      ],
+      "sha256": {
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/evidence-split-button-089afd1.json": "a552b6a55a0abc22c292ea7fb011408e7d659219cbad31aef4a3382196a75f01",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/evidence-split-suffix-089afd1.json": "c93da4f84355d40b9f36358a400aed063c65413169796ab217641afef48d826a",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/original-split-qualification.json": "cb079a9d4163bc4ea30f3ebcd074dd6f0278e2a7b7e56735349b0c31f15b32e1",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/split-button-maestro.log": "2f50fed0e5ac439cf6d288d430635dd8c62ca8da226b0cbeda55c2551e6c765e",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/split-suffix-maestro.log": "d17fb0bf1fe1655f2842b0d61f4168c26e130089cf539a6dbfbe64fec2f0363f",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-split-right-button.png": "c3b65a7e3745cba56fb9108eff66c92994b7ccad1c69510ff672336e6582933e",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-split-dialog.png": "7363d02915413b6f6a695811e9f43b6c82dbc79ca7785fd8ebda457611f0c667",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-split-datalist.png": "8cec799c6b62db3f0b0272d645693885927790b1612fac7674f0460d16881bc2",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/ipad-split-linechart.png": "2051762686084cf453716491f0c812b9f77bf1c234d277a3adff2ec80a1d7185",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-ipad-criterion.json": "d5457e28675f9fa6dcbba9af5278817e03e18d5610edfe9cf4b56a01f0bc331d",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-standards.json": "571f2203acb1be37299667e28028e1bf2ffc8f6a8564d8440e989a5b760ad3e0",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-spec.json": "b5a635eadd6ed2c53a300a8ff915afa4fd0661977f17ff14bb1ceb5481a2cc78",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/README.md": "c553d2842c708a09a745b8c3aeba66bf4c2dfa20b71dfc72a340f731d575246c",
+        "docs/prototype-evidence/platform-matrix/ipad-original-four/metadata-observation.json": "727eacda5806875473a2f99837415ee359836937687a14f000d2d744652f7b9a"
+      }
     }
   ],
   "components": [
@@ -1047,8 +1145,11 @@
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md"
           ],
-          "records": [],
-          "qualification": "source-inspected-only"
+          "records": [
+            "ipad-original-four-orientation-521d7ab",
+            "ipad-original-four-split-089afd1"
+          ],
+          "qualification": "partial-recorded-scope"
         },
         "MOB-android-emu": {
           "status": "evidence",
@@ -1906,8 +2007,11 @@
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv"
           ],
-          "records": [],
-          "qualification": "source-inspected-only"
+          "records": [
+            "ipad-original-four-orientation-521d7ab",
+            "ipad-original-four-split-089afd1"
+          ],
+          "qualification": "partial-recorded-scope"
         },
         "MOB-android-emu": {
           "status": "evidence",
@@ -2166,8 +2270,11 @@
             "docs/prototype-evidence/a11y-fixed/ios-dialog-clipping.txt",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log"
           ],
-          "records": [],
-          "qualification": "source-inspected-only"
+          "records": [
+            "ipad-original-four-orientation-521d7ab",
+            "ipad-original-four-split-089afd1"
+          ],
+          "qualification": "partial-recorded-scope"
         },
         "MOB-android-emu": {
           "status": "evidence",
@@ -4467,8 +4574,11 @@
             "apps/native-playground/.maestro/charts.yaml",
             "docs/charts.md"
           ],
-          "records": [],
-          "qualification": "source-inspected-only"
+          "records": [
+            "ipad-original-four-orientation-521d7ab",
+            "ipad-original-four-split-089afd1"
+          ],
+          "qualification": "partial-recorded-scope"
         },
         "MOB-android-emu": {
           "status": "evidence",
