@@ -21,6 +21,7 @@
     "build": "npm run build -w @moabualruz/rice-ui-tokens && npm run build -w @moabualruz/rice-ui-core -w @moabualruz/rice-ui-web -w @moabualruz/rice-ui-native",
     "check:dashes": "bash scripts/check-no-dashes.sh HEAD~1...HEAD",
     "gate": "node scripts/gate.mjs",
+    "ci": "npm run gate",
     "check": "npm run build && npm run typecheck && npm run lint && npm run test:coverage",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:lock": "node scripts/portable-lock.mjs --check package-lock.json",

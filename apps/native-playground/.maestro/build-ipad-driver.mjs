@@ -69,23 +69,34 @@ async function native(phase, command, args, seconds, cwd = out, env = nativeEnvi
     write();
     return rows;
   };
-  record.phases.push(row);
-  observe();
-  console.log(JSON.stringify({ phase, owner: row.owner, output: out, timeoutSeconds: seconds }));
-  let observationFailure;
-  const watcher = setInterval(() => {
+  const observeSafely = () => {
     try {
-      observe();
+      return observe();
     } catch (error) {
-      observationFailure = error.message;
+      row.observationFailure ??= error.message;
+      return undefined;
     }
-  }, 1000);
-  const result = await completed;
-  clearInterval(watcher);
-  const final = observe();
-  Object.assign(row, { result, finishedAt: new Date().toISOString(), remaining: row.owners.filter((item) => final.some((current) => same(item, current))), observationFailure });
-  write();
-  if (result.code !== 0 || (phase === 'build' && !row.owner) || observationFailure) throw new Error(`native ${phase} refused`);
+  };
+  record.phases.push(row);
+  let watcher;
+  let result;
+  try {
+    observeSafely();
+    console.log(JSON.stringify({ phase, owner: row.owner, output: out, timeoutSeconds: seconds }));
+    watcher = setInterval(observeSafely, 1000);
+    result = await completed;
+  } finally {
+    result ??= await completed;
+    clearInterval(watcher);
+    const final = observeSafely();
+    Object.assign(row, {
+      result,
+      finishedAt: new Date().toISOString(),
+      remaining: final ? row.owners.filter((item) => final.some((current) => same(item, current))) : row.owners,
+    });
+    write();
+  }
+  if (result.code !== 0 || (phase === 'build' && !row.owner) || row.observationFailure) throw new Error(`native ${phase} refused`);
 }
 
 try {
@@ -157,8 +168,9 @@ try {
   record.finishedAt = new Date().toISOString();
   try {
     const current = inventory();
-    record.pendingNativeOwners = record.phases.flatMap((phase) => phase.remaining ?? []).filter((item) => current.some((candidate) => same(item, candidate)));
-    record.cleanupVerified = record.pendingNativeOwners.length === 0;
+    record.pendingNativeOwners = record.phases.flatMap((phase) => phase.owners).filter((item) => current.some((candidate) => same(item, candidate)));
+    record.unverifiedNativePhases = record.phases.filter((phase) => !phase.result || phase.observationFailure).map((phase) => phase.phase);
+    record.cleanupVerified = record.pendingNativeOwners.length === 0 && record.unverifiedNativePhases.length === 0;
   } catch (error) {
     record.cleanupVerified = false;
     record.cleanupFailure = error.message;
