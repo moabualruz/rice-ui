@@ -74,6 +74,7 @@ final class AuditTests: XCTestCase {
       element = locate()
       var container: XCUIElement = app
       var towardTop = up
+      var alignmentTarget: CGRect?
       if element.exists {
         let identity = element.identifier.isEmpty
           ? NSPredicate(format: "label == %@", element.label)
@@ -87,7 +88,10 @@ final class AuditTests: XCTestCase {
         }) {
           container = ancestors[index]
           let target = index + 1 < ancestors.count ? ancestors[index + 1].frame : element.frame
-          if !target.isEmpty { towardTop = target.midY < container.frame.intersection(app.frame).midY }
+          if !target.isEmpty {
+            towardTop = target.midY < container.frame.intersection(app.frame).midY
+            alignmentTarget = target
+          }
         }
       } else if let nested = missingIn, nested.exists && nested.isHittable && app.frame.contains(nested.frame) {
         // Virtualized rows have no AX node through which to find their scroll ancestors.
@@ -97,6 +101,21 @@ final class AuditTests: XCTestCase {
         print("AUDIT-SEARCH missing-target nested=\(nested.frame) towardTop=\(towardTop) attempt=\(nestedSearches)")
       }
       print("AUDIT-SCROLL ownerType=\(container.elementType.rawValue) ownerFrame=\(container.frame) target=\(element.exists ? element.label : "missing") towardTop=\(towardTop)")
+      let viewport = container.frame.intersection(app.frame)
+      if let target = alignmentTarget, target.height > viewport.height * 0.5,
+        target.height <= viewport.height, viewport.height * 0.2 >= 44, target.intersects(viewport) {
+        let overflow = towardTop ? viewport.minY - target.minY : target.maxY - viewport.maxY
+        if overflow > 0 {
+          // A fitting tall element has little room for the inertia of a full swipe.
+          let distance = min(max(overflow + 8, 44), viewport.height * 0.2) * (towardTop ? 1 : -1)
+          let start = container.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0)).withOffset(
+            CGVector(dx: viewport.minX + 8 - container.frame.minX, dy: viewport.midY - container.frame.minY))
+          print("AUDIT-ALIGN targetFrame=\(target) viewport=\(viewport) distance=\(distance)")
+          start.press(forDuration: 0.01, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
+            withVelocity: .slow, thenHoldForDuration: 0.1)
+          continue
+        }
+      }
       if towardTop {
         container.swipeDown()
       } else {
