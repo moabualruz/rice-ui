@@ -78,6 +78,10 @@ matching the generated Maestro contract even when renderer declaration order dif
 scrolls to picker, component, case and expected content individually, including nested ConfigForm
 field-before-pending-change order; it retains every expected visibility assertion.
 
+The opt-in native VoiceOver traversal records the service's typed `NoSpeech` event and advances
+within its existing 240 movement attempts. An empty speech event satisfies no target; every complete
+native name and per-case service disable remain required. Other service errors still stop the case.
+
 For retained qualification, use Node 24 on macOS/Linux:
 
 ```sh

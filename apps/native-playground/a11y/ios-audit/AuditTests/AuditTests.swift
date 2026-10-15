@@ -277,7 +277,18 @@ final class AuditTests: XCTestCase {
         XCTAssertTrue(voiceOver.isEnabled, "Native VoiceOver service did not enable")
         var unmatched = Set(targets.indices)
         for index in 0..<240 {
-          let output = try index == 0 ? voiceOver.currentSpeech() : voiceOver.moveForward()
+          let output: XCUIVoiceOverService.Output
+          do {
+            output = try index == 0 ? voiceOver.currentSpeech() : voiceOver.moveForward()
+          } catch {
+            let nativeError = error as NSError
+            guard nativeError.domain == XCUIVoiceOverServiceErrorDomain,
+                  nativeError.code == XCUIVoiceOverService.Error.Code.noSpeech.rawValue else { throw error }
+            let empty: [String: Any] = ["scene": scene, "component": item.component, "case": item.name, "index": index, "domain": nativeError.domain, "code": nativeError.code]
+            let bytes = try JSONSerialization.data(withJSONObject: empty, options: [.sortedKeys])
+            print("VOICEOVER-NOSPEECH " + String(decoding: bytes, as: UTF8.self))
+            continue
+          }
           let event: [String: Any] = ["schema": "rice-ui/voiceover-spoken-output/v1", "channel": "XCUIVoiceOverService.Output.utterance", "scene": scene, "component": item.component, "case": item.name, "index": index, "utterance": output.utterance]
           let bytes = try JSONSerialization.data(withJSONObject: event, options: [.sortedKeys])
           print("VOICEOVER-SPOKEN " + String(decoding: bytes, as: UTF8.self))
