@@ -67,8 +67,9 @@ final class AuditTests: XCTestCase {
   }
 
   @discardableResult
-  private func scrollTo(_ locate: @autoclosure () -> XCUIElement, up: Bool) throws -> XCUIElement {
+  private func scrollTo(_ locate: @autoclosure () -> XCUIElement, up: Bool, missingIn: XCUIElement? = nil) throws -> XCUIElement {
     var element = locate()
+    var nestedSearches = 0
     for _ in 0..<20 {
       element = locate()
       var container: XCUIElement = app
@@ -88,6 +89,12 @@ final class AuditTests: XCTestCase {
           let target = index + 1 < ancestors.count ? ancestors[index + 1].frame : element.frame
           if !target.isEmpty { towardTop = target.midY < container.frame.intersection(app.frame).midY }
         }
+      } else if let nested = missingIn, nested.exists && nested.isHittable && app.frame.contains(nested.frame) {
+        // Virtualized rows have no AX node through which to find their scroll ancestors.
+        container = nested
+        towardTop = nestedSearches < 10
+        nestedSearches += 1
+        print("AUDIT-SEARCH missing-target nested=\(nested.frame) towardTop=\(towardTop) attempt=\(nestedSearches)")
       }
       let viewport = container.frame.intersection(app.frame)
       let origin = app.coordinate(withNormalizedOffset: .zero)
@@ -96,6 +103,14 @@ final class AuditTests: XCTestCase {
       start.press(forDuration: 0.05, thenDragTo: end)
     }
     let name = element.exists ? element.label : "no matching accessibility element"
+    let screenshot = XCTAttachment(screenshot: app.screenshot())
+    screenshot.name = "catalog-unreachable"
+    screenshot.lifetime = .keepAlways
+    add(screenshot)
+    let hierarchy = XCTAttachment(string: app.debugDescription)
+    hierarchy.name = "catalog-unreachable-hierarchy"
+    hierarchy.lifetime = .keepAlways
+    add(hierarchy)
     XCTFail("catalog element is unreachable: \(name)")
     throw CatalogSetupError.unreachable(name)
   }
@@ -141,7 +156,8 @@ final class AuditTests: XCTestCase {
         if !modal {
           try scrollTo(app.staticTexts["Component: \(item.component)"].firstMatch, up: true)
         }
-        let element = try scrollTo(expectedElement(expected), up: false)
+        let list: XCUIElement? = item.component == "DataList" ? app.otherElements["data-list-scroll"].scrollViews.firstMatch : nil
+        let element = try scrollTo(expectedElement(expected), up: false, missingIn: list)
         XCTAssertTrue(element.isHittable, "intended case content did not render")
         try audit("\(scene)/\(item.component)/\(item.name)/viewport-\(index)", behindModal: modal)
       }
