@@ -60,6 +60,7 @@ if [ "${CATALOG_VOICEOVER:-0}" = "1" ]; then
 fi
 label="${CONTENT_SIZE:-default}"
 audit_log="$OUT_DIR/ios-$mode-$label-xcodebuild.log"
+summary="$OUT_DIR/ios-$mode-$label.txt"
 [ ! -e "$audit_log" ] || { echo "refusing to replace retained audit output" >&2; exit 2; }
 printf '%s\n' "$cases" >"$OUT_DIR/ios-$mode-$label-cases.json"
 # VoiceOver changes how XCTest touches are handled; the audit runs with it off
@@ -91,7 +92,7 @@ fi
   { grep -E 'AUDIT-SUMMARY|AUDIT-CATALOG|VOICEOVER-CATALOG|VOICEOVER-CASE|VOICEOVER-CLEANUP' "$audit_log" || true; } | sort -u
   { grep -E 'error: .*AUDIT setting=' "$audit_log" || true; } | sed -E 's/^.*failed - //' | sort | uniq -c
   { grep -E 'Executed [0-9]+ tests' "$audit_log" || grep -E 'error:' "$audit_log" | head -5; } | tail -1
-} >"$OUT_DIR/ios-$mode-$label.txt"
-printf 'owned-audit-pid\t%s\nbirth\t%s\ndevice\t%s\ncatalog-scene\t%s\n' "$audit_pid" "$audit_birth" "$IOS_UDID" "${CATALOG_SCENE:-original-playground}" >>"$OUT_DIR/ios-audit-$label.txt"
-cat "$OUT_DIR/ios-audit-$label.txt"
+} >"$summary"
+printf 'owned-audit-pid\t%s\nbirth\t%s\ndevice\t%s\ncatalog-scene\t%s\n' "$audit_pid" "$audit_birth" "$IOS_UDID" "${CATALOG_SCENE:-original-playground}" >>"$summary"
+cat "$summary"
 exit "$status"
