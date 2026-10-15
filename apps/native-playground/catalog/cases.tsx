@@ -359,7 +359,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
       </View>
     ),
     empty: () => (
-      <View style={{ height: 160 }}>
+      <View style={{ height: 240 }}>
         <DataList accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} emptyLabel="No runs yet" />
       </View>
     ),
