@@ -96,7 +96,7 @@ final class AuditTests: XCTestCase {
       } else if let nested = missingIn, nested.exists && nested.isHittable && app.frame.contains(nested.frame) {
         // Virtualized rows have no AX node through which to find their scroll ancestors.
         container = nested
-        towardTop = nestedSearches < 10
+        towardTop = nestedSearches < 10 ? up : !up
         nestedSearches += 1
         print("AUDIT-SEARCH missing-target nested=\(nested.frame) towardTop=\(towardTop) attempt=\(nestedSearches)")
       }
