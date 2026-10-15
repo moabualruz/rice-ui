@@ -102,12 +102,13 @@ final class AuditTests: XCTestCase {
       }
       print("AUDIT-SCROLL ownerType=\(container.elementType.rawValue) ownerFrame=\(container.frame) target=\(element.exists ? element.label : "missing") towardTop=\(towardTop)")
       let viewport = container.frame.intersection(app.frame)
-      if let target = alignmentTarget, target.height > viewport.height * 0.5,
+      if let target = alignmentTarget, target.height > 0,
         target.height <= viewport.height, viewport.height * 0.2 >= 44, target.intersects(viewport) {
         let overflow = towardTop ? viewport.minY - target.minY : target.maxY - viewport.maxY
         if overflow > 0 {
-          // A fitting tall element has little room for the inertia of a full swipe.
-          let distance = min(max(overflow + 8, 44), viewport.height * 0.2) * (towardTop ? 1 : -1)
+          // Even a short partly visible target can be skipped by a full native swipe.
+          let margin = min(8, (viewport.height - target.height) * 0.5)
+          let distance = min(max(overflow + margin, 44), viewport.height * 0.2) * (towardTop ? 1 : -1)
           let start = container.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0)).withOffset(
             CGVector(dx: viewport.minX + 8 - container.frame.minX, dy: viewport.midY - container.frame.minY))
           print("AUDIT-ALIGN targetFrame=\(target) viewport=\(viewport) distance=\(distance)")
@@ -187,4 +188,101 @@ final class AuditTests: XCTestCase {
     XCTAssertEqual(audited, cases.count)
     print("AUDIT-CATALOG scene=\(scene) expectedCases=\(cases.count) auditedCases=\(audited)")
   }
+  @MainActor
+  func testVoiceOverCatalogNames() throws {
+    guard ProcessInfo.processInfo.environment["CATALOG_VOICEOVER"] == "1" else {
+      throw XCTSkip("spoken output is an explicit native VoiceOver run")
+    }
+    guard #available(iOS 27.0, *) else {
+      XCTFail("Native VoiceOver speech requires iOS 27")
+      return
+    }
+    guard ["catalog", "viewers", "graph", "federation"].contains(scene),
+          let data = ProcessInfo.processInfo.environment["CATALOG_CASES"]?.data(using: .utf8) else {
+      throw CatalogSetupError.invalidCases
+    }
+    let cases = try JSONDecoder().decode([CatalogCase].self, from: data)
+    guard !cases.isEmpty && cases.allSatisfy({ !$0.component.isEmpty && !$0.name.isEmpty && !$0.expected.isEmpty }) else {
+      throw CatalogSetupError.invalidCases
+    }
+    let voiceOver = XCUIDevice.shared.voiceOverService
+    guard !voiceOver.isEnabled else {
+      XCTFail("VoiceOver baseline must be off")
+      return
+    }
+    var selected = ""
+    var spoken = 0
+    for item in cases {
+      if item.component != selected {
+        try scrollTo(app.staticTexts["Rice UI native \(scene)"].firstMatch, up: true)
+        let picker = app.buttons[item.component == "Button" ? "Button component" : item.component].firstMatch
+        try scrollTo(picker, up: false)
+        picker.tap()
+        selected = item.component
+      } else {
+        let picker = app.buttons["case \(item.name)"].firstMatch
+        try scrollTo(picker, up: true)
+        picker.tap()
+      }
+      let modal = item.component == "Dialog"
+      var targets: [(label: String, enabled: Bool)] = []
+      for expected in item.expected {
+        if !modal {
+          try scrollTo(app.staticTexts["Component: \(item.component)"].firstMatch, up: true)
+        }
+        let list: XCUIElement? = item.component == "DataList" ? app.otherElements["data-list-scroll"].scrollViews.firstMatch : nil
+        let element = try scrollTo(expectedElement(expected), up: false, missingIn: list)
+        guard !element.label.isEmpty else {
+          XCTFail("Expected native target has no accessible name: \(expected)")
+          throw CatalogSetupError.unreachable(expected)
+        }
+        targets.append((element.label, element.isEnabled))
+        let target: [String: Any] = ["scene": scene, "component": item.component, "case": item.name, "expected": expected, "nativeLabel": element.label, "nativeEnabled": element.isEnabled, "nativeType": element.elementType.rawValue]
+        let bytes = try JSONSerialization.data(withJSONObject: target, options: [.sortedKeys])
+        print("VOICEOVER-TARGET " + String(decoding: bytes, as: UTF8.self))
+      }
+      func traverse() throws {
+        defer {
+          do {
+            try voiceOver.disable()
+            XCTAssertFalse(voiceOver.isEnabled, "VoiceOver did not restore off")
+            print("VOICEOVER-CLEANUP component=\(item.component) case=\(item.name) disabled=\(!voiceOver.isEnabled)")
+          } catch {
+            XCTFail("Native VoiceOver cleanup failed: \(error)")
+          }
+        }
+        try voiceOver.enable()
+        XCTAssertTrue(voiceOver.isEnabled, "Native VoiceOver service did not enable")
+        var unmatched = Set(targets.indices)
+        for index in 0..<240 {
+          let output = try index == 0 ? voiceOver.currentSpeech() : voiceOver.moveForward()
+          let event: [String: Any] = ["schema": "rice-ui/voiceover-spoken-output/v1", "channel": "XCUIVoiceOverService.Output.utterance", "scene": scene, "component": item.component, "case": item.name, "index": index, "utterance": output.utterance]
+          let bytes = try JSONSerialization.data(withJSONObject: event, options: [.sortedKeys])
+          print("VOICEOVER-SPOKEN " + String(decoding: bytes, as: UTF8.self))
+          for targetIndex in Array(unmatched) {
+            let target = targets[targetIndex]
+            if output.utterance.localizedCaseInsensitiveContains(target.label) {
+              if item.component == "Button" {
+                XCTAssertTrue(output.utterance.localizedCaseInsensitiveContains("button"), "Button role was not spoken")
+                if !target.enabled {
+                  XCTAssertTrue(output.utterance.localizedCaseInsensitiveContains("dimmed") || output.utterance.localizedCaseInsensitiveContains("disabled"), "Disabled button state was not spoken")
+                }
+              }
+              unmatched.remove(targetIndex)
+            }
+          }
+          if unmatched.isEmpty { break }
+        }
+        XCTAssertTrue(unmatched.isEmpty, "VoiceOver did not speak native names: \(unmatched.sorted().map { targets[$0].label })")
+        guard unmatched.isEmpty else { throw CatalogSetupError.unreachable(item.component + "/" + item.name) }
+      }
+      try traverse()
+      spoken += 1
+      print("VOICEOVER-CASE scene=\(scene) component=\(item.component) case=\(item.name) namedTargets=\(targets.count)")
+      if modal { app.buttons["Cancel"].tap() }
+    }
+    XCTAssertEqual(spoken, cases.count)
+    print("VOICEOVER-CATALOG scene=\(scene) expectedCases=\(cases.count) spokenCases=\(spoken) components=\(Set(cases.map { $0.component }).count)")
+  }
+
 }

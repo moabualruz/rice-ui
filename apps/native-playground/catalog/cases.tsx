@@ -669,7 +669,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   ExplainTree: {
     default: () => (
-      <View style={{ height: 420 }}>
+      <View style={{ height: 720 }}>
         <ExplainTree label="Why listen.address is 127.0.0.1:8080" nodes={EXPLAIN_NODES} />
       </View>
     ),

@@ -111,3 +111,30 @@ source, type checks and passing historical records do not close those cells. The
 catalog setup attempts and corrected prerequisites are retained in external archive
 `ui-takeover-787e3ed7/native-current/`, including original viewport, case-order and native driver
 HTTP bind failures.
+
+## Native VoiceOver spoken-name traversal
+
+On iOS 27 simulators, the installed XCTest VoiceOver service exposes actual speech as
+`XCUIVoiceOverService.Output.utterance`. Set `CATALOG_VOICEOVER=1` with the usual
+`IOS_UDID`, installed scene, `CATALOG_SCENE`, optional `CATALOG_COMPONENTS` and
+owned `OUT_DIR` when invoking `apps/native-playground/a11y/ios-audit.sh`. This explicit
+mode selects only the VoiceOver traversal. The normal audit keeps its existing tests,
+case metadata, reachability assertions and audit findings. Use a unique output directory
+for each operation; existing native logs are never replaced.
+
+Every selected original metadata case is visited. The test first binds each expected
+target's complete native accessible label, type and enabled state through the same
+strict visible-frame query used by the audit, then enables VoiceOver and records its
+actual utterances in traversal order. It requires each bound name to occur in speech,
+with a finite 240-output limit per case. Button roles and disabled Button state are
+also checked in spoken output. Other role, hint and state wording remain visible in
+raw speech without an inferred all-role claim. Each case disables VoiceOver in a
+finally-equivalent Swift defer, including a failed or thrown traversal. The caller
+must admit the baseline, retain native PID/birth and verify final settings/cleanup.
+
+This is spoken-name evidence at the recorded scene/case/device/locale scope. It does
+not prove VoiceOver activation, dialog focus return, every role/hint or the separate
+largest-text audit. A native external Button/default pilot returned the actual
+utterance Save changes Button and disabled the service successfully; full current
+catalog coverage remains pending until its owning run passes. Cursor proposal logs
+from the older ios-voiceover.sh harness remain labelled as label/frame observations.

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Run the XCUITest accessibility audit (audit only, not a screen reader) on a simulator.
+# Run the native XCUITest audit or explicit iOS27 VoiceOver spoken-name traversal.
 #   IOS_UDID   required, a booted simulator; the playground Release build must be installed
 #   APP_ID     default com.moabualruz.riceuiplayground
 #   CONTENT_SIZE  optional simctl content size (for example accessibility-extra-extra-extra-large)
 #   CATALOG_SCENE optional catalog | viewers | graph | federation, matching the installed build
 #   CATALOG_COMPONENTS optional comma-separated subset for a focused audit; the receipt retains that scope
+#   CATALOG_VOICEOVER=1 selects actual spoken output instead of the audit
 #   OUT_DIR    default docs/prototype-evidence/a11y
 # Exit status is xcodebuild's: non-zero when the audit reports issues.
 set -euo pipefail
@@ -50,19 +51,26 @@ process.stdout.write(JSON.stringify(cases));
 NODE
   )"
 fi
+mode="audit"
+test_selection=(-skip-testing:AuditTests/AuditTests/testVoiceOverCatalogNames)
+if [ "${CATALOG_VOICEOVER:-0}" = "1" ]; then
+  [ -n "${CATALOG_SCENE:-}" ] || { echo "VoiceOver traversal requires a catalog scene" >&2; exit 2; }
+  mode="voiceover"
+  test_selection=(-only-testing:AuditTests/AuditTests/testVoiceOverCatalogNames)
+fi
 label="${CONTENT_SIZE:-default}"
-audit_log="$OUT_DIR/ios-audit-$label-xcodebuild.log"
+audit_log="$OUT_DIR/ios-$mode-$label-xcodebuild.log"
 [ ! -e "$audit_log" ] || { echo "refusing to replace retained audit output" >&2; exit 2; }
-printf '%s\n' "$cases" >"$OUT_DIR/ios-audit-$label-cases.json"
+printf '%s\n' "$cases" >"$OUT_DIR/ios-$mode-$label-cases.json"
 # VoiceOver changes how XCTest touches are handled; the audit runs with it off
 xcrun simctl spawn "$IOS_UDID" defaults write com.apple.Accessibility VoiceOverTouchEnabled -bool false
 [ -n "${CONTENT_SIZE:-}" ] && xcrun simctl ui "$IOS_UDID" content_size "$CONTENT_SIZE"
 set +e
 TEST_RUNNER_AUDIT_LABEL="$label" TEST_RUNNER_APP_ID="${APP_ID:-com.moabualruz.riceuiplayground}" \
-  TEST_RUNNER_CATALOG_SCENE="${CATALOG_SCENE:-}" TEST_RUNNER_CATALOG_CASES="$cases" \
-  xcodebuild test -project "$here/ios-audit/RiceUIAudit.xcodeproj" -scheme AuditTests \
+  TEST_RUNNER_CATALOG_SCENE="${CATALOG_SCENE:-}" TEST_RUNNER_CATALOG_CASES="$cases" TEST_RUNNER_CATALOG_VOICEOVER="${CATALOG_VOICEOVER:-0}" \
+  xcodebuild test -project "$here/ios-audit/RiceUIAudit.xcodeproj" -scheme AuditTests "${test_selection[@]}" \
   -collect-test-diagnostics never \
-  -resultBundlePath "$OUT_DIR/ios-audit-$label.xcresult" \
+  -resultBundlePath "$OUT_DIR/ios-$mode-$label.xcresult" \
   -test-timeouts-enabled YES -default-test-execution-time-allowance 1800 -maximum-test-execution-time-allowance 1800 \
   -destination "platform=iOS Simulator,id=$IOS_UDID" -derivedDataPath "${DERIVED_DATA:-${XDG_CACHE_HOME:-$HOME/.cache}/rice-ui-audit-dd}" >"$audit_log" 2>&1 &
 audit_pid=$!
@@ -80,10 +88,10 @@ fi
 {
   echo "xcodebuild-exit	$status"
   echo "xcode	$(xcodebuild -version | paste -sd' ' -)"
-  { grep -E 'AUDIT-SUMMARY|AUDIT-CATALOG' "$audit_log" || true; } | sort -u
+  { grep -E 'AUDIT-SUMMARY|AUDIT-CATALOG|VOICEOVER-CATALOG|VOICEOVER-CASE|VOICEOVER-CLEANUP' "$audit_log" || true; } | sort -u
   { grep -E 'error: .*AUDIT setting=' "$audit_log" || true; } | sed -E 's/^.*failed - //' | sort | uniq -c
   { grep -E 'Executed [0-9]+ tests' "$audit_log" || grep -E 'error:' "$audit_log" | head -5; } | tail -1
-} >"$OUT_DIR/ios-audit-$label.txt"
+} >"$OUT_DIR/ios-$mode-$label.txt"
 printf 'owned-audit-pid\t%s\nbirth\t%s\ndevice\t%s\ncatalog-scene\t%s\n' "$audit_pid" "$audit_birth" "$IOS_UDID" "${CATALOG_SCENE:-original-playground}" >>"$OUT_DIR/ios-audit-$label.txt"
 cat "$OUT_DIR/ios-audit-$label.txt"
 exit "$status"
