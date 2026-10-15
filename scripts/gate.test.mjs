@@ -140,6 +140,28 @@ test('npm children use the actual npm entry point without a platform shell wrapp
   assert.equal(calls[0][2].env, env);
 });
 
+test('Bun parent preserves the native npm command instead of executing its binary with Node', {
+  skip: spawnSync('bun', ['--version']).status !== 0,
+}, () => {
+  const directory = mkdtempSync(join(tmpdir(), 'rice-gate-bun-'));
+  try {
+    writeFileSync(join(directory, 'package.json'), JSON.stringify({ scripts: { ci: 'npm run gate', gate: 'node gate.mjs' } }));
+    writeFileSync(
+      join(directory, 'gate.mjs'),
+      `import { runGate } from ${JSON.stringify(new URL('./gate.mjs', import.meta.url).href)}; process.exitCode = runGate([['npm', ['--version']]]);\n`,
+    );
+    const npm = spawnSync('npm', ['--version'], { encoding: 'utf8' });
+    assert.equal(npm.status, 0);
+    const result = spawnSync('bun', ['run', 'ci'], { cwd: directory, encoding: 'utf8', timeout: 10000 });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.split(/\r?\n/).includes(npm.stdout.trim()));
+    assert.doesNotMatch(result.stderr, /SyntaxError/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('spawn errors and signals fail closed', () => {
   assert.equal(
     runGate([['missing', []]], {

@@ -44,8 +44,9 @@ export const phases = {
 export function runGate(steps, { cwd = root, env = process.env, spawn = spawnSync } = {}) {
   for (const [command, args, directory] of steps) {
     console.log(`gate: ${command} ${args.join(' ')}${directory ? ` (cwd ${directory})` : ''}`);
-    const executable = command === 'node' || (command === 'npm' && env.npm_execpath) ? process.execPath : command;
-    const arguments_ = command === 'npm' && env.npm_execpath ? [env.npm_execpath, ...args] : args;
+    const npmEntry = command === 'npm' && /\.[cm]?js$/i.test(env.npm_execpath ?? '') ? env.npm_execpath : null;
+    const executable = command === 'node' || npmEntry ? process.execPath : command;
+    const arguments_ = npmEntry ? [npmEntry, ...args] : args;
     const result = spawn(executable, arguments_, {
       cwd: directory ? join(cwd, directory) : cwd,
       env,
