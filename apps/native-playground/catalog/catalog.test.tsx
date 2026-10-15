@@ -19,6 +19,8 @@ test('selecting a catalog component opens the first case specified by its genera
   );
   await fireEvent.press(screen.getByText('LineChart'));
   expect(screen.getByText('Case: line')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Button component' }));
+  expect(screen.getByRole('button', { name: 'Save changes' })).toBeTruthy();
 });
 
 test('every native component of the manifest has catalog cases with renderers and expected texts, and nothing else is in the catalog', () => {

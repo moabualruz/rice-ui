@@ -54,6 +54,7 @@ function Body({
           {components.map((name) => (
             <Button
               key={name}
+              accessibilityLabel={name === 'Button' ? 'Button component' : name}
               variant={name === component ? 'primary' : 'default'}
               onPress={() => {
                 setComponent(name);

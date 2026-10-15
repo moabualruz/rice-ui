@@ -184,10 +184,10 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Button$"
+    element: "^Button component$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Button$"
+- tapOn: "^Button component$"
 - scrollUntilVisible:
     element: "Component: Button"
     direction: DOWN
@@ -2601,10 +2601,10 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Button$"
+    element: "^Button component$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Button$"
+- tapOn: "^Button component$"
 - scrollUntilVisible:
     element: "Component: Button"
     direction: DOWN
@@ -5018,10 +5018,10 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Button$"
+    element: "^Button component$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Button$"
+- tapOn: "^Button component$"
 - scrollUntilVisible:
     element: "Component: Button"
     direction: DOWN
@@ -7435,10 +7435,10 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Button$"
+    element: "^Button component$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Button$"
+- tapOn: "^Button component$"
 - scrollUntilVisible:
     element: "Component: Button"
     direction: DOWN
@@ -9852,10 +9852,10 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Button$"
+    element: "^Button component$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Button$"
+- tapOn: "^Button component$"
 - scrollUntilVisible:
     element: "Component: Button"
     direction: DOWN
@@ -12269,10 +12269,10 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Button$"
+    element: "^Button component$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Button$"
+- tapOn: "^Button component$"
 - scrollUntilVisible:
     element: "Component: Button"
     direction: DOWN

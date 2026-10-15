@@ -123,7 +123,7 @@ final class AuditTests: XCTestCase {
     for item in cases {
       if item.component != selected {
         try scrollTo(app.staticTexts["Rice UI native \(scene)"].firstMatch, up: true)
-        let picker = app.buttons[item.component].firstMatch
+        let picker = app.buttons[item.component == "Button" ? "Button component" : item.component].firstMatch
         try scrollTo(picker, up: false)
         picker.tap()
         selected = item.component

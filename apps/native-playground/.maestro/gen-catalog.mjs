@@ -34,8 +34,9 @@ for (const { theme, mode, tap } of COMBOS) {
   out.push(`- assertVisible: ${q(`Theme: ${theme}`)}`, `- assertVisible: ${q(`Mode: ${mode}`)}`);
   for (const [component, cases] of Object.entries(META)) {
     scrollTo('Rice UI native catalog', 'UP');
-    scrollTo(`^${component}$`, 'DOWN');
-    out.push(`- tapOn: ${q(`^${component}$`)}`);
+    const picker = component === 'Button' ? 'Button component' : component;
+    scrollTo(`^${picker}$`, 'DOWN');
+    out.push(`- tapOn: ${q(`^${picker}$`)}`);
     for (const [index, [name, meta]] of Object.entries(cases).entries()) {
       // Selecting a component selects its first case (the Dialog case opens at once and covers the pickers).
       if (index > 0) {

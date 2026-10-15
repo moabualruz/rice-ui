@@ -35,12 +35,12 @@ export function Badge({ tone, children, accessibilityLabel, decorative }: BadgeP
           {c.glyph}
         </Text>
       )}
-      <Text style={{ color: c.fg, fontSize: theme.fs1, fontWeight: '600' }}>{children}</Text>
+      <Text style={{ color: c.fg, fontSize: theme.fs1, fontWeight: '600', flexShrink: 1 }}>{children}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  badge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, minHeight: 24, borderWidth: 1 },
+  badge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '100%', gap: 4, minHeight: 24, borderWidth: 1 },
   glyph: { fontSize: 12 },
 });
