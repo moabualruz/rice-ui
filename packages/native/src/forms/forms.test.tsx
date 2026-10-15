@@ -44,6 +44,12 @@ describe('TextField', () => {
     expect(firstID).not.toBe(secondID);
     expect(screen.getByText('Token reference', { includeHiddenElements: true }).props.nativeID).toBe(firstID);
     expect(screen.getByText('Other reference', { includeHiddenElements: true }).props.nativeID).toBe(secondID);
+    expect(screen.getByText('Token reference').props).toMatchObject({
+      accessible: false,
+      accessibilityElementsHidden: false,
+      importantForAccessibility: 'auto',
+    });
+    expect(screen.getByText('Token reference').props.accessibilityRole).toBeUndefined();
     expect(input).toHaveDisplayValue('env:RICE_TOKEN');
     await rerender(fields('env:RICE_CHANGED'));
     expect(screen.getByLabelText('Token reference').props.accessibilityLabelledBy).toBe(firstID);

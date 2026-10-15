@@ -5,7 +5,8 @@ import { useTheme } from '../theme.tsx';
 
 // The visible label, description and error of a field. The label and the description of a single control are hidden from
 // assistive technology on purpose: the control carries them as its accessibility label and hint, so a screen reader says
-// each once, in the order name, state, hint. The label of a group (checkboxes, radios) is not hidden: it is the heading a
+// each once, in the order name, state, hint. An Android referenced label remains available to the native labelledBy
+// relation without becoming a focusable control. The label of a group (checkboxes, radios) is not hidden: it is the heading a
 // screen reader reads before the options, because a plain group container is not an accessibility element. The error is a polite live region (TalkBack) and is announced on iOS by
 // useAnnounceError.
 
@@ -23,11 +24,13 @@ export function FieldLabel({
   nativeID?: string;
 }) {
   const t = useTheme();
+  const hiddenFromAccessibility = hidden && nativeID === undefined;
   return (
     <Text
       nativeID={nativeID}
-      accessibilityElementsHidden={hidden}
-      importantForAccessibility={hidden ? 'no' : 'auto'}
+      accessible={nativeID === undefined ? undefined : false}
+      accessibilityElementsHidden={hiddenFromAccessibility}
+      importantForAccessibility={hiddenFromAccessibility ? 'no' : 'auto'}
       accessibilityRole={hidden ? undefined : 'header'}
       style={{ color: t.fg2, fontSize: t.fs1, fontWeight: '600' }}
     >

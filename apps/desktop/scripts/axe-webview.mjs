@@ -75,13 +75,13 @@ try {
         for (let i = 0; i < 100 && !ready; i++) {
           ready = await call('POST', `${base}/execute/sync`, {
             script:
-              "return document.body.classList.contains('sb-show-main') && document.documentElement.dataset.theme === arguments[0] && document.documentElement.dataset.mode === arguments[1] && document.readyState === 'complete'",
-            args: [theme, mode],
+              "return document.body.classList.contains('sb-show-main') && document.documentElement.dataset.storyRendered === arguments[0] && document.documentElement.dataset.theme === arguments[1] && document.documentElement.dataset.mode === arguments[2] && document.readyState === 'complete' && document.fonts.status === 'loaded' && !document.getAnimations().some(a => (a.playState === 'running' || a.pending) && Number.isFinite(a.effect.getComputedTiming().endTime))",
+            args: [s.id, theme, mode],
           });
           if (!ready) await new Promise((r) => setTimeout(r, 100));
         }
         if (!ready) {
-          violations.push(`${s.id} ${theme} ${mode}: story did not reach the ready state with the requested theme and mode`);
+          violations.push(`${s.id} ${theme} ${mode}: story did not finish rendering with loaded fonts and settled finite motion in the requested theme and mode`);
           continue;
         }
         await call('POST', `${base}/execute/sync`, { script: axeSource, args: [] });
