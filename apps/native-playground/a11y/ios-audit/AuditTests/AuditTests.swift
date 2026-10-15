@@ -165,8 +165,8 @@ final class AuditTests: XCTestCase {
     var audited = 0
     for item in cases {
       let modal = item.component == "Dialog"
-      guard !modal || item.name == "default" else { throw CatalogSetupError.invalidCases }
       if item.component != selected {
+        guard !modal || item.name == "open" else { throw CatalogSetupError.invalidCases }
         try scrollTo(app.staticTexts["Rice UI native \(scene)"].firstMatch, up: true)
         let picker = app.buttons[item.component == "Button" ? "Button component" : item.component].firstMatch
         try scrollTo(picker, up: false)
@@ -227,8 +227,8 @@ final class AuditTests: XCTestCase {
     var spoken = 0
     for item in cases {
       let modal = item.component == "Dialog"
-      guard !modal || item.name == "default" else { throw CatalogSetupError.invalidCases }
       if item.component != selected {
+        guard !modal || item.name == "open" else { throw CatalogSetupError.invalidCases }
         try scrollTo(app.staticTexts["Rice UI native \(scene)"].firstMatch, up: true)
         let picker = app.buttons[item.component == "Button" ? "Button component" : item.component].firstMatch
         try scrollTo(picker, up: false)
