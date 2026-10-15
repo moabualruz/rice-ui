@@ -170,6 +170,11 @@ final class AuditTests: XCTestCase {
         try scrollTo(picker, up: false)
         picker.tap()
         selected = item.component
+        let casePicker = app.buttons["case \(item.name)"].firstMatch
+        if casePicker.exists && !app.staticTexts["Case: \(item.name)"].firstMatch.exists {
+          try scrollTo(casePicker, up: false)
+          casePicker.tap()
+        }
       } else {
         let picker = app.buttons["case \(item.name)"].firstMatch
         try scrollTo(picker, up: true)
@@ -226,6 +231,11 @@ final class AuditTests: XCTestCase {
         try scrollTo(picker, up: false)
         picker.tap()
         selected = item.component
+        let casePicker = app.buttons["case \(item.name)"].firstMatch
+        if casePicker.exists && !app.staticTexts["Case: \(item.name)"].firstMatch.exists {
+          try scrollTo(casePicker, up: false)
+          casePicker.tap()
+        }
       } else {
         let picker = app.buttons["case \(item.name)"].firstMatch
         try scrollTo(picker, up: true)

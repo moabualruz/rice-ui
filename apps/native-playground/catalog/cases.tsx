@@ -709,7 +709,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
       </View>
     ),
     hostile: () => (
-      <View style={{ height: 240 }}>
+      <View style={{ height: 400 }}>
         <Diff label="Hostile content" before={'ok\n'} after={'evil\u202egnp.exe\nnul\u0000 byte\n<script>alert(1)</script>\n'} />
       </View>
     ),

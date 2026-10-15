@@ -5,6 +5,7 @@
 #   CONTENT_SIZE  optional simctl content size (for example accessibility-extra-extra-extra-large)
 #   CATALOG_SCENE optional catalog | viewers | graph | federation, matching the installed build
 #   CATALOG_COMPONENTS optional comma-separated subset for a focused audit; the receipt retains that scope
+#   CATALOG_CASE_IDS optional comma-separated Component/name entries from that subset
 #   CATALOG_VOICEOVER=1 selects actual spoken output instead of the audit
 #   OUT_DIR    default docs/prototype-evidence/a11y
 # Exit status is xcodebuild's: non-zero when the audit reports issues.
@@ -32,9 +33,9 @@ stop_audit() {
 trap stop_audit EXIT
 cases="[]"
 if [ -n "${CATALOG_SCENE:-}" ]; then
-  cases="$(node --input-type=module - "$here/../catalog" "$CATALOG_SCENE" "${CATALOG_COMPONENTS:-}" <<'NODE'
+  cases="$(node --input-type=module - "$here/../catalog" "$CATALOG_SCENE" "${CATALOG_COMPONENTS:-}" "${CATALOG_CASE_IDS:-}" <<'NODE'
 import fs from 'node:fs';
-const [root, scene, subset] = process.argv.slice(2);
+const [root, scene, subset, caseSubset] = process.argv.slice(2);
 const meta = JSON.parse(fs.readFileSync(`${root}/meta.json`));
 const screens = JSON.parse(fs.readFileSync(`${root}/screens.json`));
 if (scene !== 'catalog' && !(scene in screens)) throw new Error('invalid catalog scene');
@@ -47,7 +48,9 @@ const cases = selected.flatMap(component => Object.entries(meta[component]).map(
   return {component, name, expected: [...expected, ...(entry.labels ?? [])]};
 }));
 if (cases.some(item => !item.expected.length || item.expected.some(text => typeof text !== 'string' || !text))) throw new Error('invalid catalog expectations');
-process.stdout.write(JSON.stringify(cases));
+const requested = caseSubset ? caseSubset.split(',') : [];
+if (new Set(requested).size !== requested.length || requested.some(id => !cases.some(item => `${item.component}/${item.name}` === id))) throw new Error('invalid case subset');
+process.stdout.write(JSON.stringify(requested.length ? cases.filter(item => requested.includes(`${item.component}/${item.name}`)) : cases));
 NODE
   )"
 fi
