@@ -88,7 +88,7 @@ prepare() {
   adb root >/dev/null; adb wait-for-device; sleep 2
   adb shell settings delete secure enabled_accessibility_services >/dev/null || true
   adb shell am force-stop "$TB"
-  adb shell "sed -i 's|<string name=\"pref_log_level\">[0-9]*</string>|<string name=\"pref_log_level\">2</string>|' $TB_PREFS"
+  adb shell "test -f '$TB_PREFS' || exit 2; if [ ! -s '$TB_PREFS' ]; then printf '%s\\n' '<map><string name=\"pref_log_level\">2</string></map>' > '$TB_PREFS'; else sed -i 's|<string name=\"pref_log_level\">[0-9]*</string>|<string name=\"pref_log_level\">2</string>|' '$TB_PREFS'; fi"
   adb shell pm grant "$TB" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
   adb shell settings put secure enabled_accessibility_services "$TB_SERVICE"
   adb shell settings put secure accessibility_enabled 1
