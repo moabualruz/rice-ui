@@ -52,7 +52,10 @@ export function ExplainTree({ label, nodes, defaultExpanded = 'all', expandedIds
       </Text>
     );
   return (
-    <View accessibilityLabel={label} role="tree" style={{ flex: 1, minHeight: 120 }} testID="explain-tree">
+    <View role="tree" style={{ flex: 1, minHeight: 120 }} testID="explain-tree">
+      <Text accessible accessibilityRole="header" style={{ color: t.fg, fontSize: t.fs2, fontWeight: '600' }}>
+        {label}
+      </Text>
       <FlashList
         testID="explain-tree-list"
         data={rows}

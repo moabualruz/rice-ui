@@ -72,7 +72,12 @@ const TREE = [
 describe('ExplainTree', () => {
   test('a row is read with status, source, revision, epoch and its causes; unknown facts say unknown; expanded rows show their children', async () => {
     await render(<ExplainTree label="Why" nodes={TREE} />);
+    expect(screen.getByRole('header', { name: 'Why' })).toBeOnTheScreen();
     expect(screen.getByLabelText('listen.address is 127.0.0.1:8080, won, Source: environment, Revision 41, Permission epoch 7, 2 causes, level 1')).toBeOnTheScreen();
+    expect(
+      screen.getByRole('treeitem', { name: 'listen.address is 127.0.0.1:8080, won, Source: environment, Revision 41, Permission epoch 7, 2 causes, level 1' }).props
+        .accessibilityState,
+    ).toMatchObject({ expanded: true });
     expect(screen.getByLabelText('a layer nobody named, unknown, Source: unknown, Revision: unknown, Permission epoch: unknown, level 2')).toBeOnTheScreen();
   });
 
