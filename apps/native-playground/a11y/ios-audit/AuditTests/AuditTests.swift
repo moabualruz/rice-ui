@@ -164,6 +164,8 @@ final class AuditTests: XCTestCase {
     var selected = ""
     var audited = 0
     for item in cases {
+      let modal = item.component == "Dialog"
+      guard !modal || item.name == "default" else { throw CatalogSetupError.invalidCases }
       if item.component != selected {
         try scrollTo(app.staticTexts["Rice UI native \(scene)"].firstMatch, up: true)
         let picker = app.buttons[item.component == "Button" ? "Button component" : item.component].firstMatch
@@ -171,7 +173,7 @@ final class AuditTests: XCTestCase {
         picker.tap()
         selected = item.component
         let casePicker = app.buttons["case \(item.name)"].firstMatch
-        if casePicker.exists && !app.staticTexts["Case: \(item.name)"].firstMatch.exists {
+        if !modal && !app.staticTexts["Case: \(item.name)"].firstMatch.exists {
           try scrollTo(casePicker, up: false)
           casePicker.tap()
         }
@@ -180,7 +182,6 @@ final class AuditTests: XCTestCase {
         try scrollTo(picker, up: true)
         picker.tap()
       }
-      let modal = item.component == "Dialog"
       if !modal {
         try scrollTo(app.staticTexts["Component: \(item.component)"].firstMatch, up: false)
         try scrollTo(app.staticTexts["Case: \(item.name)"].firstMatch, up: false)
@@ -225,6 +226,8 @@ final class AuditTests: XCTestCase {
     var selected = ""
     var spoken = 0
     for item in cases {
+      let modal = item.component == "Dialog"
+      guard !modal || item.name == "default" else { throw CatalogSetupError.invalidCases }
       if item.component != selected {
         try scrollTo(app.staticTexts["Rice UI native \(scene)"].firstMatch, up: true)
         let picker = app.buttons[item.component == "Button" ? "Button component" : item.component].firstMatch
@@ -232,7 +235,7 @@ final class AuditTests: XCTestCase {
         picker.tap()
         selected = item.component
         let casePicker = app.buttons["case \(item.name)"].firstMatch
-        if casePicker.exists && !app.staticTexts["Case: \(item.name)"].firstMatch.exists {
+        if !modal && !app.staticTexts["Case: \(item.name)"].firstMatch.exists {
           try scrollTo(casePicker, up: false)
           casePicker.tap()
         }
@@ -241,7 +244,9 @@ final class AuditTests: XCTestCase {
         try scrollTo(picker, up: true)
         picker.tap()
       }
-      let modal = item.component == "Dialog"
+      if !modal {
+        try scrollTo(app.staticTexts["Case: \(item.name)"].firstMatch, up: false)
+      }
       var targets: [(label: String, enabled: Bool)] = []
       for expected in item.expected {
         if !modal {
