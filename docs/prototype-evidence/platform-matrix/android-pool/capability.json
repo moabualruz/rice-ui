@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "at": "2026-10-16T16:10:41.449Z",
+  "result": "PASS",
+  "scope": "Actual Linux x86_64 NVMe pool-slot KVM/Settings Maestro capability for UI23; not a Rice UI/Catalog application or AT run.",
+  "source": "439801a0d59e42f1d477faa15a05ea45bce2b597",
+  "run": 38929095781,
+  "job": {
+    "completed_at": "2026-10-16T16:07:29Z",
+    "conclusion": "success",
+    "head_sha": "439801a0d59e42f1d477faa15a05ea45bce2b597",
+    "id": 117068174557,
+    "labels": ["self-hosted", "linux", "x64", "generic", "nvme"],
+    "name": "android-kvm",
+    "run_id": 38929095781,
+    "runner_group_id": 1,
+    "runner_group_name": "Default",
+    "runner_id": 880,
+    "runner_name": "nvme-1",
+    "started_at": "2026-10-16T16:06:12Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-10-16T16:06:16Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-10-16T16:06:13Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-16T16:06:16Z",
+        "conclusion": "success",
+        "name": "Set up runner",
+        "number": 2,
+        "started_at": "2026-10-16T16:06:16Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-16T16:06:18Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "number": 3,
+        "started_at": "2026-10-16T16:06:16Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-16T16:06:18Z",
+        "conclusion": "success",
+        "name": "Bind the actual runner and owned scratch",
+        "number": 4,
+        "started_at": "2026-10-16T16:06:18Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-16T16:07:21Z",
+        "conclusion": "success",
+        "name": "Boot the pinned KVM AVD and run Maestro",
+        "number": 5,
+        "started_at": "2026-10-16T16:06:18Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-16T16:07:21Z",
+        "conclusion": "success",
+        "name": "Remove only owned AVD data",
+        "number": 6,
+        "started_at": "2026-10-16T16:07:21Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-16T16:07:24Z",
+        "conclusion": "success",
+        "name": "Retain native capability evidence",
+        "number": 7,
+        "started_at": "2026-10-16T16:07:21Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-16T16:07:25Z",
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "number": 13,
+        "started_at": "2026-10-16T16:07:24Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-16T16:07:25Z",
+        "conclusion": "success",
+        "name": "Complete runner",
+        "number": 14,
+        "started_at": "2026-10-16T16:07:25Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-16T16:07:25Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 15,
+        "started_at": "2026-10-16T16:07:25Z",
+        "status": "completed"
+      }
+    ]
+  },
+  "runner": {
+    "runner": "nvme-1",
+    "run": "38929095781",
+    "job": "android-kvm",
+    "sha": "439801a0d59e42f1d477faa15a05ea45bce2b597",
+    "cgroup": "0::/native.slice/native-runners.slice/mkhpc-runner@nvme-1.service",
+    "uid": 945,
+    "os": "Linux 7.2.4-3-cachyos #1 SMP PREEMPT_DYNAMIC Sat, 12 Sep 2026 01:51:25 +0000 x86_64 GNU/Linux"
+  },
+  "native": {
+    "phase": "maestro",
+    "exit": 0
+  },
+  "cleanup": {
+    "exit": 0,
+    "at": "2026-10-16T16:07:21Z",
+    "ownedPidNamespaceExited": true,
+    "ownedAvdRemoved": true
+  },
+  "kvmVersion": 12,
+  "guest": {
+    "api": 36,
+    "abi": "x86_64",
+    "bootCompleted": "1",
+    "displayId": "sdk_phone64_x86_64-userdebug 16 BE2A.250530.026.D1 13818094 test-keys",
+    "fingerprint": "Android/sdk_phone64_x86_64/emu64x:16/BE2A.250530.026.D1/13818094:userdebug/test-keys"
+  },
+  "smoke": {
+    "tests": 1,
+    "failures": 0,
+    "status": "SUCCESS",
+    "seconds": 2.839,
+    "parsed": [
+      {
+        "command": "defineVariablesCommand",
+        "status": "COMPLETED"
+      },
+      {
+        "command": "applyConfigurationCommand",
+        "status": "COMPLETED"
+      },
+      {
+        "command": "retryCommand",
+        "status": "COMPLETED"
+      },
+      {
+        "command": "launchAppCommand",
+        "status": "COMPLETED"
+      },
+      {
+        "command": "assertConditionCommand",
+        "status": "COMPLETED"
+      }
+    ],
+    "observedLaunchAttempts": 1,
+    "configuredLaunchRetries": 1,
+    "assertionsRetried": false
+  },
+  "capturedSourceInputs": [
+    {
+      "path": "services/gh-runners/android-settings-smoke.yaml",
+      "sha256": "1a08ad525f27eb9c672bc5b08c1c2b13944049168183a9bfdb9942072c6310e4"
+    },
+    {
+      "path": "services/gh-runners/android-tools.lock.json",
+      "sha256": "1dece35c02b1cb15dc10acae4395faff31d107865a2bb5efa5e49a7b283d5c7c"
+    },
+    {
+      "path": "services/gh-runners/android-avd-session.sh",
+      "sha256": "c21aef42f0b31e61207685022e25f23808dc123e7311aab85d0cb033620ebc32"
+    }
+  ],
+  "artifact": {
+    "created_at": "2026-10-16T16:07:24Z",
+    "digest": "sha256:acec2eb61f5b6fcbac29e3fdadbb4815a1817a631ca7adaae3d47bb5445b9538",
+    "expired": false,
+    "id": 12058127501,
+    "name": "android-kvm-38929095781",
+    "size_in_bytes": 70822,
+    "updated_at": "2026-10-16T16:07:24Z"
+  },
+  "artifactRoot": "/Users/mkh/.local/state/agent-execution/abualruz-homelab/evidence/android76/pool-439801a-artifacts",
+  "artifactFiles": [
+    {
+      "path": "runner.json",
+      "sha256": "fd2abea67cf7a2db1af6dfc0dfb63fba5a239154d6a3f035e47b55c4f0d29589",
+      "bytes": 326
+    },
+    {
+      "path": "session/adb-server.log",
+      "sha256": "d84aaa3222b49c6dfc6c07666347890c6ad2ff255b911fa83525c5814e54963c",
+      "bytes": 77
+    },
+    {
+      "path": "session/android-properties.txt",
+      "sha256": "78b8a61fcc760c3838d1a6be5a5bb9519f80b8a9352fd658cdbcacf0fbbd53ec",
+      "bytes": 22151
+    },
+    {
+      "path": "session/avd-create.log",
+      "sha256": "08d259ae196e5cbefccae75394a6ed4886a8b532690e1a220d5cd5e73923a84d",
+      "bytes": 506
+    },
+    {
+      "path": "session/closeout.json",
+      "sha256": "8ef0e91bb93aca3122e5469f307f1dcc74e4624b2509a66b14d84a90802b5c97",
+      "bytes": 110
+    },
+    {
+      "path": "session/controller.txt",
+      "sha256": "57577410651bf896b4de7a018bfd57b225fd1f9a9fe04be446bbb9c54f0c5cca",
+      "bytes": 38
+    },
+    {
+      "path": "session/emulator-owner.txt",
+      "sha256": "bda86365785423431ea809c5e059510ae3b0b0dd6f66d93d4b96d7d9b1d429eb",
+      "bytes": 42
+    },
+    {
+      "path": "session/emulator.log",
+      "sha256": "94b9743876ce07f03c8acbc0bca1ebd943a3410d48a116116dd622f04cc2bf00",
+      "bytes": 10521
+    },
+    {
+      "path": "session/host.txt",
+      "sha256": "8da45dfac9c686fe9f912ebbc360d95162e78311058daa8bf91eebf4abae850d",
+      "bytes": 217
+    },
+    {
+      "path": "session/inputs.sha256",
+      "sha256": "bc5c10b05231deddbf062a7335321ed4e45fe68b33b5c42bab2615548eddf9d2",
+      "bytes": 534
+    },
+    {
+      "path": "session/kvm.txt",
+      "sha256": "4484bdd6d5e16c817d4dfc5cda05334055c86428c861c1d22e8cf67ce42fee49",
+      "bytes": 57
+    },
+    {
+      "path": "session/maestro-output/2026-10-16_190707/android-settings-smoke/commands.json",
+      "sha256": "265a09eed11de28382751e8a099bedb6ccb151079d56d4e16f6de60ebab50465",
+      "bytes": 3137
+    },
+    {
+      "path": "session/maestro-output/2026-10-16_190707/android-settings-smoke/logs/device-logcat.txt",
+      "sha256": "1d6e5b7a56881af4865ab6c55f3f038f61c634779a5154cc3e18329bdfee0d31",
+      "bytes": 86428
+    },
+    {
+      "path": "session/maestro-output/2026-10-16_190707/android-settings-smoke/logs/maestro.log",
+      "sha256": "b617f3c5e04e41077f93e72eaaad9a94866cdaecad75eb36e043f7b13cf10cdb",
+      "bytes": 1310
+    },
+    {
+      "path": "session/maestro-output/2026-10-16_190707/android-settings-smoke/manifest.json",
+      "sha256": "491363533711fff15e8bd2d62ad8e4751075d3ff453338af4c46cfcfe8158273",
+      "bytes": 543
+    },
+    {
+      "path": "session/maestro.log",
+      "sha256": "a1f9644db423a3f99b7a6f03ed8e5e965e48257525327445a990a58c5544d4c7",
+      "bytes": 2886
+    },
+    {
+      "path": "session/maestro.xml",
+      "sha256": "ad74abb8841859b1886a0744a1c04a2fccfdc56f7f4fbd2624de659292785003",
+      "bytes": 491
+    },
+    {
+      "path": "session/native-result.json",
+      "sha256": "823c22f544b3cf7f273e81a515296a297123b4e1492b1d984e62ec3d28757ef0",
+      "bytes": 38
+    },
+    {
+      "path": "session/screen.png",
+      "sha256": "2ca1691a5f99d2888a9d74200611b60931c9c08dc211fad11c15d0e7c0cfb9b0",
+      "bytes": 39603
+    },
+    {
+      "path": "session/storage.txt",
+      "sha256": "2dd765d3f36674af64bea9886143fd5337fd1f7c1fe9b86b292b966841836739",
+      "bytes": 35
+    },
+    {
+      "path": "tool-artifacts.sha256",
+      "sha256": "d58c90e71e164825b3f22255ddd5de2cf2de7785bda6208dea3e86aa978a4c15",
+      "bytes": 351
+    },
+    {
+      "path": "tools/android-tools.lock.json",
+      "sha256": "1dece35c02b1cb15dc10acae4395faff31d107865a2bb5efa5e49a7b283d5c7c",
+      "bytes": 1694
+    },
+    {
+      "path": "tools/cmdline-version.log",
+      "sha256": "657d814728915a2df9abb235f5466233667853a94491ad36e0311b394f146de1",
+      "bytes": 228
+    },
+    {
+      "path": "tools/emulator-version.log",
+      "sha256": "ea36a35958c14ba5f003d0e68087a01947b2b1e7d3c26286417430ced3f2b811",
+      "bytes": 655
+    },
+    {
+      "path": "tools/maestro-version.log",
+      "sha256": "3c8c8f5f868b460008ec46cdd661ad93894dd1374aff6d2390cb7bf25c562073",
+      "bytes": 2714
+    },
+    {
+      "path": "tools/platform-tools-version.log",
+      "sha256": "31c51292bb903a78d7e93d228e8fee3350684eecdc8b1dc3edfc556572020ad1",
+      "bytes": 189
+    }
+  ],
+  "refs": [
+    {
+      "path": "/Users/mkh/.local/state/agent-execution/abualruz-homelab/evidence/android76/delivery-439801a-joined.json",
+      "sha256": "570f6081e638df924c7f12e7f221ea031ecd3d821b6f335f272499525e0e4ac3"
+    },
+    {
+      "path": "/Users/mkh/.local/state/agent-execution/abualruz-homelab/evidence/android76/qualified-native-kvm-maestro-v8.json",
+      "sha256": "07d29786e4263d52dbf66c20231220ed364b71c3e60667c8910a0459770a9fc4"
+    },
+    {
+      "path": "/Users/mkh/.local/state/agent-execution/abualruz-homelab/evidence/android76/pool-439801a-terminal.json",
+      "sha256": "2076cbfb0f714d2583e0544cfd891cff189458eee3a6dcf1c660748ef9799b33"
+    },
+    {
+      "path": "/Users/mkh/.local/state/agent-execution/abualruz-homelab/evidence/android76/pool-439801a-provider-jobs.json",
+      "sha256": "63d9864d5a906470d4207804b2cb316a348794c258a186f2a9b4f42c9d9065a5"
+    },
+    {
+      "path": "/Users/mkh/.local/state/agent-execution/abualruz-homelab/evidence/android76/pool-439801a-provider-artifacts.json",
+      "sha256": "f07a9bf3df707524e51b921daa7ca18e86f23c8571323345a2cc4173b0ea08f1"
+    }
+  ],
+  "limits": [
+    "KVM/Settings executor capability only; no Rice application, TalkBack, component coverage or full platform qualification.",
+    "One successful configured launch; unused launch-retry recovery branch and flake-free cold-start behavior are not qualified.",
+    "Controller3/emulator85 births are native private-PID-namespace identities; individual host child births were not captured. Completed namespace exit and owned AVD removal are retained native cleanup facts.",
+    "Original account-only failures and successful v8 are preserved separately; provider run is required distinct executor scope, not a replay to overwrite those results."
+  ]
+}

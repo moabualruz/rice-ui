@@ -156,10 +156,27 @@ assembled product. Full native component and desktop acceptance stays separate.
   and setup refusals remain retained. Complete component/state traversal and native anchor actions
   remain open at this scope.
 
+## Android pool capability
+
+The [Android pool record](prototype-evidence/platform-matrix/android-pool/evidence-MOB-android-emu.json)
+binds the actual Android emulator artifact, pinned SDK and native KVM on the Linux x86_64
+`nvme-1` pool slot. Its [capability receipt](prototype-evidence/platform-matrix/android-pool/capability.json)
+retains provider run38929095781/job117068174557, the real runner UID/cgroup, Android build,
+one successful Settings Maestro flow and owned namespace/AVD cleanup. Record timestamps are
+the provider job's UTC bounds; the raw Maestro XML retains its original local-clock timestamps.
+This is the executor capability requested by UI23. Rice application, component and assistive
+technology qualification keep their separately recorded scopes. The configured one-launch retry
+was not exercised by this successful run; earlier native failures remain in the owner archive.
+
 ## Retained proof locations
 
 Repository-relative references under `docs/prototype-evidence/platform-matrix/` are the portable
-retained artifacts. External proof ID `ui-23-25-wave-034a7dc` identifies the operator-owned archive
+retained artifacts. External proof ID `infra-android76-pool-38929095781` is retained by the
+homelab delivery owner under `~/.local/state/agent-execution/abualruz-homelab/evidence/android76/`.
+Its complete downloaded `pool-439801a-artifacts/` payload is hash-bound by the portable capability
+receipt. GitHub artifact expiration does not remove that retained owner copy.
+
+External proof ID `ui-23-25-wave-034a7dc` identifies the operator-owned archive
 of full native prerequisites, builds, original failures and device events outside Git. Ask the Rice UI
 delivery owner to resolve that archive ID on its retaining machine; the ID is not a downloadable URL
 or a promise that every checkout contains the archive. The iPhone originals are in its

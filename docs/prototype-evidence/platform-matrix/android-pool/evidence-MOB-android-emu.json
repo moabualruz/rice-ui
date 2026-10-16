@@ -1,0 +1,25 @@
+{
+  "schema": "qualification-evidence/v1",
+  "row": "MOB-android-emu",
+  "product": "android-emulator",
+  "version": "37.2.12",
+  "artifactSha256": "27e9a8cbd545529ba2c1aca973e5bc060f50b36a68d2c03296b0162291a16b83",
+  "channel": "mkh-pc-pool",
+  "state": "hosted",
+  "toolVersions": {
+    "emulator": "37.2.12.0, build16428233; pinned publisher package37.2.12",
+    "adb": "1.0.41; platform-tools37.0.1-15733141",
+    "sdk": "command-line tools package23.0; native CLI1.0.16625370",
+    "systemImage": "system-images;android-36;default;x86_64 revision2",
+    "maestro": "2.11.0",
+    "runner": "nvme-1; UID945 mkhpc-runner; GitHub run38929095781/job117068174557",
+    "source": "moabualruz/abualruz-homelab@439801a0d59e42f1d477faa15a05ea45bce2b597",
+    "scope": "KVM/Settings executor capability only; Rice UI and Catalog applications and assistive technology were not run."
+  },
+  "osBuild": "sdk_phone64_x86_64-userdebug 16 BE2A.250530.026.D1 13818094 test-keys; fingerprint Android/sdk_phone64_x86_64/emu64x:16/BE2A.250530.026.D1/13818094:userdebug/test-keys; host Linux 7.2.4-3-cachyos #1 SMP PREEMPT_DYNAMIC Sat, 12 Sep 2026 01:51:25 +0000 x86_64 GNU/Linux",
+  "startedAt": "2026-10-16T16:06:12Z",
+  "endedAt": "2026-10-16T16:07:29Z",
+  "exitStatus": 0,
+  "logDigest": "a1f9644db423a3f99b7a6f03ed8e5e965e48257525327445a990a58c5544d4c7",
+  "retainedLocation": "moabualruz/rice-ui docs/prototype-evidence/platform-matrix/android-pool/{capability.json,maestro.xml,maestro.log}. External proof infra-android76-pool-38929095781 retains all26 original downloaded files and complete source delivery references; resolve through docs/accessibility-qualification.md, Retained proof locations. GitHub artifact12058127501 is the original uploaded artifact, with its finite retention separate from the durable owner archive."
+}

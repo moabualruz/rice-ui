@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="rice-ci" tests="1" failures="0" time="2.839" timestamp="2026-10-16T19:07:16">
+    <testcase id="android-settings-smoke" name="android-settings-smoke" classname="android-settings-smoke" file="/home/mkhpc-runners/nvme-1/_work/abualruz-homelab/abualruz-homelab/services/gh-runners/android-settings-smoke.yaml" time="2.822" timestamp="2026-10-16T19:07:16" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
