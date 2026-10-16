@@ -1,0 +1,7 @@
+appId: com.apple.Preferences
+---
+- launchApp
+- tapOn: "Multitasking & Gestures"
+- tapOn: "Full Screen Apps"
+- takeScreenshot: ipad-fullscreen-settings
+- stopApp

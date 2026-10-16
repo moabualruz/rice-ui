@@ -88,6 +88,19 @@ For retained qualification, use Node 24 on macOS/Linux:
 node apps/native-playground/.maestro/run-flow.mjs DEVICE FLOW OUT_DIR
 ```
 
+For an iPad baseline smoke run, select **Full Screen Apps** in Settings before launching the
+playground. Windowed Apps or Stage Manager can leave XCTest reporting only window chrome,
+including the app title, while omitting the entire app accessibility tree. Use the opt-in setup
+flow on the owned simulator; it changes simulator settings, not the product's supported modes:
+
+```sh
+maestro --device DEVICE test apps/native-playground/.maestro/ipad-fullscreen.yaml
+node apps/native-playground/.maestro/run-flow.mjs DEVICE apps/native-playground/.maestro/smoke.yaml /absolute/new/external/output
+```
+
+This baseline does not establish split-view qualification. Keep the windowed setup and its
+separately retained geometry evidence for that requirement.
+
 For the iPad split-view qualification, the installed Maestro 2.11.0 driver has two distinct
 geometry problems: it offsets already global native AX frames, then infers a landscape viewport
 from a narrow portrait-shaped window. Its private pointer transform also misses the intended
