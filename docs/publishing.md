@@ -119,3 +119,35 @@ before anything else). The exact pin rule is untouched: the package only declare
 No real publish, no Nexus write, no credential. The publish identity `rice-publisher` (content-selected to
 `@moabualruz/*`, no delete) is owned by homelab-kb:.scratch/infra-prep-v1/issues/51-nexus-rice-publisher-identity.md; its OpenBao reference is `kv/homelab/rice/release/nexus` (keys `username` and
 `rice-publisher-password`) and is read by the operator at publish time, never by a script in this repository.
+
+## Renderer release qualification
+
+The UI release uses [the pinned renderer matrix](releases/platform-matrix.v1.json) with the maintained
+`rice-release gate check` command. It contains the original 12 platform rows from the UI foundation spec.
+The optional Android x86_64 pool capability stays separate from the original Android renderer row.
+
+The shared Release matrix describes embedded product UIs and makes some browser rows depend on a
+product Go binary. Rice UI ships libraries, so its browser rows instead name their own catalog artifact.
+The pinned copy retains the same qualification minimum and native, translated or emulated execution
+labels. It records the actual Linux Playwright channels and the delivered Linux arm64 Xvfb target;
+Windows arm64 remains unrecorded and cannot be claimed. Target availability does not qualify a version.
+
+Build the exact release artifacts before collecting their records. Each claimed row in `release-qual.json`
+must list its artifact SHA256 and actual `builtAt`; each `qualification-evidence/v1` record must match
+that product, version, row, digest, channel and execution label and report its actual tool versions,
+OS build, times, exit status and log digest. A previous version's record is historical evidence, not a
+new-version pass. Every unclaimed original row needs a measured unsupported reason in the manifest.
+
+```sh
+rice-release gate check --manifest release-qual.json --evidence qualification \
+  --matrix docs/releases/platform-matrix.v1.json --json
+```
+
+For the required missing-record control, copy the evidence set to a separate owned directory, remove
+all qualification records for one claimed row, and run the same command against that copy. It must
+exit 1 and name that row with `missing-record`. Keep the original set and both native results. Neither
+the committed matrix nor an unsupported reason replaces actual evidence for a claimed row.
+
+Only a passing exact-version gate, the normal source delivery, the lockstep package checks and the
+authorized private publication procedure can promote the four packages to `1.0.0`. The release tag is
+`rice-ui-v1.0.0`; no earlier version's tarball, digest, SBOM or runtime record is a substitute.

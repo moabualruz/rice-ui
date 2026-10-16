@@ -1,0 +1,194 @@
+{
+  "schema": "matrix/v1",
+  "rows": [
+    {
+      "id": "WEB-chromium",
+      "family": "WEB",
+      "target": "Rice UI Storybook catalog in Chromium",
+      "execution": "native",
+      "channels": ["mkh-pc-pool", "mkh-pc-local"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "recorded",
+        "ticket": "10",
+        "ref": "rice-kb:.scratch/rice-ui-v1/issues/10-web-catalog-and-accessibility-gate.md"
+      },
+      "notes": "Library renderer row, with its own matching catalog artifact digest. No product Go binary prerequisite. The original UI platform clause requires the real Linux Playwright engine channel; records remain version/artifact/time bound."
+    },
+    {
+      "id": "WEB-firefox",
+      "family": "WEB",
+      "target": "Rice UI Storybook catalog in Firefox",
+      "execution": "native",
+      "channels": ["mkh-pc-pool", "mkh-pc-local"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "recorded",
+        "ticket": "23",
+        "ref": "rice-kb:.scratch/rice-ui-v1/issues/23-platform-matrix-additions.md"
+      },
+      "notes": "Library renderer row, with its own matching catalog artifact digest. No product Go binary prerequisite. The original UI platform clause requires the real Linux Playwright engine channel; records remain version/artifact/time bound."
+    },
+    {
+      "id": "WEB-webkit",
+      "family": "WEB",
+      "target": "Rice UI Storybook catalog in WebKit",
+      "execution": "native",
+      "channels": ["mkh-pc-pool", "mkh-pc-local"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "recorded",
+        "ticket": "23",
+        "ref": "rice-kb:.scratch/rice-ui-v1/issues/23-platform-matrix-additions.md"
+      },
+      "notes": "Library renderer row, with its own matching catalog artifact digest. No product Go binary prerequisite. The original UI platform clause requires the real Linux Playwright engine channel; records remain version/artifact/time bound."
+    },
+    {
+      "id": "DSK-macos-arm64",
+      "family": "DSK",
+      "target": "Tauri desktop app, macOS arm64",
+      "execution": "native",
+      "channels": ["macbook-local"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "recorded",
+        "ticket": "05",
+        "ref": "rice-kb:.scratch/rice-release-v1/issues/05-inventory-real-test-targets.md"
+      }
+    },
+    {
+      "id": "DSK-macos-amd64",
+      "family": "DSK",
+      "target": "Tauri desktop app, macOS amd64",
+      "execution": "translated",
+      "channels": ["rosetta-2"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "recorded",
+        "ticket": "31",
+        "ref": "rice-kb:.scratch/rice-release-v1/issues/31-install-rosetta-and-label-translated-darwin-amd64.md"
+      },
+      "notes": "Translated under Rosetta 2 (ticket 31). Qualifies only what runs translated; the Tauri WebView on Intel hardware is not qualified."
+    },
+    {
+      "id": "DSK-linux-amd64",
+      "family": "DSK",
+      "target": "Tauri desktop app, linux/amd64",
+      "execution": "native",
+      "channels": ["mkh-pc-local", "mkh-pc-pool"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "recorded",
+        "ticket": "05",
+        "ref": "rice-kb:.scratch/rice-release-v1/issues/05-inventory-real-test-targets.md"
+      }
+    },
+    {
+      "id": "DSK-linux-arm64",
+      "family": "DSK",
+      "target": "Tauri desktop app, linux/arm64",
+      "execution": "native",
+      "channels": ["macbook-docker-arm64"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "recorded",
+        "ticket": "23",
+        "ref": "rice-kb:.scratch/rice-ui-v1/issues/23-platform-matrix-additions.md"
+      },
+      "notes": "The UI23 native aarch64 Linux container provides Xvfb and a real Tauri webview. Target availability is recorded; a 1.0 claim still requires a matching 1.0 artifact and actual qualifying record."
+    },
+    {
+      "id": "DSK-windows-amd64",
+      "family": "DSK",
+      "target": "Tauri desktop app, windows/amd64",
+      "execution": "native",
+      "channels": ["windows-x64-eval"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "recorded",
+        "ticket": "20",
+        "ref": "rice-kb:.scratch/rice-release-v1/issues/20-windows-evaluation-vm-fallback.md"
+      },
+      "notes": "Same evaluation VM channel as BIN-windows-amd64 (started on demand, labelled VM); bare metal is a future preferred channel."
+    },
+    {
+      "id": "DSK-windows-arm64",
+      "family": "DSK",
+      "target": "Tauri desktop app, windows/arm64",
+      "execution": "native",
+      "channels": ["utm-windows-arm64"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "none",
+        "ticket": "05",
+        "ref": "rice-kb:.scratch/rice-release-v1/issues/05-inventory-real-test-targets.md"
+      }
+    },
+    {
+      "id": "MOB-ios-sim",
+      "family": "MOB",
+      "target": "Expo iOS simulator build",
+      "execution": "emulated",
+      "channels": ["macbook-local"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "recorded",
+        "ticket": "05",
+        "ref": "rice-kb:.scratch/rice-release-v1/issues/05-inventory-real-test-targets.md"
+      },
+      "notes": "Xcode iOS 27.0 simulator on the MacBook; a simulator is emulated, not a device (D4)."
+    },
+    {
+      "id": "MOB-ipados-sim",
+      "family": "MOB",
+      "target": "Expo iPadOS simulator build",
+      "execution": "emulated",
+      "channels": ["macbook-local"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "recorded",
+        "ticket": "05",
+        "ref": "rice-kb:.scratch/rice-release-v1/issues/05-inventory-real-test-targets.md"
+      },
+      "notes": "iPad device types of the same iOS 27.0 runtime; booted in ticket 05."
+    },
+    {
+      "id": "MOB-android-emu",
+      "family": "MOB",
+      "target": "Expo 57 Release APK on a Pixel 7 AVD, API 36 (arm64 or x86_64 emulator)",
+      "execution": "emulated",
+      "channels": ["mkh-pc-local", "macbook-local"],
+      "prerequisites": [],
+      "artifactFrom": [],
+      "minimumState": "locally-tested",
+      "targetRecord": {
+        "state": "recorded",
+        "ticket": "05",
+        "ref": "rice-kb:.scratch/rice-release-v1/issues/05-inventory-real-test-targets.md"
+      },
+      "notes": "Android emulator under KVM on mkh-pc."
+    }
+  ]
+}
