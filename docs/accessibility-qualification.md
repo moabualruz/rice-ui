@@ -88,6 +88,23 @@ The desktop scoped probes disable the same three page-level landmark rules as ca
 frames because a component story is not a product page. The adoption fixture checks the entire
 assembled page without those exemptions. Neither scope can substitute for the other.
 
+## Original native component evidence
+
+The [joined native component record](prototype-evidence/platform-matrix/original-native-component-scope-20261016.json)
+records the original 51 components at their actual source and artifact scopes. The iPhone Maestro
+evidence joins the 396-visit catalog run, the original graph and viewer flows, and the separately
+recorded FederationPanel flow: all three original cases across six theme/mode combinations, native
+exit 0. The existing strict audit-only union covers all 79 original cases and 177 viewports with
+zero findings, including the affected StatusMatrix and ExplainTree corrections. Android joins
+the original catalog and named scene flows with actual component-level TalkBack witnesses.
+
+These are joined, bounded records. They are not one newly executed current-head matrix. The iOS
+audit-only alternative does not establish full spoken support: 66 of 79 original full-name cases
+are qualified and 13 cases across 11 components remain open under the Rice UI native qualification
+owner in UI29. The full-name oracles and recorded failures are unchanged; product AX names,
+shortened service output and diagnostic audio do not close them. Android ConfigForm speech also
+retains its separate control-geometry limit. Products must qualify their own assembled surfaces.
+
 ## Family manual WCAG 2.2 AA checklist
 
 The checklist below records agent-operated manual visual and keyboard inspection of named

@@ -1,0 +1,335 @@
+{
+  "schema": "rice-ui/native-original-component-scope/v1",
+  "observedAt": "2026-10-16T18:32:32.536Z",
+  "consumerSource": "e1faa9b9c44df9113dc99228aeceb32f5c63f113",
+  "statement": "Joined original native component evidence at its recorded source, artifact and channel scopes. No new whole-head runtime or full spoken-support claim.",
+  "originalComponents": [
+    "ActionMenu",
+    "Attribution",
+    "Badge",
+    "BarChart",
+    "Button",
+    "Checkbox",
+    "ConfigForm",
+    "ConfirmDialog",
+    "CountText",
+    "DataList",
+    "Dialog",
+    "Diff",
+    "DownloadAction",
+    "EmptyState",
+    "ErrorState",
+    "EvidencePanel",
+    "ExplainTree",
+    "FederationPanel",
+    "FreshnessBadge",
+    "GraphOutline",
+    "Hint",
+    "Histogram",
+    "ImpactPreview",
+    "IntegrationTile",
+    "LineChart",
+    "LoadMore",
+    "LogViewer",
+    "MetricTile",
+    "NavigationOptions",
+    "Notice",
+    "Pagination",
+    "PartialBanner",
+    "RadioGroup",
+    "RatioBar",
+    "RedactedValue",
+    "ScreenContainer",
+    "SearchResults",
+    "SearchScreen",
+    "SecretField",
+    "Select",
+    "Sheet",
+    "Skeleton",
+    "Slider",
+    "StackedRatioBar",
+    "StatusMatrix",
+    "Switch",
+    "TextField",
+    "ThemeProvider",
+    "Timeline",
+    "Toast",
+    "Wizard"
+  ],
+  "originalComponentCount": 51,
+  "originalCaseCount": 79,
+  "ios": {
+    "target": "iPhone17/iOS27 simulator",
+    "maestro": {
+      "catalog": {
+        "cases": 66,
+        "themeModeCombinations": 6,
+        "caseVisits": 396,
+        "actualProductSource": "5ce90ba810c6cc34c62ffbd64baf268bf440d3c5"
+      },
+      "graph": {
+        "components": ["ExplainTree", "GraphOutline", "ImpactPreview"],
+        "scope": "Original maintained34step run, actual exit0, historical ticket22 artifact scope."
+      },
+      "viewers": {
+        "components": ["Diff", "LogViewer", "Timeline"],
+        "scope": "Original maintained40step run, actual exit0, historical ticket21 artifact scope."
+      },
+      "federation": {
+        "components": ["FederationPanel"],
+        "cases": ["default", "states", "standalone"],
+        "themeModeCombinations": 6,
+        "caseVisits": 18,
+        "nativeExit": 0,
+        "actualProductSource": "07d5709ca3e8556731160f09cb536569862ea609",
+        "executableSHA256": "b42baa99f2aaa47c77a4b6c699e54e3b6af9deae2461eefcc50f04ff5e128472",
+        "hermesSHA256": "37f9e2e2b7d351ce93fe4859aa3b08cd1f9648e4db92378d679b43d64957b469",
+        "currentBridge": "515/516 compiler inputs exact. The sole remaining delta is the unselected ExplainTree fixture height720to1000; the FederationPanel case/module bytes and metadata are unchanged.",
+        "cleanup": "Owned A464 Shutdown, settings/protected actors unchanged,443 recorded identities absent."
+      }
+    },
+    "auditOnly": {
+      "caseCount": 79,
+      "componentCount": 51,
+      "viewports": 177,
+      "findings": 0,
+      "scope": "Original case-local strict largest-text audit union. Retain its old artifacts, add affected StatusMatrix/default2view and b7 ExplainTree/default2view corrections. This is audit-only evidence, not spoken output."
+    },
+    "spoken": {
+      "qualifiedCases": 66,
+      "originalCases": 79,
+      "qualifiedComponents": 43,
+      "remainingCases": 13,
+      "remainingComponents": 11,
+      "scope": "The unchanged complete-name obligations remain separately owned by UI29. Label prefixes, product AX labels and diagnostic audio/transcripts do not qualify them."
+    }
+  },
+  "android": {
+    "target": "Pixel7/API36 arm64 emulator",
+    "maestro": {
+      "catalogCaseVisits": 396,
+      "scope": "390 retained original catalog case/mode witnesses plus6 affected StatusMatrix witnesses; original graph/viewer/federation13cases and affected ExplainTree prefix retained at their actual artifact scopes."
+    },
+    "screenReader": {
+      "componentCount": 51,
+      "componentNames": [
+        "ActionMenu",
+        "Attribution",
+        "Badge",
+        "BarChart",
+        "Button",
+        "Checkbox",
+        "ConfigForm",
+        "ConfirmDialog",
+        "CountText",
+        "DataList",
+        "Dialog",
+        "Diff",
+        "DownloadAction",
+        "EmptyState",
+        "ErrorState",
+        "EvidencePanel",
+        "ExplainTree",
+        "FederationPanel",
+        "FreshnessBadge",
+        "GraphOutline",
+        "Hint",
+        "Histogram",
+        "ImpactPreview",
+        "IntegrationTile",
+        "LineChart",
+        "LoadMore",
+        "LogViewer",
+        "MetricTile",
+        "NavigationOptions",
+        "Notice",
+        "Pagination",
+        "PartialBanner",
+        "RadioGroup",
+        "RatioBar",
+        "RedactedValue",
+        "ScreenContainer",
+        "SearchResults",
+        "SearchScreen",
+        "SecretField",
+        "Select",
+        "Sheet",
+        "Skeleton",
+        "Slider",
+        "StackedRatioBar",
+        "StatusMatrix",
+        "Switch",
+        "TextField",
+        "ThemeProvider",
+        "Timeline",
+        "Toast",
+        "Wizard"
+      ],
+      "composition": "43 original089 full-name cases + stacked parent qualified from retained events +4actual95 functional-owner passes +actuala3 SecretField +originala3 ConfigForm +originalExplainTree. Original aggregate failures and per-target geometry/role limits preserved; this is a component witness union, not a new whole51 run.",
+      "limits": "Mixed original089,95,a3 and graph artifact scopes. Actual original aggregate failures remain failed. ConfigForm speech does not certify full-control geometry; chart role wording and broader activation/state claims stay limited."
+    }
+  },
+  "limits": [
+    "This record joins existing independently reviewed native witnesses plus the new iOS FederationPanel Maestro flow. It does not relabel any binary or claim one new complete runtime.",
+    "Historical native process/observer failures and separate final supported cleanup remain distinct.",
+    "No all-theme spoken output, physical device, complete WCAG conformance or assembled-product support is claimed.",
+    "The full original UI29 speech expectations remain open, independent of the audit-only component evidence."
+  ],
+  "references": [
+    {
+      "repository": "moabualruz/rice-ui",
+      "path": "docs/accessibility-evidence.json",
+      "sha256": "cf7743147eea8aaf30a08ea9fe0c5172054d27f9e664f971d7c8afb6a5674cc7"
+    },
+    {
+      "repository": "moabualruz/rice-ui",
+      "path": "docs/accessibility-matrix.json",
+      "sha256": "2435e65ff443e0235a58607dc45a2cde2419a23701dd89b52a1f8fa08b5c19d8"
+    },
+    {
+      "repository": "moabualruz/rice-ui",
+      "path": "docs/accessibility-gate.md",
+      "sha256": "5a7d72a4939ade49cdba26d5bb53e92c73e647a741d461213cfa1236c0c3ffab"
+    },
+    {
+      "repository": "moabualruz/rice-ui",
+      "path": "docs/prototype-results.md",
+      "sha256": "10bfa404e6210440d0eb4885063058b70c52eb219aae0b567c7654e3f9eab848"
+    },
+    {
+      "repository": "moabualruz/rice-ui",
+      "path": "docs/viewers.md",
+      "sha256": "a0fa419bea744765cc42a5cad676f4687ac4425fb2f02cd913b2967fa89b0e48"
+    },
+    {
+      "repository": "moabualruz/rice-ui",
+      "path": "docs/graph.md",
+      "sha256": "7034fe47f1b872a8a779c762edc0ef8e2e171c014d7a008188eb16392a2fc915"
+    },
+    {
+      "repository": "moabualruz/rice-ui",
+      "path": "apps/native-playground/catalog/meta.json",
+      "sha256": "3a370b37002ba966b3b63797ff3065849c5f48d7d540e74b6558b9073270e6da"
+    },
+    {
+      "repository": "moabualruz/rice-ui",
+      "path": "apps/native-playground/catalog/screens.json",
+      "sha256": "a5f32d9173839000fcb4a47664d4be510a167e6a327b0bc53d57d94feef53f90"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/final-audit-reuse-089afd1/qualified-79-cases.json",
+      "sha256": "69bfd441e6210e74b8ea6216d702d0111ac6d1558dbe14c505a3f036d91415e9"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/final-audit-reuse-089afd1/index-standards-case-local-qualification.json",
+      "sha256": "eda1764dd945264195fc5e09d39464e0d0a58cdc3f5b885b84f43ebecdf7f983"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/final-audit-reuse-089afd1/catalog-spec-089afd1-final-case-local-audit.json",
+      "sha256": "81ae435a2a74d261835f570d13a317576e6e76b381ac1bf8f2510cb565332b74"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/status-matrix-heading-d3dd316/qualified-79-current-case-local.json",
+      "sha256": "7f9bf795ebb67889d74a3539526d9149da5d032af31c0a6379ab19cb16147230"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/status-matrix-heading-d3dd316/index-standards-42ea5e3-affected-native-and-reuse.json",
+      "sha256": "da0bb8622f973d024662b0565ba457a130987970bfd8059e2eda4eadc6a1e5c1"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/status-matrix-heading-d3dd316/catalog-spec-42ea5e3-native-and-case-local.json",
+      "sha256": "55350cd58e00c62cbc8a739d6fb5507f511400505f41737bbb04bc9b9073da79"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/status-matrix-heading-d3dd316/qualified-95bb4dd-test-only-reuse.json",
+      "sha256": "f8c712d9f0c69206e271884e2360567abf6a3785906105beaf2a176ce928e9df"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/explaintree-heading-a3b8447/ios-affected/fixture-height-1000/qualified-fixture-height.json",
+      "sha256": "5b95cc8f2813842719fd5db9a6f8705ef0b00f1fa195f0d25ab9589e95d08082"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/ios-scenes-5ce90ba/catalog/full-flow/operation.json",
+      "sha256": "085fc4c64db39ce99a89d27ea5ef77d5049914e2fd06a651ad7d084c2819acbb"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/android-scenes-089afd1/special-scenes/qualified-13-cases.json",
+      "sha256": "0687e3a94dcad6c69f4a3bdd38497eb4a5a1a3af2fd022e2395b3bf3332394db"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/status-matrix-heading-d3dd316/android-catalog-95bb4dd/qualified-android-case-local.json",
+      "sha256": "c06ba82143184350cef4ae003cf8b63dba45534dfbfd0283f2e5f36474e68fbc"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/talkback-current-089afd1/operation.json",
+      "sha256": "2624c3b4c57b4e9a9b45e7cfb5321c17fda86ee7b791d7f1a9794d256020f9ca"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/talkback-current-089afd1/qualified-stacked-accessible-owner.json",
+      "sha256": "73bf21f02dd5d27b1665935c1e41d0aa69329779c928388e7a8479059ce9c322"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/status-matrix-heading-d3dd316/android-catalog-95bb4dd/functional-owner-current/operation.json",
+      "sha256": "f58707a6aa435728289d9cc530c3f4377d6b36e5396075b1103d28b778a9d123"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/field-label-association-24eb68a/android-label-exposure-a3b8447/secret-field-current/operation.json",
+      "sha256": "32c128cda1beeee704503ccd651073dd957f267fc5c5c20bb7a9c9d6bf99d457"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/configform-prefix-a3b8447/qualified-original-configform.json",
+      "sha256": "02502072e282c8bee106d55155543b605a31fd94249b2de09627bd8edea9f11d"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/explaintree-heading-a3b8447/qualified-original-explaintree.json",
+      "sha256": "feb9203145279d7512128f8551ed53a0ade6822d5e9f6d2511d0b026a6117507"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/explaintree-heading-b7db2ee-android/qualified-original-graph-prefix.json",
+      "sha256": "d0f5174f4e61a0f4e915d1e3e712b55d379139c490a9e9c207f9ee0570c1758b"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/ui25-federation-maestro-07d5709/qualified-federation-maestro.json",
+      "sha256": "860cd1f948c4f3d918b73a7644a59f26936175c5ef800251dadb2b8c233dd1cb"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "native-current/canonical-a3b8447/hosted-native-terminal.json",
+      "sha256": "a5000ef250c1af3a34291a0d5c7252ae29a267fc361d0701bfddd30a0aefc8b5"
+    },
+    {
+      "proof": "ui-takeover-787e3ed7",
+      "path": "hosted-38584799156/current.json",
+      "sha256": "30badd77ca3c4310cbb96e349df3f42d342198abc0a87dca22c2a536bc1d66c8"
+    },
+    {
+      "repository": "moabualruz/rice-ui",
+      "path": "docs/prototype-evidence/windows/webview2-axe.json",
+      "sha256": "abd46ccaaa2cbdb44febe08bef3b77a48f93608792083bf1edab0b163cf420f1"
+    },
+    {
+      "repository": "moabualruz/rice-ui",
+      "path": "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe-0c7aa04.json",
+      "sha256": "ba27baa43dab102229828fa8c7712257db39226a0c00fa3ed19bf4a149f639c2"
+    }
+  ]
+}
