@@ -21,5 +21,5 @@
   "endedAt": "2026-10-16T16:07:29Z",
   "exitStatus": 0,
   "logDigest": "a1f9644db423a3f99b7a6f03ed8e5e965e48257525327445a990a58c5544d4c7",
-  "retainedLocation": "moabualruz/rice-ui docs/prototype-evidence/platform-matrix/android-pool/{capability.json,maestro.xml,maestro.log}. External proof infra-android76-pool-38929095781 retains all26 original downloaded files and complete source delivery references; resolve through docs/accessibility-qualification.md, Retained proof locations. GitHub artifact12058127501 is the original uploaded artifact, with its finite retention separate from the durable owner archive."
+  "retainedLocation": "moabualruz/rice-ui docs/prototype-evidence/platform-matrix/android-pool/{capability.json,maestro.xml}. External proof infra-android76-pool-38929095781 retains all26 original downloaded files, including the exact maestro.log bound by logDigest, and complete source delivery references; resolve through docs/accessibility-qualification.md, Retained proof locations. GitHub artifact12058127501 is the original uploaded artifact, with its finite retention separate from the durable owner archive."
 }
