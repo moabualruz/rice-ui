@@ -1,0 +1,24 @@
+{
+  "schema": "qualification-evidence/v1",
+  "row": "MOB-ipados-sim",
+  "product": "rice-ui",
+  "version": "0.5.0",
+  "artifactSha256": "b42baa99f2aaa47c77a4b6c699e54e3b6af9deae2461eefcc50f04ff5e128472",
+  "channel": "macbook-ipados-simulator",
+  "state": "locally-tested",
+  "execution": "emulated",
+  "toolVersions": {
+    "maestro": "2.11.0",
+    "xcode": "Xcode 27.0\nBuild version 27A266a",
+    "source": "089afd15a6f9c4dc361aca6128a3a498e4593165",
+    "hermesSha256": "6c1ead72fe8b08da4b80fa4bcbc0159a614edf925afce13fafe0b125d8ac937e",
+    "flowSha256": "6fd2823a38fb48c5cd4c2164fda20dfec6df32fbc6125653df1a5a8779495d67",
+    "scope": "Current metadata attempt only on exact retained089 artifact. Native flow exit1 at first unchanged catalog-title visibility assertion; screenshot shows the catalog in the retained partial window and default driver hierarchy contains only SpringBoard status. No product regression or fresh four-case pass established. Prior accepted original behavior stays separate."
+  },
+  "osBuild": "Actual goal-owned iPad(A16) iOS Simulator27.0 build24A434, device53DD8392-1FD0-4D7F-AF57-8982D335CC15; contemporaneous Booted-device/runtime mapping captured before this attempt. Host ProductName: macOS ProductVersion: 27.0.1 BuildVersion: 26A434",
+  "startedAt": "2026-10-16T17:10:09.672Z",
+  "endedAt": "2026-10-16T17:11:12.110Z",
+  "exitStatus": 1,
+  "logDigest": "6c6781aa515debec084a6d6413b6e9e6829f7b72a78fed2619cb371063a40e7d",
+  "retainedLocation": "Portable current-orientation-metadata.json binds this actual failed attempt. Proof ID ui-takeover-787e3ed7, native-current/ipad-orientation-metadata-39ab39a retains exact native operation, before/runtime metadata, stdout/stderr, commands, hierarchy and failure screenshots. Resolve through docs/accessibility-qualification.md, Retained proof locations. No historical missing field is replaced."
+}

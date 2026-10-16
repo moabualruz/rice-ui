@@ -1,0 +1,97 @@
+{
+  "recordType": "current-platform-metadata-attempt",
+  "scope": "Original UI23 row07 metadata only, preserving the original accepted four-case behavior and the failed current native flow.",
+  "actualSource": "089afd15a6f9c4dc361aca6128a3a498e4593165",
+  "currentSourceBridge": "Current main39ab changes only docs/evidence/template lock after accepted c004 product-input map; no current-app rebuild or all-component claim.",
+  "native": {
+    "startedAt": "2026-10-16T17:10:09.672Z",
+    "endedAt": "2026-10-16T17:11:12.110Z",
+    "exitStatus": 1,
+    "result": "fail",
+    "firstFailure": "The unchanged Rice UI native catalog visible assertion failed; retained screenshot shows the catalog in its existing partial window, while the default driver hierarchy contains only status-bar accessibility text.",
+    "hierarchyTexts": ["8:11 PM", "Fri 16. Oct", "Rice UI Playground"],
+    "completedCommands": 4,
+    "failedCommands": 1,
+    "behaviorPassClaimed": false
+  },
+  "runtime": {
+    "observedAt": "2026-10-16T17:10:09.413Z",
+    "device": {
+      "udid": "53DD8392-1FD0-4D7F-AF57-8982D335CC15",
+      "name": "rice-ui-p23-787e3-current-A16-1105627",
+      "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+      "state": "Booted"
+    },
+    "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-0",
+    "version": "27.0",
+    "buildversion": "24A434"
+  },
+  "tools": {
+    "maestro": "2.11.0",
+    "xcode": "Xcode 27.0\nBuild version 27A266a",
+    "host": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0.1\nBuildVersion:\t\t26A434"
+  },
+  "artifact": {
+    "executableSHA256": "b42baa99f2aaa47c77a4b6c699e54e3b6af9deae2461eefcc50f04ff5e128472",
+    "hermesSHA256": "6c1ead72fe8b08da4b80fa4bcbc0159a614edf925afce13fafe0b125d8ac937e",
+    "observation": "Verified before this actual attempt; no after-run/continuous invariant claim."
+  },
+  "channel": "macbook-ipados-simulator",
+  "execution": "emulated",
+  "flow": {
+    "sha256": "6fd2823a38fb48c5cd4c2164fda20dfec6df32fbc6125653df1a5a8779495d67",
+    "source": "Existing unchanged original orientation-current.yaml under ui-takeover-787e3ed7/native-current/ipad-current-1105627"
+  },
+  "cleanup": {
+    "ownedDeviceState": "Shutdown",
+    "verified": true,
+    "recordedNativeOwnersAbsent": true,
+    "controllerIdentityAbsent": true
+  },
+  "schemaValidation": {
+    "schema": "qualification-evidence/v1",
+    "valid": true,
+    "recordSHA256": "c3291bad0241edf39a45dae9cbdcaaf477f7401e7811693ba9630e72872b037a",
+    "nativeCliSource": "771aa04878be2af57c300bba729d73e5c71e65d0",
+    "nativeCliSHA256": "839d9b0bd086d9e21048bac5c30ecd3c403ce0ef3877f905f941e7ced10138d2"
+  },
+  "refs": [
+    {
+      "proofPath": "ui-takeover-787e3ed7/native-current/ipad-orientation-metadata-39ab39a/operation.json",
+      "sha256": "fa192dc8f00bd47ff63b6c0030f3fa488ae9ac445249419d3afc3a1e8bd9278b"
+    },
+    {
+      "proofPath": "ui-takeover-787e3ed7/native-current/ipad-orientation-metadata-39ab39a/preflight.json",
+      "sha256": "312a4ba3c5c70399d91e497601ffcac2fdbbd37aa456a0b71d4fee52149e7cb4"
+    },
+    {
+      "proofPath": "ui-takeover-787e3ed7/native-current/ipad-orientation-metadata-39ab39a/run-current-orientation.mjs",
+      "sha256": "10cb3fe7bb9ffb91ca44d4b56f755280c1d910bdd68af2299fd4e03eb7a7d7b1"
+    },
+    {
+      "proofPath": "ui-takeover-787e3ed7/native-current/ipad-orientation-metadata-39ab39a/orientation-maestro.stdout",
+      "sha256": "6c6781aa515debec084a6d6413b6e9e6829f7b72a78fed2619cb371063a40e7d"
+    },
+    {
+      "proofPath": "ui-takeover-787e3ed7/native-current/ipad-orientation-metadata-39ab39a/orientation-maestro.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "proofPath": "ui-takeover-787e3ed7/native-current/ipad-orientation-metadata-39ab39a/before-devices.stdout",
+      "sha256": "5bba21b8dc013d66be6e36810e1e8fc06fb3ca0eb6609562f0b7b58d398ad9f3"
+    },
+    {
+      "proofPath": "ui-takeover-787e3ed7/native-current/ipad-orientation-metadata-39ab39a/before-runtimes.stdout",
+      "sha256": "02fc16c1d9feef90626cc7ad5cae7c656156d2f505da34126a035a2c2186445a"
+    },
+    {
+      "proofPath": "ui-takeover-787e3ed7/native-current/ipad-orientation-metadata-39ab39a/schema-current-orientation.json",
+      "sha256": "a7131b51c319a67834295292296822d72b362f0d1dc025a89aec3528bee80bc0"
+    }
+  ],
+  "limits": [
+    "Current native exit1 remains failed. The metadata attempt does not overwrite the older orientation phase missing exact OS build.",
+    "Original iPad layout acceptance, historical artifacts, and two actual recovered split OS-build records remain at their separate original scopes.",
+    "No new case, weaker visible assertion, rebuild, install, audio, device recreate or full current/native/AT claim."
+  ]
+}

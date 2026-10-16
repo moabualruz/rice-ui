@@ -168,6 +168,10 @@ This is the executor capability requested by UI23. Rice application, component a
 technology qualification keep their separately recorded scopes. The configured one-launch retry
 was not exercised by this successful run; earlier native failures remain in the owner archive.
 
+## iPad row metadata
+
+The [iPad metadata supplement](prototype-evidence/platform-matrix/ipad-original-four/metadata-supplement.md) records actual OS builds recovered from the original split-phase results and one current attempt on the exact retained app. That current attempt records iOS27.0/build24A434 and native exit1 after the unchanged title assertion failed in the retained partial window. Its formal release record validates structurally; it supplies metadata and does not claim a new behavior pass. Earlier accepted portrait, landscape and split evidence remains separate, and the original orientation phase historical OS build stays uncaptured.
+
 ## Retained proof locations
 
 Repository-relative references under `docs/prototype-evidence/platform-matrix/` are the portable

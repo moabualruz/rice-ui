@@ -1,0 +1,7 @@
+# Run-scoped iPad metadata supplement
+
+[Run-scoped OS builds](run-scoped-os-builds.json) extracts iOS27.0/build24A434 from the two original split-phase XCTest result bundles. Those server tests still report one failure each; the accepted Maestro content and later cleanup keep their separate outcomes. The original orientation phase exact OS build remains uncaptured. The three original evidence records and retrospective observation are unchanged.
+
+The [current metadata attempt](current-orientation-metadata.json) binds the exact retained089 app, iOS27.0/build24A434, Maestro2.11.0, Xcode27.0/build27A266a, execution channel, timestamps and exit1. The unchanged orientation flow failed its first catalog-title visibility assertion. Its screenshot shows the catalog in the retained partial window while the default driver hierarchy contains only status-bar text. No product regression or fresh four-case behavior pass is established. The owned simulator was shut down and recorded native owners exited.
+
+The corresponding [qualification-evidence/v1 record](evidence-current-orientation-089afd1.json) passes the retained native Release771 schema validator. Its state is locally-tested, the schema lifecycle value; exitStatus1 records the failed attempt. Schema validity does not certify a passing test. This current metadata record does not fill the older orientation phase with an inferred build, replace its accepted behavior evidence or claim continuous invariance. All native logs, commands, hierarchy and failure images resolve through the external proof ID.

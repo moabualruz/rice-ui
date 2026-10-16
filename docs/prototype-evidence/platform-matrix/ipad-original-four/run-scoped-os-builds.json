@@ -1,0 +1,71 @@
+{
+  "recordType": "retained-run-os-build-provenance",
+  "method": "Installed supported xcresulttool get test-results summary reads original .xcresult bundles, no device action/build/case/capture/rerun. Summaries and current retained bundle hashes bound below; no historical crypto-invariance claim.",
+  "phases": [
+    {
+      "phase": "split-button",
+      "startedAt": "2026-10-15T11:37:43.245Z",
+      "endedAt": "2026-10-15T11:38:50.802Z",
+      "devices": [
+        {
+          "architecture": "arm64",
+          "deviceId": "53DD8392-1FD0-4D7F-AF57-8982D335CC15",
+          "deviceName": "rice-ui-p23-787e3-current-A16-1105627",
+          "modelName": "iPad (A16)",
+          "osBuildNumber": "24A434",
+          "osVersion": "27.0",
+          "platform": "iOS Simulator"
+        }
+      ],
+      "originalTestResult": "Failed",
+      "failedTests": 1,
+      "scope": "Retained XCTest server metadata only; its failedTests remain failed, separately accepted Maestro content/cleanup proof unchanged.",
+      "summary": {
+        "proofPath": "ui-takeover-787e3ed7/native-current/android-pool-439801a/ipad-original-split-xcresult-summary.json",
+        "sha256": "75a17b81947b92afe7aaaf17dbca62c52c8cd944b20faced50e9a327339111df"
+      },
+      "originalOperation": {
+        "proofPath": "ui-takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/window-dimensions-server-operation.json",
+        "sha256": "34d1745e7ed53015f0674d67d75d160ee6d6e808daccfa370899f1938960759d"
+      },
+      "resultBundleTreeSHA256": "f173777f1ef03ce05201f19466b311d0b7baccb554cd13ecf542122a249ad3bd"
+    },
+    {
+      "phase": "split-suffix",
+      "startedAt": "2026-10-15T11:42:11.872Z",
+      "endedAt": "2026-10-15T11:43:32.153Z",
+      "devices": [
+        {
+          "architecture": "arm64",
+          "deviceId": "53DD8392-1FD0-4D7F-AF57-8982D335CC15",
+          "deviceName": "rice-ui-p23-787e3-current-A16-1105627",
+          "modelName": "iPad (A16)",
+          "osBuildNumber": "24A434",
+          "osVersion": "27.0",
+          "platform": "iOS Simulator"
+        }
+      ],
+      "originalTestResult": "Failed",
+      "failedTests": 1,
+      "scope": "Retained XCTest server metadata only; its failedTests remain failed, separately accepted Maestro content/cleanup proof unchanged.",
+      "summary": {
+        "proofPath": "ui-takeover-787e3ed7/native-current/android-pool-439801a/ipad-original-suffix-xcresult-summary.json",
+        "sha256": "f24766c8fcf766dd0e44ed42bfdd7625d123f98b58776f2369a027825a345453"
+      },
+      "originalOperation": {
+        "proofPath": "ui-takeover-787e3ed7/native-current/ipad-window-dimensions-089afd1/remaining-after-runner-absence/window-dimensions-server-operation.json",
+        "sha256": "888a2d84ee228224b167251bbddc78fb786e5ad99e1d1e330f513a629560b787"
+      },
+      "resultBundleTreeSHA256": "8c31b5658f0b0e4d90a9edec0cf9b6c21ed68505b33c6b111ffcdf77d783fed0"
+    }
+  ],
+  "orientationHistoricalBuild": "Original 2026-10-15T05:08:38Z orientation phase exact OS build remains uncaptured. The current failed metadata attempt is a distinct run on the retained split artifact; no historical OS build or successful orientation replay is inferred.",
+  "lookup": {
+    "proofPath": "ui-takeover-787e3ed7/native-current/android-pool-439801a/ipad-run-scoped-os-build-lookup.json",
+    "sha256": "225225675c7317c33e629fa0f28e74c690ddaefc418e7c45179dc02bb113e757"
+  },
+  "limits": [
+    "Original XCTest failedTests:1 stays failed. Earlier accepted Maestro content and supported lifecycle cleanup are separate.",
+    "The original three qualification records and retrospective observation remain unchanged; this supplement supplies only the actual recovered split-phase OS builds."
+  ]
+}
