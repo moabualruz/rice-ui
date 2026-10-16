@@ -10,8 +10,10 @@ Do not substitute another version, `latest`, a workspace link or a prerelease to
 Use Node 24, npm 11+, Rust 1.90+ and the Tauri prerequisites for your OS. Once the pinned release is published,
 use your authenticated private npm registry or the same verified private Release tarballs. Keep npm
 credentials in user configuration or process input, never this directory. Generate and retain the
-product's `package-lock.json` and `src-tauri/Cargo.lock` before release builds; use `npm ci` and locked
-Cargo builds afterward. No lockfile is fabricated against an unpublished package wave.
+product's `package-lock.json` before release builds and retain the supplied `src-tauri/Cargo.lock`
+from the tested standalone consumer. Use `npm ci` and locked Cargo builds afterward. The Rust lock
+retains the tested dependency graph when upstream versions are yanked; update it deliberately when
+changing Rust dependencies. No npm lockfile is fabricated against an unpublished package wave.
 
 Replace these maintained placeholders:
 
