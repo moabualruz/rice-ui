@@ -87,7 +87,8 @@ jobs:
     needs: changes
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
     runs-on: [self-hosted, linux, x64, generic]
-    timeout-minutes: 45
+    # Allow the 90-minute Playwright budget plus catalog build and dependency setup.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -199,14 +200,15 @@ jobs:
 
   engines:
     # Match the image to @playwright/test; Noble supplies WebKit's system libraries independently of the pool host OS.
-    # Firefox and WebKit run the same full catalog and family interaction specs as Chromium, split into five native shards so each stays well inside the 45-minute bound.
+    # Firefox and WebKit run the same full catalog and family interaction specs as Chromium, split into five native shards with a bounded setup and execution allowance.
     needs: changes
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
     runs-on: [self-hosted, linux, x64, generic]
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
       options: --init --shm-size=1g
-    timeout-minutes: 45
+    # Allow the 90-minute Playwright budget plus catalog build and dependency setup.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 2

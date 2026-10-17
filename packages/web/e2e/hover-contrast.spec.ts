@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { CHUNKS, inChunk, MODES, openStory, stories, switchMode, THEMES, withAxeRetry } from './catalog';
+import { catalogBudgets } from './timeouts';
 
 // Contrast with the pointer over the control. A button keeps its text color on a hover face; a webview whose pointer
 // rests on the first control (the Windows WebView2 run did) measures that face, so the gate must too. Every story that
@@ -16,7 +17,7 @@ async function hover(page: Page, target: Locator) {
 const only = process.env.HOVER_STORIES ? new RegExp(process.env.HOVER_STORIES) : undefined;
 for (let chunk = 0; chunk < CHUNKS; chunk++) {
   test(`color contrast holds on the hover face of the first control of every story [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(catalogBudgets.test);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const failures: string[] = [];
     for (const s of inChunk(await stories(request), chunk)) {

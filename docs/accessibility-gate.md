@@ -42,6 +42,19 @@ commit marker belongs to the preview decorator, so background addon requests or 
 completion event do not delay a rendered component. Focused regressions withhold the real story
 module, font and completion event separately; the HTTP refusal remains a failing setup result.
 
+### Load-tolerant time budgets
+
+Every catalog spec uses the same validated environment budgets, including navigation, React commit and font readiness, theme changes, assertions, browser launch, warm-up and static-server startup. These change only deadlines: HTTP success, exact story/theme/mode marker, loaded fonts and zero axe violations remain required. No general retries are added.
+
+| Environment variable | Default | Bounds |
+| --- | --- | --- |
+| `RICE_UI_CATALOG_WAIT_MS` | 120000 | 1000 to 600000 |
+| `RICE_UI_CATALOG_TEST_TIMEOUT_MS` | 300000 | 1000 to 1800000, at least the wait budget |
+| `RICE_UI_CATALOG_GLOBAL_TIMEOUT_MS` | 5400000 | 1000 to 21600000, at least the test budget |
+| `RICE_UI_CATALOG_DIAGNOSTIC_TIMEOUT_MS` | 1000 | 100 to 30000 |
+
+Blank or non-finite values use the default; finite overrides are truncated to integer milliseconds and clamped. Diagnostics have a separate short budget so collecting a failed readiness state cannot consume another full wait. CI keeps four balanced Chromium shards, five shards per other engine, two Playwright workers and existing matrix concurrency. Catalog and engine jobs allow 120 minutes for the 90-minute suite budget plus installation/build setup. Overrides beyond that envelope require a matching workflow job allowance; a busy host is not a reason to skip stories or relax an assertion.
+
 ### Negative control pattern
 
 `src/docs/NegativeControl.stories.tsx` renders `<button type="button" />` with the tag `negative`. Helpers skip stories with that

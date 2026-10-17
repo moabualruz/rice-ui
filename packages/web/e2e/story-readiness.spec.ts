@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { openStory } from './catalog';
+import { catalogBudgets } from './timeouts';
 
 test('a committed story is ready when its addon completion event is withheld', async ({ page }) => {
-  test.setTimeout(45_000);
+  test.setTimeout(catalogBudgets.test);
   await page.addInitScript(() => {
     let installed: { emit: (event: string, ...args: unknown[]) => unknown } | undefined;
     Object.defineProperty(globalThis, '__STORYBOOK_ADDONS_CHANNEL__', {

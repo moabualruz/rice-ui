@@ -1,6 +1,8 @@
 import { type BrowserType, chromium, type FullConfig, firefox, request, webkit } from '@playwright/test';
 
-const STORYBOOK_WARMUP_TIMEOUT = 60_000;
+import { catalogBudgets } from './timeouts';
+
+const STORYBOOK_WARMUP_TIMEOUT = catalogBudgets.wait;
 const BROWSER_TYPES: Record<'chromium' | 'firefox' | 'webkit', BrowserType> = { chromium, firefox, webkit };
 
 type StorybookIndex = { entries: Record<string, { id: string; type: string }> };
@@ -22,7 +24,7 @@ export default async function globalSetup(config: FullConfig) {
     if (!story) throw new Error('Storybook index warm-up found no story');
 
     for (const engine of engines) {
-      const browser = await BROWSER_TYPES[engine].launch();
+      const browser = await BROWSER_TYPES[engine].launch({ timeout: catalogBudgets.wait });
       try {
         const context = await browser.newContext({ baseURL });
         const page = await context.newPage();

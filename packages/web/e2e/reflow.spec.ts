@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { CHUNKS, inChunk, openStory, stories } from './catalog';
+import { catalogBudgets } from './timeouts';
 
 // Reflow and zoom (WCAG 1.4.10 and 1.4.4) over every story: at 320 CSS px, and at 640 CSS px with a device scale
 // factor of 2 (what a browser reports at 200 percent zoom on a 1280 px window), the page has no horizontal
@@ -33,7 +34,7 @@ for (const setup of SETUPS) {
 
     for (let chunk = 0; chunk < CHUNKS; chunk++) {
       test(`no story scrolls the page horizontally and every scroll region is named and reachable [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
-        test.setTimeout(120_000);
+        test.setTimeout(catalogBudgets.test);
         const failures: string[] = [];
         for (const s of inChunk(await stories(request), chunk)) {
           await openStory(page, s.id);

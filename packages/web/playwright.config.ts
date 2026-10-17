@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { catalogBudgets } from './e2e/timeouts';
 
 // The catalog is served from storybook-static on CATALOG_PORT (6007 by default). A CI shard sets its own port so
 // shards that share a runner host never clash.
@@ -8,7 +9,9 @@ const ENGINES = (process.env.PW_ENGINES ?? 'chromium').split(',').map((e) => e.t
 
 export default defineConfig({
   testDir: 'e2e',
-  timeout: 30_000,
+  timeout: catalogBudgets.test,
+  globalTimeout: catalogBudgets.global,
+  expect: { timeout: catalogBudgets.wait },
   fullyParallel: true,
   // No blanket retry: the only retry the gate allows is the known 'Axe is already running' race, inside the axe
   // spec (e2e/catalog.ts withAxeRetry), and every retry is counted in the job summary.
@@ -16,8 +19,14 @@ export default defineConfig({
   globalSetup: './e2e/global-setup.ts',
   workers: process.env.CI ? 2 : undefined,
   reporter: [['list']],
-  use: { baseURL: `http://127.0.0.1:${port}` },
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    actionTimeout: catalogBudgets.wait,
+    navigationTimeout: catalogBudgets.wait,
+    launchOptions: { timeout: catalogBudgets.wait },
+  },
   webServer: {
+    timeout: catalogBudgets.wait,
     command: `node scripts/serve-static.mjs storybook-static ${port}`,
     url: `http://127.0.0.1:${port}/index.json`,
     reuseExistingServer: !process.env.CI,

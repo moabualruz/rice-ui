@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { CHUNKS, inChunk, openStory, stories } from './catalog';
+import { catalogBudgets } from './timeouts';
 
 // The ticket 08 emulations over every story: reduced motion (nothing animates or transitions) and forced colors
 // (every keyboard focus shows a solid outline in the Highlight system color). The per-component checks are in
@@ -24,7 +25,7 @@ async function movingElements(page: Page): Promise<string[]> {
 
 for (let chunk = 0; chunk < CHUNKS; chunk++) {
   test(`reduced motion: no story has a transition, animation or running animation with a duration [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(catalogBudgets.test);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const failures: string[] = [];
     for (const s of inChunk(await stories(request), chunk)) {
@@ -35,7 +36,7 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
   });
 
   test(`forced colors: every focus stop of every story shows a solid outline of at least 2 px in Highlight [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(catalogBudgets.test);
     await page.emulateMedia({ forcedColors: 'active' });
     const highlight = async () =>
       page.evaluate(() => {

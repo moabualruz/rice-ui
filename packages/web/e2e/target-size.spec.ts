@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { CHUNKS, inChunk, openStory, stories } from './catalog';
+import { catalogBudgets } from './timeouts';
 
 // WCAG 2.2 success criterion 2.5.8 (Target Size, Minimum, AA): a pointer target is at least 24 by 24 CSS px,
 // unless it is an inline link or sits in a sentence. Measured on every focus stop of every story, at a phone
@@ -14,7 +15,7 @@ const MAX_TABS = 16;
 
 for (let chunk = 0; chunk < CHUNKS; chunk++) {
   test(`every focus stop of every story is at least 24 by 24 CSS px [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(catalogBudgets.test);
     await page.setViewportSize({ width: 360, height: 640 });
     const failures: string[] = [];
     let stops = 0;

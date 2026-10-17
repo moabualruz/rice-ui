@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { catalogTimeouts, parseCatalogTimeout } from '../packages/web/e2e/timeouts.ts';
+
+test('catalog budgets have load-tolerant defaults and bounded finite overrides', () => {
+  assert.deepEqual(catalogTimeouts({}), { wait: 120_000, test: 300_000, global: 5_400_000, diagnostic: 1_000 });
+  for (const value of [undefined, '', ' ', 'invalid', 'Infinity', 'NaN']) assert.equal(parseCatalogTimeout(value, 120_000), 120_000);
+  for (const value of ['0', '-1', '1', '999']) assert.equal(parseCatalogTimeout(value, 120_000), 1_000);
+  assert.equal(parseCatalogTimeout('150000.9', 120_000), 150_000);
+  assert.equal(parseCatalogTimeout('9999999', 120_000), 600_000);
+  assert.deepEqual(
+    catalogTimeouts({
+      RICE_UI_CATALOG_WAIT_MS: '150000',
+      RICE_UI_CATALOG_TEST_TIMEOUT_MS: '450000',
+      RICE_UI_CATALOG_GLOBAL_TIMEOUT_MS: '7200000',
+      RICE_UI_CATALOG_DIAGNOSTIC_TIMEOUT_MS: '2000',
+    }),
+    { wait: 150_000, test: 450_000, global: 7_200_000, diagnostic: 2_000 },
+  );
+  assert.deepEqual(
+    catalogTimeouts({
+      RICE_UI_CATALOG_WAIT_MS: '999999999',
+      RICE_UI_CATALOG_TEST_TIMEOUT_MS: '999999999',
+      RICE_UI_CATALOG_GLOBAL_TIMEOUT_MS: '999999999',
+      RICE_UI_CATALOG_DIAGNOSTIC_TIMEOUT_MS: '999999999',
+    }),
+    { wait: 600_000, test: 1_800_000, global: 21_600_000, diagnostic: 30_000 },
+  );
+  assert.deepEqual(
+    catalogTimeouts({ RICE_UI_CATALOG_WAIT_MS: '1', RICE_UI_CATALOG_TEST_TIMEOUT_MS: '1', RICE_UI_CATALOG_GLOBAL_TIMEOUT_MS: '1', RICE_UI_CATALOG_DIAGNOSTIC_TIMEOUT_MS: '1' }),
+    { wait: 1_000, test: 1_000, global: 1_000, diagnostic: 100 },
+  );
+  assert.deepEqual(catalogTimeouts({ RICE_UI_CATALOG_WAIT_MS: '600000', RICE_UI_CATALOG_TEST_TIMEOUT_MS: '1', RICE_UI_CATALOG_GLOBAL_TIMEOUT_MS: '1' }), {
+    wait: 600_000,
+    test: 600_000,
+    global: 600_000,
+    diagnostic: 1_000,
+  });
+});

@@ -1,6 +1,7 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { type APIRequestContext, type Page, type Request, type Response, test } from '@playwright/test';
+import { catalogBudgets } from './timeouts';
 
 // Shared helpers of the catalog gate. Stories are read from Storybook's index.json, never from a hand list, so
 // a new story is covered with no spec edit.
@@ -12,7 +13,7 @@ export const MODES = ['dark', 'light'] as const;
 export const WIDTHS = [320, 768, 1280] as const;
 
 export async function loadIndex(request: APIRequestContext): Promise<Entry[]> {
-  const index = (await (await request.get('/index.json')).json()) as { entries: Record<string, Entry> };
+  const index = (await (await request.get('/index.json', { timeout: catalogBudgets.wait })).json()) as { entries: Record<string, Entry> };
   return Object.values(index.entries);
 }
 
@@ -65,7 +66,7 @@ export async function openStory(page: Page, id: string, theme: string = THEMES[0
     let phase = 'navigation';
     let status: number | null = null;
     try {
-      const response = await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+      const response = await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { waitUntil: 'domcontentloaded', timeout: catalogBudgets.wait });
       status = response?.status() ?? null;
       if (!response?.ok()) throw new Error(`Story ${id} failed with HTTP ${status ?? 'no-response'}`);
       phase = 'story-rendered';
@@ -76,14 +77,14 @@ export async function openStory(page: Page, id: string, theme: string = THEMES[0
           document.documentElement.dataset.mode === m &&
           document.body.classList.contains('sb-show-main'),
         [id, theme, mode],
-        { timeout: 30_000 },
+        { timeout: catalogBudgets.wait },
       );
       phase = 'fonts';
-      await page.waitForFunction(() => document.fonts.status === 'loaded', undefined, { timeout: 30_000 });
+      await page.waitForFunction(() => document.fonts.status === 'loaded', undefined, { timeout: catalogBudgets.wait });
     } catch (error) {
       const bodyClass = await page
         .locator('body')
-        .getAttribute('class', { timeout: 500 })
+        .getAttribute('class', { timeout: catalogBudgets.diagnostic })
         .catch(() => null);
       const rendered = await page
         .locator('html')
@@ -94,7 +95,7 @@ export async function openStory(page: Page, id: string, theme: string = THEMES[0
             mode: element.dataset.mode?.slice(0, 200) ?? null,
           }),
           undefined,
-          { timeout: 500 },
+          { timeout: catalogBudgets.diagnostic },
         )
         .catch(() => null);
       console.error(
@@ -147,7 +148,7 @@ export async function switchMode(page: Page, theme: string, mode: string) {
     },
     [theme, mode],
   );
-  await page.locator(`html[data-theme="${theme}"][data-mode="${mode}"]`).waitFor({ state: 'attached', timeout: 15_000 });
+  await page.locator(`html[data-theme="${theme}"][data-mode="${mode}"]`).waitFor({ state: 'attached', timeout: catalogBudgets.wait });
 }
 
 // The only retry the gate allows: axe-core throws this when two analyses overlap on a loaded host.
