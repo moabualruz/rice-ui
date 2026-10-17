@@ -68,6 +68,11 @@ contrast gate. Shiki's own colors are not used. The five roles were added to the
 (`packages/tokens/design/tokens.css`) with 20 contrast pairs over the sunk surface and the three diff tints, in all six
 combinations; forced colors maps them to `CanvasText` and `GrayText`.
 
+`createShikiHighlighter({ tokenizeTimeLimit: 5000 })` configures a millisecond budget, defaulting to 5000 and bounded to
+0.001 through 30000. Tokenization errors, incomplete tokens or an exhausted whole-call budget leave the original source
+plain. Inputs over 2000000 characters (including line separators) also stay plain. This fallback uses React text rendering,
+not HTML; source markup stays escaped. The existing Diff input and display bounds still apply.
+
 ## Diff
 
 `Diff` takes `patch` or `before` and `after`, `label`, `mode` (`unified` or `split`), `language`, `highlight`, `anchor`, `onAnchor`,

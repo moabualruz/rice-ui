@@ -1,6 +1,7 @@
 import stylex from '@stylexjs/unplugin';
 import react from '@vitejs/plugin-react';
 import { configDefaults, coverageConfigDefaults, defineConfig } from 'vitest/config';
+import { testTimeouts } from '../../scripts/test-timeouts';
 
 const stylexPlugin = stylex.vite({
   useCSSLayers: true,
@@ -48,6 +49,7 @@ export default defineConfig({
     },
   },
   test: {
+    ...testTimeouts,
     globals: true,
     exclude: [...configDefaults.exclude, 'e2e/**', 'storybook-static/**'],
     environment: 'jsdom',

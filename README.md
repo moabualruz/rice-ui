@@ -15,6 +15,10 @@ then packs and checks isolated Node, web, Expo, Go embed, strict-CSP and vendore
 Each child failure stops dependent steps and returns a nonzero exit status. No registry publication
 or application/device launch is part of this entry.
 
+Vitest test and hook timeouts, plus the configured web Testing Library async helpers, default to
+30000 milliseconds. Set `RICE_UI_TEST_TIMEOUT_MS` to tune shared-host budgets; finite values are
+clamped to 1000 through 300000 milliseconds, and missing or invalid values use the default.
+
 CI invokes the same maintained phases: `npm run gate -- --phase ci` for the fast contract/build job
 and `npm run gate -- --phase pack` for the packed consumer job. `--phase install` is the bounded
 portable-lock installation check used by the manual Windows workflow. The existing catalog shards,

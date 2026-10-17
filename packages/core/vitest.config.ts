@@ -1,7 +1,9 @@
 import { coverageConfigDefaults, defineConfig } from 'vitest/config';
+import { testTimeouts } from '../../scripts/test-timeouts';
 
 export default defineConfig({
   test: {
+    ...testTimeouts,
     globals: true,
     environment: 'jsdom',
     maxWorkers: process.env.CI ? 4 : undefined,
