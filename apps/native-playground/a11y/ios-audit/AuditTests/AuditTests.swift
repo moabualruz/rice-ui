@@ -263,7 +263,8 @@ final class AuditTests: XCTestCase {
         let bytes = try JSONSerialization.data(withJSONObject: target, options: [.sortedKeys])
         print("VOICEOVER-TARGET " + String(decoding: bytes, as: UTF8.self))
       }
-      func traverse() throws {
+      var unmatched = Set(targets.indices)
+      func traverse() throws -> Bool {
         defer {
           do {
             try voiceOver.disable()
@@ -275,7 +276,6 @@ final class AuditTests: XCTestCase {
         }
         try voiceOver.enable()
         XCTAssertTrue(voiceOver.isEnabled, "Native VoiceOver service did not enable")
-        var unmatched = Set(targets.indices)
         for index in 0..<240 {
           let output: XCUIVoiceOverService.Output
           do {
@@ -307,11 +307,16 @@ final class AuditTests: XCTestCase {
           if unmatched.isEmpty { break }
         }
         XCTAssertTrue(unmatched.isEmpty, "VoiceOver did not speak native names: \(unmatched.sorted().map { targets[$0].label })")
-        guard unmatched.isEmpty else { throw CatalogSetupError.unreachable(item.component + "/" + item.name) }
+        return unmatched.isEmpty
       }
-      try traverse()
-      spoken += 1
-      print("VOICEOVER-CASE scene=\(scene) component=\(item.component) case=\(item.name) namedTargets=\(targets.count)")
+      let namesComplete = try traverse()
+      let result: [String: Any] = ["schema": "rice-ui/voiceover-case-names/v1", "scene": scene, "component": item.component, "case": item.name, "nativeNames": targets.map { $0.label }, "missingNames": unmatched.sorted().map { targets[$0].label }, "namesComplete": namesComplete]
+      let resultBytes = try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys])
+      print("VOICEOVER-CASE-RESULT " + String(decoding: resultBytes, as: UTF8.self))
+      if namesComplete {
+        spoken += 1
+        print("VOICEOVER-CASE scene=\(scene) component=\(item.component) case=\(item.name) namedTargets=\(targets.count)")
+      }
       if modal { app.buttons["Cancel"].tap() }
     }
     XCTAssertEqual(spoken, cases.count)
