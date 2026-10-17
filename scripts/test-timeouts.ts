@@ -4,4 +4,4 @@ export function parseTestTimeout(value: string | undefined): number {
 }
 
 export const testTimeout = parseTestTimeout(process.env.RICE_UI_TEST_TIMEOUT_MS);
-export const testTimeouts = { testTimeout, hookTimeout: testTimeout };
+export const testTimeouts = { testTimeout, hookTimeout: testTimeout, env: { RICE_UI_TEST_TIMEOUT_MS: String(testTimeout) } };

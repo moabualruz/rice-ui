@@ -2,9 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
-import { testTimeout } from '../../../../scripts/test-timeouts';
-
-configure({ asyncUtilTimeout: testTimeout });
+configure({ asyncUtilTimeout: Number(process.env.RICE_UI_TEST_TIMEOUT_MS) });
 afterEach(() => cleanup());
 
 // jsdom has no canvas; axe-core probes one while it checks icon ligatures. A null context is the documented answer.
