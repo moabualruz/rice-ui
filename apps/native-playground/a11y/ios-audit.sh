@@ -7,6 +7,7 @@
 #   CATALOG_COMPONENTS optional comma-separated subset for a focused audit; the receipt retains that scope
 #   CATALOG_CASE_IDS optional comma-separated Component/name entries from that subset
 #   CATALOG_VOICEOVER=1 selects actual spoken output instead of the audit
+#   CATALOG_TEST_TIMEOUT_SECONDS overrides the total test budget (default 1800 per selected case)
 #   OUT_DIR    default docs/prototype-evidence/a11y
 # Exit status is xcodebuild's: non-zero when the audit reports issues.
 set -euo pipefail
@@ -61,6 +62,8 @@ if [ "${CATALOG_VOICEOVER:-0}" = "1" ]; then
   mode="voiceover"
   test_selection=(-only-testing:AuditTests/AuditTests/testVoiceOverCatalogNames)
 fi
+test_timeout="${CATALOG_TEST_TIMEOUT_SECONDS:-$(node --input-type=module -e 'console.log(Math.max(1, JSON.parse(process.argv[1]).length) * 1800)' "$cases")}"
+[[ "$test_timeout" =~ ^[1-9][0-9]*$ ]] || { echo "invalid native test timeout" >&2; exit 2; }
 label="${CONTENT_SIZE:-default}"
 audit_log="$OUT_DIR/ios-$mode-$label-xcodebuild.log"
 summary="$OUT_DIR/ios-$mode-$label.txt"
@@ -75,7 +78,7 @@ TEST_RUNNER_AUDIT_LABEL="$label" TEST_RUNNER_APP_ID="${APP_ID:-com.moabualruz.ri
   xcodebuild test -project "$here/ios-audit/RiceUIAudit.xcodeproj" -scheme AuditTests "${test_selection[@]}" \
   -collect-test-diagnostics never \
   -resultBundlePath "$OUT_DIR/ios-$mode-$label.xcresult" \
-  -test-timeouts-enabled YES -default-test-execution-time-allowance 1800 -maximum-test-execution-time-allowance 1800 \
+  -test-timeouts-enabled YES -default-test-execution-time-allowance "$test_timeout" -maximum-test-execution-time-allowance "$test_timeout" \
   -destination "platform=iOS Simulator,id=$IOS_UDID" -derivedDataPath "${DERIVED_DATA:-${XDG_CACHE_HOME:-$HOME/.cache}/rice-ui-audit-dd}" >"$audit_log" 2>&1 &
 audit_pid=$!
 audit_birth="$(ps -p "$audit_pid" -o lstart= 2>/dev/null || true)"

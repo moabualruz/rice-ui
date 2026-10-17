@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { collectVoiceOverCases } from './voiceover-case-evidence.mjs';
 
-const event = (kind, value) => `VOICEOVER-${kind} ${JSON.stringify({ scene: 'catalog', component: 'BarChart', case: 'default', ...value })}\n`;
+const event = (kind, value) =>
+  `VOICEOVER-${kind} ${JSON.stringify({ scene: 'catalog', component: 'BarChart', case: 'default', ...(kind === 'SPOKEN' ? { schema: 'rice-ui/voiceover-spoken-output/v1', channel: 'XCUIVoiceOverService.Output.utterance' } : {}), ...value })}\n`;
 const full = 'A complete original native accessible name that extends beyond sixty-four characters.';
 const target = event('TARGET', { nativeLabel: full });
 const result = (missingNames) => event('CASE-RESULT', { nativeNames: [full], missingNames, namesComplete: missingNames.length === 0 });
@@ -52,4 +53,18 @@ test('native unmatched names keep the XCTest failure but no longer abort sibling
   assert.ok(source.includes('if namesComplete {\n        spoken += 1'));
   assert.ok(source.includes('XCTAssertEqual(spoken, cases.count)'));
   assert.ok(!source.includes('throw CatalogSetupError.unreachable(item.component + "/" + item.name)'));
+});
+
+test('only the native service output channel can supply speech', () => {
+  for (const invalid of [{ channel: 'AXLabel' }, { schema: 'other' }, { channel: undefined }]) {
+    assert.throws(() => collectVoiceOverCases(target + event('SPOKEN', { utterance: full, ...invalid }) + result([])), /Unsupported native spoken-output channel/);
+  }
+});
+
+test('retained prefix diagnostics never qualify or concatenate missing names', () => {
+  const prefix = full.slice(0, 64);
+  const actual = collectVoiceOverCases(target + event('SPOKEN', { utterance: prefix }) + result([full]))[0];
+  assert.equal(actual.namesComplete, false);
+  assert.equal(actual.outputDiagnostics.longestUtteranceLength, 64);
+  assert.deepEqual(actual.outputDiagnostics.missingNamePrefixes, [{ nativeName: full, longestSpokenPrefix: prefix }]);
 });

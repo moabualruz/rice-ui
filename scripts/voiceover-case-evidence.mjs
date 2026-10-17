@@ -18,6 +18,8 @@ export function collectVoiceOverCases(log) {
       if (typeof event.nativeLabel !== 'string' || !event.nativeLabel.length) throw new Error('Missing complete native name');
       item.nativeNames.push(event.nativeLabel);
     } else if (match[1] === 'SPOKEN') {
+      if (event.schema !== 'rice-ui/voiceover-spoken-output/v1' || event.channel !== 'XCUIVoiceOverService.Output.utterance')
+        throw new Error('Unsupported native spoken-output channel');
       if (typeof event.utterance !== 'string') throw new Error('Invalid spoken output');
       item.utterances.push(event.utterance);
     } else {
@@ -35,6 +37,15 @@ export function collectVoiceOverCases(log) {
     return {
       ...item,
       utteranceCount: utterances.length,
+      outputDiagnostics: {
+        longestUtteranceLength: Math.max(0, ...utterances.map((utterance) => utterance.length)),
+        missingNamePrefixes: missingNames.map((name) => {
+          const prefixes = utterances.filter(
+            (utterance) => utterance.length > 0 && name.toLocaleLowerCase('en-US').startsWith(utterance.toLocaleLowerCase('en-US')) && utterance.length < name.length,
+          );
+          return { nativeName: name, longestSpokenPrefix: prefixes.sort((a, b) => b.length - a.length)[0] ?? null };
+        }),
+      },
       missingNames,
       summaryConsistent,
       namesComplete: item.nativeNames.length > 0 && summaryConsistent && missingNames.length === 0,
