@@ -25,24 +25,48 @@ function run(command, args, cwd, env = process.env) {
   return result.stdout;
 }
 
-export function nativeConsumerInputs(packDirectory, repository = root) {
-  const pack = realpathSync(packDirectory);
-  const templatePath = join(repository, 'templates/expo-app/package.json');
-  const template = readJson(templatePath);
-  if (template.workspaces || template.dependencies?.expo !== '57.0.27' || template.dependencies?.react !== '19.2.3' || template.dependencies?.['react-native'] !== '0.86.3') {
+function approvedConsumerPackage(artifacts, repository = root) {
+  const template = 'templates/expo-app/package.json';
+  const bytes = readFileSync(join(repository, template));
+  const pkg = JSON.parse(bytes);
+  if (pkg.workspaces || pkg.dependencies?.expo !== '57.0.27' || pkg.dependencies?.react !== '19.2.3' || pkg.dependencies?.['react-native'] !== '0.86.3') {
     throw new Error('native-consumer: expected the approved standalone Expo template');
   }
   for (const field of ['dependencies', 'devDependencies', 'overrides']) {
-    for (const [name, version] of Object.entries(template[field] ?? {})) {
+    for (const [name, version] of Object.entries(pkg[field] ?? {})) {
       if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`native-consumer: ${name} must have an exact approved pin`);
     }
   }
+  if (
+    !Array.isArray(artifacts) ||
+    !same(
+      artifacts.map((artifact) => artifact.name),
+      names,
+    ) ||
+    new Set(artifacts.map((artifact) => artifact.path)).size !== names.length
+  ) {
+    throw new Error('native-consumer: invalid approved consumer artifacts');
+  }
+  delete pkg.scripts;
+  for (const artifact of artifacts) {
+    if (artifact.version !== '1.0.0' || pkg.dependencies[artifact.name] !== artifact.version || !/^artifacts\/[a-z0-9.-]+\.tgz$/.test(artifact.path)) {
+      throw new Error('native-consumer: invalid approved consumer artifacts');
+    }
+    const spec = `file:${artifact.path}`;
+    pkg.dependencies[artifact.name] = spec;
+    pkg.overrides[artifact.name] = spec;
+  }
+  return { pkg, source: { template, templateSha256: digest(bytes) } };
+}
+
+export function nativeConsumerInputs(packDirectory, repository = root) {
+  const pack = realpathSync(packDirectory);
   const reportBytes = readFileSync(join(pack, 'pack-report.json'));
   const report = JSON.parse(reportBytes);
   const artifacts = names.map((name) => {
     const entries = report.packages.filter((entry) => entry.name === name);
     const entry = entries[0];
-    if (entries.length !== 1 || entry.version !== '1.0.0' || template.dependencies[name] !== entry.version || !/^[a-z0-9.-]+\.tgz$/.test(entry.filename)) {
+    if (entries.length !== 1 || entry.version !== '1.0.0' || !/^[a-z0-9.-]+\.tgz$/.test(entry.filename)) {
       throw new Error(`native-consumer: missing or invalid approved ${name} artifact`);
     }
     const source = join(pack, entry.filename);
@@ -56,19 +80,8 @@ export function nativeConsumerInputs(packDirectory, repository = root) {
     }
     return { name, version: entry.version, path: `artifacts/${entry.filename}`, sha256: entry.sha256, integrity: entry.integrity };
   });
-  const pkg = structuredClone(template);
-  delete pkg.scripts;
-  for (const artifact of artifacts) {
-    const spec = `file:${artifact.path}`;
-    pkg.dependencies[artifact.name] = spec;
-    pkg.overrides[artifact.name] = spec;
-  }
-  return {
-    pkg,
-    artifacts,
-    pack,
-    source: { template: 'templates/expo-app/package.json', templateSha256: digest(readFileSync(templatePath)), packReportSha256: digest(reportBytes) },
-  };
+  const approved = approvedConsumerPackage(artifacts, repository);
+  return { ...approved, artifacts, pack, source: { ...approved.source, packReportSha256: digest(reportBytes) } };
 }
 
 export function validateNativeLock(pkg, lock, artifacts) {
@@ -111,29 +124,31 @@ function readNativeConsumer(directory) {
   const manifest = readJson(join(target, 'consumer-manifest.json'));
   if (manifest.formatVersion !== 1 || !same(manifest.install, { scripts: false, strictPeers: true, workspaces: false }) || manifest.artifacts?.length !== names.length)
     throw new Error('native-consumer: invalid consumer manifest');
-  if (
-    !same(
-      manifest.artifacts.map((artifact) => artifact.name),
-      names,
-    )
-  )
-    throw new Error('native-consumer: invalid consumer artifact set');
+  const approved = approvedConsumerPackage(manifest.artifacts);
+  if (manifest.source?.template !== approved.source.template || manifest.source?.templateSha256 !== approved.source.templateSha256) {
+    throw new Error('native-consumer: approved template provenance mismatch');
+  }
   const expected = ['package.json', 'package-lock.json', '.npmrc', ...manifest.artifacts.map((artifact) => artifact.path)];
   if (!same(Object.keys(manifest.files ?? {}).sort(), [...expected].sort())) throw new Error('native-consumer: invalid consumer file set');
   for (const path of expected) {
     if (!/^(package\.json|package-lock\.json|\.npmrc|artifacts\/[a-z0-9.-]+\.tgz)$/.test(path)) throw new Error('native-consumer: invalid consumer file path');
     const file = join(target, path);
-    if (
-      lstatSync(file).isSymbolicLink() ||
-      !lstatSync(file).isFile() ||
-      (path.startsWith('artifacts/') && lstatSync(join(target, 'artifacts')).isSymbolicLink()) ||
-      digest(readFileSync(file)) !== manifest.files[path]
-    )
+    const stat = lstatSync(file);
+    if (stat.isSymbolicLink() || !stat.isFile() || (path.startsWith('artifacts/') && lstatSync(join(target, 'artifacts')).isSymbolicLink())) {
       throw new Error(`native-consumer: consumer checksum mismatch for ${path}`);
+    }
+    const bytes = readFileSync(file);
+    const sha256 = digest(bytes);
+    if (sha256 !== manifest.files[path]) throw new Error(`native-consumer: consumer checksum mismatch for ${path}`);
+    const artifact = manifest.artifacts.find((entry) => entry.path === path);
+    if (artifact && (artifact.sha256 !== sha256 || artifact.integrity !== `sha512-${digest(bytes, 'sha512')}`)) {
+      throw new Error(`native-consumer: artifact checksum mismatch for ${artifact.name}`);
+    }
   }
   if (existsSync(join(target, 'node_modules'))) throw new Error('native-consumer: consumer seed contains node_modules');
   const pkg = readJson(join(target, 'package.json'));
   const lock = readJson(join(target, 'package-lock.json'));
+  if (!same(pkg, approved.pkg)) throw new Error('native-consumer: consumer package differs from approved template');
   validateNativeLock(pkg, lock, manifest.artifacts);
   return manifest;
 }

@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import childProcess, { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import fs, { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { nativeConsumerInputs, validateNativeLock, verifyNativeConsumer } from './native-consumer.mjs';
+import { generateNativeConsumer, nativeConsumerInputs, validateNativeLock, verifyNativeConsumer } from './native-consumer.mjs';
 import { normalizeLock } from './portable-lock.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,7 +39,13 @@ function fixture() {
 }
 
 function standalone() {
-  const artifacts = names.map((name) => ({ name, version: '1.0.0', path: `artifacts/${name.split('/').at(-1)}-1.0.0.tgz`, integrity: 'sha512-YQ==' }));
+  const artifacts = names.map((name) => ({
+    name,
+    version: '1.0.0',
+    path: `artifacts/${name.split('/').at(-1)}-1.0.0.tgz`,
+    sha256: sha('fixture'),
+    integrity: `sha512-${sha('fixture', 'sha512')}`,
+  }));
   const pkg = structuredClone(template);
   delete pkg.scripts;
   for (const artifact of artifacts) {
@@ -53,6 +60,30 @@ function standalone() {
       : { version, resolved: `https://registry.npmjs.org/${name}/-/${name.split('/').at(-1)}-${version}.tgz`, integrity: 'sha512-YQ==' };
   }
   return { pkg, artifacts, lock: { name: pkg.name, version: pkg.version, lockfileVersion: 3, packages } };
+}
+
+function consumerFixture(input = standalone()) {
+  const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'rice-ui-relocated-consumer-'));
+  const { pkg, lock, artifacts } = input;
+  mkdirSync(join(dir, 'artifacts'));
+  for (const artifact of artifacts) writeFileSync(join(dir, artifact.path), 'fixture');
+  writeFileSync(join(dir, '.npmrc'), 'replace-registry-host=npmjs\nignore-scripts=true\nstrict-peer-deps=true\nlegacy-peer-deps=false\nforce=false\n');
+  const manifest = {
+    formatVersion: 1,
+    install: { scripts: false, strictPeers: true, workspaces: false },
+    artifacts,
+    source: { template: 'templates/expo-app/package.json', templateSha256: sha(readFileSync(join(root, 'templates/expo-app/package.json'))) },
+  };
+  const save = () => {
+    writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg));
+    writeFileSync(join(dir, 'package-lock.json'), JSON.stringify(lock));
+    manifest.files = Object.fromEntries(
+      ['package.json', 'package-lock.json', '.npmrc', ...artifacts.map((artifact) => artifact.path)].map((path) => [path, sha(readFileSync(join(dir, path)))]),
+    );
+    writeFileSync(join(dir, 'consumer-manifest.json'), JSON.stringify(manifest));
+  };
+  save();
+  return { dir, pkg, lock, artifacts, manifest, save };
 }
 
 test('native consumer reuses the Expo template and verifies all three retained tarballs', () => {
@@ -74,57 +105,160 @@ test('changed artifact bytes, duplicate entries, and foreign template graphs fai
   assert.throws(() => nativeConsumerInputs(pack, dir), /checksum mismatch/);
   writeFileSync(join(pack, 'pack-report.json'), JSON.stringify({ packages: [...packages, packages[0]] }));
   assert.throws(() => nativeConsumerInputs(pack, dir), /invalid approved/);
-  writeFileSync(join(dir, 'templates/expo-app/package.json'), JSON.stringify({ ...template, workspaces: ['apps/*'] }));
-  assert.throws(() => nativeConsumerInputs(pack, dir), /approved standalone/);
+  const foreign = fixture();
+  writeFileSync(join(foreign.dir, 'templates/expo-app/package.json'), JSON.stringify({ ...template, workspaces: ['apps/*'] }));
+  assert.throws(() => nativeConsumerInputs(foreign.pack, foreign.dir), /approved standalone/);
 });
 
 test('consumer checksum verification is relocatable and rejects root-workspace seeds', () => {
-  const { dir } = fixture();
-  const { pkg, lock, artifacts } = standalone();
-  mkdirSync(join(dir, 'artifacts'));
-  writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg));
-  writeFileSync(join(dir, 'package-lock.json'), JSON.stringify(lock));
-  writeFileSync(join(dir, '.npmrc'), 'replace-registry-host=npmjs\nignore-scripts=true\nstrict-peer-deps=true\nlegacy-peer-deps=false\nforce=false\n');
-  for (const artifact of artifacts) writeFileSync(join(dir, artifact.path), 'fixture');
-  const files = Object.fromEntries(
-    ['package.json', 'package-lock.json', '.npmrc', ...artifacts.map((artifact) => artifact.path)].map((path) => [path, sha(readFileSync(join(dir, path)))]),
-  );
-  const manifest = { formatVersion: 1, install: { scripts: false, strictPeers: true, workspaces: false }, artifacts, files };
-  writeFileSync(join(dir, 'consumer-manifest.json'), JSON.stringify(manifest));
+  const { dir, lock, manifest, save } = consumerFixture();
   assert.deepEqual(verifyNativeConsumer(dir), manifest);
   lock.packages['apps/desktop'] = { version: '0.0.0' };
   writeFileSync(join(dir, 'package-lock.json'), JSON.stringify(lock));
   assert.throws(() => verifyNativeConsumer(dir), /checksum mismatch/);
-  manifest.files['package-lock.json'] = sha(readFileSync(join(dir, 'package-lock.json')));
-  writeFileSync(join(dir, 'consumer-manifest.json'), JSON.stringify(manifest));
+  save();
   assert.throws(() => verifyNativeConsumer(dir), /workspace contamination/);
 });
 
 test('portable adoption rejects unsafe replacement modes and host-bound config even with valid checksums', () => {
-  const { dir } = fixture();
-  const { pkg, lock, artifacts } = standalone();
-  mkdirSync(join(dir, 'artifacts'));
-  writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg));
-  writeFileSync(join(dir, 'package-lock.json'), JSON.stringify(lock));
-  for (const artifact of artifacts) writeFileSync(join(dir, artifact.path), 'fixture');
-  const config = 'replace-registry-host=npmjs\nignore-scripts=true\nstrict-peer-deps=true\nlegacy-peer-deps=false\nforce=false\n';
-  const verify = (npmrc) => {
-    writeFileSync(join(dir, '.npmrc'), npmrc);
-    const files = Object.fromEntries(
-      ['package.json', 'package-lock.json', '.npmrc', ...artifacts.map((artifact) => artifact.path)].map((path) => [path, sha(readFileSync(join(dir, path)))]),
-    );
-    writeFileSync(join(dir, 'consumer-manifest.json'), JSON.stringify({ formatVersion: 1, install: { scripts: false, strictPeers: true, workspaces: false }, artifacts, files }));
-    return () => verifyNativeConsumer(dir);
-  };
-  assert.doesNotThrow(verify(config));
+  const { dir, save } = consumerFixture();
+  const config = readFileSync(join(dir, '.npmrc'), 'utf8');
+  assert.doesNotThrow(() => verifyNativeConsumer(dir));
   for (const invalid of [
     config.replace('=npmjs', '=always'),
     config.replace('=npmjs', '=never'),
     `${config}registry=http://100.77.52.131:8081/repository/npm-group/\n`,
     `${config}@moabualruz:registry=http://100.77.52.131:8081/repository/npm-group/\n`,
   ]) {
-    assert.throws(verify(invalid), /portable npm configuration/);
+    writeFileSync(join(dir, '.npmrc'), invalid);
+    save();
+    assert.throws(() => verifyNativeConsumer(dir), /portable npm configuration/);
   }
+});
+
+function changeConsumerPin(consumer, name, version) {
+  const field = name in consumer.pkg.dependencies ? 'dependencies' : 'devDependencies';
+  consumer.pkg[field][name] = version;
+  consumer.lock.packages[''][field][name] = version;
+  const entry = consumer.lock.packages[`node_modules/${name}`];
+  entry.version = version;
+  entry.resolved = `https://registry.npmjs.org/${name}/-/${name.split('/').at(-1)}-${version}.tgz`;
+  if (name in consumer.pkg.overrides) consumer.pkg.overrides[name] = version;
+}
+
+for (const [label, mutate, pattern] of [
+  [
+    'false artifact SHA256',
+    (consumer) => {
+      consumer.artifacts[0].sha256 = '0'.repeat(64);
+    },
+    /artifact checksum mismatch/,
+  ],
+  [
+    'coordinated false artifact and lock SHA512',
+    (consumer) => {
+      consumer.artifacts[0].integrity = 'sha512-YQ==';
+      consumer.lock.packages[`node_modules/${names[0]}`].integrity = 'sha512-YQ==';
+    },
+    /artifact checksum mismatch/,
+  ],
+  [
+    'changed artifact bytes with refreshed file checksum only',
+    (consumer) => {
+      writeFileSync(join(consumer.dir, consumer.artifacts[0].path), 'changed fixture');
+    },
+    /artifact checksum mismatch/,
+  ],
+  ['coordinated Expo pin drift', (consumer) => changeConsumerPin(consumer, 'expo', '57.0.28'), /approved template/],
+  ['coordinated React pin drift', (consumer) => changeConsumerPin(consumer, 'react', '19.2.4'), /approved template/],
+  ['coordinated React Native pin drift', (consumer) => changeConsumerPin(consumer, 'react-native', '0.86.4'), /approved template/],
+  ['coordinated companion pin drift', (consumer) => changeConsumerPin(consumer, 'typescript', '5.9.4'), /approved template/],
+  [
+    'unapproved override',
+    (consumer) => {
+      consumer.pkg.overrides['react-dom'] = '19.2.4';
+    },
+    /approved template/,
+  ],
+  [
+    'false template provenance hash',
+    (consumer) => {
+      consumer.manifest.source.templateSha256 = '0'.repeat(64);
+    },
+    /approved template/,
+  ],
+  [
+    'foreign template provenance path',
+    (consumer) => {
+      consumer.manifest.source.template = 'apps/desktop/package.json';
+    },
+    /approved template/,
+  ],
+  [
+    'coordinated private artifact version drift',
+    (consumer) => {
+      consumer.artifacts[0].version = '1.0.1';
+      consumer.lock.packages[`node_modules/${names[0]}`].version = '1.0.1';
+    },
+    /approved consumer artifacts/,
+  ],
+]) {
+  test(`adoption trust guard rejects ${label}`, () => {
+    const consumer = consumerFixture();
+    mutate(consumer);
+    consumer.save();
+    assert.throws(() => verifyNativeConsumer(consumer.dir), pattern);
+  });
+}
+
+test('relocated verification does not read the original pack report', (context) => {
+  const { dir } = consumerFixture();
+  const original = fs.readFileSync;
+  context.mock.method(fs, 'readFileSync', (path, ...args) => {
+    assert.equal(String(path).includes('pack-report.json'), false);
+    return original(path, ...args);
+  });
+  syncBuiltinESMExports();
+  context.after(() => {
+    context.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+  assert.doesNotThrow(() => verifyNativeConsumer(dir));
+});
+
+test('seeded generation migrates legacy npm config while retaining approved package and lock', (context) => {
+  const { pack, packages } = fixture();
+  const input = standalone();
+  for (const artifact of input.artifacts) {
+    const entry = packages.find((candidate) => candidate.name === artifact.name);
+    artifact.sha256 = entry.sha256;
+    artifact.integrity = entry.integrity;
+    input.lock.packages[`node_modules/${artifact.name}`].integrity = entry.integrity;
+  }
+  const seed = consumerFixture(input);
+  for (const artifact of seed.artifacts) copyFileSync(join(pack, artifact.path.slice('artifacts/'.length)), join(seed.dir, artifact.path));
+  writeFileSync(join(seed.dir, '.npmrc'), readFileSync(join(seed.dir, '.npmrc'), 'utf8').replace('=npmjs', '=always'));
+  seed.save();
+  const calls = [];
+  const original = childProcess.spawnSync;
+  context.mock.method(childProcess, 'spawnSync', (command, args, options) => {
+    if (command !== 'npm') return original(command, args, options);
+    calls.push(args);
+    return { status: 0, stdout: args[0] === '--version' ? '11.16.0\n' : '', stderr: '' };
+  });
+  syncBuiltinESMExports();
+  context.after(() => {
+    context.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+  const target = join(seed.dir, 'regenerated');
+  const result = generateNativeConsumer(pack, target, seed.dir);
+  assert.deepEqual(JSON.parse(readFileSync(join(target, 'package.json'), 'utf8')), seed.pkg);
+  assert.deepEqual(JSON.parse(readFileSync(join(target, 'package-lock.json'), 'utf8')), seed.lock);
+  assert.deepEqual(verifyNativeConsumer(target), result);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].includes('--ignore-scripts'), true);
+  assert.equal(calls[1].includes('--strict-peer-deps'), true);
 });
 
 test('the native producer normalizer preserves file/git/intentional remote specs and exact integrity', () => {
