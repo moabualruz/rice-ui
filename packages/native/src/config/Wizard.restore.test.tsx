@@ -52,11 +52,13 @@ function heldLoad() {
 
 const saved: WizardDraft = { version: 1, index: 0, reached: 0, values: { name: 'restored' } };
 
+const restoreScenarios: [action: 'Finish' | 'Next', steps: WizardStep[]][] = [
+  ['Finish', [first]],
+  ['Next', [first, { id: 'review', title: 'Review step', keys: [] }]],
+];
+
 describe('Wizard initial draft restoration', () => {
-  test.each([
-    ['Finish', [first]],
-    ['Next', [first, { id: 'review', title: 'Review step', keys: [] }]],
-  ] as const)('does not expose editing or %s until the initial load settles', async (action, steps) => {
+  test.each(restoreScenarios)('does not expose editing or %s until the initial load settles', async (action, steps) => {
     const load = heldLoad();
     const finish = jest.fn();
     await render(<Wizard {...props} steps={steps} draft={load.store} onFinish={finish} />);
