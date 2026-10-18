@@ -98,6 +98,13 @@ test('readiness accepts an owned private checkout using only readonly native pro
   assert.equal(`${result.stdout}${result.stderr}`.includes(owned.root), false);
 });
 
+test('readiness refuses a nonexecutable required pre-push hook without changing its mode', fixtureOnly, (t) => {
+  const owned = fixture(t);
+  chmodSync(join(owned.root, '.githooks/pre-push'), 0o644);
+  refused(owned.run(), owned, /pre-push.*chmod \+x \.githooks\/pre-push/);
+  refused(owned.run(), owned, /pre-push.*chmod \+x \.githooks\/pre-push/);
+});
+
 test('readiness refuses missing PATH tools and never bootstraps them', fixtureOnly, (t) => {
   const owned = fixture(t);
   rmSync(join(owned.bin, 'npm'));

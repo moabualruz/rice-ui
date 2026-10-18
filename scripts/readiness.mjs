@@ -59,7 +59,16 @@ export function checkReadiness(directory, env = process.env) {
     'rice-ui runner metadata unavailable',
     'restore the owning checkout; workspace-doctor map',
   );
-  need(ownedFile(root, '.githooks/pre-push'), 'project pre-push readiness wiring unavailable', 'restore the owning checkout; workspace-doctor map');
+  const prePushOwned = ownedFile(root, '.githooks/pre-push');
+  need(prePushOwned, 'project pre-push readiness wiring unavailable', 'restore the owning checkout; workspace-doctor map');
+  let prePushExecutable = false;
+  if (prePushOwned) {
+    try {
+      accessSync(join(root, '.githooks/pre-push'), constants.X_OK);
+      prePushExecutable = true;
+    } catch {}
+  }
+  need(prePushExecutable, 'project pre-push hook is not executable', 'chmod +x .githooks/pre-push');
 
   let nodeOwned = false;
   let requestedNode;
