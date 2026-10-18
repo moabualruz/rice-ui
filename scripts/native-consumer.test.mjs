@@ -21,7 +21,7 @@ const sha = (bytes, algorithm = 'sha256') =>
     .digest(algorithm === 'sha512' ? 'base64' : 'hex');
 
 function fixture(artifactVersion = currentVersion) {
-  const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'rice-ui-native-consumer-'));
+  const dir = fs.realpathSync(mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'rice-ui-native-consumer-')));
   for (const relative of ['templates/expo-app', ...PUBLISHED.map((entry) => entry.dir)]) {
     mkdirSync(join(dir, relative), { recursive: true });
     copyFileSync(join(root, relative, 'package.json'), join(dir, relative, 'package.json'));
@@ -67,7 +67,7 @@ function standalone() {
 }
 
 function consumerFixture(input = standalone()) {
-  const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'rice-ui-relocated-consumer-'));
+  const dir = fs.realpathSync(mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'rice-ui-relocated-consumer-')));
   const { pkg, lock, artifacts } = input;
   mkdirSync(join(dir, 'artifacts'));
   for (const artifact of artifacts) writeFileSync(join(dir, artifact.path), 'fixture');

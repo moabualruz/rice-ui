@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -14,7 +14,7 @@ const hook = join(repository, '.githooks/pre-push');
 const fixtureOnly = { skip: process.platform === 'win32' };
 
 function fixture(t) {
-  const base = mkdtempSync(join(tmpdir(), 'rice-ui-readiness-'));
+  const base = realpathSync(mkdtempSync(join(tmpdir(), 'rice-ui-readiness-')));
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const root = join(base, 'private root with spaces');
   const bin = join(root, 'fixture-bin');
