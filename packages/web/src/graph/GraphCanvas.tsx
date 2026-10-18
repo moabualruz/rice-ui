@@ -124,8 +124,9 @@ export type GraphCanvasProps = {
   labels?: Partial<GraphLabels>;
 };
 
-type Active = { kind: 'node'; id: string } | { kind: 'edge'; index: number };
-const keyOf = (a: Active) => (a.kind === 'node' ? `n:${a.id}` : `e:${a.index}`);
+type Active = { kind: 'node'; id: string } | { kind: 'edge'; key: string };
+const connectionKey = (edge: GraphEdge) => JSON.stringify([edge.from, edge.to, edge.label ?? null]);
+const keyOf = (a: Active, edgeIndex: ReadonlyMap<string, number>) => (a.kind === 'node' ? `n:${a.id}` : `e:${edgeIndex.get(a.key) ?? -1}`);
 
 function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480, maxNodes = 5000, labels }: GraphCanvasProps) {
   useBaseStyles();
@@ -135,7 +136,7 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
   const frame = useRef<HTMLDivElement>(null);
   const model = useMemo(() => buildGraph(nodes.slice(0, maxNodes), edges), [nodes, edges, maxNodes]);
   const positions = useMemo(() => (layout ? layout(model) : layeredLayout(model, { nodeWidth: NODE_WIDTH, nodeHeight: NODE_HEIGHT })), [model, layout]);
-  const [active, setActive] = useState<Active | undefined>(() => (model.nodes[0] ? { kind: 'node', id: model.nodes[0].id } : undefined));
+  const [requestedActive, setActive] = useState<Active | undefined>(() => (model.nodes[0] ? { kind: 'node', id: model.nodes[0].id } : undefined));
   const [status, setStatus] = useState('');
   const moved = useRef(false);
   const recoveryFrame = useRef<number | undefined>(undefined);
@@ -146,10 +147,24 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
     recoveryFrame.current = undefined;
   }, []);
 
-  // Edge indexes follow the order of model.edges.
-  const edgeIndex = useMemo(() => new Map(model.edges.map((e, i) => [e, i])), [model]);
+  // Logical connection identity survives changes to the current rendering order.
+  const edgeIndex = useMemo(() => new Map(model.edges.map((edge, index) => [connectionKey(edge), index])), [model]);
+  const edgeFor = useCallback(
+    (key: string) => {
+      const index = edgeIndex.get(key);
+      return index === undefined ? undefined : model.edges[index];
+    },
+    [edgeIndex, model],
+  );
+  const active = useMemo<Active | undefined>(() => {
+    if (requestedActive && (requestedActive.kind === 'node' ? model.byId.has(requestedActive.id) : edgeIndex.has(requestedActive.key))) return requestedActive;
+    return model.nodes[0] ? { kind: 'node', id: model.nodes[0].id } : undefined;
+  }, [requestedActive, model, edgeIndex]);
+  useEffect(() => {
+    if (requestedActive !== active) setActive(active);
+  }, [requestedActive, active]);
   const nameOf = useCallback((id: string) => neutralize(model.byId.get(id)?.label ?? id), [model]);
-  const activeKey = active ? keyOf(active) : '';
+  const activeKey = active ? keyOf(active, edgeIndex) : '';
 
   const rfNodes = useMemo<Node<RiceData>[]>(
     () =>
@@ -220,29 +235,27 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
 
   const follow = useCallback(
     (a: Active) => {
-      const id = a.kind === 'node' ? a.id : (model.edges[a.index] as GraphEdge).from;
-      const p = positions[id];
+      const id = a.kind === 'node' ? a.id : edgeFor(a.key)?.from;
+      const p = id === undefined ? undefined : positions[id];
       if (p) flow.setCenter(p.x + NODE_WIDTH / 2, p.y + NODE_HEIGHT / 2, { zoom: flow.getZoom(), duration: 0 });
     },
-    [flow, model, positions],
+    [flow, edgeFor, positions],
   );
 
   const go = useCallback(
     (next: Active | undefined, message: string) => {
-      if (!next) {
+      const edge = next?.kind === 'edge' ? edgeFor(next.key) : undefined;
+      if (!next || (next.kind === 'node' ? !model.byId.has(next.id) : !edge)) {
         setStatus(message);
         return;
       }
       moved.current = true;
       setActive(next);
       follow(next);
-      setStatus(
-        next.kind === 'node'
-          ? describeGraphNode(model, next.id, l)
-          : l.edge(nameOf((model.edges[next.index] as GraphEdge).from), nameOf((model.edges[next.index] as GraphEdge).to), (model.edges[next.index] as GraphEdge).label),
-      );
+      if (next.kind === 'node') setStatus(describeGraphNode(model, next.id, l));
+      else if (edge) setStatus(l.edge(nameOf(edge.from), nameOf(edge.to), edge.label));
     },
-    [follow, model, l, nameOf],
+    [follow, model, l, nameOf, edgeFor],
   );
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -259,28 +272,29 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
     if (key === 'End') return go(model.nodes.length ? { kind: 'node', id: model.nodes[model.nodes.length - 1]?.id as string } : undefined, none);
     if (active.kind === 'node') {
       if (key === 'Enter' || key === ' ') {
-        onSelect?.(active.id);
+        if (model.byId.has(active.id)) onSelect?.(active.id);
         return;
       }
       if (key === 'ArrowRight') {
         const edge = model.outgoing.get(active.id)?.[0];
-        return go(edge ? { kind: 'edge', index: edgeIndex.get(edge) as number } : undefined, `${nameOf(active.id)}: ${l.none}`);
+        return go(edge ? { kind: 'edge', key: connectionKey(edge) } : undefined, `${nameOf(active.id)}: ${l.none}`);
       }
       if (key === 'ArrowLeft') {
         const edge = model.incoming.get(active.id)?.[0];
-        return go(edge ? { kind: 'edge', index: edgeIndex.get(edge) as number } : undefined, `${nameOf(active.id)}: ${l.none}`);
+        return go(edge ? { kind: 'edge', key: connectionKey(edge) } : undefined, `${nameOf(active.id)}: ${l.none}`);
       }
       const sibling = neighbor(model, active.id, key === 'ArrowDown' ? 'sibling-next' : 'sibling-previous');
       return go(sibling ? { kind: 'node', id: sibling } : undefined, none);
     }
-    const edge = model.edges[active.index] as GraphEdge;
+    const edge = edgeFor(active.key);
+    if (!edge) return;
     if (key === 'ArrowRight') return go({ kind: 'node', id: edge.to }, none);
     if (key === 'ArrowLeft') return go({ kind: 'node', id: edge.from }, none);
     if (key === 'Enter' || key === ' ') return;
     const siblings = model.outgoing.get(edge.from) ?? [];
     const at = siblings.indexOf(edge);
     const other = siblings[key === 'ArrowDown' ? at + 1 : at - 1];
-    return go(other ? { kind: 'edge', index: edgeIndex.get(other) as number } : undefined, none);
+    return go(other ? { kind: 'edge', key: connectionKey(other) } : undefined, none);
   };
 
   if (model.nodes.length === 0)
@@ -320,7 +334,11 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
           if (!key) return;
           focusedElement.current = target;
           if (key === activeKey) return;
-          setActive(key.startsWith('n:') ? { kind: 'node', id: key.slice(2) } : { kind: 'edge', index: Number(key.slice(2)) });
+          if (key.startsWith('n:') && model.byId.has(key.slice(2))) setActive({ kind: 'node', id: key.slice(2) });
+          else if (key.startsWith('e:')) {
+            const edge = model.edges[Number(key.slice(2))];
+            if (edge) setActive({ kind: 'edge', key: connectionKey(edge) });
+          }
         }}
         onBlur={(e) => {
           if (e.relatedTarget !== null && !e.currentTarget.contains(e.relatedTarget)) cancelRecovery();
@@ -343,6 +361,7 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
           onlyRenderVisibleElements={model.nodes.length > 300}
           proOptions={{ hideAttribution: true }}
           onNodeClick={(_, node) => {
+            if (!model.byId.has(node.id)) return;
             setActive({ kind: 'node', id: node.id });
             onSelect?.(node.id);
           }}
