@@ -47,8 +47,12 @@ private registry URLs. Do not use
 ### Standalone mobile consumer lock
 
 The UI workspace lock is not a consumer seed. `templates/expo-app/package.json` owns the exact approved
-mobile dependency pins. Reuse an existing `pack-report.json` and its matching UI 1.0.0 core/native/tokens
-tarballs; generation neither builds nor publishes packages. With native npm 11 on Node 24:
+mobile dependency pins. The producer derives the current UI version through `versions-lib.mjs`'s
+`lockstepVersion`, which verifies all four family manifests and their exact sibling/template pins.
+Use a `pack-report.json` and matching core/native/tokens tarballs for that current source version;
+noncurrent versions, including historical 1.0.0 outputs, are refused. A source candidate is not a
+published or qualified release, and old artifacts retain their original version and provenance.
+Generation neither builds nor publishes packages. With native npm 11 on Node 24:
 
 ```sh
 node scripts/native-consumer.mjs /path/to/verified-pack /path/outside/ui/new-consumer

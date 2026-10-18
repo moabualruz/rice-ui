@@ -1,6 +1,6 @@
 {
   "name": "@moabualruz/rice-ui-tokens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Rice design tokens: three themes in CSS, StyleX constants and plain TypeScript values for React Native.",
   "license": "Apache-2.0",
   "repository": {

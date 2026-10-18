@@ -97,6 +97,12 @@ export function checkLockstep(root) {
   return problems;
 }
 
+export function lockstepVersion(root) {
+  const problems = checkLockstep(root);
+  if (problems.length > 0) throw new Error(`lockstep: ${problems.join('; ')}`);
+  return JSON.parse(readFileSync(join(root, PUBLISHED[0].dir, 'package.json'), 'utf8')).version;
+}
+
 // setVersion writes `version` into the four packages and into every sibling dependency; returns the files changed.
 export function setVersion(root, version) {
   if (!SEMVER.test(version)) throw new Error(`not a semantic version: ${version}`);

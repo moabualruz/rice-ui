@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathS
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeLock } from './portable-lock.mjs';
+import { lockstepVersion } from './versions-lib.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const names = ['core', 'native', 'tokens'].map((name) => `@moabualruz/rice-ui-${name}`);
@@ -26,6 +27,7 @@ function run(command, args, cwd, env = process.env) {
 }
 
 function approvedConsumerPackage(artifacts, repository = root) {
+  const expectedVersion = lockstepVersion(repository);
   const template = 'templates/expo-app/package.json';
   const bytes = readFileSync(join(repository, template));
   const pkg = JSON.parse(bytes);
@@ -49,7 +51,7 @@ function approvedConsumerPackage(artifacts, repository = root) {
   }
   delete pkg.scripts;
   for (const artifact of artifacts) {
-    if (artifact.version !== '1.0.0' || pkg.dependencies[artifact.name] !== artifact.version || !/^artifacts\/[a-z0-9.-]+\.tgz$/.test(artifact.path)) {
+    if (artifact.version !== expectedVersion || pkg.dependencies[artifact.name] !== artifact.version || !/^artifacts\/[a-z0-9.-]+\.tgz$/.test(artifact.path)) {
       throw new Error('native-consumer: invalid approved consumer artifacts');
     }
     const spec = `file:${artifact.path}`;
@@ -60,13 +62,14 @@ function approvedConsumerPackage(artifacts, repository = root) {
 }
 
 export function nativeConsumerInputs(packDirectory, repository = root) {
+  const expectedVersion = lockstepVersion(repository);
   const pack = realpathSync(packDirectory);
   const reportBytes = readFileSync(join(pack, 'pack-report.json'));
   const report = JSON.parse(reportBytes);
   const artifacts = names.map((name) => {
     const entries = report.packages.filter((entry) => entry.name === name);
     const entry = entries[0];
-    if (entries.length !== 1 || entry.version !== '1.0.0' || !/^[a-z0-9.-]+\.tgz$/.test(entry.filename)) {
+    if (entries.length !== 1 || entry.version !== expectedVersion || !/^[a-z0-9.-]+\.tgz$/.test(entry.filename)) {
       throw new Error(`native-consumer: missing or invalid approved ${name} artifact`);
     }
     const source = join(pack, entry.filename);
@@ -76,7 +79,8 @@ export function nativeConsumerInputs(packDirectory, repository = root) {
     const metadata = JSON.parse(run('tar', ['-xOf', source, 'package/package.json'], repository));
     if (metadata.name !== name || metadata.version !== entry.version || metadata.workspaces) throw new Error(`native-consumer: tarball identity mismatch for ${name}`);
     for (const [sibling, version] of Object.entries(metadata.dependencies ?? {})) {
-      if (sibling.startsWith('@moabualruz/') && (!names.includes(sibling) || version !== '1.0.0')) throw new Error(`native-consumer: invalid sibling dependency in ${name}`);
+      if (sibling.startsWith('@moabualruz/') && (!names.includes(sibling) || version !== expectedVersion))
+        throw new Error(`native-consumer: invalid sibling dependency in ${name}`);
     }
     return { name, version: entry.version, path: `artifacts/${entry.filename}`, sha256: entry.sha256, integrity: entry.integrity };
   });

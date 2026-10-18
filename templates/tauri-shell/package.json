@@ -19,9 +19,9 @@
     "desktop:windows": "tauri build --ci --bundles nsis"
   },
   "dependencies": {
-    "@moabualruz/rice-ui-core": "1.0.0",
-    "@moabualruz/rice-ui-tokens": "1.0.0",
-    "@moabualruz/rice-ui-web": "1.0.0",
+    "@moabualruz/rice-ui-core": "1.0.1",
+    "@moabualruz/rice-ui-tokens": "1.0.1",
+    "@moabualruz/rice-ui-web": "1.0.1",
     "@tauri-apps/api": "2.12.3",
     "react": "19.2.3",
     "react-dom": "19.2.3"

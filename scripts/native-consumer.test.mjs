@@ -9,30 +9,34 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { generateNativeConsumer, nativeConsumerInputs, validateNativeLock, verifyNativeConsumer } from './native-consumer.mjs';
 import { normalizeLock } from './portable-lock.mjs';
+import { PUBLISHED } from './versions-lib.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const template = JSON.parse(readFileSync(join(root, 'templates/expo-app/package.json'), 'utf8'));
 const names = ['core', 'native', 'tokens'].map((name) => `@moabualruz/rice-ui-${name}`);
+const currentVersion = template.dependencies[names[0]];
 const sha = (bytes, algorithm = 'sha256') =>
   createHash(algorithm)
     .update(bytes)
     .digest(algorithm === 'sha512' ? 'base64' : 'hex');
 
-function fixture() {
+function fixture(artifactVersion = currentVersion) {
   const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'rice-ui-native-consumer-'));
-  mkdirSync(join(dir, 'templates/expo-app'), { recursive: true });
-  copyFileSync(join(root, 'templates/expo-app/package.json'), join(dir, 'templates/expo-app/package.json'));
+  for (const relative of ['templates/expo-app', ...PUBLISHED.map((entry) => entry.dir)]) {
+    mkdirSync(join(dir, relative), { recursive: true });
+    copyFileSync(join(root, relative, 'package.json'), join(dir, relative, 'package.json'));
+  }
   const pack = join(dir, 'pack');
   mkdirSync(pack);
   const packages = names.map((name) => {
     const packageDir = join(dir, name.split('/').at(-1));
     mkdirSync(join(packageDir, 'package'), { recursive: true });
-    writeFileSync(join(packageDir, 'package/package.json'), JSON.stringify({ name, version: '1.0.0' }));
-    const filename = `${name.split('/').at(-1)}-1.0.0.tgz`;
+    writeFileSync(join(packageDir, 'package/package.json'), JSON.stringify({ name, version: artifactVersion }));
+    const filename = `${name.split('/').at(-1)}-${artifactVersion}.tgz`;
     const tar = spawnSync('tar', ['-czf', join(pack, filename), '-C', packageDir, 'package'], { encoding: 'utf8' });
     assert.equal(tar.status, 0, tar.stderr);
     const bytes = readFileSync(join(pack, filename));
-    return { name, version: '1.0.0', filename, sha256: sha(bytes), integrity: `sha512-${sha(bytes, 'sha512')}` };
+    return { name, version: artifactVersion, filename, sha256: sha(bytes), integrity: `sha512-${sha(bytes, 'sha512')}` };
   });
   writeFileSync(join(pack, 'pack-report.json'), JSON.stringify({ packages }));
   return { dir, pack, packages };
@@ -41,8 +45,8 @@ function fixture() {
 function standalone() {
   const artifacts = names.map((name) => ({
     name,
-    version: '1.0.0',
-    path: `artifacts/${name.split('/').at(-1)}-1.0.0.tgz`,
+    version: currentVersion,
+    path: `artifacts/${name.split('/').at(-1)}-${currentVersion}.tgz`,
     sha256: sha('fixture'),
     integrity: `sha512-${sha('fixture', 'sha512')}`,
   }));
@@ -84,6 +88,60 @@ function consumerFixture(input = standalone()) {
   };
   save();
   return { dir, pkg, lock, artifacts, manifest, save };
+}
+
+test('producer activation accepts only the current approved family and template version', () => {
+  const { dir, pack } = fixture();
+  const input = nativeConsumerInputs(pack, dir);
+  assert.equal(currentVersion, JSON.parse(readFileSync(join(root, PUBLISHED[0].dir, 'package.json'), 'utf8')).version);
+  assert.deepEqual(
+    input.artifacts.map((artifact) => artifact.version),
+    names.map(() => currentVersion),
+  );
+  assert.deepEqual(
+    verifyNativeConsumer(consumerFixture().dir).artifacts.map((artifact) => artifact.version),
+    names.map(() => currentVersion),
+  );
+});
+
+for (const artifactVersion of ['1.0.0', `${currentVersion}-rc.1`]) {
+  test(`producer activation refuses noncurrent ${artifactVersion} artifacts with valid byte declarations`, () => {
+    const { dir, pack } = fixture(artifactVersion);
+    assert.throws(() => nativeConsumerInputs(pack, dir), /invalid approved/);
+  });
+}
+
+for (const [label, relative, change] of [
+  [
+    'family version',
+    'packages/core',
+    (pkg) => {
+      pkg.version = '0.0.0';
+    },
+  ],
+  [
+    'template private pin',
+    'templates/expo-app',
+    (pkg) => {
+      pkg.dependencies[names[0]] = '0.0.0';
+    },
+  ],
+  [
+    'family sibling pin',
+    'packages/native',
+    (pkg) => {
+      pkg.dependencies[names[0]] = '0.0.0';
+    },
+  ],
+]) {
+  test(`producer activation refuses drifted ${label} metadata`, () => {
+    const { dir, pack } = fixture();
+    const path = join(dir, relative, 'package.json');
+    const pkg = JSON.parse(readFileSync(path, 'utf8'));
+    change(pkg);
+    writeFileSync(path, JSON.stringify(pkg));
+    assert.throws(() => nativeConsumerInputs(pack, dir), /lockstep/);
+  });
 }
 
 test('native consumer reuses the Expo template and verifies all three retained tarballs', () => {
@@ -197,8 +255,8 @@ for (const [label, mutate, pattern] of [
   [
     'coordinated private artifact version drift',
     (consumer) => {
-      consumer.artifacts[0].version = '1.0.1';
-      consumer.lock.packages[`node_modules/${names[0]}`].version = '1.0.1';
+      consumer.artifacts[0].version = '0.0.0';
+      consumer.lock.packages[`node_modules/${names[0]}`].version = '0.0.0';
     },
     /approved consumer artifacts/,
   ],
@@ -272,7 +330,7 @@ test('the native producer normalizer preserves file/git/intentional remote specs
   assert.equal(normalizeLock(lock), 0);
   for (const name of names) {
     assert.equal(lock.packages[`node_modules/${name}`].resolved, lock.packages[''].dependencies[name]);
-    assert.equal(lock.packages[`node_modules/${name}`].version, template.dependencies[name]);
+    assert.equal(lock.packages[`node_modules/${name}`].version, expected.packages[`node_modules/${name}`].version);
   }
 });
 
