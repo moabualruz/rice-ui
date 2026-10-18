@@ -122,11 +122,12 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
   };
 
   if (options.session && options.getToken) throw new TypeError('session owns getToken');
+  const sessionEpoch = options.session?.getSnapshot().epoch;
   if (options.signal?.aborted || sessionBlocked(options.session)) closed = true;
   if (!closed) {
     options.signal?.addEventListener('abort', close, { once: true });
     detachSession = options.session?.subscribe(() => {
-      if (sessionBlocked(options.session) || options.session?.getSnapshot().state === 'anonymous') close();
+      if (options.session?.getSnapshot().epoch !== sessionEpoch || sessionBlocked(options.session) || options.session?.getSnapshot().state === 'anonymous') close();
     });
   }
 

@@ -17,6 +17,12 @@ export function checkAdoption(directory = fixture, installed = false) {
   assert.equal(pkg.workspaces, undefined, 'adoption fixture cannot use workspaces');
   assert.equal(lock.lockfileVersion, 3, 'adoption fixture requires npm lock v3');
   assert.deepEqual(lock.packages[''].dependencies, pkg.dependencies, 'committed lock differs from the product pins');
+  const installRoot = join(realpathSync(directory), 'node_modules');
+  if (installed) {
+    const stat = lstatSync(installRoot, { throwIfNoEntry: false });
+    assert.ok(stat?.isDirectory() && !stat.isSymbolicLink(), 'node_modules root must be a real nonsymlink directory');
+    assert.equal(realpathSync(installRoot), installRoot, 'node_modules root escaped the canonical consumer');
+  }
   for (const [path, entry] of Object.entries(lock.packages)) {
     assert.ok(!entry.link, `${path}: workspace link is forbidden`);
     assert.ok(!entry.resolved || /^https?:\/\//.test(entry.resolved), `${path}: only registry-installed dependencies are permitted`);

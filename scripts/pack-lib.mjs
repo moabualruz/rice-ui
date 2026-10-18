@@ -1,5 +1,9 @@
 // pack-lib.mjs: the pure parts of scripts/pack-check.mjs, so they can be tested without packing anything.
 
+export function consumerRegistryMode(registryOnly = false) {
+  return registryOnly ? 'always' : 'npmjs';
+}
+
 // globToRegExp: `*` matches within a path segment, `**` across segments (and an optional following slash).
 export function globToRegExp(glob) {
   let re = '';

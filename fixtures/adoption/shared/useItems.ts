@@ -11,15 +11,20 @@ export function useItems(baseUrl: string, streamingFetch?: typeof fetch) {
   useEffect(() => {
     const controller = new AbortController();
     const client = createProductClient<paths>({ baseUrl });
+    let requested = 0;
     const load = async () => {
+      const request = ++requested;
       try {
         const result = await client.GET('/api/v1/items', {
           signal: controller.signal,
         });
-        if (result.data) setRows(result.data);
-        else if (!controller.signal.aborted) setError('Product request failed');
+        if (controller.signal.aborted || request !== requested) return;
+        if (result.data) {
+          setRows(result.data);
+          setError('');
+        } else setError('Product request failed');
       } catch {
-        if (!controller.signal.aborted) setError('Product request failed');
+        if (!controller.signal.aborted && request === requested) setError('Product request failed');
       }
     };
     void load();

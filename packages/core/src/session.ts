@@ -52,6 +52,7 @@ export function createMemoryTokenStore(): TokenStore {
 
 export function createSession(options: SessionOptions): Session {
   let snapshot: SessionSnapshot = { state: 'anonymous', revision: 0, epoch: 0 };
+  let credentialEligible = true;
   const listeners = new Set<() => void>();
   let queue: Promise<unknown> = Promise.resolve();
   let refreshing: Promise<boolean> | undefined;
@@ -77,19 +78,21 @@ export function createSession(options: SessionOptions): Session {
     },
     credentials: options.cookie ? 'same-origin' : undefined,
     async getToken() {
-      if (sessionBlocked(session) || options.cookie) return null;
+      if (!credentialEligible || sessionBlocked(session) || options.cookie) return null;
       const revision = snapshot.revision;
       const token = await storage(() => options.store.get());
-      return revision === snapshot.revision && !sessionBlocked(session) ? token : null;
+      return credentialEligible && revision === snapshot.revision && !sessionBlocked(session) ? token : null;
     },
     async authenticate(token) {
       if (!options.cookie && !token) throw new SessionError('session-inactive');
       const revision = snapshot.revision;
       if (token) await storage(() => options.store.set(token));
       if (revision !== snapshot.revision) return;
+      credentialEligible = true;
       publish('authenticated');
     },
     async invalidate(state, failure) {
+      credentialEligible = false;
       publish(state, failure);
       await storage(() => options.store.clear());
     },

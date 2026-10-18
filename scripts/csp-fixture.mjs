@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertIndependentOutput, assertInstalled, bindPackages, sha256 } from '../fixtures/csp/contract.mjs';
+import { consumerRegistryMode } from './pack-lib.mjs';
 import { portableLock } from './portable-lock.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -61,7 +62,7 @@ const npmArgs = [
   '--no-audit',
   '--no-fund',
   '--no-workspaces',
-  '--replace-registry-host=always',
+  `--replace-registry-host=${consumerRegistryMode()}`,
   `--registry=${publicRegistry.href}`,
   `--userconfig=${npmConfig}`,
   '--globalconfig=/dev/null',

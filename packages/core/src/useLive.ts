@@ -2,7 +2,7 @@ import { type DependencyList, useCallback, useEffect, useRef, useState } from 'r
 
 import { sessionBlocked } from './session.js';
 import { type SseEvent, type SseFailure, type SseState, type SubscribeOptions, subscribe } from './sse.js';
-import { type LoadError, type LoadOptions, useLoad } from './useLoad.js';
+import { type LoadError, type LoadOptions, useLoad, useSessionSnapshot } from './useLoad.js';
 
 // Activity tells useLive whether the app or tab is in the foreground. Inactive means no stream and no
 // polling; becoming active again reconnects (with Last-Event-ID) and refetches at once. Web passes
@@ -73,9 +73,11 @@ const DEFAULT_POLL_MS = 15_000;
 export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyList, options: LiveOptions = {}): LiveResult<T> {
   const { url, stream, isRelevant, activity = alwaysActive, polling = 'auto', pollIntervalMs = DEFAULT_POLL_MS, ...loadOptions } = options;
   const session = options.session ?? stream?.session;
+  const snapshot = useSessionSnapshot(session);
+  const identityEpoch = snapshot.epoch;
   const sessionRef = useRef(session);
   sessionRef.current = session;
-  const blocked = sessionBlocked(session);
+  const blocked = sessionBlocked(session) || (session !== undefined && snapshot.state === 'anonymous');
   const [rev, setRev] = useState(0);
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(() => activity.isActive());
@@ -93,7 +95,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
   relevantRef.current = isRelevant;
 
   const refresh = useCallback(() => {
-    if (sessionBlocked(sessionRef.current)) return;
+    if (sessionBlocked(sessionRef.current) || sessionRef.current?.getSnapshot().state === 'anonymous') return;
     if (inflight.current) dirty.current = true;
     else setRev((value) => value + 1);
   }, []);
@@ -131,18 +133,19 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
     return activity.subscribe(() => setActive(activity.isActive()));
   }, [activity]);
 
-  // A new URL is a new stream: forget the old position and any polling fallback.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: url is the identity being reset
+  // A new URL or session identity cannot resume the previous identity's stream position.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: these values are the stream identity being reset
   useEffect(() => {
     lastEventId.current = undefined;
     setFallback(false);
     setFailure(undefined);
-  }, [url]);
+    setState('connecting');
+  }, [url, session, identityEpoch]);
 
   const wasInactive = useRef(false);
   const polls = polling === 'always' || fallback;
   useEffect(() => {
-    if (blocked) return;
+    if (blocked || (session && session.getSnapshot().epoch !== identityEpoch)) return;
     if (!active) {
       wasInactive.current = true;
       return;
@@ -180,7 +183,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
       if (handle.lastEventId !== undefined) lastEventId.current = handle.lastEventId;
       handle.close();
     };
-  }, [url, active, blocked, session, polls, polling, pollIntervalMs, refresh]);
+  }, [url, active, blocked, session, identityEpoch, polls, polling, pollIntervalMs, refresh]);
 
   const mode: LiveMode = !url ? 'idle' : !active || blocked ? 'paused' : polls ? 'poll' : 'stream';
   const connection: LiveResult<T>['state'] = mode === 'idle' ? 'idle' : mode === 'paused' ? 'paused' : mode === 'poll' ? 'polling' : state;
