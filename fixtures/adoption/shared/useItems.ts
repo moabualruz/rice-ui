@@ -32,7 +32,10 @@ export function useItems(baseUrl: string, streamingFetch?: typeof fetch) {
       signal: controller.signal,
       fetch: streamingFetch,
       onEvent: () => load(),
-      onStateChange: setLive,
+      onStateChange: (state) => {
+        setLive(state);
+        if (state === 'open') void load();
+      },
     });
     return () => {
       controller.abort();

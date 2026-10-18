@@ -154,13 +154,15 @@ test('the real adoption hook retains newer SSE data when the initial GET settles
   const wire = transport();
   const hook = renderHook(() => useItems('https://product.test', wire.fetch as typeof fetch));
   try {
-    await waitFor(() => expect(pending).toHaveLength(1));
     await waitFor(() => expect(hook.result.current.live).toBe('open'));
+    await waitFor(() => expect(pending).toHaveLength(2));
     await act(async () => {
       wire.push(0, 'event: items-changed\ndata: {}\n\n');
     });
-    await waitFor(() => expect(pending).toHaveLength(2));
-    await act(async () => pending[1](json([{ id: 'new-b' }])));
+    await waitFor(() => expect(pending).toHaveLength(3));
+    await act(async () => pending[2](json([{ id: 'new-b' }])));
+    expect(hook.result.current.rows).toEqual([{ id: 'new-b' }]);
+    await act(async () => pending[1](json([{ id: 'old-open' }])));
     expect(hook.result.current.rows).toEqual([{ id: 'new-b' }]);
     await act(async () => pending[0](json([{ id: 'old-a' }])));
     expect(hook.result.current.rows).toEqual([{ id: 'new-b' }]);
@@ -171,21 +173,23 @@ test('the real adoption hook retains newer SSE data when the initial GET settles
 });
 
 test('the real adoption hook clears a stale request error after SSE recovery', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi
-      .fn()
-      .mockResolvedValueOnce(json({}, 400))
-      .mockResolvedValueOnce(json([{ id: 'recovered' }])),
-  );
+  const get = vi
+    .fn()
+    .mockResolvedValueOnce(json({}, 400))
+    .mockResolvedValueOnce(json({}, 400))
+    .mockResolvedValue(json([{ id: 'recovered' }]));
+  vi.stubGlobal('fetch', get);
   const wire = transport();
   const hook = renderHook(() => useItems('https://product.test', wire.fetch as typeof fetch));
   try {
+    await waitFor(() => expect(hook.result.current.live).toBe('open'));
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(hook.result.current.error).toBe('Product request failed'));
     await act(async () => {
       wire.push(0, 'event: items-changed\ndata: {}\n\n');
     });
     await waitFor(() => expect(hook.result.current.rows).toEqual([{ id: 'recovered' }]));
+    expect(get).toHaveBeenCalledTimes(3);
     expect(hook.result.current.error).toBe('');
   } finally {
     hook.unmount();

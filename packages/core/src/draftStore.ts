@@ -22,6 +22,13 @@ export type DraftStore = {
 export function createDraftStore(key: string, storage?: DraftStorage | (() => DraftStorage | undefined)): DraftStore {
   let memory: string | null = null;
   let degraded = false;
+  let pending = Promise.resolve();
+  const enqueue = (write: () => void | Promise<void>): Promise<void> => {
+    pending = pending.then(write).catch(() => {
+      degraded = true;
+    });
+    return pending;
+  };
   const resolve = (): DraftStorage | undefined => {
     try {
       return typeof storage === 'function' ? storage() : storage;
@@ -50,22 +57,12 @@ export function createDraftStore(key: string, storage?: DraftStorage | (() => Dr
       const text = JSON.stringify(draft);
       memory = text;
       const s = resolve();
-      if (!s) return;
-      try {
-        await s.setItem(key, text);
-      } catch {
-        degraded = true;
-      }
+      await enqueue(() => s?.setItem(key, text));
     },
     async clear() {
       memory = null;
       const s = resolve();
-      if (!s) return;
-      try {
-        await s.removeItem(key);
-      } catch {
-        degraded = true;
-      }
+      await enqueue(() => s?.removeItem(key));
     },
   };
 }

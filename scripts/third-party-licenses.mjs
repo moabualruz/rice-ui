@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import parseSpdx from 'spdx-expression-parse';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
@@ -45,11 +46,23 @@ function licenseOf(pkg) {
 }
 
 function allowed(expr) {
-  return expr
-    .replace(/[()]/g, ' ')
-    .split(/\s+(?:OR|AND)\s+/)
-    .map((s) => s.trim())
-    .some((id) => ALLOW.has(id));
+  function evaluate(node) {
+    if (node.license) {
+      if (node.license.startsWith('LicenseRef-') || node.license.startsWith('DocumentRef-')) return undefined;
+      return !node.plus && !node.exception && ALLOW.has(node.license);
+    }
+    const left = evaluate(node.left);
+    const right = evaluate(node.right);
+    if (left === undefined || right === undefined) return undefined;
+    if (node.conjunction === 'and') return left && right;
+    if (node.conjunction === 'or') return left || right;
+    return undefined;
+  }
+  try {
+    return evaluate(parseSpdx(expr)) === true;
+  } catch {
+    return false;
+  }
 }
 
 const seen = new Map();
