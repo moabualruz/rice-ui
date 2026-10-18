@@ -35,9 +35,13 @@ npm run test:scripts                  # includes the guard, lockstep, allow-list
 ```
 
 Use the approved native npm 11 toolchain on Node 24. Public registry dependencies in portable locks
-use `https://registry.npmjs.org/` with their original integrity values; project configuration uses
-`replace-registry-host=always` so the environment's configured registry supplies reads. Private Rice
-packages remain verified relative file tarballs or their authorized private registry URLs. Do not use
+use `https://registry.npmjs.org/` with their original integrity values. Standalone file-tarball consumers
+use `replace-registry-host=npmjs`, not `always`: only public registry URLs are redirected to the
+environment's configured registry; relative `file:` tarballs are not turned into HTTP paths. Registry-only
+projects use `always` under the family policy. The generated consumer configuration contains no default
+or scoped registry binding, so Nexus selection on Mac/Linux and public selection on Windows stay with
+the environment. Private Rice packages remain verified relative file tarballs or their authorized
+private registry URLs. Do not use
 `allow-remote=all`, force or legacy peer resolution to bypass a lock or dependency failure.
 
 ### Standalone mobile consumer lock
@@ -62,6 +66,9 @@ Keep the entire output together when relocating or sharing it with a product. Th
 this generated standalone output, never a root monorepo lock. Seeded generation refuses changed
 checksums, workspace members/links, foreign private packages, noncanonical public URLs, missing
 integrity and changed lock resolution. It reproduces the lock rather than resolving a fresh graph.
+The producer writes its current portable npm configuration instead of copying a seed's configuration;
+this allows a checksummed older seed to migrate from `always` without changing its lock. Adoption
+verification rejects incompatible replacement modes and any host-bound project registry setting.
 The source guard is covered by `scripts/native-consumer.test.mjs`, included in `npm run test:scripts`.
 This is a dependency artifact, not a native build, simulator or accessibility qualification.
 

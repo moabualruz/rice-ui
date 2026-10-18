@@ -7,6 +7,7 @@ import { normalizeLock } from './portable-lock.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const names = ['core', 'native', 'tokens'].map((name) => `@moabualruz/rice-ui-${name}`);
+const nativeNpmrc = 'replace-registry-host=npmjs\nignore-scripts=true\nstrict-peer-deps=true\nlegacy-peer-deps=false\nforce=false\n';
 const digest = (bytes, algorithm = 'sha256') =>
   createHash(algorithm)
     .update(bytes)
@@ -105,7 +106,7 @@ export function validateNativeLock(pkg, lock, artifacts) {
   if (normalizeLock(structuredClone(lock))) throw new Error('native-consumer: public lock URLs are not canonical');
 }
 
-export function verifyNativeConsumer(directory) {
+function readNativeConsumer(directory) {
   const target = realpathSync(directory);
   const manifest = readJson(join(target, 'consumer-manifest.json'));
   if (manifest.formatVersion !== 1 || !same(manifest.install, { scripts: false, strictPeers: true, workspaces: false }) || manifest.artifacts?.length !== names.length)
@@ -137,6 +138,13 @@ export function verifyNativeConsumer(directory) {
   return manifest;
 }
 
+export function verifyNativeConsumer(directory) {
+  const manifest = readNativeConsumer(directory);
+  if (readFileSync(join(directory, '.npmrc'), 'utf8') !== nativeNpmrc)
+    throw new Error('native-consumer: expected portable npm configuration with registry-only replacement and environment-owned registry selection');
+  return manifest;
+}
+
 export function generateNativeConsumer(packDirectory, target, seed) {
   const inputs = nativeConsumerInputs(packDirectory);
   const destination = resolve(target);
@@ -146,7 +154,7 @@ export function generateNativeConsumer(packDirectory, target, seed) {
   let seedLock;
   if (seed) {
     const seedDirectory = realpathSync(seed);
-    const manifest = verifyNativeConsumer(seedDirectory);
+    const manifest = readNativeConsumer(seedDirectory);
     const packageBytes = readFileSync(join(seedDirectory, 'package.json'));
     const lockBytes = readFileSync(join(seedDirectory, 'package-lock.json'));
     if (manifest.files?.['package.json'] !== digest(packageBytes) || manifest.files?.['package-lock.json'] !== digest(lockBytes) || !same(JSON.parse(packageBytes), inputs.pkg))
@@ -160,7 +168,7 @@ export function generateNativeConsumer(packDirectory, target, seed) {
   mkdirSync(join(destination, 'artifacts'));
   for (const artifact of inputs.artifacts) copyFileSync(join(inputs.pack, artifact.path.slice('artifacts/'.length)), join(destination, artifact.path));
   writeFileSync(join(destination, 'package.json'), json(inputs.pkg));
-  writeFileSync(join(destination, '.npmrc'), 'replace-registry-host=always\nignore-scripts=true\nstrict-peer-deps=true\nlegacy-peer-deps=false\nforce=false\n');
+  writeFileSync(join(destination, '.npmrc'), nativeNpmrc);
   if (seedLock) writeFileSync(join(destination, 'package-lock.json'), json(seedLock));
   const env = { ...process.env };
   for (const key of Object.keys(env))

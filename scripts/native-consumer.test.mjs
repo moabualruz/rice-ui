@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { nativeConsumerInputs, validateNativeLock, verifyNativeConsumer } from './native-consumer.mjs';
+import { normalizeLock } from './portable-lock.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const template = JSON.parse(readFileSync(join(root, 'templates/expo-app/package.json'), 'utf8'));
@@ -83,7 +84,7 @@ test('consumer checksum verification is relocatable and rejects root-workspace s
   mkdirSync(join(dir, 'artifacts'));
   writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg));
   writeFileSync(join(dir, 'package-lock.json'), JSON.stringify(lock));
-  writeFileSync(join(dir, '.npmrc'), 'ignore-scripts=true\n');
+  writeFileSync(join(dir, '.npmrc'), 'replace-registry-host=npmjs\nignore-scripts=true\nstrict-peer-deps=true\nlegacy-peer-deps=false\nforce=false\n');
   for (const artifact of artifacts) writeFileSync(join(dir, artifact.path), 'fixture');
   const files = Object.fromEntries(
     ['package.json', 'package-lock.json', '.npmrc', ...artifacts.map((artifact) => artifact.path)].map((path) => [path, sha(readFileSync(join(dir, path)))]),
@@ -97,6 +98,48 @@ test('consumer checksum verification is relocatable and rejects root-workspace s
   manifest.files['package-lock.json'] = sha(readFileSync(join(dir, 'package-lock.json')));
   writeFileSync(join(dir, 'consumer-manifest.json'), JSON.stringify(manifest));
   assert.throws(() => verifyNativeConsumer(dir), /workspace contamination/);
+});
+
+test('portable adoption rejects unsafe replacement modes and host-bound config even with valid checksums', () => {
+  const { dir } = fixture();
+  const { pkg, lock, artifacts } = standalone();
+  mkdirSync(join(dir, 'artifacts'));
+  writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg));
+  writeFileSync(join(dir, 'package-lock.json'), JSON.stringify(lock));
+  for (const artifact of artifacts) writeFileSync(join(dir, artifact.path), 'fixture');
+  const config = 'replace-registry-host=npmjs\nignore-scripts=true\nstrict-peer-deps=true\nlegacy-peer-deps=false\nforce=false\n';
+  const verify = (npmrc) => {
+    writeFileSync(join(dir, '.npmrc'), npmrc);
+    const files = Object.fromEntries(
+      ['package.json', 'package-lock.json', '.npmrc', ...artifacts.map((artifact) => artifact.path)].map((path) => [path, sha(readFileSync(join(dir, path)))]),
+    );
+    writeFileSync(join(dir, 'consumer-manifest.json'), JSON.stringify({ formatVersion: 1, install: { scripts: false, strictPeers: true, workspaces: false }, artifacts, files }));
+    return () => verifyNativeConsumer(dir);
+  };
+  assert.doesNotThrow(verify(config));
+  for (const invalid of [
+    config.replace('=npmjs', '=always'),
+    config.replace('=npmjs', '=never'),
+    `${config}registry=http://100.77.52.131:8081/repository/npm-group/\n`,
+    `${config}@moabualruz:registry=http://100.77.52.131:8081/repository/npm-group/\n`,
+  ]) {
+    assert.throws(verify(invalid), /portable npm configuration/);
+  }
+});
+
+test('the native producer normalizer preserves file/git/intentional remote specs and exact integrity', () => {
+  const lock = JSON.parse(readFileSync(new URL('./fixtures/native-consumer/registry-semantics.lock.json', import.meta.url), 'utf8'));
+  const expected = structuredClone(lock);
+  for (const path of ['node_modules/public-package', 'node_modules/alias', 'node_modules/@moabualruz/rice-ui-native/node_modules/nested-public']) {
+    expected.packages[path].resolved = expected.packages[path].resolved.replace(/^http:\/\/100\.77\.52\.131:8081\/repository\/npm-(group|hosted)\//, 'https://registry.npmjs.org/');
+  }
+  assert.equal(normalizeLock(lock), 3);
+  assert.deepEqual(lock, expected);
+  assert.equal(normalizeLock(lock), 0);
+  for (const name of names) {
+    assert.equal(lock.packages[`node_modules/${name}`].resolved, lock.packages[''].dependencies[name]);
+    assert.equal(lock.packages[`node_modules/${name}`].version, template.dependencies[name]);
+  }
 });
 
 test('a standalone public-canonical lock preserves relative Rice artifacts and integrity', () => {
