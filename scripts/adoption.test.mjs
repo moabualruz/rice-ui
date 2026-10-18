@@ -1,12 +1,104 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, fork, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { once } from 'node:events';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { test } from 'node:test';
 import { startStub } from '../fixtures/adoption/stub.mjs';
-import { checkAdoption } from './adoption.mjs';
+import { checkAdoption, runAdoptionCommand } from './adoption.mjs';
 
 const source = new URL('../fixtures/adoption/', import.meta.url).pathname;
+
+async function registryFixture(context, directory) {
+  assert.equal(readFileSync(join(directory, '.registry-fixture'), 'utf8'), 'owned-loopback-only');
+  const child = fork(new URL('../packages/web/scripts/serve-static.mjs', import.meta.url), [directory, '0'], { silent: true });
+  const exited = once(child, 'exit');
+  context.after(async () => {
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
+    await exited;
+  });
+  const [output] = await Promise.race([
+    once(child.stdout, 'data'),
+    exited.then(() => {
+      throw new Error('owned registry fixture exited before readiness');
+    }),
+  ]);
+  const url = output.toString().match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+  assert.ok(url, 'registry must be the newly owned loopback server');
+  return url;
+}
+
+test('adoption npm preserves locked private and public endpoints despite inherited host rewriting', { timeout: 30000 }, async (context) => {
+  const directory = mkdtempSync(join(realpathSync(tmpdir()), 'rice-adoption-registry-'));
+  const sentinel = join(directory, '.registry-fixture');
+  writeFileSync(sentinel, 'owned-loopback-only');
+  context.after(() => {
+    assert.equal(readFileSync(sentinel, 'utf8'), 'owned-loopback-only');
+    rmSync(directory, { recursive: true });
+  });
+  const endpoints = {};
+  for (const role of ['private', 'public']) {
+    const serverRoot = join(directory, role);
+    const packageRoot = join(serverRoot, 'package');
+    mkdirSync(packageRoot, { recursive: true });
+    writeFileSync(join(serverRoot, '.registry-fixture'), 'owned-loopback-only');
+    const name = role === 'private' ? '@moabualruz/registry-fixture' : 'registry-fixture-public';
+    writeFileSync(join(packageRoot, 'package.json'), JSON.stringify({ name, version: '0.0.0', description: role }));
+    const tarball = join(serverRoot, `${role}.tgz`);
+    execFileSync('tar', ['-czf', tarball, '-C', serverRoot, 'package']);
+    const url = await registryFixture(context, serverRoot);
+    endpoints[role] = { name, resolved: `${url}/${role}.tgz`, integrity: `sha512-${createHash('sha512').update(readFileSync(tarball)).digest('base64')}`, url };
+  }
+  const consumer = join(directory, 'consumer');
+  mkdirSync(consumer);
+  const dependencies = Object.fromEntries(Object.values(endpoints).map(({ name }) => [name, '0.0.0']));
+  writeFileSync(join(consumer, 'package.json'), JSON.stringify({ name: 'adoption-registry-fixture', version: '0.0.0', dependencies }));
+  writeFileSync(join(consumer, '.npmrc'), `replace-registry-host=never\nregistry=${endpoints.public.url}/\n@moabualruz:registry=${endpoints.private.url}/\n`);
+  const lock = JSON.stringify({
+    name: 'adoption-registry-fixture',
+    version: '0.0.0',
+    lockfileVersion: 3,
+    packages: {
+      '': { name: 'adoption-registry-fixture', version: '0.0.0', dependencies },
+      ...Object.fromEntries(Object.values(endpoints).map(({ name, resolved, integrity }) => [`node_modules/${name}`, { version: '0.0.0', resolved, integrity }])),
+    },
+  });
+  writeFileSync(join(consumer, 'package-lock.json'), lock);
+  const userconfig = join(directory, 'user.npmrc');
+  writeFileSync(userconfig, `replace-registry-host=always\nregistry=${endpoints.public.url}/\n`);
+  const inherited = {
+    npm_config_userconfig: userconfig,
+    npm_config_cache: join(directory, 'cache'),
+    npm_config_replace_registry_host: 'always',
+    NPM_CONFIG_REPLACE_REGISTRY_HOST: 'always',
+    npm_config_registry: `${endpoints.public.url}/`,
+    npm_config_update_notifier: 'false',
+  };
+  const previous = Object.fromEntries(Object.keys(inherited).map((key) => [key, process.env[key]]));
+  Object.assign(process.env, inherited);
+  context.after(() => {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  for (const [key, expected] of [
+    ['registry', `${endpoints.public.url}/`],
+    ['@moabualruz:registry', `${endpoints.private.url}/`],
+  ]) {
+    const result = spawnSync('npm', ['config', 'get', key], { cwd: consumer, encoding: 'utf8' });
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout.trim(), expected, 'ordinary registry selection remains project-owned');
+  }
+  runAdoptionCommand('npm', ['ci', '--ignore-scripts', '--no-workspaces', '--no-audit', '--no-fund', '--fetch-retries=0'], consumer);
+  assert.equal(readFileSync(join(consumer, 'package-lock.json'), 'utf8'), lock, 'native npm must preserve the exact lock bytes');
+  for (const [role, { name }] of Object.entries(endpoints)) {
+    const installed = JSON.parse(readFileSync(join(consumer, 'node_modules', name, 'package.json'), 'utf8'));
+    assert.equal(installed.description, role, 'native npm installed the intended endpoint payload');
+  }
+});
 
 function mutated(change) {
   const directory = mkdtempSync(join(tmpdir(), 'rice-adoption-negative-'));

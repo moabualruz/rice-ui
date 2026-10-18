@@ -57,13 +57,16 @@ export function checkAdoption(directory = fixture, installed = false) {
 }
 
 function run(command, args, directory) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase().replaceAll('_', '-') !== 'npm-config-replace-registry-host'));
   const result = spawnSync(command, args, {
     cwd: directory,
     stdio: 'inherit',
-    env: { ...process.env, CI: '1', EXPO_NO_TELEMETRY: '1' },
+    env: { ...env, npm_config_replace_registry_host: 'never', CI: '1', EXPO_NO_TELEMETRY: '1' },
   });
   assert.equal(result.status, 0, `adoption: ${command} ${args.join(' ')} failed (${result.signal ?? result.status ?? result.error?.code})`);
 }
+
+export { run as runAdoptionCommand };
 
 export function runAdoption(output) {
   checkAdoption();
