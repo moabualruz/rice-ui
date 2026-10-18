@@ -159,7 +159,6 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
       const timer = setInterval(refresh, pollIntervalMs);
       return () => clearInterval(timer);
     }
-    let opened = false;
     const handle = subscribe(url, {
       ...streamRef.current,
       session,
@@ -171,11 +170,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
       onStateChange: (next, why) => {
         setState(next);
         setFailure(why);
-        if (next === 'open') {
-          // A reconnect may have missed events the server could not replay: refetch once.
-          if (opened) refresh();
-          opened = true;
-        }
+        if (next === 'open') refresh();
         if (next === 'failed' && why?.reason === 'unsupported' && polling === 'auto') setFallback(true);
       },
     });

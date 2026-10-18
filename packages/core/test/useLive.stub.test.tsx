@@ -106,9 +106,10 @@ test('stale: true while the stream is down or after a failed refetch, false agai
 test('inactive: no stream, data is stale; active again reconnects with Last-Event-ID and refetches at once', async () => {
   const activity = manualActivity();
   const { result, unmount } = renderHook(() => useLive(load, [], { url: watch(), stream, activity }));
-  await until(() => result.current.state === 'open' && result.current.data !== null);
+  await until(() => result.current.state === 'open' && result.current.data !== null && stub.count('/api/v1/items') >= 2);
+  const initialReads = stub.count('/api/v1/items');
   stub.publish('tick', '1');
-  await until(() => stub.count('/api/v1/items') === 2);
+  await until(() => stub.count('/api/v1/items') === initialReads + 1);
   act(() => activity.set(false));
   await until(() => stub.sseClientCount === 0);
   expect(result.current.mode).toBe('paused');
@@ -159,7 +160,7 @@ test.each([401, 403])('a real HTTP %i closes a shared session stream and makes t
   const api = createProductClient<paths>({ baseUrl: stub.url, session });
   const get = () => api.GET('/api/v1/items').then(unwrap);
   const live = renderHook(() => useLive(get, [], { session, url: watch(), stream }));
-  await until(() => live.result.current.data !== null && live.result.current.state === 'open');
+  await until(() => live.result.current.data !== null && live.result.current.state === 'open' && stub.count('/api/v1/items') >= 2);
   expect(live.result.current.stale).toBe(false);
   stub.failNext('/api/v1/items', status);
   act(() => live.result.current.refresh());
@@ -181,7 +182,7 @@ test('a stream-side 403 invalidates the session, including when no API request i
   await session.authenticate('good-token');
   const api = createProductClient<paths>({ baseUrl: stub.url, session });
   const live = renderHook(() => useLive(() => api.GET('/api/v1/items').then(unwrap), [], { session, url: watch(), stream }));
-  await until(() => live.result.current.data !== null && live.result.current.state === 'open');
+  await until(() => live.result.current.data !== null && live.result.current.state === 'open' && stub.count('/api/v1/items') >= 2);
   stub.failNext('/api/v1/watch', 403);
   stub.dropSse();
   await until(() => live.result.current.loadError?.status === 403);
