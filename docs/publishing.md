@@ -34,19 +34,36 @@ node scripts/set-version.mjs --check        # verify lockstep
 npm run test:scripts                  # includes the guard, lockstep, allow-list and policy tests
 ```
 
-On npm 12, `allow-remote` defaults to `none`, which can refuse integrity-pinned Nexus tarball URLs in
-`package-lock.json` with `EALLOWREMOTE`. For this local gate, explicitly allow the locked tarball fetches
-in the command environment; do not change user or global npm configuration. Hosted runners use npm
-11.16 and do not need this compatibility setting. Registry/lockfile host alignment is tracked separately.
-For a Bash gate that captures output, `pipefail` must cover the outer pipeline so `tee` cannot hide a
-failed prerequisite:
+Use the approved native npm 11 toolchain on Node 24. Public registry dependencies in portable locks
+use `https://registry.npmjs.org/` with their original integrity values; project configuration uses
+`replace-registry-host=always` so the environment's configured registry supplies reads. Private Rice
+packages remain verified relative file tarballs or their authorized private registry URLs. Do not use
+`allow-remote=all`, force or legacy peer resolution to bypass a lock or dependency failure.
+
+### Standalone mobile consumer lock
+
+The UI workspace lock is not a consumer seed. `templates/expo-app/package.json` owns the exact approved
+mobile dependency pins. Reuse an existing `pack-report.json` and its matching UI 1.0.0 core/native/tokens
+tarballs; generation neither builds nor publishes packages. With native npm 11 on Node 24:
 
 ```sh
-set -o pipefail
-# npm 12 defaults allow-remote to none; retain the lockfile's sha512 integrity verification.
-export npm_config_allow_remote=all
-{ npm ci && npm run check:pins && npm run test:scripts && npm run check; } 2>&1 | tee gate.log
+node scripts/native-consumer.mjs /path/to/verified-pack /path/outside/ui/new-consumer
+node scripts/native-consumer.mjs verify /path/outside/ui/new-consumer
+node scripts/native-consumer.mjs /path/to/verified-pack /path/outside/ui/reproduced-consumer /path/outside/ui/new-consumer
 ```
+
+The new target's parent must exist and be canonical. Output contains `package.json`,
+`package-lock.json`, `.npmrc`, `artifacts/` with the three relative tarballs, and
+`consumer-manifest.json`. The manifest binds source and generator hashes, exact tarball identities,
+SHA256/SHA512 integrity, Node/npm versions and every consumer file's checksum. Installation scripts
+are disabled and peer resolution is strict. Lock-only generation does not create `node_modules`.
+
+Keep the entire output together when relocating or sharing it with a product. The optional seed is
+this generated standalone output, never a root monorepo lock. Seeded generation refuses changed
+checksums, workspace members/links, foreign private packages, noncanonical public URLs, missing
+integrity and changed lock resolution. It reproduces the lock rather than resolving a fresh graph.
+The source guard is covered by `scripts/native-consumer.test.mjs`, included in `npm run test:scripts`.
+This is a dependency artifact, not a native build, simulator or accessibility qualification.
 
 `RICE_UI_PACK_DIR` moves `.pack/` (default `<repo>/.pack`, gitignored, on the runner work disk). A RAM-backed
 directory (`/tmp`, `/dev/shm`, `/run`, `os.tmpdir()`) is refused. `pack-check` writes `pack-report.json` with the
