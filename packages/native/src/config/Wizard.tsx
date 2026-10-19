@@ -16,7 +16,7 @@ import {
   type WizardStep,
 } from '@moabualruz/rice-ui-core/config';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { BackHandler, Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '../Button.tsx';
 import { Dialog } from '../Dialog.tsx';
@@ -94,6 +94,8 @@ export function Wizard({
     });
     return () => subscription.remove();
   }, [wizard.confirmLeave]);
+
+  if (wizard.loadingDraft) return <ActivityIndicator accessibilityLabel={accessibilityLabel} testID="wizard-loading" />;
 
   return (
     <ScrollView

@@ -1,0 +1,69 @@
+{
+  "name": "native-consumer-portable-semantics",
+  "lockfileVersion": 3,
+  "packages": {
+    "": {
+      "dependencies": {
+        "public-package": "1.0.0",
+        "alias": "npm:public-package@1.0.0",
+        "intentional-remote": "http://100.77.52.131:8081/repository/npm-group/intentional-remote/-/intentional-remote-1.0.0.tgz",
+        "custom": "https://example.invalid/custom.tgz",
+        "git": "git+ssh://git@example.invalid/repo.git#abc",
+        "local": "file:vendor/local.tgz",
+        "@moabualruz/rice-ui-core": "file:artifacts/moabualruz-rice-ui-core-1.0.0.tgz",
+        "@moabualruz/rice-ui-native": "file:artifacts/moabualruz-rice-ui-native-1.0.0.tgz",
+        "@moabualruz/rice-ui-tokens": "file:artifacts/moabualruz-rice-ui-tokens-1.0.0.tgz"
+      }
+    },
+    "node_modules/public-package": {
+      "version": "1.0.0",
+      "resolved": "http://100.77.52.131:8081/repository/npm-group/public-package/-/public-package-1.0.0.tgz",
+      "integrity": "sha512-YQ=="
+    },
+    "node_modules/alias": {
+      "name": "public-package",
+      "version": "1.0.0",
+      "resolved": "http://100.77.52.131:8081/repository/npm-hosted/public-package/-/public-package-1.0.0.tgz",
+      "integrity": "sha512-YQ=="
+    },
+    "node_modules/intentional-remote": {
+      "version": "1.0.0",
+      "resolved": "http://100.77.52.131:8081/repository/npm-group/intentional-remote/-/intentional-remote-1.0.0.tgz",
+      "integrity": "sha512-Yg=="
+    },
+    "node_modules/custom": {
+      "version": "1.0.0",
+      "resolved": "https://example.invalid/custom.tgz",
+      "integrity": "sha512-Yw=="
+    },
+    "node_modules/git": {
+      "version": "1.0.0",
+      "resolved": "git+ssh://git@example.invalid/repo.git#abc"
+    },
+    "node_modules/local": {
+      "version": "1.0.0",
+      "resolved": "file:vendor/local.tgz",
+      "integrity": "sha512-ZA=="
+    },
+    "node_modules/@moabualruz/rice-ui-core": {
+      "version": "1.0.0",
+      "resolved": "file:artifacts/moabualruz-rice-ui-core-1.0.0.tgz",
+      "integrity": "sha512-ZQ=="
+    },
+    "node_modules/@moabualruz/rice-ui-native": {
+      "version": "1.0.0",
+      "resolved": "file:artifacts/moabualruz-rice-ui-native-1.0.0.tgz",
+      "integrity": "sha512-Zg=="
+    },
+    "node_modules/@moabualruz/rice-ui-tokens": {
+      "version": "1.0.0",
+      "resolved": "file:artifacts/moabualruz-rice-ui-tokens-1.0.0.tgz",
+      "integrity": "sha512-Zw=="
+    },
+    "node_modules/@moabualruz/rice-ui-native/node_modules/nested-public": {
+      "version": "1.0.0",
+      "resolved": "http://100.77.52.131:8081/repository/npm-group/nested-public/-/nested-public-1.0.0.tgz",
+      "integrity": "sha512-aA=="
+    }
+  }
+}

@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { consumerRegistryMode } from './pack-lib.mjs';
 import { portableLock } from './portable-lock.mjs';
 import { vendorTemplate } from './vendor-template.mjs';
 
@@ -78,7 +79,7 @@ for (const name of names) {
   }
   for (const t of Object.values(tarballs)) pkg.overrides[t.name] = registry ? t.version : `file:${t.path}`;
   writeFileSync(join(dir, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
-  writeFileSync(join(dir, '.npmrc'), 'replace-registry-host=always\n');
+  writeFileSync(join(dir, '.npmrc'), `replace-registry-host=${consumerRegistryMode(Boolean(registry))}\n`);
 
   const result = { fixture: name, install: null, portableLock: null, reinstall: null, check: null, isolation: null };
   const registryArgs = registry ? [`--registry=${registry}`, `--@moabualruz:registry=${registry}`] : [];

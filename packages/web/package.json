@@ -1,6 +1,6 @@
 {
   "name": "@moabualruz/rice-ui-web",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Rice web primitives on StyleX: buttons, status marks, empty and loading states, charts and icons.",
   "license": "Apache-2.0",
   "repository": {
@@ -48,8 +48,8 @@
     "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
   },
   "dependencies": {
-    "@moabualruz/rice-ui-core": "1.0.0",
-    "@moabualruz/rice-ui-tokens": "1.0.0",
+    "@moabualruz/rice-ui-core": "1.0.1",
+    "@moabualruz/rice-ui-tokens": "1.0.1",
     "@stylexjs/stylex": "0.19.1",
     "@tanstack/react-table": "^9.2.8",
     "@xyflow/react": "12.12.0",

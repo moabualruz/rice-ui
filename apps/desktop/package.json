@@ -12,7 +12,7 @@
     "probe": "npm run build -w @moabualruz/rice-ui-core && node scripts/build-probe.mjs"
   },
   "devDependencies": {
-    "@moabualruz/rice-ui-core": "1.0.0",
+    "@moabualruz/rice-ui-core": "1.0.1",
     "@tauri-apps/cli": "2.12.2",
     "axe-core": "^4.14.0",
     "esbuild": "0.28.2",

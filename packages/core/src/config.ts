@@ -131,29 +131,29 @@ export function buildFields(schema: ConfigSchemaResult, valuesSchema?: JsonSchem
 
 /** nestValues turns dotted keys into the nested document a values JSON Schema describes. */
 export function nestValues(flat: Record<string, unknown>): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
+  const out: Record<string, unknown> = Object.create(null);
   for (const [key, value] of Object.entries(flat)) {
     if (value === undefined) continue;
     const parts = key.split('.');
     let cursor = out;
     for (const part of parts.slice(0, -1)) {
-      const next = cursor[part];
+      const next = Object.hasOwn(cursor, part) ? cursor[part] : undefined;
       if (typeof next === 'object' && next !== null && !Array.isArray(next)) {
         cursor = next as Record<string, unknown>;
       } else {
-        const created: Record<string, unknown> = {};
-        cursor[part] = created;
+        const created: Record<string, unknown> = Object.create(null);
+        Object.defineProperty(cursor, part, { value: created, enumerable: true, writable: true, configurable: true });
         cursor = created;
       }
     }
-    cursor[parts[parts.length - 1] as string] = value;
+    Object.defineProperty(cursor, parts[parts.length - 1] as string, { value, enumerable: true, writable: true, configurable: true });
   }
   return out;
 }
 
 /** flattenValues is the inverse: a nested document to dotted keys. Arrays and secret-ref objects are leaves. */
 export function flattenValues(nested: Record<string, unknown>, prefix = ''): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
+  const out: Record<string, unknown> = Object.create(null);
   for (const [k, v] of Object.entries(nested)) {
     const key = prefix ? `${prefix}.${k}` : k;
     if (typeof v === 'object' && v !== null && !Array.isArray(v) && parseSecretRef(v) === undefined && !isRedactedSecret(v))

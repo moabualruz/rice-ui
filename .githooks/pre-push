@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"; then
+  printf '%s\n' 'pre-push: owning checkout unavailable; run workspace-doctor map' >&2
+  exit 1
+fi
+if ! cd "$ROOT" 2>/dev/null; then
+  printf '%s\n' 'pre-push: owning checkout unavailable; run workspace-doctor map' >&2
+  exit 1
+fi
+if ! command -v node >/dev/null 2>&1; then
+  printf '%s\n' 'pre-push: Node unavailable; run nvm install and nvm use' >&2
+  exit 1
+fi
+node scripts/readiness.mjs
+npm run gate

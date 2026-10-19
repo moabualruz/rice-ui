@@ -21,7 +21,15 @@ export type DraftStore = {
 /** createDraftStore keeps one draft under `key`. A missing storage means memory only, and that is not an error. */
 export function createDraftStore(key: string, storage?: DraftStorage | (() => DraftStorage | undefined)): DraftStore {
   let memory: string | null = null;
+  let localRevision = 0;
   let degraded = false;
+  let pending = Promise.resolve();
+  const enqueue = (write: () => void | Promise<void>): Promise<void> => {
+    pending = pending.then(write).catch(() => {
+      degraded = true;
+    });
+    return pending;
+  };
   const resolve = (): DraftStorage | undefined => {
     try {
       return typeof storage === 'function' ? storage() : storage;
@@ -35,10 +43,12 @@ export function createDraftStore(key: string, storage?: DraftStorage | (() => Dr
       return degraded;
     },
     async load() {
+      if (localRevision > 0) return parseDraft(memory);
       const s = resolve();
       if (s) {
         try {
           const text = await s.getItem(key);
+          if (localRevision > 0) return parseDraft(memory);
           if (text !== null && text !== undefined) return parseDraft(text);
         } catch {
           degraded = true;
@@ -49,23 +59,15 @@ export function createDraftStore(key: string, storage?: DraftStorage | (() => Dr
     async save(draft) {
       const text = JSON.stringify(draft);
       memory = text;
+      localRevision++;
       const s = resolve();
-      if (!s) return;
-      try {
-        await s.setItem(key, text);
-      } catch {
-        degraded = true;
-      }
+      await enqueue(() => s?.setItem(key, text));
     },
     async clear() {
       memory = null;
+      localRevision++;
       const s = resolve();
-      if (!s) return;
-      try {
-        await s.removeItem(key);
-      } catch {
-        degraded = true;
-      }
+      await enqueue(() => s?.removeItem(key));
     },
   };
 }
