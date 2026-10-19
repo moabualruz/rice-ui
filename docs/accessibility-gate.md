@@ -70,6 +70,10 @@ A product copies the story, the tag filter in `e2e/catalog.ts` and the job.
 
 1. Storybook 10 with `@storybook/react-vite`; StyleX has no Storybook plugin, so reuse `@stylexjs/unplugin` in `viteFinal`
    (`packages/web/.storybook/main.ts`). The preview imports the token CSS and sets `data-theme` and `data-mode` from globals.
+   `packages/web/.storybook/main.ts` is the recipe: copy it and change only the `stories` glob (it also sets `build.cssCodeSplit: false`,
+   which keeps the shared atomic CSS in one stylesheet). `node scripts/check-toolchain.mjs --recipe <product .storybook/main.ts>`
+   prints any other difference. Pin the toolchain it was verified with: Storybook 10.6.1, vitest and @vitest/coverage-v8 5.0.3,
+   @testing-library/react 16.3.3 (AGENTS.md, "Toolchain pins").
 2. Copy `packages/web/e2e/catalog.ts`, the specs above, `scripts/serve-static.mjs` and `playwright.config.ts` (port from
    `CATALOG_PORT`, `retries: 0`, two workers in CI).
 3. Copy the `catalog` job (three shards, each with its own port, a job summary step) and the `catalog-negative` job from

@@ -3,6 +3,18 @@
 All four packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## Unreleased
+
+- tooling: the test and catalog toolchain follows Rice Observe: vitest and @vitest/coverage-v8 5.0.3, @testing-library/react 16.3.3 and Storybook 10.6.1, all exact pins (development dependencies only; no package API or runtime change). `npm run check:toolchain` keeps the pins, the lockfile and the peer ranges aligned. The Storybook recipe (`packages/web/.storybook/main.ts`) now sets `build.cssCodeSplit: false` so a product that copies it differs only in its `stories` glob; `node scripts/check-toolchain.mjs --recipe <product main.ts>` verifies that.
+
+## 1.0.1
+
+Consumer-visible behavior changes in the lockstep packages:
+
+- core: `useLive` refetches whenever its stream opens, including the first open (it refetched only after a reconnect before), so a snapshot loaded before the stream opened is reconciled. A `useLive` bound to a session is paused, and `refresh()` does nothing, while the session is anonymous; a new session identity restarts the stream without the previous identity's position.
+- core: `nestValues` and `flattenValues` return null-prototype objects, so keys such as `__proto__` stay plain data.
+- tooling: a license expression joined with `AND` is allowed only when every part is allowed; `OR` still needs one allowed part.
+
 ## 0.5.0
 
 The federation API and linked-context reference panels, bounded Family15 client qualification tooling, the strict-CSP chart subset and the source-consumed media query export. Pin exact versions; the 0.x line may change between minors.
