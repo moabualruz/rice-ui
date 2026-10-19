@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { test } from 'node:test';
 import { startStub } from '../fixtures/adoption/stub.mjs';
-import { checkAdoption, runAdoptionCommand } from './adoption.mjs';
+import { adoptionRegistry, bindRegistry, checkAdoption, PLACEHOLDER_REGISTRY, runAdoptionCommand } from './adoption.mjs';
 
 const source = new URL('../fixtures/adoption/', import.meta.url).pathname;
 
@@ -251,4 +251,31 @@ test('the product stub exposes real GET and an SSE-triggered refreshed state', a
     controller.abort();
     await stub.close();
   }
+});
+
+test('the tracked fixture holds only the reserved placeholder, and a run binds the operator registry into its own copy', () => {
+  const lock = readFileSync(join(source, 'package-lock.json'), 'utf8');
+  const npmrc = readFileSync(join(source, '.npmrc'), 'utf8');
+  assert.ok(lock.includes(PLACEHOLDER_REGISTRY) && npmrc.includes(PLACEHOLDER_REGISTRY));
+  const registry = adoptionRegistry({ NPM_CONFIG_REGISTRY: 'http://192.0.2.10:8081/repository/npm-group' });
+  assert.equal(registry, 'http://192.0.2.10:8081/repository/npm-group/');
+  mutated((directory) => {
+    bindRegistry(directory, registry);
+    assert.ok(!readFileSync(join(directory, 'package-lock.json'), 'utf8').includes('registry.invalid'));
+    assert.ok(readFileSync(join(directory, '.npmrc'), 'utf8').includes(registry));
+    assert.equal(checkAdoption(directory, false, registry).packages, 4);
+    assert.throws(() => checkAdoption(directory), /lock must reference the private registry/);
+  });
+});
+
+test('the adoption registry must be an explicit private npm-group URL without credentials', () => {
+  for (const env of [
+    {},
+    { NPM_CONFIG_REGISTRY: '' },
+    { NPM_CONFIG_REGISTRY: 'https://registry.npmjs.org/' },
+    { NPM_CONFIG_REGISTRY: 'http://192.0.2.10:8081/repository/npm-hosted/' },
+    { NPM_CONFIG_REGISTRY: 'http://user:pw@192.0.2.10:8081/repository/npm-group/' },
+    { NPM_CONFIG_REGISTRY: 'http://registry.invalid/repository/npm-group/' },
+  ])
+    assert.throws(() => adoptionRegistry(env), /adoption:/, JSON.stringify(env));
 });

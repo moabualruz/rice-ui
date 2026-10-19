@@ -23,6 +23,7 @@ test('canonical CI order builds before dependent checks and retains all native s
     'npm run check:boundaries',
     'node scripts/portable-lock.mjs --check package-lock.json',
     'npm run build',
+    'npm run check:private-endpoints',
     'npm run typecheck',
     'npm exec -- biome check',
     'npm run test:coverage',

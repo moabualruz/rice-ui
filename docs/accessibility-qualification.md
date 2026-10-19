@@ -216,7 +216,7 @@ The readonly viewer receipt binds every raw hierarchy, focus record, utterance a
 digest. It retains the original failed supervisor separately from its qualified closeout.
 Inactive heavy baseline payloads formerly under `frozen-ios/`, `frozen-android/`, `audit-01cf8c2/`
 and `ios-catalog/` are preserved on the runner-owned PC archive
-`/home/mkh/rice-ui-retained-native-baselines-451100f/payload/`, with the same subtree names.
+`~/rice-ui-retained-native-baselines-451100f/payload/`, with the same subtree names.
 Full file hashes matched before removal of only the recorded heavy local payload; original local
 metadata and other logs remain. The preservation receipt has SHA256
 `7eb65348f6692b29dc4f03f50886aadd643385203e6ade617ce4642076194a16`.

@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { consumerRegistryMode } from './pack-lib.mjs';
+import { consumerInstallArgs, consumerRegistryMode } from './pack-lib.mjs';
 import { portableLock } from './portable-lock.mjs';
 import { vendorTemplate } from './vendor-template.mjs';
 
@@ -82,7 +82,7 @@ for (const name of names) {
   writeFileSync(join(dir, '.npmrc'), `replace-registry-host=${consumerRegistryMode(Boolean(registry))}\n`);
 
   const result = { fixture: name, install: null, portableLock: null, reinstall: null, check: null, isolation: null };
-  const registryArgs = registry ? [`--registry=${registry}`, `--@moabualruz:registry=${registry}`] : [];
+  const registryArgs = consumerInstallArgs(registry);
   const install = run(
     'npm',
     ['install', '--no-audit', '--no-fund', '--no-workspaces', '--ignore-scripts=false', ...registryArgs],

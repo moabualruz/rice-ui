@@ -1,6 +1,6 @@
 name: Windows evaluation VM catalog (manual)
 
-# One bounded job on the self-hosted Windows 11 evaluation VM runner (label windows-x64, mkh-pc, KVM; any future bare-metal Windows machine carries the same label).
+# One bounded job on the self-hosted Windows 11 evaluation VM runner (label windows-x64, KVM; any future bare-metal Windows machine carries the same label).
 # It builds the Tauri catalog shell, launches it in the interactive session (the runner is an auto-logon console
 # session, not a service in session 0), captures a screenshot with a not-blank assertion, attaches Playwright to
 # the shell's own WebView2 over the DevTools protocol (connectOverCDP) to run axe-core over every catalog story in

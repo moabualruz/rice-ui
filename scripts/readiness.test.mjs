@@ -88,6 +88,21 @@ function refused(result, fixture, expected) {
   assert.doesNotMatch(fixture.commands(), /npm (ci|install|run gate)|nested-gate/);
 }
 
+test('readiness finds cargo and rustc in ~/.cargo/bin as the gate does, and still refuses when they are nowhere', fixtureOnly, (t) => {
+  const owned = fixture(t);
+  const home = join(owned.base, 'home');
+  const cargoBin = join(home, '.cargo', 'bin');
+  mkdirSync(cargoBin, { recursive: true });
+  for (const command of ['cargo', 'rustc']) renameSync(join(owned.bin, command), join(cargoBin, command));
+  const result = owned.run({ HOME: home });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /readiness: ready/);
+  const nowhere = owned.run({ HOME: join(owned.base, 'empty-home') });
+  assert.equal(nowhere.status, 1);
+  assert.match(nowhere.stderr, /cargo executable unavailable/);
+});
+
 test('readiness accepts an owned private checkout using only readonly native probes', fixtureOnly, (t) => {
   const owned = fixture(t);
   const result = owned.run();

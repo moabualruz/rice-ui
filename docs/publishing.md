@@ -6,9 +6,8 @@ job and every script here stop at `npm publish --dry-run`.
 ## The four packages
 
 `@moabualruz/rice-ui-tokens`, `-core`, `-web` and `-native`, one version for all (lockstep), exact sibling
-dependencies. All are ESM only, Apache-2.0, `engines.node >= 22.12.0`, `publishConfig.registry` the Nexus
-npm-hosted repository `http://100.77.52.131:8081/repository/npm-hosted/` (access restricted). The root package stays
-private.
+dependencies. All are ESM only, Apache-2.0, `engines.node >= 22.12.0`, `publishConfig.access` restricted. No manifest names a registry: the publish target is the Nexus npm-hosted
+repository the operator supplies at publish time (see "The publish target"). The root package stays private.
 
 | Package | Ships | Notes |
 | --- | --- | --- |
@@ -101,6 +100,21 @@ attw found two real problems while this was built, both fixed: declaration files
 extensionless relative imports (unresolvable under `node16`), now written with explicit extensions
 (`rewriteRelativeImportExtensions` for the JavaScript, `scripts/fix-dts-extensions.mjs` for the declaration files).
 
+## The publish target
+
+A private address does not belong in a published artifact or in the tree, so neither `publishConfig` nor any tracked file names the registry.
+The operator supplies it when publishing, with `--registry <private npm-hosted registry>` or `NPM_CONFIG_REGISTRY`, and CI reads it from the
+repository variables `RICE_NPM_GROUP_REGISTRY` (installs, becomes `NPM_CONFIG_REGISTRY`) and `RICE_NPM_HOSTED_REGISTRY` (the `pack-check`
+dry run, becomes `RICE_UI_PUBLISH_REGISTRY`). `scripts/publish-guard.mjs` refuses a publish whose registry is npmjs or unset, so dropping
+`publishConfig.registry` cannot send a private package to the public registry. `scripts/pack-check.mjs` fails when a packed manifest carries
+`publishConfig.registry`. The group registry is never a publish target.
+
+`npm run check:private-endpoints` (`scripts/check-private-endpoints.mjs`, in the `ci` gate phase after the build) fails on a tailnet or overlay
+address, a homelab hostname, a vault path or an owner home path in a tracked text file, in the members of any tracked archive, and in the
+tarball `npm pack` makes for each publishable package. The rules and the few exempt paths, each with its reason, are
+`scripts/forbidden-private-patterns.txt`; CIDR literals and the documentation ranges are exempt. Its tests plant each pattern in a tracked
+file, in a tracked and a nested archive and in a packed tarball, and keep the boundaries quiet (`scripts/check-private-endpoints.test.mjs`).
+
 ## The accidental-publish guard
 
 `"private": true` made npm refuse to publish at all, so ticket 12 could not lift it for its one authorized publish. Each
@@ -145,7 +159,7 @@ before anything else). The exact pin rule is untouched: the package only declare
 ## Not done here (ticket 12)
 
 No real publish, no Nexus write, no credential. The publish identity `rice-publisher` (content-selected to
-`@moabualruz/*`, no delete) is owned by homelab-kb:.scratch/infra-prep-v1/issues/51-nexus-rice-publisher-identity.md; its OpenBao reference is `kv/homelab/rice/release/nexus` (keys `username` and
+`@moabualruz/*`, no delete) is owned by homelab-kb:.scratch/infra-prep-v1/issues/51-nexus-rice-publisher-identity.md; its OpenBao reference is `<nexus-publisher-reference>` (keys `username` and
 `rice-publisher-password`) and is read by the operator at publish time, never by a script in this repository.
 
 ## Renderer release qualification

@@ -48,10 +48,13 @@ Select the reachable registry in the operator or runner environment:
 
 ```sh
 # Mac and Linux over NetBird
-NPM_CONFIG_REGISTRY=http://100.77.52.131:8081/repository/npm-group/ npm run gate
+NPM_CONFIG_REGISTRY=<private npm-group registry> npm run gate
 # Windows portable-install lane only
 NPM_CONFIG_REGISTRY=https://registry.npmjs.org/ npm run gate -- --phase install
 ```
+
+The registry address itself lives in the environment only (a repository variable in CI); `npm run check:private-endpoints` fails the gate
+when a tracked file, a tracked archive or a packed tarball carries a private address (`docs/publishing.md`).
 
 Public registry dependency URLs use `https://registry.npmjs.org/` in committed and generated locks;
 Nexus selection rewrites them during install without changing integrity. `npm run check:lock`

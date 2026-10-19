@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { normalizeLock } from './portable-lock.mjs';
 
-const nexus = 'http://100.77.52.131:8081/repository/npm-group/';
+const nexus = 'http://192.0.2.10:8081/repository/npm-group/';
 const dependency = (name, version = '1.0.0') => ({ version, resolved: `${nexus}${name}/-/${name}-${version}.tgz`, integrity: 'sha512-retained' });
 
 test('normalize registry paths, not just hosts, while preserving all other fields', () => {

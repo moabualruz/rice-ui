@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { checkFileList, globToRegExp } from './pack-lib.mjs';
+import { checkFileList, consumerInstallArgs, globToRegExp } from './pack-lib.mjs';
 
 const allow = JSON.parse(readFileSync(new URL('./pack-allowlist.json', import.meta.url), 'utf8'));
 const web = allow['@moabualruz/rice-ui-web'];
@@ -80,4 +80,10 @@ test('extractJson finds the JSON in npm output that has script banners around it
   assert.equal(extractJson('{"unterminated": '), undefined);
   assert.deepEqual([...packEntries({ k: { name: 'a' } }).keys()], ['a']);
   assert.deepEqual([...packEntries([{ name: 'b' }, { name: 'c' }]).keys()], ['b', 'c']);
+});
+
+test('consumer installs pass the host-replacement mode on the command line, so an inherited npm_config_replace_registry_host cannot outrank the fixture .npmrc', () => {
+  assert.deepEqual(consumerInstallArgs(), ['--replace-registry-host=npmjs']);
+  const registry = 'http://192.0.2.10:8081/repository/npm-group/';
+  assert.deepEqual(consumerInstallArgs(registry), ['--replace-registry-host=always', `--registry=${registry}`, `--@moabualruz:registry=${registry}`]);
 });

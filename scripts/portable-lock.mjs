@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const publicRegistry = 'https://registry.npmjs.org/';
-const registryPrefixes = [publicRegistry, 'http://100.77.52.131:8081/repository/npm-group/', 'http://100.77.52.131:8081/repository/npm-hosted/'];
+// A private registry is recognised by the Nexus repository layout, never by a host literal: its address belongs to the environment.
+const privateRegistryPrefix = /^https?:\/\/[^/]+\/repository\/npm-(?:group|hosted)\//;
 const dependencyFields = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
 
 export function normalizeLock(lock) {
@@ -19,7 +20,7 @@ export function normalizeLock(lock) {
   let changed = 0;
   for (const [path, entry] of Object.entries(lock.packages)) {
     if (typeof entry.resolved !== 'string' || entry.link || remoteSpecs.has(entry.resolved) || /^https?:\/\//.test(entry.version ?? '')) continue;
-    const prefix = registryPrefixes.find((value) => entry.resolved.startsWith(value));
+    const prefix = entry.resolved.startsWith(publicRegistry) ? publicRegistry : entry.resolved.match(privateRegistryPrefix)?.[0];
     if (!prefix) continue;
     const packageName = path.split('node_modules/').at(-1);
     const privatePackage =

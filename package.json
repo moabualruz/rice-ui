@@ -37,7 +37,8 @@
     "gen:a11y-matrix": "node scripts/accessibility-matrix.mjs gen",
     "check:a11y-matrix": "node scripts/accessibility-matrix.mjs check",
     "check:adoption": "node scripts/adoption.mjs --check",
-    "check:conventions": "node scripts/check-conventions.mjs"
+    "check:conventions": "node scripts/check-conventions.mjs",
+    "check:private-endpoints": "node scripts/check-private-endpoints.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",

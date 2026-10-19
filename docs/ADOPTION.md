@@ -41,7 +41,7 @@ describes `check:pins` and the SDK bump checks.
 A product using the private registry sets this nonsecret project `.npmrc` scope mapping:
 
 ```ini
-@moabualruz:registry=http://100.77.52.131:8081/repository/npm-group/
+@moabualruz:registry=<private npm-group registry>
 ```
 
 Install through **npm-group**; package publication uses **npm-hosted**, not the group's read endpoint.

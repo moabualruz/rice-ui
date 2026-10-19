@@ -6,7 +6,7 @@
       "dependencies": {
         "public-package": "1.0.0",
         "alias": "npm:public-package@1.0.0",
-        "intentional-remote": "http://100.77.52.131:8081/repository/npm-group/intentional-remote/-/intentional-remote-1.0.0.tgz",
+        "intentional-remote": "http://192.0.2.10:8081/repository/npm-group/intentional-remote/-/intentional-remote-1.0.0.tgz",
         "custom": "https://example.invalid/custom.tgz",
         "git": "git+ssh://git@example.invalid/repo.git#abc",
         "local": "file:vendor/local.tgz",
@@ -17,18 +17,18 @@
     },
     "node_modules/public-package": {
       "version": "1.0.0",
-      "resolved": "http://100.77.52.131:8081/repository/npm-group/public-package/-/public-package-1.0.0.tgz",
+      "resolved": "http://192.0.2.10:8081/repository/npm-group/public-package/-/public-package-1.0.0.tgz",
       "integrity": "sha512-YQ=="
     },
     "node_modules/alias": {
       "name": "public-package",
       "version": "1.0.0",
-      "resolved": "http://100.77.52.131:8081/repository/npm-hosted/public-package/-/public-package-1.0.0.tgz",
+      "resolved": "http://192.0.2.10:8081/repository/npm-hosted/public-package/-/public-package-1.0.0.tgz",
       "integrity": "sha512-YQ=="
     },
     "node_modules/intentional-remote": {
       "version": "1.0.0",
-      "resolved": "http://100.77.52.131:8081/repository/npm-group/intentional-remote/-/intentional-remote-1.0.0.tgz",
+      "resolved": "http://192.0.2.10:8081/repository/npm-group/intentional-remote/-/intentional-remote-1.0.0.tgz",
       "integrity": "sha512-Yg=="
     },
     "node_modules/custom": {
@@ -62,7 +62,7 @@
     },
     "node_modules/@moabualruz/rice-ui-native/node_modules/nested-public": {
       "version": "1.0.0",
-      "resolved": "http://100.77.52.131:8081/repository/npm-group/nested-public/-/nested-public-1.0.0.tgz",
+      "resolved": "http://192.0.2.10:8081/repository/npm-group/nested-public/-/nested-public-1.0.0.tgz",
       "integrity": "sha512-aA=="
     }
   }
