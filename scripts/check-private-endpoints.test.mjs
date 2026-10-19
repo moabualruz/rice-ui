@@ -57,7 +57,7 @@ const plants = {
   'the highest tailnet address': [ip(100, 127, 255, 255), 'tailnet-address'],
   'a homelab hostname': [`runner ${host}`, 'homelab-hostname'],
   'a homelab hostname with a suffix': [`channel ${host}-pool`, 'homelab-hostname'],
-  'a tailscale name': ['box.tail1234.ts.net', 'homelab-hostname'],
+  'a tailscale name': [['box.tail1234', 'ts', 'net'].join('.'), 'homelab-hostname'],
   'a vault path': [`openbao ${vault}`, 'vault-path'],
   'an owner home path': [`cd ${home}`, 'local-user-path'],
 };
