@@ -4,8 +4,8 @@ Ticket rice-ui-v1/12. Operator step run from this MacBook on 2026-10-12.
 
 - Tag: `rice-ui-v0.1.0` on `f49173495ef32080ff0886f06eab661543a77b06` (main). CI for that commit: run 38290792406, conclusion success (13
   jobs; slowest catalog shard 752 s, so the 15 minute budget held with eight shards).
-- Registry: `http://100.77.52.131:8081/repository/npm-hosted/` (the hosted repository, never the group), identity `rice-publisher`
-  from OpenBao `kv/homelab/rice/release/nexus` (keys `username` and `rice-publisher-password`), read inside the publishing process through
+- Registry: `<private npm-hosted registry>` (the hosted repository, never the group), identity `rice-publisher`
+  from OpenBao `<nexus-publisher-reference>` (keys `username` and `rice-publisher-password`), read inside the publishing process through
   `scripts/bao-operator-run.sh`, written to a mode 0600 `.npmrc` in a mode 0700 directory, removed afterwards; no credential was printed or committed.
 - Order and exit codes: tokens 0, core 0, web 0, native 0, with `RICE_UI_PUBLISH=1`, tag `latest`, no provenance flag, no attestation, no Actions artifact.
 - Tools: node v24.18.0, npm 12.0.2, publint 0.3.25, attw 0.18.5 (the pack job), gh 2.102.0.
@@ -22,9 +22,9 @@ The same tarballs, the four CycloneDX SBOMs and `SHA256SUMS.txt` are attached to
 
 ## Verification
 
-- `npm view @moabualruz/rice-ui-{tokens,core,web,native}@0.1.0` through `http://100.77.52.131:8081/repository/npm-group/` returns version 0.1.0 and an
+- `npm view @moabualruz/rice-ui-{tokens,core,web,native}@0.1.0` through `<private npm-group registry>` returns version 0.1.0 and an
   integrity equal to the pack report for all four.
-- `node scripts/fixtures.mjs --registry http://100.77.52.131:8081/repository/npm-group/` (new option) installs the web, Expo and Node
+- `node scripts/fixtures.mjs --registry <private npm-group registry>` (new option) installs the web, Expo and Node
   consumers from the registry, not from tarballs: each lockfile resolves every `@moabualruz` package from the registry with the pack report's
   integrity. Results: Node fixture passes (client, SSE subscriber, `tsc` under node16); web fixture type-checks, builds and has 0 axe violations
   in 6 renders; Expo fixture bundles iOS and Android Hermes (2,248,091 and 2,253,390 bytes).

@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import { fork, spawnSync } from 'node:child_process';
+import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { get } from 'node:http';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 import { test } from 'node:test';
@@ -14,26 +13,12 @@ import { consumerRegistryMode } from './pack-lib.mjs';
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const scratch = () => mkdtempSync(join(tmpdir(), 'rice-ui-residual-'));
 
-test('actual npm registry-resolution owner preserves local tarballs in local/CSP mode', () => {
-  const global = spawnSync('npm', ['root', '-g'], { encoding: 'utf8' });
-  assert.equal(global.status, 0);
-  const npmRequire = createRequire(join(global.stdout.trim(), 'npm/package.json'));
-  const Arborist = npmRequire('@npmcli/arborist');
-  const path = join(dirname(npmRequire.resolve('@npmcli/arborist')), 'arborist/reify.js');
-  const source = readFileSync(path, 'utf8');
-  const body = source.match(/#registryResolved \(resolved\) \{([\s\S]*?)\n {2}\}/)?.[1];
-  assert.ok(body, 'installed native npm registry-resolution method is available');
-  const rewrite = new Function('hgi', `return function (resolved) {${body}}`)(npmRequire('hosted-git-info'));
-  const registry = 'http://100.77.52.131:8081/repository/npm-group/';
-  const local = 'file:/owned/pack/rice-ui-core-1.0.0.tgz';
-  const publicTarball = 'https://registry.npmjs.org/example/-/example-1.0.0.tgz';
-  const localOwner = new Arborist({ registry, replaceRegistryHost: consumerRegistryMode() });
+// The host-replacement modes are repository policy; npm's own behavior under them is exercised by the real installs of the pack phase (local
+// tarballs in 'npmjs' mode, scripts/fixtures.mjs and scripts/csp-fixture.mjs) and by the loopback registry in scripts/adoption.test.mjs, not by reading npm internals.
+test('local consumers keep file tarballs with npmjs host replacement, registry-only consumers use always', () => {
   assert.equal(consumerRegistryMode(), 'npmjs');
-  assert.equal(rewrite.call(localOwner, local), local);
-  assert.equal(new URL(rewrite.call(localOwner, publicTarball)).hostname, '100.77.52.131');
-  const registryOnly = new Arborist({ registry, replaceRegistryHost: consumerRegistryMode(true) });
+  assert.equal(consumerRegistryMode(false), 'npmjs');
   assert.equal(consumerRegistryMode(true), 'always');
-  assert.notEqual(rewrite.call(registryOnly, local), local, 'the actual always-mode owner demonstrates why local mode must differ');
 });
 
 test('adoption rejects an entire symlinked dependency root despite matching installed versions', { skip: process.platform === 'win32' }, () => {

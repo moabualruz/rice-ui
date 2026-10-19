@@ -12,7 +12,7 @@ Published from this MacBook on 2026-10-13 through the existing operator/OpenBao 
 
 ## Publication
 
-Registry: `http://100.77.52.131:8081/repository/npm-hosted/`. Existing identity: `rice-publisher`, OpenBao `kv/homelab/rice/release/nexus`, keys `username` and `rice-publisher-password`. The operator used `abualruz-homelab/scripts/bao-operator-run.sh`; its temporary session was revoked on exit. The credential stayed in process memory/environment; the temporary npmrc contained an environment reference only and was removed by its cleanup trap. No new service identity or credential was created.
+Registry: `<private npm-hosted registry>`. Existing identity: `rice-publisher`, OpenBao `<nexus-publisher-reference>`, keys `username` and `rice-publisher-password`. The operator used `abualruz-homelab/scripts/bao-operator-run.sh`; its temporary session was revoked on exit. The credential stayed in process memory/environment; the temporary npmrc contained an environment reference only and was removed by its cleanup trap. No new service identity or credential was created.
 
 Publish order and native exit codes: tokens 0, core 0, web 0, native 0; `RICE_UI_PUBLISH=1`, tag `latest`, restricted access, no provenance flag, no attestation, no Actions artifact. Tools: Node 24.18.0, npm 12.0.2, publint 0.3.25, attw 0.18.5.
 
@@ -27,7 +27,7 @@ All eight entries in `.pack/SHA256SUMS.txt` were verified before publication. Th
 
 ## Registry consumer proof
 
-`npm_config_prefer_online=true node scripts/fixtures.mjs --registry http://100.77.52.131:8081/repository/npm-group/` exited 0. `.pack/fixtures-registry-report.json` records three install exit codes 0, three check exit codes 0, no isolation failures and no report failures. Each lockfile resolves the Rice packages from npm-group with integrity equal to the frozen pack report; no workspace symlink is used.
+`npm_config_prefer_online=true node scripts/fixtures.mjs --registry <private npm-group registry>` exited 0. `.pack/fixtures-registry-report.json` records three install exit codes 0, three check exit codes 0, no isolation failures and no report failures. Each lockfile resolves the Rice packages from npm-group with integrity equal to the frozen pack report; no workspace symlink is used.
 
 - Node: client/subscriber and declaration resolution under `module: node16` pass.
 - Web: declaration typecheck, Vite build, shipped CSS/fonts and 6 renders (3 themes x 2 modes) with axe-core 4.14.0, 0 violations.

@@ -6,9 +6,8 @@ job and every script here stop at `npm publish --dry-run`.
 ## The four packages
 
 `@moabualruz/rice-ui-tokens`, `-core`, `-web` and `-native`, one version for all (lockstep), exact sibling
-dependencies. All are ESM only, Apache-2.0, `engines.node >= 22.12.0`, `publishConfig.registry` the Nexus
-npm-hosted repository `http://100.77.52.131:8081/repository/npm-hosted/` (access restricted). The root package stays
-private.
+dependencies. All are ESM only, Apache-2.0, `engines.node >= 22.12.0`, `publishConfig.access` restricted. No manifest names a registry: the publish target is the Nexus npm-hosted
+repository the operator supplies at publish time (see "The publish target"). The root package stays private.
 
 | Package | Ships | Notes |
 | --- | --- | --- |
@@ -101,12 +100,32 @@ attw found two real problems while this was built, both fixed: declaration files
 extensionless relative imports (unresolvable under `node16`), now written with explicit extensions
 (`rewriteRelativeImportExtensions` for the JavaScript, `scripts/fix-dts-extensions.mjs` for the declaration files).
 
+## The publish target
+
+A private address does not belong in a published artifact or in the tree, so neither `publishConfig` nor any tracked file names the registry.
+The operator supplies it when publishing, as `RICE_UI_PUBLISH_REGISTRY` (the private npm-hosted registry), through `npm run publish:package -- <tokens|core|web|native> [--dry-run]`
+(`scripts/publish-package.mjs`). That wrapper takes no npm flags and pins both `--registry` and `--@moabualruz:registry` to that registry itself, because npm
+sends a scoped package to the scope mapping before any other setting and hands a lifecycle script neither that flag nor `NPM_CONFIG_REGISTRY`: nothing the
+ambient npmrc, environment or an extra flag says can redirect it. CI reads the registries from the repository variables `RICE_NPM_GROUP_REGISTRY` (installs,
+becomes `NPM_CONFIG_REGISTRY`) and `RICE_NPM_HOSTED_REGISTRY` (the `pack-check` dry run, becomes `RICE_UI_PUBLISH_REGISTRY`). `scripts/publish-target.mjs` is the one
+rule for a target: the private npm-hosted repository only, never npmjs, an unset registry, the group, or a URL with credentials, a query or a fragment.
+`scripts/pack-check.mjs` fails when a packed manifest carries
+`publishConfig.registry`. The group registry is never a publish target.
+
+`npm run check:private-endpoints` (`scripts/check-private-endpoints.mjs`, in the `ci` gate phase after the build) fails on a tailnet or overlay
+address, a homelab hostname, a vault path or an owner home path in a tracked text file, in the members of any tracked archive, and in the
+tarball `npm pack` makes for each publishable package. The rules and the few exempt paths, each with its reason, are
+`scripts/forbidden-private-patterns.txt`; network prefixes with no host bits (such as the carrier-grade range) and the documentation ranges are exempt, an address with host bits or a /32 is not. Its tests plant each pattern in a tracked
+file, in a tracked and a nested archive and in a packed tarball, and keep the boundaries quiet (`scripts/check-private-endpoints.test.mjs`).
+
 ## The accidental-publish guard
 
 `"private": true` made npm refuse to publish at all, so ticket 12 could not lift it for its one authorized publish. Each
 package now runs `scripts/publish-guard.mjs` as `prepublishOnly`: `npm publish` from a package directory fails unless
-`RICE_UI_PUBLISH=1` is set (any other value fails too). Tested against real `npm publish --dry-run` runs
-(`scripts/publish-guard.test.mjs`). Publishing a tarball does not run lifecycle scripts, so the guard is a fence for the
+`RICE_UI_PUBLISH=1` is set (any other value fails too) and the publish was started by `scripts/publish-package.mjs`, which hands the guard the registry
+it pinned (`RICE_UI_PUBLISH_TARGET`); a raw `npm publish` is refused, because a guard inside npm cannot see a `--@scope:registry` flag. Someone who forges
+the target variable and the flags by hand is outside what a client-side fence can stop. Tested against real `npm publish --dry-run` runs, including hostile ambient
+registry settings that must not change where the wrapper publishes (`scripts/publish-guard.test.mjs`). Publishing a tarball does not run lifecycle scripts, so the guard is a fence for the
 directory flow and the pack script's dry run is the only publish command in CI (`scripts/pack-policy.test.mjs` fails on a
 non-dry-run `npm publish` in the `pack` job, an Actions artifact upload there, a credential variable, or any
 provenance flag, provenance setting, OIDC token permission or attestation action anywhere in a tracked file; the exact patterns are in the test).
@@ -145,7 +164,7 @@ before anything else). The exact pin rule is untouched: the package only declare
 ## Not done here (ticket 12)
 
 No real publish, no Nexus write, no credential. The publish identity `rice-publisher` (content-selected to
-`@moabualruz/*`, no delete) is owned by homelab-kb:.scratch/infra-prep-v1/issues/51-nexus-rice-publisher-identity.md; its OpenBao reference is `kv/homelab/rice/release/nexus` (keys `username` and
+`@moabualruz/*`, no delete) is owned by homelab-kb:.scratch/infra-prep-v1/issues/51-nexus-rice-publisher-identity.md; its OpenBao reference is `<nexus-publisher-reference>` (keys `username` and
 `rice-publisher-password`) and is read by the operator at publish time, never by a script in this repository.
 
 ## Renderer release qualification

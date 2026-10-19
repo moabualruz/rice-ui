@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { portableLock } from './portable-lock.mjs';
@@ -10,8 +10,32 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = join(root, 'fixtures/adoption');
 const version = '0.5.0';
 const packages = ['core', 'native', 'tokens', 'web'].map((name) => `@moabualruz/rice-ui-${name}`);
+// The tracked fixture names no real registry: its private package URLs and scope binding carry this reserved placeholder, and a run binds the
+// operator's npm-group registry (from the environment) into its own copy.
+export const PLACEHOLDER_REGISTRY = 'http://registry.invalid/repository/npm-group/';
 
-export function checkAdoption(directory = fixture, installed = false) {
+export function adoptionRegistry(env = process.env) {
+  const value = env.RICE_UI_ADOPTION_REGISTRY ?? env.NPM_CONFIG_REGISTRY ?? env.npm_config_registry ?? '';
+  const url = URL.canParse(value) ? new URL(value) : null;
+  assert.ok(
+    url && /^https?:$/.test(url.protocol) && url.pathname.replace(/\/?$/, '/') === '/repository/npm-group/',
+    'adoption: set NPM_CONFIG_REGISTRY (or RICE_UI_ADOPTION_REGISTRY) to the private npm-group registry',
+  );
+  assert.ok(
+    !url.username && !url.password && !url.search && url.hostname !== new URL(PLACEHOLDER_REGISTRY).hostname,
+    'adoption: the registry URL must carry no credentials, query or placeholder host',
+  );
+  return `${url.origin}${url.pathname.replace(/\/?$/, '/')}`;
+}
+
+export function bindRegistry(directory, registry) {
+  for (const file of ['package-lock.json', '.npmrc']) {
+    const path = join(directory, file);
+    writeFileSync(path, readFileSync(path, 'utf8').replaceAll(PLACEHOLDER_REGISTRY, registry));
+  }
+}
+
+export function checkAdoption(directory = fixture, installed = false, registry = PLACEHOLDER_REGISTRY) {
   const pkg = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'));
   const lock = JSON.parse(readFileSync(join(directory, 'package-lock.json'), 'utf8'));
   assert.equal(pkg.workspaces, undefined, 'adoption fixture cannot use workspaces');
@@ -41,7 +65,7 @@ export function checkAdoption(directory = fixture, installed = false) {
     const entry = lock.packages[`node_modules/${name}`];
     assert.equal(entry?.version, version, `${name}: missing or wrong locked version`);
     const url = new URL(entry.resolved);
-    assert.equal(url.hostname, '100.77.52.131', `${name}: lock must reference the private registry`);
+    assert.ok(entry.resolved.startsWith(registry), `${name}: lock must reference the private registry`);
     assert.equal(url.username, '', 'registry credentials must not be committed');
     assert.equal(url.password, '', 'registry credentials must not be committed');
     assert.equal(url.search, '', 'registry query parameters must not be committed');
@@ -76,10 +100,12 @@ export function runAdoption(output) {
     recursive: true,
     filter: (path) => !['node_modules', 'dist-web', 'dist-mobile'].some((name) => path === join(fixture, name) || path.startsWith(`${join(fixture, name)}${sep}`)),
   });
+  const registry = adoptionRegistry();
+  bindRegistry(output, registry);
   const lock = readFileSync(join(output, 'package-lock.json'));
   run('npm', ['ci', '--no-workspaces', '--no-audit', '--no-fund'], output);
   assert.ok(lock.equals(readFileSync(join(output, 'package-lock.json'))), 'npm ci changed the committed product lock');
-  checkAdoption(output, true);
+  checkAdoption(output, true, registry);
   const paths = readFileSync(join(output, 'shared/paths.ts'));
   run('npm', ['run', 'gen:api'], output);
   assert.ok(paths.equals(readFileSync(join(output, 'shared/paths.ts'))), 'generated product API types drifted');

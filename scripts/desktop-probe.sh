@@ -57,7 +57,7 @@ probe_owned_await() {
   # The owning Bash job table tracks direct children, including stopped jobs. The FIFO read
   # is a bounded native wait, not another watcher process or a signal to the caller's group.
   while probe_owned_running "$pid" && [ "$SECONDS" -lt "$deadline" ]; do
-    IFS= read -r -t 1 -u 9 request || true
+    if [ "${WAIT_FIFO:-0}" = 1 ]; then IFS= read -r -t 1 -u 9 request || true; else sleep 0.2; fi
   done
   ! probe_owned_running "$pid"
 }
@@ -65,8 +65,10 @@ probe_owned_await() {
 probe_owned_reap() {
   local index pid status left=0 grace=${PROBE_CLEANUP_GRACE_SECONDS:-5}
   case "$grace" in [1-9]|[12][0-9]|30) ;; *) log 'cleanup failed: invalid TERM grace'; return 1 ;; esac
-  mkfifo -m 600 "$WORK/cleanup-wait" || return 1
-  exec 9<>"$WORK/cleanup-wait" || return 1
+  # A reused WORK may still hold the previous FIFO; a FIFO that cannot be made must never leave the children unsignalled, so the wait polls instead.
+  rm -f "$WORK/cleanup-wait"
+  WAIT_FIFO=0
+  if mkfifo -m 600 "$WORK/cleanup-wait" && exec 9<>"$WORK/cleanup-wait"; then WAIT_FIFO=1; else log 'cleanup: wait FIFO unavailable, polling'; fi
   for ((index=${#PIDS[@]}-1; index>=0; index--)); do
     pid=${PIDS[index]}
     if ! probe_owned_signal "$index" TERM; then
@@ -85,7 +87,7 @@ probe_owned_reap() {
     wait "$pid" || status=$?
     log "owned role=${PID_ROLES[index]} pid=$pid exited=$status"
   done
-  exec 9>&-
+  [ "$WAIT_FIFO" = 1 ] && exec 9>&-
   return "$left"
 }
 
@@ -121,7 +123,7 @@ for _ in $(seq 1 50); do
   if (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then ready=1; break; fi
   if [ "$MACOS" = 1 ]; then kill -0 "$STUB_PID" 2>/dev/null || break; else vd_running "$STUB_OWNER" || break; fi
   sleep 0.2
- done
+done
 [ "$ready" = 1 ] || { log "FAIL: stub did not become ready"; exit 1; }
 log "stub up on 127.0.0.1:$PORT (pid $STUB_PID)"
 

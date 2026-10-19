@@ -4,7 +4,7 @@
 # tear everything down (no display server or app process may remain).
 #
 # Display route (scripts/virtual-display.sh): Xvfb when installed, otherwise weston headless plus a rootful
-# Xwayland, both already present on the mkh-pc pool host. Nothing is installed. Linux x86-64 and arm64
+# Xwayland, both already present on the runner pool host. Nothing is installed. Linux x86-64 and arm64
 # (tickets rice-ui-v1/02 and 23); Wayland-native rendering is out of scope.
 #
 # Environment:

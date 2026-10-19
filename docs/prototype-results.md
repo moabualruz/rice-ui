@@ -95,12 +95,12 @@ native controls (menu bar, multi-window) that a webview cannot supply.
 ## CI
 
 `.github/workflows/ci.yml` (self-hosted Linux pool): `ci` (build, typecheck, Biome with accessibility rules, vitest and jest with coverage floors, dash check), `catalog` (Storybook build and the axe Playwright
-specs, one retry), `desktop-linux` (Tauri binary). `.github/workflows/windows.yml` (manual `workflow_dispatch` on the hosted `windows-latest`, one 25 minute bounded job) was removed on 2026-10-13: GitHub-hosted runners are not used. Windows runs only through `windows-eval.yml` on a self-hosted runner labelled `windows-x64` (the evaluation VM on mkh-pc today, a bare-metal machine later); the run above stays as dated evidence. No macOS job: the moabualruz repositories use only
+specs, one retry), `desktop-linux` (Tauri binary). `.github/workflows/windows.yml` (manual `workflow_dispatch` on the hosted `windows-latest`, one 25 minute bounded job) was removed on 2026-10-13: GitHub-hosted runners are not used. Windows runs only through `windows-eval.yml` on a self-hosted runner labelled `windows-x64` (the evaluation VM on the pool host today, a bare-metal machine later); the run above stays as dated evidence. No macOS job: the moabualruz repositories use only
 `[self-hosted, linux, x64, generic]` (plus a hosted `macos-latest` in one disabled workflow), and the MacBook laptop runners are registered to the Cura-OS organization, so they do not serve this repository.
 
 ## Linux Tauri launch (ticket rice-ui-v1/02)
 
-Row DSK-linux-amd64, date 2026-10-12. Scope: **CI** (run 38236025337, job `desktop-linux-launch`, commit d9c37a4, runner slot `nvme-2` of the mkh-pc pool, success in 4 m 38 s) and **local on the pool host** (one by-hand run of the same scripts, used for the committed screenshot). Wayland-native rendering, Linux arm64 and the system tray are out of scope.
+Row DSK-linux-amd64, date 2026-10-12. Scope: **CI** (run 38236025337, job `desktop-linux-launch`, commit d9c37a4, runner slot `nvme-2` of the runner pool, success in 4 m 38 s) and **local on the pool host** (one by-hand run of the same scripts, used for the committed screenshot). Wayland-native rendering, Linux arm64 and the system tray are out of scope.
 
 Host check (read-only, recorded by the job and by hand; nothing installed on the shared host):
 
@@ -174,7 +174,7 @@ No native component was changed in this ticket (other work owns `packages/`); ea
 
 ## Windows WebView2 catalog and accessibility (ticket rice-ui-v1/03)
 
-Row DSK-windows-amd64, 2026-10-12, channel `windows-x64-eval` (Windows 11 Enterprise Evaluation 10.0.26300 build 26300 on the KVM VM on mkh-pc, runner `rice-win-eval-rice-ui`), no hosted runner. Workflow `.github/workflows/windows-eval.yml` (manual `workflow_dispatch`, bounded: one run is about 13 minutes, most of it `npm ci` and the Rust build).
+Row DSK-windows-amd64, 2026-10-12, channel `windows-x64-eval` (Windows 11 Enterprise Evaluation 10.0.26300 build 26300 on the KVM VM on the pool host, runner `rice-win-eval-rice-ui`), no hosted runner. Workflow `.github/workflows/windows-eval.yml` (manual `workflow_dispatch`, bounded: one run is about 13 minutes, most of it `npm ci` and the Rust build).
 
 | Item | Result |
 | --- | --- |

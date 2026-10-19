@@ -17,10 +17,11 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkFileList, extractJson, packEntries } from './pack-lib.mjs';
+import { checkFileList, extractJson, packEntries, redactRegistry } from './pack-lib.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const REGISTRY = 'http://100.77.52.131:8081/repository/npm-hosted/';
+// The publish target is the operator's: the private npm-hosted registry comes from the environment (a repository variable in CI), never from a tracked file.
+const REGISTRY = process.env.RICE_UI_PUBLISH_REGISTRY ?? '';
 const PACKAGES = ['tokens', 'core', 'web', 'native'].map((d) => ({ dir: `packages/${d}`, name: `@moabualruz/rice-ui-${d}` }));
 const flags = new Set(process.argv.slice(2));
 const failures = [];
@@ -59,7 +60,13 @@ if (packResult.size === 0) {
   process.exit(1);
 }
 const allow = JSON.parse(readFileSync(join(repo, 'scripts', 'pack-allowlist.json'), 'utf8'));
-const report = { generatedAt: new Date().toISOString(), node: process.version, npm: run('npm', ['--version']).stdout.trim(), registry: REGISTRY, packages: [] };
+const report = {
+  generatedAt: new Date().toISOString(),
+  node: process.version,
+  npm: run('npm', ['--version']).stdout.trim(),
+  registry: REGISTRY ? 'RICE_UI_PUBLISH_REGISTRY' : null,
+  packages: [],
+};
 
 for (const { name } of PACKAGES) {
   const entry = packResult.get(name);
@@ -89,6 +96,12 @@ for (const { name } of PACKAGES) {
     }
   };
   scan(dir);
+  try {
+    const manifest = JSON.parse(readFileSync(join(dir, 'package', 'package.json'), 'utf8'));
+    if (manifest.publishConfig && 'registry' in manifest.publishConfig) fail(`${name}: package.json carries publishConfig.registry; the publish target comes from the environment`);
+  } catch (error) {
+    fail(`${name}: could not read package/package.json from the tarball (${error.code ?? error.message})`);
+  }
   rmSync(dir, { recursive: true, force: true });
 
   const info = {
@@ -115,7 +128,11 @@ const repoNpmrc = readFileSync(join(repo, '.npmrc'), 'utf8');
 if (/_auth|:_authToken|_password/i.test(repoNpmrc.replace(/^#.*$/gm, ''))) fail('the repository .npmrc holds a credential key');
 const cleanEnv = { ...process.env };
 delete cleanEnv.RICE_UI_PUBLISH;
-for (const info of report.packages) {
+if (!REGISTRY) {
+  if (process.env.CI) fail('RICE_UI_PUBLISH_REGISTRY is unset: set the repository variable RICE_NPM_HOSTED_REGISTRY for the registry dry run');
+  else note('registry dry run skipped: set RICE_UI_PUBLISH_REGISTRY to the private npm-hosted registry to run it');
+}
+for (const info of REGISTRY ? report.packages : []) {
   const r = run('npm', ['publish', join(out, info.filename), '--dry-run', '--registry', REGISTRY], { env: cleanEnv });
   const text = `${r.stdout}\n${r.stderr}`;
   // Once the version is on the registry (first publish of 0.1.0, ticket rice-ui-v1/12) npm refuses even a dry run with a conflict. The
@@ -130,7 +147,7 @@ for (const info of report.packages) {
   if (!line?.includes(REGISTRY) || !/with tag latest/.test(line)) fail(`${info.name}: the dry run did not report the registry and tag (${line ?? 'no Publishing line'})`);
   if (!text.includes(`+ ${info.name}@${info.version}`)) fail(`${info.name}: the dry run did not print the intended name and version`);
   if (/(_authToken|npm_[A-Za-z0-9]{30,}|Bearer )/.test(text)) fail(`${info.name}: the dry run output contains a credential`);
-  info.dryRun = { exit: r.status, line: line?.replace(/^npm notice /, '') ?? null };
+  info.dryRun = { exit: r.status, line: redactRegistry(line?.replace(/^npm notice /, ''), REGISTRY) ?? null };
   note(`dry run ${info.name}@${info.version}: exit ${r.status}; ${info.dryRun.line}`);
 }
 

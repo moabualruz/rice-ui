@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import childProcess, { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import fs, { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import fs, { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { generateNativeConsumer, nativeConsumerInputs, validateNativeLock, verifyNativeConsumer } from './native-consumer.mjs';
 import { normalizeLock } from './portable-lock.mjs';
@@ -20,8 +20,19 @@ const sha = (bytes, algorithm = 'sha256') =>
     .update(bytes)
     .digest(algorithm === 'sha512' ? 'base64' : 'hex');
 
+// Every fixture directory (with its tarballs) is removed when the file finishes, so a persistent runner does not accumulate them.
+const scratch = [];
+after(() => {
+  for (const dir of scratch) rmSync(dir, { recursive: true, force: true });
+});
+const scratchDir = (prefix) => {
+  const dir = fs.realpathSync(mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), prefix)));
+  scratch.push(dir);
+  return dir;
+};
+
 function fixture(artifactVersion = currentVersion) {
-  const dir = fs.realpathSync(mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'rice-ui-native-consumer-')));
+  const dir = scratchDir('rice-ui-native-consumer-');
   for (const relative of ['templates/expo-app', ...PUBLISHED.map((entry) => entry.dir)]) {
     mkdirSync(join(dir, relative), { recursive: true });
     copyFileSync(join(root, relative, 'package.json'), join(dir, relative, 'package.json'));
@@ -67,7 +78,7 @@ function standalone() {
 }
 
 function consumerFixture(input = standalone()) {
-  const dir = fs.realpathSync(mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'rice-ui-relocated-consumer-')));
+  const dir = scratchDir('rice-ui-relocated-consumer-');
   const { pkg, lock, artifacts } = input;
   mkdirSync(join(dir, 'artifacts'));
   for (const artifact of artifacts) writeFileSync(join(dir, artifact.path), 'fixture');
@@ -185,8 +196,8 @@ test('portable adoption rejects unsafe replacement modes and host-bound config e
   for (const invalid of [
     config.replace('=npmjs', '=always'),
     config.replace('=npmjs', '=never'),
-    `${config}registry=http://100.77.52.131:8081/repository/npm-group/\n`,
-    `${config}@moabualruz:registry=http://100.77.52.131:8081/repository/npm-group/\n`,
+    `${config}registry=http://192.0.2.10:8081/repository/npm-group/\n`,
+    `${config}@moabualruz:registry=http://192.0.2.10:8081/repository/npm-group/\n`,
   ]) {
     writeFileSync(join(dir, '.npmrc'), invalid);
     save();
@@ -323,7 +334,7 @@ test('the native producer normalizer preserves file/git/intentional remote specs
   const lock = JSON.parse(readFileSync(new URL('./fixtures/native-consumer/registry-semantics.lock.json', import.meta.url), 'utf8'));
   const expected = structuredClone(lock);
   for (const path of ['node_modules/public-package', 'node_modules/alias', 'node_modules/@moabualruz/rice-ui-native/node_modules/nested-public']) {
-    expected.packages[path].resolved = expected.packages[path].resolved.replace(/^http:\/\/100\.77\.52\.131:8081\/repository\/npm-(group|hosted)\//, 'https://registry.npmjs.org/');
+    expected.packages[path].resolved = expected.packages[path].resolved.replace(/^http:\/\/[^/]+\/repository\/npm-(group|hosted)\//, 'https://registry.npmjs.org/');
   }
   assert.equal(normalizeLock(lock), 3);
   assert.deepEqual(lock, expected);
@@ -394,7 +405,7 @@ for (const [label, mutate, pattern] of [
   [
     'noncanonical public URL',
     (lock) => {
-      lock.packages['node_modules/react'].resolved = 'http://100.77.52.131:8081/repository/npm-group/react/-/react-19.2.3.tgz';
+      lock.packages['node_modules/react'].resolved = 'http://192.0.2.10:8081/repository/npm-group/react/-/react-19.2.3.tgz';
     },
     /noncanonical public/,
   ],

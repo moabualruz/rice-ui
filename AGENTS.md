@@ -48,7 +48,8 @@ Packages (npm workspaces, scope `@moabualruz`):
 - Packages never become a runtime service. They are libraries; products pin exact versions.
 - No proprietary CuraOS UI is copied here.
 - Never commit credentials. Nexus auth stays in the user-level `~/.npmrc` or the environment. The
-  repository `.npmrc` only maps `@moabualruz:registry` to the Nexus npm-hosted repository on mkh-pc.
+  repository `.npmrc` names no registry: the operator or runner environment selects it (`NPM_CONFIG_REGISTRY`), CI reads it from repository variables, and
+  no tracked file, tracked archive or packed manifest may carry a private address, hostname, vault path or home path (`npm run check:private-endpoints`).
   Nothing is published from this repository until a ticket authorizes it: packing, the guard, the consumer fixtures and the CI `pack` job (dry run only) are described in `docs/publishing.md`. The four packages are versioned in lockstep (`node scripts/set-version.mjs X.Y.Z --lock`); `@moabualruz/rice-ui-native` ships compiled `dist`, so build before running Metro or the playground.
 
 ## Component contract
@@ -121,6 +122,7 @@ npm run typecheck
 npx biome check
 npm run test:coverage     # vitest, 85 percent statements per file
 npm run build
+npm run check:private-endpoints   # after the build: it packs each package and scans the tarballs
 bash scripts/check-no-dashes.sh
 ```
 

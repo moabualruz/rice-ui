@@ -5,6 +5,8 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+- publishing: no package manifest names a registry. `publishConfig.registry` held the private overlay registry address, so every packed `package.json` carried it; it is removed from the four packages (their `publishConfig` keeps `access`), the publish target is supplied at publish time, and the supported route is `npm run publish:package -- <package>` (`scripts/publish-package.mjs`), which pins the registry and the scope mapping to the private npm-hosted registry; `scripts/publish-guard.mjs` refuses any other publish, npmjs and an unset registry included. 1.0.1 is not published yet, so this changes the 1.0.1 manifests and no version moves. Releases up to 1.0.0 (and the 0.4.0 and 0.5.0 tarballs products vendored) still carry the address.
+- tooling: `npm run check:private-endpoints` (part of the `ci` gate phase) scans tracked text files, tracked archive members and the packed tarballs for private endpoints; the registry address left the workflow, `pack-check`, the adoption fixture lock (a reserved placeholder host the adoption run replaces with the operator's registry), the docs and the tests.
 - tooling: the test and catalog toolchain follows Rice Observe: vitest and @vitest/coverage-v8 5.0.3, @testing-library/react 16.3.3 and Storybook 10.6.1, all exact pins (development dependencies only; no package API or runtime change). `npm run check:toolchain` keeps the pins, the lockfile and the peer ranges aligned. The Storybook recipe (`packages/web/.storybook/main.ts`) now sets `build.cssCodeSplit: false` so a product that copies it differs only in its `stories` glob; `node scripts/check-toolchain.mjs --recipe <product main.ts>` verifies that.
 
 ## 1.0.1

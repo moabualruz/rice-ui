@@ -48,11 +48,11 @@ test('a gauge names its value and level, clamped to 0 to 100, and draws no arc a
 test('a meter fills to its value and is named for assistive tech', () => {
   render(
     <>
-      <Meter value={71} label="mkh-pc Mem 71 percent, Watch" />
+      <Meter value={71} label="node-a Mem 71 percent, Watch" />
       <Meter value={-5} label="queue" flat />
     </>,
   );
-  expect(screen.getByRole('img', { name: 'mkh-pc Mem 71 percent, Watch' }).firstElementChild).toHaveStyle({ width: '71%' });
+  expect(screen.getByRole('img', { name: 'node-a Mem 71 percent, Watch' }).firstElementChild).toHaveStyle({ width: '71%' });
   expect(screen.getByRole('img', { name: 'queue' }).firstElementChild).toHaveStyle({ width: '0%' });
 });
 

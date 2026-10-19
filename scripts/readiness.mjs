@@ -13,6 +13,11 @@ export const GENERATED_INPUTS = [
   ['packages/web/src/manifest/components.json', 'npm run gen:manifest'],
 ];
 
+// The gate runs Rust tools from a rustup install even when the caller's PATH lacks it, so readiness looks in the same place.
+export function withCargoPath(env = process.env) {
+  return { ...env, PATH: `${join(env.HOME || homedir(), '.cargo', 'bin')}${delimiter}${env.PATH ?? ''}` };
+}
+
 function executable(command, env) {
   for (const directory of (env.PATH ?? '').split(delimiter).filter(Boolean)) {
     const candidate = resolve(directory, command);
@@ -90,7 +95,7 @@ export function checkReadiness(directory, env = process.env) {
   );
   for (const command of ['git', 'bash', 'cargo', 'rustc'])
     need(
-      executable(command, env),
+      executable(command, command === 'cargo' || command === 'rustc' ? withCargoPath(env) : env),
       `${command} executable unavailable`,
       command === 'cargo' || command === 'rustc' ? 'rustup toolchain install stable' : 'restore the native tool PATH and rerun npm run check:ready',
     );

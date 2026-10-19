@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { delimiter, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { GENERATED_INPUTS, LOCAL_TOOLS } from './readiness.mjs';
+import { GENERATED_INPUTS, LOCAL_TOOLS, withCargoPath } from './readiness.mjs';
 
 const repository = dirname(dirname(fileURLToPath(import.meta.url)));
 const script = join(repository, 'scripts/readiness.mjs');
@@ -87,6 +87,21 @@ function refused(result, fixture, expected) {
   assert.equal(`${result.stdout}${result.stderr}`.includes('private-output-must-not-leak'), false);
   assert.doesNotMatch(fixture.commands(), /npm (ci|install|run gate)|nested-gate/);
 }
+
+test('readiness finds cargo and rustc in ~/.cargo/bin as the gate does, and still refuses when they are nowhere', fixtureOnly, (t) => {
+  const owned = fixture(t);
+  const home = join(owned.base, 'home');
+  const cargoBin = join(home, '.cargo', 'bin');
+  mkdirSync(cargoBin, { recursive: true });
+  for (const command of ['cargo', 'rustc']) renameSync(join(owned.bin, command), join(cargoBin, command));
+  const result = owned.run({ HOME: home });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /readiness: ready/);
+  const nowhere = owned.run({ HOME: join(owned.base, 'empty-home') });
+  assert.equal(nowhere.status, 1);
+  assert.match(nowhere.stderr, /cargo executable unavailable/);
+});
 
 test('readiness accepts an owned private checkout using only readonly native probes', fixtureOnly, (t) => {
   const owned = fixture(t);
@@ -177,4 +192,9 @@ test('pre-push runs readiness first, stops on failure, and preserves the canonic
   assert.equal(commands.indexOf('npm --version') < commands.indexOf('npm run gate'), true);
   assert.match(commands, /npm run gate/);
   assert.doesNotMatch(commands, /npm (ci|install)|nested-gate/);
+});
+
+test('an empty HOME falls back to the user home, never to a relative .cargo/bin entry', () => {
+  const path = withCargoPath({ HOME: '', PATH: '/usr/bin' }).PATH;
+  assert.equal(path.startsWith(`${join(homedir(), '.cargo', 'bin')}${delimiter}`), true);
 });

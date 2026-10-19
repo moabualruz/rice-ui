@@ -21,7 +21,7 @@ describe('parseSecretRef against the contract normalizer fixtures', () => {
 
 describe('parseSecretRef', () => {
   test.each([
-    ['openbao://kv/homelab/forge#token', 'openbao'],
+    ['openbao://kv/example/forge#token', 'openbao'],
     ['openbao://kv/a/b/c#field.name-1', 'openbao'],
     ['env:RICE_REVIEW_TOKEN', 'env'],
     ['env:_PRIVATE', 'env'],

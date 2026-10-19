@@ -1,21 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import * as React from 'react';
-import * as ts from 'typescript';
 import { afterEach, expect, test, vi } from 'vitest';
-import { createProductClient } from './client';
-import { subscribe } from './sse';
-
-const source = readFileSync(`${process.cwd()}/../../fixtures/adoption/shared/useItems.ts`, 'utf8');
-const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-const fixtureExports: { useItems?: (baseUrl: string, fetch?: typeof globalThis.fetch) => { rows: unknown[]; live: string; error: string } } = {};
-new Function('require', 'exports', compiled)((name: string) => {
-  if (name === 'react') return React;
-  if (name === '@moabualruz/rice-ui-core') return { createProductClient, subscribe };
-  throw new Error(`unexpected fixture dependency: ${name}`);
-}, fixtureExports);
-const useItems = fixtureExports.useItems;
-if (!useItems) throw new Error('actual fixture hook missing');
+import { useItems } from '../test/adoptionUseItems';
 
 const timeout = Number(process.env.RICE_UI_TEST_TIMEOUT_MS) || 30_000;
 const until = (assertion: () => void) => waitFor(assertion, { timeout });

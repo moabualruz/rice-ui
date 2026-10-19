@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { homedir } from 'node:os';
-import { delimiter, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withCargoPath } from './readiness.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const seed = '599cb92babf740259d41b4fb4727b07c1fbee031...HEAD';
@@ -24,6 +24,7 @@ export const phases = {
     ['npm', ['run', 'check:boundaries']],
     ['node', ['scripts/portable-lock.mjs', '--check', 'package-lock.json']],
     ['npm', ['run', 'build']],
+    ['npm', ['run', 'check:private-endpoints']],
     ['npm', ['run', 'typecheck']],
     ['npm', ['exec', '--', 'biome', 'check']],
     ['npm', ['run', 'test:coverage']],
@@ -73,8 +74,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const selected = args.length ? phases[args[1]] : [...phases.ci, ...phases.pack];
   const env = {
-    ...process.env,
-    PATH: `${join(homedir(), '.cargo', 'bin')}${delimiter}${process.env.PATH ?? ''}`,
+    ...withCargoPath(process.env),
     RICE_UI_CSP_PROOF_DIR: process.env.RICE_UI_CSP_PROOF_DIR ?? join(root, `.csp-proof-${Date.now()}-${process.pid}`),
   };
   process.exitCode = runGate(selected, { env });

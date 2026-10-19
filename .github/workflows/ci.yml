@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 env:
-  NPM_CONFIG_REGISTRY: http://100.77.52.131:8081/repository/npm-group/
+  NPM_CONFIG_REGISTRY: ${{ vars.RICE_NPM_GROUP_REGISTRY }}
+  RICE_UI_PUBLISH_REGISTRY: ${{ vars.RICE_NPM_HOSTED_REGISTRY }}
 
 # One run per ref: a newer push cancels the run it supersedes (the pool host is shared and saturated).
 concurrency:

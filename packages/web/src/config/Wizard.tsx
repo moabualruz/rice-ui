@@ -92,6 +92,12 @@ export function Wizard({
     return () => window.removeEventListener('beforeunload', guard);
   }, [wizard.confirmLeave]);
 
+  // Like the native wizard: no editing and no Next/Finish until the saved draft has loaded, so an edit cannot race the restore.
+  if (wizard.loadingDraft) {
+    // biome-ignore lint/a11y/useSemanticElements: the group keeps the wizard's accessible name while it loads
+    return <div role="group" aria-label={rest['aria-label']} aria-busy="true" {...stylex.props(c.root)} />;
+  }
+
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own border, padding and legend layout
     <div role="group" aria-label={rest['aria-label']} {...stylex.props(c.root)}>
