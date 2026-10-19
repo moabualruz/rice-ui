@@ -100,6 +100,7 @@ test('a draft is saved as the person goes and resumes at the step with the value
   const user = userEvent.setup();
   const storage = memory();
   const first = wizard({ draft: createDraftStore('d', storage) });
+  await screen.findByRole('button', { name: /^(Next|Finish)$/ });
   await next(user);
   const days = screen.getByRole('textbox', { name: 'Report retention (days)' });
   await user.clear(days);
@@ -141,6 +142,7 @@ test('a raw credential typed into the secret field never reaches the draft', asy
   const user = userEvent.setup();
   const storage = memory();
   wizard({ draft: createDraftStore('d', storage) });
+  await screen.findByRole('button', { name: /^(Next|Finish)$/ });
   await user.click(stepButton('Server'));
   for (let i = 0; i < 3; i++) await next(user);
   await user.type(screen.getByRole('textbox', { name: /Forge API token reference/ }), canary);
@@ -212,4 +214,21 @@ test('axe finds no violations on a step, on the review and with the leave dialog
   await user.click(screen.getByRole('button', { name: 'Finish' }));
   await screen.findByRole('region', { name: 'Review' });
   expect(await a11yViolations()).toEqual([]);
+});
+
+test('while the saved draft loads the wizard shows no fields or Next/Finish, so an edit cannot race the restore', async () => {
+  let release: (value: string | null) => void = () => {};
+  const slow: DraftStorage = {
+    getItem: () => new Promise<string | null>((resolve) => (release = resolve)),
+    setItem: () => {},
+    removeItem: () => {},
+  };
+  wizard({ draft: createDraftStore('d', slow) });
+  expect(screen.getByRole('group', { name: 'Setup' })).toHaveAttribute('aria-busy', 'true');
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^(Next|Finish)$/ })).not.toBeInTheDocument();
+  await act(async () => release(null));
+  expect(await screen.findByRole('textbox', { name: 'Listen address' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^(Next|Finish)$/ })).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: 'Setup' })).not.toHaveAttribute('aria-busy');
 });

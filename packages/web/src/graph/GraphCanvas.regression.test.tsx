@@ -72,3 +72,26 @@ test('GraphCanvas current-model selection reconciles across an empty graph repla
   key('Enter');
   expect(onSelect).toHaveBeenCalledExactlyOnceWith('replacement');
 });
+
+test('GraphCanvas parallel identical connections each take their own turn in the sibling order', () => {
+  const parallel = [
+    { from: 'a', to: 'b', label: 'AB' },
+    { from: 'a', to: 'b', label: 'AB' },
+    { from: 'a', to: 'b', label: 'AB' },
+  ];
+  render(<GraphCanvas label="Functional graph" nodes={nodes} edges={parallel} labels={{ none: 'NONE', edge: () => 'EDGE' }} />);
+  key('ArrowRight');
+  expect(screen.getByText('EDGE')).toBeTruthy();
+  for (const step of ['ArrowDown', 'ArrowDown']) {
+    key(step);
+    expect(screen.queryByText('NONE'), `${step} reaches the next parallel connection`).toBeNull();
+  }
+  key('ArrowDown');
+  expect(screen.getByText('NONE')).toBeTruthy();
+  for (const step of ['ArrowUp', 'ArrowUp']) {
+    key(step);
+    expect(screen.queryByText('NONE'), `${step} reaches the previous parallel connection`).toBeNull();
+  }
+  key('ArrowUp');
+  expect(screen.getByText('NONE')).toBeTruthy();
+});

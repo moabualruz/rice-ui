@@ -126,6 +126,16 @@ export type GraphCanvasProps = {
 
 type Active = { kind: 'node'; id: string } | { kind: 'edge'; key: string };
 const connectionKey = (edge: GraphEdge) => JSON.stringify([edge.from, edge.to, edge.label ?? null]);
+// Identical parallel connections have no id, so the occurrence ordinal keeps each one addressable; the first occurrence keeps the plain key.
+const connectionKeys = (edges: readonly GraphEdge[]) => {
+  const seen = new Map<string, number>();
+  return edges.map((edge) => {
+    const base = connectionKey(edge);
+    const occurrence = seen.get(base) ?? 0;
+    seen.set(base, occurrence + 1);
+    return occurrence === 0 ? base : `${base}#${occurrence}`;
+  });
+};
 const keyOf = (a: Active, edgeIndex: ReadonlyMap<string, number>) => (a.kind === 'node' ? `n:${a.id}` : `e:${edgeIndex.get(a.key) ?? -1}`);
 
 function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480, maxNodes = 5000, labels }: GraphCanvasProps) {
@@ -148,7 +158,9 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
   }, []);
 
   // Logical connection identity survives changes to the current rendering order.
-  const edgeIndex = useMemo(() => new Map(model.edges.map((edge, index) => [connectionKey(edge), index])), [model]);
+  const edgeKeys = useMemo(() => connectionKeys(model.edges), [model]);
+  const edgeKeyOf = useMemo(() => new Map(model.edges.map((edge, index) => [edge, edgeKeys[index] as string])), [model, edgeKeys]);
+  const edgeIndex = useMemo(() => new Map(edgeKeys.map((key, index) => [key, index])), [edgeKeys]);
   const edgeFor = useCallback(
     (key: string) => {
       const index = edgeIndex.get(key);
@@ -277,11 +289,11 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
       }
       if (key === 'ArrowRight') {
         const edge = model.outgoing.get(active.id)?.[0];
-        return go(edge ? { kind: 'edge', key: connectionKey(edge) } : undefined, `${nameOf(active.id)}: ${l.none}`);
+        return go(edge ? { kind: 'edge', key: edgeKeyOf.get(edge) as string } : undefined, `${nameOf(active.id)}: ${l.none}`);
       }
       if (key === 'ArrowLeft') {
         const edge = model.incoming.get(active.id)?.[0];
-        return go(edge ? { kind: 'edge', key: connectionKey(edge) } : undefined, `${nameOf(active.id)}: ${l.none}`);
+        return go(edge ? { kind: 'edge', key: edgeKeyOf.get(edge) as string } : undefined, `${nameOf(active.id)}: ${l.none}`);
       }
       const sibling = neighbor(model, active.id, key === 'ArrowDown' ? 'sibling-next' : 'sibling-previous');
       return go(sibling ? { kind: 'node', id: sibling } : undefined, none);
@@ -294,7 +306,7 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
     const siblings = model.outgoing.get(edge.from) ?? [];
     const at = siblings.indexOf(edge);
     const other = siblings[key === 'ArrowDown' ? at + 1 : at - 1];
-    return go(other ? { kind: 'edge', key: connectionKey(other) } : undefined, none);
+    return go(other ? { kind: 'edge', key: edgeKeyOf.get(other) as string } : undefined, none);
   };
 
   if (model.nodes.length === 0)
@@ -337,7 +349,8 @@ function Inner({ label, nodes, edges, layout, selectedId, onSelect, height = 480
           if (key.startsWith('n:') && model.byId.has(key.slice(2))) setActive({ kind: 'node', id: key.slice(2) });
           else if (key.startsWith('e:')) {
             const edge = model.edges[Number(key.slice(2))];
-            if (edge) setActive({ kind: 'edge', key: connectionKey(edge) });
+            const edgeKey = edgeKeys[Number(key.slice(2))];
+            if (edge && edgeKey !== undefined) setActive({ kind: 'edge', key: edgeKey });
           }
         }}
         onBlur={(e) => {
