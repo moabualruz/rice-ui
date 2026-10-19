@@ -15,7 +15,17 @@ import { extractJson, globToRegExp, packEntries } from './pack-lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ARCHIVE = /\.(?:tgz|tar\.gz|tar|zip)$/i;
-const CIDR = /(?<![0-9.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}\/(?:[0-9]|[12][0-9]|3[0-2])(?![0-9/])/g;
+const CIDR = /(?<![0-9.])([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\/([0-9]|[12][0-9]|3[0-2])(?![0-9/])/g;
+
+// A network prefix is not an endpoint, a host is: only an address with no host bits under a prefix of /30 or shorter is blanked, so a /31, a /32 or
+// an address with host bits under any prefix (an ACL or firewall entry for one machine) still reaches the rules.
+function networkPrefixOnly(match, a, b, c, d, bits) {
+  const octets = [a, b, c, d].map(Number);
+  const length = Number(bits);
+  if (octets.some((octet) => octet > 255) || length > 30) return match;
+  const address = octets.reduce((total, octet) => total * 256 + octet, 0);
+  return address % 2 ** (32 - length) === 0 ? ' ' : match;
+}
 const MAX_DEPTH = 3;
 
 export function loadRules(text) {
@@ -37,7 +47,7 @@ export function loadRules(text) {
 export function scanText(text, rules) {
   const found = [];
   text.split('\n').forEach((line, index) => {
-    const bare = line.replace(CIDR, ' ');
+    const bare = line.replace(CIDR, networkPrefixOnly);
     for (const { label, re } of rules) if (re.test(bare)) found.push({ label, line: index + 1, text: bare.trim().slice(0, 140) });
   });
   return found;

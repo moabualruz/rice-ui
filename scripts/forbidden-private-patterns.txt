@@ -5,8 +5,9 @@
 #                                  `npm pack` makes for each publishable package
 #   exempt<TAB>glob<TAB>reason     a path the rules do not apply to (glob: * within a segment, ** across segments)
 #
-# CIDR literals (an address, a slash and a prefix length of one or two digits, not followed by another digit or slash) are removed
-# from a line before the rules run: 100.64.0.0/10 is the public carrier-grade range of RFC 6598 and a prefix is not an endpoint.
+# A network prefix (an address with no host bits, a slash and a prefix length of 30 or less, not followed by another digit or slash) is
+# removed from a line before the rules run: 100.64.0.0/10 is the public carrier-grade range of RFC 6598 and a prefix is not an endpoint.
+# An address with host bits under any prefix, and any /31 or /32, names a machine and is matched.
 # An address followed by a URL path (http://ADDRESS/repository/...) is not a CIDR literal and is matched. The documentation ranges
 # 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24 are outside every rule, so tests use them for synthetic addresses.
 # A deployment that needs a private address reads it from a repository variable or secret by name, never from a literal in the tree.
