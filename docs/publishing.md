@@ -103,12 +103,13 @@ extensionless relative imports (unresolvable under `node16`), now written with e
 ## The publish target
 
 A private address does not belong in a published artifact or in the tree, so neither `publishConfig` nor any tracked file names the registry.
-The operator supplies it when publishing, with `--registry <private npm-hosted registry>` or `NPM_CONFIG_REGISTRY` (and `--@moabualruz:registry` the
-same way when the user npmrc maps the scope to the group, because npm sends a scoped package to the scope mapping first), and CI reads it from the
-repository variables `RICE_NPM_GROUP_REGISTRY` (installs, becomes `NPM_CONFIG_REGISTRY`) and `RICE_NPM_HOSTED_REGISTRY` (the `pack-check`
-dry run, becomes `RICE_UI_PUBLISH_REGISTRY`). `scripts/publish-guard.mjs` asks npm for the registry that will receive the package (the scope
-mapping first, else the default) and allows only the private npm-hosted repository, and exactly `RICE_UI_PUBLISH_REGISTRY` when that is set: npmjs, an unset registry,
-the group and any other registry are refused, so dropping `publishConfig.registry` cannot send a private package elsewhere. `scripts/pack-check.mjs` fails when a packed manifest carries
+The operator supplies it when publishing, as `RICE_UI_PUBLISH_REGISTRY` (the private npm-hosted registry), through `npm run publish:package -- <tokens|core|web|native> [--dry-run]`
+(`scripts/publish-package.mjs`). That wrapper takes no npm flags and pins both `--registry` and `--@moabualruz:registry` to that registry itself, because npm
+sends a scoped package to the scope mapping before any other setting and hands a lifecycle script neither that flag nor `NPM_CONFIG_REGISTRY`: nothing the
+ambient npmrc, environment or an extra flag says can redirect it. CI reads the registries from the repository variables `RICE_NPM_GROUP_REGISTRY` (installs,
+becomes `NPM_CONFIG_REGISTRY`) and `RICE_NPM_HOSTED_REGISTRY` (the `pack-check` dry run, becomes `RICE_UI_PUBLISH_REGISTRY`). `scripts/publish-target.mjs` is the one
+rule for a target: the private npm-hosted repository only, never npmjs, an unset registry, the group, or a URL with credentials, a query or a fragment.
+`scripts/pack-check.mjs` fails when a packed manifest carries
 `publishConfig.registry`. The group registry is never a publish target.
 
 `npm run check:private-endpoints` (`scripts/check-private-endpoints.mjs`, in the `ci` gate phase after the build) fails on a tailnet or overlay
@@ -121,8 +122,10 @@ file, in a tracked and a nested archive and in a packed tarball, and keep the bo
 
 `"private": true` made npm refuse to publish at all, so ticket 12 could not lift it for its one authorized publish. Each
 package now runs `scripts/publish-guard.mjs` as `prepublishOnly`: `npm publish` from a package directory fails unless
-`RICE_UI_PUBLISH=1` is set (any other value fails too). Tested against real `npm publish --dry-run` runs
-(`scripts/publish-guard.test.mjs`). Publishing a tarball does not run lifecycle scripts, so the guard is a fence for the
+`RICE_UI_PUBLISH=1` is set (any other value fails too) and the publish was started by `scripts/publish-package.mjs`, which hands the guard the registry
+it pinned (`RICE_UI_PUBLISH_TARGET`); a raw `npm publish` is refused, because a guard inside npm cannot see a `--@scope:registry` flag. Someone who forges
+the target variable and the flags by hand is outside what a client-side fence can stop. Tested against real `npm publish --dry-run` runs, including hostile ambient
+registry settings that must not change where the wrapper publishes (`scripts/publish-guard.test.mjs`). Publishing a tarball does not run lifecycle scripts, so the guard is a fence for the
 directory flow and the pack script's dry run is the only publish command in CI (`scripts/pack-policy.test.mjs` fails on a
 non-dry-run `npm publish` in the `pack` job, an Actions artifact upload there, a credential variable, or any
 provenance flag, provenance setting, OIDC token permission or attestation action anywhere in a tracked file; the exact patterns are in the test).
