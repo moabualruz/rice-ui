@@ -103,16 +103,18 @@ extensionless relative imports (unresolvable under `node16`), now written with e
 ## The publish target
 
 A private address does not belong in a published artifact or in the tree, so neither `publishConfig` nor any tracked file names the registry.
-The operator supplies it when publishing, with `--registry <private npm-hosted registry>` or `NPM_CONFIG_REGISTRY`, and CI reads it from the
+The operator supplies it when publishing, with `--registry <private npm-hosted registry>` or `NPM_CONFIG_REGISTRY` (and `--@moabualruz:registry` the
+same way when the user npmrc maps the scope to the group, because npm sends a scoped package to the scope mapping first), and CI reads it from the
 repository variables `RICE_NPM_GROUP_REGISTRY` (installs, becomes `NPM_CONFIG_REGISTRY`) and `RICE_NPM_HOSTED_REGISTRY` (the `pack-check`
-dry run, becomes `RICE_UI_PUBLISH_REGISTRY`). `scripts/publish-guard.mjs` refuses a publish whose registry is npmjs or unset, so dropping
-`publishConfig.registry` cannot send a private package to the public registry. `scripts/pack-check.mjs` fails when a packed manifest carries
+dry run, becomes `RICE_UI_PUBLISH_REGISTRY`). `scripts/publish-guard.mjs` asks npm for the registry that will receive the package (the scope
+mapping first, else the default) and allows only the private npm-hosted repository, and exactly `RICE_UI_PUBLISH_REGISTRY` when that is set: npmjs, an unset registry,
+the group and any other registry are refused, so dropping `publishConfig.registry` cannot send a private package elsewhere. `scripts/pack-check.mjs` fails when a packed manifest carries
 `publishConfig.registry`. The group registry is never a publish target.
 
 `npm run check:private-endpoints` (`scripts/check-private-endpoints.mjs`, in the `ci` gate phase after the build) fails on a tailnet or overlay
 address, a homelab hostname, a vault path or an owner home path in a tracked text file, in the members of any tracked archive, and in the
 tarball `npm pack` makes for each publishable package. The rules and the few exempt paths, each with its reason, are
-`scripts/forbidden-private-patterns.txt`; CIDR literals and the documentation ranges are exempt. Its tests plant each pattern in a tracked
+`scripts/forbidden-private-patterns.txt`; network prefixes with no host bits (such as the carrier-grade range) and the documentation ranges are exempt, an address with host bits or a /32 is not. Its tests plant each pattern in a tracked
 file, in a tracked and a nested archive and in a packed tarball, and keep the boundaries quiet (`scripts/check-private-endpoints.test.mjs`).
 
 ## The accidental-publish guard
