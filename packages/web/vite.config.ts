@@ -1,7 +1,7 @@
 import stylex from '@stylexjs/unplugin';
 import react from '@vitejs/plugin-react';
 import { configDefaults, coverageConfigDefaults, defineConfig } from 'vitest/config';
-import { testTimeouts } from '../../scripts/test-timeouts';
+import { testTimeouts } from '../../scripts/test-timeouts.ts';
 
 const stylexPlugin = stylex.vite({
   useCSSLayers: true,

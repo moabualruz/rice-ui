@@ -91,6 +91,23 @@ Expo SDK bump procedure:
    `PLUGIN_STILL_NEEDED`). On `PLUGIN_REMOVABLE` delete the plugin and its `app.json` entry in the same change.
    `PROBE_KEEP_PLUGIN=1` is the positive control: it keeps the plugin and must print `PLUGIN_REMOVABLE`.
 
+## Toolchain pins
+
+rice-ui tests with the toolchain the products that consume it use (first Rice Observe, whose `web/` package.json and lock
+resolve these exact versions): vitest and @vitest/coverage-v8 5.0.3 (the coverage provider's peer is exactly the vitest
+version), @testing-library/react 16.3.3, and Storybook 10.6.1 (`storybook`, `@storybook/react-vite`, `@storybook/addon-a11y`).
+They are exact pins in every workspace, never ranges. `npm run check:toolchain` (`scripts/check-toolchain.mjs`, Node, no
+dependencies; CI `ci` job, before the build) fails when a workspace declares any of them with another spec, the lockfile
+resolves another copy, the locked vite or vitest breaks a peer range, or the Storybook recipe lost an invariant.
+
+The Storybook recipe is `packages/web/.storybook/main.ts`. A product copies it and changes only the `stories` glob (kept on
+one line); `node scripts/check-toolchain.mjs --recipe <product .storybook/main.ts>` prints every other difference
+(whole-line comments are ignored). The recipe sets `build.cssCodeSplit: false`: with code splitting the shared atomic
+StyleX rules land in one story's chunk and the other stories render unstyled.
+
+Bump procedure: change `TOOLCHAIN` in `scripts/check-toolchain.mjs` together with the products, update the exact specs in
+`packages/*/package.json`, run `npm install`, then `npm run check:toolchain`, `npm run test:coverage` and the catalog build.
+
 ## Delivery checks
 
 Run before a push (CI runs the same on a self-hosted runner, Node 24):
@@ -98,6 +115,7 @@ Run before a push (CI runs the same on a self-hosted runner, Node 24):
 ```
 npm ci
 npm run check:pins
+npm run check:toolchain
 npm run test:scripts
 npm run typecheck
 npx biome check
@@ -105,5 +123,11 @@ npm run test:coverage     # vitest, 85 percent statements per file
 npm run build
 bash scripts/check-no-dashes.sh
 ```
+
+`npm run check:ready` (`scripts/readiness.mjs`) proves the checkout can run the gate: NVM Node and the pinned npm, `git`, `bash`, `cargo` and
+`rustc` on PATH, active committed hooks, generated inputs present. The committed `.githooks/pre-push` runs it and then the full
+`npm run gate` (the `ci` and `pack` phases, including `npm ci`, the isolated consumer fixtures and the Tauri build), so a push takes
+several minutes; run the push as a job you watch, and do not run other npm commands in the checkout while it runs, because
+the gate reinstalls `node_modules`.
 
 Biome runs the accessibility lint group; do not disable a rule without a comment that says why.

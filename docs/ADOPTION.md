@@ -224,7 +224,8 @@ that is not the all-local `default-src 'self'` proof.
 ## 5. Copy the accessibility pipeline, including the failing control
 
 [Accessibility gate](accessibility-gate.md) is the detailed ticket-10 recipe. Copy the maintained
-Storybook/Vite integration, token preview decorator, `packages/web/e2e/catalog.ts`, specs, static
+Storybook/Vite integration (`packages/web/.storybook/main.ts`, changing only its `stories` glob; verify with
+`node scripts/check-toolchain.mjs --recipe <main.ts>`), token preview decorator, `packages/web/e2e/catalog.ts`, specs, static
 server and Playwright config into the product's owned harness. Pin the harness versions and read
 actual CI selection/configuration rather than copying historical shard counts from a report.
 

@@ -28,6 +28,7 @@
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:lock": "node scripts/portable-lock.mjs --check package-lock.json",
     "check:pins": "node scripts/check-pins.mjs",
+    "check:toolchain": "node scripts/check-toolchain.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "probe:uiscene": "bash scripts/probe-uiscene.sh",
     "gen:manifest": "node scripts/manifest.mjs gen",
