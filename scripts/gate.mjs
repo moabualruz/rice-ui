@@ -14,6 +14,7 @@ export const phases = {
     ['npm', ['ci']],
     ['bash', ['scripts/check-no-dashes.sh', seed]],
     ['npm', ['run', 'check:pins']],
+    ['npm', ['run', 'check:toolchain']],
     ['npm', ['run', 'test:scripts']],
     ['npm', ['run', 'check:manifest']],
     ['npm', ['run', 'check:competitive']],

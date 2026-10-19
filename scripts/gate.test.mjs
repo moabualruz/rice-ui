@@ -13,6 +13,7 @@ test('canonical CI order builds before dependent checks and retains all native s
     'npm ci',
     'bash scripts/check-no-dashes.sh 599cb92babf740259d41b4fb4727b07c1fbee031...HEAD',
     'npm run check:pins',
+    'npm run check:toolchain',
     'npm run test:scripts',
     'npm run check:manifest',
     'npm run check:competitive',

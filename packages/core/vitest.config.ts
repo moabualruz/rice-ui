@@ -1,5 +1,5 @@
 import { coverageConfigDefaults, defineConfig } from 'vitest/config';
-import { testTimeouts } from '../../scripts/test-timeouts';
+import { testTimeouts } from '../../scripts/test-timeouts.ts';
 
 export default defineConfig({
   test: {
