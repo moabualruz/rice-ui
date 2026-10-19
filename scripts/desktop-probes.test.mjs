@@ -78,6 +78,8 @@ printf '{"role":"producer","pid":%s,"birth":"%s"}\\n' "$$" "$birth" > "$WORK/pro
 mkdir "$root/port-owner"
 node -e "$4" "$root/port-owner/value"
 export PORT=$(cat "$root/port-owner/value")
+# A reused WORK may still hold the previous run's wait FIFO.
+if [ "$FIXTURE_MODE" = mac-stale-fifo ]; then mkfifo "$WORK/cleanup-wait"; fi
 if [ "$FIXTURE_MODE" = mac-original-failure ]; then
   exec bash -c '. "$1"; exit 73' probe-original-failure "$root/scripts/$2"
 fi
@@ -169,7 +171,7 @@ for (const name of ['desktop-probe.sh', 'desktop-auth-probe.sh']) {
   }
 }
 
-for (const mode of ['mac-term-delayed', 'mac-term-ignored', 'mac-original-failure', 'mac-cleanup-failure', 'success']) {
+for (const mode of ['mac-term-delayed', 'mac-term-ignored', 'mac-stale-fifo', 'mac-original-failure', 'mac-cleanup-failure', 'success']) {
   test(`desktop-probe.sh: MACOS=1 ${mode} bounds owned child shutdown`, { skip: process.platform === 'win32' }, async (t) => {
     const { result, absence, appStarted, termReceived, proof } = await probeFixture('desktop-probe.sh', mode, true);
     t.diagnostic(JSON.stringify(proof));
