@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { delimiter, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { GENERATED_INPUTS, LOCAL_TOOLS } from './readiness.mjs';
+import { GENERATED_INPUTS, LOCAL_TOOLS, withCargoPath } from './readiness.mjs';
 
 const repository = dirname(dirname(fileURLToPath(import.meta.url)));
 const script = join(repository, 'scripts/readiness.mjs');
@@ -192,4 +192,9 @@ test('pre-push runs readiness first, stops on failure, and preserves the canonic
   assert.equal(commands.indexOf('npm --version') < commands.indexOf('npm run gate'), true);
   assert.match(commands, /npm run gate/);
   assert.doesNotMatch(commands, /npm (ci|install)|nested-gate/);
+});
+
+test('an empty HOME falls back to the user home, never to a relative .cargo/bin entry', () => {
+  const path = withCargoPath({ HOME: '', PATH: '/usr/bin' }).PATH;
+  assert.equal(path.startsWith(`${join(homedir(), '.cargo', 'bin')}${delimiter}`), true);
 });

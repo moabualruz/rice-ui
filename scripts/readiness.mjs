@@ -15,7 +15,7 @@ export const GENERATED_INPUTS = [
 
 // The gate runs Rust tools from a rustup install even when the caller's PATH lacks it, so readiness looks in the same place.
 export function withCargoPath(env = process.env) {
-  return { ...env, PATH: `${join(env.HOME ?? homedir(), '.cargo', 'bin')}${delimiter}${env.PATH ?? ''}` };
+  return { ...env, PATH: `${join(env.HOME || homedir(), '.cargo', 'bin')}${delimiter}${env.PATH ?? ''}` };
 }
 
 function executable(command, env) {
