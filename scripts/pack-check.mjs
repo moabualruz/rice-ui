@@ -17,7 +17,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkFileList, extractJson, packEntries } from './pack-lib.mjs';
+import { checkFileList, extractJson, packEntries, redactRegistry } from './pack-lib.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // The publish target is the operator's: the private npm-hosted registry comes from the environment (a repository variable in CI), never from a tracked file.
@@ -147,7 +147,7 @@ for (const info of REGISTRY ? report.packages : []) {
   if (!line?.includes(REGISTRY) || !/with tag latest/.test(line)) fail(`${info.name}: the dry run did not report the registry and tag (${line ?? 'no Publishing line'})`);
   if (!text.includes(`+ ${info.name}@${info.version}`)) fail(`${info.name}: the dry run did not print the intended name and version`);
   if (/(_authToken|npm_[A-Za-z0-9]{30,}|Bearer )/.test(text)) fail(`${info.name}: the dry run output contains a credential`);
-  info.dryRun = { exit: r.status, line: line?.replace(/^npm notice /, '') ?? null };
+  info.dryRun = { exit: r.status, line: redactRegistry(line?.replace(/^npm notice /, ''), REGISTRY) ?? null };
   note(`dry run ${info.name}@${info.version}: exit ${r.status}; ${info.dryRun.line}`);
 }
 

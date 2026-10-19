@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { checkFileList, consumerInstallArgs, globToRegExp } from './pack-lib.mjs';
+import { checkFileList, consumerInstallArgs, globToRegExp, redactRegistry } from './pack-lib.mjs';
 
 const allow = JSON.parse(readFileSync(new URL('./pack-allowlist.json', import.meta.url), 'utf8'));
 const web = allow['@moabualruz/rice-ui-web'];
@@ -86,4 +86,12 @@ test('consumer installs pass the host-replacement mode on the command line, so a
   assert.deepEqual(consumerInstallArgs(), ['--replace-registry-host=npmjs']);
   const registry = 'http://192.0.2.10:8081/repository/npm-group/';
   assert.deepEqual(consumerInstallArgs(registry), ['--replace-registry-host=always', `--registry=${registry}`, `--@moabualruz:registry=${registry}`]);
+});
+
+test('a registry address is redacted, whole URL and bare host, from text that travels with the tarballs', () => {
+  const registry = 'http://192.0.2.10:8081/repository/npm-hosted/';
+  const line = `Publishing to ${registry} with tag latest (dry-run); mirror 192.0.2.10:8081 ok`;
+  assert.equal(redactRegistry(line, registry), 'Publishing to <RICE_UI_PUBLISH_REGISTRY> with tag latest (dry-run); mirror <RICE_UI_PUBLISH_REGISTRY> ok');
+  assert.equal(redactRegistry(line, ''), line);
+  assert.equal(redactRegistry(null, registry), null);
 });
