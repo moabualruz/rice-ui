@@ -53,6 +53,28 @@ test('CI calls the canonical phases instead of maintaining duplicate fast/pack s
   assert.doesNotMatch(pack, /run: node scripts\/(?:pack-check|fixtures)\.mjs/);
 });
 
+test('engine cache wiring retains every native install, audit and browser shard', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const engines = workflow.slice(workflow.indexOf('\n  engines:'), workflow.indexOf('\n  desktop-linux:'));
+  assert.equal((engines.match(/engine: firefox/g) ?? []).length, 5);
+  assert.equal((engines.match(/engine: webkit/g) ?? []).length, 5);
+  assert.equal((engines.match(/\bnpm ci\b/g) ?? []).length, 1);
+  assert.match(engines, /max-parallel: 2/);
+  assert.match(engines, /fail-fast: false/);
+  assert.match(engines, /node scripts\/npm-download-cache\.mjs prepare/);
+  assert.equal((engines.match(/node scripts\/npm-download-cache\.mjs check/g) ?? []).length, 2);
+  assert.equal((engines.match(/path: \$\{\{ steps\.npm-cache\.outputs\.path \}\}/g) ?? []).length, 2);
+  assert.equal((engines.match(/key: \$\{\{ steps\.npm-cache\.outputs\.key \}\}/g) ?? []).length, 2);
+  assert.match(engines, /actions\/cache\/restore@0057852bfaa89a56745cba8c7296529d2fc39830/);
+  assert.match(engines, /actions\/cache\/save@0057852bfaa89a56745cba8c7296529d2fc39830/);
+  assert.ok(engines.indexOf('Validate restored npm download content') < engines.indexOf('npm ci'));
+  assert.ok(engines.indexOf('Validate npm download content for export') < engines.indexOf('actions/cache/save@'));
+  assert.ok(engines.indexOf('actions/cache/save@') < engines.indexOf('npm run build-storybook'));
+  assert.match(engines, /PW_ENGINES=\$\{\{ matrix\.engine \}\}/);
+  assert.match(engines, /--shard=\$\{\{ matrix\.shard \}\}\/\$\{\{ matrix\.total \}\}/);
+  assert.doesNotMatch(engines, /--no-audit|--ignore-scripts|--offline|restore-keys:|node_modules\/|\.npmrc|_logs/);
+});
+
 test('native child failure preserves its exit code and never starts dependent steps', () => {
   const directory = mkdtempSync(join(tmpdir(), 'rice-gate-'));
   try {

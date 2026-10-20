@@ -227,6 +227,18 @@ jobs:
           - { engine: webkit, shard: 5, total: 5 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Configure isolated npm download cache
+        id: npm-cache
+        run: node scripts/npm-download-cache.mjs prepare
+      - name: Restore npm download content
+        id: npm-cache-restore
+        continue-on-error: true
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ steps.npm-cache.outputs.path }}
+          key: ${{ steps.npm-cache.outputs.key }}
+      - name: Validate restored npm download content
+        run: node scripts/npm-download-cache.mjs check
       - name: Verify the image version and install
         shell: bash
         run: |
@@ -234,6 +246,15 @@ jobs:
           node --version
           npm ci
           node --input-type=module -e 'import {createRequire} from "node:module"; const require = createRequire(import.meta.url); if (require("@playwright/test/package.json").version !== "1.64.0") throw new Error("Update the pinned Playwright image with the test package");'
+      - name: Validate npm download content for export
+        run: node scripts/npm-download-cache.mjs check
+      - name: Save npm download content before browser tests
+        if: steps.npm-cache-restore.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ steps.npm-cache.outputs.path }}
+          key: ${{ steps.npm-cache.outputs.key }}
       - name: Build the catalog
         shell: bash
         run: npm run build-storybook -w @moabualruz/rice-ui-web
