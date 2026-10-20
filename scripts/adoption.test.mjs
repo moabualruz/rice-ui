@@ -74,6 +74,7 @@ test('adoption npm preserves locked private and public endpoints despite inherit
     npm_config_replace_registry_host: 'always',
     NPM_CONFIG_REPLACE_REGISTRY_HOST: 'always',
     npm_config_registry: `${endpoints.public.url}/`,
+    NPM_CONFIG_REGISTRY: `${endpoints.public.url}/`,
     npm_config_update_notifier: 'false',
   };
   const previous = Object.fromEntries(Object.keys(inherited).map((key) => [key, process.env[key]]));
