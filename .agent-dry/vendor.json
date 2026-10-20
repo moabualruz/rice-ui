@@ -1,12 +1,17 @@
 {
   "schema": "vendor/v1",
   "source": "moabualruz/agent-dry",
-  "ref": "v0.1.0",
+  "ref": "v0.4.0",
   "files": [
     {
       "path": "scripts/check-no-dashes.sh",
       "tool": "check-no-dashes",
       "sha256": "59d456c34ef8165ee237534c0f177bf66db880accddee1f6f490b9b8b80b2059"
+    },
+    {
+      "path": "scripts/git-canonical-gate",
+      "tool": "git-canonical-gate",
+      "sha256": "582dfc5cfd821a328b8aa5512e3e2e66da9670942281bb2b6afd21a5557883f0"
     }
   ]
 }

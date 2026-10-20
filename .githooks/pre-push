@@ -14,4 +14,13 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 node scripts/readiness.mjs
+if git config --local --get rice.canonicalGateRoot >/dev/null 2>&1; then
+  exec "$ROOT/scripts/git-canonical-gate"
+else
+  status=$?
+  if [ "$status" -ne 1 ]; then
+    printf '%s\n' 'pre-push: canonical gate configuration lookup failed' >&2
+    exit "$status"
+  fi
+fi
 npm run gate
