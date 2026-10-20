@@ -15,3 +15,4 @@ packages/*/NOTICE
 packages/*/THIRD-PARTY-LICENSES.txt
 .pack/
 .csp-proof*/
+.npm-download-cache/

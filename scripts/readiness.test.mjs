@@ -44,6 +44,10 @@ printf 'git %s\n' "$*" >> "$READINESS_TRACE"
 case "$*" in
   'rev-parse --show-toplevel') printf '%s\n' "$READINESS_GIT_ROOT" ;;
   'config --get core.hooksPath') printf '%s\n' '.githooks' ;;
+  'config --local --get rice.canonicalGateRoot')
+    [ -z "$READINESS_CANONICAL_LOOKUP_STATUS" ] || exit "$READINESS_CANONICAL_LOOKUP_STATUS"
+    [ -n "$READINESS_CANONICAL_ROOT" ] || exit 1
+    printf '%s\n' "$READINESS_CANONICAL_ROOT" ;;
   'submodule status --recursive') printf '%s' "$READINESS_SUBMODULES" ;;
   *) printf 'private-output-must-not-leak\n' >&2; exit 92 ;;
 esac
@@ -57,6 +61,10 @@ esac
   }
   copyFileSync(script, join(root, 'scripts/readiness.mjs'));
   copyFileSync(hook, join(root, '.githooks/pre-push'));
+  executable(
+    join(root, 'scripts/git-canonical-gate'),
+    '#!/bin/sh\nprintf "canonical gate %s\\n" "$READINESS_CANONICAL_ROOT" >> "$READINESS_TRACE"\nexit "$READINESS_CANONICAL_EXIT"\n',
+  );
   executable(join(root, 'scripts/gate.mjs'), "import { appendFileSync } from 'node:fs'; appendFileSync(process.env.READINESS_TRACE, 'nested-gate');\n");
   assert.equal(spawnSync(process.execPath, ['--check', join(root, 'scripts/gate.mjs')]).status, 0);
   for (const command of ['npm', 'git']) assert.equal(spawnSync('/bin/bash', ['-n', join(bin, command)]).status, 0);
@@ -73,7 +81,17 @@ esac
     join(root, '.agent-dry/vendor.json'),
     JSON.stringify({ files: [{ path: 'scripts/check-no-dashes.sh', sha256: createHash('sha256').update(vendor).digest('hex') }] }),
   );
-  const env = { ...process.env, PATH: bin, READINESS_TRACE: trace, READINESS_GIT_ROOT: root, READINESS_NPM_VERSION: pkg.packageManager.split('@')[1], READINESS_SUBMODULES: '' };
+  const env = {
+    ...process.env,
+    PATH: bin,
+    READINESS_TRACE: trace,
+    READINESS_GIT_ROOT: root,
+    READINESS_NPM_VERSION: pkg.packageManager.split('@')[1],
+    READINESS_SUBMODULES: '',
+    READINESS_CANONICAL_ROOT: '',
+    READINESS_CANONICAL_LOOKUP_STATUS: '',
+    READINESS_CANONICAL_EXIT: '23',
+  };
   const run = (extra = {}) => spawnSync(process.execPath, [join(root, 'scripts/readiness.mjs')], { cwd: root, env: { ...env, ...extra }, encoding: 'utf8', timeout: 10000 });
   const commands = () => (existsSync(trace) ? readFileSync(trace, 'utf8') : '');
   return { base, root, bin, env, run, commands };
@@ -85,7 +103,7 @@ function refused(result, fixture, expected) {
   assert.match(result.stderr, expected);
   assert.equal(`${result.stdout}${result.stderr}`.includes(fixture.root), false);
   assert.equal(`${result.stdout}${result.stderr}`.includes('private-output-must-not-leak'), false);
-  assert.doesNotMatch(fixture.commands(), /npm (ci|install|run gate)|nested-gate/);
+  assert.doesNotMatch(fixture.commands(), /npm (ci|install|run gate)|nested-gate|canonical gate/);
 }
 
 test('readiness finds cargo and rustc in ~/.cargo/bin as the gate does, and still refuses when they are nowhere', fixtureOnly, (t) => {
@@ -192,6 +210,32 @@ test('pre-push runs readiness first, stops on failure, and preserves the canonic
   assert.equal(commands.indexOf('npm --version') < commands.indexOf('npm run gate'), true);
   assert.match(commands, /npm run gate/);
   assert.doesNotMatch(commands, /npm (ci|install)|nested-gate/);
+});
+
+test('configured canonical hook runs readiness first and propagates the adapter result without the npm fallback', fixtureOnly, (t) => {
+  const owned = fixture(t);
+  const invoke = (extra = {}) =>
+    spawnSync('/bin/bash', [join(owned.root, '.githooks/pre-push')], {
+      cwd: owned.root,
+      env: { ...owned.env, READINESS_CANONICAL_ROOT: join(owned.base, 'qualified producer'), ...extra },
+      encoding: 'utf8',
+      timeout: 10000,
+    });
+  refused(invoke({ READINESS_NPM_VERSION: '12.0.0' }), owned, /npm/);
+  writeFileSync(join(owned.base, 'trace'), '');
+  const configured = invoke();
+  assert.ifError(configured.error);
+  assert.equal(configured.status, 23);
+  const commands = owned.commands();
+  assert.equal(commands.indexOf('npm --version') < commands.indexOf('canonical gate '), true);
+  assert.equal((commands.match(/canonical gate /g) ?? []).length, 1);
+  assert.doesNotMatch(commands, /npm (ci|install|run gate)|nested-gate/);
+  writeFileSync(join(owned.base, 'trace'), '');
+  const lookupFailure = invoke({ READINESS_CANONICAL_LOOKUP_STATUS: '2' });
+  assert.ifError(lookupFailure.error);
+  assert.equal(lookupFailure.status, 2);
+  assert.match(lookupFailure.stderr, /configuration lookup failed/);
+  assert.doesNotMatch(owned.commands(), /canonical gate|npm (ci|install|run gate)|nested-gate/);
 });
 
 test('an empty HOME falls back to the user home, never to a relative .cargo/bin entry', () => {
