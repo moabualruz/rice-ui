@@ -25,7 +25,7 @@ export const TOOLCHAIN = {
   '@storybook/addon-a11y': '10.6.2',
 };
 
-const VITE_VULNERABLE_RANGE = '>=8.3.0 <=8.3.2';
+const VITE_VULNERABLE_VERSIONS = ['8.3.0', '8.3.1', '8.3.2'];
 
 export const RECIPE_PATH = 'packages/web/.storybook/main.ts';
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
@@ -80,8 +80,9 @@ export function checkToolchain({ rootPackage, workspaces = [], lock, recipe }) {
   for (const { path, package: pkg } of declared) {
     for (const field of DEPENDENCY_FIELDS) {
       const spec = pkg?.[field]?.vite;
-      if (spec && satisfies('8.3.2', spec)) {
-        errors.push(`${path}: ${field}.vite admits vulnerable version 8.3.2`);
+      const vulnerableVersion = spec && VITE_VULNERABLE_VERSIONS.findLast((version) => satisfies(version, spec));
+      if (vulnerableVersion) {
+        errors.push(`${path}: ${field}.vite admits vulnerable version ${vulnerableVersion}`);
       }
     }
     for (const field of DEPENDENCY_FIELDS) {
@@ -99,7 +100,7 @@ export function checkToolchain({ rootPackage, workspaces = [], lock, recipe }) {
   }
   const viteCopies = lockCopies(lock, 'vite');
   for (const { path, entry } of viteCopies) {
-    if (satisfies(entry.version, VITE_VULNERABLE_RANGE)) {
+    if (VITE_VULNERABLE_VERSIONS.includes(entry.version)) {
       errors.push(`lockfile ${path} resolves vulnerable vite ${entry.version}`);
     }
   }

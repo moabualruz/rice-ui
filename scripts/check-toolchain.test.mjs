@@ -56,17 +56,41 @@ test('an exact, consistent set passes', () => {
   assert.deepEqual(run({}), []);
 });
 
-test('a direct vite range that admits vulnerable 8.3.2 fails', () => {
-  const input = okInput();
-  input.workspaces[0].package.devDependencies.vite = '^8.3.0';
-  assert.match(checkToolchain(input).errors.join('\n'), /packages\/web: devDependencies\.vite admits vulnerable version 8\.3\.2/);
-});
+for (const [spec, vulnerableVersion] of [
+  ['8.3.0', '8.3.0'],
+  ['8.3.1', '8.3.1'],
+  ['8.3.2', '8.3.2'],
+  ['^8.3.0', '8.3.2'],
+  ['>=8.3.0 <8.3.2', '8.3.1'],
+  ['8.3.0 || ^8.3.3', '8.3.0'],
+  ['8.3.3', undefined],
+  ['^8.3.3', undefined],
+  ['>=8.3.3', undefined],
+  ['<8.3.0', undefined],
+  ['<8.3.0 || >=8.3.3', undefined],
+]) {
+  test(`a direct vite spec "${spec}" ${vulnerableVersion ? `fails on ${vulnerableVersion}` : 'passes'}`, () => {
+    for (const path of ['(root)', 'packages/web']) {
+      for (const field of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
+        const input = okInput();
+        const pkg = path === '(root)' ? input.rootPackage : input.workspaces[0].package;
+        pkg[field] = { ...pkg[field], vite: spec };
+        const expected = vulnerableVersion ? [`${path}: ${field}.vite admits vulnerable version ${vulnerableVersion}`] : [];
+        assert.deepEqual(checkToolchain(input).errors, expected, `${path}: ${field}.vite is "${spec}"`);
+      }
+    }
+  });
+}
 
-test('a locked vulnerable vite release fails', () => {
-  const lock = okLock();
-  lock.packages['node_modules/vite'] = lockEntry('8.3.2');
-  assert.match(run({ lock }).join('\n'), /lockfile node_modules\/vite resolves vulnerable vite 8\.3\.2/);
-});
+for (const version of ['8.3.0', '8.3.1', '8.3.2']) {
+  test(`a locked vulnerable vite ${version} fails`, () => {
+    for (const path of ['node_modules/vite', 'packages/web/node_modules/vite']) {
+      const lock = okLock();
+      lock.packages[path] = lockEntry(version);
+      assert.deepEqual(run({ lock }), [`lockfile ${path} resolves vulnerable vite ${version}`]);
+    }
+  });
+}
 
 test('a range or another version in any workspace dependency field fails and names the workspace', () => {
   const input = okInput();
