@@ -36,15 +36,24 @@ function compare(a, b) {
 }
 
 // satisfies implements the range forms the pinned packages use: exact, ^, ~, >=, >, <=, <, x-ranges,
-// "*", space separated AND and "||" OR. It is deliberately small; an unknown form returns false.
-export function satisfies(version, range) {
+// "*", hyphens, space separated AND and "||" OR. Unknown forms return false unless the caller
+// requests a distinct sentinel, so exclusion policies can refuse an unverified range.
+export function satisfies(version, range, { unknown = false } = {}) {
   const v = parse(version);
   if (!v) return false;
-  return range.split('||').some((alt) => {
-    const parts = alt.trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return true;
-    return parts.every((part) => satisfiesOne(v, part));
+  if (typeof range !== 'string') return unknown;
+  const normalized = range.replace(/(\S+)\s+-\s+(\S+)/g, '>=$1 <=$2').replace(/(\^|~|>=|<=|>|<|=)\s+(?=\S)/g, '$1');
+  const alternatives = normalized.split('||').map((alt) => {
+    const results = alt
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => satisfiesOne(v, part));
+    if (results.includes(false)) return false;
+    return results.includes(null) ? null : true;
   });
+  if (alternatives.includes(true)) return true;
+  return alternatives.includes(null) ? unknown : false;
 }
 
 function satisfiesOne(v, part) {
@@ -69,7 +78,7 @@ function satisfiesOne(v, part) {
           : compare(v, { n: [major, minor ?? 99999, 99999] }) <= 0;
   }
   const base = parse(raw);
-  if (!base) return false;
+  if (!base) return null;
   const c = compare(v, base);
   switch (symbol) {
     case '':

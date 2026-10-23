@@ -80,9 +80,13 @@ export function checkToolchain({ rootPackage, workspaces = [], lock, recipe }) {
   for (const { path, package: pkg } of declared) {
     for (const field of DEPENDENCY_FIELDS) {
       const spec = pkg?.[field]?.vite;
-      const vulnerableVersion = spec && VITE_VULNERABLE_VERSIONS.findLast((version) => satisfies(version, spec));
+      if (spec === undefined) continue;
+      const membership = VITE_VULNERABLE_VERSIONS.map((version) => satisfies(version, spec, { unknown: null }));
+      const vulnerableVersion = VITE_VULNERABLE_VERSIONS.findLast((_, index) => membership[index] === true);
       if (vulnerableVersion) {
         errors.push(`${path}: ${field}.vite admits vulnerable version ${vulnerableVersion}`);
+      } else if (membership.includes(null)) {
+        errors.push(`${path}: ${field}.vite cannot be checked for vulnerable versions: "${spec}"`);
       }
     }
     for (const field of DEPENDENCY_FIELDS) {
