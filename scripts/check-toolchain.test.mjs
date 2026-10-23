@@ -40,7 +40,7 @@ const okLock = () => ({
 const okInput = () => ({
   rootPackage: { devDependencies: { typescript: '^5.9.3' } },
   workspaces: [
-    { path: 'packages/web', package: { devDependencies: { ...TOOLCHAIN, vite: '^8.3.0' } } },
+    { path: 'packages/web', package: { devDependencies: { ...TOOLCHAIN, vite: '^8.3.3' } } },
     { path: 'packages/tokens', package: { devDependencies: { vitest: TOOLCHAIN.vitest } } },
   ],
   lock: okLock(),
@@ -54,6 +54,18 @@ test('the checkout pins the toolchain the consuming products use', () => {
 
 test('an exact, consistent set passes', () => {
   assert.deepEqual(run({}), []);
+});
+
+test('a direct vite range that admits vulnerable 8.3.2 fails', () => {
+  const input = okInput();
+  input.workspaces[0].package.devDependencies.vite = '^8.3.0';
+  assert.match(checkToolchain(input).errors.join('\n'), /packages\/web: devDependencies\.vite admits vulnerable version 8\.3\.2/);
+});
+
+test('a locked vulnerable vite release fails', () => {
+  const lock = okLock();
+  lock.packages['node_modules/vite'] = lockEntry('8.3.2');
+  assert.match(run({ lock }).join('\n'), /lockfile node_modules\/vite resolves vulnerable vite 8\.3\.2/);
 });
 
 test('a range or another version in any workspace dependency field fails and names the workspace', () => {
