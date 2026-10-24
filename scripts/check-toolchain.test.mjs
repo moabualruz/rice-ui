@@ -40,7 +40,7 @@ const okLock = () => ({
 const okInput = () => ({
   rootPackage: { devDependencies: { typescript: '^5.9.3' } },
   workspaces: [
-    { path: 'packages/web', package: { devDependencies: { ...TOOLCHAIN, vite: '^8.3.0' } } },
+    { path: 'packages/web', package: { devDependencies: { ...TOOLCHAIN, vite: '^8.3.3' } } },
     { path: 'packages/tokens', package: { devDependencies: { vitest: TOOLCHAIN.vitest } } },
   ],
   lock: okLock(),
@@ -55,6 +55,54 @@ test('the checkout pins the toolchain the consuming products use', () => {
 test('an exact, consistent set passes', () => {
   assert.deepEqual(run({}), []);
 });
+
+for (const [spec, vulnerableVersion] of [
+  ['8.3.0', '8.3.0'],
+  ['8.3.1', '8.3.1'],
+  ['8.3.2', '8.3.2'],
+  ['^8.3.0', '8.3.2'],
+  ['>=8.3.0 <8.3.2', '8.3.1'],
+  ['8.3.0 || ^8.3.3', '8.3.0'],
+  ['8.3.0 - 8.3.1', '8.3.1'],
+  ['>= 8.3.0 < 8.3.2', '8.3.1'],
+  ['8.3.3 - 8.3.5', undefined],
+  ['>= 8.3.3 < 9.0.0', undefined],
+  ['8.3.3', undefined],
+  ['^8.3.3', undefined],
+  ['>=8.3.3', undefined],
+  ['<8.3.0', undefined],
+  ['<8.3.0 || >=8.3.3', undefined],
+]) {
+  test(`a direct vite spec "${spec}" ${vulnerableVersion ? `fails on ${vulnerableVersion}` : 'passes'}`, () => {
+    for (const path of ['(root)', 'packages/web']) {
+      for (const field of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
+        const input = okInput();
+        const pkg = path === '(root)' ? input.rootPackage : input.workspaces[0].package;
+        pkg[field] = { ...pkg[field], vite: spec };
+        const expected = vulnerableVersion ? [`${path}: ${field}.vite admits vulnerable version ${vulnerableVersion}`] : [];
+        assert.deepEqual(checkToolchain(input).errors, expected, `${path}: ${field}.vite is "${spec}"`);
+      }
+    }
+  });
+}
+
+test('a direct vite spec with unsupported syntax fails closed', () => {
+  for (const spec of ['npm:vite@8.3.2', 'workspace:*', 'garbage || ^8.3.3', '>=8.3.3 garbage', '>=8.3.3 <v9.0.0', '>=8.3.3 latest', '>=8.3.3-.']) {
+    const input = okInput();
+    input.workspaces[0].package.devDependencies.vite = spec;
+    assert.deepEqual(checkToolchain(input).errors, [`packages/web: devDependencies.vite cannot be checked for vulnerable versions: "${spec}"`]);
+  }
+});
+
+for (const version of ['8.3.0', '8.3.1', '8.3.2']) {
+  test(`a locked vulnerable vite ${version} fails`, () => {
+    for (const path of ['node_modules/vite', 'packages/web/node_modules/vite']) {
+      const lock = okLock();
+      lock.packages[path] = lockEntry(version);
+      assert.deepEqual(run({ lock }), [`lockfile ${path} resolves vulnerable vite ${version}`]);
+    }
+  });
+}
 
 test('a range or another version in any workspace dependency field fails and names the workspace', () => {
   const input = okInput();

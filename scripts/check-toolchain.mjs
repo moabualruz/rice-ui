@@ -20,10 +20,12 @@ export const TOOLCHAIN = {
   vitest: '5.0.3',
   '@vitest/coverage-v8': '5.0.3',
   '@testing-library/react': '16.3.3',
-  storybook: '10.6.1',
-  '@storybook/react-vite': '10.6.1',
-  '@storybook/addon-a11y': '10.6.1',
+  storybook: '10.6.2',
+  '@storybook/react-vite': '10.6.2',
+  '@storybook/addon-a11y': '10.6.2',
 };
+
+const VITE_VULNERABLE_VERSIONS = ['8.3.0', '8.3.1', '8.3.2'];
 
 export const RECIPE_PATH = 'packages/web/.storybook/main.ts';
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
@@ -77,6 +79,17 @@ export function checkToolchain({ rootPackage, workspaces = [], lock, recipe }) {
   const declared = [{ path: '(root)', package: rootPackage }, ...workspaces];
   for (const { path, package: pkg } of declared) {
     for (const field of DEPENDENCY_FIELDS) {
+      const spec = pkg?.[field]?.vite;
+      if (spec === undefined) continue;
+      const membership = VITE_VULNERABLE_VERSIONS.map((version) => satisfies(version, spec, { unknown: null }));
+      const vulnerableVersion = VITE_VULNERABLE_VERSIONS.findLast((_, index) => membership[index] === true);
+      if (vulnerableVersion) {
+        errors.push(`${path}: ${field}.vite admits vulnerable version ${vulnerableVersion}`);
+      } else if (membership.includes(null)) {
+        errors.push(`${path}: ${field}.vite cannot be checked for vulnerable versions: "${spec}"`);
+      }
+    }
+    for (const field of DEPENDENCY_FIELDS) {
       for (const [name, spec] of Object.entries(pkg?.[field] ?? {})) {
         if (Object.hasOwn(TOOLCHAIN, name) && spec !== TOOLCHAIN[name]) {
           errors.push(`${path}: ${field}.${name} is "${spec}"; the toolchain pin is exactly "${TOOLCHAIN[name]}"`);
@@ -89,7 +102,13 @@ export function checkToolchain({ rootPackage, workspaces = [], lock, recipe }) {
       if (entry.version !== TOOLCHAIN[name]) errors.push(`lockfile ${path} resolves ${name} ${entry.version}; the toolchain pin is ${TOOLCHAIN[name]}`);
     }
   }
-  const vite = lockCopies(lock, 'vite').map(({ entry }) => entry.version);
+  const viteCopies = lockCopies(lock, 'vite');
+  for (const { path, entry } of viteCopies) {
+    if (VITE_VULNERABLE_VERSIONS.includes(entry.version)) {
+      errors.push(`lockfile ${path} resolves vulnerable vite ${entry.version}`);
+    }
+  }
+  const vite = viteCopies.map(({ entry }) => entry.version);
   for (const { path, entry } of lockCopies(lock, 'vitest')) {
     for (const version of vite) {
       const range = entry.peerDependencies?.vite;

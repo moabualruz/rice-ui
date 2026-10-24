@@ -96,10 +96,11 @@ Expo SDK bump procedure:
 
 rice-ui tests with the toolchain the products that consume it use (first Rice Observe, whose `web/` package.json and lock
 resolve these exact versions): vitest and @vitest/coverage-v8 5.0.3 (the coverage provider's peer is exactly the vitest
-version), @testing-library/react 16.3.3, and Storybook 10.6.1 (`storybook`, `@storybook/react-vite`, `@storybook/addon-a11y`).
+version), @testing-library/react 16.3.3, and Storybook 10.6.2 (`storybook`, `@storybook/react-vite`, `@storybook/addon-a11y`).
 They are exact pins in every workspace, never ranges. `npm run check:toolchain` (`scripts/check-toolchain.mjs`, Node, no
 dependencies; CI `ci` job, before the build) fails when a workspace declares any of them with another spec, the lockfile
-resolves another copy, the locked vite or vitest breaks a peer range, or the Storybook recipe lost an invariant.
+resolves another copy, the locked vite or vitest breaks a peer range, a direct Vite range admits the
+vulnerable 8.3.0 through 8.3.2 releases, or the Storybook recipe lost an invariant.
 
 The Storybook recipe is `packages/web/.storybook/main.ts`. A product copies it and changes only the `stories` glob (kept on
 one line); `node scripts/check-toolchain.mjs --recipe <product .storybook/main.ts>` prints every other difference

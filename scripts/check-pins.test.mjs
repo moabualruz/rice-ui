@@ -142,6 +142,15 @@ test('satisfies handles the range forms the repository uses', () => {
   for (const [v, r] of no) assert.equal(satisfies(v, r), false, `${v} should not satisfy ${r}`);
 });
 
+test('range membership distinguishes unsupported syntax when requested', () => {
+  for (const range of ['garbage', 'npm:vite@8.3.2', '>=8.3.3 || garbage', '>=8.3.3 garbage', '>=8.3.3 <v9.0.0', '>=8.3.3 latest', '>=8.3.3-.']) {
+    assert.equal(satisfies('8.3.2', range, { unknown: null }), null, range);
+    assert.equal(satisfies('8.3.2', range), false, range);
+  }
+  assert.equal(satisfies('8.3.2', '>=8.3.0 || garbage', { unknown: null }), true);
+  assert.equal(satisfies('8.3.2', '>=8.3.3', { unknown: null }), false);
+});
+
 test('the CLI passes on this checkout and exits 2 when the checkout cannot be read', () => {
   const script = fileURLToPath(new URL('./check-pins.mjs', import.meta.url));
   const here = spawnSync(process.execPath, [script], { encoding: 'utf8' });

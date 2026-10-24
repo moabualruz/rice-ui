@@ -41,7 +41,7 @@ function manualActivity(): Activity & { set(value: boolean): void } {
 
 test('an event refetches the query, the old data stays until the new arrives, and stale clears while the stream is open', async () => {
   const { result, unmount } = renderHook(() => useLive(load, [], { url: watch(), stream }));
-  await until(() => result.current.data !== null && result.current.state === 'open');
+  await until(() => result.current.data !== null && result.current.state === 'open' && stub.count('/api/v1/items') >= 2);
   expect(result.current.stale).toBe(false);
   expect(result.current.mode).toBe('stream');
   const before = stub.count('/api/v1/items');
@@ -77,7 +77,7 @@ test('a burst of events collapses into at most one refetch in flight, plus one m
 
 test('isRelevant filters events', async () => {
   const { result, unmount } = renderHook(() => useLive(load, [], { url: watch(), stream, isRelevant: (event) => event.event === 'items.changed' }));
-  await until(() => result.current.state === 'open' && result.current.data !== null);
+  await until(() => result.current.state === 'open' && result.current.data !== null && stub.count('/api/v1/items') >= 2);
   const before = stub.count('/api/v1/items');
   stub.publish('noise', '{}');
   await new Promise((resolve) => setTimeout(resolve, 80));
