@@ -49,8 +49,8 @@ export function satisfies(version, range, { unknown = false } = {}) {
       .split(/\s+/)
       .filter(Boolean)
       .map((part) => satisfiesOne(v, part));
-    if (results.includes(false)) return false;
-    return results.includes(null) ? null : true;
+    if (results.includes(null)) return null;
+    return results.includes(false) ? false : true;
   });
   if (alternatives.includes(true)) return true;
   return alternatives.includes(null) ? unknown : false;

@@ -143,7 +143,7 @@ test('satisfies handles the range forms the repository uses', () => {
 });
 
 test('range membership distinguishes unsupported syntax when requested', () => {
-  for (const range of ['garbage', 'npm:vite@8.3.2', '>=8.3.3 || garbage']) {
+  for (const range of ['garbage', 'npm:vite@8.3.2', '>=8.3.3 || garbage', '>=8.3.3 garbage', '>=8.3.3 <v9.0.0']) {
     assert.equal(satisfies('8.3.2', range, { unknown: null }), null, range);
     assert.equal(satisfies('8.3.2', range), false, range);
   }
