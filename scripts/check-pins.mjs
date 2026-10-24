@@ -23,7 +23,7 @@ export const SDK_BOUND = ['@shopify/flash-list', 'react-native-svg', '@react-nat
 const EXACT = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 function parse(version) {
-  const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(version);
+  const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(version);
   return m ? { n: [Number(m[1]), Number(m[2]), Number(m[3])], pre: m[4] } : undefined;
 }
 
@@ -57,7 +57,7 @@ export function satisfies(version, range, { unknown = false } = {}) {
 }
 
 function satisfiesOne(v, part) {
-  if (part === '*' || part === 'x' || part === 'X' || part === 'latest') return true;
+  if (part === '*' || part === 'x' || part === 'X') return true;
   const op = /^(\^|~|>=|<=|>|<|=)?(.*)$/.exec(part);
   const symbol = op?.[1] ?? '';
   const raw = op?.[2] ?? '';

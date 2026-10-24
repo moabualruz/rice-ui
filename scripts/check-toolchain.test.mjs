@@ -87,7 +87,7 @@ for (const [spec, vulnerableVersion] of [
 }
 
 test('a direct vite spec with unsupported syntax fails closed', () => {
-  for (const spec of ['npm:vite@8.3.2', 'workspace:*', 'garbage || ^8.3.3', '>=8.3.3 garbage', '>=8.3.3 <v9.0.0']) {
+  for (const spec of ['npm:vite@8.3.2', 'workspace:*', 'garbage || ^8.3.3', '>=8.3.3 garbage', '>=8.3.3 <v9.0.0', '>=8.3.3 latest', '>=8.3.3-.']) {
     const input = okInput();
     input.workspaces[0].package.devDependencies.vite = spec;
     assert.deepEqual(checkToolchain(input).errors, [`packages/web: devDependencies.vite cannot be checked for vulnerable versions: "${spec}"`]);
