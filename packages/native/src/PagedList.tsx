@@ -1,5 +1,5 @@
 import { FlashList, type FlashListProps } from '@shopify/flash-list';
-import { type ReactElement, type ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 import { LoadMore, type LoadMoreLabels } from './data/Pagination.tsx';
 

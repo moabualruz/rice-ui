@@ -4,7 +4,10 @@ import { PagedList } from './PagedList';
 
 test('shows rows and loads the next page only from the accessible footer action', async () => {
   const loadNextPage = jest.fn();
-  const items = [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two' }];
+  const items = [
+    { id: 'one', label: 'One' },
+    { id: 'two', label: 'Two' },
+  ];
   await render(
     <PagedList
       items={items}

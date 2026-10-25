@@ -5,14 +5,16 @@ import { normalizeProblem } from './problem.js';
 import { toLoadError } from './useLoad.js';
 
 test('normalizes canonical Problem Details without dereferencing its type URI', () => {
-  expect(normalizeProblem({
-    type: 'https://errors.example.test/problems/rate-limited',
-    title: 'Too many requests',
-    status: 429,
-    detail: 'Retry later',
-    code: 'rate-limited',
-    correlation_id: 'request-123',
-  })).toEqual({
+  expect(
+    normalizeProblem({
+      type: 'https://errors.example.test/problems/rate-limited',
+      title: 'Too many requests',
+      status: 429,
+      detail: 'Retry later',
+      code: 'rate-limited',
+      correlation_id: 'request-123',
+    }),
+  ).toEqual({
     type: 'https://errors.example.test/problems/rate-limited',
     title: 'Too many requests',
     status: 429,

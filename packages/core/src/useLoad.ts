@@ -1,7 +1,7 @@
 import { type DependencyList, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { ApiError, type ApiErrorObject } from './client.js';
-import { normalizeProblem, type ApiProblem } from './problem.js';
+import { type ApiProblem, normalizeProblem } from './problem.js';
 import { type Session, type SessionSnapshot, sessionBlocked } from './session.js';
 
 const noSession: SessionSnapshot = { state: 'anonymous', revision: 0, epoch: 0 };

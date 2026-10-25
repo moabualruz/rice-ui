@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react-native';
 import { ThemeProvider } from '@moabualruz/rice-ui-native';
+import { render, screen } from '@testing-library/react-native';
 
 import { PagedQueryScreen } from './PagedQueryScreen';
 

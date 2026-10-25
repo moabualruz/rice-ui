@@ -1,7 +1,5 @@
 export type { ApiErrorObject, ProductClientOptions } from './client.js';
 export { ApiError, createProductClient, parseApiErrorObject, parseRetryAfter, serializeApiErrorObject, unwrap } from './client.js';
-export type { ApiProblem } from './problem.js';
-export { normalizeProblem } from './problem.js';
 export type {
   ConfigField,
   ConfigKey,
@@ -23,8 +21,12 @@ export type { ConfigLabels } from './configLabels.js';
 export { defaultConfigLabels, displayValue, layerWord } from './configLabels.js';
 export type { DraftStorage, DraftStore } from './draftStore.js';
 export { createDraftStore } from './draftStore.js';
+export type { CursorPage, PagedQueryData, PagedQueryOptions, PageRequest } from './pagedQuery.js';
+export { boundedPageSize, clearPagedQueries, invalidatePagedQueries, usePagedQuery } from './pagedQuery.js';
 export type { ExpoSecureStore, TauriInvoke } from './platformStores.js';
 export { createExpoTokenStore, createTauriTokenStore } from './platformStores.js';
+export type { ApiProblem } from './problem.js';
+export { normalizeProblem } from './problem.js';
 export type { FileRefObject, RedactedSecret, SecretRef, SecretScheme } from './secretRef.js';
 export { isRedactedSecret, isSecretRef, parseSecretRef, secretRefText } from './secretRef.js';
 export type { Session, SessionFailure, SessionOptions, SessionSnapshot, SessionState, TokenStore } from './session.js';
@@ -74,7 +76,5 @@ export type { Activity, LiveMode, LiveOptions, LiveResult } from './useLive.js';
 export { alwaysActive, useLive, visibilityActivity } from './useLive.js';
 export type { LoadError, LoadOptions } from './useLoad.js';
 export { isRetryableLoadError, toLoadError, useLoad, useSessionSnapshot } from './useLoad.js';
-export type { CursorPage, PageRequest, PagedQueryData, PagedQueryOptions } from './pagedQuery.js';
-export { boundedPageSize, clearPagedQueries, invalidatePagedQueries, usePagedQuery } from './pagedQuery.js';
 export type { WizardAction, WizardDraft, WizardState, WizardStatus, WizardStep } from './wizard.js';
 export { canAdvance, createWizardState, isDirty, parseDraft, shouldConfirmLeave, toDraft, valuesDiffer, wizardReducer, wizardStatuses } from './wizard.js';

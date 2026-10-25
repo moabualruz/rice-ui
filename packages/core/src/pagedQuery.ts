@@ -1,8 +1,7 @@
-import { useInfiniteQuery, useQueryClient, type InfiniteData, type QueryKey } from '@tanstack/react-query';
+import { type InfiniteData, type QueryKey, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef } from 'react';
-
-import { isRetryableLoadError, useSessionSnapshot } from './useLoad.js';
 import type { Session } from './session.js';
+import { isRetryableLoadError, useSessionSnapshot } from './useLoad.js';
 
 export type CursorPage<T> = { items: T[]; next_page_token?: string | null };
 export type PageRequest = {
@@ -44,8 +43,27 @@ export const boundedPageSize = (size = 50) => {
   return Math.min(size, 200);
 };
 
-function pagedQueryKey(input: Pick<PagedQueryOptions<unknown>, 'origin' | 'principal' | 'scope' | 'resource' | 'filter' | 'orderBy'> & { pageSize: number; sessionId: number; authEpoch: number; authRevision: number }): QueryKey {
-  return ['rice-page', input.resource, input.origin, input.principal, input.sessionId, input.authEpoch, input.authRevision, input.scope, input.pageSize, input.filter ?? '', input.orderBy ?? ''];
+function pagedQueryKey(
+  input: Pick<PagedQueryOptions<unknown>, 'origin' | 'principal' | 'scope' | 'resource' | 'filter' | 'orderBy'> & {
+    pageSize: number;
+    sessionId: number;
+    authEpoch: number;
+    authRevision: number;
+  },
+): QueryKey {
+  return [
+    'rice-page',
+    input.resource,
+    input.origin,
+    input.principal,
+    input.sessionId,
+    input.authEpoch,
+    input.authRevision,
+    input.scope,
+    input.pageSize,
+    input.filter ?? '',
+    input.orderBy ?? '',
+  ];
 }
 
 export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
@@ -57,7 +75,19 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
   const sessionId = sessionIdentity(session);
   const queryClient = useQueryClient();
   const queryKey = useMemo(
-    () => pagedQueryKey({ origin, principal, scope, resource, pageSize, filter: options.filter, orderBy: options.orderBy, sessionId, authEpoch: snapshot.epoch, authRevision: snapshot.revision }),
+    () =>
+      pagedQueryKey({
+        origin,
+        principal,
+        scope,
+        resource,
+        pageSize,
+        filter: options.filter,
+        orderBy: options.orderBy,
+        sessionId,
+        authEpoch: snapshot.epoch,
+        authRevision: snapshot.revision,
+      }),
     [origin, principal, scope, resource, pageSize, options.filter, options.orderBy, sessionId, snapshot.epoch, snapshot.revision],
   );
   const previousKey = useRef<QueryKey | undefined>(undefined);
@@ -73,29 +103,31 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
   const query = useInfiniteQuery({
     queryKey,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam, signal }) => fetchPage({
-      page_size: pageSize,
-      ...(pageParam ? { page_token: pageParam } : {}),
-      ...(options.filter ? { filter: options.filter } : {}),
-      ...(options.orderBy ? { order_by: options.orderBy } : {}),
-      signal,
-    }),
+    queryFn: ({ pageParam, signal }) =>
+      fetchPage({
+        page_size: pageSize,
+        ...(pageParam ? { page_token: pageParam } : {}),
+        ...(options.filter ? { filter: options.filter } : {}),
+        ...(options.orderBy ? { order_by: options.orderBy } : {}),
+        signal,
+      }),
     getNextPageParam: (page) => page.next_page_token || undefined,
     maxPages: retainedPages,
     enabled: !session || snapshot.state === 'authenticated',
-    retry: (failureCount, error) => failureCount < 2 && isRetryableLoadError(error) && !([401, 403].includes((error as { status?: number }).status ?? 0)),
+    retry: (failureCount, error) => failureCount < 2 && isRetryableLoadError(error) && ![401, 403].includes((error as { status?: number }).status ?? 0),
   });
   const items = useMemo(() => {
     const pages = query.data?.pages ?? [];
     const seen = new Set<string>();
     const rows: T[] = [];
-    for (const page of pages) for (const item of page.items) {
-      const id = options.getItemId(item);
-      if (!seen.has(id)) {
-        rows.push(item);
-        seen.add(id);
+    for (const page of pages)
+      for (const item of page.items) {
+        const id = options.getItemId(item);
+        if (!seen.has(id)) {
+          rows.push(item);
+          seen.add(id);
+        }
       }
-    }
     return rows;
   }, [options.getItemId, query.data]);
   const loadNextPage = () => {

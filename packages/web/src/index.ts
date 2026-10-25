@@ -31,8 +31,6 @@ export type {
   SearchResultsLabels,
   SearchResultsProps,
 } from './data';
-export type { VirtualListProps } from './data/VirtualList';
-export { VirtualList } from './data/VirtualList';
 export {
   CountText,
   DownloadAction,
@@ -54,6 +52,8 @@ export {
   SavedViewMenu,
   SearchResults,
 } from './data';
+export type { VirtualListProps } from './data/VirtualList';
+export { VirtualList } from './data/VirtualList';
 export type { FederationPanelProps } from './FederationPanel';
 export { FederationPanel } from './FederationPanel';
 export type {

@@ -4,9 +4,8 @@
 // a bearer token supplied per request, one refresh-and-retry after a 401, an optional timeout, and no HTTP
 // caching of reads.
 import createClient, { type Client } from 'openapi-fetch';
-
+import { type ApiProblem, normalizeProblem } from './problem.js';
 import type { Session } from './session.js';
-import { normalizeProblem, type ApiProblem } from './problem.js';
 
 const responseTokens = new WeakMap<Response, string[]>();
 const safeMessage = (message: string, tokens: string[]) => tokens.reduce((text, token) => (token ? text.split(token).join('[redacted]') : text), message);
@@ -250,7 +249,8 @@ export class ApiError extends Error {
 // success (204) has no data and returns undefined.
 export function unwrap<D>(result: { data?: D; error?: unknown; response: Response }): D {
   if (result.error !== undefined || !result.response.ok) {
-    const message = parseApiErrorObject(result.error)?.message ?? normalizeProblem(result.error)?.detail ?? normalizeProblem(result.error)?.title ?? `request failed: ${result.response.status}`;
+    const message =
+      parseApiErrorObject(result.error)?.message ?? normalizeProblem(result.error)?.detail ?? normalizeProblem(result.error)?.title ?? `request failed: ${result.response.status}`;
     throw new ApiError(
       result.response.status,
       result.error,

@@ -5,19 +5,45 @@ import { expect, test, vi } from 'vitest';
 import { boundedPageSize, clearPagedQueries, invalidatePagedQueries, usePagedQuery } from './pagedQuery.js';
 import { createMemoryTokenStore, createSession } from './session.js';
 
-const wrapperFor = (client: QueryClient) => ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+const wrapperFor =
+  (client: QueryClient) =>
+  ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 
 test('bounded page query loads on demand, deduplicates stable IDs and evicts old retained pages', async () => {
   const fetchPage = vi.fn(async ({ page_token, signal }: { page_size: number; page_token?: string; signal: AbortSignal }) => {
     expect(signal).toBeInstanceOf(AbortSignal);
-    if (page_token === 'opaque-2') return { items: [{ id: 'b', value: 2 }, { id: 'c', value: 3 }], next_page_token: 'opaque-3' };
+    if (page_token === 'opaque-2')
+      return {
+        items: [
+          { id: 'b', value: 2 },
+          { id: 'c', value: 3 },
+        ],
+        next_page_token: 'opaque-3',
+      };
     if (page_token === 'opaque-3') return { items: [{ id: 'd', value: 4 }] };
-    return { items: [{ id: 'a', value: 1 }, { id: 'b', value: 1 }], next_page_token: 'opaque-2' };
+    return {
+      items: [
+        { id: 'a', value: 1 },
+        { id: 'b', value: 1 },
+      ],
+      next_page_token: 'opaque-2',
+    };
   });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const { result } = renderHook(() => usePagedQuery({
-    origin: 'https://api.example.test', principal: 'user-1', scope: 'inventory:read', resource: 'items', fetchPage, getItemId: (item) => item.id, pageSize: 800, retainedPages: 2,
-  }), { wrapper: wrapperFor(queryClient) });
+  const { result } = renderHook(
+    () =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'inventory:read',
+        resource: 'items',
+        fetchPage,
+        getItemId: (item) => item.id,
+        pageSize: 800,
+        retainedPages: 2,
+      }),
+    { wrapper: wrapperFor(queryClient) },
+  );
 
   await waitFor(() => expect(result.current.items).toHaveLength(2));
   expect(fetchPage).toHaveBeenCalledTimes(1);
@@ -38,10 +64,22 @@ test('cursor requests include filter and ordering, retain bounded pages and do n
   const authError = Object.assign(new Error('denied'), { status: 403 });
   const fetchPage = vi.fn().mockRejectedValue(authError);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
-  const { result } = renderHook(() => usePagedQuery<{ id: string }>({
-    origin: 'https://api.example.test', principal: 'user-2', scope: 'inventory:read', resource: 'items',
-    fetchPage, getItemId: (item) => item.id, pageSize: 25, filter: 'state=ready', orderBy: 'created_at desc', retainedPages: 2,
-  }), { wrapper: wrapperFor(queryClient) });
+  const { result } = renderHook(
+    () =>
+      usePagedQuery<{ id: string }>({
+        origin: 'https://api.example.test',
+        principal: 'user-2',
+        scope: 'inventory:read',
+        resource: 'items',
+        fetchPage,
+        getItemId: (item) => item.id,
+        pageSize: 25,
+        filter: 'state=ready',
+        orderBy: 'created_at desc',
+        retainedPages: 2,
+      }),
+    { wrapper: wrapperFor(queryClient) },
+  );
 
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(fetchPage).toHaveBeenCalledTimes(1);
@@ -59,9 +97,18 @@ test('query identity changes cancel stale requests, reset the page chain and dro
     }
     return Promise.resolve({ items: [{ id: 'new-scope' }] });
   });
-  const { result, rerender } = renderHook(({ scope }) => usePagedQuery({
-    origin: 'https://api.example.test', principal: 'user-1', scope, resource: 'items', fetchPage, getItemId: (item) => item.id,
-  }), { initialProps: { scope: 'inventory:read' }, wrapper: wrapperFor(queryClient) });
+  const { result, rerender } = renderHook(
+    ({ scope }) =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope,
+        resource: 'items',
+        fetchPage,
+        getItemId: (item) => item.id,
+      }),
+    { initialProps: { scope: 'inventory:read' }, wrapper: wrapperFor(queryClient) },
+  );
   await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(1));
   rerender({ scope: 'inventory:admin' });
   await waitFor(() => expect(result.current.items).toEqual([{ id: 'new-scope' }]));
@@ -80,9 +127,19 @@ test('replacing an authenticated session with identical counters never reuses it
   expect(first.getSnapshot()).toMatchObject({ epoch: second.getSnapshot().epoch, revision: second.getSnapshot().revision });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const fetchPage = vi.fn(async () => ({ items: [{ id: 'current-session' }] }));
-  const { result, rerender } = renderHook(({ session }) => usePagedQuery({
-    origin: 'https://api.example.test', principal: 'user-1', scope: 'items:read', resource: 'items', session, fetchPage, getItemId: (row) => row.id,
-  }), { initialProps: { session: first }, wrapper: wrapperFor(queryClient) });
+  const { result, rerender } = renderHook(
+    ({ session }) =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'items:read',
+        resource: 'items',
+        session,
+        fetchPage,
+        getItemId: (row) => row.id,
+      }),
+    { initialProps: { session: first }, wrapper: wrapperFor(queryClient) },
+  );
   await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(1));
   rerender({ session: second });
   await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));

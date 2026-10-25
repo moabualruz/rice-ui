@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { usePagedQuery } from '@moabualruz/rice-ui-core/data';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { LoadMore } from './Pagination';
@@ -33,7 +33,9 @@ function PagedVirtualQueryContent({ labels }: { labels: PagedVirtualQueryLabels 
   return (
     <section style={{ display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr) auto', height: '100vh' }}>
       <header style={{ display: 'flex', gap: 12, padding: 12 }}>
-        <label>{labels.filter} <input value={filter} onChange={(event) => setFilter(event.target.value)} /></label>
+        <label>
+          {labels.filter} <input value={filter} onChange={(event) => setFilter(event.target.value)} />
+        </label>
         <span>{`${query.items.length} rows from ${query.data?.pages.length ?? 0} retained pages`}</span>
       </header>
       <VirtualList
@@ -55,5 +57,9 @@ function PagedVirtualQueryContent({ labels }: { labels: PagedVirtualQueryLabels 
 }
 
 export function PagedVirtualQueryDemo({ labels }: { labels: PagedVirtualQueryLabels }) {
-  return <QueryClientProvider client={client}><PagedVirtualQueryContent labels={labels} /></QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <PagedVirtualQueryContent labels={labels} />
+    </QueryClientProvider>
+  );
 }

@@ -3,10 +3,13 @@ import { StatusBar } from 'expo-status-bar';
 import { lazy, Suspense, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+
 // React.lazy defers inactive screen evaluation. Metro may keep these modules in the production bundle; this is not a byte-splitting claim.
 const AuthScreen = lazy(() => import('./AuthScreen').then((module) => ({ default: module.AuthScreen })));
 const ChartBenchScreen = lazy(() => import('./ChartBenchScreen').then((module) => ({ default: module.ChartBenchScreen })));
+
 import { Catalog, FederationCatalog, GraphCatalog, ViewersCatalog } from './catalog/Catalog';
+
 const FamilyClientScreen = lazy(() => import('./FamilyClientScreen').then((module) => ({ default: module.FamilyClientScreen })));
 const FormsScreen = lazy(() => import('./FormsScreen').then((module) => ({ default: module.FormsScreen })));
 const ListScreen = lazy(() => import('./ListScreen').then((module) => ({ default: module.ListScreen })));
@@ -98,7 +101,9 @@ function LiveApp() {
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
         <SafeAreaView style={{ flex: 1 }}>
-          <Suspense fallback={<NativeScreenLoading />}><LiveScreen /></Suspense>
+          <Suspense fallback={<NativeScreenLoading />}>
+            <LiveScreen />
+          </Suspense>
         </SafeAreaView>
       </ThemeProvider>
     </SafeAreaProvider>
@@ -109,7 +114,9 @@ function ListApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
-        <Suspense fallback={<NativeScreenLoading />}><ListScreen /></Suspense>
+        <Suspense fallback={<NativeScreenLoading />}>
+          <ListScreen />
+        </Suspense>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -119,7 +126,9 @@ function NavApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
-        <Suspense fallback={<NativeScreenLoading />}><NavScreen /></Suspense>
+        <Suspense fallback={<NativeScreenLoading />}>
+          <NavScreen />
+        </Suspense>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -129,7 +138,9 @@ function BenchApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
-        <Suspense fallback={<NativeScreenLoading />}><ChartBenchScreen /></Suspense>
+        <Suspense fallback={<NativeScreenLoading />}>
+          <ChartBenchScreen />
+        </Suspense>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -139,7 +150,9 @@ function FormsApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
-        <Suspense fallback={<NativeScreenLoading />}><FormsScreen /></Suspense>
+        <Suspense fallback={<NativeScreenLoading />}>
+          <FormsScreen />
+        </Suspense>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -149,7 +162,9 @@ function AuthApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
-        <Suspense fallback={<NativeScreenLoading />}><AuthScreen /></Suspense>
+        <Suspense fallback={<NativeScreenLoading />}>
+          <AuthScreen />
+        </Suspense>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -159,7 +174,9 @@ function PagedQueryApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
-        <Suspense fallback={<NativeScreenLoading />}><PagedQueryScreen /></Suspense>
+        <Suspense fallback={<NativeScreenLoading />}>
+          <PagedQueryScreen />
+        </Suspense>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -175,7 +192,13 @@ function FamilyClientApp() {
             <Button onPress={() => setPage('client')}>Family client</Button>
             <Button onPress={() => setPage('federation')}>Linked context</Button>
           </View>
-          {page === 'client' ? <Suspense fallback={<NativeScreenLoading />}><FamilyClientScreen /></Suspense> : <FederationCatalog />}
+          {page === 'client' ? (
+            <Suspense fallback={<NativeScreenLoading />}>
+              <FamilyClientScreen />
+            </Suspense>
+          ) : (
+            <FederationCatalog />
+          )}
         </SafeAreaView>
       </ThemeProvider>
     </SafeAreaProvider>
@@ -203,8 +226,8 @@ export default SCREEN === 'family-client'
                   ? PagedQueryApp
                   : SCREEN === 'list'
                     ? ListApp
-                  : SCREEN === 'nav'
-                    ? NavApp
-                    : SCREEN === 'skia'
-                      ? BenchApp
-                      : ComponentApp;
+                    : SCREEN === 'nav'
+                      ? NavApp
+                      : SCREEN === 'skia'
+                        ? BenchApp
+                        : ComponentApp;
