@@ -6,7 +6,11 @@ import { LoadMore } from './Pagination';
 import { VirtualList } from './VirtualList';
 
 type Row = { id: string; label: string };
-type PagedVirtualQueryLabels = { filter: string; listLabel: string };
+type PagedVirtualQueryLabels = {
+  filter: string;
+  listLabel: string;
+  summary: (rowCount: number, pageCount: number) => string;
+};
 const inventory: Row[] = Array.from({ length: 10_000 }, (_, index) => ({ id: `asset-${index + 1}`, label: `Synthetic asset ${index + 1}` }));
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
@@ -36,7 +40,7 @@ function PagedVirtualQueryContent({ labels }: { labels: PagedVirtualQueryLabels 
         <label>
           {labels.filter} <input value={filter} onChange={(event) => setFilter(event.target.value)} />
         </label>
-        <span>{`${query.items.length} rows from ${query.data?.pages.length ?? 0} retained pages`}</span>
+        <span>{labels.summary(query.items.length, query.data?.pages.length ?? 0)}</span>
       </header>
       <VirtualList
         items={query.items}
