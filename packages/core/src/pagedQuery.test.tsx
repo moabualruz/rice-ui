@@ -8,7 +8,7 @@ import { createMemoryTokenStore, createSession } from './session.js';
 const wrapperFor = (client: QueryClient) => ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 
 test('bounded page query loads on demand, deduplicates stable IDs and evicts old retained pages', async () => {
-  const fetchPage = vi.fn(async ({ page_size, page_token, signal }: { page_size: number; page_token?: string; signal: AbortSignal }) => {
+  const fetchPage = vi.fn(async ({ page_token, signal }: { page_size: number; page_token?: string; signal: AbortSignal }) => {
     expect(signal).toBeInstanceOf(AbortSignal);
     if (page_token === 'opaque-2') return { items: [{ id: 'b', value: 2 }, { id: 'c', value: 3 }], next_page_token: 'opaque-3' };
     if (page_token === 'opaque-3') return { items: [{ id: 'd', value: 4 }] };
@@ -38,7 +38,7 @@ test('cursor requests include filter and ordering, retain bounded pages and do n
   const authError = Object.assign(new Error('denied'), { status: 403 });
   const fetchPage = vi.fn().mockRejectedValue(authError);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
-  const { result } = renderHook(() => usePagedQuery({
+  const { result } = renderHook(() => usePagedQuery<{ id: string }>({
     origin: 'https://api.example.test', principal: 'user-2', scope: 'inventory:read', resource: 'items',
     fetchPage, getItemId: (item) => item.id, pageSize: 25, filter: 'state=ready', orderBy: 'created_at desc', retainedPages: 2,
   }), { wrapper: wrapperFor(queryClient) });
