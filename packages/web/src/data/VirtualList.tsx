@@ -14,7 +14,8 @@ export type VirtualListProps<T> = {
 
 export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLabel, estimateSize = 48, overscan = 5, className, testId }: VirtualListProps<T>) {
   const scrollElement = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeItemKey, setActiveItemKey] = useState<string>();
+  const activeIndex = Math.max(0, items.findIndex((item) => getItemKey(item) === activeItemKey));
   const virtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => scrollElement.current,
@@ -31,7 +32,7 @@ export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLab
       tabIndex={items.length === 0 ? 0 : -1}
       onScroll={() => {
         const window = virtualizer.getVirtualItems();
-        if (window.length > 0 && !window.some((row) => row.index === activeIndex)) setActiveIndex(window[0].index);
+        if (window.length > 0 && !window.some((row) => row.index === activeIndex)) setActiveItemKey(getItemKey(items[window[0].index] as T));
       }}
       style={{ height: '100%', overflow: 'auto' }}
     >
@@ -46,12 +47,12 @@ export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLab
               aria-posinset={virtualItem.index + 1}
               aria-setsize={items.length}
               tabIndex={virtualItem.index === activeIndex ? 0 : -1}
-              onFocus={() => setActiveIndex(virtualItem.index)}
+              onFocus={() => setActiveItemKey(getItemKey(item))}
               onKeyDown={(event) => {
                 if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
                 event.preventDefault();
                 const next = Math.max(0, Math.min(items.length - 1, virtualItem.index + (event.key === 'ArrowDown' ? 1 : -1)));
-                setActiveIndex(next);
+                setActiveItemKey(getItemKey(items[next] as T));
                 virtualizer.scrollToIndex(next);
                 requestAnimationFrame(() => scrollElement.current?.querySelector<HTMLElement>(`[data-index="${next}"]`)?.focus());
               }}

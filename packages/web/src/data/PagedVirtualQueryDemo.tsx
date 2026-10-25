@@ -54,6 +54,9 @@ function PagedVirtualQueryContent({ labels }: { labels: PagedVirtualQueryLabels 
         hasMore={!!query.hasNextPage}
         isLoading={query.isFetchingNextPage}
         error={query.isFetchNextPageError ? String(query.error) : undefined}
+        isInitialLoading={query.isLoading}
+        initialError={!query.data && query.isError ? String(query.error) : undefined}
+        onRetryInitial={() => void query.refetch()}
         onLoadMore={() => void query.loadNextPage()}
       />
     </section>

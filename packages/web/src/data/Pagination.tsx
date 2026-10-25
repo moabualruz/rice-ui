@@ -57,24 +57,37 @@ export type LoadMoreProps = {
   hasMore: boolean;
   isLoading?: boolean;
   onLoadMore: () => void;
-  /** The text of a failed load; the button then offers a retry. */
+  /** The text of a failed next-page load; the button then offers a retry. */
   error?: string;
+  /** Loading state for the first page. */
+  isInitialLoading?: boolean;
+  /** Error from loading the first page. */
+  initialError?: string;
+  /** Retry the first page after an initial error. */
+  onRetryInitial?: () => void;
   /** "50 of 4213 loaded", built by the product from its counts. */
   summary?: string;
   labels?: Partial<LoadMoreLabels>;
 };
 
-export function LoadMore({ hasMore, isLoading, onLoadMore, error, summary, labels }: LoadMoreProps) {
+export function LoadMore({ hasMore, isLoading, onLoadMore, error, isInitialLoading, initialError, onRetryInitial, summary, labels }: LoadMoreProps) {
   const l = { ...defaultLoadMoreLabels, ...labels };
   return (
     <div {...stylex.props(s.more)}>
       {summary ? <span {...stylex.props(s.end)}>{summary}</span> : null}
-      {error ? (
+      {isInitialLoading ? <span role="status" {...stylex.props(s.end)}>{l.loading}</span> : null}
+      {initialError ? (
+        <span role="alert" {...stylex.props(s.error)}>
+          {initialError}
+        </span>
+      ) : null}
+      {!isInitialLoading && initialError && onRetryInitial ? <ActionButton onPress={onRetryInitial}>{l.retry}</ActionButton> : null}
+      {!isInitialLoading && !initialError && error ? (
         <span role="alert" {...stylex.props(s.error)}>
           {error}
         </span>
       ) : null}
-      {hasMore ? (
+      {!isInitialLoading && !initialError && (hasMore ? (
         <ActionButton isPending={isLoading} onPress={onLoadMore}>
           {error ? l.retry : isLoading ? l.loading : l.loadMore}
         </ActionButton>
@@ -82,7 +95,7 @@ export function LoadMore({ hasMore, isLoading, onLoadMore, error, summary, label
         <span role="status" {...stylex.props(s.end)}>
           {l.allLoaded}
         </span>
-      )}
+      ))}
     </div>
   );
 }
