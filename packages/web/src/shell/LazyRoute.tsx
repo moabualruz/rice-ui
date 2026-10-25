@@ -3,11 +3,11 @@ import { Component, lazy, Suspense, useMemo, useState, type ComponentType, type 
 export type LazyRouteProps<P extends object> = {
   load: () => Promise<{ default: ComponentType<P> }>;
   props: P;
-  loading?: ReactNode;
-  error?: (error: Error, retry: () => void) => ReactNode;
+  loading: ReactNode;
+  error: (error: Error, retry: () => void) => ReactNode;
 };
 
-type BoundaryProps = { children: ReactNode; fallback?: LazyRouteProps<object>['error'] };
+type BoundaryProps = { children: ReactNode; fallback: LazyRouteProps<object>['error'] };
 type BoundaryState = { error?: Error };
 
 class RouteErrorBoundary extends Component<BoundaryProps, BoundaryState> {
@@ -18,12 +18,12 @@ class RouteErrorBoundary extends Component<BoundaryProps, BoundaryState> {
   }
 
   render() {
-    if (this.state.error) return this.props.fallback?.(this.state.error, () => undefined) ?? <div role="alert">This page could not be loaded.</div>;
+    if (this.state.error) return this.props.fallback(this.state.error, () => undefined);
     return this.props.children;
   }
 }
 
-export function LazyRoute<P extends object>({ load, props, loading = <div role="status">Loading page</div>, error }: LazyRouteProps<P>) {
+export function LazyRoute<P extends object>({ load, props, loading, error }: LazyRouteProps<P>) {
   const [attempt, setAttempt] = useState(0);
   const Screen = useMemo(() => lazy(load), [load, attempt]);
   return (

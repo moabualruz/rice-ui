@@ -1,15 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { usePagedQuery } from '@moabualruz/rice-ui-core';
+import { usePagedQuery } from '@moabualruz/rice-ui-core/data';
 import { useState } from 'react';
 
 import { LoadMore } from './Pagination';
 import { VirtualList } from './VirtualList';
 
 type Row = { id: string; label: string };
+type PagedVirtualQueryLabels = { filter: string; listLabel: string };
 const inventory: Row[] = Array.from({ length: 10_000 }, (_, index) => ({ id: `asset-${index + 1}`, label: `Synthetic asset ${index + 1}` }));
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
-function PagedVirtualQueryContent() {
+function PagedVirtualQueryContent({ labels }: { labels: PagedVirtualQueryLabels }) {
   const [filter, setFilter] = useState('');
   const query = usePagedQuery({
     origin: 'https://api.example.test',
@@ -32,12 +33,12 @@ function PagedVirtualQueryContent() {
   return (
     <section style={{ display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr) auto', height: '100vh' }}>
       <header style={{ display: 'flex', gap: 12, padding: 12 }}>
-        <label>Filter <input value={filter} onChange={(event) => setFilter(event.target.value)} /></label>
+        <label>{labels.filter} <input value={filter} onChange={(event) => setFilter(event.target.value)} /></label>
         <span>{`${query.items.length} rows from ${query.data?.pages.length ?? 0} retained pages`}</span>
       </header>
       <VirtualList
         items={query.items}
-        accessibilityLabel="Synthetic paged asset inventory"
+        accessibilityLabel={labels.listLabel}
         getItemKey={(row) => row.id}
         renderItem={(row) => <div style={{ minHeight: 48, padding: 12 }}>{row.label}</div>}
         estimateSize={48}
@@ -53,6 +54,6 @@ function PagedVirtualQueryContent() {
   );
 }
 
-export function PagedVirtualQueryDemo() {
-  return <QueryClientProvider client={client}><PagedVirtualQueryContent /></QueryClientProvider>;
+export function PagedVirtualQueryDemo({ labels }: { labels: PagedVirtualQueryLabels }) {
+  return <QueryClientProvider client={client}><PagedVirtualQueryContent labels={labels} /></QueryClientProvider>;
 }

@@ -13,7 +13,7 @@ const exampleLoader = async () => ({ default: ExampleRoute });
 
 test('loads route code only when selected and renders an interactive screen', async () => {
   const load = vi.fn(exampleLoader);
-  render(<LazyRoute load={load} props={{}} />);
+  render(<LazyRoute load={load} props={{}} loading={<div role="status">Loading route</div>} error={(error) => <div role="alert">{error.message}</div>} />);
   expect(load).toHaveBeenCalledTimes(1);
   expect(await screen.findByRole('button', { name: 'Route count 0' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Route count 0' }));
@@ -22,7 +22,7 @@ test('loads route code only when selected and renders an interactive screen', as
 
 test('shows a retryable error state after route loading fails', async () => {
   const load = vi.fn().mockRejectedValueOnce(new Error('chunk unavailable')).mockImplementation(exampleLoader);
-  render(<LazyRoute load={load} props={{}} error={(error, retry) => <div role="alert"><span>{error.message}</span><button type="button" onClick={retry}>Retry route</button></div>} />);
+  render(<LazyRoute load={load} props={{}} loading={<div role="status">Loading route</div>} error={(error, retry) => <div role="alert"><span>{error.message}</span><button type="button" onClick={retry}>Retry route</button></div>} />);
   fireEvent.click(await screen.findByRole('button', { name: 'Retry route' }));
   expect(await screen.findByRole('button', { name: 'Route count 0' })).toBeInTheDocument();
   expect(load).toHaveBeenCalledTimes(2);

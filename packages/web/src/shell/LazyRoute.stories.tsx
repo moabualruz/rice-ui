@@ -6,7 +6,7 @@ const loadRoute = () => import('./LazyRouteExample');
 const meta = {
   title: 'Shell/LazyRoute',
   component: LazyRoute,
-  args: { load: loadRoute, props: {} },
+  args: { load: loadRoute, props: {}, loading: <div role="status">Loading route</div>, error: (error, retry) => <div role="alert">{error.message}<button type="button" onClick={retry}>Retry route</button></div> },
 } satisfies Meta<typeof LazyRoute>;
 export default meta;
 type Story = StoryObj<typeof meta>;

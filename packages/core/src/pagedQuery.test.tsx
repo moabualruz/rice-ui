@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { boundedPageSize, clearPagedQueries, invalidatePagedQueries, usePagedQuery } from './pagedQuery.js';
+import { createMemoryTokenStore, createSession } from './session.js';
 
 const wrapperFor = (client: QueryClient) => ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 
@@ -67,6 +68,26 @@ test('query identity changes cancel stale requests, reset the page chain and dro
   await waitFor(() => expect(firstSignal?.aborted).toBe(true));
   expect(fetchPage).toHaveBeenCalledTimes(2);
   expect(queryClient.getQueryCache().findAll({ queryKey: ['rice-page', 'items', 'https://api.example.test', 'user-1'] })).toHaveLength(1);
+});
+
+test('replacing an authenticated session with identical counters never reuses its pages', async () => {
+  const first = createSession({ store: createMemoryTokenStore() });
+  const second = createSession({ store: createMemoryTokenStore() });
+  await act(async () => {
+    await first.authenticate('synthetic-session-one');
+    await second.authenticate('synthetic-session-two');
+  });
+  expect(first.getSnapshot()).toMatchObject({ epoch: second.getSnapshot().epoch, revision: second.getSnapshot().revision });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const fetchPage = vi.fn(async () => ({ items: [{ id: 'current-session' }] }));
+  const { result, rerender } = renderHook(({ session }) => usePagedQuery({
+    origin: 'https://api.example.test', principal: 'user-1', scope: 'items:read', resource: 'items', session, fetchPage, getItemId: (row) => row.id,
+  }), { initialProps: { session: first }, wrapper: wrapperFor(queryClient) });
+  await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(1));
+  rerender({ session: second });
+  await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
+  expect(result.current.items).toEqual([{ id: 'current-session' }]);
+  await waitFor(() => expect(queryClient.getQueryCache().findAll({ queryKey: ['rice-page', 'items'] })).toHaveLength(1));
 });
 
 test('invalidation marks resource pages stale and clearing removes them', async () => {
