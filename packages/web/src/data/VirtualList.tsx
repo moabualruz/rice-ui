@@ -1,4 +1,4 @@
-import { observeElementRect, useVirtualizer } from '@tanstack/react-virtual';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { type ReactNode, useRef, useState } from 'react';
 
 export type VirtualListProps<T> = {
@@ -25,7 +25,6 @@ export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLab
     getScrollElement: () => scrollElement.current,
     estimateSize: () => estimateSize,
     initialRect,
-    observeElementRect: (instance, callback) => observeElementRect(instance, (rect) => callback(rect.height === 0 ? (initialRect ?? rect) : rect)),
     getItemKey: (index) => getItemKey(items[index] as T),
     overscan,
   });
