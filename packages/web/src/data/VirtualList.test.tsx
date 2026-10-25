@@ -21,15 +21,7 @@ afterEach(() => vi.restoreAllMocks());
 
 test('an empty list keeps its container keyboard focusable', () => {
   const items: { id: string; label: string }[] = [];
-  render(
-    <VirtualList
-      items={items}
-      accessibilityLabel="Empty inventory"
-      getItemKey={(item) => item.id}
-      renderItem={(item) => item.label}
-      testId="virtual-list"
-    />,
-  );
+  render(<VirtualList items={items} accessibilityLabel="Empty inventory" getItemKey={(item) => item.id} renderItem={(item) => item.label} testId="virtual-list" />);
   expect(screen.getByTestId('virtual-list')).toHaveAttribute('tabindex', '0');
   expect(screen.getByRole('list', { name: 'Empty inventory' })).toBeEmptyDOMElement();
 });
