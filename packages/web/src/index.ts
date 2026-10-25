@@ -31,6 +31,8 @@ export type {
   SearchResultsLabels,
   SearchResultsProps,
 } from './data';
+export type { VirtualListProps } from './data/VirtualList';
+export { VirtualList } from './data/VirtualList';
 export {
   CountText,
   DownloadAction,
@@ -109,6 +111,8 @@ export {
 } from './overlays';
 export type { AppShellLabels, AppShellProps, CommandPaletteProps, RailGroup, RailItem, RailNavProps, SearchButtonProps, StatusLineProps, TopBarProps } from './shell';
 export { AppShell, CommandPalette, defaultShellLabels, PageHeading, RailNav, SearchButton, StatusLine, TopBar, useCommandPalette, useShortcut, useShortcutRegistry } from './shell';
+export type { LazyRouteProps } from './shell/LazyRoute';
+export { LazyRoute } from './shell/LazyRoute';
 export type {
   Actor,
   AttributionLabels,

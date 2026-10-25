@@ -1,0 +1,33 @@
+{
+  "name": "VirtualList",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": ["VirtualList"],
+  "summary": "Windowed semantic list with measured rows, stable caller keys and adjustable overscan for large collections.",
+  "platforms": {
+    "web": { "status": "available" },
+    "native": { "status": "fallback", "reason": "Use PagedList from @moabualruz/rice-ui-native.", "counterpart": "@moabualruz/rice-ui-native:PagedList" },
+    "tauri": { "status": "available", "reason": "Uses the same browser windowing implementation in the Tauri webview." }
+  },
+  "base": [
+    { "name": "@tanstack/react-virtual", "version": "3.14.15", "license": "MIT", "scope": "runtime" }
+  ],
+  "accessibility": {
+    "role": "list and listitem",
+    "name": "Required: accessibilityLabel.",
+    "keyboard": ["Tab and Shift+Tab move through focusable content in mounted rows."],
+    "evidence": ["packages/web/src/data/VirtualList.test.tsx"],
+    "screenReader": "none"
+  },
+  "stories": ["packages/web/src/data/VirtualList.stories.tsx"],
+  "tests": ["packages/web/src/data/VirtualList.test.tsx"],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": "Loading",
+    "empty": "Empty",
+    "error": "ErrorState",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

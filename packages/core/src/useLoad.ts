@@ -1,6 +1,7 @@
 import { type DependencyList, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { ApiError, type ApiErrorObject } from './client.js';
+import { normalizeProblem, type ApiProblem } from './problem.js';
 import { type Session, type SessionSnapshot, sessionBlocked } from './session.js';
 
 const noSession: SessionSnapshot = { state: 'anonymous', revision: 0, epoch: 0 };
@@ -37,15 +38,18 @@ export type LoadError = {
   correlationId?: string;
   retryAfterMs?: number;
   details?: ApiErrorObject;
+  problem?: ApiProblem;
 };
 
 // toLoadError reads a rejection without trusting its shape: only the fields of the expected types are taken.
 export function toLoadError(error: unknown, retryable: boolean): LoadError {
   const out: LoadError = { message: error instanceof Error ? error.message : String(error), retryable };
   if (typeof error !== 'object' || error === null) return out;
-  const e = error as { status?: unknown; retryAfterMs?: unknown; error?: unknown };
+  const e = error as { status?: unknown; retryAfterMs?: unknown; error?: unknown; problem?: unknown };
   if (typeof e.status === 'number') out.status = e.status;
   if (typeof e.retryAfterMs === 'number') out.retryAfterMs = e.retryAfterMs;
+  const problem = normalizeProblem(e.problem);
+  if (problem) out.problem = problem;
   const details = e.error as ApiErrorObject | undefined;
   if (typeof details === 'object' && details !== null && typeof details.code === 'string') {
     out.details = details;

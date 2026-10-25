@@ -1,0 +1,25 @@
+{
+  "name": "PagedList",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": ["PagedList"],
+  "summary": "FlashList adapter for cursor-paged data, with bounded row rendering, stable identifiers and guarded accessible load-more, retry and end states.",
+  "platforms": {
+    "web": { "status": "fallback", "reason": "Use VirtualList from @moabualruz/rice-ui-web.", "counterpart": "@moabualruz/rice-ui-web:VirtualList" },
+    "native": { "status": "available" },
+    "tauri": { "status": "fallback", "reason": "Use VirtualList from @moabualruz/rice-ui-web.", "counterpart": "@moabualruz/rice-ui-web:VirtualList" }
+  },
+  "base": [
+    { "name": "react-native", "version": "0.86.3", "license": "MIT", "scope": "runtime" },
+    { "name": "@shopify/flash-list", "version": "2.0.2", "license": "MIT", "scope": "runtime" }
+  ],
+  "accessibility": {
+    "role": "list",
+    "name": "Required: accessibilityLabel; row content supplies its own spoken label.",
+    "keyboard": ["Touch: scroll the list or activate the Load more and Retry buttons."],
+    "evidence": ["packages/native/src/PagedList.test.tsx"],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": ["packages/native/src/PagedList.test.tsx"]
+}

@@ -22,6 +22,7 @@ export {
   type WizardProps,
 } from './config/index.ts';
 export { DataList, type DataListColumns, type DataListLabels, type DataListProps, dataListFeatures, listColumnHelper } from './DataList.tsx';
+export { PagedList, type PagedListProps } from './PagedList.tsx';
 export { Dialog, type DialogProps } from './Dialog.tsx';
 export {
   CountText,

@@ -1,0 +1,121 @@
+import { useInfiniteQuery, useQueryClient, type InfiniteData, type QueryKey } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef } from 'react';
+
+import { isRetryableLoadError, useSessionSnapshot } from './useLoad.js';
+import type { Session } from './session.js';
+
+export type CursorPage<T> = { items: T[]; next_page_token?: string | null };
+export type PageRequest = {
+  page_size: number;
+  page_token?: string;
+  filter?: string;
+  order_by?: string;
+  signal: AbortSignal;
+};
+
+export type PagedQueryOptions<T> = {
+  origin: string;
+  principal: string;
+  scope: string;
+  resource: string;
+  fetchPage: (request: PageRequest) => Promise<CursorPage<T>>;
+  getItemId: (item: T) => string;
+  pageSize?: number;
+  filter?: string;
+  orderBy?: string;
+  session?: Session;
+  retainedPages?: number;
+};
+
+const sessionIds = new WeakMap<Session, number>();
+let nextSessionId = 0;
+const sessionIdentity = (session?: Session) => {
+  if (!session) return 0;
+  let id = sessionIds.get(session);
+  if (id === undefined) {
+    id = ++nextSessionId;
+    sessionIds.set(session, id);
+  }
+  return id;
+};
+
+export const boundedPageSize = (size = 50) => {
+  if (!Number.isInteger(size) || size < 1) throw new RangeError('pageSize must be an integer from 1 to 200');
+  return Math.min(size, 200);
+};
+
+function pagedQueryKey(input: Pick<PagedQueryOptions<unknown>, 'origin' | 'principal' | 'scope' | 'resource' | 'filter' | 'orderBy'> & { pageSize: number; sessionId: number; authEpoch: number; authRevision: number }): QueryKey {
+  return ['rice-page', input.resource, input.origin, input.principal, input.sessionId, input.authEpoch, input.authRevision, input.scope, input.pageSize, input.filter ?? '', input.orderBy ?? ''];
+}
+
+export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
+  const { origin, principal, scope, resource, fetchPage, session } = options;
+  const pageSize = boundedPageSize(options.pageSize);
+  const retainedPages = options.retainedPages ?? 10;
+  if (!Number.isInteger(retainedPages) || retainedPages < 1) throw new RangeError('retainedPages must be a positive integer');
+  const snapshot = useSessionSnapshot(session);
+  const sessionId = sessionIdentity(session);
+  const queryClient = useQueryClient();
+  const queryKey = useMemo(
+    () => pagedQueryKey({ origin, principal, scope, resource, pageSize, filter: options.filter, orderBy: options.orderBy, sessionId, authEpoch: snapshot.epoch, authRevision: snapshot.revision }),
+    [origin, principal, scope, resource, pageSize, options.filter, options.orderBy, sessionId, snapshot.epoch, snapshot.revision],
+  );
+  const previousKey = useRef<QueryKey | undefined>(undefined);
+  useEffect(() => {
+    const previous = previousKey.current;
+    previousKey.current = queryKey;
+    if (previous && JSON.stringify(previous) !== JSON.stringify(queryKey)) {
+      void queryClient.cancelQueries({ queryKey: previous, exact: true }).then(() => queryClient.removeQueries({ queryKey: previous, exact: true }));
+    }
+  }, [queryClient, queryKey]);
+
+  const nextPagePending = useRef(false);
+  const query = useInfiniteQuery({
+    queryKey,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => fetchPage({
+      page_size: pageSize,
+      ...(pageParam ? { page_token: pageParam } : {}),
+      ...(options.filter ? { filter: options.filter } : {}),
+      ...(options.orderBy ? { order_by: options.orderBy } : {}),
+      signal,
+    }),
+    getNextPageParam: (page) => page.next_page_token || undefined,
+    maxPages: retainedPages,
+    enabled: !session || snapshot.state === 'authenticated',
+    retry: (failureCount, error) => failureCount < 2 && isRetryableLoadError(error) && !([401, 403].includes((error as { status?: number }).status ?? 0)),
+  });
+  const items = useMemo(() => {
+    const pages = query.data?.pages ?? [];
+    const seen = new Set<string>();
+    const rows: T[] = [];
+    for (const page of pages) for (const item of page.items) {
+      const id = options.getItemId(item);
+      if (!seen.has(id)) {
+        rows.push(item);
+        seen.add(id);
+      }
+    }
+    return rows;
+  }, [options.getItemId, query.data]);
+  const loadNextPage = () => {
+    if (!query.hasNextPage || query.isFetchingNextPage || nextPagePending.current) return Promise.resolve(undefined);
+    nextPagePending.current = true;
+    return query.fetchNextPage().finally(() => {
+      nextPagePending.current = false;
+    });
+  };
+  return { ...query, items, loadNextPage, pageSize, retainedPages };
+}
+
+export function invalidatePagedQueries(queryClient: ReturnType<typeof useQueryClient>, resource: string) {
+  return queryClient.invalidateQueries({ queryKey: ['rice-page', resource] });
+}
+
+export async function clearPagedQueries(queryClient: ReturnType<typeof useQueryClient>, resource?: string) {
+  const queryKey = resource ? ['rice-page', resource] : ['rice-page'];
+  await queryClient.cancelQueries({ queryKey });
+  queryClient.removeQueries({ queryKey });
+}
+
+export type PagedQueryData<T> = InfiniteData<CursorPage<T>, string | undefined>;

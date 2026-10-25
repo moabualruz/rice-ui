@@ -1,0 +1,88 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+
+import { boundedPageSize, clearPagedQueries, invalidatePagedQueries, usePagedQuery } from './pagedQuery.js';
+
+const wrapperFor = (client: QueryClient) => ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+
+test('bounded page query loads on demand, deduplicates stable IDs and evicts old retained pages', async () => {
+  const fetchPage = vi.fn(async ({ page_size, page_token, signal }: { page_size: number; page_token?: string; signal: AbortSignal }) => {
+    expect(signal).toBeInstanceOf(AbortSignal);
+    if (page_token === 'opaque-2') return { items: [{ id: 'b', value: 2 }, { id: 'c', value: 3 }], next_page_token: 'opaque-3' };
+    if (page_token === 'opaque-3') return { items: [{ id: 'd', value: 4 }] };
+    return { items: [{ id: 'a', value: 1 }, { id: 'b', value: 1 }], next_page_token: 'opaque-2' };
+  });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const { result } = renderHook(() => usePagedQuery({
+    origin: 'https://api.example.test', principal: 'user-1', scope: 'inventory:read', resource: 'items', fetchPage, getItemId: (item) => item.id, pageSize: 800, retainedPages: 2,
+  }), { wrapper: wrapperFor(queryClient) });
+
+  await waitFor(() => expect(result.current.items).toHaveLength(2));
+  expect(fetchPage).toHaveBeenCalledTimes(1);
+  expect(fetchPage.mock.calls[0][0]).toMatchObject({ page_size: 200 });
+  expect(result.current.hasNextPage).toBe(true);
+
+  await result.current.loadNextPage();
+  await waitFor(() => expect(result.current.items.map(({ id }) => id)).toEqual(['a', 'b', 'c']));
+  expect(fetchPage).toHaveBeenCalledTimes(2);
+  expect(fetchPage.mock.calls[1][0]).toMatchObject({ page_size: 200, page_token: 'opaque-2' });
+  await result.current.loadNextPage();
+  await waitFor(() => expect(result.current.items.map(({ id }) => id)).toEqual(['b', 'c', 'd']));
+  expect(result.current.data?.pages).toHaveLength(2);
+  expect(fetchPage.mock.calls[2][0]).toMatchObject({ page_token: 'opaque-3' });
+});
+
+test('cursor requests include filter and ordering, retain bounded pages and do not retry auth errors', async () => {
+  const authError = Object.assign(new Error('denied'), { status: 403 });
+  const fetchPage = vi.fn().mockRejectedValue(authError);
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
+  const { result } = renderHook(() => usePagedQuery({
+    origin: 'https://api.example.test', principal: 'user-2', scope: 'inventory:read', resource: 'items',
+    fetchPage, getItemId: (item) => item.id, pageSize: 25, filter: 'state=ready', orderBy: 'created_at desc', retainedPages: 2,
+  }), { wrapper: wrapperFor(queryClient) });
+
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(fetchPage).toHaveBeenCalledTimes(1);
+  expect(result.current.retainedPages).toBe(2);
+  expect(fetchPage.mock.calls[0][0]).toMatchObject({ page_size: 25, filter: 'state=ready', order_by: 'created_at desc' });
+});
+
+test('query identity changes cancel stale requests, reset the page chain and drop old cached pages', async () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  let firstSignal: AbortSignal | undefined;
+  const fetchPage = vi.fn(({ signal }: { signal: AbortSignal }) => {
+    if (!firstSignal) {
+      firstSignal = signal;
+      return new Promise<{ items: { id: string }[] }>((_resolve, reject) => signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))));
+    }
+    return Promise.resolve({ items: [{ id: 'new-scope' }] });
+  });
+  const { result, rerender } = renderHook(({ scope }) => usePagedQuery({
+    origin: 'https://api.example.test', principal: 'user-1', scope, resource: 'items', fetchPage, getItemId: (item) => item.id,
+  }), { initialProps: { scope: 'inventory:read' }, wrapper: wrapperFor(queryClient) });
+  await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(1));
+  rerender({ scope: 'inventory:admin' });
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'new-scope' }]));
+  await waitFor(() => expect(firstSignal?.aborted).toBe(true));
+  expect(fetchPage).toHaveBeenCalledTimes(2);
+  expect(queryClient.getQueryCache().findAll({ queryKey: ['rice-page', 'items', 'https://api.example.test', 'user-1'] })).toHaveLength(1);
+});
+
+test('invalidation marks resource pages stale and clearing removes them', async () => {
+  const queryClient = new QueryClient();
+  const itemsKey = ['rice-page', 'items', 'https://api.example.test'];
+  queryClient.setQueryData(itemsKey, { pages: [{ items: [{ id: 'secret-to-user' }] }], pageParams: [undefined] });
+  queryClient.setQueryData(['rice-page', 'reports'], { pages: [], pageParams: [] });
+  await invalidatePagedQueries(queryClient, 'items');
+  expect(queryClient.getQueryState(itemsKey)?.isInvalidated).toBe(true);
+  await clearPagedQueries(queryClient, 'items');
+  expect(queryClient.getQueryData(itemsKey)).toBeUndefined();
+  expect(queryClient.getQueryData(['rice-page', 'reports'])).toBeDefined();
+});
+
+test('page size defaults to 50, caps at 200 and rejects invalid sizes', () => {
+  expect(boundedPageSize()).toBe(50);
+  expect(boundedPageSize(800)).toBe(200);
+  expect(() => boundedPageSize(0)).toThrow(RangeError);
+});

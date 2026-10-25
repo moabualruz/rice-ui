@@ -28,6 +28,49 @@ product binds its own generated `paths`.
   backoff, server `retry:`, heartbeat timeout, abort and a terminal state for 401, 403 and other 4xx.
 - `useLive(load, deps, options)`: `useLoad` that refetches on events, coalesced to one refetch in flight,
   paused while inactive, polling when the platform cannot stream, with a `stale` flag.
+- `usePagedQuery(options)`: TanStack Query `useInfiniteQuery` for the api/v1 page shape (`items`, `next_page_token`),
+  with `page_size` default 50 and cap 200, `page_token`, `filter`, `order_by`, abort propagation, stable-ID deduplication
+  through the required `getItemId`, 10 retained pages by default and no auth-error retry. Include `origin`, `principal`, `scope`, `resource`, the current
+  session and query parameters. Install `QueryClientProvider` once at the product root. `invalidatePagedQueries(client,
+  resource)` is the shared invalidation seam after successful create/update/delete mutations, SSE events and polling. Use
+  `clearPagedQueries(client, resource?)` to cancel and remove affected pages after logout, authorization revocation or session replacement.
+  While mounted, the hook cancels and removes the previous query when origin, principal, session instance/epoch/revision, scope,
+  page size, filter or ordering changes. On route unmount, TanStack Query retains pages for its configured `gcTime`; navigating back
+  within that time resumes them, and after expiry the route starts at the first page. A session change uses a distinct query identity.
+  Keep `useLoad` for independent single-resource reads; do not cache one resource in both hooks.
+- `normalizeProblem(value)` recognizes Problem Details `type`, optional canonical `code`, and standard detail fields without
+  fetching the `type` URI.
+
+```tsx
+const page = usePagedQuery({
+  origin: productOrigin,
+  principal: currentUserId,
+  session,
+  scope: 'items:read',
+  resource: 'items',
+  getItemId: (item) => item.id,
+  filter: view.filter,
+  orderBy: view.orderBy,
+  fetchPage: async ({ page_size, page_token, filter, order_by, signal }) => {
+    const result = await client.GET('/api/v1/items', {
+      params: { query: { page_size, page_token, filter, order_by } },
+      signal,
+    });
+    return unwrap(result);
+  },
+});
+
+// After create, update, delete, an SSE event or a polling refresh:
+await invalidatePagedQueries(queryClient, 'items');
+
+// On logout, authorization revocation or account/session replacement:
+await clearPagedQueries(queryClient);
+```
+
+Use `@moabualruz/rice-ui-web` `VirtualList` for semantic windowed DOM rows and `LazyRoute` for route imports with
+loading/error states. `@moabualruz/rice-ui-native` `PagedList` adapts paged results to FlashList; React Native screen imports
+can be deferred with `React.lazy` and `Suspense`. Metro's native production bundle remains a single bundle unless the app
+has separately qualified a byte-splitting mechanism.
 
 ## Sessions and OIDC (unreleased UI13 additions)
 
