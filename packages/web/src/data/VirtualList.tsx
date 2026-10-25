@@ -7,12 +7,13 @@ export type VirtualListProps<T> = {
   renderItem: (item: T, index: number) => ReactNode;
   accessibilityLabel: string;
   estimateSize?: number;
+  initialRect?: { width: number; height: number };
   overscan?: number;
   className?: string;
   testId?: string;
 };
 
-export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLabel, estimateSize = 48, overscan = 5, className, testId }: VirtualListProps<T>) {
+export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLabel, estimateSize = 48, initialRect, overscan = 5, className, testId }: VirtualListProps<T>) {
   const scrollElement = useRef<HTMLDivElement>(null);
   const [activeItemKey, setActiveItemKey] = useState<string>();
   const activeIndex = Math.max(
@@ -23,6 +24,7 @@ export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLab
     count: items.length,
     getScrollElement: () => scrollElement.current,
     estimateSize: () => estimateSize,
+    initialRect,
     getItemKey: (index) => getItemKey(items[index] as T),
     overscan,
   });
