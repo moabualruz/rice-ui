@@ -1,9 +1,24 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 
 import { VirtualList } from './VirtualList';
 
+const getBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
+
+function mockVirtualListViewport() {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    if (this.dataset.testid === 'virtual-list') {
+      Object.defineProperty(this, 'clientHeight', { configurable: true, value: 360 });
+      return new DOMRect(0, 0, 360, 360);
+    }
+    return getBoundingClientRect.call(this);
+  });
+}
+
+afterEach(() => vi.restoreAllMocks());
+
 test('filtering out the focused item leaves the first remaining row keyboard reachable', () => {
+  mockVirtualListViewport();
   const items = Array.from({ length: 4 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
   const { rerender } = render(
     <div style={{ height: 360 }}>
@@ -34,6 +49,7 @@ test('filtering out the focused item leaves the first remaining row keyboard rea
 });
 
 test('a large list uses stable item keys and mounts a viewport-sized window with accessible positions', async () => {
+  mockVirtualListViewport();
   const items = Array.from({ length: 10_000 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
   render(
     <div style={{ height: 360 }}>

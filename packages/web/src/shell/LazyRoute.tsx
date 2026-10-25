@@ -1,4 +1,4 @@
-import { Component, type ComponentType, lazy, type ReactNode, Suspense, useMemo, useState } from 'react';
+import { Component, type ComponentType, lazy, type LazyExoticComponent, type ReactNode, Suspense, useMemo, useState } from 'react';
 
 export type LazyRouteProps<P extends object> = {
   load: () => Promise<{ default: ComponentType<P> }>;
@@ -9,6 +9,23 @@ export type LazyRouteProps<P extends object> = {
 
 type BoundaryProps = { children: ReactNode; fallback: LazyRouteProps<object>['error'] };
 type BoundaryState = { error?: Error };
+type RouteCache = WeakMap<object, LazyExoticComponent<ComponentType<unknown>>>;
+
+const routeCache = new WeakMap<Function, RouteCache>();
+
+function lazyRoute<P extends object>(load: LazyRouteProps<P>['load'], attempt: object) {
+  let attempts = routeCache.get(load);
+  if (!attempts) {
+    attempts = new WeakMap();
+    routeCache.set(load, attempts);
+  }
+  let Screen = attempts.get(attempt);
+  if (!Screen) {
+    Screen = lazy(load) as LazyExoticComponent<ComponentType<unknown>>;
+    attempts.set(attempt, Screen);
+  }
+  return Screen as LazyExoticComponent<ComponentType<P>>;
+}
 
 class RouteErrorBoundary extends Component<BoundaryProps, BoundaryState> {
   state: BoundaryState = {};
@@ -23,17 +40,22 @@ class RouteErrorBoundary extends Component<BoundaryProps, BoundaryState> {
   }
 }
 
-function LazyRouteContent<P extends object>({ load, props }: Pick<LazyRouteProps<P>, 'load' | 'props'>) {
-  const Screen = useMemo(() => lazy(load), [load]);
+function LazyRouteContent<P extends object>({ load, props, attempt }: Pick<LazyRouteProps<P>, 'load' | 'props'> & { attempt: object }) {
+  const Screen = useMemo(() => lazyRoute(load, attempt), [load, attempt]);
   return <Screen {...props} />;
 }
 
 export function LazyRoute<P extends object>({ load, props, loading, error }: LazyRouteProps<P>) {
   const [attempt, setAttempt] = useState(0);
+  const [loadAttempt, setLoadAttempt] = useState<object>(() => ({}));
+  const retry = () => {
+    setAttempt((value) => value + 1);
+    setLoadAttempt({});
+  };
   return (
-    <RouteErrorBoundary key={attempt} fallback={(cause) => error(cause, () => setAttempt((value) => value + 1))}>
+    <RouteErrorBoundary key={attempt} fallback={(cause) => error(cause, retry)}>
       <Suspense fallback={loading}>
-        <LazyRouteContent load={load} props={props} />
+        <LazyRouteContent load={load} props={props} attempt={loadAttempt} />
       </Suspense>
     </RouteErrorBoundary>
   );
