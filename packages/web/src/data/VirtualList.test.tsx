@@ -99,6 +99,5 @@ test('scrolling past the active row makes the first visible row keyboard reachab
   list.scrollTop = 360;
   fireEvent.scroll(list);
   await waitFor(() => expect(screen.queryByText('Synthetic row 0')).not.toBeInTheDocument());
-  fireEvent.scroll(list);
   await waitFor(() => expect(screen.getAllByRole('listitem')[0]).toHaveAttribute('tabindex', '0'));
 });

@@ -1,5 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 export type VirtualListProps<T> = {
   items: readonly T[];
@@ -28,6 +28,14 @@ export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLab
     getItemKey: (index) => getItemKey(items[index] as T),
     overscan,
   });
+  const virtualItems = virtualizer.getVirtualItems();
+
+  useEffect(() => {
+    const firstVisibleItem = virtualItems[0];
+    if (firstVisibleItem && !virtualItems.some((row) => row.index === activeIndex)) {
+      setActiveItemKey(getItemKey(items[firstVisibleItem.index] as T));
+    }
+  }, [activeIndex, getItemKey, items, virtualItems]);
 
   return (
     <div
@@ -35,14 +43,10 @@ export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLab
       className={className}
       data-testid={testId}
       tabIndex={items.length === 0 ? 0 : -1}
-      onScroll={() => {
-        const window = virtualizer.getVirtualItems();
-        if (window.length > 0 && !window.some((row) => row.index === activeIndex)) setActiveItemKey(getItemKey(items[window[0].index] as T));
-      }}
       style={{ height: '100%', overflow: 'auto' }}
     >
       <ul aria-label={accessibilityLabel} style={{ height: virtualizer.getTotalSize(), position: 'relative', width: '100%', listStyle: 'none', margin: 0, padding: 0 }}>
-        {virtualizer.getVirtualItems().map((virtualItem) => {
+        {virtualItems.map((virtualItem) => {
           const item = items[virtualItem.index] as T;
           return (
             <li
