@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { Component, type ComponentType, lazy, type ReactNode, Suspense, useMemo, useState } from 'react';
 
 export type LazyRouteProps<P extends object> = {
   load: () => Promise<{ default: ComponentType<P> }>;
@@ -23,13 +23,17 @@ class RouteErrorBoundary extends Component<BoundaryProps, BoundaryState> {
   }
 }
 
+function LazyRouteContent<P extends object>({ load, props }: Pick<LazyRouteProps<P>, 'load' | 'props'>) {
+  const Screen = useMemo(() => lazy(load), [load]);
+  return <Screen {...props} />;
+}
+
 export function LazyRoute<P extends object>({ load, props, loading, error }: LazyRouteProps<P>) {
   const [attempt, setAttempt] = useState(0);
-  const Screen = useMemo(() => lazy(load), [load, attempt]);
   return (
-    <RouteErrorBoundary key={attempt} fallback={(cause) => error?.(cause, () => setAttempt((value) => value + 1))}>
+    <RouteErrorBoundary key={attempt} fallback={(cause) => error(cause, () => setAttempt((value) => value + 1))}>
       <Suspense fallback={loading}>
-        <Screen {...props} />
+        <LazyRouteContent load={load} props={props} />
       </Suspense>
     </RouteErrorBoundary>
   );
