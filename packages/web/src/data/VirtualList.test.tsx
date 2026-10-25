@@ -49,7 +49,7 @@ test('filtering out the focused item leaves the first remaining row keyboard rea
       />
     </div>,
   );
-  expect(await screen.findByRole('listitem', { name: 'Synthetic row 0' })).toHaveAttribute('tabindex', '0');
+  expect((await screen.findByRole('button', { name: 'Synthetic row 0' })).closest('li')).toHaveAttribute('tabindex', '0');
 });
 
 test('a large list uses stable item keys and mounts a viewport-sized window with accessible positions', async () => {
@@ -75,5 +75,30 @@ test('a large list uses stable item keys and mounts a viewport-sized window with
   expect(screen.queryByText('Synthetic row 9999')).not.toBeInTheDocument();
   expect(screen.getAllByRole('listitem')[0]).toHaveAttribute('aria-posinset', '1');
   fireEvent.keyDown(screen.getAllByRole('listitem')[0], { key: 'ArrowDown' });
-  await waitFor(() => expect(screen.getByRole('listitem', { name: /Synthetic row 1/ })).toHaveFocus());
+  await waitFor(() => expect(screen.getByText('Synthetic row 1').closest('li')).toHaveFocus());
+});
+
+test('scrolling past the active row makes the first visible row keyboard reachable', async () => {
+  mockVirtualListDimensions();
+  const items = Array.from({ length: 100 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
+  render(
+    <div style={{ height: 360 }}>
+      <VirtualList
+        items={items}
+        accessibilityLabel="Synthetic inventory"
+        getItemKey={(item) => item.id}
+        renderItem={(item) => <button type="button">{item.label}</button>}
+        estimateSize={36}
+        overscan={3}
+        testId="virtual-list"
+        initialRect={{ width: 0, height: 360 }}
+      />
+    </div>,
+  );
+  const list = screen.getByTestId('virtual-list');
+  list.scrollTop = 360;
+  fireEvent.scroll(list);
+  await waitFor(() => expect(screen.queryByText('Synthetic row 0')).not.toBeInTheDocument());
+  fireEvent.scroll(list);
+  await waitFor(() => expect(screen.getAllByRole('listitem')[0]).toHaveAttribute('tabindex', '0'));
 });
