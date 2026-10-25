@@ -42,6 +42,7 @@ export default defineConfig({
         /^@stylexjs\/stylex/,
         /^react-aria-components/,
         /^@tanstack\/react-table/,
+        /^@tanstack\/react-virtual$/,
         /^@moabualruz\/rice-ui-core/,
         /^shiki/,
         /^@xyflow\/react$/,

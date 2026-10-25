@@ -51,6 +51,7 @@
     "@moabualruz/rice-ui-tokens": "1.0.2",
     "@stylexjs/stylex": "0.19.1",
     "@tanstack/react-table": "^9.2.8",
+    "@tanstack/react-virtual": "3.14.15",
     "@xyflow/react": "12.12.0",
     "react-aria-components": "1.22.1"
   },
@@ -73,7 +74,6 @@
     "@stylexjs/unplugin": "0.19.1",
     "@tanstack/react-form": "1.33.5",
     "@tanstack/react-query": "5.104.5",
-    "@tanstack/react-virtual": "3.14.15",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "^14.6.7",
