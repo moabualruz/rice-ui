@@ -1,9 +1,13 @@
-export default function LazyRouteExample() {
-  // convention-ok: synthetic Storybook route fixture text.
+type LazyRouteExampleProps = { title?: string; description?: string };
+
+export default function LazyRouteExample({
+  title = 'Deferred route loaded',
+  description = 'The route module is imported only after the route is selected.',
+}: LazyRouteExampleProps) {
   return (
     <main>
-      <h2>Deferred route loaded</h2>
-      <p>The route module is imported only after the route is selected.</p>
+      <h2>{title}</h2>
+      <p>{description}</p>
     </main>
   );
 }
