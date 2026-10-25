@@ -1,4 +1,4 @@
-import { Component, type ComponentType, lazy, type LazyExoticComponent, type ReactNode, Suspense, useMemo, useState } from 'react';
+import { Component, type ComponentType, type LazyExoticComponent, lazy, type ReactNode, Suspense, useMemo, useState } from 'react';
 
 export type LazyRouteProps<P extends object> = {
   load: () => Promise<{ default: ComponentType<P> }>;
@@ -11,7 +11,7 @@ type BoundaryProps = { children: ReactNode; fallback: LazyRouteProps<object>['er
 type BoundaryState = { error?: Error };
 type RouteCache = WeakMap<object, LazyExoticComponent<ComponentType<unknown>>>;
 
-const routeCache = new WeakMap<Function, RouteCache>();
+const routeCache = new WeakMap<object, RouteCache>();
 
 function lazyRoute<P extends object>(load: LazyRouteProps<P>['load'], attempt: object) {
   let attempts = routeCache.get(load);
