@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 import { PagedList } from './PagedList';
 
@@ -13,7 +14,7 @@ test('shows rows and loads the next page only from the accessible footer action'
       items={items}
       accessibilityLabel="Inventory"
       getItemId={(item) => item.id}
-      renderItem={(item) => <>{item.label}</>}
+      renderItem={(item) => <Text>{item.label}</Text>}
       hasNextPage
       autoLoadNextPage={false}
       onLoadNextPage={loadNextPage}
@@ -32,7 +33,7 @@ test('shows retry and end states without triggering an automatic retry', async (
       items={[{ id: 'one', label: 'One' }]}
       accessibilityLabel="Inventory"
       getItemId={(item) => item.id}
-      renderItem={(item) => <>{item.label}</>}
+      renderItem={(item) => <Text>{item.label}</Text>}
       hasNextPage
       nextPageError="Page failed"
       onLoadNextPage={loadNextPage}
