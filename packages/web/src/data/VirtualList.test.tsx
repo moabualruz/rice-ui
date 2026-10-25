@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { VirtualList } from './VirtualList';
@@ -18,6 +18,48 @@ function mockVirtualListDimensions() {
 }
 
 afterEach(() => vi.restoreAllMocks());
+
+test('an empty list keeps its container keyboard focusable', () => {
+  const items: { id: string; label: string }[] = [];
+  render(
+    <VirtualList
+      items={items}
+      accessibilityLabel="Empty inventory"
+      getItemKey={(item) => item.id}
+      renderItem={(item) => item.label}
+      testId="virtual-list"
+    />,
+  );
+  expect(screen.getByTestId('virtual-list')).toHaveAttribute('tabindex', '0');
+  expect(screen.getByRole('list', { name: 'Empty inventory' })).toBeEmptyDOMElement();
+});
+
+test('keyboard navigation ignores other keys and clamps at the first and last row', async () => {
+  mockVirtualListDimensions();
+  const items = Array.from({ length: 3 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
+  render(
+    <div style={{ height: 360 }}>
+      <VirtualList
+        items={items}
+        accessibilityLabel="Synthetic inventory"
+        getItemKey={(item) => item.id}
+        renderItem={(item) => <button type="button">{item.label}</button>}
+        testId="virtual-list"
+        initialRect={{ width: 0, height: 360 }}
+      />
+    </div>,
+  );
+  const rows = await screen.findAllByRole('listitem');
+  const unrelatedKey = createEvent.keyDown(rows[0], { key: 'Enter', cancelable: true });
+  fireEvent(rows[0], unrelatedKey);
+  expect(unrelatedKey.defaultPrevented).toBe(false);
+
+  fireEvent.keyDown(rows[0], { key: 'ArrowUp' });
+  await waitFor(() => expect(rows[0]).toHaveFocus());
+
+  fireEvent.keyDown(rows[2], { key: 'ArrowDown' });
+  await waitFor(() => expect(rows[2]).toHaveFocus());
+});
 
 test('filtering out the focused item leaves the first remaining row keyboard reachable', async () => {
   mockVirtualListDimensions();
