@@ -1584,6 +1584,53 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^PagedList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PagedList$"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PagedList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Loaded 2 of 9.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Loaded 2 of 9.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*job-1.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*job-1.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Load more.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Load more.*"
+- takeScreenshot: all-observatory-dark-PagedList-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^PartialBanner$"
     direction: DOWN
     timeout: 20000
@@ -3996,6 +4043,53 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Next page.*"
 - takeScreenshot: all-observatory-light-Pagination-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PagedList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PagedList$"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PagedList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Loaded 2 of 9.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Loaded 2 of 9.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*job-1.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*job-1.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Load more.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Load more.*"
+- takeScreenshot: all-observatory-light-PagedList-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -6418,6 +6512,53 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^PagedList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PagedList$"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PagedList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Loaded 2 of 9.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Loaded 2 of 9.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*job-1.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*job-1.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Load more.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Load more.*"
+- takeScreenshot: all-atelier-light-PagedList-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^PartialBanner$"
     direction: DOWN
     timeout: 20000
@@ -8830,6 +8971,53 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Next page.*"
 - takeScreenshot: all-atelier-dark-Pagination-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PagedList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PagedList$"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PagedList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Loaded 2 of 9.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Loaded 2 of 9.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*job-1.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*job-1.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Load more.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Load more.*"
+- takeScreenshot: all-atelier-dark-PagedList-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -11252,6 +11440,53 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^PagedList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PagedList$"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PagedList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Loaded 2 of 9.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Loaded 2 of 9.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*job-1.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*job-1.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Load more.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Load more.*"
+- takeScreenshot: all-terminal-dark-PagedList-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^PartialBanner$"
     direction: DOWN
     timeout: 20000
@@ -13664,6 +13899,53 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Next page.*"
 - takeScreenshot: all-terminal-light-Pagination-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PagedList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PagedList$"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PagedList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Loaded 2 of 9.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Loaded 2 of 9.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*job-1.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*job-1.*"
+- scrollUntilVisible:
+    element: "Component: PagedList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Load more.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Load more.*"
+- takeScreenshot: all-terminal-light-PagedList-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP

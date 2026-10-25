@@ -1,5 +1,5 @@
 import { ThemeProvider } from '@moabualruz/rice-ui-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { FormsScreen } from './FormsScreen';
@@ -11,6 +11,11 @@ const app = () => (
     </ThemeProvider>
   </SafeAreaProvider>
 );
+
+afterEach(() => {
+  cleanup();
+  jest.clearAllTimers();
+});
 
 test('the probe runs both JSON Schema engines and both form libraries with a React Native input', async () => {
   await render(app());

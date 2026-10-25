@@ -1,7 +1,13 @@
 import { ThemeProvider } from '@moabualruz/rice-ui-native';
-import { render, screen } from '@testing-library/react-native';
+import { cleanup, render, screen } from '@testing-library/react-native';
 
-import { PagedQueryScreen } from './PagedQueryScreen';
+import { PagedQueryScreen, queryClient } from './PagedQueryScreen';
+
+afterEach(() => {
+  cleanup();
+  queryClient.clear();
+  jest.clearAllTimers();
+});
 
 test('the native playground shows only the first API page until the person requests more', async () => {
   await render(

@@ -135,6 +135,7 @@ function PagedListDemo() {
         getItemId={(row) => row.id}
         renderItem={(row) => <Text>{row.name}</Text>}
         hasNextPage={count < manyRuns.length}
+        autoLoadNextPage={false}
         onLoadNextPage={() => setCount((value) => Math.min(manyRuns.length, value + 2))}
       />
     </View>

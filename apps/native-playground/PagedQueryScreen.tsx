@@ -10,7 +10,7 @@ const allRows: InventoryRow[] = Array.from({ length: 2_000 }, (_, index) => ({
   label: `Synthetic inventory row ${index + 1}`,
   status: index % 3 === 0 ? 'ready' : 'pending',
 }));
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 async function fetchPage({ page_size, page_token, signal, filter, order_by }: PageRequest) {
   if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
@@ -57,6 +57,7 @@ function PagedQueryContent() {
       <View style={{ flex: 1, paddingHorizontal: theme.sp6 }}>
         <PagedList
           accessibilityLabel="Synthetic inventory"
+          autoLoadNextPage={false}
           items={query.items}
           getItemId={(row) => row.id}
           renderItem={(row) => (
