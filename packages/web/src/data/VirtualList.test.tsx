@@ -3,15 +3,12 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import { VirtualList } from './VirtualList';
 
-const getBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
-
 function mockVirtualListViewport() {
-  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-    if (this.dataset.testid === 'virtual-list') {
-      Object.defineProperty(this, 'clientHeight', { configurable: true, value: 360 });
-      return new DOMRect(0, 0, 360, 360);
-    }
-    return getBoundingClientRect.call(this);
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.dataset.testid === 'virtual-list' ? 360 : 0;
+  });
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.dataset.testid === 'virtual-list' ? 360 : 0;
   });
 }
 
