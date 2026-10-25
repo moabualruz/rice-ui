@@ -17,7 +17,7 @@ function mockVirtualListViewport() {
 
 afterEach(() => vi.restoreAllMocks());
 
-test('filtering out the focused item leaves the first remaining row keyboard reachable', () => {
+test('filtering out the focused item leaves the first remaining row keyboard reachable', async () => {
   mockVirtualListViewport();
   const items = Array.from({ length: 4 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
   const { rerender } = render(
@@ -31,7 +31,7 @@ test('filtering out the focused item leaves the first remaining row keyboard rea
       />
     </div>,
   );
-  const focusedRow = screen.getByRole('button', { name: 'Synthetic row 2' }).closest('li');
+  const focusedRow = (await screen.findByRole('button', { name: 'Synthetic row 2' })).closest('li');
   if (!focusedRow) throw new Error('focused row is missing its list item');
   fireEvent.focus(focusedRow);
   rerender(
@@ -45,7 +45,7 @@ test('filtering out the focused item leaves the first remaining row keyboard rea
       />
     </div>,
   );
-  expect(screen.getByRole('listitem', { name: 'Synthetic row 0' })).toHaveAttribute('tabindex', '0');
+  expect(await screen.findByRole('listitem', { name: 'Synthetic row 0' })).toHaveAttribute('tabindex', '0');
 });
 
 test('a large list uses stable item keys and mounts a viewport-sized window with accessible positions', async () => {
@@ -65,7 +65,7 @@ test('a large list uses stable item keys and mounts a viewport-sized window with
     </div>,
   );
   expect(screen.getByRole('list', { name: 'Synthetic inventory' })).toBeInTheDocument();
-  expect(screen.getByText('Synthetic row 0')).toBeInTheDocument();
+  expect(await screen.findByText('Synthetic row 0')).toBeInTheDocument();
   expect(screen.getAllByRole('listitem').length).toBeLessThan(30);
   expect(screen.queryByText('Synthetic row 9999')).not.toBeInTheDocument();
   expect(screen.getAllByRole('listitem')[0]).toHaveAttribute('aria-posinset', '1');
