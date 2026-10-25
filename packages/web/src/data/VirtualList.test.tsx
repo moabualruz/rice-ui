@@ -7,7 +7,13 @@ test('filtering out the focused item leaves the first remaining row keyboard rea
   const items = Array.from({ length: 4 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
   const { rerender } = render(
     <div style={{ height: 360 }}>
-      <VirtualList items={items} accessibilityLabel="Synthetic inventory" getItemKey={(item) => item.id} renderItem={(item) => <button type="button">{item.label}</button>} testId="virtual-list" />
+      <VirtualList
+        items={items}
+        accessibilityLabel="Synthetic inventory"
+        getItemKey={(item) => item.id}
+        renderItem={(item) => <button type="button">{item.label}</button>}
+        testId="virtual-list"
+      />
     </div>,
   );
   const focusedRow = screen.getByRole('button', { name: 'Synthetic row 2' }).closest('li');
@@ -15,7 +21,13 @@ test('filtering out the focused item leaves the first remaining row keyboard rea
   fireEvent.focus(focusedRow);
   rerender(
     <div style={{ height: 360 }}>
-      <VirtualList items={[items[0]]} accessibilityLabel="Synthetic inventory" getItemKey={(item) => item.id} renderItem={(item) => <button type="button">{item.label}</button>} testId="virtual-list" />
+      <VirtualList
+        items={[items[0]]}
+        accessibilityLabel="Synthetic inventory"
+        getItemKey={(item) => item.id}
+        renderItem={(item) => <button type="button">{item.label}</button>}
+        testId="virtual-list"
+      />
     </div>,
   );
   expect(screen.getByRole('listitem', { name: 'Synthetic row 0' })).toHaveAttribute('tabindex', '0');

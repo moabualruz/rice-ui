@@ -15,7 +15,10 @@ export type VirtualListProps<T> = {
 export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLabel, estimateSize = 48, overscan = 5, className, testId }: VirtualListProps<T>) {
   const scrollElement = useRef<HTMLDivElement>(null);
   const [activeItemKey, setActiveItemKey] = useState<string>();
-  const activeIndex = Math.max(0, items.findIndex((item) => getItemKey(item) === activeItemKey));
+  const activeIndex = Math.max(
+    0,
+    items.findIndex((item) => getItemKey(item) === activeItemKey),
+  );
   const virtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => scrollElement.current,

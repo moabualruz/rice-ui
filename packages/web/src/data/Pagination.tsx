@@ -75,7 +75,11 @@ export function LoadMore({ hasMore, isLoading, onLoadMore, error, isInitialLoadi
   return (
     <div {...stylex.props(s.more)}>
       {summary ? <span {...stylex.props(s.end)}>{summary}</span> : null}
-      {isInitialLoading ? <span role="status" {...stylex.props(s.end)}>{l.loading}</span> : null}
+      {isInitialLoading ? (
+        <span role="status" {...stylex.props(s.end)}>
+          {l.loading}
+        </span>
+      ) : null}
       {initialError ? (
         <span role="alert" {...stylex.props(s.error)}>
           {initialError}
@@ -87,15 +91,17 @@ export function LoadMore({ hasMore, isLoading, onLoadMore, error, isInitialLoadi
           {error}
         </span>
       ) : null}
-      {!isInitialLoading && !initialError && (hasMore ? (
-        <ActionButton isPending={isLoading} onPress={onLoadMore}>
-          {error ? l.retry : isLoading ? l.loading : l.loadMore}
-        </ActionButton>
-      ) : (
-        <span role="status" {...stylex.props(s.end)}>
-          {l.allLoaded}
-        </span>
-      ))}
+      {!isInitialLoading &&
+        !initialError &&
+        (hasMore ? (
+          <ActionButton isPending={isLoading} onPress={onLoadMore}>
+            {error ? l.retry : isLoading ? l.loading : l.loadMore}
+          </ActionButton>
+        ) : (
+          <span role="status" {...stylex.props(s.end)}>
+            {l.allLoaded}
+          </span>
+        ))}
     </div>
   );
 }
