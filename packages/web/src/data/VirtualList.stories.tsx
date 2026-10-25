@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { VirtualList } from './VirtualList';
 
-const items = Array.from({ length: 10_000 }, (_, index) => ({ id: `asset-${index}`, name: `Synthetic asset ${index + 1}`, detail: `Dataset row ${index + 1}` }));
+const items = Array.from({ length: 500 }, (_, index) => ({ id: `asset-${index}`, name: `Synthetic asset ${index + 1}`, detail: `Dataset row ${index + 1}` }));
 const meta = {
   title: 'Data/VirtualList',
   component: VirtualList,
@@ -33,4 +33,4 @@ export const LongText: Story = {
     items: [{ id: 'long', name: 'An asset with a deliberately long name that wraps across a narrow viewport', detail: 'Long descriptions remain readable in a virtual row.' }],
   },
 };
-export const Dense: Story = { args: { items: items.slice(0, 10_000), estimateSize: 28, overscan: 8 } };
+export const Dense: Story = { args: { items: items.slice(0, 500), estimateSize: 28, overscan: 8 } };

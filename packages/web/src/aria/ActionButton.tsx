@@ -34,7 +34,7 @@ const s = stylex.create({
     transitionDuration: t.durFast,
     transitionTimingFunction: t.easeOut,
   },
-  hovered: { backgroundColor: t.border },
+  hovered: { backgroundColor: t.surface },
   pressed: { transform: 'scale(0.97)' },
   focused: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px', outlineColor: t.focus },
   disabled: { opacity: 0.55, cursor: 'not-allowed' },

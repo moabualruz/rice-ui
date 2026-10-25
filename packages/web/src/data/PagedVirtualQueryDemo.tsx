@@ -1,7 +1,9 @@
 import { usePagedQuery } from '@moabualruz/rice-ui-core/data';
+import * as stylex from '@stylexjs/stylex';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { x } from '../ui/kit';
 import { LoadMore } from './Pagination';
 import { VirtualList } from './VirtualList';
 
@@ -11,7 +13,7 @@ type PagedVirtualQueryLabels = {
   listLabel: string;
   summary: (rowCount: number, pageCount: number) => string;
 };
-const inventory: Row[] = Array.from({ length: 10_000 }, (_, index) => ({ id: `asset-${index + 1}`, label: `Synthetic asset ${index + 1}` }));
+const inventory: Row[] = Array.from({ length: 500 }, (_, index) => ({ id: `asset-${index + 1}`, label: `Synthetic asset ${index + 1}` }));
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 function PagedVirtualQueryContent({ labels }: { labels: PagedVirtualQueryLabels }) {
@@ -38,7 +40,7 @@ function PagedVirtualQueryContent({ labels }: { labels: PagedVirtualQueryLabels 
     <section style={{ display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr) auto', height: '100vh' }}>
       <header style={{ display: 'flex', gap: 12, padding: 12 }}>
         <label>
-          {labels.filter} <input value={filter} onChange={(event) => setFilter(event.target.value)} />
+          {labels.filter} <input {...stylex.props(x.input)} value={filter} onChange={(event) => setFilter(event.target.value)} />
         </label>
         <span>{labels.summary(query.items.length, query.data?.pages.length ?? 0)}</span>
       </header>
