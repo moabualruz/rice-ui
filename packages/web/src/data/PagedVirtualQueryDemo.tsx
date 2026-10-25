@@ -38,8 +38,8 @@ function PagedVirtualQueryContent({ labels }: { labels: PagedVirtualQueryLabels 
   });
   return (
     <section style={{ display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr) auto', height: '100vh' }}>
-      <header style={{ display: 'flex', gap: 12, padding: 12 }}>
-        <label>
+      <header style={{ display: 'flex', flexWrap: 'wrap', gap: 12, padding: 12, minWidth: 0 }}>
+        <label style={{ display: 'flex', flexWrap: 'wrap', gap: 8, minWidth: 0, maxWidth: '100%' }}>
           {labels.filter} <input {...stylex.props(x.input)} value={filter} onChange={(event) => setFilter(event.target.value)} />
         </label>
         <span>{labels.summary(query.items.length, query.data?.pages.length ?? 0)}</span>
