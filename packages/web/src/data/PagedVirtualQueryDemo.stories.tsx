@@ -15,6 +15,7 @@ const meta = {
       revoke: 'Revoke session',
       switchSession: 'Switch session',
       polling: 'Polling assets every 500 ms',
+      refreshSse: 'Refresh assets by SSE',
       sessionState: (principal, state) => `${principal}: ${state}`,
       summary: (rowCount, pageCount) => `${rowCount} rows from ${pageCount} retained pages`,
     },

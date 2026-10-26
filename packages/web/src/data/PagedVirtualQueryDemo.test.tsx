@@ -13,6 +13,7 @@ const labels = {
   revoke: 'Revoke session',
   switchSession: 'Switch session',
   polling: 'Polling assets every 500 ms',
+  refreshSse: 'Refresh assets by SSE',
   sessionState: (principal: string, state: string) => `${principal}: ${state}`,
   summary: (rowCount: number, pageCount: number) => `${rowCount} rows from ${pageCount} retained pages`,
 };
@@ -36,6 +37,16 @@ test('the web demo debounces filter changes before replacing the page results', 
   fireEvent.change(screen.getByRole('textbox', { name: labels.filter }), { target: { value: 'No matching assets' } });
   expect(screen.getByText('Synthetic asset 1')).toBeInTheDocument();
   await waitFor(() => expect(screen.queryByText('Synthetic asset 1')).not.toBeInTheDocument());
+});
+
+test('the web demo invalidates cached pages when an SSE asset event arrives', async () => {
+  render(<PagedVirtualQueryDemo labels={labels} initialRect={{ width: 0, height: 360 }} />);
+  expect(await screen.findByText('Synthetic asset 1')).toBeInTheDocument();
+  const refresh = await screen.findByRole('button', { name: labels.refreshSse });
+  await waitFor(() => expect(refresh).toBeEnabled());
+
+  fireEvent.click(refresh);
+  expect(await screen.findByText(/Synthetic asset 1 refreshed by SSE 1/)).toBeInTheDocument();
 });
 
 test('the web demo reflects mutations, poll invalidation, revocation and session replacement', async () => {

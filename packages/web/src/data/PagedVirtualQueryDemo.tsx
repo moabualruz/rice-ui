@@ -1,4 +1,4 @@
-import { clearPagedQueries, createMemoryTokenStore, createSession, invalidatePagedQueries, usePagedQuery } from '@moabualruz/rice-ui-core';
+import { clearPagedQueries, createMemoryTokenStore, createSession, invalidatePagedQueries, subscribe, usePagedQuery } from '@moabualruz/rice-ui-core';
 import * as stylex from '@stylexjs/stylex';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -18,6 +18,7 @@ type PagedVirtualQueryLabels = {
   revoke: string;
   switchSession: string;
   polling: string;
+  refreshSse: string;
   sessionState: (principal: string, state: string) => string;
   summary: (rowCount: number, pageCount: number) => string;
 };
@@ -55,6 +56,30 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
     enabled: active,
     refetchInterval: 500,
   });
+  const [sseReady, setSseReady] = useState(false);
+  const eventController = useRef<ReadableStreamDefaultController<Uint8Array> | undefined>(undefined);
+  const sseRevision = useRef(0);
+  useEffect(() => {
+    setSseReady(false);
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        eventController.current = controller;
+      },
+    });
+    const subscription = subscribe(`https://api.example.test/api/v1/assets/events?principal=${encodeURIComponent(principal)}`, {
+      fetch: async () => new Response(stream, { headers: { 'content-type': 'text/event-stream' } }),
+      heartbeatTimeoutMs: 0,
+      onEvent: () => invalidatePagedQueries(pagedDemoQueryClient, 'storybook-assets'),
+      onStateChange: (state) => {
+        if (state === 'open') setSseReady(true);
+      },
+    });
+    return () => {
+      subscription.close();
+      eventController.current?.close();
+      eventController.current = undefined;
+    };
+  }, [principal]);
   const appliedPoll = useRef('');
   useEffect(() => {
     const timeout = window.setTimeout(() => setDebouncedFilter(filter), 250);
@@ -117,6 +142,14 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
     await session.invalidate('revoked');
     await clearPagedQueries(pagedDemoQueryClient, 'storybook-assets');
   };
+  const refreshFromSse = () => {
+    const controller = eventController.current;
+    const first = rowsRef.current[0];
+    if (!controller || !first) return;
+    const revision = ++sseRevision.current;
+    rowsRef.current = [{ ...first, label: `${first.label} refreshed by SSE ${revision}` }, ...rowsRef.current.slice(1)];
+    controller.enqueue(new TextEncoder().encode(`id: ${revision}\nevent: assets.changed\ndata: ${revision}\n\n`));
+  };
   const switchSession = () => {
     const next = principal === 'storybook-user' ? 'storybook-user-2' : 'storybook-user';
     const nextRows = inventory.map((row) => ({ ...row, label: `${next} asset ${row.id.slice('asset-'.length)}` }));
@@ -134,6 +167,9 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
         <span>{labels.summary(query.items.length, query.data?.pages.length ?? 0)}</span>
         <span>{labels.sessionState(principal, session.getSnapshot().state)}</span>
         <span>{labels.polling}</span>
+        <ActionButton small isDisabled={!active || !sseReady} onPress={refreshFromSse}>
+          {labels.refreshSse}
+        </ActionButton>
         <ActionButton small isDisabled={!active} onPress={create}>
           {labels.create}
         </ActionButton>
