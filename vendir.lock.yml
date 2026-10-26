@@ -1,0 +1,11 @@
+apiVersion: vendir.k14s.io/v1alpha1
+directories:
+- contents:
+  - git:
+      commitTitle: 'fix(api-standard): close pagination schema bypasses'
+      sha: b964b4e479ae5c4f90d75c424504aad66296f409
+      tags:
+      - v1.4.0
+    path: .
+  path: contracts/rice-contracts
+kind: LockConfig

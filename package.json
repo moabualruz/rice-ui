@@ -39,6 +39,7 @@
     "check:adoption": "node scripts/adoption.mjs --check",
     "check:conventions": "node scripts/check-conventions.mjs",
     "check:private-endpoints": "node scripts/check-private-endpoints.mjs",
+    "vendor:contracts": "node scripts/vendor-rice-contracts.mjs",
     "publish:package": "node scripts/publish-package.mjs"
   },
   "devDependencies": {
