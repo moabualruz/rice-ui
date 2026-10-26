@@ -306,6 +306,8 @@ export interface operations {
             200: {
                 headers: {
                     "Cache-Control"?: "private, no-cache, must-revalidate";
+                    /** @description Present when next_page_token is nonempty. */
+                    Link?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -317,7 +319,6 @@ export interface operations {
             403: components["responses"]["PermissionDenied"];
             404: components["responses"]["NotFound"];
             408: components["responses"]["Unavailable"];
-            422: components["responses"]["InvalidArgument"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["Internal"];
             503: components["responses"]["Unavailable"];
@@ -339,14 +340,14 @@ export interface operations {
             /** @description Created. */
             201: {
                 headers: {
-                    "Cache-Control"?: "private, no-cache, must-revalidate";
+                    "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Item"];
                 };
             };
-            422: components["responses"]["InvalidArgument"];
+            400: components["responses"]["InvalidArgument"];
         };
     };
     replaceItem: {
@@ -367,16 +368,16 @@ export interface operations {
             /** @description Replaced. */
             200: {
                 headers: {
-                    "Cache-Control"?: "private, no-cache, must-revalidate";
+                    "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Item"];
                 };
             };
+            400: components["responses"]["InvalidArgument"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
-            422: components["responses"]["InvalidArgument"];
         };
     };
     getEmpty: {

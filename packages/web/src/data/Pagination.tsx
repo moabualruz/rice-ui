@@ -61,6 +61,7 @@ export type LoadMoreProps = {
   error?: string;
   /** Loading state for the first page. */
   isInitialLoading?: boolean;
+  hasLoadedSuccessfully?: boolean;
   /** Error from loading the first page. */
   initialError?: string;
   /** Retry the first page after an initial error. */
@@ -70,7 +71,7 @@ export type LoadMoreProps = {
   labels?: Partial<LoadMoreLabels>;
 };
 
-export function LoadMore({ hasMore, isLoading, onLoadMore, error, isInitialLoading, initialError, onRetryInitial, summary, labels }: LoadMoreProps) {
+export function LoadMore({ hasMore, isLoading, onLoadMore, error, isInitialLoading, hasLoadedSuccessfully = true, initialError, onRetryInitial, summary, labels }: LoadMoreProps) {
   const l = { ...defaultLoadMoreLabels, ...labels };
   return (
     <div {...stylex.props(s.more)}>
@@ -97,11 +98,11 @@ export function LoadMore({ hasMore, isLoading, onLoadMore, error, isInitialLoadi
           <ActionButton isPending={isLoading} onPress={onLoadMore}>
             {error ? l.retry : isLoading ? l.loading : l.loadMore}
           </ActionButton>
-        ) : (
+        ) : hasLoadedSuccessfully ? (
           <span role="status" {...stylex.props(s.end)}>
             {l.allLoaded}
           </span>
-        ))}
+        ) : null)}
     </div>
   );
 }

@@ -24,12 +24,11 @@ export const STUB_ROUTE_INVENTORY = routeManifest.routes.map(({ method, path, tr
 
 // The api/v1 error classes the stub answers for, by status.
 const PROBLEM_BY_STATUS: Record<number, { code: string; title: string; detail: string }> = {
-  400: { code: 'invalid-argument', title: 'Invalid argument', detail: 'The pagination or query input is invalid.' },
+  400: { code: 'invalid-argument', title: 'Invalid argument', detail: 'The request input is invalid.' },,
   401: { code: 'unauthenticated', title: 'Unauthenticated', detail: 'Credentials are missing or expired.' },
   403: { code: 'permission-denied', title: 'Permission denied', detail: 'The required scope is not granted.' },
   404: { code: 'not-found', title: 'Not found', detail: 'The requested resource does not exist.' },
   409: { code: 'conflict', title: 'Conflict', detail: 'The item changed since it was read.' },
-  422: { code: 'invalid-argument', title: 'Invalid argument', detail: 'The item name is required.' },
   408: { code: 'unavailable', title: 'Unavailable', detail: 'The request timed out.' },
   429: { code: 'rate-limited', title: 'Rate limited', detail: 'The request rate is too high.' },
   500: { code: 'internal', title: 'Internal error', detail: 'The backend failed.' },
@@ -223,7 +222,7 @@ export class StubServer {
       'access-control-allow-origin': origin ?? '*',
       'access-control-allow-headers': 'authorization, content-type, if-none-match, last-event-id, x-csrf-token',
       'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'access-control-expose-headers': 'etag, retry-after, x-request-id',
+      'access-control-expose-headers': 'etag, link, retry-after, x-request-id',
       'access-control-allow-credentials': 'true',
       vary: 'Origin',
     };
@@ -342,7 +341,12 @@ export class StubServer {
       const etag = `"${createHash('sha256')
         .update(JSON.stringify({ rows, ...pageBody }))
         .digest('hex')}"`;
-      const headers = { 'cache-control': 'private, no-cache, must-revalidate', etag };
+      const headers: Record<string, string> = { 'cache-control': 'private, no-cache, must-revalidate', etag };
+      if (next_page_token) {
+        const nextPage = new URL(url);
+        nextPage.searchParams.set('page_token', next_page_token);
+        headers.link = `<${nextPage.href}>; rel="next"`;
+      }
       if (matchesIfNoneMatch(req.headers['if-none-match'], etag)) {
         res.writeHead(304, { 'x-request-id': `req-${++this.requestCounter}`, ...this.cors(req), ...headers });
         res.end();
@@ -352,11 +356,11 @@ export class StubServer {
     }
     if (path === '/api/v1/items' && method === 'POST') {
       const parsed = safeJson(body) as { name?: unknown } | undefined;
-      if (typeof parsed?.name !== 'string' || parsed.name.length === 0) return this.fail(req, res, 422);
+      if (typeof parsed?.name !== 'string' || parsed.name.length === 0) return this.fail(req, res, 400);
       const item = { id: `n${this.items.size}`, name: parsed.name, version: 1, createdAt: new Date().toISOString() };
       this.items.set(item.id, item);
       this.collectionRevision += 1;
-      return this.json(req, res, 201, { id: item.id, name: item.name, version: item.version }, { 'cache-control': 'private, no-cache, must-revalidate' });
+      return this.json(req, res, 201, { id: item.id, name: item.name, version: item.version }, { 'cache-control': 'no-store' });
     }
     const put = /^\/api\/v1\/items\/([^/]+)$/.exec(path);
     if (put && method === 'PUT') {
@@ -364,13 +368,13 @@ export class StubServer {
       if (!current) return this.fail(req, res, 404);
       const parsed = safeJson(body) as { name?: unknown; version?: unknown } | undefined;
       if (typeof parsed?.name !== 'string' || parsed.name.length === 0 || typeof parsed.version !== 'number' || !Number.isInteger(parsed.version)) {
-        return this.fail(req, res, 422);
+        return this.fail(req, res, 400);
       }
       if (parsed.version !== current.version) return this.fail(req, res, 409, current.version);
       current.name = parsed.name;
       current.version += 1;
       this.collectionRevision += 1;
-      return this.json(req, res, 200, { id: current.id, name: current.name, version: current.version }, { 'cache-control': 'private, no-cache, must-revalidate' });
+      return this.json(req, res, 200, { id: current.id, name: current.name, version: current.version }, { 'cache-control': 'no-store' });
     }
     if (path === '/api/v1/probes/empty') {
       res.writeHead(204, { ...this.cors(req), 'cache-control': 'no-store' });

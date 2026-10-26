@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseNameFilter } from '../shared/name-filter.mjs';
 
 export const NODE_HTTP_MOUNTS = [
   { method: 'GET', path: '/api/v1/items', transport: 'http', scope: 'normal' },
@@ -43,16 +44,8 @@ async function main() {
       const filterText = url.searchParams.get('filter') ?? '';
       const orderText = url.searchParams.get('order_by') ?? '';
       if (Buffer.byteLength(filterText, 'utf8') > 4096 || Buffer.byteLength(orderText, 'utf8') > 512) return invalid('invalid-argument');
-      let nameFilter;
-      if (filterText) {
-        const match = /^name\s*(=|!=)\s*("(?:\\.|[^"\\])*")$/.exec(filterText.trim());
-        if (!match) return invalid('invalid-argument');
-        try {
-          nameFilter = { operator: match[1], value: JSON.parse(match[2]) };
-        } catch {
-          return invalid('invalid-argument');
-        }
-      }
+      const nameFilter = parseNameFilter(filterText);
+      if (!nameFilter) return invalid('invalid-argument');
       const terms = orderText ? orderText.split(',') : ['id'];
       const order = new Set();
       for (const term of terms) {
@@ -60,7 +53,7 @@ async function main() {
         if (!match || order.has(match[1]) || terms.length > 3) return invalid('invalid-argument');
         order.add(match[1]);
       }
-      const items = [{ id: 'a', name: 'alpha' }].filter((item) => !nameFilter || (nameFilter.operator === '=' ? item.name === nameFilter.value : item.name !== nameFilter.value));
+      const items = [{ id: 'a', name: 'alpha' }].filter((item) => nameFilter.every(({ operator, value }) => (operator === '=' ? item.name === value : item.name !== value)));
       const body = { items, next_page_token: '' };
       const etag = `"${createHash('sha256').update(JSON.stringify(body)).digest('hex')}"`;
       authorization = req.headers.authorization ?? null;
@@ -98,6 +91,13 @@ async function main() {
     const { data } = await client.GET('/api/v1/items');
     assert.equal(authorization, 'Bearer fixture-token');
     assert.deepEqual(data, { items: [{ id: 'a', name: 'alpha' }], next_page_token: '' });
+    for (const filter of ['name != "beta" AND name != "alpha"', 'name != "alpha" AND name != "beta"']) {
+      const filterUrl = new URL(`${base}/api/v1/items`);
+      filterUrl.searchParams.set('filter', filter);
+      const filtered = await fetch(filterUrl);
+      assert.equal(filtered.status, 200);
+      assert.deepEqual(await filtered.json(), { items: [], next_page_token: '' });
+    }
     const paged = await fetch(`${base}/api/v1/items?page_size=1`);
     assert.deepEqual(await paged.json(), { items: [{ id: 'a', name: 'alpha' }], next_page_token: '' });
     assert.equal(typeof ApiError, 'function');

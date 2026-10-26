@@ -69,10 +69,11 @@ test('stub JSON response bodies conform to the authoritative OpenAPI response sc
 
   const created = await client().POST('/api/v1/items', { body: { name: 'beta' } });
   expectOpenApiBody(created.data, created.response.status, '/api/v1/items', 'post');
-  expect(created.response.headers.get('cache-control')).toBe('private, no-cache, must-revalidate');
+  expect(created.response.headers.get('cache-control')).toBe('no-store');
 
   const replaced = await client().PUT('/api/v1/items/{id}', { params: { path: { id: 'a' } }, body: { name: 'renamed', version: 3 } });
   expectOpenApiBody(replaced.data, replaced.response.status, '/api/v1/items/{id}', 'put');
+  expect(replaced.response.headers.get('cache-control')).toBe('no-store');
 
   const slow = await client().GET('/api/v1/probes/slow', { params: { query: { ms: 0 } } });
   expectOpenApiBody(slow.data, slow.response.status, '/api/v1/probes/slow', 'get');
@@ -99,7 +100,7 @@ test('stub JSON response bodies conform to the authoritative OpenAPI response sc
 });
 
 test('every declared list problem response conforms to its OpenAPI schema', async () => {
-  for (const status of [400, 401, 403, 404, 408, 422, 429, 500, 503]) {
+  for (const status of [400, 401, 403, 404, 408, 429, 500, 503]) {
     stub.failNext('/api/v1/items', status);
     const response = await fetch(`${stub.url}/api/v1/items`);
     expect(response.status).toBe(status);
@@ -151,6 +152,35 @@ test('the local list route uses bounded cursor pages with opaque continuation to
 
   const zero = await client().GET('/api/v1/items', { params: { query: { page_size: 0 } } });
   expect(zero.data?.items).toHaveLength(50);
+});
+
+test('a continuation Link preserves its query and matches the page token', async () => {
+  stub.seedItems(3);
+  const requestUrl = new URL(`${stub.url}/api/v1/items`);
+  requestUrl.searchParams.set('page_size', '1');
+  requestUrl.searchParams.set('filter', 'name != "item 2"');
+  requestUrl.searchParams.set('order_by', 'name desc');
+  const first = await fetch(requestUrl);
+  const page = (await first.json()) as { items: { id: string; name: string }[]; next_page_token: string };
+  expect(page.next_page_token).toBeTruthy();
+
+  const link = first.headers.get('link');
+  const match = /^<([^>]+)>; rel="next"$/.exec(link ?? '');
+  expect(match).not.toBeNull();
+  if (!match) throw new Error('a nonterminal page must include a next link');
+  const nextUrl = new URL(match[1]);
+  expect(nextUrl.origin).toBe(new URL(stub.url).origin);
+  expect(nextUrl.pathname).toBe('/api/v1/items');
+  expect(nextUrl.searchParams.get('page_size')).toBe('1');
+  expect(nextUrl.searchParams.get('filter')).toBe('name != "item 2"');
+  expect(nextUrl.searchParams.get('order_by')).toBe('name desc');
+  expect(nextUrl.searchParams.get('page_token')).toBe(page.next_page_token);
+  expect(first.headers.get('access-control-expose-headers')).toContain('link');
+
+  const second = await fetch(nextUrl);
+  expect(((await second.json()) as { items: { name: string }[] }).items).toEqual([{ id: 'item-0', name: 'item 0', version: 1 }]);
+  const terminal = await fetch(`${stub.url}/api/v1/items?page_size=5`);
+  expect(terminal.headers.get('link')).toBeNull();
 });
 
 test('the list route revalidates unchanged pages and changes validators after item mutations', async () => {
@@ -280,7 +310,7 @@ test.each([
   expect(result.response.headers.get('cache-control')).toBe('no-store');
 });
 
-test('404, 409 and 422 item failures use the declared problem response', async () => {
+test('404, 409 and 400 item failures use the declared problem response', async () => {
   const missing = await client().PUT('/api/v1/items/{id}', { params: { path: { id: 'missing' } }, body: { name: 'x', version: 1 } });
   expect(missing.response.status).toBe(404);
   expectOpenApiBody(missing.error, missing.response.status, '/api/v1/items/{id}', 'put');
@@ -296,9 +326,14 @@ test('404, 409 and 422 item failures use the declared problem response', async (
   expect(unwrap(ok)).toMatchObject({ name: 'alpha2', version: 4 });
 
   const invalid = await client().POST('/api/v1/items', { body: { name: '' } });
-  expect(invalid.response.status).toBe(422);
+  expect(invalid.response.status).toBe(400);
   expectOpenApiBody(invalid.error, invalid.response.status, '/api/v1/items', 'post');
-  expect(invalid.error).toMatchObject({ code: 'invalid-argument', status: 422 });
+  expect(invalid.error).toMatchObject({ code: 'invalid-argument', status: 400 });
+
+  const invalidUpdate = await client().PUT('/api/v1/items/{id}', { params: { path: { id: 'a' } }, body: { name: '', version: 3 } });
+  expect(invalidUpdate.response.status).toBe(400);
+  expectOpenApiBody(invalidUpdate.error, invalidUpdate.response.status, '/api/v1/items/{id}', 'put');
+  expect(invalidUpdate.error).toMatchObject({ code: 'invalid-argument', status: 400 });
 });
 
 test('429 carries Retry-After into the ApiError', async () => {
@@ -541,7 +576,7 @@ test('the list route rejects unsupported offset and all parameters and writes re
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ name: 123 }),
   });
-  expect(numericName.status).toBe(422);
+  expect(numericName.status).toBe(400);
   expectOpenApiBody(await numericName.json(), numericName.status, '/api/v1/items', 'post');
 
   const missingName = await fetch(`${stub.url}/api/v1/items/a`, {
@@ -549,6 +584,6 @@ test('the list route rejects unsupported offset and all parameters and writes re
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ version: 3 }),
   });
-  expect(missingName.status).toBe(422);
+  expect(missingName.status).toBe(400);
   expectOpenApiBody(await missingName.json(), missingName.status, '/api/v1/items/{id}', 'put');
 });

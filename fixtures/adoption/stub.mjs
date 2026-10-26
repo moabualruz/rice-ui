@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseNameFilter } from '../shared/name-filter.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 export const ADOPTION_HTTP_MOUNTS = [
@@ -55,16 +56,8 @@ export async function startStub({ port = 0, assets = resolve(root, 'dist-web') }
       if (Buffer.byteLength(filterText, 'utf8') > 4096 || Buffer.byteLength(orderText, 'utf8') > 512 || Buffer.byteLength(token, 'utf8') > 4096) {
         return invalid(token ? 'invalid-page-token' : 'invalid-argument');
       }
-      let filter;
-      if (filterText) {
-        const match = /^name\s*(=|!=)\s*("(?:\\.|[^"\\])*")$/.exec(filterText.trim());
-        if (!match) return invalid('invalid-argument');
-        try {
-          filter = { operator: match[1], value: JSON.parse(match[2]) };
-        } catch {
-          return invalid('invalid-argument');
-        }
-      }
+      const filter = parseNameFilter(filterText);
+      if (!filter) return invalid('invalid-argument');
       const order = [];
       const seen = new Set();
       for (const term of orderText ? orderText.split(',') : ['id']) {
@@ -74,7 +67,7 @@ export async function startStub({ port = 0, assets = resolve(root, 'dist-web') }
         order.push({ field: match[1], direction: match[2] ?? 'asc' });
       }
       if (!seen.has('id')) order.push({ field: 'id', direction: 'asc' });
-      const normalizedFilter = JSON.stringify(filter ?? null);
+      const normalizedFilter = JSON.stringify(filter);
       const normalizedOrder = JSON.stringify(order);
       const cursor = token ? pageTokens.get(token) : undefined;
       if (
@@ -84,7 +77,7 @@ export async function startStub({ port = 0, assets = resolve(root, 'dist-web') }
         return invalid('invalid-page-token');
       }
       const selectedRows = rows
-        .filter((row) => !filter || (filter.operator === '=' ? row.name === filter.value : row.name !== filter.value))
+        .filter((row) => filter.every(({ operator, value }) => (operator === '=' ? row.name === value : row.name !== value)))
         .toSorted((left, right) => {
           for (const { field, direction } of order) {
             const compared = left[field] < right[field] ? -1 : left[field] > right[field] ? 1 : 0;

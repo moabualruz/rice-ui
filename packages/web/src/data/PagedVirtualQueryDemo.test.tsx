@@ -75,6 +75,7 @@ test('the web demo reflects mutations, poll invalidation, revocation and session
   fireEvent.click(screen.getByRole('button', { name: labels.revoke }));
   expect(await screen.findByText('storybook-user: revoked')).toBeInTheDocument();
   await waitFor(() => expect(screen.getByText('0 rows from 0 retained pages')).toBeInTheDocument());
+  expect(screen.queryByText('All results loaded')).toBeNull();
 
   fireEvent.click(screen.getByRole('button', { name: labels.switchSession }));
   expect(await screen.findByText('storybook-user-2 asset 1')).toBeInTheDocument();

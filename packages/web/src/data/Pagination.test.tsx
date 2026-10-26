@@ -51,6 +51,11 @@ test('LoadMore loads, shows pending, offers a retry after an error and says when
   expect(screen.getByRole('status')).toHaveTextContent('All results loaded');
 });
 
+test('LoadMore only announces completion after a successful load', () => {
+  render(<LoadMore hasMore={false} hasLoadedSuccessfully={false} onLoadMore={() => {}} />);
+  expect(screen.queryByText('All results loaded')).toBeNull();
+});
+
 test('LoadMore distinguishes first-page loading and errors from completion', async () => {
   const user = userEvent.setup();
   const onRetryInitial = vi.fn();

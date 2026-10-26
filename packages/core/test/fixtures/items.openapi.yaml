@@ -35,6 +35,9 @@ paths:
           description: A bounded page of items.
           headers:
             Cache-Control: { schema: { type: string, const: 'private, no-cache, must-revalidate' } }
+            Link:
+              description: Present when next_page_token is nonempty.
+              schema: { type: string }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ItemList' }
@@ -43,7 +46,6 @@ paths:
         '403': { $ref: '#/components/responses/PermissionDenied' }
         '404': { $ref: '#/components/responses/NotFound' }
         '408': { $ref: '#/components/responses/Unavailable' }
-        '422': { $ref: '#/components/responses/InvalidArgument' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '500': { $ref: '#/components/responses/Internal' }
         '503': { $ref: '#/components/responses/Unavailable' }
@@ -52,7 +54,7 @@ paths:
       security: []
       x-rice-profile-version: '1.0.0'
       x-rice-operation-class: create
-      x-rice-cache-class: mutable-authorized
+      x-rice-cache-class: no-store
       requestBody:
         required: true
         content:
@@ -62,18 +64,18 @@ paths:
         '201':
           description: Created.
           headers:
-            Cache-Control: { schema: { type: string, const: 'private, no-cache, must-revalidate' } }
+            Cache-Control: { schema: { type: string, const: no-store } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Item' }
-        '422': { $ref: '#/components/responses/InvalidArgument' }
+        '400': { $ref: '#/components/responses/InvalidArgument' }
   /api/v1/items/{id}:
     put:
       operationId: replaceItem
       security: []
       x-rice-profile-version: '1.0.0'
       x-rice-operation-class: replace
-      x-rice-cache-class: mutable-authorized
+      x-rice-cache-class: no-store
       parameters:
         - name: id
           in: path
@@ -88,13 +90,13 @@ paths:
         '200':
           description: Replaced.
           headers:
-            Cache-Control: { schema: { type: string, const: 'private, no-cache, must-revalidate' } }
+            Cache-Control: { schema: { type: string, const: no-store } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Item' }
+        '400': { $ref: '#/components/responses/InvalidArgument' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
-        '422': { $ref: '#/components/responses/InvalidArgument' }
   /api/v1/probes/empty:
     get:
       operationId: getEmpty

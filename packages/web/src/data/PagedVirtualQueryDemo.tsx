@@ -198,6 +198,7 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
       />
       <LoadMore
         hasMore={!!query.hasNextPage}
+        hasLoadedSuccessfully={active && query.isSuccess && !query.isError}
         isLoading={query.isFetchingNextPage}
         error={query.isFetchNextPageError ? String(query.error) : undefined}
         isInitialLoading={query.isLoading}
