@@ -248,8 +248,10 @@ test('retryable page errors honor retryAfterMs before retrying', async () => {
       await vi.advanceTimersByTimeAsync(1);
     });
     expect(fetchPage).toHaveBeenCalledTimes(2);
-    vi.useRealTimers();
-    await waitFor(() => expect(result.current.items).toEqual([{ id: 'recovered' }]));
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+    expect(result.current.items).toEqual([{ id: 'recovered' }]);
   } finally {
     vi.useRealTimers();
   }
