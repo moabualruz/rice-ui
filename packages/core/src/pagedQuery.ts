@@ -147,7 +147,9 @@ export function invalidatePagedQueries(queryClient: ReturnType<typeof useQueryCl
 export async function clearPagedQueries(queryClient: ReturnType<typeof useQueryClient>, resource?: string) {
   const queryKey = resource ? ['rice-page', resource] : ['rice-page'];
   await queryClient.cancelQueries({ queryKey });
-  queryClient.removeQueries({ queryKey });
+  // Reset first so mounted observers drop their rows immediately; removal alone leaves them rendering stale data.
+  await queryClient.resetQueries({ queryKey, type: 'active' }, { throwOnError: false, cancelRefetch: true }).catch(() => undefined);
+  queryClient.removeQueries({ queryKey, type: 'inactive' });
 }
 
 export type PagedQueryData<T> = InfiniteData<CursorPage<T>, string | undefined>;

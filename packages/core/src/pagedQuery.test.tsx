@@ -159,6 +159,33 @@ test('invalidation marks resource pages stale and clearing removes them', async 
   expect(queryClient.getQueryData(['rice-page', 'reports'])).toBeDefined();
 });
 
+test('clearing pages after revocation hides rows from an already mounted query', async () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  let revoked = false;
+  const fetchPage = vi.fn(async () => {
+    if (revoked) throw new Error('revoked');
+    return { items: [{ id: 'secret-to-user' }] };
+  });
+  const { result } = renderHook(
+    () =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'items:read',
+        resource: 'items',
+        fetchPage,
+        getItemId: (row) => row.id,
+      }),
+    { wrapper: wrapperFor(queryClient) },
+  );
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'secret-to-user' }]));
+  revoked = true;
+  await act(async () => {
+    await clearPagedQueries(queryClient, 'items');
+  });
+  await waitFor(() => expect(result.current.items).toEqual([]));
+});
+
 test('page size defaults to 50, caps at 200 and rejects invalid sizes', () => {
   expect(boundedPageSize()).toBe(50);
   expect(boundedPageSize(800)).toBe(200);
