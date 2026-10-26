@@ -6,7 +6,7 @@ directories:
       - path: .
         git:
           url: https://github.com/moabualruz/rice-contracts.git
-          ref: v1.4.0
+          ref: v1.4.1
         includePaths:
           - LICENSE
           - api-standard/**

@@ -389,6 +389,10 @@ func PageSize(v any) (int, error) {
 	case json.Number:
 		parsed, err := strconv.ParseInt(string(x), 10, 64)
 		if err != nil {
+			var numberError *strconv.NumError
+			if errors.As(err, &numberError) && numberError.Err == strconv.ErrRange && !strings.HasPrefix(string(x), "-") {
+				return 200, nil
+			}
 			return 0, errors.New("invalid-argument")
 		}
 		n = parsed
@@ -397,8 +401,11 @@ func PageSize(v any) (int, error) {
 	case int64:
 		n = x
 	case float64:
-		if x != float64(int64(x)) {
+		if math.IsNaN(x) || math.IsInf(x, 0) || math.Trunc(x) != x || x < 0 {
 			return 0, errors.New("invalid-argument")
+		}
+		if x > 200 {
+			return 200, nil
 		}
 		n = int64(x)
 	default:

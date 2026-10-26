@@ -1,0 +1,24 @@
+{
+  "openapi": "3.1.2",
+  "info": { "title": "Missing Retry-After fixture", "version": "1.0.0" },
+  "servers": [{ "url": "https://api.example.invalid" }],
+  "paths": {
+    "/api/v1/widgets": {
+      "get": {
+        "operationId": "getWidget",
+        "security": [],
+        "x-rice-profile-version": "1.0.0",
+        "x-rice-operation-class": "resource-read",
+        "x-rice-cache-class": "mutable-public",
+        "responses": {
+          "200": { "description": "Representation.", "headers": { "Cache-Control": { "schema": { "type": "string", "const": "public, max-age=0, must-revalidate" } } } },
+          "503": {
+            "description": "Service unavailable.",
+            "headers": { "Cache-Control": { "schema": { "type": "string", "const": "no-store" } } },
+            "content": { "application/problem+json": { "schema": { "$ref": "../../schemas/problem.schema.json" } } }
+          }
+        }
+      }
+    }
+  }
+}

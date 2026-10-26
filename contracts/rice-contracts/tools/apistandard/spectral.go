@@ -97,40 +97,50 @@ func expectedSpectralRule(path string) string {
 		return "rice-collection-list-inputs"
 	case "api-standard/v1/fixtures/invalid/missing-problem-media.openapi.json":
 		return "rice-problem-response"
+	case "api-standard/v1/fixtures/invalid/incomplete-problem-schema.openapi.json":
+		return "rice-problem-response"
+	case "api-standard/v1/fixtures/invalid/response-range-problem.openapi.json":
+		return "rice-problem-response"
 	case "api-standard/v1/fixtures/invalid/missing-error-headers.openapi.json":
 		return "rice-401-challenge"
+	case "api-standard/v1/fixtures/invalid/missing-retry-after-503.openapi.json":
+		return "rice-429-retry-after"
 	case "api-standard/v1/fixtures/invalid/missing-cache-control.openapi.json":
 		return "rice-success-cache-control"
+	case "api-standard/v1/fixtures/invalid/wrong-cache-class-policy.openapi.json":
+		return "rice-cache-policy"
+	case "api-standard/v1/fixtures/invalid/error-cacheable.openapi.json":
+		return "rice-cache-policy"
 	case "api-standard/v1/fixtures/invalid/extra-list-page-property.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/non-object-list-items.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/required-list-input.openapi.json":
 		return "rice-collection-list-inputs"
 	case "api-standard/v1/fixtures/invalid/constrained-page-size.openapi.json":
 		return "rice-collection-list-inputs"
 	case "api-standard/v1/fixtures/invalid/pattern-list-page-property.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/prefix-list-item-schema.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/extra-list-page-required.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/nonempty-list-page-items.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/nonempty-next-page-token.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/composed-list-page-empty-restrictions.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/enum-list-page-values.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/const-list-page-value.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/dependent-required-list-page.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/property-names-list-page.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/dynamic-ref-list-page.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/constant-page-token.openapi.json":
 		return "rice-collection-list-inputs"
 	case "api-standard/v1/fixtures/invalid/enumerated-filter.openapi.json":
@@ -140,9 +150,9 @@ func expectedSpectralRule(path string) string {
 	case "api-standard/v1/fixtures/invalid/formatted-page-token.openapi.json":
 		return "rice-collection-list-inputs"
 	case "api-standard/v1/fixtures/invalid/dynamic-ref-list-page-items.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/dynamic-ref-list-page-token.openapi.json":
-		return "rice-collection-list-inputs"
+		return "rice-collection-list-envelope"
 	case "api-standard/v1/fixtures/invalid/minimum-filter-length.openapi.json":
 		return "rice-collection-list-inputs"
 	case "api-standard/v1/fixtures/invalid/minimum-order-by-length.openapi.json":
