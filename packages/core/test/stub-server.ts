@@ -24,7 +24,7 @@ export const STUB_ROUTE_INVENTORY = routeManifest.routes.map(({ method, path, tr
 
 // The api/v1 error classes the stub answers for, by status.
 const PROBLEM_BY_STATUS: Record<number, { code: string; title: string; detail: string }> = {
-  400: { code: 'invalid-argument', title: 'Invalid argument', detail: 'The request input is invalid.' },,
+  400: { code: 'invalid-argument', title: 'Invalid argument', detail: 'The request input is invalid.' },
   401: { code: 'unauthenticated', title: 'Unauthenticated', detail: 'Credentials are missing or expired.' },
   403: { code: 'permission-denied', title: 'Permission denied', detail: 'The required scope is not granted.' },
   404: { code: 'not-found', title: 'Not found', detail: 'The requested resource does not exist.' },
