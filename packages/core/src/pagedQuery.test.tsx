@@ -60,6 +60,44 @@ test('bounded page query loads on demand, deduplicates stable IDs and evicts old
   expect(fetchPage.mock.calls[2][0]).toMatchObject({ page_token: 'opaque-3' });
 });
 
+test('loading another page cannot cancel an active invalidation refresh', async () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  let refresh: ((page: { items: { id: string }[]; next_page_token?: string }) => void) | undefined;
+  let calls = 0;
+  const fetchPage = vi.fn(({ page_token }: { page_size: number; page_token?: string; signal: AbortSignal }) => {
+    calls += 1;
+    if (calls === 1) return Promise.resolve({ items: [{ id: 'old' }], next_page_token: 'cursor-next' });
+    if (!page_token) return new Promise<{ items: { id: string }[]; next_page_token?: string }>((resolve) => (refresh = resolve));
+    return Promise.resolve({ items: [{ id: 'next' }] });
+  });
+  const { result } = renderHook(
+    () =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'items:read',
+        resource: 'items',
+        fetchPage,
+        getItemId: (item) => item.id,
+      }),
+    { wrapper: wrapperFor(queryClient) },
+  );
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'old' }]));
+
+  const invalidation = invalidatePagedQueries(queryClient, 'items');
+  await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
+  await act(async () => {
+    await result.current.loadNextPage();
+  });
+  expect(fetchPage).toHaveBeenCalledTimes(2);
+  expect(refresh).toBeDefined();
+  await act(async () => {
+    refresh?.({ items: [{ id: 'fresh' }], next_page_token: 'cursor-next' });
+    await invalidation;
+  });
+  expect(result.current.items).toEqual([{ id: 'fresh' }]);
+});
+
 test('cursor requests include filter and ordering, retain bounded pages and do not retry auth errors', async () => {
   const authError = Object.assign(new Error('denied'), { status: 403 });
   const fetchPage = vi.fn().mockRejectedValue(authError);

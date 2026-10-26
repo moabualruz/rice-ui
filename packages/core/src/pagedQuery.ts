@@ -131,7 +131,7 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
     return rows;
   }, [options.getItemId, query.data]);
   const loadNextPage = () => {
-    if (!query.hasNextPage || query.isFetchingNextPage || nextPagePending.current) return Promise.resolve(undefined);
+    if (!query.hasNextPage || query.isFetching || queryClient.isFetching({ queryKey, exact: true }) > 0 || nextPagePending.current) return Promise.resolve(undefined);
     nextPagePending.current = true;
     return query.fetchNextPage().finally(() => {
       nextPagePending.current = false;
