@@ -1,0 +1,16 @@
+{
+  "profileDigest": "966018dfb2cf9f4669c617f290f27fd3c2d8f67b3c29f45e28c24a34cd8eb43f",
+  "profileVersion": "1.0.0",
+  "routes": [
+    {
+      "cacheClass": "mutable-authorized",
+      "enabledWhen": "always",
+      "method": "GET",
+      "mount": "api-standard/v1/components.openapi.json",
+      "operationClass": "collection-read",
+      "operationId": "listWidgets",
+      "path": "/api/v1/widgets",
+      "transport": "http"
+    }
+  ]
+}

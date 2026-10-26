@@ -1,0 +1,330 @@
+extends: spectral:oas
+rules:
+  rice-operation-contract:
+    description: Every operation declares its profile, class, cache policy, security and response contract.
+    message: Add the required api-standard/v1 operation metadata and an explicit security declaration.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace']
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required:
+            - operationId
+            - responses
+            - security
+            - x-rice-profile-version
+            - x-rice-operation-class
+            - x-rice-cache-class
+          properties:
+            x-rice-profile-version:
+              const: 1.0.0
+            x-rice-operation-class:
+              enum:
+                - collection-read
+                - resource-read
+                - create
+                - replace
+                - update
+                - delete
+                - stream
+                - health
+                - session
+                - control
+                - auth
+                - probe
+                - metadata
+            x-rice-cache-class:
+              enum:
+                - mutable-authorized
+                - mutable-public
+                - public-immutable
+                - protected-immutable
+                - public-metadata
+                - no-store
+  rice-resource-path:
+    description: Rice-owned REST resource paths use the shared versioned prefix and lowercase plural nouns.
+    message: Use /api/v1/ and a lowercase plural kebab-case first resource segment.
+    severity: error
+    given: $.paths.*~
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: string
+          pattern: '^/api/v1/[a-z0-9]+(?:-[a-z0-9]+)*s(?:/[a-z0-9]+(?:-[a-z0-9]+)*|/[{][A-Za-z][A-Za-z0-9]*[}])*$'
+  rice-collection-list-inputs:
+    description: Collection reads expose the shared bounded pagination and filter/sort inputs and list envelope.
+    message: Collection reads must define the shared bounded inputs and the standard items and next_page_token envelope.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace']
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          if:
+            properties:
+              x-rice-operation-class:
+                const: collection-read
+            required: [x-rice-operation-class]
+          then:
+            required: [parameters, responses]
+            properties:
+              parameters:
+                type: array
+                not:
+                  contains:
+                    type: object
+                    properties:
+                      name:
+                        enum: [page_size, page_token, filter, order_by]
+                      in: { const: query }
+                      required: { const: true }
+                    required: [name, in, required]
+                allOf:
+                  - contains:
+                      type: object
+                      properties:
+                        name: { const: page_size }
+                        in: { const: query }
+                        schema:
+                          type: object
+                          required: [type, minimum, default, x-rice-effective-maximum]
+                          not:
+                            anyOf:
+                              - required: [maximum]
+                              - required: [exclusiveMaximum]
+                              - required: [exclusiveMinimum]
+                              - required: [multipleOf]
+                              - required: [enum]
+                              - required: [const]
+                              - required: [allOf]
+                              - required: [anyOf]
+                              - required: [oneOf]
+                              - required: [not]
+                              - required: [if]
+                          properties:
+                            type: { const: integer }
+                            minimum: { const: 0 }
+                            default: { const: 50 }
+                            x-rice-effective-maximum: { const: 200 }
+                      required: [name, in, schema]
+                  - contains:
+                      type: object
+                      properties:
+                        name: { const: page_token }
+                        in: { const: query }
+                        schema:
+                          type: object
+                          required: [type, maxLength, default]
+                          not:
+                            anyOf:
+                              - required: [pattern]
+                              - required: [format]
+                              - required: [enum]
+                              - required: [const]
+                              - properties:
+                                  minLength: { minimum: 1 }
+                                required: [minLength]
+                              - required: [allOf]
+                              - required: [anyOf]
+                              - required: [oneOf]
+                              - required: [not]
+                              - required: [if]
+                          properties:
+                            type: { const: string }
+                            maxLength: { const: 4096 }
+                            default: { const: '' }
+                      required: [name, in, schema]
+                  - contains:
+                      type: object
+                      properties:
+                        name: { const: filter }
+                        in: { const: query }
+                        schema:
+                          type: object
+                          required: [type, maxLength]
+                          not:
+                            anyOf:
+                              - required: [pattern]
+                              - required: [format]
+                              - required: [enum]
+                              - required: [const]
+                              - required: [allOf]
+                              - required: [anyOf]
+                              - required: [oneOf]
+                              - required: [not]
+                              - required: [if]
+                          properties:
+                            type: { const: string }
+                            minLength: { type: integer, maximum: 4096 }
+                            maxLength: { const: 4096 }
+                      required: [name, in, schema]
+                  - contains:
+                      type: object
+                      properties:
+                        name: { const: order_by }
+                        in: { const: query }
+                        schema:
+                          type: object
+                          required: [type, maxLength]
+                          not:
+                            anyOf:
+                              - required: [pattern]
+                              - required: [format]
+                              - required: [enum]
+                              - required: [const]
+                              - required: [allOf]
+                              - required: [anyOf]
+                              - required: [oneOf]
+                              - required: [not]
+                              - required: [if]
+                          properties:
+                            type: { const: string }
+                            minLength: { type: integer, maximum: 512 }
+                            maxLength: { const: 512 }
+                      required: [name, in, schema]
+              responses:
+                type: object
+                required: ['200']
+                properties:
+                  '200':
+                    type: object
+                    properties:
+                      content:
+                        type: object
+                        properties:
+                          application/json:
+                            type: object
+                            properties:
+                              schema:
+                                type: object
+                                required: [type, required, properties, additionalProperties]
+                                not:
+                                  anyOf:
+                                    - required: [patternProperties]
+                                    - required: [enum]
+                                    - required: [const]
+                                    - required: [allOf]
+                                    - required: [anyOf]
+                                    - required: [oneOf]
+                                    - required: [not]
+                                    - required: [if]
+                                    - required: [dependentSchemas]
+                                    - required: [dependentRequired]
+                                    - required: [propertyNames]
+                                    - required: ['$dynamicRef']
+                                properties:
+                                  type: { const: object }
+                                  minProperties: { type: integer, maximum: 2 }
+                                  maxProperties: { type: integer, minimum: 2 }
+                                  required:
+                                    type: array
+                                    maxItems: 2
+                                    allOf:
+                                      - contains: { const: items }
+                                      - contains: { const: next_page_token }
+                                  properties:
+                                    type: object
+                                    required: [items, next_page_token]
+                                    properties:
+                                      items:
+                                        type: object
+                                        required: [type]
+                                        not:
+                                          anyOf:
+                                            - required: ['$dynamicRef']
+                                            - required: [prefixItems]
+                                            - required: [contains]
+                                            - required: [enum]
+                                            - required: [const]
+                                            - required: [allOf]
+                                            - required: [anyOf]
+                                            - required: [oneOf]
+                                            - required: [not]
+                                            - required: [if]
+                                        properties:
+                                          type: { const: array }
+                                          minItems: { const: 0 }
+                                          items:
+                                            type: object
+                                            required: [type]
+                                            properties:
+                                              type: { const: object }
+                                      next_page_token:
+                                        type: object
+                                        required: [type, maxLength]
+                                        not:
+                                          anyOf:
+                                            - required: ['$dynamicRef']
+                                            - required: [pattern]
+                                            - required: [format]
+                                            - required: [enum]
+                                            - required: [const]
+                                            - required: [allOf]
+                                            - required: [anyOf]
+                                            - required: [oneOf]
+                                            - required: [not]
+                                            - required: [if]
+                                        properties:
+                                          type: { const: string }
+                                          minLength: { const: 0 }
+                                          maxLength: { const: 4096 }
+                                    additionalProperties: false
+                                  additionalProperties: { const: false }
+                            required: [schema]
+                        required: [application/json]
+                    required: [content]
+  rice-problem-response:
+    description: Non-streaming failures use RFC 9457 problem JSON.
+    message: 4xx and 5xx responses must declare application/problem+json.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace'].responses[?(@property >= 400)]
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required: [content]
+          properties:
+            content:
+              type: object
+              required: [application/problem+json]
+              properties:
+                application/problem+json:
+                  type: object
+                  required: [schema]
+  rice-401-challenge:
+    description: Authentication failures carry a challenge.
+    message: 401 responses must include WWW-Authenticate.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace'].responses.401
+    then:
+      field: headers.WWW-Authenticate
+      function: truthy
+  rice-405-allow:
+    description: Method failures name allowed methods.
+    message: 405 responses must include Allow.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace'].responses.405
+    then:
+      field: headers.Allow
+      function: truthy
+  rice-429-retry-after:
+    description: Rate limits carry retry metadata.
+    message: 429 responses must include Retry-After.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace'].responses.429
+    then:
+      field: headers.Retry-After
+      function: truthy
+  rice-success-cache-control:
+    description: Successful HTTP responses declare their cache policy.
+    message: 200 responses must declare Cache-Control.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace'].responses.200
+    then:
+      field: headers.Cache-Control
+      function: truthy

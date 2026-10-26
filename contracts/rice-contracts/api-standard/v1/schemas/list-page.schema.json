@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.rice.invalid/schemas/list-page.schema.json",
+  "title": "Rice API standard list page",
+  "type": "object",
+  "required": ["items", "next_page_token"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "minItems": 0,
+      "items": { "type": "object" }
+    },
+    "next_page_token": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 4096,
+      "description": "Opaque continuation token; empty on the terminal page."
+    }
+  },
+  "additionalProperties": false
+}

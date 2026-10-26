@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.rice.invalid/schemas/cache-class.schema.json",
+  "title": "Rice API standard HTTP cache class",
+  "enum": [
+    "mutable-authorized",
+    "mutable-public",
+    "public-immutable",
+    "protected-immutable",
+    "public-metadata",
+    "no-store"
+  ]
+}

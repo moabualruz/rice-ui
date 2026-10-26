@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.rice.invalid/schemas/route-manifest.schema.json",
+  "title": "Rice API route and transport inventory",
+  "type": "object",
+  "required": ["profileVersion", "profileDigest", "routes"],
+  "properties": {
+    "profileVersion": { "const": "1.0.0" },
+    "profileDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "routes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["mount", "transport", "method", "path", "enabledWhen", "operationClass", "cacheClass", "operationId"],
+        "properties": {
+          "mount": { "type": "string", "minLength": 1 },
+          "transport": { "enum": ["http", "sse", "ndjson", "mcp-http", "mcp-stdio"] },
+          "method": { "enum": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"] },
+          "path": { "type": "string", "pattern": "^/" },
+          "enabledWhen": { "type": "string", "minLength": 1 },
+          "operationClass": { "enum": ["collection-read", "resource-read", "create", "replace", "update", "delete", "stream", "health", "session", "control", "auth", "probe", "metadata"] },
+          "cacheClass": { "enum": ["mutable-authorized", "mutable-public", "public-immutable", "protected-immutable", "public-metadata", "no-store"] },
+          "operationId": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

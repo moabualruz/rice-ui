@@ -1,0 +1,94 @@
+{
+  "openapi": "3.1.2",
+  "info": {
+    "title": "Rice API standard reusable components",
+    "version": "1.0.0",
+    "description": "Reusable OpenAPI components for api-standard/v1 consumers."
+  },
+  "servers": [{ "url": "https://api.example.invalid" }],
+  "paths": {
+    "/api/v1/widgets": {
+      "get": {
+        "operationId": "listWidgets",
+        "summary": "Example paged collection contract",
+        "security": [{ "bearerAuth": [] }],
+        "x-rice-profile-version": "1.0.0",
+        "x-rice-operation-class": "collection-read",
+        "x-rice-cache-class": "mutable-authorized",
+        "parameters": [
+          { "name": "page_size", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 50, "x-rice-effective-maximum": 200 } },
+          { "name": "page_token", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 4096, "default": "" } },
+          { "name": "filter", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 4096 } },
+          { "name": "order_by", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 512 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "A bounded page of authorized widgets.",
+            "headers": {
+              "ETag": { "$ref": "#/components/headers/ETag" },
+              "Cache-Control": { "$ref": "#/components/headers/MutableAuthorizedCache" },
+              "Link": { "$ref": "#/components/headers/NextLink" }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ListPage" }
+              }
+            }
+          },
+          "304": {
+            "description": "The authorized representation is unchanged.",
+            "headers": {
+              "ETag": { "$ref": "#/components/headers/ETag" },
+              "Cache-Control": { "$ref": "#/components/headers/MutableAuthorizedCache" }
+            }
+          },
+          "400": { "description": "The request is invalid.", "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+          "401": { "description": "Authentication is required.", "headers": { "WWW-Authenticate": { "$ref": "#/components/headers/WWWAuthenticate" }, "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+          "405": { "description": "The method is not supported.", "headers": { "Allow": { "$ref": "#/components/headers/Allow" }, "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+          "429": { "description": "The caller is rate limited.", "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" }, "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+          "500": { "description": "The server failed safely.", "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer" }
+    },
+    "parameters": {
+      "PageSize": { "name": "page_size", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 50, "x-rice-effective-maximum": 200 }, "description": "Omitted or zero means 50. Values above 200 are coerced to 200." },
+      "PageToken": { "name": "page_token", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 4096, "default": "" }, "description": "Opaque authenticated continuation token; empty or omitted on the first request." },
+      "Filter": { "name": "filter", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 4096 }, "description": "Documented deterministic AIP-160 subset; malformed and unknown fields return 400." },
+      "OrderBy": { "name": "order_by", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 512 }, "description": "At most three terms; the stable unique key is appended as a tie-breaker." }
+    },
+    "headers": {
+      "ETag": { "description": "Representation validator; use weak comparison for If-None-Match and strong comparison for If-Match.", "schema": { "type": "string", "minLength": 1 } },
+      "MutableAuthorizedCache": { "description": "Revalidate after authorization on every request.", "schema": { "type": "string", "const": "private, no-cache, must-revalidate" } },
+      "NextLink": { "description": "RFC 8288 link to the next page when next_page_token is nonempty.", "schema": { "type": "string" } },
+      "WWWAuthenticate": { "description": "Authentication challenge.", "schema": { "type": "string", "minLength": 1 } },
+      "Allow": { "description": "Methods supported by the resource path.", "schema": { "type": "string", "minLength": 1 } },
+      "RetryAfter": { "description": "Retry delay in seconds or an HTTP date.", "schema": { "type": "string", "minLength": 1 } },
+      "NoStore": { "description": "The response must not be stored.", "schema": { "type": "string", "const": "no-store" } }
+    },
+    "schemas": {
+      "ListPage": { "$ref": "./schemas/list-page.schema.json" },
+      "Problem": { "$ref": "./schemas/problem.schema.json" },
+      "ListParameters": { "$ref": "./schemas/list-parameters.schema.json" }
+    },
+    "responses": {
+      "InvalidArgument": { "description": "The request is invalid.", "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "Unauthenticated": { "description": "Authentication is required.", "headers": { "WWW-Authenticate": { "$ref": "#/components/headers/WWWAuthenticate" }, "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "PermissionDenied": { "description": "The caller lacks permission.", "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "NotFound": { "description": "The resource was not found.", "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "MethodNotAllowed": { "description": "The method is not supported.", "headers": { "Allow": { "$ref": "#/components/headers/Allow" }, "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "Conflict": { "description": "The operation conflicts with current state.", "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "PreconditionFailed": { "description": "The strong version precondition failed.", "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "PayloadTooLarge": { "description": "The request body is too large.", "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "UnsupportedMediaType": { "description": "The request media type is unsupported.", "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "PreconditionRequired": { "description": "A strong version precondition is required.", "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "RateLimited": { "description": "The caller is rate limited.", "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" }, "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "Internal": { "description": "The server failed safely.", "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "Unavailable": { "description": "The service is unavailable.", "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" }, "Cache-Control": { "$ref": "#/components/headers/NoStore" } }, "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } }
+    }
+  }
+}

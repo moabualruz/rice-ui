@@ -1,0 +1,10 @@
+{
+  "name": "@moabualruz/api-standard-v1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned Spectral toolchain for the Rice API standard v1 profile",
+  "type": "module",
+  "devDependencies": {
+    "@stoplight/spectral-cli": "6.17.0"
+  }
+}

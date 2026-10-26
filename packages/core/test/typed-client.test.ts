@@ -49,6 +49,6 @@ function compileTimeChecks() {
   // @ts-expect-error a missing required path parameter
   client.PUT('/api/v1/items/{id}', { body: { name: 'x', version: 1 } });
   // @ts-expect-error a query parameter of the wrong type
-  client.GET('/api/v1/items', { params: { query: { limit: 'one' } } });
+  client.GET('/api/v1/items', { params: { query: { page_size: 'one' } } });
 }
 void compileTimeChecks;

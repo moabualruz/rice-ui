@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.rice.invalid/schemas/list-parameters.schema.json",
+  "title": "Rice API standard list parameters",
+  "type": "object",
+  "properties": {
+    "page_size": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 50,
+      "description": "Omitted or zero means 50. Values above 200 are coerced to 200.",
+      "x-rice-effective-maximum": 200
+    },
+    "page_token": {
+      "type": "string",
+      "maxLength": 4096,
+      "default": "",
+      "description": "Opaque continuation token; empty or omitted on the first page."
+    },
+    "filter": {
+      "type": "string",
+      "maxLength": 4096,
+      "description": "Deterministic documented AIP-160 subset; unknown fields and malformed predicates return 400."
+    },
+    "order_by": {
+      "type": "string",
+      "maxLength": 512,
+      "description": "At most three comma-separated field and direction terms; the server appends the stable unique key."
+    }
+  },
+  "additionalProperties": false
+}

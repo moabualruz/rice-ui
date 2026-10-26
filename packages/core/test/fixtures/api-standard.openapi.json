@@ -1,0 +1,70 @@
+{
+  "openapi": "3.1.2",
+  "info": {
+    "title": "Rice UI core paged client fixture",
+    "version": "1.0.0",
+    "description": "The profile-conformant list route implemented by the core test stub."
+  },
+  "paths": {
+    "/api/v1/items": {
+      "get": {
+        "operationId": "listItems",
+        "security": [],
+        "x-rice-profile-version": "1.0.0",
+        "x-rice-operation-class": "collection-read",
+        "x-rice-cache-class": "mutable-authorized",
+        "parameters": [
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 0, "default": 50, "x-rice-effective-maximum": 200 }
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 4096, "default": "" }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 4096 }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 512 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A bounded page of items.",
+            "headers": {
+              "Cache-Control": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "next_page_token"],
+                  "properties": {
+                    "items": { "type": "array", "items": { "type": "object" } },
+                    "next_page_token": { "type": "string", "minLength": 0, "maxLength": 4096 }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The pagination input is invalid.",
+            "content": { "application/problem+json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    }
+  }
+}

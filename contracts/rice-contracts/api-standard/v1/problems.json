@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "baseType": "https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/",
+  "types": [
+    { "code": "invalid-argument", "status": 400, "title": "Invalid argument", "detail": "The request contains a missing, malformed, unknown, or out-of-range value.", "headers": [] },
+    { "code": "invalid-page-token", "status": 400, "title": "Invalid page token", "detail": "The page token is malformed, expired, or bound to a different collection query.", "headers": [] },
+    { "code": "unauthenticated", "status": 401, "title": "Authentication required", "detail": "The request does not include valid authentication credentials.", "headers": ["WWW-Authenticate"] },
+    { "code": "permission-denied", "status": 403, "title": "Permission denied", "detail": "The authenticated caller is not permitted to perform this operation.", "headers": [] },
+    { "code": "not-found", "status": 404, "title": "Not found", "detail": "The requested resource does not exist or its existence is intentionally hidden.", "headers": [] },
+    { "code": "method-not-allowed", "status": 405, "title": "Method not allowed", "detail": "The resource does not support the requested HTTP method.", "headers": ["Allow"] },
+    { "code": "conflict", "status": 409, "title": "Conflict", "detail": "The request conflicts with the current resource or operation state.", "headers": [] },
+    { "code": "precondition-failed", "status": 412, "title": "Precondition failed", "detail": "A supplied strong version precondition does not match the current representation.", "headers": [] },
+    { "code": "payload-too-large", "status": 413, "title": "Payload too large", "detail": "The request body exceeds the documented size limit.", "headers": [] },
+    { "code": "unsupported-media-type", "status": 415, "title": "Unsupported media type", "detail": "The request media type is not supported by this operation.", "headers": [] },
+    { "code": "precondition-required", "status": 428, "title": "Precondition required", "detail": "The operation requires a strong version precondition.", "headers": [] },
+    { "code": "rate-limited", "status": 429, "title": "Rate limited", "detail": "The caller has exceeded an operation limit and may retry later.", "headers": ["Retry-After"] },
+    { "code": "internal", "status": 500, "title": "Internal server error", "detail": "The server could not complete the request safely.", "headers": [] },
+    { "code": "unavailable", "status": 503, "title": "Service unavailable", "detail": "The service cannot handle the request at this time.", "headers": ["Retry-After"] }
+  ]
+}

@@ -24,13 +24,33 @@ test('without a base URL in Node the client needs an absolute URL, with one it r
 });
 
 test('a query parameter and a JSON write travel to the server', async () => {
-  const list = await client().GET('/api/v1/items', { params: { query: { limit: 1 } } });
+  const list = await client().GET('/api/v1/items', { params: { query: { page_size: 1 } } });
   expect(list.data?.items).toHaveLength(1);
-  expect(stub.last().query.get('limit')).toBe('1');
+  expect(stub.last().query.get('page_size')).toBe('1');
   const created = await client().POST('/api/v1/items', { body: { name: 'beta' } });
   expect(created.response.status).toBe(201);
   expect(created.data).toMatchObject({ name: 'beta', version: 1 });
   expect(JSON.parse(stub.last().body)).toEqual({ name: 'beta' });
+});
+
+test('the local list route uses bounded cursor pages with opaque continuation tokens', async () => {
+  stub.seedItems(205);
+  const first = await client().GET('/api/v1/items');
+  expect(first.data?.items).toHaveLength(50);
+  expect(first.data?.next_page_token).toBeTruthy();
+  expect(first.response.headers.get('cache-control')).toBe('private, no-cache, must-revalidate');
+  expect(stub.last().query.get('page_size')).toBeNull();
+
+  const second = await client().GET('/api/v1/items', { params: { query: { page_token: first.data?.next_page_token ?? '' } } });
+  expect(second.data?.items[0]?.id).toBe('item-50');
+  expect(stub.last().query.get('page_token')).toBe(first.data?.next_page_token);
+
+  const capped = await client().GET('/api/v1/items', { params: { query: { page_size: 900 } } });
+  expect(capped.data?.items).toHaveLength(200);
+  expect(capped.data?.next_page_token).toBeTruthy();
+
+  const zero = await client().GET('/api/v1/items', { params: { query: { page_size: 0 } } });
+  expect(zero.data?.items).toHaveLength(50);
 });
 
 test('Bearer from a synchronous and from an asynchronous getToken; none when the token is empty', async () => {

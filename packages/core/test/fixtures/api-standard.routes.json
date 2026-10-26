@@ -1,0 +1,16 @@
+{
+  "profileVersion": "1.0.0",
+  "profileDigest": "966018dfb2cf9f4669c617f290f27fd3c2d8f67b3c29f45e28c24a34cd8eb43f",
+  "routes": [
+    {
+      "mount": "packages/core/test/fixtures/api-standard.openapi.json",
+      "transport": "http",
+      "method": "GET",
+      "path": "/api/v1/items",
+      "enabledWhen": "core client fixture",
+      "operationClass": "collection-read",
+      "cacheClass": "mutable-authorized",
+      "operationId": "listItems"
+    }
+  ]
+}

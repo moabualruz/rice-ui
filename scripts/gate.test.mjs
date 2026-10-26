@@ -21,6 +21,7 @@ test('canonical CI order builds before dependent checks and retains all native s
     'npm run check:adoption',
     'npm run check:conventions',
     'npm run check:boundaries',
+    'node scripts/api-standard.mjs',
     'node scripts/portable-lock.mjs --check package-lock.json',
     'npm run build',
     'npm run check:private-endpoints',

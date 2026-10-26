@@ -1,0 +1,16 @@
+{
+  "openapi": "3.1.2",
+  "info": { "title": "Invalid API fixture", "version": "1.0.0" },
+  "servers": [{ "url": "https://api.example.invalid" }],
+  "paths": {
+    "/api/v1/widgets": {
+      "get": {
+        "operationId": "listWidgets",
+        "responses": {
+          "200": { "description": "Page." },
+          "400": { "description": "Bad request", "content": { "application/json": { "schema": { "type": "object" } } } }
+        }
+      }
+    }
+  }
+}

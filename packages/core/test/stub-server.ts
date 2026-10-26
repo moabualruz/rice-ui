@@ -52,6 +52,8 @@ export class StubServer {
   private port = 0;
   private host = '127.0.0.1';
   private items = new Map<string, { id: string; name: string; version: number }>([['a', { id: 'a', name: 'alpha', version: 3 }]]);
+  private pageOffsets = new Map<string, number>();
+  private nextPageTokenId = 0;
   private requestCounter = 0;
   private forced = new Map<string, number[]>();
 
@@ -146,6 +148,9 @@ export class StubServer {
   reset(): void {
     this.requests.length = 0;
     this.forced.clear();
+    this.items = new Map([['a', { id: 'a', name: 'alpha', version: 3 }]]);
+    this.pageOffsets.clear();
+    this.nextPageTokenId = 0;
     this.validToken = VALID_TOKEN;
     this.retryAfterSeconds = 2;
     this.contractErrors = false;
@@ -155,6 +160,16 @@ export class StubServer {
     this.sseHeartbeatMs = 0;
     this.sseRequireToken = false;
     this.sseContentType = 'text/event-stream';
+  }
+
+  seedItems(count: number): void {
+    this.items.clear();
+    this.pageOffsets.clear();
+    this.nextPageTokenId = 0;
+    for (let index = 0; index < count; index += 1) {
+      const id = `item-${index}`;
+      this.items.set(id, { id, name: `item ${index}`, version: 1 });
+    }
   }
 
   last(): RecordedRequest {
@@ -213,8 +228,21 @@ export class StubServer {
     const forced = this.forced.get(path)?.shift();
     if (forced !== undefined) return this.fail(req, res, forced);
     if (path === '/api/v1/items' && method === 'GET') {
-      const limit = Number(url.searchParams.get('limit') ?? Number.POSITIVE_INFINITY);
-      return this.json(req, res, 200, { items: [...this.items.values()].slice(0, limit) });
+      const requestedSize = Number(url.searchParams.get('page_size') ?? 50);
+      if (!Number.isInteger(requestedSize) || requestedSize < 0) return this.fail(req, res, 400);
+      const pageSize = requestedSize === 0 ? 50 : Math.min(requestedSize, 200);
+      const token = url.searchParams.get('page_token') ?? '';
+      const offset = token ? this.pageOffsets.get(token) : 0;
+      if (offset === undefined) return this.fail(req, res, 400);
+      const rows = [...this.items.values()];
+      const items = rows.slice(offset, offset + pageSize);
+      const nextOffset = offset + items.length;
+      let next_page_token = '';
+      if (nextOffset < rows.length) {
+        next_page_token = `cursor-${++this.nextPageTokenId}`;
+        this.pageOffsets.set(next_page_token, nextOffset);
+      }
+      return this.json(req, res, 200, { items, next_page_token }, { 'cache-control': 'private, no-cache, must-revalidate' });
     }
     if (path === '/api/v1/items' && method === 'POST') {
       const parsed = safeJson(body) as { name?: string } | undefined;

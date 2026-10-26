@@ -143,6 +143,7 @@ export interface components {
         };
         ItemList: {
             items: components["schemas"]["Item"][];
+            next_page_token: string;
         };
         NewItem: {
             name: string;
@@ -188,7 +189,10 @@ export interface operations {
     listItems: {
         parameters: {
             query?: {
-                limit?: number;
+                page_size?: number;
+                page_token?: string;
+                filter?: string;
+                order_by?: string;
             };
             header?: never;
             path?: never;
@@ -196,9 +200,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The items */
+            /** @description The bounded item page */
             200: {
                 headers: {
+                    "Cache-Control"?: string;
                     [name: string]: unknown;
                 };
                 content: {
