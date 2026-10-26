@@ -8,7 +8,6 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 const AuthScreen = lazy(() => import('./AuthScreen').then((module) => ({ default: module.AuthScreen })));
 const ChartBenchScreen = lazy(() => import('./ChartBenchScreen').then((module) => ({ default: module.ChartBenchScreen })));
 
-import { Catalog, FederationCatalog, GraphCatalog, ViewersCatalog } from './catalog/Catalog';
 
 const FamilyClientScreen = lazy(() => import('./FamilyClientScreen').then((module) => ({ default: module.FamilyClientScreen })));
 const FormsScreen = lazy(() => import('./FormsScreen').then((module) => ({ default: module.FormsScreen })));
@@ -17,6 +16,20 @@ const LiveScreen = lazy(() => import('./LiveScreen').then((module) => ({ default
 const NavScreen = lazy(() => import('./NavScreen').then((module) => ({ default: module.NavScreen })));
 const PagedQueryScreen = lazy(() => import('./PagedQueryScreen').then((module) => ({ default: module.PagedQueryScreen })));
 const NativeScreenLoading = () => <Text accessibilityRole="progressbar">Loading screen</Text>;
+const Catalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.Catalog })));
+const FederationCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.FederationCatalog })));
+const GraphCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.GraphCatalog })));
+const ViewersCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.ViewersCatalog })));
+
+type CatalogScreen = 'catalog' | 'federation' | 'graph' | 'viewers';
+function CatalogApp({ screen }: { screen: CatalogScreen }) {
+  const Screen = { catalog: Catalog, federation: FederationCatalog, graph: GraphCatalog, viewers: ViewersCatalog }[screen];
+  return (
+    <Suspense fallback={<NativeScreenLoading />}>
+      <Screen />
+    </Suspense>
+  );
+}
 
 type Run = { id: string; name: string; status: string; ms: number };
 const runs: Run[] = [
@@ -209,17 +222,17 @@ const SCREEN = process.env.EXPO_PUBLIC_RICE_SCREEN;
 export default SCREEN === 'family-client'
   ? FamilyClientApp
   : SCREEN === 'federation'
-    ? FederationCatalog
+    ? () => <CatalogApp screen="federation" />
     : SCREEN === 'auth'
       ? AuthApp
       : SCREEN === 'live'
         ? LiveApp
         : SCREEN === 'catalog'
-          ? Catalog
+          ? () => <CatalogApp screen="catalog" />
           : SCREEN === 'viewers'
-            ? ViewersCatalog
+            ? () => <CatalogApp screen="viewers" />
             : SCREEN === 'graph'
-              ? GraphCatalog
+              ? () => <CatalogApp screen="graph" />
               : SCREEN === 'forms'
                 ? FormsApp
                 : SCREEN === 'api-list'
