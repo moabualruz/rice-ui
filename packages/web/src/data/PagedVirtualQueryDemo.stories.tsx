@@ -9,6 +9,13 @@ const meta = {
     labels: {
       filter: 'Filter assets',
       listLabel: 'Synthetic paged asset inventory',
+      create: 'Create asset',
+      update: 'Update first asset',
+      delete: 'Delete first asset',
+      revoke: 'Revoke session',
+      switchSession: 'Switch session',
+      pollRefresh: 'Apply poll update',
+      sessionState: (principal, state) => `${principal}: ${state}`,
       summary: (rowCount, pageCount) => `${rowCount} rows from ${pageCount} retained pages`,
     },
   },

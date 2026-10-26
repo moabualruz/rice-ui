@@ -1,6 +1,14 @@
-import { invalidatePagedQueries, type PageRequest, usePagedQuery } from '@moabualruz/rice-ui-core';
+import {
+  clearPagedQueries,
+  createMemoryTokenStore,
+  createSession,
+  invalidatePagedQueries,
+  type PageRequest,
+  usePagedQuery,
+} from '@moabualruz/rice-ui-core';
 import { Button, PagedList, useTheme } from '@moabualruz/rice-ui-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,31 +19,77 @@ const allRows: InventoryRow[] = Array.from({ length: 2_000 }, (_, index) => ({
   status: index % 3 === 0 ? 'ready' : 'pending',
 }));
 export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-
-async function fetchPage({ page_size, page_token, signal, filter, order_by }: PageRequest) {
-  if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
-  const filtered = filter ? allRows.filter((row) => row.status === filter.split('=')[1]) : allRows;
-  const ordered = order_by === 'label desc' ? [...filtered].reverse() : filtered;
-  const start = page_token ? Number(page_token) : 0;
-  const items = ordered.slice(start, start + page_size);
-  const next = start + items.length;
-  return { items, ...(next < ordered.length ? { next_page_token: String(next) } : {}) };
-}
+const createDemoSession = (principal: string) => {
+  const session = createSession({ store: createMemoryTokenStore() });
+  void session.authenticate(`synthetic-${principal}`);
+  return session;
+};
 
 function PagedQueryContent() {
   const theme = useTheme();
+  const [principal, setPrincipal] = useState('synthetic-user');
+  const [session, setSession] = useState(() => createDemoSession('synthetic-user'));
+  const [rows, setRows] = useState(allRows);
+  const rowsRef = useRef(rows);
+  const nextId = useRef(2_001);
   const query = usePagedQuery({
     origin: 'https://api.example.test',
-    principal: 'synthetic-user',
+    principal,
     scope: 'inventory:read',
     resource: 'synthetic-inventory',
     pageSize: 50,
     retainedPages: 4,
     filter: 'status=ready',
     orderBy: 'label asc',
+    session,
     getItemId: (row: InventoryRow) => row.id,
-    fetchPage,
+    fetchPage: async ({ page_size, page_token, signal, filter, order_by }: PageRequest) => {
+      if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+      const filtered = filter ? rowsRef.current.filter((row) => row.status === filter.split('=')[1]) : rowsRef.current;
+      const ordered = order_by === 'label desc' ? [...filtered].reverse() : filtered;
+      const start = page_token ? Number(page_token) : 0;
+      const items = ordered.slice(start, start + page_size);
+      const next = start + items.length;
+      return { items, ...(next < ordered.length ? { next_page_token: String(next) } : {}) };
+    },
   });
+  const replaceRows = (next: InventoryRow[]) => {
+    rowsRef.current = next;
+    setRows(next);
+    void invalidatePagedQueries(queryClient, 'synthetic-inventory');
+  };
+  const create = () => {
+    const id = nextId.current++;
+    replaceRows([{ id: `inventory-${id}`, label: `New synthetic inventory row ${id}`, status: 'ready' }, ...rowsRef.current]);
+  };
+  const update = () => {
+    const first = query.items[0];
+    if (!first) return;
+    replaceRows(rowsRef.current.map((row) => (row.id === first.id ? { ...row, label: `${row.label} updated` } : row)));
+  };
+  const remove = () => {
+    const first = query.items[0];
+    if (!first) return;
+    replaceRows(rowsRef.current.filter((row) => row.id !== first.id));
+  };
+  const pollRefresh = () => {
+    const first = query.items[0];
+    if (!first) return;
+    replaceRows(rowsRef.current.map((row) => (row.id === first.id ? { ...row, label: `${row.label} refreshed` } : row)));
+  };
+  const revoke = async () => {
+    await session.invalidate('revoked');
+    await clearPagedQueries(queryClient, 'synthetic-inventory');
+  };
+  const switchSession = () => {
+    const next = principal === 'synthetic-user' ? 'synthetic-user-2' : 'synthetic-user';
+    const nextRows = allRows.map((row) => ({ ...row, label: `${next} inventory row ${row.id.slice('inventory-'.length)}` }));
+    rowsRef.current = nextRows;
+    setRows(nextRows);
+    setPrincipal(next);
+    setSession(createDemoSession(next));
+  };
+  const active = session.getSnapshot().state === 'authenticated';
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
       <View style={{ padding: theme.sp6, gap: theme.sp3 }}>
@@ -43,6 +97,7 @@ function PagedQueryContent() {
           Paged query demo
         </Text>
         <Text style={{ color: theme.fg2 }}>{`Loaded ${query.items.length} rows from ${query.data?.pages.length ?? 0} retained pages`}</Text>
+        <Text testID="paged-session" style={{ color: theme.fg2 }}>{`${principal}: ${session.getSnapshot().state}`}</Text>
         {query.isLoading ? <Text accessibilityRole="progressbar">Loading inventory</Text> : null}
         {query.isError ? (
           <View role="alert">
@@ -50,9 +105,14 @@ function PagedQueryContent() {
             <Button onPress={() => void query.refetch()}>Retry inventory</Button>
           </View>
         ) : null}
-        <Button variant="ghost" onPress={() => void invalidatePagedQueries(queryClient, 'synthetic-inventory')}>
-          Refresh cached pages
-        </Button>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.sp2 }}>
+          <Button disabled={!active} onPress={create}>Create item</Button>
+          <Button disabled={!active || query.items.length === 0} onPress={update}>Update first item</Button>
+          <Button disabled={!active || query.items.length === 0} onPress={remove}>Delete first item</Button>
+          <Button disabled={!active} onPress={() => void revoke()}>Revoke session</Button>
+          <Button onPress={switchSession}>Switch session</Button>
+          <Button variant="ghost" disabled={!active} onPress={pollRefresh}>Apply poll update</Button>
+        </View>
       </View>
       <View style={{ flex: 1, paddingHorizontal: theme.sp6 }}>
         <PagedList
