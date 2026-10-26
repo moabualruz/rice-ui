@@ -1,6 +1,6 @@
 {
   "profileVersion": "1.0.0",
-  "profileDigest": "1138328da1862b856345e27a8bda8c19301e83554867372d09bd5b37cbf9f3d2",
+  "profileDigest": "d849a02039acd254b891a01c1ebe6746b4a07681154fbc956751e1156ccc4681",
   "routes": [
     {
       "mount": "packages/core/test/fixtures/items.openapi.yaml",

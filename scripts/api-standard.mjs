@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { parse } from 'yaml';
 import { ADOPTION_HTTP_MOUNTS } from '../fixtures/adoption/stub.mjs';
+import { sourceRevision } from './vendor-rice-contracts.mjs';
 import { NODE_HTTP_MOUNTS } from '../fixtures/node/check.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -14,7 +15,7 @@ const profilePath = join(contractRoot, 'api-standard/v1');
 const specPath = join(root, 'packages/core/test/fixtures/items.openapi.yaml');
 const adoptionSpecPath = join(root, 'fixtures/adoption/shared/api.json');
 const routePath = join(root, 'packages/core/test/fixtures/api-standard.routes.json');
-const pinnedRevision = 'b964b4e479ae5c4f90d75c424504aad66296f409';
+const pinnedRevision = sourceRevision(readFileSync(join(root, 'vendir.lock.yml')));
 const methods = new Set(['get', 'head', 'post', 'put', 'patch', 'delete']);
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));

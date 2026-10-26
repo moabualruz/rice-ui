@@ -24,6 +24,7 @@
 606082a0f4253fc72eb676172f3b7bf0c09164b6a2b723ef85e5db3cc0d022ea  api-standard/v1/fixtures/invalid/composed-list-page-empty-restrictions.openapi.json
 641f931672e987022f293f1a5a7a6a8f2e91442e6861c5c1f87d1fdeb4ff1af7  api-standard/v1/fixtures/invalid/missing-cache-control.openapi.json
 65aa1abaf02a01e690b83cc2e216489661b603adaed037d099311e234977320e  api-standard/v1/fixtures/invalid/nonempty-next-page-token.openapi.json
+677f07ce263f219a9450ab75156395f76de19f36ff516a78cbdc06b4722eb9cf  api-standard/v1/package-lock.json
 700fde3a549d7241ca0f2bacee2a7eb3224181029e2bc1e985c8812f8b59ed96  api-standard/v1/functions/collectionListInputs.js
 71ca416173be49c502ffd8a6c70f6a21e5d5a47e782070e75834d24b32463139  api-standard/v1/fixtures/invalid/non-object-list-items.openapi.json
 71ea4ac2dc83d944755490a80748b8b76939ce1e539191afd1e221ee45d01391  api-standard/v1/profile.json
@@ -46,6 +47,5 @@ e080be1f7727b68f88690414891b7a3bea9ed027d253a939896ad9c1a3e9bc22  api-standard/v
 e5c56779de1a0777ed9f8369499fa76cbf7df6a37a7a04a7f32741174386a361  api-standard/v1/schemas/problem.schema.json
 e68000cfe96f254907fd011ff16cb9de2614268defeb00daa5ce6b17da0f400d  api-standard/v1/schemas/cache-class.schema.json
 e7024aac1612aea0ec85aa61e2fbc5c4f459f57803f8391d71fd36b73d45c7b6  api-standard/v1/fixtures/invalid/dynamic-ref-list-page.openapi.json
-ec786204958cbdf7436c7cb5aaca954c524d0d1bf3433755a857456d4beddea6  api-standard/v1/package-lock.json
 ee3044fe6e04459932d9238d392599a9d926cc57a29bf725765ba529316b93d1  api-standard/v1/fixtures/list-cases.json
 f05bdf3219992ec907941933439dcd2ade935eb75b3d074dc1f8b8f50f98eeb5  api-standard/v1/fixtures/invalid/enumerated-order-by.openapi.json

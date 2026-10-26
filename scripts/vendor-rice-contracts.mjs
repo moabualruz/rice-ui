@@ -34,7 +34,7 @@ function filesUnder(directory, prefix = '') {
   return files;
 }
 
-function sourceRevision(lockBytes) {
+export function sourceRevision(lockBytes) {
   const lock = parse(lockBytes.toString('utf8'));
   const revision = lock?.directories?.find(({ path }) => path === 'contracts/rice-contracts')?.contents?.[0]?.git?.sha;
   if (typeof revision !== 'string' || !/^[a-f0-9]{40}$/.test(revision)) throw new Error('vendir lock does not pin rice-contracts to a commit');
