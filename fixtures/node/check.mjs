@@ -1,8 +1,8 @@
 // Node consumer of the packed core tarball: ESM import, a request against a throwaway local server with a Bearer
 // token, the SSE subscriber against a local event stream, and the declaration files under node16 resolution.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,15 +21,17 @@ async function main() {
       const invalid = (code) => {
         const title = code === 'invalid-page-token' ? 'Invalid page token' : 'Invalid argument';
         res.writeHead(400, { 'content-type': 'application/problem+json', 'cache-control': 'no-store' });
-        res.end(JSON.stringify({
-          type: `https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/${code}.md`,
-          title,
-          status: 400,
-          detail: title,
-          instance: url.pathname,
-          code,
-          correlation_id: 'node-fixture',
-        }));
+        res.end(
+          JSON.stringify({
+            type: `https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/${code}.md`,
+            title,
+            status: 400,
+            detail: title,
+            instance: url.pathname,
+            code,
+            correlation_id: 'node-fixture',
+          }),
+        );
       };
       const allowed = new Set(['page_size', 'page_token', 'filter', 'order_by']);
       if ([...url.searchParams.keys()].some((key) => !allowed.has(key))) return invalid('invalid-argument');
@@ -58,9 +60,7 @@ async function main() {
         if (!match || order.has(match[1]) || terms.length > 3) return invalid('invalid-argument');
         order.add(match[1]);
       }
-      const items = [{ id: 'a', name: 'alpha' }].filter((item) =>
-        !nameFilter || (nameFilter.operator === '=' ? item.name === nameFilter.value : item.name !== nameFilter.value),
-      );
+      const items = [{ id: 'a', name: 'alpha' }].filter((item) => !nameFilter || (nameFilter.operator === '=' ? item.name === nameFilter.value : item.name !== nameFilter.value));
       const body = { items, next_page_token: '' };
       const etag = `"${createHash('sha256').update(JSON.stringify(body)).digest('hex')}"`;
       authorization = req.headers.authorization ?? null;
@@ -77,15 +77,17 @@ async function main() {
       res.write('id: 1\nevent: tick\ndata: {"n":1}\n\n');
     } else {
       res.writeHead(404, { 'content-type': 'application/problem+json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({
-        type: 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/not-found.md',
-        title: 'Not found',
-        status: 404,
-        detail: 'The requested fixture route does not exist.',
-        instance: url.pathname,
-        code: 'not-found',
-        correlation_id: 'node-fixture',
-      }));
+      res.end(
+        JSON.stringify({
+          type: 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/not-found.md',
+          title: 'Not found',
+          status: 404,
+          detail: 'The requested fixture route does not exist.',
+          instance: url.pathname,
+          code: 'not-found',
+          correlation_id: 'node-fixture',
+        }),
+      );
     }
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

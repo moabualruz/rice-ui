@@ -77,7 +77,11 @@ test('a child-prevented arrow key does not move list focus', async () => {
         items={items}
         accessibilityLabel="Synthetic inventory"
         getItemKey={(item) => item.id}
-        renderItem={(item) => <button type="button" onKeyDown={(event) => event.preventDefault()}>{item.label}</button>}
+        renderItem={(item) => (
+          <button type="button" onKeyDown={(event) => event.preventDefault()}>
+            {item.label}
+          </button>
+        )}
         testId="virtual-list"
         initialRect={{ width: 0, height: 360 }}
       />

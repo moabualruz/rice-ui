@@ -1,13 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const contractRoot = join(root, 'contracts/rice-contracts');
-const profileRoot = join(contractRoot, 'api-standard/v1');
 const lockPath = join(root, 'vendir.lock.yml');
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 

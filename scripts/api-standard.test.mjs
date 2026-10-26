@@ -66,43 +66,50 @@ test('the owned HTTP fixture mount inventory rejects missing and uncovered mount
   assert.throws(() => validateOwnedRoutes(missing), /missing fixture mount inventory: fixtures\/node\/check\.mjs/);
 
   const missingRoute = input();
-  missingRoute.fixtureMounts.find((fixture) => fixture.mount === 'fixtures/node/check.mjs').routes =
-    missingRoute.fixtureMounts.find((fixture) => fixture.mount === 'fixtures/node/check.mjs').routes.filter((route) => route.path !== '/api/v1/items');
+  missingRoute.fixtureMounts.find((fixture) => fixture.mount === 'fixtures/node/check.mjs').routes = missingRoute.fixtureMounts
+    .find((fixture) => fixture.mount === 'fixtures/node/check.mjs')
+    .routes.filter((route) => route.path !== '/api/v1/items');
   assert.throws(() => validateOwnedRoutes(missingRoute), /missing fixture mount: fixtures\/node\/check\.mjs: GET \/api\/v1\/items/);
 
   const uncovered = input();
-  uncovered.fixtureMounts.find((fixture) => fixture.mount === 'fixtures/adoption/stub.mjs').routes.push({
-    method: 'GET',
-    path: '/api/v1/uncovered',
-    transport: 'http',
-    scope: 'normal',
-  });
+  uncovered.fixtureMounts
+    .find((fixture) => fixture.mount === 'fixtures/adoption/stub.mjs')
+    .routes.push({
+      method: 'GET',
+      path: '/api/v1/uncovered',
+      transport: 'http',
+      scope: 'normal',
+    });
   assert.throws(() => validateOwnedRoutes(uncovered), /uncovered fixture mount: fixtures\/adoption\/stub\.mjs: GET \/api\/v1\/uncovered/);
 });
 
 test('deliberately malformed fixture modes are scoped as negative tests', () => {
   const candidate = input();
-  candidate.fixtureMounts.find((fixture) => fixture.mount === 'fixtures/node/check.mjs').routes.push({
-    method: 'GET',
-    path: '/api/v1/items',
-    transport: 'http',
-    scope: 'negative',
-    test: 'malformed route negative test',
-  });
+  candidate.fixtureMounts
+    .find((fixture) => fixture.mount === 'fixtures/node/check.mjs')
+    .routes.push({
+      method: 'GET',
+      path: '/api/v1/items',
+      transport: 'http',
+      scope: 'negative',
+      test: 'malformed route negative test',
+    });
   assert.doesNotThrow(() => validateOwnedRoutes(candidate));
 
   const unscoped = input();
-  unscoped.fixtureMounts.find((fixture) => fixture.mount === 'fixtures/node/check.mjs').routes.push({
-    method: 'GET',
-    path: '/api/v1/malformed',
-    transport: 'http',
-  });
+  unscoped.fixtureMounts
+    .find((fixture) => fixture.mount === 'fixtures/node/check.mjs')
+    .routes.push({
+      method: 'GET',
+      path: '/api/v1/malformed',
+      transport: 'http',
+    });
   assert.throws(() => validateOwnedRoutes(unscoped), /fixture mount requires an explicit scope/);
 });
 
 test('the public just recipe delegates to the canonical API standard checker', () => {
   const justfile = readFileSync(new URL('../justfile', import.meta.url), 'utf8');
-  assert.match(justfile, /^api-standard-check:\n    node scripts\/api-standard\.mjs$/m);
+  assert.match(justfile, /^api-standard-check:\n {4}node scripts\/api-standard\.mjs$/m);
 });
 
 test('the vendored contracts source is pinned before profile conformance runs', () => {

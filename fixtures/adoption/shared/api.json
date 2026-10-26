@@ -12,8 +12,18 @@
         "parameters": [
           { "name": "page_size", "in": "query", "schema": { "type": "integer", "minimum": 0, "default": 50, "x-rice-effective-maximum": 200 } },
           { "name": "page_token", "in": "query", "schema": { "type": "string", "maxLength": 4096, "default": "" } },
-          { "name": "filter", "in": "query", "description": "The fixture supports name = \"value\" and name != \"value\" predicates.", "schema": { "type": "string", "maxLength": 4096 } },
-          { "name": "order_by", "in": "query", "description": "Comma-separated id or name terms with optional asc or desc direction.", "schema": { "type": "string", "maxLength": 512 } }
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "The fixture supports name = \"value\" and name != \"value\" predicates.",
+            "schema": { "type": "string", "maxLength": 4096 }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "description": "Comma-separated id or name terms with optional asc or desc direction.",
+            "schema": { "type": "string", "maxLength": 512 }
+          }
         ],
         "responses": {
           "200": {

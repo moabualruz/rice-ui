@@ -77,7 +77,10 @@ export async function startStub({ port = 0, assets = resolve(root, 'dist-web') }
       const normalizedFilter = JSON.stringify(filter ?? null);
       const normalizedOrder = JSON.stringify(order);
       const cursor = token ? pageTokens.get(token) : undefined;
-      if (token && (!cursor || cursor.revision !== collectionRevision || cursor.filter !== normalizedFilter || cursor.order !== normalizedOrder || cursor.expiresAt <= Date.now())) {
+      if (
+        token &&
+        (!cursor || cursor.revision !== collectionRevision || cursor.filter !== normalizedFilter || cursor.order !== normalizedOrder || cursor.expiresAt <= Date.now())
+      ) {
         return invalid('invalid-page-token');
       }
       const selectedRows = rows
