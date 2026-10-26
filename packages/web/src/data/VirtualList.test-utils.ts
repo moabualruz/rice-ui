@@ -3,17 +3,7 @@ import { vi } from 'vitest';
 const offsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')?.get;
 const clientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight')?.get;
 const getBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
-const rect = (width: number, height: number) => ({
-  x: 0,
-  y: 0,
-  top: 0,
-  right: width,
-  bottom: height,
-  left: 0,
-  width,
-  height,
-  toJSON: () => ({ x: 0, y: 0, width, height }),
-}) as DOMRect;
+const rect = (width: number, height: number) => new DOMRect(0, 0, width, height);
 
 export function mockVirtualListDimensions(testId: string, rowHeight: (index: number) => number = () => 36) {
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
