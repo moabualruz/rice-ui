@@ -256,11 +256,16 @@ export interface components {
             };
             content?: never;
         };
+        /** @description The service is temporarily unavailable. */
         Unavailable: {
             headers: {
+                "Retry-After"?: string;
+                "Cache-Control"?: "no-store";
                 [name: string]: unknown;
             };
-            content?: never;
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
         };
         /** @description The caller is rate limited. */
         RateLimited: {
@@ -334,7 +339,7 @@ export interface operations {
             /** @description Created. */
             201: {
                 headers: {
-                    "Cache-Control"?: "no-store";
+                    "Cache-Control"?: "private, no-cache, must-revalidate";
                     [name: string]: unknown;
                 };
                 content: {
@@ -386,6 +391,7 @@ export interface operations {
             /** @description No content. */
             204: {
                 headers: {
+                    "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };
                 content?: never;

@@ -20,5 +20,5 @@ test('formats HTTP and network errors with caller-provided copy', async () => {
   fetch.mockRejectedValueOnce(new Error('offline'));
   render(<LazyRouteInventoryExample errorMessage={errorMessage} />);
   expect(await screen.findByRole('alert')).toHaveTextContent('Network copy');
-  expect(errorMessage).toHaveBeenCalledWith(undefined);
+  expect(errorMessage).toHaveBeenLastCalledWith();
 });

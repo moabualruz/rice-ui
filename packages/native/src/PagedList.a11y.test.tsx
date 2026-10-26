@@ -25,7 +25,7 @@ jest.mock('@shopify/flash-list', () => ({
 
 type Host = { props: Record<string, unknown>; parent: Host | null };
 const row = (index: number) => {
-  let node = screen.getByTestId(`paged-row-asset-${index}`) as unknown as Host;
+  let node = screen.getByTestId(`paged-row-asset-${index}`, { includeHiddenElements: true }) as unknown as Host;
   while (node && node.props.accessibilityElementsHidden === undefined) node = node.parent as Host;
   if (!node) throw new Error(`no accessible row wrapper for asset ${index}`);
   return node;

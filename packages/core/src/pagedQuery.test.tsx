@@ -282,6 +282,7 @@ test('invalidation restarts an evicted cursor chain from the first page', async 
     { wrapper: wrapperFor(queryClient) },
   );
   await waitFor(() => expect(result.current.items).toEqual([{ id: 'old-first' }]));
+  await waitFor(() => expect(result.current.isFetching).toBe(false));
   await act(async () => {
     await result.current.loadNextPage();
   });
