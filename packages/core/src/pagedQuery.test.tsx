@@ -198,13 +198,13 @@ test('a real client 403 remains visible after the session blocks and disables th
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const { result } = renderHook(
     () =>
-      usePagedQuery({
+      usePagedQuery<{ id: string }>({
         origin: 'https://api.example.test',
         principal: 'user-1',
         scope: 'items:read',
         resource: 'items',
         session,
-        fetchPage: async ({ signal }) => unwrap(await client.GET('/items', { signal })),
+        fetchPage: async ({ signal }) => unwrap<{ items: { id: string }[] }>(await client.GET('/items', { signal })),
         getItemId: (item) => item.id,
       }),
     { wrapper: wrapperFor(queryClient) },
