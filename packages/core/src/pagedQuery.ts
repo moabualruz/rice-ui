@@ -95,7 +95,14 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
     const previous = previousKey.current;
     previousKey.current = queryKey;
     if (previous && JSON.stringify(previous) !== JSON.stringify(queryKey)) {
-      void queryClient.cancelQueries({ queryKey: previous, exact: true }).then(() => queryClient.removeQueries({ queryKey: previous, exact: true }));
+      const previousQuery = queryClient.getQueryCache().find({ queryKey: previous, exact: true });
+      if (!previousQuery?.getObserversCount()) {
+        void queryClient.cancelQueries({ queryKey: previous, exact: true }).then(() => {
+          if (!queryClient.getQueryCache().find({ queryKey: previous, exact: true })?.getObserversCount()) {
+            queryClient.removeQueries({ queryKey: previous, exact: true });
+          }
+        });
+      }
     }
   }, [queryClient, queryKey]);
 

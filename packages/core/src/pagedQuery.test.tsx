@@ -224,6 +224,30 @@ test('clearing pages after revocation hides rows from an already mounted query',
   await waitFor(() => expect(result.current.items).toEqual([]));
 });
 
+test('changing one shared observer filter preserves the other observer for invalidation', async () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  let count = 0;
+  const fetchPage = vi.fn(async ({ filter }: { page_size: number; filter?: string; signal: AbortSignal }) => ({ items: [{ id: `${filter ?? 'all'}-${++count}` }] }));
+  const options = {
+    origin: 'https://api.example.test',
+    principal: 'user-1',
+    scope: 'items:read',
+    resource: 'items',
+    fetchPage,
+    getItemId: (item: { id: string }) => item.id,
+  };
+  const shared = renderHook(({ filter }) => usePagedQuery({ ...options, filter }), { initialProps: { filter: undefined as string | undefined }, wrapper: wrapperFor(queryClient) });
+  const remaining = renderHook(() => usePagedQuery(options), { wrapper: wrapperFor(queryClient) });
+  await waitFor(() => expect(remaining.result.current.items).toEqual([{ id: 'all-1' }]));
+
+  shared.rerender({ filter: 'ready' });
+  await waitFor(() => expect(shared.result.current.items).toEqual([{ id: 'ready-2' }]));
+  expect(remaining.result.current.items).toEqual([{ id: 'all-1' }]);
+  await invalidatePagedQueries(queryClient, 'items');
+  await waitFor(() => expect(remaining.result.current.items).toEqual([{ id: 'all-3' }]));
+  expect(fetchPage).toHaveBeenCalledTimes(4);
+});
+
 test('page size defaults to 50, caps at 200 and rejects invalid sizes', () => {
   expect(boundedPageSize()).toBe(50);
   expect(boundedPageSize(800)).toBe(200);
