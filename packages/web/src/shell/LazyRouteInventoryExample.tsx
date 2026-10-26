@@ -4,13 +4,7 @@ type InventoryResponse = { items: { id: string; label: string }[] };
 type ErrorMessage = (status?: number) => string;
 const defaultErrorMessage: ErrorMessage = (status) => (status === undefined ? 'Inventory request failed' : `Inventory request failed: ${status}`);
 
-export default function LazyRouteInventoryExample({
-  title = 'Inventory route',
-  errorMessage = defaultErrorMessage,
-}: {
-  title?: string;
-  errorMessage?: ErrorMessage;
-}) {
+export default function LazyRouteInventoryExample({ title = 'Inventory route', errorMessage = defaultErrorMessage }: { title?: string; errorMessage?: ErrorMessage }) {
   const [items, setItems] = useState<InventoryResponse['items']>([]);
   const [error, setError] = useState<string>();
   useEffect(() => {
@@ -32,7 +26,7 @@ export default function LazyRouteInventoryExample({
     return () => {
       active = false;
     };
-  }, []);
+  }, [errorMessage]);
   return (
     <main>
       <h2>{title}</h2>

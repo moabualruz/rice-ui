@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { parse } from 'yaml';
 import { ADOPTION_HTTP_MOUNTS } from '../fixtures/adoption/stub.mjs';
-import { sourceRevision } from './vendor-rice-contracts.mjs';
 import { NODE_HTTP_MOUNTS } from '../fixtures/node/check.mjs';
+import { sourceRevision } from './vendor-rice-contracts.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const contractRoot = join(root, 'contracts/rice-contracts');
