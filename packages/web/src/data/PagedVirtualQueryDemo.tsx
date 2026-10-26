@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 
+import { ActionButton } from '../aria/ActionButton';
 import { x } from '../ui/kit';
 import { LoadMore } from './Pagination';
 import { VirtualList } from './VirtualList';
@@ -136,21 +137,21 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
         <span>{labels.summary(query.items.length, query.data?.pages.length ?? 0)}</span>
         <span>{labels.sessionState(principal, session.getSnapshot().state)}</span>
         <span>{labels.polling}</span>
-        <button type="button" disabled={!active} onClick={create}>
+        <ActionButton small isDisabled={!active} onPress={create}>
           {labels.create}
-        </button>
-        <button type="button" disabled={!active || query.items.length === 0} onClick={update}>
+        </ActionButton>
+        <ActionButton small isDisabled={!active || query.items.length === 0} onPress={update}>
           {labels.update}
-        </button>
-        <button type="button" disabled={!active || query.items.length === 0} onClick={remove}>
+        </ActionButton>
+        <ActionButton small isDisabled={!active || query.items.length === 0} onPress={remove}>
           {labels.delete}
-        </button>
-        <button type="button" disabled={!active} onClick={() => void revoke()}>
+        </ActionButton>
+        <ActionButton small isDisabled={!active} onPress={() => void revoke()}>
           {labels.revoke}
-        </button>
-        <button type="button" onClick={switchSession}>
+        </ActionButton>
+        <ActionButton small onPress={switchSession}>
           {labels.switchSession}
-        </button>
+        </ActionButton>
       </header>
       <VirtualList
         items={query.items}

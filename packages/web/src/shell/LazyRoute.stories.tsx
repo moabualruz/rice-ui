@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
+import { ActionButton } from '../aria/ActionButton';
 import { LazyRoute } from './LazyRoute';
 
 const loadRoute = () => import('./LazyRouteExample');
@@ -12,20 +13,20 @@ function TwoRoutesDemo() {
   const error = (cause: Error, retry: () => void) => (
     <div role="alert">
       {cause.message}
-      <button type="button" onClick={retry}>
+      <ActionButton small onPress={retry}>
         Retry route
-      </button>
+      </ActionButton>
     </div>
   );
   return (
     <div>
       <nav aria-label="Lazy routes">
-        <button type="button" aria-pressed={route === 'activity'} onClick={() => setRoute('activity')}>
+        <ActionButton small aria-pressed={route === 'activity'} onPress={() => setRoute('activity')}>
           Activity route
-        </button>
-        <button type="button" aria-pressed={route === 'inventory'} onClick={() => setRoute('inventory')}>
+        </ActionButton>
+        <ActionButton small aria-pressed={route === 'inventory'} onPress={() => setRoute('inventory')}>
           Inventory route
-        </button>
+        </ActionButton>
       </nav>
       {route === 'activity' ? (
         <LazyRoute load={loadRoute} props={{ title: 'Activity route' }} loading={loading} error={error} />
@@ -48,9 +49,9 @@ const meta = {
     error: (error, retry) => (
       <div role="alert">
         {error.message}
-        <button type="button" onClick={retry}>
+        <ActionButton small onPress={retry}>
           Retry route
-        </button>
+        </ActionButton>
       </div>
     ),
   },
@@ -68,9 +69,9 @@ export const ErrorState: Story = {
     error: (error, retry) => (
       <div role="alert">
         {error.message}
-        <button type="button" onClick={retry}>
+        <ActionButton small onPress={retry}>
           Retry route
-        </button>
+        </ActionButton>
       </div>
     ),
   },
