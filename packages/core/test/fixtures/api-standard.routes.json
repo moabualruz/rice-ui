@@ -19,7 +19,7 @@
       "path": "/api/v1/items",
       "enabledWhen": "core client fixture",
       "operationClass": "create",
-      "cacheClass": "mutable-authorized",
+      "cacheClass": "no-store",
       "operationId": "createItem"
     },
     {
@@ -29,7 +29,7 @@
       "path": "/api/v1/items/{id}",
       "enabledWhen": "core client fixture",
       "operationClass": "replace",
-      "cacheClass": "mutable-authorized",
+      "cacheClass": "no-store",
       "operationId": "replaceItem"
     },
     {
