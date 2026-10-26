@@ -1,9 +1,12 @@
 import { FlashList, type FlashListProps } from '@shopify/flash-list';
+import { useCallback, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { View } from 'react-native';
+import { View, type ViewToken } from 'react-native';
 import { LoadMore, type LoadMoreLabels } from './data/Pagination.tsx';
 
-export type PagedListProps<T> = Omit<FlashListProps<T>, 'data' | 'keyExtractor' | 'renderItem' | 'ListFooterComponent'> & {
+const viewability = { itemVisiblePercentThreshold: 1 };
+
+export type PagedListProps<T> = Omit<FlashListProps<T>, 'data' | 'keyExtractor' | 'renderItem' | 'ListFooterComponent' | 'extraData' | 'onViewableItemsChanged' | 'viewabilityConfig'> & {
   items: readonly T[];
   accessibilityLabel: string;
   getItemId: (item: T) => string;
@@ -33,13 +36,30 @@ export function PagedList<T>({
   footer,
   ...props
 }: PagedListProps<T>) {
+  const [range, setRange] = useState<{ first: number; last: number } | null>(null);
+  const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+    const indexes = viewableItems.map((item) => item.index).filter((index): index is number => typeof index === 'number');
+    if (indexes.length === 0) return;
+    const next = { first: Math.min(...indexes), last: Math.max(...indexes) };
+    setRange((previous) => (previous && previous.first === next.first && previous.last === next.last ? previous : next));
+  }, []);
   return (
     <FlashList
       {...props}
       accessibilityLabel={accessibilityLabel}
       data={[...items]}
+      extraData={range}
       keyExtractor={getItemId}
-      renderItem={({ item, index }) => renderItem(item, index)}
+      onViewableItemsChanged={onViewableItemsChanged}
+      viewabilityConfig={viewability}
+      renderItem={({ item, index }) => {
+        const hidden = range !== null && (index < range.first - 1 || index > range.last + 1);
+        return (
+          <View accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}>
+            {renderItem(item, index)}
+          </View>
+        );
+      }}
       onEndReached={() => {
         if (autoLoadNextPage && hasNextPage && !isFetchingNextPage && !nextPageError) onLoadNextPage();
       }}
