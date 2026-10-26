@@ -158,6 +158,7 @@ function PagedQueryContent() {
             </View>
           )}
           hasNextPage={!!query.hasNextPage}
+          hasLoadedSuccessfully={active && query.isSuccess && !query.isError}
           isFetchingNextPage={query.isFetchingNextPage}
           nextPageError={query.isFetchNextPageError ? String(query.error) : undefined}
           onLoadNextPage={() => void query.loadNextPage()}

@@ -53,6 +53,7 @@ test('the native demo refreshes mutations, clears revoked data and isolates a re
   await fireEvent.press(screen.getByRole('button', { name: 'Revoke session' }));
   await waitFor(() => expect(screen.getByTestId('paged-session')).toHaveTextContent('synthetic-user: revoked'));
   expect(screen.getByText('Loaded 0 rows from 0 retained pages')).toBeOnTheScreen();
+  expect(screen.queryByText('All results loaded')).toBeNull();
 
   await fireEvent.press(screen.getByRole('button', { name: 'Switch session' }));
   expect(await screen.findByText('synthetic-user-2 inventory row 1, ready')).toBeOnTheScreen();

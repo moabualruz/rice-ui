@@ -12,8 +12,16 @@ export function useSessionSnapshot(session?: Session): SessionSnapshot {
   return useSyncExternalStore(session?.subscribe ?? noSubscription, session?.getSnapshot ?? noSnapshot, session?.getSnapshot ?? noSnapshot);
 }
 
-const FIRST_RETRY_DELAY_MS = 500;
-const MAX_RETRY_DELAY_MS = 30_000;
+export const FIRST_RETRY_DELAY_MS = 500;
+export const MAX_RETRY_DELAY_MS = 30_000;
+
+export function withRetryHint(backoffDelayMs: number, error: unknown, maxRetryDelayMs = MAX_RETRY_DELAY_MS): number {
+  const retryAfterMs =
+    typeof error === 'object' && error !== null && 'retryAfterMs' in error && typeof error.retryAfterMs === 'number' && Number.isFinite(error.retryAfterMs)
+      ? error.retryAfterMs
+      : 0;
+  return Math.max(backoffDelayMs, Math.min(Math.max(0, retryAfterMs), maxRetryDelayMs));
+}
 
 export type LoadOptions = {
   session?: Session;
@@ -156,8 +164,7 @@ export function useLoad<T>(
         if (!retryable) return;
         // A server that says when to come back (Retry-After on a 429 or 503) is honored, up to the same cap
         // as the backoff, and never earlier than the backoff itself.
-        const hinted = 'retryAfterMs' in e && typeof e.retryAfterMs === 'number' ? Math.min(e.retryAfterMs, maxRetryDelayMs) : 0;
-        const delay = Math.max(retryDelay.current, hinted);
+        const delay = withRetryHint(retryDelay.current, e, maxRetryDelayMs);
         retryDelay.current = Math.min(retryDelay.current * 2, maxRetryDelayMs);
         retryTimer.current = setTimeout(() => {
           retryTimer.current = undefined;

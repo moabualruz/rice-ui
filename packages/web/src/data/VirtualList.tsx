@@ -52,7 +52,16 @@ export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLab
               tabIndex={virtualItem.index === activeIndex ? 0 : -1}
               onFocus={() => setActiveItemKey(getItemKey(item))}
               onKeyDown={(event) => {
-                if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+                const target = event.target;
+                if (
+                  event.defaultPrevented ||
+                  (target instanceof Element &&
+                    target.closest(
+                      'a[href], button, input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="application"], [role="button"], [role="checkbox"], [role="combobox"], [role="grid"], [role="gridcell"], [role="listbox"], [role="menu"], [role="menubar"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="radio"], [role="radiogroup"], [role="scrollbar"], [role="searchbox"], [role="separator"][tabindex], [role="slider"], [role="spinbutton"], [role="switch"], [role="tab"], [role="tablist"], [role="textbox"], [role="toolbar"], [role="tree"], [role="treegrid"], [role="treeitem"]',
+                    )) ||
+                  (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')
+                )
+                  return;
                 event.preventDefault();
                 const next = Math.max(0, Math.min(items.length - 1, virtualItem.index + (event.key === 'ArrowDown' ? 1 : -1)));
                 setActiveItemKey(getItemKey(items[next] as T));

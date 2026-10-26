@@ -39,6 +39,56 @@ test('keyboard navigation ignores other keys and clamps at the first and last ro
   await waitFor(() => expect(rows[2]).toHaveFocus());
 });
 
+test('ArrowDown inside an editable child remains available to the editor', async () => {
+  mockVirtualListDimensions('virtual-list');
+  const items = [{ id: 'row-0', label: 'Synthetic row 0' }, { id: 'row-1', label: 'Synthetic row 1' }];
+  render(
+    <div style={{ height: 360 }}>
+      <VirtualList
+        items={items}
+        accessibilityLabel="Synthetic inventory"
+        getItemKey={(item) => item.id}
+        renderItem={(item) => <input aria-label={item.label} />}
+        testId="virtual-list"
+        initialRect={{ width: 0, height: 360 }}
+      />
+    </div>,
+  );
+  const editor = await screen.findByRole('textbox', { name: 'Synthetic row 0' });
+  editor.focus();
+  const arrowDown = createEvent.keyDown(editor, { key: 'ArrowDown', cancelable: true });
+  fireEvent(editor, arrowDown);
+  expect(arrowDown.defaultPrevented).toBe(false);
+  expect(editor).toHaveFocus();
+});
+
+test('a child-prevented arrow key does not move list focus', async () => {
+  mockVirtualListDimensions('virtual-list');
+  const items = [{ id: 'row-0', label: 'Synthetic row 0' }, { id: 'row-1', label: 'Synthetic row 1' }];
+  render(
+    <div style={{ height: 360 }}>
+      <VirtualList
+        items={items}
+        accessibilityLabel="Synthetic inventory"
+        getItemKey={(item) => item.id}
+        renderItem={(item) => (
+          <span tabIndex={0} onKeyDown={(event) => event.preventDefault()}>
+            {item.label}
+          </span>
+        )}
+        testId="virtual-list"
+        initialRect={{ width: 0, height: 360 }}
+      />
+    </div>,
+  );
+  const child = await screen.findByText('Synthetic row 0');
+  child.focus();
+  const arrowDown = createEvent.keyDown(child, { key: 'ArrowDown', cancelable: true });
+  fireEvent(child, arrowDown);
+  expect(arrowDown.defaultPrevented).toBe(true);
+  expect(child).toHaveFocus();
+});
+
 test('filtering out the focused item leaves the first remaining row keyboard reachable', async () => {
   mockVirtualListDimensions('virtual-list');
   const items = Array.from({ length: 4 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));

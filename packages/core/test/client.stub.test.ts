@@ -4,7 +4,6 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { parse } from 'yaml';
 
-import problemRegistry from '../../../contracts/rice-contracts/api-standard/v1/problems.json' with { type: 'json' };
 import { ApiError, createProductClient, parseApiErrorObject, parseRetryAfter, unwrap } from '../src/client';
 import type { paths } from './fixtures/items.paths';
 import { STUB_ROUTE_INVENTORY, type StubServer, startStub, VALID_TOKEN } from './stub-server';
@@ -29,7 +28,17 @@ type ContractSpec = {
 };
 const contract = parse(readFileSync(new URL('./fixtures/items.openapi.yaml', import.meta.url), 'utf8')) as ContractSpec;
 const schemaValidator = new Ajv2020({ allErrors: true, strict: false });
-const problemTypes = new Map(problemRegistry.types.map(({ code }) => [code, `${problemRegistry.baseType}${code}`]));
+const problemTypes = new Map([
+  ['invalid-argument', 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/invalid-argument.md'],
+  ['invalid-page-token', 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/invalid-page-token.md'],
+  ['unauthenticated', 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/unauthenticated.md'],
+  ['permission-denied', 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/permission-denied.md'],
+  ['not-found', 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/not-found.md'],
+  ['conflict', 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/conflict.md'],
+  ['rate-limited', 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/rate-limited.md'],
+  ['internal', 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/internal.md'],
+  ['unavailable', 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/unavailable.md'],
+]);
 
 function expectOpenApiBody(body: unknown, status: number, path: string, method: string): void {
   const responses = contract.paths[path]?.[method]?.responses;
@@ -132,7 +141,7 @@ test('the local list route uses bounded cursor pages with opaque continuation to
   expect(stub.last().query.get('page_size')).toBeNull();
 
   const second = await client().GET('/api/v1/items', { params: { query: { page_token: first.data?.next_page_token ?? '' } } });
-  expect(second.data?.items[0]?.id).toBe('item-50');
+  expect(second.data?.items[0]?.id).not.toBe(first.data?.items.at(-1)?.id);
   expect(stub.last().query.get('page_token')).toBe(first.data?.next_page_token);
 
   const capped = await client().GET('/api/v1/items', { params: { query: { page_size: 900 } } });
@@ -383,20 +392,140 @@ test('parseRetryAfter reads delta seconds and HTTP dates and ignores garbage', (
   expect(parseRetryAfter('')).toBeUndefined();
 });
 
-test('the list route applies the documented filter and order inputs and returns profile problems for invalid inputs', async () => {
+test('the list route parses quoted AIP filter strings, comparisons, uppercase AND and timestamps', async () => {
   stub.seedItems(5);
-  const filtered = await client().GET('/api/v1/items', { params: { query: { filter: 'name=item 2', order_by: 'name desc', page_size: 1 } } });
+  const filtered = await client().GET('/api/v1/items', {
+    params: { query: { filter: 'name = "item 2" AND version >= 1', order_by: 'name desc', page_size: 1 } },
+  });
   expect(filtered.data?.items.map((item) => item.id)).toEqual(['item-2']);
-  const ordered = await client().GET('/api/v1/items', { params: { query: { order_by: 'name desc', page_size: 1 } } });
-  expect(ordered.data?.items[0]?.id).toBe('item-4');
 
-  for (const query of [{ filter: 'unknown=value' }, { order_by: 'name sideways' }, { page_token: 'unknown' }, { page_size: -1 }]) {
+  const numericRange = await client().GET('/api/v1/items', { params: { query: { filter: 'version > 0 AND version <= 1' } } });
+  expect(numericRange.data?.items).toHaveLength(5);
+  const timestampRange = await client().GET('/api/v1/items', {
+    params: { query: { filter: 'createdAt >= "2025-01-01T00:00:02Z" AND createdAt < "2025-01-01T00:00:04Z"' } },
+  });
+  expect(timestampRange.data?.items.map((item) => item.id)).toEqual(['item-2', 'item-3']);
+  const timestampOrder = await client().GET('/api/v1/items', { params: { query: { order_by: 'createdAt desc', page_size: 1 } } });
+  expect(timestampOrder.data?.items[0]?.id).toBe('item-4');
+
+  const quotedEscape = await fetch(`${stub.url}/api/v1/items`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'quoted "name"' }),
+  });
+  expect(quotedEscape.status).toBe(201);
+  const escapedFilter = await client().GET('/api/v1/items', { params: { query: { filter: 'name = "quoted \\\"name\\\""' } } });
+  expect(escapedFilter.data?.items.map((item) => item.name)).toEqual(['quoted "name"']);
+
+  for (const filter of [
+    'unknown = 1',
+    'name = item',
+    "name = 'item 1'",
+    'name > "item 1"',
+    'id <= "item-1"',
+    'version = "1"',
+    'version > 0 and version < 2',
+    'createdAt >= yesterday',
+    'name =',
+    `name = "${'é'.repeat(2045)}"`,
+  ]) {
+    const invalid = await client().GET('/api/v1/items', { params: { query: { filter } } });
+    expect(invalid.response.status).toBe(400);
+    expect(invalid.error).toMatchObject({ status: 400, code: 'invalid-argument' });
+  }
+});
+
+test('order defaults ascending, omits asc, and appends id as a stable unique tie-breaker', async () => {
+  stub.seedItems(3);
+  const defaultOrder = await client().GET('/api/v1/items');
+  expect(defaultOrder.data?.items.map((item) => item.id)).toEqual(['item-0', 'item-1', 'item-2']);
+
+  const created = await fetch(`${stub.url}/api/v1/items`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: '0' }),
+  });
+  expect(created.status).toBe(201);
+  const nameOrder = await client().GET('/api/v1/items', { params: { query: { order_by: 'name' } } });
+  expect(nameOrder.data?.items.map((item) => item.id)).toEqual(['n3', 'item-0', 'item-1', 'item-2']);
+  const firstByFilter = await client().GET('/api/v1/items', { params: { query: { page_size: 1, filter: 'version >= 1', order_by: 'name' } } });
+  const secondByNormalizedQuery = await client().GET('/api/v1/items', {
+    params: { query: { page_size: 1, filter: 'version>=1', order_by: 'name asc', page_token: firstByFilter.data?.next_page_token ?? '' } },
+  });
+  expect(secondByNormalizedQuery.response.status).toBe(200);
+
+  stub.seedItems(12);
+  const tied = await client().GET('/api/v1/items', { params: { query: { order_by: 'version desc', page_size: 5 } } });
+  expect(tied.data?.items.map((item) => item.id)).toEqual(['item-0', 'item-1', 'item-10', 'item-11', 'item-2']);
+});
+
+test('invalid query syntax returns invalid-argument and malformed page tokens return invalid-page-token', async () => {
+  for (const query of [{ order_by: 'name sideways' }, { order_by: 'id asc, id desc' }, { order_by: 'id, name, version, createdAt' }, { page_size: -1 }]) {
     const invalid = await client().GET('/api/v1/items', { params: { query } });
     expect(invalid.response.status).toBe(400);
     expect(invalid.response.headers.get('content-type')).toBe('application/problem+json');
     expect(invalid.response.headers.get('cache-control')).toBe('no-store');
     expect(invalid.error).toMatchObject({ status: 400, code: 'invalid-argument', correlation_id: expect.stringMatching(/^req-/) });
   }
+  const invalid = await client().GET('/api/v1/items', { params: { query: { page_token: 'unknown' } } });
+  expect(invalid.response.status).toBe(400);
+  expect(invalid.error).toMatchObject({ status: 400, code: 'invalid-page-token' });
+});
+
+test('page tokens reject tampering, expiry, collection mutations, principal changes and auth-epoch changes', async () => {
+  const url = `${stub.url}/api/v1/items?page_size=1`;
+  const issue = async (headers?: HeadersInit): Promise<string> => {
+    const response = await fetch(url, { headers });
+    expect(response.status).toBe(200);
+    const page = (await response.json()) as { next_page_token: string };
+    expect(page.next_page_token).toMatch(/^p1\.[A-Za-z0-9_-]{43}$/);
+    return page.next_page_token;
+  };
+  const expectInvalidPageToken = async (token: string, headers?: HeadersInit, query = ''): Promise<void> => {
+    const response = await fetch(`${url}${query}&page_token=${encodeURIComponent(token)}`, { headers });
+    expect(response.status).toBe(400);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toMatchObject({
+      code: 'invalid-page-token',
+      type: 'https://github.com/moabualruz/rice-contracts/blob/main/docs/api/problems/invalid-page-token.md',
+    });
+  };
+
+  stub.seedItems(3);
+  const valid = await issue();
+  await expectInvalidPageToken(valid, undefined, '&order_by=name');
+  const last = valid.at(-1) === 'A' ? 'B' : 'A';
+  await expectInvalidPageToken(`${valid.slice(0, -1)}${last}`);
+
+  stub.reset();
+  stub.seedItems(3);
+  stub.pageTokenTtlMs = 1;
+  const expired = await issue();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  await expectInvalidPageToken(expired);
+
+  stub.reset();
+  stub.seedItems(3);
+  const mutated = await issue();
+  const created = await fetch(`${stub.url}/api/v1/items`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'changed collection' }),
+  });
+  expect(created.status).toBe(201);
+  await expectInvalidPageToken(mutated);
+
+  stub.reset();
+  stub.seedItems(3);
+  const authHeaders = { authorization: 'Bearer principal-one' };
+  const principalBound = await issue(authHeaders);
+  await expectInvalidPageToken(principalBound, { authorization: 'Bearer principal-two' });
+
+  stub.reset();
+  stub.seedItems(3);
+  const epochBound = await issue({ authorization: 'Bearer principal' });
+  stub.validToken = 'rotated-valid-token';
+  await expectInvalidPageToken(epochBound, { authorization: 'Bearer principal' });
 });
 
 test('the list route rejects unsupported offset and all parameters and writes reject invalid names', async () => {

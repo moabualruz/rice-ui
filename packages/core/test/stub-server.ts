@@ -1,7 +1,7 @@
 // A real HTTP stub that behaves like a product api/v1 server, on a random loopback port. It is a test
 // fixture for the core client (ticket 04) and is reused by the SSE subscriber (ticket 05) and the auth work
 // (ticket 13). Plain Node, no DOM, no network beyond 127.0.0.1.
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
@@ -35,7 +35,7 @@ const PROBLEM_BY_STATUS: Record<number, { code: string; title: string; detail: s
   500: { code: 'internal', title: 'Internal error', detail: 'The backend failed.' },
   503: { code: 'unavailable', title: 'Unavailable', detail: 'The backend is unavailable.' },
 };
-const problemTypes = new Map(problemRegistry.types.map(({ code }) => [code, `${problemRegistry.baseType}${code}`]));
+const problemTypes = new Map(problemRegistry.types.map(({ code }) => [code, `${problemRegistry.baseType}${code}.md`]));
 
 function problemType(code: string): string {
   const type = problemTypes.get(code);
@@ -45,18 +45,47 @@ function problemType(code: string): string {
 
 export type StubEvent = { id: number; event: string; data: string };
 
+type StubItem = { id: string; name: string; version: number; createdAt: string };
+type FilterOperator = '=' | '!=' | '<' | '<=' | '>' | '>=';
+type FilterField = 'id' | 'name' | 'version' | 'createdAt';
+type FilterClause = { field: FilterField; operator: FilterOperator; value: string | number };
+type OrderTerm = { field: keyof StubItem; direction: 'asc' | 'desc' };
+type PageCursor = {
+  boundary: string;
+  collectionRevision: number;
+  principal: string;
+  authEpoch: number;
+  filter: string;
+  orderBy: string;
+  expiresAt: number;
+};
+
+const PAGE_TOKEN_TTL_MS = 15 * 60 * 1000;
+
 export class StubServer {
   readonly requests: RecordedRequest[] = [];
   // The token accepted by the session probe. Tests change it to simulate expiry and refresh.
-  validToken = VALID_TOKEN;
+  private currentValidToken = VALID_TOKEN;
+  private authEpoch = 0;
+  get validToken(): string {
+    return this.currentValidToken;
+  }
+  set validToken(token: string) {
+    if (token !== this.currentValidToken) this.authEpoch += 1;
+    this.currentValidToken = token;
+  }
   // Retry-After seconds sent with a 429. Undefined sends no header.
   retryAfterSeconds: number | undefined = 2;
+  // Tests may shorten the lifetime, but issued cursors never exceed the standard maximum.
+  pageTokenTtlMs = PAGE_TOKEN_TTL_MS;
   private server: Server = this.build();
   private sockets = new Set<import('node:net').Socket>();
   private port = 0;
   private host = '127.0.0.1';
-  private items = new Map<string, { id: string; name: string; version: number }>([['a', { id: 'a', name: 'alpha', version: 3 }]]);
-  private pageOffsets = new Map<string, { offset: number; filter: string; orderBy: string }>();
+  private items = new Map<string, StubItem>([['a', { id: 'a', name: 'alpha', version: 3, createdAt: '2025-01-01T00:00:00.000Z' }]]);
+  private pageTokens = new Map<string, PageCursor>();
+  private pageTokenIndex = new Map<string, string>();
+  private collectionRevision = 0;
   private requestCounter = 0;
   private forced = new Map<string, number[]>();
 
@@ -151,9 +180,12 @@ export class StubServer {
   reset(): void {
     this.requests.length = 0;
     this.forced.clear();
-    this.items = new Map([['a', { id: 'a', name: 'alpha', version: 3 }]]);
-    this.pageOffsets.clear();
+    this.items = new Map([['a', { id: 'a', name: 'alpha', version: 3, createdAt: '2025-01-01T00:00:00.000Z' }]]);
+    this.pageTokens.clear();
+    this.pageTokenIndex.clear();
+    this.collectionRevision += 1;
     this.validToken = VALID_TOKEN;
+    this.pageTokenTtlMs = PAGE_TOKEN_TTL_MS;
     this.retryAfterSeconds = 2;
     this.events.length = 0;
     this.nextEventId = 1;
@@ -165,10 +197,13 @@ export class StubServer {
 
   seedItems(count: number): void {
     this.items.clear();
-    this.pageOffsets.clear();
+    this.pageTokens.clear();
+    this.pageTokenIndex.clear();
+    this.collectionRevision += 1;
     for (let index = 0; index < count; index += 1) {
       const id = `item-${index}`;
-      this.items.set(id, { id, name: `item ${index}`, version: 1 });
+      const createdAt = new Date(Date.parse('2025-01-01T00:00:00.000Z') + index * 1000).toISOString();
+      this.items.set(id, { id, name: `item ${index}`, version: 1, createdAt });
     }
   }
 
@@ -199,8 +234,10 @@ export class StubServer {
     res.end(JSON.stringify(body));
   }
 
-  private fail(req: IncomingMessage, res: ServerResponse, status: number, currentVersion?: number) {
-    const known = PROBLEM_BY_STATUS[status] ?? PROBLEM_BY_STATUS[500];
+  private fail(req: IncomingMessage, res: ServerResponse, status: number, currentVersion?: number, problemCode?: string) {
+    const known = problemCode
+      ? problemRegistry.types.find(({ code }) => code === problemCode) ?? PROBLEM_BY_STATUS[500]
+      : PROBLEM_BY_STATUS[status] ?? PROBLEM_BY_STATUS[500];
     const id = `req-${++this.requestCounter}`;
     const instance = new URL(req.url ?? '/', this.url).pathname;
     const body: ProblemBody = {
@@ -246,35 +283,60 @@ export class StubServer {
       if (!Number.isInteger(requestedSize) || requestedSize < 0) return this.fail(req, res, 400);
       const pageSize = requestedSize === 0 ? 50 : Math.min(requestedSize, 200);
       const token = url.searchParams.get('page_token') ?? '';
-      if (token.length > 4096) return this.fail(req, res, 400);
-      const filter = url.searchParams.get('filter') ?? '';
-      const filterMatch = filter ? /^name=(.+)$/.exec(filter) : undefined;
-      if (filter.length > 4096 || (filter && !filterMatch)) return this.fail(req, res, 400);
-      const orderBy = url.searchParams.get('order_by') ?? '';
-      const orderMatch = orderBy ? /^(id|name) (asc|desc)$/.exec(orderBy) : undefined;
-      if (orderBy.length > 512 || (orderBy && !orderMatch)) return this.fail(req, res, 400);
-      const page = token ? this.pageOffsets.get(token) : undefined;
-      if (token && (!page || page.filter !== filter || page.orderBy !== orderBy)) return this.fail(req, res, 400);
-      const offset = page?.offset ?? 0;
-      let rows = [...this.items.values()];
-      if (filterMatch) rows = rows.filter((row) => row.name === filterMatch[1]);
-      if (orderMatch) {
-        const [, field, direction] = orderMatch;
-        rows.sort((left, right) => {
-          const compared = left[field as 'id' | 'name'].localeCompare(right[field as 'id' | 'name']);
-          return direction === 'desc' ? -compared : compared;
-        });
+      const filterText = url.searchParams.get('filter') ?? '';
+      const orderText = url.searchParams.get('order_by') ?? '';
+      if (Buffer.byteLength(filterText, 'utf8') > 4096 || Buffer.byteLength(orderText, 'utf8') > 512) return this.fail(req, res, 400);
+      const clauses = parseFilter(filterText);
+      const order = parseOrderBy(orderText);
+      if (!clauses || !order) return this.fail(req, res, 400);
+      const normalizedFilter = JSON.stringify(clauses);
+      const normalizedOrder = JSON.stringify(order);
+      const principal = createHash('sha256').update(req.headers.authorization ?? 'anonymous').digest('hex');
+      let boundary: string | undefined;
+      if (token) {
+        const cursor = this.pageTokens.get(token);
+        if (
+          Buffer.byteLength(token, 'utf8') > 4096 ||
+          !cursor ||
+          cursor.expiresAt <= Date.now() ||
+          cursor.collectionRevision !== this.collectionRevision ||
+          cursor.principal !== principal ||
+          cursor.authEpoch !== this.authEpoch ||
+          cursor.filter !== normalizedFilter ||
+          cursor.orderBy !== normalizedOrder
+        ) {
+          return this.fail(req, res, 400, undefined, 'invalid-page-token');
+        }
+        boundary = cursor.boundary;
       }
-      const items = rows.slice(offset, offset + pageSize);
-      const nextOffset = offset + items.length;
+      let rows = [...this.items.values()].filter((row) => clauses.every((clause) => matchesFilter(row, clause)));
+      rows.sort((left, right) => compareByOrder(left, right, order));
+      const boundaryIndex = boundary === undefined ? -1 : rows.findIndex((row) => row.id === boundary);
+      if (boundary !== undefined && boundaryIndex < 0) return this.fail(req, res, 400, undefined, 'invalid-page-token');
+      const start = boundaryIndex + 1;
+      const selected = rows.slice(start, start + pageSize);
+      const items = selected.map(({ id, name, version }) => ({ id, name, version }));
       let next_page_token = '';
-      if (nextOffset < rows.length) {
-        const cursor = createHash('sha256')
-          .update(JSON.stringify([nextOffset, filter, orderBy]))
-          .digest('hex')
-          .slice(0, 24);
-        next_page_token = `cursor-${cursor}`;
-        this.pageOffsets.set(next_page_token, { offset: nextOffset, filter, orderBy });
+      if (start + selected.length < rows.length) {
+        const cursor: PageCursor = {
+          boundary: selected.at(-1)!.id,
+          collectionRevision: this.collectionRevision,
+          principal,
+          authEpoch: this.authEpoch,
+          filter: normalizedFilter,
+          orderBy: normalizedOrder,
+          expiresAt: Date.now() + Math.max(0, Math.min(this.pageTokenTtlMs, PAGE_TOKEN_TTL_MS)),
+        };
+        const cursorKey = JSON.stringify([cursor.collectionRevision, cursor.principal, cursor.authEpoch, cursor.filter, cursor.orderBy, cursor.boundary]);
+        const indexedToken = this.pageTokenIndex.get(cursorKey);
+        const indexedCursor = indexedToken ? this.pageTokens.get(indexedToken) : undefined;
+        if (indexedToken && indexedCursor && indexedCursor.expiresAt > Date.now()) {
+          next_page_token = indexedToken;
+        } else {
+          next_page_token = `p1.${randomBytes(32).toString('base64url')}`;
+          this.pageTokenIndex.set(cursorKey, next_page_token);
+          this.pageTokens.set(next_page_token, cursor);
+        }
       }
       const pageBody = { items, next_page_token };
       const etag = `"${createHash('sha256')
@@ -291,9 +353,10 @@ export class StubServer {
     if (path === '/api/v1/items' && method === 'POST') {
       const parsed = safeJson(body) as { name?: unknown } | undefined;
       if (typeof parsed?.name !== 'string' || parsed.name.length === 0) return this.fail(req, res, 422);
-      const item = { id: `n${this.items.size}`, name: parsed.name, version: 1 };
+      const item = { id: `n${this.items.size}`, name: parsed.name, version: 1, createdAt: new Date().toISOString() };
       this.items.set(item.id, item);
-      return this.json(req, res, 201, item, { 'cache-control': 'no-store' });
+      this.collectionRevision += 1;
+      return this.json(req, res, 201, { id: item.id, name: item.name, version: item.version }, { 'cache-control': 'no-store' });
     }
     const put = /^\/api\/v1\/items\/([^/]+)$/.exec(path);
     if (put && method === 'PUT') {
@@ -306,7 +369,8 @@ export class StubServer {
       if (parsed.version !== current.version) return this.fail(req, res, 409, current.version);
       current.name = parsed.name;
       current.version += 1;
-      return this.json(req, res, 200, current, { 'cache-control': 'private, no-cache, must-revalidate' });
+      this.collectionRevision += 1;
+      return this.json(req, res, 200, { id: current.id, name: current.name, version: current.version }, { 'cache-control': 'private, no-cache, must-revalidate' });
     }
     if (path === '/api/v1/probes/empty') {
       res.writeHead(204, { ...this.cors(req), 'cache-control': 'no-store' });
@@ -364,6 +428,104 @@ export class StubServer {
     }
     return this.fail(req, res, 404);
   }
+}
+
+function isTimestamp(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) || !Number.isFinite(Date.parse(value))) return false;
+  const date = value.slice(0, 10);
+  return new Date(`${date}T00:00:00.000Z`).toISOString().slice(0, 10) === date;
+}
+
+function parseFilter(text: string): FilterClause[] | undefined {
+  if (!text.trim()) return [];
+  const clausePattern = /\s*(id|name|version|createdAt)\s*(=|!=|<=|>=|<|>)\s*(?:"((?:\\.|[^"\\])*)"|(-?(?:\d+(?:\.\d*)?|\.\d+)))\s*/y;
+  const clauses: FilterClause[] = [];
+  let offset = 0;
+  while (offset < text.length) {
+    clausePattern.lastIndex = offset;
+    const match = clausePattern.exec(text);
+    if (!match) return undefined;
+    const [, field, operator, doubleQuoted, numeric] = match;
+    let value: string | number;
+    if (numeric !== undefined) {
+      if (field !== 'version') return undefined;
+      value = Number(numeric);
+      if (!Number.isFinite(value)) return undefined;
+    } else {
+      if (field === 'version') return undefined;
+      try {
+        value = JSON.parse(`"${doubleQuoted}"`);
+      } catch {
+        return undefined;
+      }
+      if (typeof value !== 'string') return undefined;
+      if (['id', 'name'].includes(field) && !['=', '!='].includes(operator)) return undefined;
+      if (field === 'createdAt' && !isTimestamp(value)) return undefined;
+    }
+    clauses.push({ field: field as FilterField, operator: operator as FilterOperator, value });
+    offset = clausePattern.lastIndex;
+    if (offset === text.length) break;
+    if (!/\s/.test(text[offset - 1] ?? '')) return undefined;
+    const conjunction = /^AND\s+/.exec(text.slice(offset));
+    if (!conjunction) return undefined;
+    offset += conjunction[0].length;
+    if (offset === text.length) return undefined;
+  }
+  return clauses;
+}
+
+function parseOrderBy(text: string): OrderTerm[] | undefined {
+  if (!text.trim()) return [{ field: 'id', direction: 'asc' }];
+  const terms = text.split(',');
+  if (terms.length > 3) return undefined;
+  const order: OrderTerm[] = [];
+  const seen = new Set<string>();
+  for (const term of terms) {
+    const match = /^(id|name|version|createdAt)(?:\s+(asc|desc))?$/.exec(term.trim());
+    if (!match || seen.has(match[1])) return undefined;
+    seen.add(match[1]);
+    order.push({ field: match[1] as OrderTerm['field'], direction: (match[2] ?? 'asc') as OrderTerm['direction'] });
+  }
+  if (!seen.has('id')) order.push({ field: 'id', direction: 'asc' });
+  return order;
+}
+
+function compareStrings(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+function matchesFilter(row: StubItem, clause: FilterClause): boolean {
+  const left = clause.field === 'version' ? row.version : clause.field === 'createdAt' ? Date.parse(row.createdAt) : row[clause.field];
+  const right = clause.field === 'version' ? (clause.value as number) : clause.field === 'createdAt' ? Date.parse(clause.value as string) : (clause.value as string);
+  const compared = typeof left === 'number' ? left - (right as number) : compareStrings(left, right as string);
+  switch (clause.operator) {
+    case '=':
+      return compared === 0;
+    case '!=':
+      return compared !== 0;
+    case '<':
+      return compared < 0;
+    case '<=':
+      return compared <= 0;
+    case '>':
+      return compared > 0;
+    case '>=':
+      return compared >= 0;
+  }
+}
+
+function compareByOrder(left: StubItem, right: StubItem, order: OrderTerm[]): number {
+  for (const { field, direction } of order) {
+    const a = left[field];
+    const b = right[field];
+    const compared = field === 'createdAt'
+      ? Date.parse(String(a)) - Date.parse(String(b))
+      : typeof a === 'number' && typeof b === 'number'
+        ? a - b
+        : compareStrings(String(a), String(b));
+    if (compared !== 0) return direction === 'desc' ? -compared : compared;
+  }
+  return 0;
 }
 
 function matchesIfNoneMatch(value: string | string[] | undefined, etag: string): boolean {

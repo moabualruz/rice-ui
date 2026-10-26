@@ -9,6 +9,7 @@ export type PagedListProps<T> = Omit<FlashListProps<T>, 'data' | 'keyExtractor' 
   getItemId: (item: T) => string;
   renderItem: (item: T, index: number) => ReactElement | null;
   hasNextPage: boolean;
+  hasLoadedSuccessfully?: boolean;
   autoLoadNextPage?: boolean;
   isFetchingNextPage?: boolean;
   nextPageError?: string;
@@ -23,6 +24,7 @@ export function PagedList<T>({
   getItemId,
   renderItem,
   hasNextPage,
+  hasLoadedSuccessfully = false,
   autoLoadNextPage = true,
   isFetchingNextPage = false,
   nextPageError,
@@ -44,7 +46,9 @@ export function PagedList<T>({
       ListFooterComponent={
         <View>
           {footer}
-          <LoadMore hasMore={hasNextPage} isLoading={isFetchingNextPage} onLoadMore={onLoadNextPage} error={nextPageError} labels={labels} />
+          {hasNextPage || (hasLoadedSuccessfully && !nextPageError) ? (
+            <LoadMore hasMore={hasNextPage} isLoading={isFetchingNextPage} onLoadMore={onLoadNextPage} error={nextPageError} labels={labels} />
+          ) : null}
         </View>
       }
     />

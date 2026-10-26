@@ -26,6 +26,28 @@ test('shows rows and loads the next page only from the accessible footer action'
   expect(loadNextPage).toHaveBeenCalledTimes(1);
 });
 
+test('announces the terminal state only after a successful initial load', async () => {
+  const props = {
+    items: [] as { id: string; label: string }[],
+    accessibilityLabel: 'Inventory',
+    getItemId: (item: { id: string }) => item.id,
+    renderItem: (item: { label: string }) => <Text>{item.label}</Text>,
+    hasNextPage: false,
+    onLoadNextPage: jest.fn(),
+  };
+  const view = await render(<PagedList {...props} />);
+  expect(screen.queryByText('All results loaded')).toBeNull();
+
+  await view.rerender(<PagedList {...props} hasLoadedSuccessfully />);
+  expect(screen.getByText('All results loaded')).toBeOnTheScreen();
+
+  await view.rerender(<PagedList {...props} hasLoadedSuccessfully nextPageError="Page failed" />);
+  expect(screen.queryByText('All results loaded')).toBeNull();
+
+  await view.rerender(<PagedList {...props} />);
+  expect(screen.queryByText('All results loaded')).toBeNull();
+});
+
 test('shows retry and end states without triggering an automatic retry', async () => {
   const loadNextPage = jest.fn();
   await render(

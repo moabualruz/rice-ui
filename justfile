@@ -2,3 +2,6 @@
 [working-directory('apps/desktop')]
 desktop-build:
     npm exec -- tauri build --ci
+
+api-standard-check:
+    node scripts/api-standard.mjs

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
+import { ApiError, createProductClient, unwrap } from './client.js';
 import { boundedPageSize, clearPagedQueries, invalidatePagedQueries, usePagedQuery } from './pagedQuery.js';
 import { createMemoryTokenStore, createSession } from './session.js';
 
@@ -183,6 +184,68 @@ test('replacing an authenticated session with identical counters never reuses it
   await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
   expect(result.current.items).toEqual([{ id: 'current-session' }]);
   await waitFor(() => expect(queryClient.getQueryCache().findAll({ queryKey: ['rice-page', 'items'] })).toHaveLength(1));
+});
+
+test('a real client 403 remains visible after the session blocks and disables the new query key', async () => {
+  interface Paths {
+    '/items': { get: { responses: { 200: { content: { 'application/json': { items: { id: string }[] } } } } } };
+  }
+  const session = createSession({ store: createMemoryTokenStore() });
+  await session.authenticate('public-session-token');
+  const body = { class: 'denied', code: 'scope-missing', message: 'The caller lacks access.', correlationId: 'public-fixture' };
+  const fetch = vi.fn(async () => new Response(JSON.stringify(body), { status: 403, headers: { 'content-type': 'application/json' } }));
+  const client = createProductClient<Paths>({ baseUrl: 'https://api.example.test', session, fetch });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const { result } = renderHook(
+    () =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'items:read',
+        resource: 'items',
+        session,
+        fetchPage: async ({ signal }) => unwrap(await client.GET('/items', { signal })),
+        getItemId: (item) => item.id,
+      }),
+    { wrapper: wrapperFor(queryClient) },
+  );
+
+  await waitFor(() => expect(result.current.error).toMatchObject({ status: 403, error: { code: 'scope-missing' } }));
+  expect(session.getSnapshot().state).toBe('denied');
+  expect(result.current).toMatchObject({ status: 'error', isError: true, isPending: false, isLoading: false });
+  expect(result.current.items).toEqual([]);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+test('retryable page errors honor retryAfterMs before retrying', async () => {
+  vi.useFakeTimers();
+  const fetchPage = vi.fn().mockRejectedValueOnce(new ApiError(503, undefined, 'temporarily unavailable', 2_000)).mockResolvedValueOnce({ items: [{ id: 'recovered' }] });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const { result } = renderHook(
+    () =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'items:read',
+        resource: 'items',
+        fetchPage,
+        getItemId: (item) => item.id,
+      }),
+    { wrapper: wrapperFor(queryClient) },
+  );
+
+  await act(async () => {});
+  expect(fetchPage).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1_999);
+  });
+  expect(fetchPage).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1);
+  });
+  expect(fetchPage).toHaveBeenCalledTimes(2);
+  expect(result.current.items).toEqual([{ id: 'recovered' }]);
+  vi.useRealTimers();
 });
 
 test('invalidation marks resource pages stale and clearing removes them', async () => {

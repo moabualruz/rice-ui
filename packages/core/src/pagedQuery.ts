@@ -1,7 +1,8 @@
 import { type InfiniteData, type QueryKey, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef } from 'react';
-import type { Session } from './session.js';
-import { isRetryableLoadError, useSessionSnapshot } from './useLoad.js';
+import { ApiError } from './client.js';
+import { sessionBlocked, type Session } from './session.js';
+import { FIRST_RETRY_DELAY_MS, isRetryableLoadError, MAX_RETRY_DELAY_MS, useSessionSnapshot, withRetryHint } from './useLoad.js';
 
 export type CursorPage<T> = { items: T[]; next_page_token?: string | null };
 export type PageRequest = {
@@ -123,7 +124,10 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
     maxPages: retainedPages,
     enabled: !session || snapshot.state === 'authenticated',
     retry: (failureCount, error) => failureCount < 2 && isRetryableLoadError(error) && ![401, 403].includes((error as { status?: number }).status ?? 0),
+    retryDelay: (failureCount, error) => withRetryHint(Math.min(FIRST_RETRY_DELAY_MS * 2 ** failureCount, MAX_RETRY_DELAY_MS), error),
   });
+  const failure = snapshot.failure;
+  const sessionError = sessionBlocked(session) && failure ? new ApiError(failure.status, failure.body, failure.message ?? `request failed: ${failure.status}`) : undefined;
   const items = useMemo(() => {
     const pages = query.data?.pages ?? [];
     const seen = new Set<string>();
@@ -145,7 +149,24 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
       nextPagePending.current = false;
     });
   };
-  return { ...query, items, loadNextPage, pageSize, retainedPages };
+  return {
+    ...query,
+    ...(sessionError
+      ? {
+          status: 'error' as const,
+          error: sessionError,
+          isError: true,
+          isPending: false,
+          isLoading: false,
+          isLoadingError: true,
+          isRefetchError: false,
+        }
+      : {}),
+    items,
+    loadNextPage,
+    pageSize,
+    retainedPages,
+  };
 }
 
 export function invalidatePagedQueries(queryClient: ReturnType<typeof useQueryClient>, resource: string) {

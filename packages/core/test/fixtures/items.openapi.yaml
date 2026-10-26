@@ -23,7 +23,7 @@ paths:
         - name: filter
           in: query
           required: false
-          description: The fixture supports exact name equality using name=value.
+          description: The fixture supports quoted id/name equality and inequality, numeric/timestamp comparisons, and uppercase AND.
           schema: { type: string, maxLength: 4096 }
         - name: order_by
           in: query
