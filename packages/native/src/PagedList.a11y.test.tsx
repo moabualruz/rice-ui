@@ -8,11 +8,7 @@ const mockReported: Reported = {};
 let mockWindowStart = 0;
 const mockWindowSize = 12;
 jest.mock('@shopify/flash-list', () => ({
-  FlashList: (props: {
-    data: unknown[];
-    renderItem: (args: { item: unknown; index: number }) => unknown;
-    onViewableItemsChanged: Reported['onViewableItemsChanged'];
-  }) => {
+  FlashList: (props: { data: unknown[]; renderItem: (args: { item: unknown; index: number }) => unknown; onViewableItemsChanged: Reported['onViewableItemsChanged'] }) => {
     const { View } = require('react-native');
     const { Fragment } = require('react');
     mockReported.onViewableItemsChanged = props.onViewableItemsChanged;

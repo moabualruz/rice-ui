@@ -1,12 +1,15 @@
 import { FlashList, type FlashListProps } from '@shopify/flash-list';
-import { useCallback, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
+import { useCallback, useState } from 'react';
 import { View, type ViewToken } from 'react-native';
 import { LoadMore, type LoadMoreLabels } from './data/Pagination.tsx';
 
 const viewability = { itemVisiblePercentThreshold: 1 };
 
-export type PagedListProps<T> = Omit<FlashListProps<T>, 'data' | 'keyExtractor' | 'renderItem' | 'ListFooterComponent' | 'extraData' | 'onViewableItemsChanged' | 'viewabilityConfig'> & {
+export type PagedListProps<T> = Omit<
+  FlashListProps<T>,
+  'data' | 'keyExtractor' | 'renderItem' | 'ListFooterComponent' | 'extraData' | 'onViewableItemsChanged' | 'viewabilityConfig'
+> & {
   items: readonly T[];
   accessibilityLabel: string;
   getItemId: (item: T) => string;

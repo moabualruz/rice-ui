@@ -177,11 +177,7 @@ export async function invalidatePagedQueries(queryClient: ReturnType<typeof useQ
       return Array.isArray(pageParams) && pageParams.length > 0 && pageParams[0] !== undefined;
     }),
   );
-  await Promise.all(
-    [...restarted].map((query) =>
-      queryClient.resetQueries({ queryKey: query.queryKey, exact: true }, { cancelRefetch: true, throwOnError: false }),
-    ),
-  );
+  await Promise.all([...restarted].map((query) => queryClient.resetQueries({ queryKey: query.queryKey, exact: true }, { cancelRefetch: true, throwOnError: false })));
   await queryClient.invalidateQueries({ queryKey, predicate: (query) => !restarted.has(query) });
 }
 
