@@ -16,7 +16,7 @@ afterEach(async () => {
   await vi.waitFor(() => expect(stub.sseClientCount).toBe(0), { timeout: 2000, interval: 5 });
 });
 
-const watch = () => `${stub.url}/api/v1/watch`;
+const watch = () => `${stub.url}/api/v1/events`;
 const until = (check: () => boolean, ms = 3000) => vi.waitFor(() => expect(check()).toBe(true), { timeout: ms, interval: 5 });
 
 // open subscribes and records events and state changes; the caller closes the handle.
@@ -103,7 +103,7 @@ test('the Authorization header and Last-Event-ID are sent; a fresh token is read
   expect(stub.last().headers['last-event-id']).toBe('17');
   expect(stub.last().headers.accept).toBe('text/event-stream');
   stub.dropSse();
-  await until(() => stub.count('/api/v1/watch') === 2 && stub.sseClientCount === 1);
+  await until(() => stub.count('/api/v1/events') === 2 && stub.sseClientCount === 1);
   expect(stub.last().headers.authorization).toBe('Bearer token-2');
   handle.close();
 });
@@ -119,7 +119,7 @@ test('replay: after a server restart the subscriber resumes from Last-Event-ID a
   await restarting;
   await until(() => events.length === 5, 5000);
   expect(events.map((e) => e.data)).toEqual(['1', '2', '3', '4', '5']);
-  expect(stub.requests.filter((r) => r.path === '/api/v1/watch').at(-1)?.headers['last-event-id']).toBe('3');
+  expect(stub.requests.filter((r) => r.path === '/api/v1/events').at(-1)?.headers['last-event-id']).toBe('3');
   handle.close();
 });
 
@@ -135,7 +135,7 @@ test('a connection dropped mid-event delivers nothing partial and the event is r
   await until(() => events.length === 2, 5000);
   expect(events[1]).toEqual({ id: '2', event: 'tick', data: 'partial then whole' });
   expect(events.map((e) => e.data)).not.toContain('par');
-  expect(stub.requests.filter((r) => r.path === '/api/v1/watch').at(-1)?.headers['last-event-id']).toBe('1');
+  expect(stub.requests.filter((r) => r.path === '/api/v1/events').at(-1)?.headers['last-event-id']).toBe('1');
   handle.close();
 });
 
@@ -175,12 +175,12 @@ test.each([
   [403, 'forbidden'],
   [404, 'http'],
 ] as const)('a %i is terminal: no retry loop, state failed with reason %s', async (status, reason) => {
-  stub.failNext('/api/v1/watch', status);
+  stub.failNext('/api/v1/events', status);
   const errors: unknown[] = [];
   const { handle, states } = open({ onError: (e) => void errors.push(e) });
   await until(() => handle.state === 'failed');
   await new Promise((resolve) => setTimeout(resolve, 100));
-  expect(stub.count('/api/v1/watch')).toBe(1);
+  expect(stub.count('/api/v1/events')).toBe(1);
   expect(handle.failure).toMatchObject({ reason, status });
   expect(states).toEqual(['failed']);
   expect(errors).toHaveLength(1);
@@ -198,11 +198,11 @@ test('a 401 because the token is missing is terminal; a good token connects', as
 
 test.each([500, 503, 429, 408])('a %i is retried and the stream then opens', async (status) => {
   stub.retryAfterSeconds = undefined;
-  stub.failNext('/api/v1/watch', status);
+  stub.failNext('/api/v1/events', status);
   const errors: unknown[] = [];
   const { handle } = open({ onError: (e) => void errors.push(e) });
   await until(() => handle.state === 'open');
-  expect(stub.count('/api/v1/watch')).toBe(2);
+  expect(stub.count('/api/v1/events')).toBe(2);
   expect(errors).toHaveLength(1);
   handle.close();
 });
@@ -223,7 +223,7 @@ test('a response that is not an event stream, and a 204, end the subscription in
   const html = open();
   await until(() => html.handle.state === 'failed');
   expect(html.handle.failure?.reason).toBe('protocol');
-  expect(stub.count('/api/v1/watch')).toBe(1);
+  expect(stub.count('/api/v1/events')).toBe(1);
 
   const none = subscribe('http://x.test/watch', { fetch: async () => new Response(null, { status: 204 }), onEvent: () => undefined });
   await until(() => none.state === 'failed');
@@ -259,22 +259,22 @@ test('close() ends the connection within 100 ms and an abort signal does the sam
   already.abort();
   const c = open({ signal: already.signal });
   expect(c.handle.state).toBe('closed');
-  expect(stub.count('/api/v1/watch')).toBe(2);
+  expect(stub.count('/api/v1/events')).toBe(2);
 });
 
 test('close() during the reconnect delay stops the reconnect', async () => {
-  stub.failNext('/api/v1/watch', 503, 503, 503);
+  stub.failNext('/api/v1/events', 503, 503, 503);
   const { handle } = open({ backoff: { initialMs: 5000, maxMs: 5000, jitter: 0 } });
   await until(() => handle.state === 'reconnecting');
   handle.close();
   await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(stub.count('/api/v1/watch')).toBe(1);
+  expect(stub.count('/api/v1/events')).toBe(1);
   expect(handle.state).toBe('closed');
 });
 
 test('a silent connection is dropped after the heartbeat timeout and reconnected; heartbeats keep it alive', async () => {
   const quiet = open({ heartbeatTimeoutMs: 60 });
-  await until(() => stub.count('/api/v1/watch') >= 2, 3000);
+  await until(() => stub.count('/api/v1/events') >= 2, 3000);
   quiet.handle.close();
   await until(() => stub.sseClientCount === 0, 1000);
 
@@ -283,7 +283,7 @@ test('a silent connection is dropped after the heartbeat timeout and reconnected
   const alive = open({ heartbeatTimeoutMs: 60 });
   await until(() => alive.handle.state === 'open');
   await new Promise((resolve) => setTimeout(resolve, 250));
-  expect(stub.count('/api/v1/watch')).toBe(1);
+  expect(stub.count('/api/v1/events')).toBe(1);
   alive.handle.close();
 });
 
@@ -293,7 +293,7 @@ test('the server retry: field sets the reconnect delay', async () => {
   await until(() => stub.sseClientCount === 1);
   const dropped = performance.now();
   stub.dropSse();
-  await until(() => stub.count('/api/v1/watch') === 2 && stub.sseClientCount === 1, 2000);
+  await until(() => stub.count('/api/v1/events') === 2 && stub.sseClientCount === 1, 2000);
   expect(performance.now() - dropped).toBeLessThan(1500);
   handle.close();
 });

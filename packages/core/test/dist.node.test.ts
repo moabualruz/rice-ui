@@ -28,9 +28,11 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'aggregateStatus',
     'alwaysActive',
     'backoffDelay',
+    'boundedPageSize',
     'buildFields',
     'canAdvance',
     'classifyFreshness',
+    'clearPagedQueries',
     'coerceValue',
     'configStandardSchema',
     'createDraftStore',
@@ -56,6 +58,7 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'formatRatio',
     'formatUtc',
     'initialValues',
+    'invalidatePagedQueries',
     'isDirty',
     'isRedactedSecret',
     'isRetryableLoadError',
@@ -64,6 +67,7 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'layerRank',
     'layerWord',
     'nestValues',
+    'normalizeProblem',
     'parseApiErrorObject',
     'parseDraft',
     'parseRetryAfter',
@@ -82,6 +86,7 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'useConfigForm',
     'useLive',
     'useLoad',
+    'usePagedQuery',
     'useSessionSnapshot',
     'useWizard',
     'validateConfig',
@@ -106,14 +111,14 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
   }
 
   const client = core.createProductClient({ baseUrl: stub.url, getToken: () => 'dist-token' }) as import('openapi-fetch').Client<paths>;
-  const { data } = await client.GET('/api/v1/echo');
+  const { data } = await client.GET('/api/v1/probes/echo');
   expect(data?.authorization).toBe('Bearer dist-token');
-  const failing = await client.GET('/api/v1/status/{code}', { params: { path: { code: 404 } } });
+  const failing = await client.GET('/api/v1/statuses/{code}', { params: { path: { code: 404 } } });
   expect(() => core.unwrap(failing)).toThrow(core.ApiError);
 
   // the SSE subscriber runs in Node too
   const events: unknown[] = [];
-  const live = core.subscribe(`${stub.url}/api/v1/watch`, { onEvent: (e: unknown) => events.push(e) });
+  const live = core.subscribe(`${stub.url}/api/v1/events`, { onEvent: (e: unknown) => events.push(e) });
   try {
     await vi.waitFor(() => expect(stub.sseClientCount).toBe(1), { timeout: 2000 });
     stub.publish('tick', 'from dist');

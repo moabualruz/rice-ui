@@ -84,11 +84,10 @@ test('a Retry-After above the cap is capped at maxRetryDelayMs', async () => {
   await vi.waitFor(() => expect(result.current.data?.items).toHaveLength(1), { timeout: 3000, interval: 10 });
 });
 
-test('loadError carries the contract code, class and correlation id of a real failed request', async () => {
-  stub.contractErrors = true;
+test('loadError carries the profile problem code and correlation id of a real failed request', async () => {
   stub.failNext('/api/v1/items', 403);
   const { result } = renderHook(() => useLoad(items, [], false, [], { firstRetryDelayMs: 5 }));
   await waitFor(() => expect(result.current.loadError).not.toBeNull());
-  expect(result.current.loadError).toMatchObject({ status: 403, class: 'denied', code: 'auth.forbidden', retryable: false });
+  expect(result.current.loadError).toMatchObject({ status: 403, retryable: false, code: 'permission-denied', problem: { status: 403, code: 'permission-denied' } });
   expect(result.current.loadError?.correlationId).toMatch(/^req-/);
 });

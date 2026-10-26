@@ -1,24 +1,104 @@
 {
-  "openapi": "3.0.3",
+  "openapi": "3.1.2",
   "info": { "title": "Adoption fixture product API", "version": "1.0.0" },
   "paths": {
     "/api/v1/items": {
       "get": {
+        "operationId": "listItems",
+        "security": [],
+        "x-rice-profile-version": "1.0.0",
+        "x-rice-operation-class": "collection-read",
+        "x-rice-cache-class": "mutable-public",
+        "parameters": [
+          { "name": "page_size", "in": "query", "schema": { "type": "integer", "minimum": 0, "default": 50, "x-rice-effective-maximum": 200 } },
+          { "name": "page_token", "in": "query", "schema": { "type": "string", "maxLength": 4096, "default": "" } },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "The fixture supports name = \"value\" and name != \"value\" predicates.",
+            "schema": { "type": "string", "maxLength": 4096 }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "description": "Comma-separated id or name terms with optional asc or desc direction.",
+            "schema": { "type": "string", "maxLength": 512 }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Product-owned rows",
+            "description": "A bounded page of product-owned items.",
+            "headers": {
+              "Cache-Control": { "schema": { "type": "string", "const": "public, max-age=0, must-revalidate" } },
+              "ETag": { "schema": { "type": "string" } },
+              "Link": { "schema": { "type": "string" } }
+            },
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "required": ["id", "name"],
-                    "properties": { "id": { "type": "string" }, "name": { "type": "string" } }
+                  "type": "object",
+                  "required": ["items", "next_page_token"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "name"],
+                        "additionalProperties": false,
+                        "properties": { "id": { "type": "string" }, "name": { "type": "string" } }
+                      }
+                    },
+                    "next_page_token": { "type": "string", "maxLength": 4096 }
                   }
                 }
               }
             }
+          },
+          "304": {
+            "description": "The cached page representation is unchanged.",
+            "headers": {
+              "Cache-Control": { "schema": { "type": "string", "const": "public, max-age=0, must-revalidate" } },
+              "ETag": { "schema": { "type": "string" } },
+              "Link": { "schema": { "type": "string" } }
+            }
+          },
+          "400": {
+            "description": "Invalid collection query or continuation token.",
+            "headers": { "Cache-Control": { "schema": { "type": "string", "const": "no-store" } } },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["type", "title", "status", "detail", "instance", "code", "correlation_id"],
+                  "properties": {
+                    "type": { "type": "string", "format": "uri-reference" },
+                    "title": { "type": "string" },
+                    "status": { "type": "integer", "minimum": 400, "maximum": 599 },
+                    "detail": { "type": "string" },
+                    "instance": { "type": "string" },
+                    "code": { "type": "string" },
+                    "correlation_id": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "operationId": "listenForItemChanges",
+        "security": [],
+        "x-rice-profile-version": "1.0.0",
+        "x-rice-operation-class": "stream",
+        "x-rice-cache-class": "no-store",
+        "responses": {
+          "200": {
+            "description": "A product item-change event stream.",
+            "headers": { "Cache-Control": { "schema": { "type": "string", "const": "no-store" } } },
+            "content": { "text/event-stream": { "schema": { "type": "string" } } }
           }
         }
       }

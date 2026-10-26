@@ -20,7 +20,8 @@
       "!docs/accessibility-matrix.json",
       "!scripts/fixtures",
       "!packages/web/manifest/components",
-      "!packages/web/src/manifest"
+      "!packages/web/src/manifest",
+      "!contracts/rice-contracts"
     ]
   },
   "formatter": {

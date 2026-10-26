@@ -1,16 +1,37 @@
 import { Button, DataList, Dialog, LineChart, listColumnHelper, type ThemeMode, type ThemeName, ThemeProvider, useTheme } from '@moabualruz/rice-ui-native';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { AuthScreen } from './AuthScreen';
-import { ChartBenchScreen } from './ChartBenchScreen';
-import { Catalog, FederationCatalog, GraphCatalog, ViewersCatalog } from './catalog/Catalog';
-import { FamilyClientScreen } from './FamilyClientScreen';
-import { FormsScreen } from './FormsScreen';
-import { ListScreen } from './ListScreen';
-import { LiveScreen } from './LiveScreen';
-import { NavScreen } from './NavScreen';
+
+// React.lazy defers inactive screen evaluation. Metro may keep these modules in the production bundle; this is not a byte-splitting claim.
+const AuthScreen = lazy(() => import('./AuthScreen').then((module) => ({ default: module.AuthScreen })));
+const ChartBenchScreen = lazy(() => import('./ChartBenchScreen').then((module) => ({ default: module.ChartBenchScreen })));
+
+const FamilyClientScreen = lazy(() => import('./FamilyClientScreen').then((module) => ({ default: module.FamilyClientScreen })));
+const FormsScreen = lazy(() => import('./FormsScreen').then((module) => ({ default: module.FormsScreen })));
+const ListScreen = lazy(() => import('./ListScreen').then((module) => ({ default: module.ListScreen })));
+const LiveScreen = lazy(() => import('./LiveScreen').then((module) => ({ default: module.LiveScreen })));
+const NavScreen = lazy(() => import('./NavScreen').then((module) => ({ default: module.NavScreen })));
+const PagedQueryScreen = lazy(() => import('./PagedQueryScreen').then((module) => ({ default: module.PagedQueryScreen })));
+const NativeScreenLoading = () => <Text accessibilityRole="progressbar">Loading screen</Text>;
+export function NativeScreenBoundary({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<NativeScreenLoading />}>{children}</Suspense>;
+}
+const Catalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.Catalog })));
+const FederationCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.FederationCatalog })));
+const GraphCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.GraphCatalog })));
+const ViewersCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.ViewersCatalog })));
+
+type CatalogScreen = 'catalog' | 'federation' | 'graph' | 'viewers';
+function CatalogApp({ screen }: { screen: CatalogScreen }) {
+  const Screen = { catalog: Catalog, federation: FederationCatalog, graph: GraphCatalog, viewers: ViewersCatalog }[screen];
+  return (
+    <Suspense fallback={<NativeScreenLoading />}>
+      <Screen />
+    </Suspense>
+  );
+}
 
 type Run = { id: string; name: string; status: string; ms: number };
 const runs: Run[] = [
@@ -89,14 +110,15 @@ function ComponentApp() {
   );
 }
 
-// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE device proof, catalog the owned native catalog, viewers the catalog over the viewers, list the full-screen list, nav the header, tabs and search route, skia the chart drawing bench, forms the
-// form controls, configuration form and wizard, anything else the component screen.
+// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE proof, catalog the native catalog, viewers and graph their catalogs, api-list the bounded query demo, list the original full-screen table, nav the tabs, skia the chart bench, forms the form controls, auth the session proof, and anything else the component screen.
 function LiveApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
         <SafeAreaView style={{ flex: 1 }}>
-          <LiveScreen />
+          <Suspense fallback={<NativeScreenLoading />}>
+            <LiveScreen />
+          </Suspense>
         </SafeAreaView>
       </ThemeProvider>
     </SafeAreaProvider>
@@ -107,7 +129,9 @@ function ListApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
-        <ListScreen />
+        <Suspense fallback={<NativeScreenLoading />}>
+          <ListScreen />
+        </Suspense>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -117,7 +141,9 @@ function NavApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
-        <NavScreen />
+        <Suspense fallback={<NativeScreenLoading />}>
+          <NavScreen />
+        </Suspense>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -127,7 +153,9 @@ function BenchApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
-        <ChartBenchScreen />
+        <Suspense fallback={<NativeScreenLoading />}>
+          <ChartBenchScreen />
+        </Suspense>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -137,7 +165,9 @@ function FormsApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
-        <FormsScreen />
+        <Suspense fallback={<NativeScreenLoading />}>
+          <FormsScreen />
+        </Suspense>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -147,7 +177,21 @@ function AuthApp() {
   return (
     <SafeAreaProvider>
       <ThemeProvider theme="observatory" mode="dark">
-        <AuthScreen />
+        <Suspense fallback={<NativeScreenLoading />}>
+          <AuthScreen />
+        </Suspense>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function PagedQueryApp() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider theme="observatory" mode="dark">
+        <Suspense fallback={<NativeScreenLoading />}>
+          <PagedQueryScreen />
+        </Suspense>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -163,7 +207,15 @@ function FamilyClientApp() {
             <Button onPress={() => setPage('client')}>Family client</Button>
             <Button onPress={() => setPage('federation')}>Linked context</Button>
           </View>
-          {page === 'client' ? <FamilyClientScreen /> : <FederationCatalog />}
+          {page === 'client' ? (
+            <Suspense fallback={<NativeScreenLoading />}>
+              <FamilyClientScreen />
+            </Suspense>
+          ) : (
+            <NativeScreenBoundary>
+              <FederationCatalog />
+            </NativeScreenBoundary>
+          )}
         </SafeAreaView>
       </ThemeProvider>
     </SafeAreaProvider>
@@ -174,23 +226,25 @@ const SCREEN = process.env.EXPO_PUBLIC_RICE_SCREEN;
 export default SCREEN === 'family-client'
   ? FamilyClientApp
   : SCREEN === 'federation'
-    ? FederationCatalog
+    ? () => <CatalogApp screen="federation" />
     : SCREEN === 'auth'
       ? AuthApp
       : SCREEN === 'live'
         ? LiveApp
         : SCREEN === 'catalog'
-          ? Catalog
+          ? () => <CatalogApp screen="catalog" />
           : SCREEN === 'viewers'
-            ? ViewersCatalog
+            ? () => <CatalogApp screen="viewers" />
             : SCREEN === 'graph'
-              ? GraphCatalog
+              ? () => <CatalogApp screen="graph" />
               : SCREEN === 'forms'
                 ? FormsApp
-                : SCREEN === 'list'
-                  ? ListApp
-                  : SCREEN === 'nav'
-                    ? NavApp
-                    : SCREEN === 'skia'
-                      ? BenchApp
-                      : ComponentApp;
+                : SCREEN === 'api-list'
+                  ? PagedQueryApp
+                  : SCREEN === 'list'
+                    ? ListApp
+                    : SCREEN === 'nav'
+                      ? NavApp
+                      : SCREEN === 'skia'
+                        ? BenchApp
+                        : ComponentApp;

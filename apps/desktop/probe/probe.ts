@@ -2,7 +2,7 @@
 // probe.js by scripts/build-probe.mjs; opened by the Tauri shell through RICE_UI_START_PATH. From the webview's
 // own origin (tauri://localhost on macOS, http://tauri.localhost on Windows) it makes the requests a product
 // client makes: a bearer-token GET (a CORS preflight for Authorization), a credentialed request, and the real
-// `subscribe` over a fetch stream with Last-Event-ID, then reports the outcome to POST /api/v1/echo of the stub
+// `subscribe` over a fetch stream with Last-Event-ID, then reports the outcome to POST /api/v1/probes/echo of the stub
 // (which logs it) and writes it into the page. Query: stub (base URL), token, holdMs (default 3000).
 import { createProductClient, subscribe } from '@moabualruz/rice-ui-core';
 
@@ -22,7 +22,7 @@ function record(name: string, ok: boolean, detail: string) {
 
 async function bearerGet() {
   try {
-    const res = await fetch(`${stub}/api/v1/secure`, { headers: { authorization: `Bearer ${token}` } });
+    const res = await fetch(`${stub}/api/v1/sessions/current`, { headers: { authorization: `Bearer ${token}` } });
     const body = (await res.json()) as { subject?: string };
     record('bearer GET (preflight for Authorization)', res.status === 200 && body.subject === 'tester', `HTTP ${res.status}`);
   } catch (e) {
@@ -42,8 +42,8 @@ async function productClient() {
 
 async function credentialed() {
   try {
-    await fetch(`${stub}/api/v1/echo`, { credentials: 'include' });
-    const res = await fetch(`${stub}/api/v1/echo`, { credentials: 'include' });
+    await fetch(`${stub}/api/v1/probes/echo`, { credentials: 'include' });
+    const res = await fetch(`${stub}/api/v1/probes/echo`, { credentials: 'include' });
     const body = (await res.json()) as { cookie: string | null };
     record('credentialed request (cookie round trip)', res.status === 200, `HTTP ${res.status}; cookie sent back: ${body.cookie === null ? 'no' : 'yes'}`);
   } catch (e) {
@@ -55,7 +55,7 @@ async function stream() {
   let events = 0;
   let firstId = '-';
   let lastId = '-';
-  const sub = subscribe(`${stub}/api/v1/watch`, {
+  const sub = subscribe(`${stub}/api/v1/events`, {
     getToken: () => token,
     onEvent: (e) => {
       events += 1;
@@ -75,7 +75,7 @@ async function stream() {
   // Resume: a second subscription starting at the last id must receive only newer events.
   let resumed = 0;
   let firstResumed = Number.POSITIVE_INFINITY;
-  const sub2 = subscribe(`${stub}/api/v1/watch`, {
+  const sub2 = subscribe(`${stub}/api/v1/events`, {
     getToken: () => token,
     lastEventId: lastId,
     onEvent: (e) => {
@@ -101,7 +101,7 @@ async function main() {
   const ok = steps.every((s) => s.ok);
   out.textContent = `${ok ? 'PROBE PASS' : 'PROBE FAIL'}\n${out.textContent}`;
   document.title = ok ? 'probe pass' : 'probe fail';
-  await fetch(`${stub}/api/v1/echo`, {
+  await fetch(`${stub}/api/v1/probes/echo`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ probe: 'rice-ui-sse', ok, origin: location.origin, steps }),

@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "classes": {
+    "mutable-authorized": {
+      "cacheControl": "private, no-cache, must-revalidate",
+      "etag": "strong-or-weak",
+      "serverCache": "bounded-identity-scoped"
+    },
+    "mutable-public": {
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "etag": "strong-or-weak",
+      "serverCache": "generation-invalidated"
+    },
+    "public-immutable": {
+      "cacheControl": "public, max-age=31536000, immutable",
+      "etag": "strong-representation-bytes",
+      "serverCache": "bounded-digest-keyed"
+    },
+    "protected-immutable": {
+      "cacheControl": "private, no-cache, must-revalidate",
+      "etag": "strong",
+      "serverCache": "bounded-identity-scoped",
+      "reauthorize": true
+    },
+    "public-metadata": {
+      "cacheControl": "public, max-age=300, must-revalidate",
+      "etag": "strong",
+      "serverCache": "build-or-config-invalidated"
+    },
+    "no-store": {
+      "cacheControl": "no-store",
+      "etag": "none"
+    }
+  }
+}

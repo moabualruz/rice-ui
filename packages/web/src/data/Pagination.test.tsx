@@ -51,6 +51,25 @@ test('LoadMore loads, shows pending, offers a retry after an error and says when
   expect(screen.getByRole('status')).toHaveTextContent('All results loaded');
 });
 
+test('LoadMore only announces completion after a successful load', () => {
+  render(<LoadMore hasMore={false} hasLoadedSuccessfully={false} onLoadMore={() => {}} />);
+  expect(screen.queryByText('All results loaded')).toBeNull();
+});
+
+test('LoadMore distinguishes first-page loading and errors from completion', async () => {
+  const user = userEvent.setup();
+  const onRetryInitial = vi.fn();
+  const { rerender } = render(<LoadMore hasMore={false} isInitialLoading onLoadMore={() => {}} onRetryInitial={onRetryInitial} />);
+  expect(screen.getByRole('status')).toHaveTextContent('Loading');
+  expect(screen.queryByText('All results loaded')).toBeNull();
+
+  rerender(<LoadMore hasMore={false} initialError="The first page could not be loaded." onLoadMore={() => {}} onRetryInitial={onRetryInitial} />);
+  expect(screen.getByRole('alert')).toHaveTextContent('The first page could not be loaded.');
+  expect(screen.queryByText('All results loaded')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(onRetryInitial).toHaveBeenCalledTimes(1);
+});
+
 test('axe finds no violations in either', async () => {
   render(
     <div>

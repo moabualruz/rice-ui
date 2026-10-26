@@ -1,0 +1,14 @@
+{
+  "profile": "api-standard/v1",
+  "version": "1.0.0",
+  "openapi": "3.1.2",
+  "jsonSchema": "2020-12",
+  "spectral": {
+    "package": "@stoplight/spectral-cli",
+    "version": "6.17.0",
+    "ruleset": "spectral:oas"
+  },
+  "problemTypes": "problems.json",
+  "cacheClasses": "cache-classes.json",
+  "routeManifestSchema": "schemas/route-manifest.schema.json"
+}

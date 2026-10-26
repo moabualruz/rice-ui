@@ -7,7 +7,7 @@ import { parseDraft, type WizardDraft } from './wizard';
 
 const timeout = Number(process.env.RICE_UI_TEST_TIMEOUT_MS) || 30_000;
 const until = (assertion: () => void) => waitFor(assertion, { timeout });
-const snapshot = (name: string): components['schemas']['ItemList'] => ({ items: [{ id: 'item-1', name, version: 1 }] });
+const snapshot = (name: string): components['schemas']['ItemList'] => ({ items: [{ id: 'item-1', name, version: 1 }], next_page_token: '' });
 const response = (value: unknown) => new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
 
 function inventory(held = false) {

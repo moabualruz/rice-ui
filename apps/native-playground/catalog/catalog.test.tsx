@@ -1,5 +1,5 @@
 import { ThemeProvider } from '@moabualruz/rice-ui-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import manifest from '../../../packages/web/src/manifest/components.json';
 import { Catalog } from './Catalog';
@@ -10,6 +10,11 @@ import META from './meta.json';
 const entries = manifest.components as ManifestEntry[];
 const THEMES = ['observatory', 'atelier', 'terminal'] as const;
 const MODES = ['dark', 'light'] as const;
+
+afterEach(() => {
+  cleanup();
+  jest.clearAllTimers();
+});
 
 test('selecting a catalog component opens the first case specified by its generated Maestro contract', async () => {
   await render(
@@ -56,6 +61,7 @@ test('every native component of the manifest has catalog cases with renderers an
     'MetricTile',
     'NavigationOptions',
     'Notice',
+    'PagedList',
     'Pagination',
     'PartialBanner',
     'RadioGroup',

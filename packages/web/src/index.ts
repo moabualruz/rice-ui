@@ -52,6 +52,8 @@ export {
   SavedViewMenu,
   SearchResults,
 } from './data';
+export type { VirtualListProps } from './data/VirtualList';
+export { VirtualList } from './data/VirtualList';
 export type { FederationPanelProps } from './FederationPanel';
 export { FederationPanel } from './FederationPanel';
 export type {
@@ -109,6 +111,8 @@ export {
 } from './overlays';
 export type { AppShellLabels, AppShellProps, CommandPaletteProps, RailGroup, RailItem, RailNavProps, SearchButtonProps, StatusLineProps, TopBarProps } from './shell';
 export { AppShell, CommandPalette, defaultShellLabels, PageHeading, RailNav, SearchButton, StatusLine, TopBar, useCommandPalette, useShortcut, useShortcutRegistry } from './shell';
+export type { LazyRouteProps } from './shell/LazyRoute';
+export { LazyRoute } from './shell/LazyRoute';
 export type {
   Actor,
   AttributionLabels,

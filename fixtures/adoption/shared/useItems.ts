@@ -2,7 +2,7 @@ import { createProductClient, subscribe } from '@moabualruz/rice-ui-core';
 import { useEffect, useState } from 'react';
 import type { paths } from './paths';
 
-export type Item = paths['/api/v1/items']['get']['responses'][200]['content']['application/json'][number];
+export type Item = paths['/api/v1/items']['get']['responses'][200]['content']['application/json']['items'][number];
 
 export function useItems(baseUrl: string, streamingFetch?: typeof fetch) {
   const [rows, setRows] = useState<Item[]>([]);
@@ -20,7 +20,7 @@ export function useItems(baseUrl: string, streamingFetch?: typeof fetch) {
         });
         if (controller.signal.aborted || request !== requested) return;
         if (result.data) {
-          setRows(result.data);
+          setRows(result.data.items);
           setError('');
         } else setError('Product request failed');
       } catch {

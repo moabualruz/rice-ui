@@ -39,13 +39,15 @@
     "check:adoption": "node scripts/adoption.mjs --check",
     "check:conventions": "node scripts/check-conventions.mjs",
     "check:private-endpoints": "node scripts/check-private-endpoints.mjs",
+    "vendor:contracts": "node scripts/vendor-rice-contracts.mjs",
     "publish:package": "node scripts/publish-package.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
     "ajv": "8.20.0",
     "spdx-expression-parse": "4.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "yaml": "2.9.1"
   },
   "overrides": {
     "react": "19.2.3",

@@ -1,6 +1,6 @@
 {
   "name": "@moabualruz/rice-ui-core",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Rice headless core: a typed openapi-fetch client factory and the useLoad data hook, for web, React Native and Tauri.",
   "license": "Apache-2.0",
   "repository": {
@@ -95,11 +95,13 @@
   },
   "peerDependencies": {
     "@cfworker/json-schema": "4.1.1",
+    "@tanstack/react-query": "5.104.5",
     "ajv": "8.20.0",
     "react": "^19.2.0"
   },
   "devDependencies": {
     "@cfworker/json-schema": "4.1.1",
+    "@tanstack/react-query": "5.104.5",
     "@testing-library/react": "16.3.3",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",

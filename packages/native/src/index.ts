@@ -106,6 +106,7 @@ export {
   ToastRegion,
   type ToastRegionProps,
 } from './overlays/index.ts';
+export { PagedList, type PagedListProps } from './PagedList.tsx';
 export {
   type Insets,
   navigationOptions,

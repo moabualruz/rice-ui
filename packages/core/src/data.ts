@@ -2,3 +2,4 @@
 // list states. Headless; the web DataTable and the native DataList both read it.
 export * from './dataView.js';
 export * from './listStates.js';
+export * from './pagedQuery.js';

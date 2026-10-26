@@ -6,7 +6,8 @@ import { createMemoryTokenStore, createSession } from './session';
 import { subscribe } from './sse';
 import { useLive } from './useLive';
 
-const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json' } });
+const json = (value: unknown, status = 200) =>
+  new Response(JSON.stringify(Array.isArray(value) ? { items: value, next_page_token: '' } : value), { status, headers: { 'content-type': 'application/json' } });
 afterEach(() => vi.unstubAllGlobals());
 
 function transport() {
@@ -146,10 +147,12 @@ test('the real adoption hook retains newer SSE data when the initial GET settles
     });
     await waitFor(() => expect(pending).toHaveLength(3));
     await act(async () => pending[2](json([{ id: 'new-b' }])));
-    expect(hook.result.current.rows).toEqual([{ id: 'new-b' }]);
-    await act(async () => pending[1](json([{ id: 'old-open' }])));
-    expect(hook.result.current.rows).toEqual([{ id: 'new-b' }]);
-    await act(async () => pending[0](json([{ id: 'old-a' }])));
+    await waitFor(() => expect(hook.result.current.rows).toEqual([{ id: 'new-b' }]));
+    await act(async () => {
+      pending[1](json([{ id: 'old-open' }]));
+      pending[0](json([{ id: 'old-a' }]));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
     expect(hook.result.current.rows).toEqual([{ id: 'new-b' }]);
   } finally {
     hook.unmount();

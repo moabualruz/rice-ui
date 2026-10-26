@@ -4,7 +4,7 @@
 // a bearer token supplied per request, one refresh-and-retry after a 401, an optional timeout, and no HTTP
 // caching of reads.
 import createClient, { type Client } from 'openapi-fetch';
-
+import { type ApiProblem, normalizeProblem } from './problem.js';
 import type { Session } from './session.js';
 
 const responseTokens = new WeakMap<Response, string[]>();
@@ -226,16 +226,19 @@ export class ApiError extends Error {
   readonly status: number;
   readonly body: unknown;
   readonly error?: ApiErrorObject;
+  readonly problem?: ApiProblem;
   readonly retryAfterMs?: number;
   // retryable is the server's own word (error.retry.retryable); absent when it said nothing, so useLoad falls back to the status.
   readonly retryable?: boolean;
   constructor(status: number, body?: unknown, message?: string, retryAfterMs?: number) {
     const error = parseApiErrorObject(body);
-    super(message ?? error?.message ?? `request failed: ${status}`);
+    const problem = normalizeProblem(body);
+    super(message ?? error?.message ?? problem?.detail ?? problem?.title ?? `request failed: ${status}`);
     this.name = 'ApiError';
     this.status = status;
     this.body = body;
     if (error) this.error = error;
+    if (problem) this.problem = problem;
     if (error?.retryable !== undefined) this.retryable = error.retryable;
     const hint = retryAfterMs ?? (error?.retryAfterSeconds !== undefined ? error.retryAfterSeconds * 1000 : undefined);
     if (hint !== undefined) this.retryAfterMs = hint;
@@ -246,7 +249,8 @@ export class ApiError extends Error {
 // success (204) has no data and returns undefined.
 export function unwrap<D>(result: { data?: D; error?: unknown; response: Response }): D {
   if (result.error !== undefined || !result.response.ok) {
-    const message = parseApiErrorObject(result.error)?.message ?? `request failed: ${result.response.status}`;
+    const message =
+      parseApiErrorObject(result.error)?.message ?? normalizeProblem(result.error)?.detail ?? normalizeProblem(result.error)?.title ?? `request failed: ${result.response.status}`;
     throw new ApiError(
       result.response.status,
       result.error,

@@ -15,6 +15,10 @@ for (const platform of ['ios', 'android']) {
 }
 
 const stub = await startStub();
+const combinedFilter = new URLSearchParams({ filter: 'name != "Loaded from product API" AND name != "Second product item"' });
+const combinedFilterResponse = await fetch(`${stub.url}/api/v1/items?${combinedFilter}`);
+assert.equal(combinedFilterResponse.status, 200);
+assert.deepEqual((await combinedFilterResponse.json()).items, []);
 let browser;
 const errors = [];
 try {

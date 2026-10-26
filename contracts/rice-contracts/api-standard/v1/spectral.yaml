@@ -1,0 +1,222 @@
+extends: spectral:oas
+functions:
+  - collectionListInputs
+  - problemResponses
+  - cachePolicy
+rules:
+  rice-operation-contract:
+    description: Every operation declares its profile, class, cache policy, security and response contract.
+    message: Add the required api-standard/v1 operation metadata and an explicit security declaration.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace']
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required:
+            - operationId
+            - responses
+            - security
+            - x-rice-profile-version
+            - x-rice-operation-class
+            - x-rice-cache-class
+          properties:
+            x-rice-profile-version:
+              const: 1.0.0
+            x-rice-operation-class:
+              enum:
+                - collection-read
+                - resource-read
+                - create
+                - replace
+                - update
+                - delete
+                - stream
+                - health
+                - session
+                - control
+                - auth
+                - probe
+                - metadata
+            x-rice-cache-class:
+              enum:
+                - mutable-authorized
+                - mutable-public
+                - public-immutable
+                - protected-immutable
+                - public-metadata
+                - no-store
+  rice-resource-path:
+    description: Rice-owned REST resource paths use the shared versioned prefix and lowercase plural nouns.
+    message: Use /api/v1/ and a lowercase plural kebab-case first resource segment.
+    severity: error
+    given: $.paths.*~
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: string
+          pattern: '^/api/v1/[a-z0-9]+(?:-[a-z0-9]+)*s(?:/[a-z0-9]+(?:-[a-z0-9]+)*|/[{][A-Za-z][A-Za-z0-9]*[}])*$'
+  rice-collection-list-inputs:
+    description: Collection reads provide the effective page parameters at the Path Item or Operation level.
+    message: Collection reads must define valid page_size, page_token, filter and order_by query parameters.
+    severity: error
+    given: $.paths[*]
+    then:
+      function: collectionListInputs
+  rice-collection-list-envelope:
+    description: Collection reads return the standard items and next_page_token envelope.
+    message: Collection reads must return the standard items and next_page_token envelope.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace']
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          if:
+            properties:
+              x-rice-operation-class:
+                const: collection-read
+            required: [x-rice-operation-class]
+          then:
+            required: [responses]
+            properties:
+              responses:
+                type: object
+                required: ['200']
+                properties:
+                  '200':
+                    type: object
+                    properties:
+                      content:
+                        type: object
+                        properties:
+                          application/json:
+                            type: object
+                            properties:
+                              schema:
+                                type: object
+                                required: [type, required, properties, additionalProperties]
+                                not:
+                                  anyOf:
+                                    - required: [patternProperties]
+                                    - required: [enum]
+                                    - required: [const]
+                                    - required: [allOf]
+                                    - required: [anyOf]
+                                    - required: [oneOf]
+                                    - required: [not]
+                                    - required: [if]
+                                    - required: [dependentSchemas]
+                                    - required: [dependentRequired]
+                                    - required: [propertyNames]
+                                    - required: ['$dynamicRef']
+                                properties:
+                                  type: { const: object }
+                                  minProperties: { type: integer, maximum: 2 }
+                                  maxProperties: { type: integer, minimum: 2 }
+                                  required:
+                                    type: array
+                                    maxItems: 2
+                                    allOf:
+                                      - contains: { const: items }
+                                      - contains: { const: next_page_token }
+                                  properties:
+                                    type: object
+                                    required: [items, next_page_token]
+                                    properties:
+                                      items:
+                                        type: object
+                                        required: [type]
+                                        not:
+                                          anyOf:
+                                            - required: ['$dynamicRef']
+                                            - required: [prefixItems]
+                                            - required: [contains]
+                                            - required: [enum]
+                                            - required: [const]
+                                            - required: [allOf]
+                                            - required: [anyOf]
+                                            - required: [oneOf]
+                                            - required: [not]
+                                            - required: [if]
+                                        properties:
+                                          type: { const: array }
+                                          minItems: { const: 0 }
+                                          items:
+                                            type: object
+                                            required: [type]
+                                            properties:
+                                              type: { const: object }
+                                      next_page_token:
+                                        type: object
+                                        required: [type, maxLength]
+                                        not:
+                                          anyOf:
+                                            - required: ['$dynamicRef']
+                                            - required: [pattern]
+                                            - required: [format]
+                                            - required: [enum]
+                                            - required: [const]
+                                            - required: [allOf]
+                                            - required: [anyOf]
+                                            - required: [oneOf]
+                                            - required: [not]
+                                            - required: [if]
+                                        properties:
+                                          type: { const: string }
+                                          minLength: { const: 0 }
+                                          maxLength: { const: 4096 }
+                                    additionalProperties: false
+                                  additionalProperties: { const: false }
+                            required: [schema]
+                        required: [application/json]
+                    required: [content]
+  rice-problem-response:
+    description: Non-streaming failures use the complete RFC 9457 problem schema.
+    message: 4xx and 5xx responses must use application/problem+json with the required problem fields.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace']
+    then:
+      function: problemResponses
+  rice-401-challenge:
+    description: Authentication failures carry a challenge.
+    message: 401 responses must include WWW-Authenticate.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace'].responses.401
+    then:
+      field: headers.WWW-Authenticate
+      function: truthy
+  rice-405-allow:
+    description: Method failures name allowed methods.
+    message: 405 responses must include Allow.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace'].responses.405
+    then:
+      field: headers.Allow
+      function: truthy
+  rice-429-retry-after:
+    description: Rate limits and known service unavailability carry retry metadata.
+    message: 429 and 503 responses must include Retry-After.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace'].responses[?(@property === '429' || @property === '503')]
+    then:
+      field: headers.Retry-After
+      function: truthy
+  rice-success-cache-control:
+    description: Successful HTTP responses declare their cache policy.
+    message: 200 responses must declare Cache-Control.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace'].responses.200
+    then:
+      field: headers.Cache-Control
+      function: truthy
+  rice-cache-policy:
+    description: Response cache directives match the operation cache class and errors are not stored.
+    message: Success cache directives must match the declared cache class and errors must use no-store.
+    severity: error
+    given: $.paths[*]['get','put','post','delete','head','options','patch','trace']
+    then:
+      function: cachePolicy

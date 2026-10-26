@@ -11,6 +11,7 @@ import {
   ConfigForm,
   ConfirmDialog,
   CountText,
+  PagedList as CursorPagedList,
   createToastQueue,
   DataList,
   Dialog,
@@ -117,6 +118,25 @@ function PagedList() {
             setBusy(false);
           }, 300);
         }}
+      />
+    </View>
+  );
+}
+
+function PagedListDemo() {
+  const [count, setCount] = useState(2);
+  const items = manyRuns.slice(0, count);
+  return (
+    <View style={{ height: 320, gap: 8 }}>
+      <Text>{`Loaded ${count} of ${manyRuns.length}`}</Text>
+      <CursorPagedList
+        accessibilityLabel="Paged pipeline runs"
+        items={items}
+        getItemId={(row) => row.id}
+        renderItem={(row) => <Text>{row.name}</Text>}
+        hasNextPage={count < manyRuns.length}
+        autoLoadNextPage={false}
+        onLoadNextPage={() => setCount((value) => Math.min(manyRuns.length, value + 2))}
       />
     </View>
   );
@@ -406,6 +426,9 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   ConfirmDialog: {
     default: () => <ConfirmDemo />,
     typed: () => <ConfirmDemo typed="gen-42" />,
+  },
+  PagedList: {
+    default: () => <PagedListDemo />,
   },
   Dialog: {
     open: () => <Confirm role="dialog" title="Delete the item" body="This removes the item and its history." />,

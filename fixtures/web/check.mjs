@@ -5,6 +5,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { transform as transformCss } from 'lightningcss';
 import { chromium } from 'playwright-core';
+import { previewPort } from './preview-port.mjs';
 
 const tsc = spawnSync('npx', ['tsc', '--noEmit'], { encoding: 'utf8' });
 assert.equal(tsc.status, 0, `tsc failed on the packed declarations:\n${tsc.stdout}${tsc.stderr}`);
@@ -42,7 +43,7 @@ for (const [name, version] of [
 console.log('web fixture: published media.stylex compile-time constants match manifest; StyleX 0.19.1, Babel 7.29.7, LightningCSS 1.33.0; valid media selectors');
 console.log(`web fixture: built; css ${css.join(', ')}; fonts ${fonts.join(', ')}`);
 
-const port = 4179 + (process.pid % 200);
+const port = previewPort(process.pid);
 const preview = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort', '--host', '127.0.0.1'], { stdio: 'ignore' });
 try {
   for (let i = 0; i < 100; i++) {

@@ -1,27 +1,60 @@
-openapi: 3.1.0
+openapi: 3.1.2
 info:
-  title: Stub items API
-  version: 0.0.0
-  description: >-
-    A small fixture contract for the rice-ui core client tests. It is not a product contract; each product
-    generates its own paths from its own emitted OpenAPI document.
+  title: Rice UI core client fixture
+  version: 1.0.0
+  description: The authoritative contract for core client generation, profile conformance, and its HTTP test stub.
 paths:
   /api/v1/items:
     get:
       operationId: listItems
+      security: []
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: collection-read
+      x-rice-cache-class: mutable-authorized
       parameters:
-        - name: limit
+        - name: page_size
           in: query
           required: false
-          schema: { type: integer, minimum: 1 }
+          schema: { type: integer, minimum: 0, default: 50, x-rice-effective-maximum: 200 }
+        - name: page_token
+          in: query
+          required: false
+          schema: { type: string, maxLength: 4096, default: '' }
+        - name: filter
+          in: query
+          required: false
+          description: The fixture supports quoted id/name equality and inequality, numeric/timestamp comparisons, and uppercase AND.
+          schema: { type: string, maxLength: 4096 }
+        - name: order_by
+          in: query
+          required: false
+          description: The fixture supports name or id with asc or desc, for example name desc.
+          schema: { type: string, maxLength: 512 }
       responses:
         '200':
-          description: The items
+          description: A bounded page of items.
+          headers:
+            Cache-Control: { schema: { type: string, const: 'private, no-cache, must-revalidate' } }
+            Link:
+              description: Present when next_page_token is nonempty.
+              schema: { type: string }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ItemList' }
+        '400': { $ref: '#/components/responses/InvalidArgument' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/PermissionDenied' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '408': { $ref: '#/components/responses/Unavailable' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Internal' }
+        '503': { $ref: '#/components/responses/Unavailable' }
     post:
       operationId: createItem
+      security: []
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: create
+      x-rice-cache-class: no-store
       requestBody:
         required: true
         content:
@@ -29,18 +62,20 @@ paths:
             schema: { $ref: '#/components/schemas/NewItem' }
       responses:
         '201':
-          description: Created
+          description: Created.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Item' }
-        '422':
-          description: Invalid
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorObject' }
+        '400': { $ref: '#/components/responses/InvalidArgument' }
   /api/v1/items/{id}:
     put:
       operationId: replaceItem
+      security: []
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: replace
+      x-rice-cache-class: no-store
       parameters:
         - name: id
           in: path
@@ -53,24 +88,49 @@ paths:
             schema: { $ref: '#/components/schemas/ItemUpdate' }
       responses:
         '200':
-          description: Replaced
+          description: Replaced.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Item' }
-        '409':
-          description: Stale version
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorObject' }
-  /api/v1/empty:
+        '400': { $ref: '#/components/responses/InvalidArgument' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/probes/empty:
     get:
       operationId: getEmpty
+      security: []
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: probe
+      x-rice-cache-class: no-store
       responses:
         '204':
-          description: No content
-  /api/v1/secure:
+          description: No content.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
+  /api/v1/sessions/current:
+    get:
+      operationId: getSecure
+      security: [{ bearerAuth: [] }]
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: session
+      x-rice-cache-class: no-store
+      responses:
+        '200':
+          description: Authorized session identity.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Whoami' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
     post:
       operationId: postSecure
+      security: [{ bearerAuth: [] }]
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: session
+      x-rice-cache-class: no-store
       requestBody:
         required: true
         content:
@@ -78,31 +138,20 @@ paths:
             schema: { $ref: '#/components/schemas/NewItem' }
       responses:
         '200':
-          description: Authorized, echoing the body
+          description: Authorized, echoing the request body.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SecureEcho' }
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorObject' }
-    get:
-      operationId: getSecure
-      responses:
-        '200':
-          description: Authorized
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Whoami' }
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorObject' }
-  /api/v1/status/{code}:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /api/v1/statuses/{code}:
     get:
       operationId: getStatus
+      security: []
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: probe
+      x-rice-cache-class: no-store
       parameters:
         - name: code
           in: path
@@ -110,27 +159,36 @@ paths:
           schema: { type: integer }
       responses:
         '200':
-          description: The requested status, when it is a success
+          description: The requested status, when successful.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Ok' }
-        default:
-          description: The requested error status
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorObject' }
-  /api/v1/html-error:
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/events:
     get:
-      operationId: getHtmlError
+      operationId: watchEvents
+      security: [{}, { bearerAuth: [] }]
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: stream
+      x-rice-cache-class: no-store
       responses:
         '200':
-          description: Never returned; the stub answers a 502 with an HTML body
+          description: A replayable server-sent event stream.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
           content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Ok' }
-  /api/v1/slow:
+            text/event-stream:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /api/v1/probes/slow:
     get:
       operationId: getSlow
+      security: []
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: probe
+      x-rice-cache-class: no-store
       parameters:
         - name: ms
           in: query
@@ -138,20 +196,49 @@ paths:
           schema: { type: integer }
       responses:
         '200':
-          description: Answers after ms milliseconds
+          description: Answers after the requested delay.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ItemList' }
-  /api/v1/echo:
+  /api/v1/probes/echo:
     get:
       operationId: getEcho
+      security: []
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: probe
+      x-rice-cache-class: no-store
       responses:
         '200':
-          description: What the server received
+          description: What the server received.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Echo' }
+    post:
+      operationId: reportProbe
+      security: []
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: probe
+      x-rice-cache-class: no-store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProbeReport' }
+      responses:
+        '200':
+          description: The probe report request as received.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Echo' }
 components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
   schemas:
     Item:
       type: object
@@ -162,11 +249,13 @@ components:
         version: { type: integer }
     ItemList:
       type: object
-      required: [items]
+      required: [items, next_page_token]
       properties:
         items:
           type: array
           items: { $ref: '#/components/schemas/Item' }
+        next_page_token: { type: string, maxLength: 4096 }
+      additionalProperties: false
     NewItem:
       type: object
       required: [name]
@@ -192,6 +281,22 @@ components:
         cookie: { type: [string, 'null'] }
         origin: { type: [string, 'null'] }
         body: { type: string }
+    ProbeReport:
+      type: object
+      required: [probe, ok, origin, steps]
+      properties:
+        probe: { type: string }
+        ok: { type: boolean }
+        origin: { type: string }
+        steps:
+          type: array
+          items:
+            type: object
+            required: [name, ok, detail]
+            properties:
+              name: { type: string }
+              ok: { type: boolean }
+              detail: { type: string }
     SecureEcho:
       type: object
       required: [subject, body]
@@ -203,13 +308,71 @@ components:
       required: [subject]
       properties:
         subject: { type: string }
-    ErrorObject:
+    Problem:
       type: object
-      required: [class, code, message]
+      required: [type, title, status, detail, instance, code, correlation_id]
       properties:
-        class: { type: string }
-        code: { type: string }
-        message: { type: string }
-        correlation_id: { type: string }
-        retry_after_seconds: { type: number }
-        required_scope: { type: string }
+        type: { type: string, format: uri }
+        title: { type: string, minLength: 1 }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }
+        code: { type: string, pattern: '^[a-z][a-z0-9-]*$' }
+        correlation_id: { type: string, minLength: 1 }
+        current_version: { type: string, minLength: 1 }
+      additionalProperties: false
+  responses:
+    Problem:
+      description: An RFC 9457 problem response.
+      headers:
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InvalidArgument:
+      description: The request is invalid.
+      headers:
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthenticated:
+      description: Authentication is required.
+      headers:
+        WWW-Authenticate: { schema: { type: string, minLength: 1 } }
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: The resource was not found.
+      headers:
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: The operation conflicts with current state.
+      headers:
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    PermissionDenied: { $ref: '#/components/responses/Problem' }
+    Internal: { $ref: '#/components/responses/Problem' }
+    Unavailable:
+      description: The service is temporarily unavailable.
+      headers:
+        Retry-After: { schema: { type: string, minLength: 1 } }
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    RateLimited:
+      description: The caller is rate limited.
+      headers:
+        Retry-After: { schema: { type: string, minLength: 1 } }
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

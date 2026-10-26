@@ -1,6 +1,7 @@
 import { type DependencyList, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { ApiError, type ApiErrorObject } from './client.js';
+import { type ApiProblem, normalizeProblem } from './problem.js';
 import { type Session, type SessionSnapshot, sessionBlocked } from './session.js';
 
 const noSession: SessionSnapshot = { state: 'anonymous', revision: 0, epoch: 0 };
@@ -11,8 +12,16 @@ export function useSessionSnapshot(session?: Session): SessionSnapshot {
   return useSyncExternalStore(session?.subscribe ?? noSubscription, session?.getSnapshot ?? noSnapshot, session?.getSnapshot ?? noSnapshot);
 }
 
-const FIRST_RETRY_DELAY_MS = 500;
-const MAX_RETRY_DELAY_MS = 30_000;
+export const FIRST_RETRY_DELAY_MS = 500;
+export const MAX_RETRY_DELAY_MS = 30_000;
+
+export function withRetryHint(backoffDelayMs: number, error: unknown, maxRetryDelayMs = MAX_RETRY_DELAY_MS): number {
+  const retryAfterMs =
+    typeof error === 'object' && error !== null && 'retryAfterMs' in error && typeof error.retryAfterMs === 'number' && Number.isFinite(error.retryAfterMs)
+      ? error.retryAfterMs
+      : 0;
+  return Math.max(backoffDelayMs, Math.min(Math.max(0, retryAfterMs), maxRetryDelayMs));
+}
 
 export type LoadOptions = {
   session?: Session;
@@ -24,8 +33,8 @@ export type LoadOptions = {
 };
 
 // LoadError is a failed load as data: what a product shows (message, code, correlation id) and what it decides on
-// (class, retryable). It is built from whatever load rejected with. An ApiError fills status, class, code,
-// correlationId and details (the whole normalized api/v1 error object); any other error has the message only.
+// (class, retryable). It is built from whatever load rejected with. An ApiError fills status and retry hints, then
+// either normalized problem details or a legacy api/v1 error object; any other error has the message only.
 // retryable is the retry decision the hook applied: true while it retries on its own, false when the failure stays
 // until the query changes. retryAfterMs is the server's Retry-After hint.
 export type LoadError = {
@@ -37,15 +46,22 @@ export type LoadError = {
   correlationId?: string;
   retryAfterMs?: number;
   details?: ApiErrorObject;
+  problem?: ApiProblem;
 };
 
 // toLoadError reads a rejection without trusting its shape: only the fields of the expected types are taken.
 export function toLoadError(error: unknown, retryable: boolean): LoadError {
   const out: LoadError = { message: error instanceof Error ? error.message : String(error), retryable };
   if (typeof error !== 'object' || error === null) return out;
-  const e = error as { status?: unknown; retryAfterMs?: unknown; error?: unknown };
+  const e = error as { status?: unknown; retryAfterMs?: unknown; error?: unknown; problem?: unknown };
   if (typeof e.status === 'number') out.status = e.status;
   if (typeof e.retryAfterMs === 'number') out.retryAfterMs = e.retryAfterMs;
+  const problem = normalizeProblem(e.problem);
+  if (problem) {
+    out.problem = problem;
+    if (problem.code !== undefined) out.code = problem.code;
+    if (problem.correlationId !== undefined) out.correlationId = problem.correlationId;
+  }
   const details = e.error as ApiErrorObject | undefined;
   if (typeof details === 'object' && details !== null && typeof details.code === 'string') {
     out.details = details;
@@ -148,8 +164,7 @@ export function useLoad<T>(
         if (!retryable) return;
         // A server that says when to come back (Retry-After on a 429 or 503) is honored, up to the same cap
         // as the backoff, and never earlier than the backoff itself.
-        const hinted = 'retryAfterMs' in e && typeof e.retryAfterMs === 'number' ? Math.min(e.retryAfterMs, maxRetryDelayMs) : 0;
-        const delay = Math.max(retryDelay.current, hinted);
+        const delay = withRetryHint(retryDelay.current, e, maxRetryDelayMs);
         retryDelay.current = Math.min(retryDelay.current * 2, maxRetryDelayMs);
         retryTimer.current = setTimeout(() => {
           retryTimer.current = undefined;

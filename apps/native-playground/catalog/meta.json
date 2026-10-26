@@ -240,6 +240,11 @@
       "expect": ["1 to 50 of 120", "Next page"]
     }
   },
+  "PagedList": {
+    "default": {
+      "expect": ["Loaded 2 of 9", "job-1", "Load more"]
+    }
+  },
   "PartialBanner": {
     "default": {
       "expect": ["Partial results", "Covers 3 of 5 (60%)", "Two sources timed out."]

@@ -5,7 +5,8 @@ import { useItems } from '../test/adoptionUseItems';
 const timeout = Number(process.env.RICE_UI_TEST_TIMEOUT_MS) || 30_000;
 const until = (assertion: () => void) => waitFor(assertion, { timeout });
 const rows = (name: string) => [{ id: 'item-1', name }];
-const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json' } });
+const json = (value: unknown, status = 200) =>
+  new Response(JSON.stringify(Array.isArray(value) ? { items: value, next_page_token: '' } : value), { status, headers: { 'content-type': 'application/json' } });
 afterEach(() => vi.unstubAllGlobals());
 
 function transport() {
@@ -139,8 +140,11 @@ test(
       await act(async () => wire.open(0));
       await until(() => expect(pending).toHaveLength(2));
       await act(async () => pending[1](json(rows('open snapshot'))));
-      expect(hook.result.current.rows).toEqual(rows('open snapshot'));
-      await act(async () => pending[0](json(rows('obsolete initial snapshot'))));
+      await until(() => expect(hook.result.current.rows).toEqual(rows('open snapshot')));
+      await act(async () => {
+        pending[0](json(rows('obsolete initial snapshot')));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
       expect(hook.result.current.rows).toEqual(rows('open snapshot'));
     } finally {
       hook.unmount();

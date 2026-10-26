@@ -1,0 +1,41 @@
+{
+  "openapi": "3.1.2",
+  "info": { "title": "Invalid nonempty list page items", "version": "1.0.0" },
+  "paths": {
+    "/api/v1/widgets": {
+      "get": {
+        "operationId": "listWidgets",
+        "security": [],
+        "x-rice-profile-version": "1.0.0",
+        "x-rice-operation-class": "collection-read",
+        "x-rice-cache-class": "mutable-public",
+        "parameters": [
+          { "name": "page_size", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 50, "x-rice-effective-maximum": 200 } },
+          { "name": "page_token", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 4096, "default": "" } },
+          { "name": "filter", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 4096 } },
+          { "name": "order_by", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 512 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "A bounded page.",
+            "headers": { "Cache-Control": { "schema": { "type": "string" } } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ListPage" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ListPage": {
+        "type": "object",
+        "required": ["items", "next_page_token"],
+        "properties": {
+          "items": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+          "next_page_token": { "type": "string", "maxLength": 4096 }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

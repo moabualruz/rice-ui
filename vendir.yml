@@ -1,0 +1,27 @@
+apiVersion: vendir.k14s.io/v1alpha1
+kind: Config
+directories:
+  - path: contracts/rice-contracts
+    contents:
+      - path: .
+        git:
+          url: https://github.com/moabualruz/rice-contracts.git
+          ref: v1.4.1
+        includePaths:
+          - LICENSE
+          - api-standard/**
+          - conformance/contracts.go
+          - conformance/digest.go
+          - conformance/index.go
+          - conformance/negotiate.go
+          - conformance/operation_profile.go
+          - conformance/semantic.go
+          - conformance/semantic_explanation.go
+          - conformance/semantic_v12.go
+          - go.mod
+          - go.sum
+          - docs/api/problems/*.md
+          - tools/apikit/routes.go
+          - tools/apistandard/check.go
+          - tools/apistandard/spectral.go
+          - tools/apistandardcheck/main.go

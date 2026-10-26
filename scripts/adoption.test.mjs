@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { test } from 'node:test';
 import { startStub } from '../fixtures/adoption/stub.mjs';
-import { adoptionRegistry, bindRegistry, checkAdoption, PLACEHOLDER_REGISTRY, runAdoptionCommand } from './adoption.mjs';
+import { adoptionRegistry, bindRegistry, checkAdoption, PLACEHOLDER_REGISTRY, runAdoptionCommand, stageAdoption } from './adoption.mjs';
 
 const source = new URL('../fixtures/adoption/', import.meta.url).pathname;
 
@@ -129,6 +129,17 @@ test('committed product pins and template provenance are independently verifiabl
   });
 });
 
+test('staged adoption fixture includes its shared API parser beside the output', () => {
+  const directory = mkdtempSync(join(realpathSync(tmpdir()), 'rice-adoption-shared-'));
+  try {
+    const output = join(directory, 'adoption');
+    stageAdoption(output);
+    assert.equal(readFileSync(join(directory, 'shared/name-filter.mjs'), 'utf8'), readFileSync(join(source, '../shared/name-filter.mjs'), 'utf8'));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('dependency ranges and workspace locks fail adoption', () => {
   mutated((directory) => {
     json(directory, 'package.json', (pkg) => {
@@ -231,7 +242,32 @@ test('the product stub exposes real GET and an SSE-triggered refreshed state', a
     const initial = await fetch(`${stub.url}/api/v1/items`, {
       signal: AbortSignal.timeout(5000),
     });
-    assert.deepEqual(await initial.json(), [{ id: 'before', name: 'Loaded from product API' }]);
+    assert.deepEqual(await initial.json(), {
+      items: [
+        { id: 'before', name: 'Loaded from product API' },
+        { id: 'second', name: 'Second product item' },
+      ],
+      next_page_token: '',
+    });
+    assert.equal(initial.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
+    const firstPage = await fetch(`${stub.url}/api/v1/items?page_size=1`);
+    const firstPageBody = await firstPage.json();
+    assert.deepEqual(firstPageBody.items, [{ id: 'before', name: 'Loaded from product API' }]);
+    assert.match(firstPageBody.next_page_token, /^p1\.[A-Za-z0-9_-]{43}$/);
+    assert.match(firstPage.headers.get('link'), /rel="next"/);
+    const revalidated = await fetch(`${stub.url}/api/v1/items?page_size=1`, { headers: { 'if-none-match': firstPage.headers.get('etag') } });
+    assert.equal(revalidated.status, 304);
+    assert.equal(await revalidated.text(), '');
+    const nextPage = await fetch(`${stub.url}/api/v1/items?page_size=1&page_token=${encodeURIComponent(firstPageBody.next_page_token)}`);
+    assert.deepEqual(await nextPage.json(), {
+      items: [{ id: 'second', name: 'Second product item' }],
+      next_page_token: '',
+    });
+    const filtered = await fetch(`${stub.url}/api/v1/items?filter=${encodeURIComponent('name = "Second product item"')}`);
+    assert.deepEqual((await filtered.json()).items, [{ id: 'second', name: 'Second product item' }]);
+    const unsupported = await fetch(`${stub.url}/api/v1/items?offset=1`);
+    assert.equal(unsupported.status, 400);
+    assert.equal((await unsupported.json()).code, 'invalid-argument');
     const response = await fetch(`${stub.url}/api/v1/events`, {
       signal: controller.signal,
     });
@@ -244,10 +280,16 @@ test('the product stub exposes real GET and an SSE-triggered refreshed state', a
     });
     assert.equal(changed.status, 204);
     assert.match(new TextDecoder().decode((await reader.read()).value), /event: items-changed/);
+    const stalePage = await fetch(`${stub.url}/api/v1/items?page_size=1&page_token=${encodeURIComponent(firstPageBody.next_page_token)}`);
+    assert.equal(stalePage.status, 400);
+    assert.equal((await stalePage.json()).code, 'invalid-page-token');
     const refreshed = await fetch(`${stub.url}/api/v1/items`, {
       signal: AbortSignal.timeout(5000),
     });
-    assert.deepEqual(await refreshed.json(), [{ id: 'after', name: 'Updated through product SSE' }]);
+    assert.deepEqual(await refreshed.json(), {
+      items: [{ id: 'after', name: 'Updated through product SSE' }],
+      next_page_token: '',
+    });
   } finally {
     controller.abort();
     await stub.close();

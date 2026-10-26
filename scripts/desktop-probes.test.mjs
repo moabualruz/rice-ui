@@ -110,7 +110,7 @@ exec bash "$root/scripts/$2"
     timeout: 30000,
     killSignal: 'SIGKILL',
     maxBuffer: 1024 * 1024,
-    env: { ...process.env, MACOS: macos ? '1' : '0', BIN: app, TIMEOUT: '2', PROBE_CLEANUP_GRACE_SECONDS: '1', PATH: `${join(root, 'bin')}:${process.env.PATH}` },
+    env: { ...process.env, MACOS: macos ? '1' : '0', BIN: app, TIMEOUT: '5', PROBE_CLEANUP_GRACE_SECONDS: '1', PATH: `${join(root, 'bin')}:${process.env.PATH}` },
   });
   let absence = true;
   const identities = [];

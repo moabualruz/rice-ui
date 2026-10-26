@@ -34,6 +34,12 @@ if (process.argv.includes('--only') && !available.includes(only)) {
   process.exit(2);
 }
 const names = available.filter((n) => (only ? n === only : n !== 'tauri'));
+if (names.includes('node') || names.includes('adoption')) {
+  const shared = join(out, 'fixtures', 'shared');
+  rmSync(shared, { recursive: true, force: true });
+  mkdirSync(dirname(shared), { recursive: true });
+  cpSync(join(repo, 'fixtures/shared'), shared, { recursive: true });
+}
 const failures = [];
 const results = [];
 

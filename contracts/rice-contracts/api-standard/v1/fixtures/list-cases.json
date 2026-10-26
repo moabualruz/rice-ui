@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "valid": [
+    { "name": "omitted-page-size-defaults-to-50", "input": {}, "pageSize": 50 },
+    { "name": "zero-page-size-defaults-to-50", "input": { "page_size": 0 }, "pageSize": 50 },
+    { "name": "oversized-page-size-is-capped", "input": { "page_size": 900 }, "pageSize": 200 },
+    { "name": "terminal-page-has-empty-token", "response": { "items": [], "next_page_token": "" }, "terminal": true },
+    { "name": "continuation-token-is-opaque", "response": { "items": [{ "id": "a" }], "next_page_token": "next-page-token" }, "terminal": false },
+    { "name": "unique-key-is-a-final-sort-key", "input": { "order_by": "createdAt desc" }, "normalizedOrder": ["createdAt desc", "id asc"] }
+  ],
+  "invalid": [
+    { "name": "negative-page-size", "input": { "page_size": -1 }, "code": "invalid-argument" },
+    { "name": "unknown-filter-field", "input": { "filter": "unknown = 1" }, "code": "invalid-argument" },
+    { "name": "malformed-filter", "input": { "filter": "id =" }, "code": "invalid-argument" },
+    { "name": "unknown-sort-field", "input": { "order_by": "unknown desc" }, "code": "invalid-argument" },
+    { "name": "repeated-sort-field", "input": { "order_by": "id asc, id desc" }, "code": "invalid-argument" },
+    { "name": "too-many-sort-terms", "input": { "order_by": "id, name, state, createdAt" }, "code": "invalid-argument" },
+    { "name": "offset-is-not-supported", "input": { "offset": 10 }, "code": "invalid-argument" },
+    { "name": "unbounded-list-is-not-supported", "input": { "all": true }, "code": "invalid-argument" },
+    { "name": "malformed-timestamp-filter", "input": { "filter": "createdAt >= yesterday" }, "code": "invalid-argument" }
+  ]
+}

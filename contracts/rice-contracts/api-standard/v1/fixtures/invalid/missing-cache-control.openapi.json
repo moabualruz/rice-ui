@@ -1,0 +1,17 @@
+{
+  "openapi": "3.1.2",
+  "info": { "title": "Invalid cache policy fixture", "version": "1.0.0" },
+  "servers": [{ "url": "https://api.example.invalid" }],
+  "paths": {
+    "/api/v1/widgets": {
+      "get": {
+        "operationId": "getWidget",
+        "security": [],
+        "x-rice-profile-version": "1.0.0",
+        "x-rice-operation-class": "resource-read",
+        "x-rice-cache-class": "mutable-public",
+        "responses": { "200": { "description": "Representation." } }
+      }
+    }
+  }
+}

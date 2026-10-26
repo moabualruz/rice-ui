@@ -92,14 +92,19 @@ function run(command, args, directory) {
 
 export { run as runAdoptionCommand };
 
-export function runAdoption(output) {
-  checkAdoption();
+export function stageAdoption(output) {
   assert.ok(!existsSync(output), 'adoption proof output must be a new directory');
   mkdirSync(dirname(output), { recursive: true });
   cpSync(fixture, output, {
     recursive: true,
     filter: (path) => !['node_modules', 'dist-web', 'dist-mobile'].some((name) => path === join(fixture, name) || path.startsWith(`${join(fixture, name)}${sep}`)),
   });
+  cpSync(join(root, 'fixtures/shared'), join(dirname(output), 'shared'), { recursive: true });
+}
+
+export function runAdoption(output) {
+  checkAdoption();
+  stageAdoption(output);
   const registry = adoptionRegistry();
   bindRegistry(output, registry);
   const lock = readFileSync(join(output, 'package-lock.json'));

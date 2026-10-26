@@ -4,7 +4,7 @@
 // Environment: HOST (default 0.0.0.0), PORT (default 8787), TICK_MS (default 500), DROP_EVERY_MS (restart the
 // server, dropping every connection, this often; default 0 = never), REQUIRE_TOKEN (default 1: the watch route
 // needs "Authorization: Bearer good-token"). Every request is logged as one line: method, path, Origin,
-// whether a bearer token and a Last-Event-ID came with it, and the body of POST /api/v1/echo (probe reports).
+// whether a bearer token and a Last-Event-ID came with it, and the body of POST /api/v1/probes/echo (probe reports).
 import { StubServer, VALID_TOKEN } from './stub-server.ts';
 
 class LoggingStub extends StubServer {
@@ -15,7 +15,7 @@ class LoggingStub extends StubServer {
     );
     await super.handle(req, res);
     const r = this.requests.at(-1);
-    if (r && r.method === 'POST' && r.path === '/api/v1/echo') console.log(`  probe report: ${r.body.slice(0, 4000)}`);
+    if (r && r.method === 'POST' && r.path === '/api/v1/probes/echo') console.log(`  probe report: ${r.body.slice(0, 4000)}`);
   }
 }
 
