@@ -1,8 +1,12 @@
 // A real HTTP stub that behaves like a product api/v1 server, on a random loopback port. It is a test
 // fixture for the core client (ticket 04) and is reused by the SSE subscriber (ticket 05) and the auth work
 // (ticket 13). Plain Node, no DOM, no network beyond 127.0.0.1.
+import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { join } from 'node:path';
+
+import type { components } from './fixtures/items.paths';
 
 export type RecordedRequest = {
   method: string;
@@ -12,30 +16,13 @@ export type RecordedRequest = {
   body: string;
 };
 
-export type ProblemBody = {
-  type: string;
-  title: string;
-  status: number;
-  detail: string;
-  instance: string;
-  code: string;
-  correlation_id: string;
-  current_version?: string;
-};
+export type ProblemBody = components['schemas']['Problem'];
 
 export const VALID_TOKEN = 'good-token';
-export const STUB_ROUTE_INVENTORY = [
-  { method: 'GET', path: '/api/v1/items', transport: 'http' },
-  { method: 'POST', path: '/api/v1/items', transport: 'http' },
-  { method: 'PUT', path: '/api/v1/items/{id}', transport: 'http' },
-  { method: 'GET', path: '/api/v1/probes/empty', transport: 'http' },
-  { method: 'GET', path: '/api/v1/sessions/current', transport: 'http' },
-  { method: 'POST', path: '/api/v1/sessions/current', transport: 'http' },
-  { method: 'GET', path: '/api/v1/statuses/{code}', transport: 'http' },
-  { method: 'GET', path: '/api/v1/events', transport: 'sse' },
-  { method: 'GET', path: '/api/v1/probes/slow', transport: 'http' },
-  { method: 'GET', path: '/api/v1/probes/echo', transport: 'http' },
-] as const;
+const routeManifest = JSON.parse(readFileSync(join(process.cwd(), 'test', 'fixtures', 'api-standard.routes.json'), 'utf8')) as {
+  routes: { method: string; path: string; transport: string }[];
+};
+export const STUB_ROUTE_INVENTORY = routeManifest.routes.map(({ method, path, transport }) => ({ method, path, transport }));
 
 // The api/v1 error classes the stub answers for, by status.
 const PROBLEM_BY_STATUS: Record<number, { code: string; title: string; detail: string }> = {
@@ -251,6 +238,8 @@ export class StubServer {
     const forced = this.forced.get(path)?.shift();
     if (forced !== undefined) return this.fail(req, res, forced);
     if (path === '/api/v1/items' && method === 'GET') {
+      const supportedQueryParameters = new Set(['page_size', 'page_token', 'filter', 'order_by']);
+      if ([...url.searchParams.keys()].some((name) => !supportedQueryParameters.has(name))) return this.fail(req, res, 400);
       const requestedSize = Number(url.searchParams.get('page_size') ?? 50);
       if (!Number.isInteger(requestedSize) || requestedSize < 0) return this.fail(req, res, 400);
       const pageSize = requestedSize === 0 ? 50 : Math.min(requestedSize, 200);
@@ -284,8 +273,8 @@ export class StubServer {
       return this.json(req, res, 200, { items, next_page_token }, { 'cache-control': 'private, no-cache, must-revalidate' });
     }
     if (path === '/api/v1/items' && method === 'POST') {
-      const parsed = safeJson(body) as { name?: string } | undefined;
-      if (!parsed?.name) return this.fail(req, res, 422);
+      const parsed = safeJson(body) as { name?: unknown } | undefined;
+      if (typeof parsed?.name !== 'string' || parsed.name.length === 0) return this.fail(req, res, 422);
       const item = { id: `n${this.items.size}`, name: parsed.name, version: 1 };
       this.items.set(item.id, item);
       return this.json(req, res, 201, item, { 'cache-control': 'no-store' });
@@ -294,10 +283,11 @@ export class StubServer {
     if (put && method === 'PUT') {
       const current = this.items.get(decodeURIComponent(put[1]));
       if (!current) return this.fail(req, res, 404);
-      const parsed = safeJson(body) as { name: string; version: number } | undefined;
-      if (!parsed || parsed.version !== current.version) {
-        return this.fail(req, res, 409, current.version);
+      const parsed = safeJson(body) as { name?: unknown; version?: unknown } | undefined;
+      if (typeof parsed?.name !== 'string' || parsed.name.length === 0 || typeof parsed.version !== 'number' || !Number.isInteger(parsed.version)) {
+        return this.fail(req, res, 422);
       }
+      if (parsed.version !== current.version) return this.fail(req, res, 409, current.version);
       current.name = parsed.name;
       current.version += 1;
       return this.json(req, res, 200, current, { 'cache-control': 'private, no-cache, must-revalidate' });
@@ -348,7 +338,13 @@ export class StubServer {
     }
     if (path === '/api/v1/probes/echo') {
       res.setHeader('set-cookie', 'session=stub; Path=/; HttpOnly');
-      return this.json(req, res, 200, { method, authorization: req.headers.authorization ?? null, cookie: req.headers.cookie ?? null, origin: req.headers.origin ?? null, body }, { 'cache-control': 'no-store' });
+      return this.json(
+        req,
+        res,
+        200,
+        { method, authorization: req.headers.authorization ?? null, cookie: req.headers.cookie ?? null, origin: req.headers.origin ?? null, body },
+        { 'cache-control': 'no-store' },
+      );
     }
     return this.fail(req, res, 404);
   }

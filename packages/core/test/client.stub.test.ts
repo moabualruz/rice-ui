@@ -1,10 +1,12 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
+import Ajv2020 from 'ajv/dist/2020.js';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
+import { parse } from 'yaml';
 
 import { ApiError, createProductClient, parseApiErrorObject, parseRetryAfter, unwrap } from '../src/client';
 import type { paths } from './fixtures/items.paths';
-import { type StubServer, startStub, STUB_ROUTE_INVENTORY, VALID_TOKEN } from './stub-server';
+import { STUB_ROUTE_INVENTORY, type StubServer, startStub, VALID_TOKEN } from './stub-server';
 
 let stub: StubServer;
 beforeAll(async () => {
@@ -19,9 +21,61 @@ const client = (options: Parameters<typeof createProductClient>[0] = {}) => crea
 const routeManifest = JSON.parse(readFileSync(new URL('./fixtures/api-standard.routes.json', import.meta.url), 'utf8')) as {
   routes: { method: string; path: string; transport: string }[];
 };
+type ContractResponse = { $ref?: string; content?: Record<string, { schema?: { $ref?: string } }> };
+type ContractSpec = {
+  paths: Record<string, Record<string, { responses: Record<string, ContractResponse> }>>;
+  components: { responses: Record<string, ContractResponse>; schemas: Record<string, unknown> };
+};
+const contract = parse(readFileSync(new URL('./fixtures/items.openapi.yaml', import.meta.url), 'utf8')) as ContractSpec;
+const schemaValidator = new Ajv2020({ allErrors: true, strict: false });
+
+function expectOpenApiBody(body: unknown, status: number, path: string, method: string): void {
+  let responseSpec = contract.paths[path]?.[method]?.responses[String(status)];
+  while (responseSpec?.$ref) {
+    const name = responseSpec.$ref.split('/').at(-1);
+    if (!name) throw new Error(`OpenAPI response reference is invalid: ${responseSpec.$ref}`);
+    responseSpec = contract.components.responses[name];
+  }
+  const schema = responseSpec?.content?.['application/json']?.schema ?? responseSpec?.content?.['application/problem+json']?.schema;
+  expect(schema?.$ref).toBeDefined();
+  if (!schema?.$ref) throw new Error(`OpenAPI response schema is missing for ${method.toUpperCase()} ${path} (${status})`);
+  const validate = schemaValidator.compile({
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    components: contract.components,
+    $ref: schema.$ref,
+  });
+  expect(validate(body), JSON.stringify(validate.errors)).toBe(true);
+}
 
 test('the executable stub accepts exactly the profile-inventoried route methods and transports', () => {
   expect(STUB_ROUTE_INVENTORY).toEqual(routeManifest.routes.map(({ method, path, transport }) => ({ method, path, transport })));
+});
+
+test('stub JSON response bodies conform to the authoritative OpenAPI response schemas', async () => {
+  const list = await client().GET('/api/v1/items');
+  expectOpenApiBody(list.data, list.response.status, '/api/v1/items', 'get');
+
+  const created = await client().POST('/api/v1/items', { body: { name: 'beta' } });
+  expectOpenApiBody(created.data, created.response.status, '/api/v1/items', 'post');
+
+  const replaced = await client().PUT('/api/v1/items/{id}', { params: { path: { id: 'a' } }, body: { name: 'renamed', version: 3 } });
+  expectOpenApiBody(replaced.data, replaced.response.status, '/api/v1/items/{id}', 'put');
+
+  const sessionClient = client({ getToken: () => VALID_TOKEN });
+  const session = await sessionClient.GET('/api/v1/sessions/current');
+  expectOpenApiBody(session.data, session.response.status, '/api/v1/sessions/current', 'get');
+  const sessionPost = await sessionClient.POST('/api/v1/sessions/current', { body: { name: 'payload' } });
+  expectOpenApiBody(sessionPost.data, sessionPost.response.status, '/api/v1/sessions/current', 'post');
+
+  const echo = await client().GET('/api/v1/probes/echo');
+  expectOpenApiBody(echo.data, echo.response.status, '/api/v1/probes/echo', 'get');
+  const report = await client().POST('/api/v1/probes/echo', { body: { probe: 'test', ok: true, origin: 'http://localhost', steps: [] } });
+  expectOpenApiBody(report.data, report.response.status, '/api/v1/probes/echo', 'post');
+
+  const invalid = await client().GET('/api/v1/items', { params: { query: { page_size: -1 } } });
+  expectOpenApiBody(invalid.error, invalid.response.status, '/api/v1/items', 'get');
+  const unauthenticated = await client().GET('/api/v1/sessions/current');
+  expectOpenApiBody(unauthenticated.error, unauthenticated.response.status, '/api/v1/sessions/current', 'get');
 });
 
 test('without a base URL in Node the client needs an absolute URL, with one it reaches the stub', async () => {
@@ -88,7 +142,7 @@ test('a second 401 is returned, with no loop; onUnauthorized resolving false giv
   const onUnauthorized = vi.fn(async () => undefined);
   const stillBad = await client({ getToken: () => 'bad', onUnauthorized }).GET('/api/v1/sessions/current');
   expect(stillBad.response.status).toBe(401);
-  expect(stillBad.error).toMatchObject({ class: 'denied', code: 'auth.unauthenticated' });
+  expect(stillBad.error).toMatchObject({ status: 401, code: 'unauthenticated', correlation_id: expect.stringMatching(/^req-/) });
   expect(onUnauthorized).toHaveBeenCalledOnce();
   expect(stub.count('/api/v1/sessions/current')).toBe(2);
 
@@ -174,7 +228,9 @@ function capture(run: () => unknown): ApiError | undefined {
 }
 
 test('a non-JSON error body is kept as text and is not an api/v1 error object', async () => {
-  const result = await client({ fetch: async () => new Response('<html><body>Bad gateway</body></html>', { status: 502, headers: { 'content-type': 'text/html' } }) }).GET('/api/v1/items');
+  const result = await client({ fetch: async () => new Response('<html><body>Bad gateway</body></html>', { status: 502, headers: { 'content-type': 'text/html' } }) }).GET(
+    '/api/v1/items',
+  );
   const error = capture(() => unwrap(result));
   expect(error?.status).toBe(502);
   expect(error?.body).toBe('<html><body>Bad gateway</body></html>');
@@ -262,4 +318,28 @@ test('the list route applies the documented filter and order inputs and returns 
     expect(invalid.response.headers.get('cache-control')).toBe('no-store');
     expect(invalid.error).toMatchObject({ status: 400, code: 'invalid-argument', correlation_id: expect.stringMatching(/^req-/) });
   }
+});
+
+test('the list route rejects unsupported offset and all parameters and writes reject invalid names', async () => {
+  for (const parameter of ['offset=1', 'all=true']) {
+    const invalidList = await fetch(`${stub.url}/api/v1/items?${parameter}`);
+    expect(invalidList.status).toBe(400);
+    expectOpenApiBody(await invalidList.json(), invalidList.status, '/api/v1/items', 'get');
+  }
+
+  const numericName = await fetch(`${stub.url}/api/v1/items`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 123 }),
+  });
+  expect(numericName.status).toBe(422);
+  expectOpenApiBody(await numericName.json(), numericName.status, '/api/v1/items', 'post');
+
+  const missingName = await fetch(`${stub.url}/api/v1/items/a`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ version: 3 }),
+  });
+  expect(missingName.status).toBe(422);
+  expectOpenApiBody(await missingName.json(), missingName.status, '/api/v1/items/{id}', 'put');
 });

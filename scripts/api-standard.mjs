@@ -1,6 +1,6 @@
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -50,19 +50,6 @@ export function validateOwnedRoutes({ revision, sums, manifest, spec }) {
   for (const [key, route] of expected) {
     if (!isDeepStrictEqual(actual.get(key), route)) throw new Error(`api-standard: route inventory differs from OpenAPI: ${key}`);
   }
-}
-
-function run(command, args, cwd, env = process.env) {
-  const result = spawnSync(command, args, { cwd, env, stdio: 'inherit' });
-  if (result.error) {
-    console.error(`api-standard: could not start ${command}: ${result.error.code ?? 'spawn-error'}`);
-    return 1;
-  }
-  if (result.status !== 0) {
-    console.error(`api-standard: ${command} failed (${result.signal ?? result.status ?? 'unknown'})`);
-    return result.status ?? 1;
-  }
-  return 0;
 }
 
 export function checkOwnedRoutes() {

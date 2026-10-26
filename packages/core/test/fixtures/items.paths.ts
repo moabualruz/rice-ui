@@ -125,7 +125,7 @@ export interface paths {
         };
         get: operations["getEcho"];
         put?: never;
-        post?: never;
+        post: operations["reportProbe"];
         delete?: never;
         options?: never;
         head?: never;
@@ -161,6 +161,16 @@ export interface components {
             cookie: string | null;
             origin: string | null;
             body: string;
+        };
+        ProbeReport: {
+            probe: string;
+            ok: boolean;
+            origin: string;
+            steps: {
+                name: string;
+                ok: boolean;
+                detail: string;
+            }[];
         };
         SecureEcho: {
             subject: string;
@@ -361,6 +371,7 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["InvalidArgument"];
         };
     };
     getEmpty: {
@@ -508,6 +519,31 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description What the server received. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Echo"];
+                };
+            };
+        };
+    };
+    reportProbe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProbeReport"];
+            };
+        };
+        responses: {
+            /** @description The probe report request as received. */
             200: {
                 headers: {
                     "Cache-Control"?: "no-store";

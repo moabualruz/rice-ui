@@ -26,7 +26,7 @@ function compileTimeChecks() {
   // typed GET: the data is the Item list, and the error uses the profile problem schema
   client.GET('/api/v1/items').then(({ data, error }) => {
     expectTypeOf(data).toEqualTypeOf<components['schemas']['ItemList'] | undefined>();
-    expectTypeOf(error).toEqualTypeOf<undefined>();
+    expectTypeOf(error).toEqualTypeOf<components['schemas']['Problem'] | undefined>();
     expectTypeOf(data?.items[0]?.version).toEqualTypeOf<number | undefined>();
   });
   // typed POST: the body is checked and the 201 data is an Item

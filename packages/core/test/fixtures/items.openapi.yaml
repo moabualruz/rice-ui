@@ -94,6 +94,7 @@ paths:
               schema: { $ref: '#/components/schemas/Item' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/InvalidArgument' }
   /api/v1/probes/empty:
     get:
       operationId: getEmpty
@@ -211,6 +212,25 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Echo' }
+    post:
+      operationId: reportProbe
+      security: []
+      x-rice-profile-version: '1.0.0'
+      x-rice-operation-class: probe
+      x-rice-cache-class: no-store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProbeReport' }
+      responses:
+        '200':
+          description: The probe report request as received.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Echo' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer }
@@ -229,7 +249,8 @@ components:
         items:
           type: array
           items: { $ref: '#/components/schemas/Item' }
-        next_page_token: { type: string }
+        next_page_token: { type: string, maxLength: 4096 }
+      additionalProperties: false
     NewItem:
       type: object
       required: [name]
@@ -255,6 +276,22 @@ components:
         cookie: { type: [string, 'null'] }
         origin: { type: [string, 'null'] }
         body: { type: string }
+    ProbeReport:
+      type: object
+      required: [probe, ok, origin, steps]
+      properties:
+        probe: { type: string }
+        ok: { type: boolean }
+        origin: { type: string }
+        steps:
+          type: array
+          items:
+            type: object
+            required: [name, ok, detail]
+            properties:
+              name: { type: string }
+              ok: { type: boolean }
+              detail: { type: string }
     SecureEcho:
       type: object
       required: [subject, body]

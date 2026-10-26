@@ -169,7 +169,7 @@ test.each([401, 403])('a real HTTP %i closes a shared session stream and makes t
   expect(live.result.current.stale).toBe(true);
   expect(live.result.current.mode).toBe('paused');
   expect(await store.get()).toBeNull();
-  expect(session.getSnapshot().failure?.body).toMatchObject({ code: status === 401 ? 'auth.unauthenticated' : 'auth.forbidden' });
+  expect(session.getSnapshot().failure?.body).toMatchObject({ status, code: status === 401 ? 'unauthenticated' : 'permission-denied' });
   const before = stub.count('/api/v1/items');
   act(() => live.result.current.refresh());
   expect(stub.count('/api/v1/items')).toBe(before);
