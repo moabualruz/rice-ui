@@ -34,6 +34,12 @@ if (process.argv.includes('--only') && !available.includes(only)) {
   process.exit(2);
 }
 const names = available.filter((n) => (only ? n === only : n !== 'tauri'));
+if (names.includes('node') || names.includes('adoption')) {
+  const shared = join(out, 'fixtures', 'shared');
+  rmSync(shared, { recursive: true, force: true });
+  mkdirSync(dirname(shared), { recursive: true });
+  cpSync(join(repo, 'fixtures/shared'), shared, { recursive: true });
+}
 const failures = [];
 const results = [];
 
@@ -73,7 +79,6 @@ for (const name of names) {
     }
   } else {
     cpSync(join(repo, 'fixtures', name), dir, { recursive: true });
-    if (name === 'node' || name === 'adoption') cpSync(join(repo, 'fixtures/shared'), join(dir, 'shared'), { recursive: true });
     const tpl = readFileSync(join(dir, 'package.template.json'), 'utf8');
     rmSync(join(dir, 'package.template.json'));
     pkg = JSON.parse(tpl.replace(/@@TARBALL:(\w+)@@/g, (_m, k) => (registry ? tarballs[k].version : `file:${tarballs[k].path}`)));

@@ -33,13 +33,14 @@ export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLab
 
   useEffect(() => {
     const firstVisibleItem = virtualItems[0];
-    if (firstVisibleItem && !virtualItems.some((row) => row.index === activeIndex)) {
+    const activeItemMissing = activeItemKey !== undefined && !items.some((item) => getItemKey(item) === activeItemKey);
+    if (firstVisibleItem && (activeItemMissing || !virtualItems.some((row) => row.index === activeIndex))) {
       setActiveItemKey(getItemKey(items[firstVisibleItem.index] as T));
       if (focusWithinList.current) {
         requestAnimationFrame(() => scrollElement.current?.querySelector<HTMLElement>(`[data-index="${firstVisibleItem.index}"]`)?.focus());
       }
     }
-  }, [activeIndex, getItemKey, items, virtualItems]);
+  }, [activeIndex, activeItemKey, getItemKey, items, virtualItems]);
 
   return (
     <div

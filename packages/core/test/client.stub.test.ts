@@ -110,6 +110,22 @@ test('every declared list problem response conforms to its OpenAPI schema', asyn
   }
 });
 
+test('503 problem responses send Retry-After and the client parses its delay', async () => {
+  stub.retryAfterSeconds = 7;
+  stub.failNext('/api/v1/items', 503);
+  const response = await client().GET('/api/v1/items');
+  expect(response.response.headers.get('Retry-After')).toBe('7');
+
+  let error: unknown;
+  try {
+    unwrap(response);
+  } catch (caught) {
+    error = caught;
+  }
+  expect(error).toBeInstanceOf(ApiError);
+  expect(error).toMatchObject({ status: 503, retryAfterMs: 7_000 });
+});
+
 test('the event route authentication problem conforms to its OpenAPI schema', async () => {
   stub.sseRequireToken = true;
   const response = await fetch(`${stub.url}/api/v1/events`, { headers: { authorization: 'Bearer bad' } });

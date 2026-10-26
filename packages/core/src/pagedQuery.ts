@@ -41,8 +41,8 @@ const sessionIdentity = (session?: Session) => {
 };
 
 export const boundedPageSize = (size = 50) => {
-  if (!Number.isInteger(size) || size < 1) throw new RangeError('pageSize must be an integer from 1 to 200');
-  return Math.min(size, 200);
+  if (!Number.isInteger(size) || size < 0) throw new RangeError('pageSize must be a non-negative integer');
+  return Math.min(size || 50, 200);
 };
 
 function isInvalidPageToken(error: unknown): error is ApiError {
@@ -136,10 +136,11 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
   });
   useEffect(() => {
     const firstPageParam = query.data?.pageParams[0];
-    if (!isInvalidPageToken(query.error) || firstPageParam === undefined || recoveredCursorErrors.has(query.error)) return;
+    const failedCursor = query.isFetchNextPageError || firstPageParam !== undefined;
+    if (!isInvalidPageToken(query.error) || !failedCursor || recoveredCursorErrors.has(query.error)) return;
     recoveredCursorErrors.add(query.error);
     void queryClient.resetQueries({ queryKey, exact: true }, { cancelRefetch: true, throwOnError: false });
-  }, [queryClient, query.data?.pageParams, query.error, queryKey]);
+  }, [queryClient, query.data?.pageParams, query.error, query.isFetchNextPageError, queryKey]);
   const failure = snapshot.failure;
   const sessionError = sessionBlocked(session) && failure ? new ApiError(failure.status, failure.body, failure.message ?? `request failed: ${failure.status}`) : undefined;
   const items = useMemo(() => {

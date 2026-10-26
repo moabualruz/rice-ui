@@ -399,6 +399,57 @@ test('ordinary refetch restarts an evicted cursor chain after an invalid-page-to
   expect(fetchPage.mock.calls[3][0].page_token).toBeUndefined();
 });
 
+test.each([
+  { retainedPages: 1, expectedPageParams: ['cursor-first'] },
+  { retainedPages: 2, expectedPageParams: [undefined, 'cursor-first'] },
+])('an expired next-page cursor recovers with retainedPages=$retainedPages', async ({ retainedPages, expectedPageParams }) => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  let cursorExpired = false;
+  const invalidCursor = new ApiError(
+    400,
+    { type: 'https://example.test/problems/invalid-page-token', title: 'Invalid page token', status: 400, code: 'invalid-page-token' },
+    'invalid page token',
+  );
+  const fetchPage = vi.fn(({ page_token }: { page_size: number; page_token?: string; filter?: string; order_by?: string; signal: AbortSignal }) => {
+    if (cursorExpired && page_token) return Promise.reject(invalidCursor);
+    if (page_token === 'cursor-first') return Promise.resolve({ items: [{ id: 'old-second' }], next_page_token: 'cursor-expired' });
+    return Promise.resolve({ items: [{ id: cursorExpired ? 'fresh-first' : 'old-first' }], next_page_token: cursorExpired ? '' : 'cursor-first' });
+  });
+  const { result } = renderHook(
+    () =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'items:read',
+        resource: 'items',
+        fetchPage,
+        getItemId: (item) => item.id,
+        filter: 'name = "matched"',
+        orderBy: 'name desc',
+        retainedPages,
+      }),
+    { wrapper: wrapperFor(queryClient) },
+  );
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'old-first' }]));
+  await act(async () => {
+    await result.current.loadNextPage();
+  });
+  await waitFor(() => expect(result.current.items.at(-1)).toEqual({ id: 'old-second' }));
+  expect(result.current.data?.pageParams).toEqual(expectedPageParams);
+
+  cursorExpired = true;
+  await act(async () => {
+    await result.current.loadNextPage();
+  });
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'fresh-first' }]));
+  expect(result.current.data?.pageParams).toEqual([undefined]);
+  expect(result.current.items).not.toContainEqual({ id: 'old-second' });
+  expect(fetchPage).toHaveBeenCalledTimes(4);
+  expect(fetchPage.mock.calls[2][0]).toMatchObject({ page_token: 'cursor-expired', filter: 'name = "matched"', order_by: 'name desc' });
+  expect(fetchPage.mock.calls[3][0]).toMatchObject({ filter: 'name = "matched"', order_by: 'name desc' });
+  expect(fetchPage.mock.calls[3][0].page_token).toBeUndefined();
+});
+
 test('invalidation marks resource pages stale and clearing removes them', async () => {
   const queryClient = new QueryClient();
   const itemsKey = ['rice-page', 'items', 'https://api.example.test'];
@@ -461,8 +512,10 @@ test('changing one shared observer filter preserves the other observer for inval
   expect(fetchPage).toHaveBeenCalledTimes(4);
 });
 
-test('page size defaults to 50, caps at 200 and rejects invalid sizes', () => {
+test('page size defaults zero and omitted values to 50, caps at 200 and rejects invalid sizes', () => {
   expect(boundedPageSize()).toBe(50);
+  expect(boundedPageSize(0)).toBe(50);
   expect(boundedPageSize(800)).toBe(200);
-  expect(() => boundedPageSize(0)).toThrow(RangeError);
+  expect(() => boundedPageSize(-1)).toThrow(RangeError);
+  expect(() => boundedPageSize(1.5)).toThrow(RangeError);
 });

@@ -73,7 +73,7 @@ export class StubServer {
     if (token !== this.currentValidToken) this.authEpoch += 1;
     this.currentValidToken = token;
   }
-  // Retry-After seconds sent with a 429. Undefined sends no header.
+  // Retry-After seconds sent with 429 and 503 problem responses. Undefined sends no header.
   retryAfterSeconds: number | undefined = 2;
   // Tests may shorten the lifetime, but issued cursors never exceed the standard maximum.
   pageTokenTtlMs = PAGE_TOKEN_TTL_MS;
@@ -249,7 +249,7 @@ export class StubServer {
     };
     const headers: Record<string, string> = { 'cache-control': 'no-store' };
     if (status === 401) headers['www-authenticate'] = 'Bearer';
-    if (status === 429) headers['retry-after'] = String(this.retryAfterSeconds ?? 0);
+    if (status === 429 || status === 503) headers['retry-after'] = String(this.retryAfterSeconds ?? 0);
     res.writeHead(status, { 'content-type': 'application/problem+json', 'x-request-id': id, ...this.cors(req), ...headers });
     res.end(JSON.stringify(body));
   }

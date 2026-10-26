@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { test } from 'node:test';
 import { startStub } from '../fixtures/adoption/stub.mjs';
-import { adoptionRegistry, bindRegistry, checkAdoption, PLACEHOLDER_REGISTRY, runAdoptionCommand } from './adoption.mjs';
+import { adoptionRegistry, bindRegistry, checkAdoption, PLACEHOLDER_REGISTRY, runAdoptionCommand, stageAdoption } from './adoption.mjs';
 
 const source = new URL('../fixtures/adoption/', import.meta.url).pathname;
 
@@ -127,6 +127,17 @@ test('committed product pins and template provenance are independently verifiabl
     template: 'rice-ui-v0.5.0',
     packages: 4,
   });
+});
+
+test('staged adoption fixture includes its shared API parser beside the output', () => {
+  const directory = mkdtempSync(join(realpathSync(tmpdir()), 'rice-adoption-shared-'));
+  try {
+    const output = join(directory, 'adoption');
+    stageAdoption(output);
+    assert.equal(readFileSync(join(directory, 'shared/name-filter.mjs'), 'utf8'), readFileSync(join(source, '../shared/name-filter.mjs'), 'utf8'));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test('dependency ranges and workspace locks fail adoption', () => {

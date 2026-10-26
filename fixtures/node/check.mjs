@@ -53,7 +53,9 @@ async function main() {
         if (!match || order.has(match[1]) || terms.length > 3) return invalid('invalid-argument');
         order.add(match[1]);
       }
-      const items = [{ id: 'a', name: 'alpha' }].filter((item) => nameFilter.every(({ operator, value }) => (operator === '=' ? item.name === value : item.name !== value)));
+      const items = [{ id: 'a', name: 'alpha', version: 1 }].filter((item) =>
+        nameFilter.every(({ operator, value }) => (operator === '=' ? item.name === value : item.name !== value)),
+      );
       const body = { items, next_page_token: '' };
       const etag = `"${createHash('sha256').update(JSON.stringify(body)).digest('hex')}"`;
       authorization = req.headers.authorization ?? null;
@@ -90,7 +92,7 @@ async function main() {
     const client = createProductClient({ baseUrl: base, getToken: () => 'fixture-token' });
     const { data } = await client.GET('/api/v1/items');
     assert.equal(authorization, 'Bearer fixture-token');
-    assert.deepEqual(data, { items: [{ id: 'a', name: 'alpha' }], next_page_token: '' });
+    assert.deepEqual(data, { items: [{ id: 'a', name: 'alpha', version: 1 }], next_page_token: '' });
     for (const filter of ['name != "beta" AND name != "alpha"', 'name != "alpha" AND name != "beta"']) {
       const filterUrl = new URL(`${base}/api/v1/items`);
       filterUrl.searchParams.set('filter', filter);
@@ -99,7 +101,7 @@ async function main() {
       assert.deepEqual(await filtered.json(), { items: [], next_page_token: '' });
     }
     const paged = await fetch(`${base}/api/v1/items?page_size=1`);
-    assert.deepEqual(await paged.json(), { items: [{ id: 'a', name: 'alpha' }], next_page_token: '' });
+    assert.deepEqual(await paged.json(), { items: [{ id: 'a', name: 'alpha', version: 1 }], next_page_token: '' });
     assert.equal(typeof ApiError, 'function');
 
     const events = [];
