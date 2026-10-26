@@ -95,14 +95,15 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
     const previous = previousKey.current;
     previousKey.current = queryKey;
     if (previous && JSON.stringify(previous) !== JSON.stringify(queryKey)) {
-      const previousQuery = queryClient.getQueryCache().find({ queryKey: previous, exact: true });
-      if (!previousQuery?.getObserversCount()) {
+      queueMicrotask(() => {
+        const previousQuery = queryClient.getQueryCache().find({ queryKey: previous, exact: true });
+        if (previousQuery?.getObserversCount()) return;
         void queryClient.cancelQueries({ queryKey: previous, exact: true }).then(() => {
           if (!queryClient.getQueryCache().find({ queryKey: previous, exact: true })?.getObserversCount()) {
             queryClient.removeQueries({ queryKey: previous, exact: true });
           }
         });
-      }
+      });
     }
   }, [queryClient, queryKey]);
 
@@ -140,7 +141,7 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
   const loadNextPage = () => {
     if (!query.hasNextPage || query.isFetching || queryClient.isFetching({ queryKey, exact: true }) > 0 || nextPagePending.current) return Promise.resolve(undefined);
     nextPagePending.current = true;
-    return query.fetchNextPage().finally(() => {
+    return query.fetchNextPage({ cancelRefetch: false }).finally(() => {
       nextPagePending.current = false;
     });
   };

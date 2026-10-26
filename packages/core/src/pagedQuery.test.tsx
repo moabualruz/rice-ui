@@ -95,7 +95,7 @@ test('loading another page cannot cancel an active invalidation refresh', async 
     refresh?.({ items: [{ id: 'fresh' }], next_page_token: 'cursor-next' });
     await invalidation;
   });
-  expect(result.current.items).toEqual([{ id: 'fresh' }]);
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'fresh' }]));
 });
 
 test('cursor requests include filter and ordering, retain bounded pages and do not retry auth errors', async () => {
@@ -152,7 +152,7 @@ test('query identity changes cancel stale requests, reset the page chain and dro
   await waitFor(() => expect(result.current.items).toEqual([{ id: 'new-scope' }]));
   await waitFor(() => expect(firstSignal?.aborted).toBe(true));
   expect(fetchPage).toHaveBeenCalledTimes(2);
-  expect(queryClient.getQueryCache().findAll({ queryKey: ['rice-page', 'items', 'https://api.example.test', 'user-1'] })).toHaveLength(1);
+  await waitFor(() => expect(queryClient.getQueryCache().findAll({ queryKey: ['rice-page', 'items', 'https://api.example.test', 'user-1'] })).toHaveLength(1));
 });
 
 test('replacing an authenticated session with identical counters never reuses its pages', async () => {

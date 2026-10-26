@@ -1,8 +1,7 @@
 import { createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-
-import { mockVirtualListDimensions } from './VirtualList.test-utils';
 import { VirtualList } from './VirtualList';
+import { mockVirtualListDimensions } from './VirtualList.test-utils';
 
 afterEach(() => vi.restoreAllMocks());
 

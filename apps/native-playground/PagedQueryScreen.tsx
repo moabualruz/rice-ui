@@ -1,11 +1,4 @@
-import {
-  clearPagedQueries,
-  createMemoryTokenStore,
-  createSession,
-  invalidatePagedQueries,
-  type PageRequest,
-  usePagedQuery,
-} from '@moabualruz/rice-ui-core';
+import { clearPagedQueries, createMemoryTokenStore, createSession, invalidatePagedQueries, type PageRequest, usePagedQuery } from '@moabualruz/rice-ui-core';
 import { Button, PagedList, useTheme } from '@moabualruz/rice-ui-native';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -132,7 +125,9 @@ function PagedQueryContent() {
         </Text>
         <Text style={{ color: theme.fg2 }}>{`Loaded ${query.items.length} rows from ${query.data?.pages.length ?? 0} retained pages`}</Text>
         <Text testID="paged-session" style={{ color: theme.fg2 }}>{`${principal}: ${session.getSnapshot().state}`}</Text>
-        <Text testID="paged-poll-status" style={{ color: theme.fg2 }}>Polling inventory every 500 ms</Text>
+        <Text testID="paged-poll-status" style={{ color: theme.fg2 }}>
+          Polling inventory every 500 ms
+        </Text>
         {query.isLoading ? <Text accessibilityRole="progressbar">Loading inventory</Text> : null}
         {query.isError ? (
           <View role="alert">
@@ -141,10 +136,18 @@ function PagedQueryContent() {
           </View>
         ) : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.sp2 }}>
-          <Button disabled={!active} onPress={create}>Create item</Button>
-          <Button disabled={!active || query.items.length === 0} onPress={update}>Update first item</Button>
-          <Button disabled={!active || query.items.length === 0} onPress={remove}>Delete first item</Button>
-          <Button disabled={!active} onPress={() => void revoke()}>Revoke session</Button>
+          <Button disabled={!active} onPress={create}>
+            Create item
+          </Button>
+          <Button disabled={!active || query.items.length === 0} onPress={update}>
+            Update first item
+          </Button>
+          <Button disabled={!active || query.items.length === 0} onPress={remove}>
+            Delete first item
+          </Button>
+          <Button disabled={!active} onPress={() => void revoke()}>
+            Revoke session
+          </Button>
           <Button onPress={switchSession}>Switch session</Button>
         </View>
       </View>

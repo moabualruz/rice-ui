@@ -8,7 +8,6 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 const AuthScreen = lazy(() => import('./AuthScreen').then((module) => ({ default: module.AuthScreen })));
 const ChartBenchScreen = lazy(() => import('./ChartBenchScreen').then((module) => ({ default: module.ChartBenchScreen })));
 
-
 const FamilyClientScreen = lazy(() => import('./FamilyClientScreen').then((module) => ({ default: module.FamilyClientScreen })));
 const FormsScreen = lazy(() => import('./FormsScreen').then((module) => ({ default: module.FormsScreen })));
 const ListScreen = lazy(() => import('./ListScreen').then((module) => ({ default: module.ListScreen })));
