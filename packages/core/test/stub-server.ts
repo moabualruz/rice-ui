@@ -4,7 +4,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import routeManifest from './fixtures/api-standard.routes.json';
+import routeManifest from './fixtures/api-standard.routes.json' with { type: 'json' };
 import type { components } from './fixtures/items.paths';
 
 export type RecordedRequest = {
