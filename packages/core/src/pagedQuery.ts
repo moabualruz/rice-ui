@@ -172,10 +172,13 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
 export async function invalidatePagedQueries(queryClient: ReturnType<typeof useQueryClient>, resource: string) {
   const queryKey = ['rice-page', resource];
   const restarted = new Set(
-    queryClient.getQueryCache().findAll({ queryKey }).filter((query) => {
-      const pageParams = (query.state.data as { pageParams?: unknown[] } | undefined)?.pageParams;
-      return Array.isArray(pageParams) && pageParams.length > 0 && pageParams[0] !== undefined;
-    }),
+    queryClient
+      .getQueryCache()
+      .findAll({ queryKey })
+      .filter((query) => {
+        const pageParams = (query.state.data as { pageParams?: unknown[] } | undefined)?.pageParams;
+        return Array.isArray(pageParams) && pageParams.length > 0 && pageParams[0] !== undefined;
+      }),
   );
   await Promise.all([...restarted].map((query) => queryClient.resetQueries({ queryKey: query.queryKey, exact: true }, { cancelRefetch: true, throwOnError: false })));
   await queryClient.invalidateQueries({ queryKey, predicate: (query) => !restarted.has(query) });

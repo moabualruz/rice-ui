@@ -133,7 +133,9 @@ test('query identity changes cancel stale requests, reset the page chain and dro
   const fetchPage = vi.fn(({ signal }: { signal: AbortSignal }) => {
     if (!firstSignal) {
       firstSignal = signal;
-      return new Promise<{ items: { id: string }[]; next_page_token: string }>((_resolve, reject) => signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))));
+      return new Promise<{ items: { id: string }[]; next_page_token: string }>((_resolve, reject) =>
+        signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))),
+      );
     }
     return Promise.resolve({ items: [{ id: 'new-scope' }], next_page_token: '' });
   });
@@ -335,7 +337,10 @@ test('clearing pages after revocation hides rows from an already mounted query',
 test('changing one shared observer filter preserves the other observer for invalidation', async () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   let count = 0;
-  const fetchPage = vi.fn(async ({ filter }: { page_size: number; filter?: string; signal: AbortSignal }) => ({ items: [{ id: `${filter ?? 'all'}-${++count}` }], next_page_token: '' }));
+  const fetchPage = vi.fn(async ({ filter }: { page_size: number; filter?: string; signal: AbortSignal }) => ({
+    items: [{ id: `${filter ?? 'all'}-${++count}` }],
+    next_page_token: '',
+  }));
   const options = {
     origin: 'https://api.example.test',
     principal: 'user-1',
