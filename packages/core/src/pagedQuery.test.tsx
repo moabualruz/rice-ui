@@ -289,7 +289,7 @@ test('invalidation restarts an evicted cursor chain from the first page', async 
   await act(async () => {
     await result.current.loadNextPage();
   });
-  expect(result.current.items).toEqual([{ id: 'old-second' }]);
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'old-second' }]));
   expect(result.current.data?.pageParams).toEqual(['cursor-next']);
 
   revision += 1;
