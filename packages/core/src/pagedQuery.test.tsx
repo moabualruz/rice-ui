@@ -219,36 +219,39 @@ test('a real client 403 remains visible after the session blocks and disables th
 
 test('retryable page errors honor retryAfterMs before retrying', async () => {
   vi.useFakeTimers();
-  const fetchPage = vi
-    .fn<() => Promise<{ items: { id: string }[] }>>()
-    .mockRejectedValueOnce(new ApiError(503, undefined, 'temporarily unavailable', 2_000))
-    .mockResolvedValueOnce({ items: [{ id: 'recovered' }] });
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const { result } = renderHook(
-    () =>
-      usePagedQuery<{ id: string }>({
-        origin: 'https://api.example.test',
-        principal: 'user-1',
-        scope: 'items:read',
-        resource: 'items',
-        fetchPage,
-        getItemId: (item) => item.id,
-      }),
-    { wrapper: wrapperFor(queryClient) },
-  );
+  try {
+    const fetchPage = vi
+      .fn<() => Promise<{ items: { id: string }[] }>>()
+      .mockRejectedValueOnce(new ApiError(503, undefined, 'temporarily unavailable', 2_000))
+      .mockResolvedValueOnce({ items: [{ id: 'recovered' }] });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () =>
+        usePagedQuery<{ id: string }>({
+          origin: 'https://api.example.test',
+          principal: 'user-1',
+          scope: 'items:read',
+          resource: 'items',
+          fetchPage,
+          getItemId: (item) => item.id,
+        }),
+      { wrapper: wrapperFor(queryClient) },
+    );
 
-  await act(async () => {});
-  expect(fetchPage).toHaveBeenCalledTimes(1);
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1_999);
-  });
-  expect(fetchPage).toHaveBeenCalledTimes(1);
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1);
-  });
-  expect(fetchPage).toHaveBeenCalledTimes(2);
-  expect(result.current.items).toEqual([{ id: 'recovered' }]);
-  vi.useRealTimers();
+    await act(async () => {});
+    expect(fetchPage).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_999);
+    });
+    expect(fetchPage).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(fetchPage).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(result.current.items).toEqual([{ id: 'recovered' }]));
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('invalidation marks resource pages stale and clearing removes them', async () => {

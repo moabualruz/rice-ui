@@ -286,7 +286,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
-                /** @description The fixture supports exact name equality using name=value. */
+                /** @description The fixture supports quoted id/name equality and inequality, numeric/timestamp comparisons, and uppercase AND. */
                 filter?: string;
                 /** @description The fixture supports name or id with asc or desc, for example name desc. */
                 order_by?: string;
