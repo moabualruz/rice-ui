@@ -30,7 +30,8 @@ const contract = parse(readFileSync(new URL('./fixtures/items.openapi.yaml', imp
 const schemaValidator = new Ajv2020({ allErrors: true, strict: false });
 
 function expectOpenApiBody(body: unknown, status: number, path: string, method: string): void {
-  let responseSpec = contract.paths[path]?.[method]?.responses[String(status)];
+  const responses = contract.paths[path]?.[method]?.responses;
+  let responseSpec = responses?.[String(status)] ?? responses?.default;
   while (responseSpec?.$ref) {
     const name = responseSpec.$ref.split('/').at(-1);
     if (!name) throw new Error(`OpenAPI response reference is invalid: ${responseSpec.$ref}`);
@@ -61,6 +62,11 @@ test('stub JSON response bodies conform to the authoritative OpenAPI response sc
   const replaced = await client().PUT('/api/v1/items/{id}', { params: { path: { id: 'a' } }, body: { name: 'renamed', version: 3 } });
   expectOpenApiBody(replaced.data, replaced.response.status, '/api/v1/items/{id}', 'put');
 
+  const slow = await client().GET('/api/v1/probes/slow', { params: { query: { ms: 0 } } });
+  expectOpenApiBody(slow.data, slow.response.status, '/api/v1/probes/slow', 'get');
+  const successfulStatus = await client().GET('/api/v1/statuses/{code}', { params: { path: { code: 200 } } });
+  expectOpenApiBody(successfulStatus.data, successfulStatus.response.status, '/api/v1/statuses/{code}', 'get');
+
   const sessionClient = client({ getToken: () => VALID_TOKEN });
   const session = await sessionClient.GET('/api/v1/sessions/current');
   expectOpenApiBody(session.data, session.response.status, '/api/v1/sessions/current', 'get');
@@ -76,6 +82,24 @@ test('stub JSON response bodies conform to the authoritative OpenAPI response sc
   expectOpenApiBody(invalid.error, invalid.response.status, '/api/v1/items', 'get');
   const unauthenticated = await client().GET('/api/v1/sessions/current');
   expectOpenApiBody(unauthenticated.error, unauthenticated.response.status, '/api/v1/sessions/current', 'get');
+  const unauthenticatedPost = await client().POST('/api/v1/sessions/current', { body: { name: 'payload' } });
+  expectOpenApiBody(unauthenticatedPost.error, unauthenticatedPost.response.status, '/api/v1/sessions/current', 'post');
+});
+
+test('every declared list problem response conforms to its OpenAPI schema', async () => {
+  for (const status of [400, 401, 403, 404, 408, 422, 429, 500, 503]) {
+    stub.failNext('/api/v1/items', status);
+    const response = await fetch(`${stub.url}/api/v1/items`);
+    expect(response.status).toBe(status);
+    expectOpenApiBody(await response.json(), response.status, '/api/v1/items', 'get');
+  }
+});
+
+test('the event route authentication problem conforms to its OpenAPI schema', async () => {
+  stub.sseRequireToken = true;
+  const response = await fetch(`${stub.url}/api/v1/events`, { headers: { authorization: 'Bearer bad' } });
+  expect(response.status).toBe(401);
+  expectOpenApiBody(await response.json(), response.status, '/api/v1/events', 'get');
 });
 
 test('without a base URL in Node the client needs an absolute URL, with one it reaches the stub', async () => {
@@ -186,6 +210,7 @@ test.each([
   [500, 'internal'],
 ])('status %i is an ApiError carrying an RFC 9457 problem', async (status, code) => {
   const result = await client().GET('/api/v1/statuses/{code}', { params: { path: { code: status } } });
+  expectOpenApiBody(result.error, result.response.status, '/api/v1/statuses/{code}', 'get');
   const apiError = capture(() => unwrap(result));
   expect(apiError).toBeInstanceOf(ApiError);
   if (!apiError) return;
@@ -197,9 +222,14 @@ test.each([
   expect(result.response.headers.get('cache-control')).toBe('no-store');
 });
 
-test('409 conflict and 422 invalid use the declared problem response', async () => {
+test('404, 409 and 422 item failures use the declared problem response', async () => {
+  const missing = await client().PUT('/api/v1/items/{id}', { params: { path: { id: 'missing' } }, body: { name: 'x', version: 1 } });
+  expect(missing.response.status).toBe(404);
+  expectOpenApiBody(missing.error, missing.response.status, '/api/v1/items/{id}', 'put');
+
   const stale = await client().PUT('/api/v1/items/{id}', { params: { path: { id: 'a' } }, body: { name: 'x', version: 1 } });
   expect(stale.response.status).toBe(409);
+  expectOpenApiBody(stale.error, stale.response.status, '/api/v1/items/{id}', 'put');
   expect(stale.error).toMatchObject({ code: 'conflict', current_version: '3' });
   expect(() => unwrap(stale)).toThrow('The item changed since it was read.');
   expect(stale.response.headers.get('content-type')).toBe('application/problem+json');
@@ -209,6 +239,7 @@ test('409 conflict and 422 invalid use the declared problem response', async () 
 
   const invalid = await client().POST('/api/v1/items', { body: { name: '' } });
   expect(invalid.response.status).toBe(422);
+  expectOpenApiBody(invalid.error, invalid.response.status, '/api/v1/items', 'post');
   expect(invalid.error).toMatchObject({ code: 'invalid-argument', status: 422 });
 });
 

@@ -1,11 +1,10 @@
 // A real HTTP stub that behaves like a product api/v1 server, on a random loopback port. It is a test
 // fixture for the core client (ticket 04) and is reused by the SSE subscriber (ticket 05) and the auth work
 // (ticket 13). Plain Node, no DOM, no network beyond 127.0.0.1.
-import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { join } from 'node:path';
 
+import routeManifest from './fixtures/api-standard.routes.json';
 import type { components } from './fixtures/items.paths';
 
 export type RecordedRequest = {
@@ -19,9 +18,6 @@ export type RecordedRequest = {
 export type ProblemBody = components['schemas']['Problem'];
 
 export const VALID_TOKEN = 'good-token';
-const routeManifest = JSON.parse(readFileSync(join(process.cwd(), 'test', 'fixtures', 'api-standard.routes.json'), 'utf8')) as {
-  routes: { method: string; path: string; transport: string }[];
-};
 export const STUB_ROUTE_INVENTORY = routeManifest.routes.map(({ method, path, transport }) => ({ method, path, transport }));
 
 // The api/v1 error classes the stub answers for, by status.
