@@ -248,6 +248,36 @@ test('a real client 403 remains visible after the session blocks and disables th
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
+test('manual refetch cannot call the page loader after session revocation', async () => {
+  const session = createSession({ store: createMemoryTokenStore() });
+  await act(async () => session.authenticate('synthetic-session-token'));
+  const fetchPage = vi.fn(async () => ({ items: [{ id: 'session-item' }], next_page_token: '' }));
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const { result } = renderHook(
+    () =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'items:read',
+        resource: 'items',
+        session,
+        fetchPage,
+        getItemId: (row) => row.id,
+      }),
+    { wrapper: wrapperFor(queryClient) },
+  );
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'session-item' }]));
+  await act(async () => session.invalidate('revoked'));
+  await waitFor(() => expect(result.current.items).toEqual([]));
+
+  await act(async () => {
+    await result.current.refetch();
+  });
+
+  expect(fetchPage).toHaveBeenCalledOnce();
+  expect(result.current.items).toEqual([]);
+});
+
 test('retryable page errors honor retryAfterMs before retrying', async () => {
   vi.useFakeTimers();
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -381,13 +411,9 @@ test('invalidation marks resource pages stale and clearing removes them', async 
   expect(queryClient.getQueryData(['rice-page', 'reports'])).toBeDefined();
 });
 
-test('clearing pages after revocation hides rows from an already mounted query', async () => {
+test('clearing pages hides mounted rows without immediately refetching them', async () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  let revoked = false;
-  const fetchPage = vi.fn(async () => {
-    if (revoked) throw new Error('revoked');
-    return { items: [{ id: 'secret-to-user' }], next_page_token: '' };
-  });
+  const fetchPage = vi.fn(async () => ({ items: [{ id: 'secret-to-user' }], next_page_token: '' }));
   const { result } = renderHook(
     () =>
       usePagedQuery({
@@ -401,11 +427,11 @@ test('clearing pages after revocation hides rows from an already mounted query',
     { wrapper: wrapperFor(queryClient) },
   );
   await waitFor(() => expect(result.current.items).toEqual([{ id: 'secret-to-user' }]));
-  revoked = true;
   await act(async () => {
     await clearPagedQueries(queryClient, 'items');
   });
   await waitFor(() => expect(result.current.items).toEqual([]));
+  expect(fetchPage).toHaveBeenCalledOnce();
 });
 
 test('changing one shared observer filter preserves the other observer for invalidation', async () => {

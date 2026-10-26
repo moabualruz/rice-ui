@@ -117,14 +117,16 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
   const query = useInfiniteQuery({
     queryKey,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam, signal }) =>
-      fetchPage({
+    queryFn: ({ pageParam, signal }) => {
+      if (session && session.getSnapshot().state !== 'authenticated') throw new ApiError(401, undefined, 'Session is not authenticated.');
+      return fetchPage({
         page_size: pageSize,
         ...(pageParam ? { page_token: pageParam } : {}),
         ...(options.filter ? { filter: options.filter } : {}),
         ...(options.orderBy ? { order_by: options.orderBy } : {}),
         signal,
-      }),
+      });
+    },
     getNextPageParam: (page) => page.next_page_token || undefined,
     maxPages: retainedPages,
     placeholderData: () => undefined,
@@ -200,7 +202,7 @@ export async function clearPagedQueries(queryClient: ReturnType<typeof useQueryC
   const queryKey = resource ? ['rice-page', resource] : ['rice-page'];
   await queryClient.cancelQueries({ queryKey });
   // Reset first so mounted observers drop their rows immediately; removal alone leaves them rendering stale data.
-  await queryClient.resetQueries({ queryKey, type: 'active' }, { throwOnError: false, cancelRefetch: true }).catch(() => undefined);
+  await queryClient.resetQueries({ queryKey, type: 'active', refetchType: 'none' }, { throwOnError: false, cancelRefetch: true }).catch(() => undefined);
   queryClient.removeQueries({ queryKey, type: 'inactive' });
 }
 

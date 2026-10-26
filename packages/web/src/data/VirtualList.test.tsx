@@ -120,7 +120,8 @@ test('filtering out the focused item leaves the first remaining row keyboard rea
   );
   const focusedRow = (await screen.findByRole('button', { name: 'Synthetic row 2' })).closest('li');
   if (!focusedRow) throw new Error('focused row is missing its list item');
-  fireEvent.focus(focusedRow);
+  focusedRow.focus();
+  expect(focusedRow).toHaveFocus();
   rerender(
     <div style={{ height: 360 }}>
       <VirtualList
@@ -133,7 +134,9 @@ test('filtering out the focused item leaves the first remaining row keyboard rea
       />
     </div>,
   );
-  expect((await screen.findByRole('button', { name: 'Synthetic row 0' })).closest('li')).toHaveAttribute('tabindex', '0');
+  const remainingRow = (await screen.findByRole('button', { name: 'Synthetic row 0' })).closest('li');
+  expect(remainingRow).toHaveAttribute('tabindex', '0');
+  await waitFor(() => expect(remainingRow).toHaveFocus());
 });
 
 test('a large list uses stable item keys and mounts a viewport-sized window with accessible positions', async () => {
@@ -193,7 +196,7 @@ test('a large variable-height list measures rows and keeps its mounted window bo
   expect(screen.queryByText('Variable row 9999')).not.toBeInTheDocument();
 });
 
-test('scrolling past the active row makes the first visible row keyboard reachable', async () => {
+test('scrolling past a focused virtual row transfers focus to a mounted row', async () => {
   mockVirtualListDimensions('virtual-list');
   const items = Array.from({ length: 100 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
   render(
@@ -211,8 +214,12 @@ test('scrolling past the active row makes the first visible row keyboard reachab
     </div>,
   );
   const list = screen.getByTestId('virtual-list');
+  const initialRow = list.querySelector<HTMLElement>('[data-index="0"]');
+  if (!initialRow) throw new Error('initial virtual row is missing');
+  initialRow.focus();
+  expect(initialRow).toHaveFocus();
   list.scrollTop = 360;
   fireEvent.scroll(list);
   await waitFor(() => expect(screen.queryByText('Synthetic row 0')).not.toBeInTheDocument());
-  await waitFor(() => expect(screen.getAllByRole('listitem')[0]).toHaveAttribute('tabindex', '0'));
+  await waitFor(() => expect(list.querySelector<HTMLElement>('[tabindex="0"]')).toHaveFocus());
 });

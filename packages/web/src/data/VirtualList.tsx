@@ -15,6 +15,7 @@ export type VirtualListProps<T> = {
 
 export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLabel, estimateSize = 48, initialRect, overscan = 5, className, testId }: VirtualListProps<T>) {
   const scrollElement = useRef<HTMLDivElement>(null);
+  const focusWithinList = useRef(false);
   const [activeItemKey, setActiveItemKey] = useState<string>();
   const activeIndex = Math.max(
     0,
@@ -34,11 +35,28 @@ export function VirtualList<T>({ items, getItemKey, renderItem, accessibilityLab
     const firstVisibleItem = virtualItems[0];
     if (firstVisibleItem && !virtualItems.some((row) => row.index === activeIndex)) {
       setActiveItemKey(getItemKey(items[firstVisibleItem.index] as T));
+      if (focusWithinList.current) {
+        requestAnimationFrame(() => scrollElement.current?.querySelector<HTMLElement>(`[data-index="${firstVisibleItem.index}"]`)?.focus());
+      }
     }
   }, [activeIndex, getItemKey, items, virtualItems]);
 
   return (
-    <div ref={scrollElement} className={className} data-testid={testId} tabIndex={items.length === 0 ? 0 : -1} style={{ height: '100%', minHeight: 24, overflow: 'auto' }}>
+    <div
+      ref={scrollElement}
+      className={className}
+      data-testid={testId}
+      tabIndex={items.length === 0 ? 0 : -1}
+      onFocusCapture={() => {
+        focusWithinList.current = true;
+      }}
+      onBlurCapture={(event) => {
+        const nextTarget = event.relatedTarget;
+        if (nextTarget instanceof Node && event.currentTarget.contains(nextTarget)) return;
+        if (nextTarget !== document.body) focusWithinList.current = false;
+      }}
+      style={{ height: '100%', minHeight: 24, overflow: 'auto' }}
+    >
       <ul aria-label={accessibilityLabel} style={{ height: virtualizer.getTotalSize(), position: 'relative', width: '100%', listStyle: 'none', margin: 0, padding: 0 }}>
         {virtualItems.map((virtualItem) => {
           const item = items[virtualItem.index] as T;

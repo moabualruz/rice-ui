@@ -73,6 +73,7 @@ for (const name of names) {
     }
   } else {
     cpSync(join(repo, 'fixtures', name), dir, { recursive: true });
+    if (name === 'node' || name === 'adoption') cpSync(join(repo, 'fixtures/shared'), join(dir, 'shared'), { recursive: true });
     const tpl = readFileSync(join(dir, 'package.template.json'), 'utf8');
     rmSync(join(dir, 'package.template.json'));
     pkg = JSON.parse(tpl.replace(/@@TARBALL:(\w+)@@/g, (_m, k) => (registry ? tarballs[k].version : `file:${tarballs[k].path}`)));
