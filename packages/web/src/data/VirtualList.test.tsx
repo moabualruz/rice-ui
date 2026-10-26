@@ -1,21 +1,8 @@
 import { createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
+import { mockVirtualListDimensions } from './VirtualList.test-utils';
 import { VirtualList } from './VirtualList';
-
-const offsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')?.get;
-const clientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight')?.get;
-
-function mockVirtualListDimensions() {
-  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
-    if (this.dataset.testid === 'virtual-list') return 360;
-    if (this.tagName === 'LI') return 36;
-    return offsetHeight?.call(this) ?? 0;
-  });
-  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
-    return this.dataset.testid === 'virtual-list' ? 360 : (clientHeight?.call(this) ?? 0);
-  });
-}
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -27,7 +14,7 @@ test('an empty list keeps its container keyboard focusable', () => {
 });
 
 test('keyboard navigation ignores other keys and clamps at the first and last row', async () => {
-  mockVirtualListDimensions();
+  mockVirtualListDimensions('virtual-list');
   const items = Array.from({ length: 3 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
   render(
     <div style={{ height: 360 }}>
@@ -54,7 +41,7 @@ test('keyboard navigation ignores other keys and clamps at the first and last ro
 });
 
 test('filtering out the focused item leaves the first remaining row keyboard reachable', async () => {
-  mockVirtualListDimensions();
+  mockVirtualListDimensions('virtual-list');
   const items = Array.from({ length: 4 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
   const { rerender } = render(
     <div style={{ height: 360 }}>
@@ -87,7 +74,7 @@ test('filtering out the focused item leaves the first remaining row keyboard rea
 });
 
 test('a large list uses stable item keys and mounts a viewport-sized window with accessible positions', async () => {
-  mockVirtualListDimensions();
+  mockVirtualListDimensions('virtual-list');
   const items = Array.from({ length: 10_000 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
   render(
     <div style={{ height: 360 }}>
@@ -113,7 +100,7 @@ test('a large list uses stable item keys and mounts a viewport-sized window with
 });
 
 test('scrolling past the active row makes the first visible row keyboard reachable', async () => {
-  mockVirtualListDimensions();
+  mockVirtualListDimensions('virtual-list');
   const items = Array.from({ length: 100 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
   render(
     <div style={{ height: 360 }}>

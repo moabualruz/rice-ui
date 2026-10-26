@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import { PagedVirtualQueryDemo, pagedDemoQueryClient } from './PagedVirtualQueryDemo';
+import { PagedVirtualQueryDemo, pagedDemoQueryClient, resetPagedVirtualQueryPoller } from './PagedVirtualQueryDemo';
+import { mockVirtualListDimensions } from './VirtualList.test-utils';
 
 const labels = {
   filter: 'Filter assets',
@@ -11,19 +12,24 @@ const labels = {
   delete: 'Delete first asset',
   revoke: 'Revoke session',
   switchSession: 'Switch session',
-  pollRefresh: 'Apply poll update',
   sessionState: (principal: string, state: string) => `${principal}: ${state}`,
   summary: (rowCount: number, pageCount: number) => `${rowCount} rows from ${pageCount} retained pages`,
 };
 
-beforeEach(() => pagedDemoQueryClient.clear());
+beforeEach(() => {
+  pagedDemoQueryClient.clear();
+  resetPagedVirtualQueryPoller();
+  mockVirtualListDimensions('paged-virtual-list');
+});
 afterEach(() => {
   cleanup();
   pagedDemoQueryClient.clear();
+  resetPagedVirtualQueryPoller();
+  vi.restoreAllMocks();
 });
 
 test('the web demo reflects mutations, poll invalidation, revocation and session replacement', async () => {
-  render(<PagedVirtualQueryDemo labels={labels} />);
+  render(<PagedVirtualQueryDemo labels={labels} initialRect={{ width: 0, height: 360 }} />);
   expect(await screen.findByText('Synthetic asset 1')).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: labels.create }));
@@ -33,14 +39,13 @@ test('the web demo reflects mutations, poll invalidation, revocation and session
   fireEvent.click(screen.getByRole('button', { name: labels.delete }));
   await waitFor(() => expect(screen.queryByText('New synthetic asset 501 updated')).not.toBeInTheDocument());
 
-  fireEvent.click(screen.getByRole('button', { name: labels.pollRefresh }));
-  expect(await screen.findByText('Synthetic asset 1 refreshed')).toBeInTheDocument();
+  expect(screen.getByText('Polling assets every 500 ms')).toBeInTheDocument();
+  expect(await screen.findByText(/Synthetic asset 1 refreshed by poll \d+/, {}, { timeout: 3_000 })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: labels.revoke }));
   expect(await screen.findByText('storybook-user: revoked')).toBeInTheDocument();
   await waitFor(() => expect(screen.getByText('0 rows from 0 retained pages')).toBeInTheDocument());
 
   fireEvent.click(screen.getByRole('button', { name: labels.switchSession }));
   expect(await screen.findByText('storybook-user-2 asset 1')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: labels.pollRefresh }));
-  expect(await screen.findByText('storybook-user-2 asset 1 refreshed')).toBeInTheDocument();
+  expect(await screen.findByText(/storybook-user-2 asset 1 refreshed by poll \d+/, {}, { timeout: 3_000 })).toBeInTheDocument();
 });

@@ -1,11 +1,12 @@
 import { ThemeProvider } from '@moabualruz/rice-ui-native';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
-import { PagedQueryScreen, queryClient } from './PagedQueryScreen';
+import { PagedQueryScreen, queryClient, resetPagedQueryPoller } from './PagedQueryScreen';
 
 afterEach(() => {
   cleanup();
   queryClient.clear();
+  resetPagedQueryPoller();
   jest.clearAllTimers();
 });
 
@@ -37,14 +38,13 @@ test('the native demo refreshes mutations, clears revoked data and isolates a re
   await fireEvent.press(screen.getByRole('button', { name: 'Delete first item' }));
   await waitFor(() => expect(screen.queryByText('New synthetic inventory row 2001 updated, ready')).toBeNull());
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Apply poll update' }));
-  expect(await screen.findByText('Synthetic inventory row 1 refreshed, ready')).toBeOnTheScreen();
+  expect(screen.getByTestId('paged-poll-status')).toHaveTextContent('Polling inventory every 500 ms');
+  expect(await screen.findByText(/Synthetic inventory row 1 refreshed by poll \d+, ready/, {}, { timeout: 3_000 })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Revoke session' }));
   await waitFor(() => expect(screen.getByTestId('paged-session')).toHaveTextContent('synthetic-user: revoked'));
   expect(screen.getByText('Loaded 0 rows from 0 retained pages')).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByRole('button', { name: 'Switch session' }));
   expect(await screen.findByText('synthetic-user-2 inventory row 1, ready')).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Apply poll update' }));
-  expect(await screen.findByText('synthetic-user-2 inventory row 1 refreshed, ready')).toBeOnTheScreen();
+  expect(await screen.findByText(/synthetic-user-2 inventory row 1 refreshed by poll \d+, ready/, {}, { timeout: 3_000 })).toBeOnTheScreen();
 });

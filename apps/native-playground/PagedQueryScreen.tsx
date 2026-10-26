@@ -7,8 +7,8 @@ import {
   usePagedQuery,
 } from '@moabualruz/rice-ui-core';
 import { Button, PagedList, useTheme } from '@moabualruz/rice-ui-native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,6 +18,27 @@ const allRows: InventoryRow[] = Array.from({ length: 2_000 }, (_, index) => ({
   label: `Synthetic inventory row ${index + 1}`,
   status: index % 3 === 0 ? 'ready' : 'pending',
 }));
+const pollRows = new Map<string, InventoryRow[]>();
+const pollCounts = new Map<string, number>();
+
+async function fetchPollSnapshot(principal: string) {
+  const count = pollCounts.get(principal) ?? 0;
+  pollCounts.set(principal, count + 1);
+  let rows = pollRows.get(principal) ?? allRows.map((row) => ({ ...row, label: `${principal} inventory row ${row.id.slice('inventory-'.length)}` }));
+  if (count > 0) {
+    rows = rows.map((row, index) => (index === 0 ? { ...row, label: `${row.label.replace(/ refreshed by poll \d+$/, '')} refreshed by poll ${count}` } : row));
+    pollRows.set(principal, rows);
+  } else if (!pollRows.has(principal)) {
+    pollRows.set(principal, rows);
+  }
+  return { revision: count, rows: [...rows] };
+}
+
+export function resetPagedQueryPoller() {
+  pollRows.clear();
+  pollCounts.clear();
+}
+
 export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const createDemoSession = (principal: string) => {
   const session = createSession({ store: createMemoryTokenStore() });
@@ -32,6 +53,23 @@ function PagedQueryContent() {
   const [rows, setRows] = useState(allRows);
   const rowsRef = useRef(rows);
   const nextId = useRef(2_001);
+  const active = session.getSnapshot().state === 'authenticated';
+  const poll = useQuery({
+    queryKey: ['paged-demo-poll', principal],
+    queryFn: () => fetchPollSnapshot(principal),
+    enabled: active,
+    refetchInterval: 500,
+  });
+  const appliedPoll = useRef('');
+  useEffect(() => {
+    if (!poll.data || poll.data.revision === 0) return;
+    const key = `${principal}:${poll.data.revision}`;
+    if (appliedPoll.current === key) return;
+    appliedPoll.current = key;
+    rowsRef.current = poll.data.rows;
+    setRows(poll.data.rows);
+    void invalidatePagedQueries(queryClient, 'synthetic-inventory');
+  }, [poll.data, principal]);
   const query = usePagedQuery({
     origin: 'https://api.example.test',
     principal,
@@ -55,6 +93,7 @@ function PagedQueryContent() {
   });
   const replaceRows = (next: InventoryRow[]) => {
     rowsRef.current = next;
+    pollRows.set(principal, next);
     setRows(next);
     void invalidatePagedQueries(queryClient, 'synthetic-inventory');
   };
@@ -72,11 +111,6 @@ function PagedQueryContent() {
     if (!first) return;
     replaceRows(rowsRef.current.filter((row) => row.id !== first.id));
   };
-  const pollRefresh = () => {
-    const first = query.items[0];
-    if (!first) return;
-    replaceRows(rowsRef.current.map((row) => (row.id === first.id ? { ...row, label: `${row.label} refreshed` } : row)));
-  };
   const revoke = async () => {
     await session.invalidate('revoked');
     await clearPagedQueries(queryClient, 'synthetic-inventory');
@@ -85,11 +119,11 @@ function PagedQueryContent() {
     const next = principal === 'synthetic-user' ? 'synthetic-user-2' : 'synthetic-user';
     const nextRows = allRows.map((row) => ({ ...row, label: `${next} inventory row ${row.id.slice('inventory-'.length)}` }));
     rowsRef.current = nextRows;
+    pollRows.set(next, nextRows);
     setRows(nextRows);
     setPrincipal(next);
     setSession(createDemoSession(next));
   };
-  const active = session.getSnapshot().state === 'authenticated';
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
       <View style={{ padding: theme.sp6, gap: theme.sp3 }}>
@@ -98,6 +132,7 @@ function PagedQueryContent() {
         </Text>
         <Text style={{ color: theme.fg2 }}>{`Loaded ${query.items.length} rows from ${query.data?.pages.length ?? 0} retained pages`}</Text>
         <Text testID="paged-session" style={{ color: theme.fg2 }}>{`${principal}: ${session.getSnapshot().state}`}</Text>
+        <Text testID="paged-poll-status" style={{ color: theme.fg2 }}>Polling inventory every 500 ms</Text>
         {query.isLoading ? <Text accessibilityRole="progressbar">Loading inventory</Text> : null}
         {query.isError ? (
           <View role="alert">
@@ -111,7 +146,6 @@ function PagedQueryContent() {
           <Button disabled={!active || query.items.length === 0} onPress={remove}>Delete first item</Button>
           <Button disabled={!active} onPress={() => void revoke()}>Revoke session</Button>
           <Button onPress={switchSession}>Switch session</Button>
-          <Button variant="ghost" disabled={!active} onPress={pollRefresh}>Apply poll update</Button>
         </View>
       </View>
       <View style={{ flex: 1, paddingHorizontal: theme.sp6 }}>
