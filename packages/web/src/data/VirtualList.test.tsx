@@ -154,6 +154,37 @@ test('a large list uses stable item keys and mounts a viewport-sized window with
   await waitFor(() => expect(screen.getByText('Synthetic row 1').closest('li')).toHaveFocus());
 });
 
+test('a large variable-height list measures rows and keeps its mounted window bounded while scrolling', async () => {
+  const heights = Array.from({ length: 10_000 }, (_, index) => [60, 84, 42][index % 3] as number);
+  mockVirtualListDimensions('variable-height-list', (index) => heights[index] ?? 48);
+  const items = heights.map((height, index) => ({ id: `variable-${index}`, label: `Variable row ${index}`, height }));
+  render(
+    <div style={{ height: 360 }}>
+      <VirtualList
+        items={items}
+        accessibilityLabel="Variable-height inventory"
+        getItemKey={(item) => item.id}
+        renderItem={(item) => <div style={{ height: item.height }}>{item.label}</div>}
+        estimateSize={48}
+        overscan={3}
+        testId="variable-height-list"
+        initialRect={{ width: 600, height: 360 }}
+      />
+    </div>,
+  );
+  const list = screen.getByTestId('variable-height-list');
+  expect(await screen.findByText('Variable row 0')).toBeInTheDocument();
+  await waitFor(() => expect(list.querySelector('[data-index="1"]')).toHaveStyle({ transform: 'translateY(60px)' }));
+  expect(list.querySelectorAll('li').length).toBeLessThan(30);
+  expect(screen.queryByText('Variable row 9999')).not.toBeInTheDocument();
+
+  list.scrollTop = 360;
+  fireEvent.scroll(list);
+  await waitFor(() => expect(list.querySelector('[data-index="0"]')).toBeNull());
+  expect(list.querySelectorAll('li').length).toBeLessThan(30);
+  expect(screen.queryByText('Variable row 9999')).not.toBeInTheDocument();
+});
+
 test('scrolling past the active row makes the first visible row keyboard reachable', async () => {
   mockVirtualListDimensions('virtual-list');
   const items = Array.from({ length: 100 }, (_, index) => ({ id: `row-${index}`, label: `Synthetic row ${index}` }));
