@@ -258,6 +258,41 @@ test('retryable page errors honor retryAfterMs before retrying', async () => {
   }
 });
 
+test('invalidation restarts an evicted cursor chain from the first page', async () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  let revision = 0;
+  const fetchPage = vi.fn(({ page_token }: { page_size: number; page_token?: string; signal: AbortSignal }) => {
+    if (revision > 0 && page_token) return Promise.reject(new ApiError(400, undefined, 'invalidated page token'));
+    if (page_token === 'cursor-next') return Promise.resolve({ items: [{ id: 'old-second' }], next_page_token: '' });
+    return Promise.resolve({ items: [{ id: revision === 0 ? 'old-first' : 'fresh-first' }], next_page_token: revision === 0 ? 'cursor-next' : '' });
+  });
+  const { result } = renderHook(
+    () =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'items:read',
+        resource: 'items',
+        fetchPage,
+        getItemId: (item) => item.id,
+        retainedPages: 1,
+      }),
+    { wrapper: wrapperFor(queryClient) },
+  );
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'old-first' }]));
+  await act(async () => {
+    await result.current.loadNextPage();
+  });
+  expect(result.current.items).toEqual([{ id: 'old-second' }]);
+  expect(result.current.data?.pageParams).toEqual(['cursor-next']);
+
+  revision += 1;
+  await invalidatePagedQueries(queryClient, 'items');
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'fresh-first' }]));
+  expect(fetchPage).toHaveBeenCalledTimes(3);
+  expect(fetchPage.mock.calls[2][0].page_token).toBeUndefined();
+});
+
 test('invalidation marks resource pages stale and clearing removes them', async () => {
   const queryClient = new QueryClient();
   const itemsKey = ['rice-page', 'items', 'https://api.example.test'];
