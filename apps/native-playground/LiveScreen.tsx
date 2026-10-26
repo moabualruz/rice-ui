@@ -34,7 +34,7 @@ export function LiveScreen() {
   useEffect(() => {
     seen.current = { lastSeq: 0, gaps: 0, events: 0, reconnects: 0 };
     setStats(EMPTY);
-    const sub = subscribe(`${STUB_BASE}/api/v1/watch`, {
+    const sub = subscribe(`${STUB_BASE}/api/v1/events`, {
       getToken: () => 'good-token',
       fetch: which === 'expo' ? (expoFetch as unknown as (url: string, init: RequestInit) => Promise<Response>) : undefined,
       backoff: { initialMs: 300, maxMs: 2000 },
@@ -65,7 +65,7 @@ export function LiveScreen() {
     },
     [],
     {
-      url: `${STUB_BASE}/api/v1/watch`,
+      url: `${STUB_BASE}/api/v1/events`,
       stream: { getToken: () => 'good-token', fetch: expoFetch as unknown as (url: string, init: RequestInit) => Promise<Response>, backoff: { initialMs: 300, maxMs: 2000 } },
       activity: appStateActivity,
       isRelevant: (e) => Number((JSON.parse(e.data) as { seq: number }).seq) % 10 === 0,

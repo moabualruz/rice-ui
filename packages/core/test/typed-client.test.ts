@@ -23,7 +23,7 @@ function compileTimeChecks() {
   const client = createProductClient<paths>({ baseUrl: 'http://127.0.0.1:1' });
   expectTypeOf(client.GET).toBeFunction();
 
-  // typed GET: the data is the Item list, the error is the shared error object
+  // typed GET: the data is the Item list, and the error uses the profile problem schema
   client.GET('/api/v1/items').then(({ data, error }) => {
     expectTypeOf(data).toEqualTypeOf<components['schemas']['ItemList'] | undefined>();
     expectTypeOf(error).toEqualTypeOf<undefined>();
@@ -32,7 +32,7 @@ function compileTimeChecks() {
   // typed POST: the body is checked and the 201 data is an Item
   client.POST('/api/v1/items', { body: { name: 'x' } }).then(({ data, error }) => {
     expectTypeOf(data).toEqualTypeOf<components['schemas']['Item'] | undefined>();
-    expectTypeOf(error).toEqualTypeOf<components['schemas']['ErrorObject'] | undefined>();
+    expectTypeOf(error).toEqualTypeOf<components['schemas']['Problem'] | undefined>();
   });
   client.PUT('/api/v1/items/{id}', { params: { path: { id: 'a' } }, body: { name: 'x', version: 1 } });
 
@@ -45,7 +45,7 @@ function compileTimeChecks() {
   // @ts-expect-error the body is required on a write
   client.POST('/api/v1/items');
   // @ts-expect-error a method the path does not have
-  client.POST('/api/v1/empty', { body: {} });
+  client.POST('/api/v1/probes/empty', { body: {} });
   // @ts-expect-error a missing required path parameter
   client.PUT('/api/v1/items/{id}', { body: { name: 'x', version: 1 } });
   // @ts-expect-error a query parameter of the wrong type

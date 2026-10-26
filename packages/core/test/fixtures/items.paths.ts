@@ -36,7 +36,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/empty": {
+    "/api/v1/probes/empty": {
         parameters: {
             query?: never;
             header?: never;
@@ -52,7 +52,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/secure": {
+    "/api/v1/sessions/current": {
         parameters: {
             query?: never;
             header?: never;
@@ -68,7 +68,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/status/{code}": {
+    "/api/v1/statuses/{code}": {
         parameters: {
             query?: never;
             header?: never;
@@ -84,14 +84,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/html-error": {
+    "/api/v1/events": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["getHtmlError"];
+        get: operations["watchEvents"];
         put?: never;
         post?: never;
         delete?: never;
@@ -100,7 +100,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/slow": {
+    "/api/v1/probes/slow": {
         parameters: {
             query?: never;
             header?: never;
@@ -116,7 +116,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/echo": {
+    "/api/v1/probes/echo": {
         parameters: {
             query?: never;
             header?: never;
@@ -169,16 +169,101 @@ export interface components {
         Whoami: {
             subject: string;
         };
-        ErrorObject: {
-            class: string;
+        Problem: {
+            /** Format: uri */
+            type: string;
+            title: string;
+            status: number;
+            detail: string;
+            /** Format: uri-reference */
+            instance: string;
             code: string;
-            message: string;
-            correlation_id?: string;
-            retry_after_seconds?: number;
-            required_scope?: string;
+            correlation_id: string;
+            current_version?: string;
         };
     };
-    responses: never;
+    responses: {
+        /** @description An RFC 9457 problem response. */
+        Problem: {
+            headers: {
+                "Cache-Control"?: "no-store";
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The request is invalid. */
+        InvalidArgument: {
+            headers: {
+                "Cache-Control"?: "no-store";
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Authentication is required. */
+        Unauthenticated: {
+            headers: {
+                "WWW-Authenticate"?: string;
+                "Cache-Control"?: "no-store";
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The resource was not found. */
+        NotFound: {
+            headers: {
+                "Cache-Control"?: "no-store";
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The operation conflicts with current state. */
+        Conflict: {
+            headers: {
+                "Cache-Control"?: "no-store";
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        PermissionDenied: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content?: never;
+        };
+        Internal: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content?: never;
+        };
+        Unavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content?: never;
+        };
+        /** @description The caller is rate limited. */
+        RateLimited: {
+            headers: {
+                "Retry-After"?: string;
+                "Cache-Control"?: "no-store";
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+    };
     parameters: never;
     requestBodies: never;
     headers: never;
@@ -191,7 +276,9 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                /** @description The fixture supports exact name equality using name=value. */
                 filter?: string;
+                /** @description The fixture supports name or id with asc or desc, for example name desc. */
                 order_by?: string;
             };
             header?: never;
@@ -200,16 +287,25 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The bounded item page */
+            /** @description A bounded page of items. */
             200: {
                 headers: {
-                    "Cache-Control"?: string;
+                    "Cache-Control"?: "private, no-cache, must-revalidate";
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ItemList"];
                 };
             };
+            400: components["responses"]["InvalidArgument"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["PermissionDenied"];
+            404: components["responses"]["NotFound"];
+            408: components["responses"]["Unavailable"];
+            422: components["responses"]["InvalidArgument"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["Internal"];
+            503: components["responses"]["Unavailable"];
         };
     };
     createItem: {
@@ -225,24 +321,17 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Created */
+            /** @description Created. */
             201: {
                 headers: {
+                    "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Item"];
                 };
             };
-            /** @description Invalid */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorObject"];
-                };
-            };
+            422: components["responses"]["InvalidArgument"];
         };
     };
     replaceItem: {
@@ -260,24 +349,18 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Replaced */
+            /** @description Replaced. */
             200: {
                 headers: {
+                    "Cache-Control"?: "private, no-cache, must-revalidate";
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Item"];
                 };
             };
-            /** @description Stale version */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorObject"];
-                };
-            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getEmpty: {
@@ -289,7 +372,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description No content */
+            /** @description No content. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -307,24 +390,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Authorized */
+            /** @description Authorized session identity. */
             200: {
                 headers: {
+                    "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Whoami"];
                 };
             };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorObject"];
-                };
-            };
+            401: components["responses"]["Unauthenticated"];
         };
     };
     postSecure: {
@@ -340,24 +416,17 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Authorized, echoing the body */
+            /** @description Authorized, echoing the request body. */
             200: {
                 headers: {
+                    "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["SecureEcho"];
                 };
             };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorObject"];
-                };
-            };
+            401: components["responses"]["Unauthenticated"];
         };
     };
     getStatus: {
@@ -371,27 +440,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The requested status, when it is a success */
+            /** @description The requested status, when successful. */
             200: {
                 headers: {
+                    "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
-            /** @description The requested error status */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorObject"];
-                };
-            };
+            default: components["responses"]["Problem"];
         };
     };
-    getHtmlError: {
+    watchEvents: {
         parameters: {
             query?: never;
             header?: never;
@@ -400,15 +462,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Never returned; the stub answers a 502 with an HTML body */
+            /** @description A replayable server-sent event stream. */
             200: {
                 headers: {
+                    "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Ok"];
+                    "text/event-stream": string;
                 };
             };
+            401: components["responses"]["Unauthenticated"];
         };
     };
     getSlow: {
@@ -422,9 +486,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Answers after ms milliseconds */
+            /** @description Answers after the requested delay. */
             200: {
                 headers: {
+                    "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };
                 content: {
@@ -442,9 +507,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description What the server received */
+            /** @description What the server received. */
             200: {
                 headers: {
+                    "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };
                 content: {

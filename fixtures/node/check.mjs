@@ -10,7 +10,7 @@ const server = createServer((req, res) => {
   if (req.url === '/api/v1/items') {
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ items: [{ id: 'a' }], auth: req.headers.authorization ?? null }));
-  } else if (req.url === '/api/v1/watch') {
+  } else if (req.url === '/api/v1/events') {
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     res.write('id: 1\nevent: tick\ndata: {"n":1}\n\n');
   } else {
@@ -28,7 +28,7 @@ assert.equal(data.items.length, 1);
 assert.equal(typeof ApiError, 'function');
 
 const events = [];
-const sub = subscribe(`${base}/api/v1/watch`, { getToken: () => 'fixture-token', onEvent: (e) => events.push(e) });
+const sub = subscribe(`${base}/api/v1/events`, { getToken: () => 'fixture-token', onEvent: (e) => events.push(e) });
 for (let i = 0; i < 100 && events.length === 0; i++) await new Promise((r) => setTimeout(r, 20));
 sub.close();
 server.closeAllConnections();

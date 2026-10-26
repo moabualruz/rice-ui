@@ -7,4 +7,4 @@ export const handler = (event: SseEvent): void => {
   void event.data.length;
 };
 export const start = (options: LiveOptions) => useLive(() => undefined, [], options);
-export const open = () => subscribe('http://localhost/api/v1/watch', { onEvent: handler });
+export const open = () => subscribe('http://localhost/api/v1/events', { onEvent: handler });

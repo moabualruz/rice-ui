@@ -2,15 +2,15 @@
   "profileVersion": "1.0.0",
   "profileDigest": "966018dfb2cf9f4669c617f290f27fd3c2d8f67b3c29f45e28c24a34cd8eb43f",
   "routes": [
-    {
-      "mount": "packages/core/test/fixtures/api-standard.openapi.json",
-      "transport": "http",
-      "method": "GET",
-      "path": "/api/v1/items",
-      "enabledWhen": "core client fixture",
-      "operationClass": "collection-read",
-      "cacheClass": "mutable-authorized",
-      "operationId": "listItems"
-    }
+    { "mount": "packages/core/test/fixtures/items.openapi.yaml", "transport": "http", "method": "GET", "path": "/api/v1/items", "enabledWhen": "core client fixture", "operationClass": "collection-read", "cacheClass": "mutable-authorized", "operationId": "listItems" },
+    { "mount": "packages/core/test/fixtures/items.openapi.yaml", "transport": "http", "method": "POST", "path": "/api/v1/items", "enabledWhen": "core client fixture", "operationClass": "create", "cacheClass": "mutable-authorized", "operationId": "createItem" },
+    { "mount": "packages/core/test/fixtures/items.openapi.yaml", "transport": "http", "method": "PUT", "path": "/api/v1/items/{id}", "enabledWhen": "core client fixture", "operationClass": "replace", "cacheClass": "mutable-authorized", "operationId": "replaceItem" },
+    { "mount": "packages/core/test/fixtures/items.openapi.yaml", "transport": "http", "method": "GET", "path": "/api/v1/probes/empty", "enabledWhen": "core client fixture", "operationClass": "probe", "cacheClass": "no-store", "operationId": "getEmpty" },
+    { "mount": "packages/core/test/fixtures/items.openapi.yaml", "transport": "http", "method": "GET", "path": "/api/v1/sessions/current", "enabledWhen": "core client fixture", "operationClass": "session", "cacheClass": "no-store", "operationId": "getSecure" },
+    { "mount": "packages/core/test/fixtures/items.openapi.yaml", "transport": "http", "method": "POST", "path": "/api/v1/sessions/current", "enabledWhen": "core client fixture", "operationClass": "session", "cacheClass": "no-store", "operationId": "postSecure" },
+    { "mount": "packages/core/test/fixtures/items.openapi.yaml", "transport": "http", "method": "GET", "path": "/api/v1/statuses/{code}", "enabledWhen": "core client fixture", "operationClass": "probe", "cacheClass": "no-store", "operationId": "getStatus" },
+    { "mount": "packages/core/test/fixtures/items.openapi.yaml", "transport": "sse", "method": "GET", "path": "/api/v1/events", "enabledWhen": "core client fixture", "operationClass": "stream", "cacheClass": "no-store", "operationId": "watchEvents" },
+    { "mount": "packages/core/test/fixtures/items.openapi.yaml", "transport": "http", "method": "GET", "path": "/api/v1/probes/slow", "enabledWhen": "core client fixture", "operationClass": "probe", "cacheClass": "no-store", "operationId": "getSlow" },
+    { "mount": "packages/core/test/fixtures/items.openapi.yaml", "transport": "http", "method": "GET", "path": "/api/v1/probes/echo", "enabledWhen": "core client fixture", "operationClass": "probe", "cacheClass": "no-store", "operationId": "getEcho" }
   ]
 }

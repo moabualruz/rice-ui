@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { parse } from 'yaml';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const contractRoot = join(root, 'contracts/rice-contracts');
 const profilePath = join(contractRoot, 'api-standard/v1');
-const specPath = join(root, 'packages/core/test/fixtures/api-standard.openapi.json');
+const specPath = join(root, 'packages/core/test/fixtures/items.openapi.yaml');
 const routePath = join(root, 'packages/core/test/fixtures/api-standard.routes.json');
 const pinnedRevision = 'b964b4e479ae5c4f90d75c424504aad66296f409';
 const methods = new Set(['get', 'head', 'post', 'put', 'patch', 'delete']);
@@ -27,8 +29,8 @@ export function validateOwnedRoutes({ revision, sums, manifest, spec }) {
       const key = `${method.toUpperCase()} ${path}`;
       if (expected.has(key)) throw new Error(`api-standard: duplicate OpenAPI route ${key}`);
       expected.set(key, {
-        mount: 'packages/core/test/fixtures/api-standard.openapi.json',
-        transport: 'http',
+        mount: 'packages/core/test/fixtures/items.openapi.yaml',
+        transport: operation['x-rice-operation-class'] === 'stream' ? 'sse' : 'http',
         method: method.toUpperCase(),
         path,
         enabledWhen: 'core client fixture',
@@ -46,7 +48,7 @@ export function validateOwnedRoutes({ revision, sums, manifest, spec }) {
   }
   if (actual.size !== expected.size) throw new Error('api-standard: owned route inventory does not cover the OpenAPI document');
   for (const [key, route] of expected) {
-    if (JSON.stringify(actual.get(key)) !== JSON.stringify(route)) throw new Error(`api-standard: route inventory differs from OpenAPI: ${key}`);
+    if (!isDeepStrictEqual(actual.get(key), route)) throw new Error(`api-standard: route inventory differs from OpenAPI: ${key}`);
   }
 }
 
@@ -68,7 +70,7 @@ export function checkOwnedRoutes() {
     revision: readFileSync(join(contractRoot, 'REVISION'), 'utf8'),
     sums: readFileSync(join(profilePath, 'SHA256SUMS')),
     manifest: json(routePath),
-    spec: json(specPath),
+    spec: parse(readFileSync(specPath, 'utf8')),
   });
 }
 

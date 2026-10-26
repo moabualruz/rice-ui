@@ -12,59 +12,71 @@ export type RecordedRequest = {
   body: string;
 };
 
-export type ErrorBody = {
-  class: string;
+export type ProblemBody = {
+  type: string;
+  title: string;
+  status: number;
+  detail: string;
+  instance: string;
   code: string;
-  message: string;
   correlation_id: string;
-  retry_after_seconds?: number;
-  required_scope?: string;
+  current_version?: string;
 };
 
 export const VALID_TOKEN = 'good-token';
+export const STUB_ROUTE_INVENTORY = [
+  { method: 'GET', path: '/api/v1/items', transport: 'http' },
+  { method: 'POST', path: '/api/v1/items', transport: 'http' },
+  { method: 'PUT', path: '/api/v1/items/{id}', transport: 'http' },
+  { method: 'GET', path: '/api/v1/probes/empty', transport: 'http' },
+  { method: 'GET', path: '/api/v1/sessions/current', transport: 'http' },
+  { method: 'POST', path: '/api/v1/sessions/current', transport: 'http' },
+  { method: 'GET', path: '/api/v1/statuses/{code}', transport: 'http' },
+  { method: 'GET', path: '/api/v1/events', transport: 'sse' },
+  { method: 'GET', path: '/api/v1/probes/slow', transport: 'http' },
+  { method: 'GET', path: '/api/v1/probes/echo', transport: 'http' },
+] as const;
 
 // The api/v1 error classes the stub answers for, by status.
-const ERROR_BY_STATUS: Record<number, { class: string; code: string; message: string }> = {
-  401: { class: 'denied', code: 'auth.unauthenticated', message: 'credentials missing or expired' },
-  403: { class: 'denied', code: 'auth.forbidden', message: 'scope not granted' },
-  404: { class: 'not-found', code: 'resource.not_found', message: 'no such resource' },
-  409: { class: 'stale-version', code: 'version.stale', message: 'the item changed since it was read' },
-  422: { class: 'invalid', code: 'request.invalid', message: 'name is required' },
-  408: { class: 'unavailable-backend', code: 'request.timeout', message: 'the request timed out' },
-  429: { class: 'rate-limited', code: 'rate.limited', message: 'slow down' },
-  500: { class: 'unavailable-backend', code: 'backend.failed', message: 'the backend failed' },
-  503: { class: 'unavailable-backend', code: 'backend.unavailable', message: 'the backend is unavailable' },
+const PROBLEM_BY_STATUS: Record<number, { code: string; title: string; detail: string }> = {
+  400: { code: 'invalid-argument', title: 'Invalid argument', detail: 'The pagination or query input is invalid.' },
+  401: { code: 'unauthenticated', title: 'Unauthenticated', detail: 'Credentials are missing or expired.' },
+  403: { code: 'permission-denied', title: 'Permission denied', detail: 'The required scope is not granted.' },
+  404: { code: 'not-found', title: 'Not found', detail: 'The requested resource does not exist.' },
+  409: { code: 'conflict', title: 'Conflict', detail: 'The item changed since it was read.' },
+  422: { code: 'invalid-argument', title: 'Invalid argument', detail: 'The item name is required.' },
+  408: { code: 'unavailable', title: 'Unavailable', detail: 'The request timed out.' },
+  429: { code: 'rate-limited', title: 'Rate limited', detail: 'The request rate is too high.' },
+  500: { code: 'internal', title: 'Internal error', detail: 'The backend failed.' },
+  503: { code: 'unavailable', title: 'Unavailable', detail: 'The backend is unavailable.' },
 };
 
 export type StubEvent = { id: number; event: string; data: string };
 
 export class StubServer {
   readonly requests: RecordedRequest[] = [];
-  // The token the /api/v1/secure route accepts. Tests change it to simulate expiry and refresh.
+  // The token accepted by the session probe. Tests change it to simulate expiry and refresh.
   validToken = VALID_TOKEN;
   // Retry-After seconds sent with a 429. Undefined sends no header.
   retryAfterSeconds: number | undefined = 2;
-  // When true, failures use the rice-contracts api/v1 error shape (correlationId, retry.retryable and afterSeconds)
-  // instead of the snake_case shape of ticket 04.
-  contractErrors = false;
   private server: Server = this.build();
   private sockets = new Set<import('node:net').Socket>();
   private port = 0;
   private host = '127.0.0.1';
   private items = new Map<string, { id: string; name: string; version: number }>([['a', { id: 'a', name: 'alpha', version: 3 }]]);
-  private pageOffsets = new Map<string, number>();
+  private pageOffsets = new Map<string, { offset: number; filter: string; orderBy: string }>();
   private nextPageTokenId = 0;
   private requestCounter = 0;
   private forced = new Map<string, number[]>();
 
-  // Server-sent events on /api/v1/watch. The log survives restart(), so a reconnecting client with a
+  // Server-sent events on /api/v1/events. The log survives restart(), so a reconnecting client with a
   // Last-Event-ID gets what it missed.
   readonly events: StubEvent[] = [];
   // Send a retry: field to new subscribers, in milliseconds.
   sseRetryMs: number | undefined;
   // Send a comment line this often to each subscriber, in milliseconds. 0 sends none.
   sseHeartbeatMs = 0;
-  // Require the Bearer token on /api/v1/watch.
+  // Require the Bearer token on /api/v1/events.
   sseRequireToken = false;
   // Content type of the watch response; set to something else to test a non-event-stream answer.
   sseContentType = 'text/event-stream';
@@ -153,7 +165,6 @@ export class StubServer {
     this.nextPageTokenId = 0;
     this.validToken = VALID_TOKEN;
     this.retryAfterSeconds = 2;
-    this.contractErrors = false;
     this.events.length = 0;
     this.nextEventId = 1;
     this.sseRetryMs = undefined;
@@ -199,15 +210,25 @@ export class StubServer {
     res.end(JSON.stringify(body));
   }
 
-  private fail(req: IncomingMessage, res: ServerResponse, status: number, extra: Record<string, string> = {}) {
-    const known = ERROR_BY_STATUS[status] ?? ERROR_BY_STATUS[500];
-    const id = `req-${this.requestCounter + 1}`;
-    const retryable = status === 408 || status === 429 || status >= 500;
-    const body: ErrorBody | Record<string, unknown> = this.contractErrors
-      ? { ...known, correlationId: id, retry: { retryable, ...(status === 429 && this.retryAfterSeconds !== undefined ? { afterSeconds: this.retryAfterSeconds } : {}) } }
-      : { ...known, correlation_id: id };
-    if (status === 429 && this.retryAfterSeconds !== undefined) extra = { 'retry-after': String(this.retryAfterSeconds), ...extra };
-    this.json(req, res, status, body, extra);
+  private fail(req: IncomingMessage, res: ServerResponse, status: number, currentVersion?: number) {
+    const known = PROBLEM_BY_STATUS[status] ?? PROBLEM_BY_STATUS[500];
+    const id = `req-${++this.requestCounter}`;
+    const instance = new URL(req.url ?? '/', this.url).pathname;
+    const body: ProblemBody = {
+      type: `https://api.example.test/problems/${known.code}`,
+      title: known.title,
+      status,
+      detail: known.detail,
+      instance,
+      code: known.code,
+      correlation_id: id,
+      ...(currentVersion === undefined ? {} : { current_version: String(currentVersion) }),
+    };
+    const headers: Record<string, string> = { 'cache-control': 'no-store' };
+    if (status === 401) headers['www-authenticate'] = 'Bearer';
+    if (status === 429) headers['retry-after'] = String(this.retryAfterSeconds ?? 0);
+    res.writeHead(status, { 'content-type': 'application/problem+json', 'x-request-id': id, ...this.cors(req), ...headers });
+    res.end(JSON.stringify(body));
   }
 
   protected async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -225,6 +246,8 @@ export class StubServer {
     }
 
     const path = url.pathname;
+    const routeExists = STUB_ROUTE_INVENTORY.some((route) => route.method === method && new RegExp(`^${route.path.replace(/\{[^}]+\}/g, '[^/]+')}$`).test(path));
+    if (!routeExists) return this.fail(req, res, 404);
     const forced = this.forced.get(path)?.shift();
     if (forced !== undefined) return this.fail(req, res, forced);
     if (path === '/api/v1/items' && method === 'GET') {
@@ -232,15 +255,31 @@ export class StubServer {
       if (!Number.isInteger(requestedSize) || requestedSize < 0) return this.fail(req, res, 400);
       const pageSize = requestedSize === 0 ? 50 : Math.min(requestedSize, 200);
       const token = url.searchParams.get('page_token') ?? '';
-      const offset = token ? this.pageOffsets.get(token) : 0;
-      if (offset === undefined) return this.fail(req, res, 400);
-      const rows = [...this.items.values()];
+      if (token.length > 4096) return this.fail(req, res, 400);
+      const filter = url.searchParams.get('filter') ?? '';
+      const filterMatch = filter ? /^name=(.+)$/.exec(filter) : undefined;
+      if (filter.length > 4096 || (filter && !filterMatch)) return this.fail(req, res, 400);
+      const orderBy = url.searchParams.get('order_by') ?? '';
+      const orderMatch = orderBy ? /^(id|name) (asc|desc)$/.exec(orderBy) : undefined;
+      if (orderBy.length > 512 || (orderBy && !orderMatch)) return this.fail(req, res, 400);
+      const page = token ? this.pageOffsets.get(token) : undefined;
+      if (token && (!page || page.filter !== filter || page.orderBy !== orderBy)) return this.fail(req, res, 400);
+      const offset = page?.offset ?? 0;
+      let rows = [...this.items.values()];
+      if (filterMatch) rows = rows.filter((row) => row.name === filterMatch[1]);
+      if (orderMatch) {
+        const [, field, direction] = orderMatch;
+        rows.sort((left, right) => {
+          const compared = left[field as 'id' | 'name'].localeCompare(right[field as 'id' | 'name']);
+          return direction === 'desc' ? -compared : compared;
+        });
+      }
       const items = rows.slice(offset, offset + pageSize);
       const nextOffset = offset + items.length;
       let next_page_token = '';
       if (nextOffset < rows.length) {
         next_page_token = `cursor-${++this.nextPageTokenId}`;
-        this.pageOffsets.set(next_page_token, nextOffset);
+        this.pageOffsets.set(next_page_token, { offset: nextOffset, filter, orderBy });
       }
       return this.json(req, res, 200, { items, next_page_token }, { 'cache-control': 'private, no-cache, must-revalidate' });
     }
@@ -249,7 +288,7 @@ export class StubServer {
       if (!parsed?.name) return this.fail(req, res, 422);
       const item = { id: `n${this.items.size}`, name: parsed.name, version: 1 };
       this.items.set(item.id, item);
-      return this.json(req, res, 201, item);
+      return this.json(req, res, 201, item, { 'cache-control': 'no-store' });
     }
     const put = /^\/api\/v1\/items\/([^/]+)$/.exec(path);
     if (put && method === 'PUT') {
@@ -257,29 +296,29 @@ export class StubServer {
       if (!current) return this.fail(req, res, 404);
       const parsed = safeJson(body) as { name: string; version: number } | undefined;
       if (!parsed || parsed.version !== current.version) {
-        return this.json(req, res, 409, { ...ERROR_BY_STATUS[409], correlation_id: 'req-stale', current_version: current.version });
+        return this.fail(req, res, 409, current.version);
       }
       current.name = parsed.name;
       current.version += 1;
-      return this.json(req, res, 200, current);
+      return this.json(req, res, 200, current, { 'cache-control': 'private, no-cache, must-revalidate' });
     }
-    if (path === '/api/v1/empty') {
-      res.writeHead(204, this.cors(req));
+    if (path === '/api/v1/probes/empty') {
+      res.writeHead(204, { ...this.cors(req), 'cache-control': 'no-store' });
       res.end();
       return;
     }
-    if (path === '/api/v1/secure') {
+    if (path === '/api/v1/sessions/current') {
       if (req.headers.authorization !== `Bearer ${this.validToken}`) return this.fail(req, res, 401);
-      return this.json(req, res, 200, method === 'POST' ? { subject: 'tester', body } : { subject: 'tester' });
+      return this.json(req, res, 200, method === 'POST' ? { subject: 'tester', body } : { subject: 'tester' }, { 'cache-control': 'no-store' });
     }
-    const status = /^\/api\/v1\/status\/(\d{3})$/.exec(path);
+    const status = /^\/api\/v1\/statuses\/(\d{3})$/.exec(path);
     if (status) {
       const code = Number(status[1]);
-      return code >= 400 ? this.fail(req, res, code) : this.json(req, res, code, { ok: true });
+      return code >= 400 ? this.fail(req, res, code) : this.json(req, res, code, { ok: true }, { 'cache-control': 'no-store' });
     }
-    if (path === '/api/v1/watch') {
+    if (path === '/api/v1/events') {
       if (this.sseRequireToken && req.headers.authorization !== `Bearer ${this.validToken}`) return this.fail(req, res, 401);
-      res.writeHead(200, { 'content-type': this.sseContentType, 'cache-control': 'no-cache', ...this.cors(req) });
+      res.writeHead(200, { 'content-type': this.sseContentType, 'cache-control': 'no-store', ...this.cors(req) });
       res.write(this.sseRetryMs === undefined ? ': connected\n\n' : `retry: ${this.sseRetryMs}\n\n`);
       const last = Number(req.headers['last-event-id'] ?? 0);
       for (const entry of this.events) if (entry.id > last) res.write(frame(entry));
@@ -291,12 +330,7 @@ export class StubServer {
       });
       return new Promise<void>((resolve) => res.on('close', resolve));
     }
-    if (path === '/api/v1/html-error') {
-      res.writeHead(502, { 'content-type': 'text/html', ...this.cors(req) });
-      res.end('<html><body>Bad gateway</body></html>');
-      return;
-    }
-    if (path === '/api/v1/slow') {
+    if (path === '/api/v1/probes/slow') {
       const ms = Number(url.searchParams.get('ms') ?? 1000);
       await new Promise<void>((resolve) => {
         const timer = setTimeout(resolve, ms);
@@ -310,11 +344,11 @@ export class StubServer {
         });
       });
       if (res.writableEnded || res.destroyed) return;
-      return this.json(req, res, 200, { items: [] });
+      return this.json(req, res, 200, { items: [], next_page_token: '' }, { 'cache-control': 'no-store' });
     }
-    if (path === '/api/v1/echo') {
+    if (path === '/api/v1/probes/echo') {
       res.setHeader('set-cookie', 'session=stub; Path=/; HttpOnly');
-      return this.json(req, res, 200, { method, authorization: req.headers.authorization ?? null, cookie: req.headers.cookie ?? null, origin: req.headers.origin ?? null, body });
+      return this.json(req, res, 200, { method, authorization: req.headers.authorization ?? null, cookie: req.headers.cookie ?? null, origin: req.headers.origin ?? null, body }, { 'cache-control': 'no-store' });
     }
     return this.fail(req, res, 404);
   }

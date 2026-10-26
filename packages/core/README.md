@@ -88,7 +88,7 @@ const session = createSession({ store: createMemoryTokenStore(), refresh: produc
 const client = createProductClient<paths>({ baseUrl: productOrigin, session });
 const live = useLive(() => client.GET('/api/v1/items').then(unwrap), [scope], {
   session,
-  url: `${productOrigin}/api/v1/watch`,
+  url: `${productOrigin}/api/v1/events`,
 });
 ```
 

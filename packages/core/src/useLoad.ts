@@ -25,8 +25,8 @@ export type LoadOptions = {
 };
 
 // LoadError is a failed load as data: what a product shows (message, code, correlation id) and what it decides on
-// (class, retryable). It is built from whatever load rejected with. An ApiError fills status, class, code,
-// correlationId and details (the whole normalized api/v1 error object); any other error has the message only.
+// (class, retryable). It is built from whatever load rejected with. An ApiError fills status and retry hints, then
+// either normalized problem details or a legacy api/v1 error object; any other error has the message only.
 // retryable is the retry decision the hook applied: true while it retries on its own, false when the failure stays
 // until the query changes. retryAfterMs is the server's Retry-After hint.
 export type LoadError = {
@@ -49,7 +49,11 @@ export function toLoadError(error: unknown, retryable: boolean): LoadError {
   if (typeof e.status === 'number') out.status = e.status;
   if (typeof e.retryAfterMs === 'number') out.retryAfterMs = e.retryAfterMs;
   const problem = normalizeProblem(e.problem);
-  if (problem) out.problem = problem;
+  if (problem) {
+    out.problem = problem;
+    if (problem.code !== undefined) out.code = problem.code;
+    if (problem.correlationId !== undefined) out.correlationId = problem.correlationId;
+  }
   const details = e.error as ApiErrorObject | undefined;
   if (typeof details === 'object' && details !== null && typeof details.code === 'string') {
     out.details = details;

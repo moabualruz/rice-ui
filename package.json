@@ -45,7 +45,8 @@
     "@biomejs/biome": "2.5.15",
     "ajv": "8.20.0",
     "spdx-expression-parse": "4.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "yaml": "2.9.1"
   },
   "overrides": {
     "react": "19.2.3",

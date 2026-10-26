@@ -1,9 +1,10 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 
 import { ApiError, createProductClient, parseApiErrorObject, parseRetryAfter, unwrap } from '../src/client';
 import type { paths } from './fixtures/items.paths';
-import { type StubServer, startStub, VALID_TOKEN } from './stub-server';
+import { type StubServer, startStub, STUB_ROUTE_INVENTORY, VALID_TOKEN } from './stub-server';
 
 let stub: StubServer;
 beforeAll(async () => {
@@ -15,6 +16,13 @@ beforeEach(() => {
 });
 
 const client = (options: Parameters<typeof createProductClient>[0] = {}) => createProductClient<paths>({ baseUrl: stub.url, ...options });
+const routeManifest = JSON.parse(readFileSync(new URL('./fixtures/api-standard.routes.json', import.meta.url), 'utf8')) as {
+  routes: { method: string; path: string; transport: string }[];
+};
+
+test('the executable stub accepts exactly the profile-inventoried route methods and transports', () => {
+  expect(STUB_ROUTE_INVENTORY).toEqual(routeManifest.routes.map(({ method, path, transport }) => ({ method, path, transport })));
+});
 
 test('without a base URL in Node the client needs an absolute URL, with one it reaches the stub', async () => {
   const { data, response } = await client().GET('/api/v1/items');
@@ -69,7 +77,7 @@ test('a 401 refreshes through onUnauthorized and retries exactly once with the n
   const onUnauthorized = vi.fn(async () => {
     token = VALID_TOKEN;
   });
-  const { data, response } = await client({ getToken: () => token, onUnauthorized }).GET('/api/v1/secure');
+  const { data, response } = await client({ getToken: () => token, onUnauthorized }).GET('/api/v1/sessions/current');
   expect(response.status).toBe(200);
   expect(data).toEqual({ subject: 'tester' });
   expect(onUnauthorized).toHaveBeenCalledOnce();
@@ -78,17 +86,17 @@ test('a 401 refreshes through onUnauthorized and retries exactly once with the n
 
 test('a second 401 is returned, with no loop; onUnauthorized resolving false gives up without a retry', async () => {
   const onUnauthorized = vi.fn(async () => undefined);
-  const stillBad = await client({ getToken: () => 'bad', onUnauthorized }).GET('/api/v1/secure');
+  const stillBad = await client({ getToken: () => 'bad', onUnauthorized }).GET('/api/v1/sessions/current');
   expect(stillBad.response.status).toBe(401);
   expect(stillBad.error).toMatchObject({ class: 'denied', code: 'auth.unauthenticated' });
   expect(onUnauthorized).toHaveBeenCalledOnce();
-  expect(stub.count('/api/v1/secure')).toBe(2);
+  expect(stub.count('/api/v1/sessions/current')).toBe(2);
 
   stub.requests.length = 0;
   const giveUp = vi.fn(async () => false);
-  const refused = await client({ getToken: () => 'bad', onUnauthorized: giveUp }).GET('/api/v1/secure');
+  const refused = await client({ getToken: () => 'bad', onUnauthorized: giveUp }).GET('/api/v1/sessions/current');
   expect(refused.response.status).toBe(401);
-  expect(stub.count('/api/v1/secure')).toBe(1);
+  expect(stub.count('/api/v1/sessions/current')).toBe(1);
 });
 
 test('a write is replayed with its body after a 401 refresh', async () => {
@@ -96,7 +104,7 @@ test('a write is replayed with its body after a 401 refresh', async () => {
   const onUnauthorized = async () => {
     token = VALID_TOKEN;
   };
-  const { data, response } = await client({ getToken: () => token, onUnauthorized }).POST('/api/v1/secure', { body: { name: 'gamma' } });
+  const { data, response } = await client({ getToken: () => token, onUnauthorized }).POST('/api/v1/sessions/current', { body: { name: 'gamma' } });
   expect(response.status).toBe(200);
   expect(JSON.parse(data?.body ?? '{}')).toEqual({ name: 'gamma' });
   expect(stub.requests.map((r) => r.method)).toEqual(['POST', 'POST']);
@@ -104,58 +112,56 @@ test('a write is replayed with its body after a 401 refresh', async () => {
 });
 
 test('with no 401 handler a 401 is just returned', async () => {
-  const { response } = await client({ getToken: () => 'bad' }).GET('/api/v1/secure');
+  const { response } = await client({ getToken: () => 'bad' }).GET('/api/v1/sessions/current');
   expect(response.status).toBe(401);
-  expect(stub.count('/api/v1/secure')).toBe(1);
+  expect(stub.count('/api/v1/sessions/current')).toBe(1);
 });
 
 test('204 has no data and unwrap returns undefined', async () => {
-  const result = await client().GET('/api/v1/empty');
+  const result = await client().GET('/api/v1/probes/empty');
   expect(result.response.status).toBe(204);
   expect(result.data).toBeUndefined();
   expect(unwrap(result)).toBeUndefined();
 });
 
 test.each([
-  [401, 'denied', 'auth.unauthenticated'],
-  [403, 'denied', 'auth.forbidden'],
-  [404, 'not-found', 'resource.not_found'],
-  [429, 'rate-limited', 'rate.limited'],
-  [500, 'unavailable-backend', 'backend.failed'],
-])('status %i is an ApiError carrying the status, the raw body and the normalized error object', async (status, errorClass, code) => {
-  const result = await client().GET('/api/v1/status/{code}', { params: { path: { code: status } } });
+  [401, 'unauthenticated'],
+  [403, 'permission-denied'],
+  [404, 'not-found'],
+  [429, 'rate-limited'],
+  [500, 'internal'],
+])('status %i is an ApiError carrying an RFC 9457 problem', async (status, code) => {
+  const result = await client().GET('/api/v1/statuses/{code}', { params: { path: { code: status } } });
   const apiError = capture(() => unwrap(result));
   expect(apiError).toBeInstanceOf(ApiError);
   if (!apiError) return;
   expect(apiError.status).toBe(status);
-  expect(apiError.error).toMatchObject({ class: errorClass, code });
-  expect(apiError.error?.requestId).toMatch(/^req-/);
-  expect(apiError.message).toBe(apiError.error?.message);
-  expect(apiError.body).toMatchObject({ class: errorClass, code });
+  expect(apiError.problem).toMatchObject({ status, code, correlationId: expect.stringMatching(/^req-/) });
+  expect(apiError.message).toBe(apiError.problem?.detail);
+  expect(apiError.body).toMatchObject({ status, code });
+  expect(result.response.headers.get('content-type')).toBe('application/problem+json');
+  expect(result.response.headers.get('cache-control')).toBe('no-store');
 });
 
-test('409 stale version and 422 invalid carry their classes', async () => {
+test('409 conflict and 422 invalid use the declared problem response', async () => {
   const stale = await client().PUT('/api/v1/items/{id}', { params: { path: { id: 'a' } }, body: { name: 'x', version: 1 } });
   expect(stale.response.status).toBe(409);
-  expect(stale.error).toMatchObject({ class: 'stale-version', code: 'version.stale' });
-  expect(() => unwrap(stale)).toThrow('the item changed since it was read');
+  expect(stale.error).toMatchObject({ code: 'conflict', current_version: '3' });
+  expect(() => unwrap(stale)).toThrow('The item changed since it was read.');
+  expect(stale.response.headers.get('content-type')).toBe('application/problem+json');
 
   const ok = await client().PUT('/api/v1/items/{id}', { params: { path: { id: 'a' } }, body: { name: 'alpha2', version: 3 } });
   expect(unwrap(ok)).toMatchObject({ name: 'alpha2', version: 4 });
 
   const invalid = await client().POST('/api/v1/items', { body: { name: '' } });
   expect(invalid.response.status).toBe(422);
-  expect(invalid.error?.class).toBe('invalid');
+  expect(invalid.error).toMatchObject({ code: 'invalid-argument', status: 422 });
 });
 
-test('429 carries Retry-After into the ApiError; without the header there is no hint', async () => {
-  const limited = await client().GET('/api/v1/status/{code}', { params: { path: { code: 429 } } });
+test('429 carries Retry-After into the ApiError', async () => {
+  const limited = await client().GET('/api/v1/statuses/{code}', { params: { path: { code: 429 } } });
   expect(capture(() => unwrap(limited))).toMatchObject({ status: 429, retryAfterMs: 2000 });
-
-  stub.retryAfterSeconds = undefined;
-  const bare = await client().GET('/api/v1/status/{code}', { params: { path: { code: 429 } } });
-  expect(capture(() => unwrap(bare))).toMatchObject({ status: 429 });
-  expect(capture(() => unwrap(bare))?.retryAfterMs).toBeUndefined();
+  expect(limited.response.headers.get('retry-after')).toBe('2');
 });
 
 function capture(run: () => unknown): ApiError | undefined {
@@ -168,7 +174,7 @@ function capture(run: () => unknown): ApiError | undefined {
 }
 
 test('a non-JSON error body is kept as text and is not an api/v1 error object', async () => {
-  const result = await client().GET('/api/v1/html-error');
+  const result = await client({ fetch: async () => new Response('<html><body>Bad gateway</body></html>', { status: 502, headers: { 'content-type': 'text/html' } }) }).GET('/api/v1/items');
   const error = capture(() => unwrap(result));
   expect(error?.status).toBe(502);
   expect(error?.body).toBe('<html><body>Bad gateway</body></html>');
@@ -178,13 +184,13 @@ test('a non-JSON error body is kept as text and is not an api/v1 error object', 
 
 test('abort through an AbortSignal and the timeout option both cancel a slow request', async () => {
   const controller = new AbortController();
-  const aborted = client().GET('/api/v1/slow', { params: { query: { ms: 5000 } }, signal: controller.signal });
+  const aborted = client().GET('/api/v1/probes/slow', { params: { query: { ms: 5000 } }, signal: controller.signal });
   setTimeout(() => controller.abort(), 30);
   await expect(aborted).rejects.toMatchObject({ name: 'AbortError' });
 
   const started = Date.now();
   const slow = client({ timeoutMs: 50 });
-  await expect(slow.GET('/api/v1/slow', { params: { query: { ms: 5000 } } })).rejects.toMatchObject({ name: 'TimeoutError' });
+  await expect(slow.GET('/api/v1/probes/slow', { params: { query: { ms: 5000 } } })).rejects.toMatchObject({ name: 'TimeoutError' });
   expect(Date.now() - started).toBeLessThan(2000);
 
   const fast = await client({ timeoutMs: 2000 }).GET('/api/v1/items');
@@ -199,8 +205,8 @@ test('a custom fetch is used, and the cookie and Authorization echo shows what t
       seen.push(request.url);
       return fetch(new Request(request, { headers: new Headers([...request.headers, ['cookie', 'sid=1']]) }), init);
     },
-  }).GET('/api/v1/echo');
-  expect(seen).toEqual([`${stub.url}/api/v1/echo`]);
+  }).GET('/api/v1/probes/echo');
+  expect(seen).toEqual([`${stub.url}/api/v1/probes/echo`]);
   expect(echo).toMatchObject({ authorization: 'Bearer echo-token', cookie: 'sid=1' });
 });
 
@@ -242,13 +248,18 @@ test('parseRetryAfter reads delta seconds and HTTP dates and ignores garbage', (
   expect(parseRetryAfter('')).toBeUndefined();
 });
 
-test('a contract shaped failure from the server reaches ApiError with its correlation id and retry word', async () => {
-  stub.contractErrors = true;
-  const limited = await client().GET('/api/v1/status/{code}', { params: { path: { code: 429 } } });
-  const error = capture(() => unwrap(limited));
-  expect(error?.error).toMatchObject({ class: 'rate-limited', code: 'rate.limited', retry: { retryable: true, afterSeconds: 2 } });
-  expect(error?.error?.correlationId).toMatch(/^req-/);
-  expect(error?.retryable).toBe(true);
-  const missing = await client().GET('/api/v1/status/{code}', { params: { path: { code: 404 } } });
-  expect(capture(() => unwrap(missing))).toMatchObject({ retryable: false, error: { class: 'not-found' } });
+test('the list route applies the documented filter and order inputs and returns profile problems for invalid inputs', async () => {
+  stub.seedItems(5);
+  const filtered = await client().GET('/api/v1/items', { params: { query: { filter: 'name=item 2', order_by: 'name desc', page_size: 1 } } });
+  expect(filtered.data?.items.map((item) => item.id)).toEqual(['item-2']);
+  const ordered = await client().GET('/api/v1/items', { params: { query: { order_by: 'name desc', page_size: 1 } } });
+  expect(ordered.data?.items[0]?.id).toBe('item-4');
+
+  for (const query of [{ filter: 'unknown=value' }, { order_by: 'name sideways' }, { page_token: 'unknown' }, { page_size: -1 }]) {
+    const invalid = await client().GET('/api/v1/items', { params: { query } });
+    expect(invalid.response.status).toBe(400);
+    expect(invalid.response.headers.get('content-type')).toBe('application/problem+json');
+    expect(invalid.response.headers.get('cache-control')).toBe('no-store');
+    expect(invalid.error).toMatchObject({ status: 400, code: 'invalid-argument', correlation_id: expect.stringMatching(/^req-/) });
+  }
 });
