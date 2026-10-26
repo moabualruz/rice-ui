@@ -41,7 +41,10 @@ test('keyboard navigation ignores other keys and clamps at the first and last ro
 
 test('ArrowDown inside an editable child remains available to the editor', async () => {
   mockVirtualListDimensions('virtual-list');
-  const items = [{ id: 'row-0', label: 'Synthetic row 0' }, { id: 'row-1', label: 'Synthetic row 1' }];
+  const items = [
+    { id: 'row-0', label: 'Synthetic row 0' },
+    { id: 'row-1', label: 'Synthetic row 1' },
+  ];
   render(
     <div style={{ height: 360 }}>
       <VirtualList
@@ -64,18 +67,17 @@ test('ArrowDown inside an editable child remains available to the editor', async
 
 test('a child-prevented arrow key does not move list focus', async () => {
   mockVirtualListDimensions('virtual-list');
-  const items = [{ id: 'row-0', label: 'Synthetic row 0' }, { id: 'row-1', label: 'Synthetic row 1' }];
+  const items = [
+    { id: 'row-0', label: 'Synthetic row 0' },
+    { id: 'row-1', label: 'Synthetic row 1' },
+  ];
   render(
     <div style={{ height: 360 }}>
       <VirtualList
         items={items}
         accessibilityLabel="Synthetic inventory"
         getItemKey={(item) => item.id}
-        renderItem={(item) => (
-          <span tabIndex={0} onKeyDown={(event) => event.preventDefault()}>
-            {item.label}
-          </span>
-        )}
+        renderItem={(item) => <button type="button" onKeyDown={(event) => event.preventDefault()}>{item.label}</button>}
         testId="virtual-list"
         initialRect={{ width: 0, height: 360 }}
       />

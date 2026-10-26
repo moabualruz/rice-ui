@@ -1,7 +1,7 @@
 import { type InfiniteData, type QueryKey, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef } from 'react';
 import { ApiError } from './client.js';
-import { sessionBlocked, type Session } from './session.js';
+import { type Session, sessionBlocked } from './session.js';
 import { FIRST_RETRY_DELAY_MS, isRetryableLoadError, MAX_RETRY_DELAY_MS, useSessionSnapshot, withRetryHint } from './useLoad.js';
 
 export type CursorPage<T> = { items: T[]; next_page_token?: string | null };

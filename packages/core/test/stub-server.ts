@@ -235,9 +235,7 @@ export class StubServer {
   }
 
   private fail(req: IncomingMessage, res: ServerResponse, status: number, currentVersion?: number, problemCode?: string) {
-    const known = problemCode
-      ? problemRegistry.types.find(({ code }) => code === problemCode) ?? PROBLEM_BY_STATUS[500]
-      : PROBLEM_BY_STATUS[status] ?? PROBLEM_BY_STATUS[500];
+    const known = problemCode ? (problemRegistry.types.find(({ code }) => code === problemCode) ?? PROBLEM_BY_STATUS[500]) : (PROBLEM_BY_STATUS[status] ?? PROBLEM_BY_STATUS[500]);
     const id = `req-${++this.requestCounter}`;
     const instance = new URL(req.url ?? '/', this.url).pathname;
     const body: ProblemBody = {
@@ -291,7 +289,9 @@ export class StubServer {
       if (!clauses || !order) return this.fail(req, res, 400);
       const normalizedFilter = JSON.stringify(clauses);
       const normalizedOrder = JSON.stringify(order);
-      const principal = createHash('sha256').update(req.headers.authorization ?? 'anonymous').digest('hex');
+      const principal = createHash('sha256')
+        .update(req.headers.authorization ?? 'anonymous')
+        .digest('hex');
       let boundary: string | undefined;
       if (token) {
         const cursor = this.pageTokens.get(token);
@@ -309,7 +309,7 @@ export class StubServer {
         }
         boundary = cursor.boundary;
       }
-      let rows = [...this.items.values()].filter((row) => clauses.every((clause) => matchesFilter(row, clause)));
+      const rows = [...this.items.values()].filter((row) => clauses.every((clause) => matchesFilter(row, clause)));
       rows.sort((left, right) => compareByOrder(left, right, order));
       const boundaryIndex = boundary === undefined ? -1 : rows.findIndex((row) => row.id === boundary);
       if (boundary !== undefined && boundaryIndex < 0) return this.fail(req, res, 400, undefined, 'invalid-page-token');
@@ -518,11 +518,8 @@ function compareByOrder(left: StubItem, right: StubItem, order: OrderTerm[]): nu
   for (const { field, direction } of order) {
     const a = left[field];
     const b = right[field];
-    const compared = field === 'createdAt'
-      ? Date.parse(String(a)) - Date.parse(String(b))
-      : typeof a === 'number' && typeof b === 'number'
-        ? a - b
-        : compareStrings(String(a), String(b));
+    const compared =
+      field === 'createdAt' ? Date.parse(String(a)) - Date.parse(String(b)) : typeof a === 'number' && typeof b === 'number' ? a - b : compareStrings(String(a), String(b));
     if (compared !== 0) return direction === 'desc' ? -compared : compared;
   }
   return 0;

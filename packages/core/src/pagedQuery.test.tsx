@@ -219,7 +219,10 @@ test('a real client 403 remains visible after the session blocks and disables th
 
 test('retryable page errors honor retryAfterMs before retrying', async () => {
   vi.useFakeTimers();
-  const fetchPage = vi.fn<() => Promise<{ items: { id: string }[] }>>().mockRejectedValueOnce(new ApiError(503, undefined, 'temporarily unavailable', 2_000)).mockResolvedValueOnce({ items: [{ id: 'recovered' }] });
+  const fetchPage = vi
+    .fn<() => Promise<{ items: { id: string }[] }>>()
+    .mockRejectedValueOnce(new ApiError(503, undefined, 'temporarily unavailable', 2_000))
+    .mockResolvedValueOnce({ items: [{ id: 'recovered' }] });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const { result } = renderHook(
     () =>

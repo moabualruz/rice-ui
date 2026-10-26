@@ -414,7 +414,7 @@ test('the list route parses quoted AIP filter strings, comparisons, uppercase AN
     body: JSON.stringify({ name: 'quoted "name"' }),
   });
   expect(quotedEscape.status).toBe(201);
-  const escapedFilter = await client().GET('/api/v1/items', { params: { query: { filter: 'name = "quoted \\\"name\\\""' } } });
+  const escapedFilter = await client().GET('/api/v1/items', { params: { query: { filter: 'name = "quoted \\"name\\""' } } });
   expect(escapedFilter.data?.items.map((item) => item.name)).toEqual(['quoted "name"']);
 
   for (const filter of [
