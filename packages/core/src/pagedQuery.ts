@@ -202,7 +202,7 @@ export async function clearPagedQueries(queryClient: ReturnType<typeof useQueryC
   const queryKey = resource ? ['rice-page', resource] : ['rice-page'];
   await queryClient.cancelQueries({ queryKey });
   // Reset first so mounted observers drop their rows immediately; removal alone leaves them rendering stale data.
-  await queryClient.resetQueries({ queryKey, type: 'active', refetchType: 'none' }, { throwOnError: false, cancelRefetch: true }).catch(() => undefined);
+  queryClient.getQueryCache().findAll({ queryKey, type: 'active' }).forEach((query) => query.reset());
   queryClient.removeQueries({ queryKey, type: 'inactive' });
 }
 
