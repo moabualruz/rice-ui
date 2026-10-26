@@ -19,6 +19,16 @@ test('the native playground shows only the first API page until the person reque
   expect(screen.getByText('Paged query demo')).toBeOnTheScreen();
   expect(await screen.findByText('Loaded 50 rows from 1 retained pages')).toBeOnTheScreen();
   expect(screen.getByText('Synthetic inventory row 1, ready')).toBeOnTheScreen();
+  await waitFor(() => expect(queryClient.getQueryData(['paged-demo-poll', 'synthetic-user'])).toEqual(expect.any(Number)));
+  await waitFor(() => {
+    const activePageQuery = queryClient
+      .getQueryCache()
+      .findAll({ queryKey: ['rice-page', 'synthetic-inventory'] })
+      .find((query) => query.getObserversCount() > 0);
+    const pageData = activePageQuery?.state.data as { pages: { items: unknown[] }[] } | undefined;
+    expect(pageData?.pages).toHaveLength(1);
+    expect(pageData?.pages.flatMap((page) => page.items)).toHaveLength(50);
+  });
   expect(screen.queryByText('Synthetic inventory row 2, pending')).toBeNull();
   expect(screen.getByRole('button', { name: 'Load more' })).toBeOnTheScreen();
 });

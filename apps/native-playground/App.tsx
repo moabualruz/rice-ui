@@ -1,6 +1,6 @@
 import { Button, DataList, Dialog, LineChart, listColumnHelper, type ThemeMode, type ThemeName, ThemeProvider, useTheme } from '@moabualruz/rice-ui-native';
 import { StatusBar } from 'expo-status-bar';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,6 +15,9 @@ const LiveScreen = lazy(() => import('./LiveScreen').then((module) => ({ default
 const NavScreen = lazy(() => import('./NavScreen').then((module) => ({ default: module.NavScreen })));
 const PagedQueryScreen = lazy(() => import('./PagedQueryScreen').then((module) => ({ default: module.PagedQueryScreen })));
 const NativeScreenLoading = () => <Text accessibilityRole="progressbar">Loading screen</Text>;
+export function NativeScreenBoundary({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<NativeScreenLoading />}>{children}</Suspense>;
+}
 const Catalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.Catalog })));
 const FederationCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.FederationCatalog })));
 const GraphCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.GraphCatalog })));
@@ -209,7 +212,9 @@ function FamilyClientApp() {
               <FamilyClientScreen />
             </Suspense>
           ) : (
-            <FederationCatalog />
+            <NativeScreenBoundary>
+              <FederationCatalog />
+            </NativeScreenBoundary>
           )}
         </SafeAreaView>
       </ThemeProvider>

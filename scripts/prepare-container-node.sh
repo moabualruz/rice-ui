@@ -7,6 +7,7 @@ test -s "$NVM_DIR/nvm.sh"
 # shellcheck source=/dev/null
 source "$NVM_DIR/nvm.sh" --no-use
 nvm use 24.18.0
+export PATH="$NVM_BIN:$PATH"
 hash -r
 
 test "$NVM_BIN" = "$NVM_DIR/versions/node/v24.18.0/bin"

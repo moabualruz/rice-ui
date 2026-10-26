@@ -11,24 +11,15 @@ const allRows: InventoryRow[] = Array.from({ length: 2_000 }, (_, index) => ({
   label: `Synthetic inventory row ${index + 1}`,
   status: index % 3 === 0 ? 'ready' : 'pending',
 }));
-const pollRows = new Map<string, InventoryRow[]>();
 const pollCounts = new Map<string, number>();
 
-async function fetchPollSnapshot(principal: string) {
-  const count = pollCounts.get(principal) ?? 0;
-  pollCounts.set(principal, count + 1);
-  let rows = pollRows.get(principal) ?? allRows.map((row) => ({ ...row, label: `${principal} inventory row ${row.id.slice('inventory-'.length)}` }));
-  if (count > 0) {
-    rows = rows.map((row, index) => (index === 0 ? { ...row, label: `${row.label.replace(/ refreshed by poll \d+$/, '')} refreshed by poll ${count}` } : row));
-    pollRows.set(principal, rows);
-  } else if (!pollRows.has(principal)) {
-    pollRows.set(principal, rows);
-  }
-  return { revision: count, rows: [...rows] };
+async function fetchPollRevision(principal: string) {
+  const revision = pollCounts.get(principal) ?? 0;
+  pollCounts.set(principal, revision + 1);
+  return revision;
 }
 
 export function resetPagedQueryPoller() {
-  pollRows.clear();
   pollCounts.clear();
 }
 
@@ -43,24 +34,24 @@ function PagedQueryContent() {
   const theme = useTheme();
   const [principal, setPrincipal] = useState('synthetic-user');
   const [session, setSession] = useState(() => createDemoSession('synthetic-user'));
-  const [rows, setRows] = useState(allRows);
-  const rowsRef = useRef(rows);
+  const rowsRef = useRef(allRows);
+  const pollRevision = useRef({ principal: 'synthetic-user', revision: 0 });
   const nextId = useRef(2_001);
   const active = session.getSnapshot().state === 'authenticated';
   const poll = useQuery({
     queryKey: ['paged-demo-poll', principal],
-    queryFn: () => fetchPollSnapshot(principal),
+    queryFn: () => fetchPollRevision(principal),
     enabled: active,
     refetchInterval: 500,
   });
   const appliedPoll = useRef('');
   useEffect(() => {
-    if (!poll.data || poll.data.revision === 0) return;
-    const key = `${principal}:${poll.data.revision}`;
+    if (poll.data === undefined) return;
+    const key = `${principal}:${poll.data}`;
     if (appliedPoll.current === key) return;
     appliedPoll.current = key;
-    rowsRef.current = poll.data.rows;
-    setRows(poll.data.rows);
+    pollRevision.current = { principal, revision: poll.data };
+    if (poll.data === 0) return;
     void invalidatePagedQueries(queryClient, 'synthetic-inventory');
   }, [poll.data, principal]);
   const query = usePagedQuery({
@@ -79,15 +70,19 @@ function PagedQueryContent() {
       const filtered = filter ? rowsRef.current.filter((row) => row.status === filter.split('=')[1]) : rowsRef.current;
       const ordered = order_by === 'label desc' ? [...filtered].reverse() : filtered;
       const start = page_token ? Number(page_token) : 0;
-      const items = ordered.slice(start, start + page_size);
+      const items = ordered
+        .slice(start, start + page_size)
+        .map((row, index) =>
+          start === 0 && index === 0 && pollRevision.current.principal === principal && pollRevision.current.revision > 0
+            ? { ...row, label: `${row.label} refreshed by poll ${pollRevision.current.revision}` }
+            : row,
+        );
       const next = start + items.length;
       return { items, ...(next < ordered.length ? { next_page_token: String(next) } : {}) };
     },
   });
   const replaceRows = (next: InventoryRow[]) => {
     rowsRef.current = next;
-    pollRows.set(principal, next);
-    setRows(next);
     void invalidatePagedQueries(queryClient, 'synthetic-inventory');
   };
   const create = () => {
@@ -112,8 +107,6 @@ function PagedQueryContent() {
     const next = principal === 'synthetic-user' ? 'synthetic-user-2' : 'synthetic-user';
     const nextRows = allRows.map((row) => ({ ...row, label: `${next} inventory row ${row.id.slice('inventory-'.length)}` }));
     rowsRef.current = nextRows;
-    pollRows.set(next, nextRows);
-    setRows(nextRows);
     setPrincipal(next);
     setSession(createDemoSession(next));
   };

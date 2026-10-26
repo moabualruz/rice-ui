@@ -7,8 +7,8 @@ export type LazyRouteProps<P extends object> = {
   error: (error: Error, retry: () => void) => ReactNode;
 };
 
-type BoundaryProps = { children: ReactNode; fallback: LazyRouteProps<object>['error'] };
-type BoundaryState = { error?: Error };
+type BoundaryProps = { children: ReactNode; fallback: LazyRouteProps<object>['error']; routeIdentity: object };
+type BoundaryState = { error?: Error; routeIdentity?: object };
 type RouteCache = WeakMap<object, LazyExoticComponent<ComponentType<unknown>>>;
 
 const routeCache = new WeakMap<object, RouteCache>();
@@ -29,6 +29,10 @@ function lazyRoute<P extends object>(load: LazyRouteProps<P>['load'], attempt: o
 
 class RouteErrorBoundary extends Component<BoundaryProps, BoundaryState> {
   state: BoundaryState = {};
+
+  static getDerivedStateFromProps(props: BoundaryProps, state: BoundaryState): BoundaryState | null {
+    return props.routeIdentity === state.routeIdentity ? null : { error: undefined, routeIdentity: props.routeIdentity };
+  }
 
   static getDerivedStateFromError(error: Error): BoundaryState {
     return { error };
@@ -53,7 +57,7 @@ export function LazyRoute<P extends object>({ load, props, loading, error }: Laz
     setLoadAttempt({});
   };
   return (
-    <RouteErrorBoundary key={attempt} fallback={(cause) => error(cause, retry)}>
+    <RouteErrorBoundary key={attempt} routeIdentity={load} fallback={(cause) => error(cause, retry)}>
       <Suspense fallback={loading}>
         <LazyRouteContent load={load} props={props} attempt={loadAttempt} />
       </Suspense>

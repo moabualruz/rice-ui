@@ -32,6 +32,16 @@ afterEach(() => {
 test('the web demo reflects mutations, poll invalidation, revocation and session replacement', async () => {
   render(<PagedVirtualQueryDemo labels={labels} initialRect={{ width: 0, height: 360 }} />);
   expect(await screen.findByText('Synthetic asset 1')).toBeInTheDocument();
+  await waitFor(() => expect(pagedDemoQueryClient.getQueryData(['paged-demo-poll', 'storybook-user'])).toEqual(expect.any(Number)));
+  await waitFor(() => {
+    const activePageQuery = pagedDemoQueryClient
+      .getQueryCache()
+      .findAll({ queryKey: ['rice-page', 'storybook-assets'] })
+      .find((query) => query.getObserversCount() > 0);
+    const pageData = activePageQuery?.state.data as { pages: { items: unknown[] }[] } | undefined;
+    expect(pageData?.pages).toHaveLength(1);
+    expect(pageData?.pages.flatMap((page) => page.items)).toHaveLength(100);
+  });
 
   fireEvent.click(screen.getByRole('button', { name: labels.create }));
   expect(await screen.findByText('New synthetic asset 501')).toBeInTheDocument();

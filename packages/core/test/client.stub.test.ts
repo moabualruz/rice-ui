@@ -4,6 +4,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { parse } from 'yaml';
 
+import problemRegistry from '../../../contracts/rice-contracts/api-standard/v1/problems.json' with { type: 'json' };
 import { ApiError, createProductClient, parseApiErrorObject, parseRetryAfter, unwrap } from '../src/client';
 import type { paths } from './fixtures/items.paths';
 import { STUB_ROUTE_INVENTORY, type StubServer, startStub, VALID_TOKEN } from './stub-server';
@@ -28,6 +29,7 @@ type ContractSpec = {
 };
 const contract = parse(readFileSync(new URL('./fixtures/items.openapi.yaml', import.meta.url), 'utf8')) as ContractSpec;
 const schemaValidator = new Ajv2020({ allErrors: true, strict: false });
+const problemTypes = new Map(problemRegistry.types.map(({ code }) => [code, `${problemRegistry.baseType}${code}`]));
 
 function expectOpenApiBody(body: unknown, status: number, path: string, method: string): void {
   const responses = contract.paths[path]?.[method]?.responses;
@@ -91,7 +93,9 @@ test('every declared list problem response conforms to its OpenAPI schema', asyn
     stub.failNext('/api/v1/items', status);
     const response = await fetch(`${stub.url}/api/v1/items`);
     expect(response.status).toBe(status);
-    expectOpenApiBody(await response.json(), response.status, '/api/v1/items', 'get');
+    const problem = (await response.json()) as { type: string; code: string };
+    expectOpenApiBody(problem, response.status, '/api/v1/items', 'get');
+    expect(problem.type).toBe(problemTypes.get(problem.code));
   }
 });
 
@@ -137,6 +141,50 @@ test('the local list route uses bounded cursor pages with opaque continuation to
 
   const zero = await client().GET('/api/v1/items', { params: { query: { page_size: 0 } } });
   expect(zero.data?.items).toHaveLength(50);
+});
+
+test('the list route revalidates unchanged pages and changes validators after item mutations', async () => {
+  stub.seedItems(3);
+  const pagedUrl = `${stub.url}/api/v1/items?page_size=1`;
+  const page = await fetch(pagedUrl);
+  const pageEtag = page.headers.get('etag');
+  expect(pageEtag).toMatch(/^"[a-f0-9]{64}"$/);
+  const repeatedPage = await fetch(pagedUrl);
+  expect(repeatedPage.headers.get('etag')).toBe(pageEtag);
+  const unchangedPage = await fetch(pagedUrl, { headers: { 'if-none-match': pageEtag ?? '' } });
+  expect(unchangedPage.status).toBe(304);
+  expect(unchangedPage.headers.get('etag')).toBe(pageEtag);
+  expect(await unchangedPage.text()).toBe('');
+
+  const collectionUrl = `${stub.url}/api/v1/items`;
+  const beforeCreate = await fetch(collectionUrl);
+  const beforeCreateEtag = beforeCreate.headers.get('etag');
+  const create = await fetch(collectionUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'new item' }),
+  });
+  expect(create.status).toBe(201);
+  const afterCreate = await fetch(collectionUrl, { headers: { 'if-none-match': beforeCreateEtag ?? '' } });
+  expect(afterCreate.status).toBe(200);
+  expect(afterCreate.headers.get('etag')).not.toBe(beforeCreateEtag);
+  expect((await afterCreate.json()).items).toHaveLength(4);
+
+  const beforeUpdateEtag = afterCreate.headers.get('etag');
+  const update = await fetch(`${stub.url}/api/v1/items/item-0`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'renamed item', version: 1 }),
+  });
+  expect(update.status).toBe(200);
+  const afterUpdate = await fetch(collectionUrl, { headers: { 'if-none-match': beforeUpdateEtag ?? '' } });
+  expect(afterUpdate.status).toBe(200);
+  expect(afterUpdate.headers.get('etag')).not.toBe(beforeUpdateEtag);
+  expect((await afterUpdate.json()).items).toContainEqual(expect.objectContaining({ id: 'item-0', name: 'renamed item', version: 2 }));
+
+  const latestEtag = afterUpdate.headers.get('etag');
+  const unchangedCollection = await fetch(collectionUrl, { headers: { 'if-none-match': latestEtag ?? '' } });
+  expect(unchangedCollection.status).toBe(304);
 });
 
 test('Bearer from a synchronous and from an asynchronous getToken; none when the token is empty', async () => {

@@ -22,25 +22,15 @@ type PagedVirtualQueryLabels = {
   summary: (rowCount: number, pageCount: number) => string;
 };
 const inventory: Row[] = Array.from({ length: 500 }, (_, index) => ({ id: `asset-${index + 1}`, label: `Synthetic asset ${index + 1}` }));
-const pollRows = new Map<string, Row[]>();
 const pollCounts = new Map<string, number>();
 
-async function fetchPollSnapshot(principal: string) {
-  const count = pollCounts.get(principal) ?? 0;
-  pollCounts.set(principal, count + 1);
-  let rows =
-    pollRows.get(principal) ?? inventory.map((row) => ({ ...row, label: principal === 'storybook-user' ? row.label : `${principal} asset ${row.id.slice('asset-'.length)}` }));
-  if (count > 0) {
-    rows = rows.map((row, index) => (index === 0 ? { ...row, label: `${row.label.replace(/ refreshed by poll \d+$/, '')} refreshed by poll ${count}` } : row));
-    pollRows.set(principal, rows);
-  } else if (!pollRows.has(principal)) {
-    pollRows.set(principal, rows);
-  }
-  return { revision: count, rows: [...rows] };
+async function fetchPollRevision(principal: string) {
+  const revision = pollCounts.get(principal) ?? 0;
+  pollCounts.set(principal, revision + 1);
+  return revision;
 }
 
 export function resetPagedVirtualQueryPoller() {
-  pollRows.clear();
   pollCounts.clear();
 }
 export const pagedDemoQueryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -54,24 +44,24 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
   const [filter, setFilter] = useState('');
   const [principal, setPrincipal] = useState('storybook-user');
   const [session, setSession] = useState(() => createDemoSession('storybook-user'));
-  const [rows, setRows] = useState(inventory);
-  const rowsRef = useRef(rows);
+  const rowsRef = useRef(inventory);
+  const pollRevision = useRef({ principal: 'storybook-user', revision: 0 });
   const nextId = useRef(501);
   const active = session.getSnapshot().state === 'authenticated';
   const poll = useQuery({
     queryKey: ['paged-demo-poll', principal],
-    queryFn: () => fetchPollSnapshot(principal),
+    queryFn: () => fetchPollRevision(principal),
     enabled: active,
     refetchInterval: 500,
   });
   const appliedPoll = useRef('');
   useEffect(() => {
-    if (!poll.data || poll.data.revision === 0) return;
-    const key = `${principal}:${poll.data.revision}`;
+    if (poll.data === undefined) return;
+    const key = `${principal}:${poll.data}`;
     if (appliedPoll.current === key) return;
     appliedPoll.current = key;
-    rowsRef.current = poll.data.rows;
-    setRows(poll.data.rows);
+    pollRevision.current = { principal, revision: poll.data };
+    if (poll.data === 0) return;
     void invalidatePagedQueries(pagedDemoQueryClient, 'storybook-assets');
   }, [poll.data, principal]);
   const query = usePagedQuery({
@@ -89,15 +79,19 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
       const currentRows = rowsRef.current;
       const filtered = filter ? currentRows.filter((row) => row.label.toLowerCase().includes(filter.toLowerCase())) : currentRows;
       const start = page_token ? Number(page_token) : 0;
-      const items = filtered.slice(start, start + page_size);
+      const items = filtered
+        .slice(start, start + page_size)
+        .map((row, index) =>
+          start === 0 && index === 0 && pollRevision.current.principal === principal && pollRevision.current.revision > 0
+            ? { ...row, label: `${row.label} refreshed by poll ${pollRevision.current.revision}` }
+            : row,
+        );
       const next = start + items.length;
       return { items, ...(next < filtered.length ? { next_page_token: String(next) } : {}) };
     },
   });
   const replaceRows = (next: Row[]) => {
     rowsRef.current = next;
-    pollRows.set(principal, next);
-    setRows(next);
     void invalidatePagedQueries(pagedDemoQueryClient, 'storybook-assets');
   };
   const create = () => {
@@ -122,9 +116,7 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
     const next = principal === 'storybook-user' ? 'storybook-user-2' : 'storybook-user';
     const nextRows = inventory.map((row) => ({ ...row, label: `${next} asset ${row.id.slice('asset-'.length)}` }));
     rowsRef.current = nextRows;
-    pollRows.set(next, nextRows);
     pollCounts.set(next, 0);
-    setRows(nextRows);
     setPrincipal(next);
     setSession(createDemoSession(next));
   };
