@@ -4,7 +4,7 @@ import { ApiError } from './client.js';
 import { type Session, sessionBlocked } from './session.js';
 import { FIRST_RETRY_DELAY_MS, isRetryableLoadError, MAX_RETRY_DELAY_MS, useSessionSnapshot, withRetryHint } from './useLoad.js';
 
-export type CursorPage<T> = { items: T[]; next_page_token?: string | null };
+export type CursorPage<T> = { items: T[]; next_page_token: string };
 export type PageRequest = {
   page_size: number;
   page_token?: string;

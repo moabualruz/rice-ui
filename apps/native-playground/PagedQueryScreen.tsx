@@ -78,7 +78,7 @@ function PagedQueryContent() {
             : row,
         );
       const next = start + items.length;
-      return { items, ...(next < ordered.length ? { next_page_token: String(next) } : {}) };
+      return { items, next_page_token: next < ordered.length ? String(next) : '' };
     },
   });
   const replaceRows = (next: InventoryRow[]) => {

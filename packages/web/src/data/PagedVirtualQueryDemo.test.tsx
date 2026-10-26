@@ -29,6 +29,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+test('the web demo debounces filter changes before replacing the page results', async () => {
+  render(<PagedVirtualQueryDemo labels={labels} initialRect={{ width: 0, height: 360 }} />);
+  expect(await screen.findByText('Synthetic asset 1')).toBeInTheDocument();
+
+  fireEvent.change(screen.getByRole('textbox', { name: labels.filter }), { target: { value: 'No matching assets' } });
+  expect(screen.getByText('Synthetic asset 1')).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByText('Synthetic asset 1')).not.toBeInTheDocument());
+});
+
 test('the web demo reflects mutations, poll invalidation, revocation and session replacement', async () => {
   render(<PagedVirtualQueryDemo labels={labels} initialRect={{ width: 0, height: 360 }} />);
   expect(await screen.findByText('Synthetic asset 1')).toBeInTheDocument();

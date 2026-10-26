@@ -42,6 +42,7 @@ const createDemoSession = (principal: string) => {
 
 function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtualQueryLabels; initialRect?: { width: number; height: number } }) {
   const [filter, setFilter] = useState('');
+  const [debouncedFilter, setDebouncedFilter] = useState('');
   const [principal, setPrincipal] = useState('storybook-user');
   const [session, setSession] = useState(() => createDemoSession('storybook-user'));
   const rowsRef = useRef(inventory);
@@ -56,6 +57,10 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
   });
   const appliedPoll = useRef('');
   useEffect(() => {
+    const timeout = window.setTimeout(() => setDebouncedFilter(filter), 250);
+    return () => window.clearTimeout(timeout);
+  }, [filter]);
+  useEffect(() => {
     if (poll.data === undefined) return;
     const key = `${principal}:${poll.data}`;
     if (appliedPoll.current === key) return;
@@ -69,15 +74,15 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
     principal,
     scope: 'assets:read',
     resource: 'storybook-assets',
-    filter,
+    filter: debouncedFilter,
     pageSize: 100,
     retainedPages: 4,
     session,
     getItemId: (row: Row) => row.id,
-    fetchPage: async ({ page_size, page_token, signal }) => {
+    fetchPage: async ({ page_size, page_token, signal, filter: pageFilter }) => {
       if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
       const currentRows = rowsRef.current;
-      const filtered = filter ? currentRows.filter((row) => row.label.toLowerCase().includes(filter.toLowerCase())) : currentRows;
+      const filtered = pageFilter ? currentRows.filter((row) => row.label.toLowerCase().includes(pageFilter.toLowerCase())) : currentRows;
       const start = page_token ? Number(page_token) : 0;
       const items = filtered
         .slice(start, start + page_size)
@@ -87,7 +92,7 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
             : row,
         );
       const next = start + items.length;
-      return { items, ...(next < filtered.length ? { next_page_token: String(next) } : {}) };
+      return { items, next_page_token: next < filtered.length ? String(next) : '' };
     },
   });
   const replaceRows = (next: Row[]) => {

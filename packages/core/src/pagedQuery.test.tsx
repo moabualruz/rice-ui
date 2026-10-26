@@ -21,7 +21,7 @@ test('bounded page query loads on demand, deduplicates stable IDs and evicts old
         ],
         next_page_token: 'opaque-3',
       };
-    if (page_token === 'opaque-3') return { items: [{ id: 'd', value: 4 }] };
+    if (page_token === 'opaque-3') return { items: [{ id: 'd', value: 4 }], next_page_token: '' };
     return {
       items: [
         { id: 'a', value: 1 },
@@ -59,17 +59,18 @@ test('bounded page query loads on demand, deduplicates stable IDs and evicts old
   await waitFor(() => expect(result.current.items.map(({ id }) => id)).toEqual(['b', 'c', 'd']));
   expect(result.current.data?.pages).toHaveLength(2);
   expect(fetchPage.mock.calls[2][0]).toMatchObject({ page_token: 'opaque-3' });
+  expect(result.current.hasNextPage).toBe(false);
 });
 
 test('loading another page cannot cancel an active invalidation refresh', async () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  let refresh: ((page: { items: { id: string }[]; next_page_token?: string }) => void) | undefined;
+  let refresh: ((page: { items: { id: string }[]; next_page_token: string }) => void) | undefined;
   let calls = 0;
   const fetchPage = vi.fn(({ page_token }: { page_size: number; page_token?: string; signal: AbortSignal }) => {
     calls += 1;
     if (calls === 1) return Promise.resolve({ items: [{ id: 'old' }], next_page_token: 'cursor-next' });
-    if (!page_token) return new Promise<{ items: { id: string }[]; next_page_token?: string }>((resolve) => (refresh = resolve));
-    return Promise.resolve({ items: [{ id: 'next' }] });
+    if (!page_token) return new Promise<{ items: { id: string }[]; next_page_token: string }>((resolve) => (refresh = resolve));
+    return Promise.resolve({ items: [{ id: 'next' }], next_page_token: '' });
   });
   const { result } = renderHook(
     () =>
@@ -132,9 +133,9 @@ test('query identity changes cancel stale requests, reset the page chain and dro
   const fetchPage = vi.fn(({ signal }: { signal: AbortSignal }) => {
     if (!firstSignal) {
       firstSignal = signal;
-      return new Promise<{ items: { id: string }[] }>((_resolve, reject) => signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))));
+      return new Promise<{ items: { id: string }[]; next_page_token: string }>((_resolve, reject) => signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))));
     }
-    return Promise.resolve({ items: [{ id: 'new-scope' }] });
+    return Promise.resolve({ items: [{ id: 'new-scope' }], next_page_token: '' });
   });
   const { result, rerender } = renderHook(
     ({ scope }) =>
@@ -165,7 +166,7 @@ test('replacing an authenticated session with identical counters never reuses it
   });
   expect(first.getSnapshot()).toMatchObject({ epoch: second.getSnapshot().epoch, revision: second.getSnapshot().revision });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const fetchPage = vi.fn(async () => ({ items: [{ id: 'current-session' }] }));
+  const fetchPage = vi.fn(async () => ({ items: [{ id: 'current-session' }], next_page_token: '' }));
   const { result, rerender } = renderHook(
     ({ session }) =>
       usePagedQuery({
@@ -188,7 +189,7 @@ test('replacing an authenticated session with identical counters never reuses it
 
 test('a real client 403 remains visible after the session blocks and disables the new query key', async () => {
   interface Paths {
-    '/items': { get: { responses: { 200: { content: { 'application/json': { items: { id: string }[] } } } } } };
+    '/items': { get: { responses: { 200: { content: { 'application/json': { items: { id: string }[]; next_page_token: string } } } } } };
   }
   const session = createSession({ store: createMemoryTokenStore() });
   await session.authenticate('public-session-token');
@@ -204,7 +205,7 @@ test('a real client 403 remains visible after the session blocks and disables th
         scope: 'items:read',
         resource: 'items',
         session,
-        fetchPage: async ({ signal }) => unwrap<{ items: { id: string }[] }>(await client.GET('/items', { signal })),
+        fetchPage: async ({ signal }) => unwrap<{ items: { id: string }[]; next_page_token: string }>(await client.GET('/items', { signal })),
         getItemId: (item) => item.id,
       }),
     { wrapper: wrapperFor(queryClient) },
@@ -223,9 +224,9 @@ test('retryable page errors honor retryAfterMs before retrying', async () => {
   let unmount = () => {};
   try {
     const fetchPage = vi
-      .fn<() => Promise<{ items: { id: string }[] }>>()
+      .fn<() => Promise<{ items: { id: string }[]; next_page_token: string }>>()
       .mockRejectedValueOnce(new ApiError(503, undefined, 'temporarily unavailable', 2_000))
-      .mockResolvedValueOnce({ items: [{ id: 'recovered' }] });
+      .mockResolvedValueOnce({ items: [{ id: 'recovered' }], next_page_token: '' });
     const hook = renderHook(
       () =>
         usePagedQuery<{ id: string }>({
@@ -274,7 +275,7 @@ test('clearing pages after revocation hides rows from an already mounted query',
   let revoked = false;
   const fetchPage = vi.fn(async () => {
     if (revoked) throw new Error('revoked');
-    return { items: [{ id: 'secret-to-user' }] };
+    return { items: [{ id: 'secret-to-user' }], next_page_token: '' };
   });
   const { result } = renderHook(
     () =>
@@ -299,7 +300,7 @@ test('clearing pages after revocation hides rows from an already mounted query',
 test('changing one shared observer filter preserves the other observer for invalidation', async () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   let count = 0;
-  const fetchPage = vi.fn(async ({ filter }: { page_size: number; filter?: string; signal: AbortSignal }) => ({ items: [{ id: `${filter ?? 'all'}-${++count}` }] }));
+  const fetchPage = vi.fn(async ({ filter }: { page_size: number; filter?: string; signal: AbortSignal }) => ({ items: [{ id: `${filter ?? 'all'}-${++count}` }], next_page_token: '' }));
   const options = {
     origin: 'https://api.example.test',
     principal: 'user-1',
