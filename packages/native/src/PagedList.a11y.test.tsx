@@ -41,7 +41,7 @@ beforeEach(() => {
 
 test('bounds a large variable-height window and hides recycled rows outside the viewable range', async () => {
   const items = Array.from({ length: 10_000 }, (_, index) => ({ id: `asset-${index}`, height: index % 2 === 0 ? 36 : 80 }));
-  const view = render(
+  const view = await render(
     <PagedList
       items={items}
       accessibilityLabel="Inventory"
@@ -68,7 +68,7 @@ test('bounds a large variable-height window and hides recycled rows outside the 
   expect(row(5).props.importantForAccessibility).toBe('auto');
 
   mockWindowStart = 1_000;
-  view.rerender(
+  await view.rerender(
     <PagedList
       items={items}
       accessibilityLabel="Inventory"
