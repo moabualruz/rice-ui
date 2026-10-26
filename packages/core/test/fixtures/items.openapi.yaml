@@ -62,7 +62,7 @@ paths:
         '201':
           description: Created.
           headers:
-            Cache-Control: { schema: { type: string, const: no-store } }
+            Cache-Control: { schema: { type: string, const: 'private, no-cache, must-revalidate' } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Item' }
@@ -103,7 +103,10 @@ paths:
       x-rice-operation-class: probe
       x-rice-cache-class: no-store
       responses:
-        '204': { description: No content. }
+        '204':
+          description: No content.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
   /api/v1/sessions/current:
     get:
       operationId: getSecure
@@ -355,7 +358,14 @@ components:
           schema: { $ref: '#/components/schemas/Problem' }
     PermissionDenied: { $ref: '#/components/responses/Problem' }
     Internal: { $ref: '#/components/responses/Problem' }
-    Unavailable: { $ref: '#/components/responses/Problem' }
+    Unavailable:
+      description: The service is temporarily unavailable.
+      headers:
+        Retry-After: { schema: { type: string, minLength: 1 } }
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
     RateLimited:
       description: The caller is rate limited.
       headers:
