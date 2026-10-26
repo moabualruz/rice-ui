@@ -28,6 +28,7 @@ export type PagedQueryOptions<T> = {
 };
 
 const sessionIds = new WeakMap<Session, number>();
+const recoveredCursorErrors = new WeakSet<Error>();
 let nextSessionId = 0;
 const sessionIdentity = (session?: Session) => {
   if (!session) return 0;
@@ -43,6 +44,10 @@ export const boundedPageSize = (size = 50) => {
   if (!Number.isInteger(size) || size < 1) throw new RangeError('pageSize must be an integer from 1 to 200');
   return Math.min(size, 200);
 };
+
+function isInvalidPageToken(error: unknown): error is ApiError {
+  return error instanceof ApiError && (error.problem?.code === 'invalid-page-token' || error.error?.code === 'invalid-page-token');
+}
 
 function pagedQueryKey(
   input: Pick<PagedQueryOptions<unknown>, 'origin' | 'principal' | 'scope' | 'resource' | 'filter' | 'orderBy'> & {
@@ -122,10 +127,17 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
       }),
     getNextPageParam: (page) => page.next_page_token || undefined,
     maxPages: retainedPages,
+    placeholderData: () => undefined,
     enabled: !session || snapshot.state === 'authenticated',
     retry: (failureCount, error) => failureCount < 2 && isRetryableLoadError(error) && ![401, 403].includes((error as { status?: number }).status ?? 0),
     retryDelay: (failureCount, error) => withRetryHint(Math.min(FIRST_RETRY_DELAY_MS * 2 ** failureCount, MAX_RETRY_DELAY_MS), error),
   });
+  useEffect(() => {
+    const firstPageParam = query.data?.pageParams[0];
+    if (!isInvalidPageToken(query.error) || firstPageParam === undefined || recoveredCursorErrors.has(query.error)) return;
+    recoveredCursorErrors.add(query.error);
+    void queryClient.resetQueries({ queryKey, exact: true }, { cancelRefetch: true, throwOnError: false });
+  }, [queryClient, query.data?.pageParams, query.error, queryKey]);
   const failure = snapshot.failure;
   const sessionError = sessionBlocked(session) && failure ? new ApiError(failure.status, failure.body, failure.message ?? `request failed: ${failure.status}`) : undefined;
   const items = useMemo(() => {

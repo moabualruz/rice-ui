@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { keepPreviousData, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
@@ -159,6 +159,34 @@ test('query identity changes cancel stale requests, reset the page chain and dro
   await waitFor(() => expect(queryClient.getQueryCache().findAll({ queryKey: ['rice-page', 'items', 'https://api.example.test', 'user-1'] })).toHaveLength(1));
 });
 
+test('query identity changes never expose previous-data placeholders to a blocked session', async () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, placeholderData: keepPreviousData } } });
+  const blockedSession = createSession({ store: createMemoryTokenStore() });
+  await blockedSession.invalidate('revoked');
+  const fetchPage = vi.fn(async () => ({ items: [{ id: 'previous-principal' }], next_page_token: '' }));
+  const initialProps: { session?: ReturnType<typeof createSession> } = { session: undefined };
+  const { result, rerender } = renderHook(
+    ({ session }: { session?: ReturnType<typeof createSession> }) =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'items:read',
+        resource: 'items',
+        session,
+        fetchPage,
+        getItemId: (item) => item.id,
+      }),
+    { initialProps, wrapper: wrapperFor(queryClient) },
+  );
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'previous-principal' }]));
+
+  rerender({ session: blockedSession });
+
+  expect(result.current.items).toEqual([]);
+  expect(result.current.isPlaceholderData).toBe(false);
+  expect(fetchPage).toHaveBeenCalledOnce();
+});
+
 test('replacing an authenticated session with identical counters never reuses its pages', async () => {
   const first = createSession({ store: createMemoryTokenStore() });
   const second = createSession({ store: createMemoryTokenStore() });
@@ -297,6 +325,48 @@ test('invalidation restarts an evicted cursor chain from the first page', async 
   await waitFor(() => expect(result.current.items).toEqual([{ id: 'fresh-first' }]));
   expect(fetchPage).toHaveBeenCalledTimes(3);
   expect(fetchPage.mock.calls[2][0].page_token).toBeUndefined();
+});
+
+test('ordinary refetch restarts an evicted cursor chain after an invalid-page-token error', async () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  let revision = 0;
+  const invalidCursor = new ApiError(
+    400,
+    { type: 'https://example.test/problems/invalid-page-token', title: 'Invalid page token', status: 400, code: 'invalid-page-token' },
+    'invalid page token',
+  );
+  const fetchPage = vi.fn(({ page_token }: { page_size: number; page_token?: string; signal: AbortSignal }) => {
+    if (revision > 0 && page_token) return Promise.reject(invalidCursor);
+    if (page_token === 'cursor-next') return Promise.resolve({ items: [{ id: 'old-second' }], next_page_token: '' });
+    return Promise.resolve({ items: [{ id: revision === 0 ? 'old-first' : 'fresh-first' }], next_page_token: revision === 0 ? 'cursor-next' : '' });
+  });
+  const { result } = renderHook(
+    () =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'items:read',
+        resource: 'items',
+        fetchPage,
+        getItemId: (item) => item.id,
+        retainedPages: 1,
+      }),
+    { wrapper: wrapperFor(queryClient) },
+  );
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'old-first' }]));
+  await act(async () => {
+    await result.current.loadNextPage();
+  });
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'old-second' }]));
+
+  revision += 1;
+  await act(async () => {
+    await result.current.refetch();
+  });
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'fresh-first' }]));
+  expect(fetchPage).toHaveBeenCalledTimes(4);
+  expect(fetchPage.mock.calls[2][0].page_token).toBe('cursor-next');
+  expect(fetchPage.mock.calls[3][0].page_token).toBeUndefined();
 });
 
 test('invalidation marks resource pages stale and clearing removes them', async () => {

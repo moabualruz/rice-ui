@@ -69,6 +69,7 @@ test('stub JSON response bodies conform to the authoritative OpenAPI response sc
 
   const created = await client().POST('/api/v1/items', { body: { name: 'beta' } });
   expectOpenApiBody(created.data, created.response.status, '/api/v1/items', 'post');
+  expect(created.response.headers.get('cache-control')).toBe('private, no-cache, must-revalidate');
 
   const replaced = await client().PUT('/api/v1/items/{id}', { params: { path: { id: 'a' } }, body: { name: 'renamed', version: 3 } });
   expectOpenApiBody(replaced.data, replaced.response.status, '/api/v1/items/{id}', 'put');

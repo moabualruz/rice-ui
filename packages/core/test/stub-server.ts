@@ -356,7 +356,7 @@ export class StubServer {
       const item = { id: `n${this.items.size}`, name: parsed.name, version: 1, createdAt: new Date().toISOString() };
       this.items.set(item.id, item);
       this.collectionRevision += 1;
-      return this.json(req, res, 201, { id: item.id, name: item.name, version: item.version }, { 'cache-control': 'no-store' });
+      return this.json(req, res, 201, { id: item.id, name: item.name, version: item.version }, { 'cache-control': 'private, no-cache, must-revalidate' });
     }
     const put = /^\/api\/v1\/items\/([^/]+)$/.exec(path);
     if (put && method === 'PUT') {
