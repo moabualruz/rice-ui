@@ -12,6 +12,7 @@ const labels = {
   delete: 'Delete first asset',
   revoke: 'Revoke session',
   switchSession: 'Switch session',
+  polling: 'Polling assets every 500 ms',
   sessionState: (principal: string, state: string) => `${principal}: ${state}`,
   summary: (rowCount: number, pageCount: number) => `${rowCount} rows from ${pageCount} retained pages`,
 };
@@ -39,7 +40,7 @@ test('the web demo reflects mutations, poll invalidation, revocation and session
   fireEvent.click(screen.getByRole('button', { name: labels.delete }));
   await waitFor(() => expect(screen.queryByText('New synthetic asset 501 updated')).not.toBeInTheDocument());
 
-  expect(screen.getByText('Polling assets every 500 ms')).toBeInTheDocument();
+  expect(screen.getByText(labels.polling)).toBeInTheDocument();
   expect(await screen.findByText(/Synthetic asset 1 refreshed by poll \d+/, {}, { timeout: 3_000 })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: labels.revoke }));
   expect(await screen.findByText('storybook-user: revoked')).toBeInTheDocument();

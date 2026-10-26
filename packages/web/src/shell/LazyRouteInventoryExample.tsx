@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 type InventoryResponse = { items: { id: string; label: string }[] };
 
-export default function LazyRouteInventoryExample() {
+export default function LazyRouteInventoryExample({ title = 'Inventory route' }: { title?: string }) {
   const [items, setItems] = useState<InventoryResponse['items']>([]);
   const [error, setError] = useState<string>();
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function LazyRouteInventoryExample() {
   }, []);
   return (
     <main>
-      <h2>Inventory route</h2>
+      <h2>{title}</h2>
       {error ? <p role="alert">{error}</p> : null}
       <ul>
         {items.map((item) => (

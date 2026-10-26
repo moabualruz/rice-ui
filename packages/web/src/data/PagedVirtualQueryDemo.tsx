@@ -16,6 +16,7 @@ type PagedVirtualQueryLabels = {
   delete: string;
   revoke: string;
   switchSession: string;
+  polling: string;
   sessionState: (principal: string, state: string) => string;
   summary: (rowCount: number, pageCount: number) => string;
 };
@@ -26,7 +27,8 @@ const pollCounts = new Map<string, number>();
 async function fetchPollSnapshot(principal: string) {
   const count = pollCounts.get(principal) ?? 0;
   pollCounts.set(principal, count + 1);
-  let rows = pollRows.get(principal) ?? inventory.map((row) => ({ ...row, label: principal === 'storybook-user' ? row.label : `${principal} asset ${row.id.slice('asset-'.length)}` }));
+  let rows =
+    pollRows.get(principal) ?? inventory.map((row) => ({ ...row, label: principal === 'storybook-user' ? row.label : `${principal} asset ${row.id.slice('asset-'.length)}` }));
   if (count > 0) {
     rows = rows.map((row, index) => (index === 0 ? { ...row, label: `${row.label.replace(/ refreshed by poll \d+$/, '')} refreshed by poll ${count}` } : row));
     pollRows.set(principal, rows);
@@ -133,12 +135,22 @@ function PagedVirtualQueryContent({ labels, initialRect }: { labels: PagedVirtua
         </label>
         <span>{labels.summary(query.items.length, query.data?.pages.length ?? 0)}</span>
         <span>{labels.sessionState(principal, session.getSnapshot().state)}</span>
-        <span>Polling assets every 500 ms</span>
-        <button type="button" disabled={!active} onClick={create}>{labels.create}</button>
-        <button type="button" disabled={!active || query.items.length === 0} onClick={update}>{labels.update}</button>
-        <button type="button" disabled={!active || query.items.length === 0} onClick={remove}>{labels.delete}</button>
-        <button type="button" disabled={!active} onClick={() => void revoke()}>{labels.revoke}</button>
-        <button type="button" onClick={switchSession}>{labels.switchSession}</button>
+        <span>{labels.polling}</span>
+        <button type="button" disabled={!active} onClick={create}>
+          {labels.create}
+        </button>
+        <button type="button" disabled={!active || query.items.length === 0} onClick={update}>
+          {labels.update}
+        </button>
+        <button type="button" disabled={!active || query.items.length === 0} onClick={remove}>
+          {labels.delete}
+        </button>
+        <button type="button" disabled={!active} onClick={() => void revoke()}>
+          {labels.revoke}
+        </button>
+        <button type="button" onClick={switchSession}>
+          {labels.switchSession}
+        </button>
       </header>
       <VirtualList
         items={query.items}

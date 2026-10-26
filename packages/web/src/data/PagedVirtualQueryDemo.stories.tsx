@@ -14,6 +14,7 @@ const meta = {
       delete: 'Delete first asset',
       revoke: 'Revoke session',
       switchSession: 'Switch session',
+      polling: 'Polling assets every 500 ms',
       sessionState: (principal, state) => `${principal}: ${state}`,
       summary: (rowCount, pageCount) => `${rowCount} rows from ${pageCount} retained pages`,
     },
