@@ -5,6 +5,14 @@ import { mockVirtualListDimensions } from './VirtualList.test-utils';
 
 afterEach(() => vi.restoreAllMocks());
 
+test('the virtual list dimension mock preserves fallback DOM measurements', () => {
+  mockVirtualListDimensions('virtual-list');
+  const element = document.createElement('div');
+  expect(element.offsetHeight).toBe(0);
+  expect(element.clientHeight).toBe(0);
+  expect(element.getBoundingClientRect()).toMatchObject({ width: 0, height: 0 });
+});
+
 test('an empty list keeps its container keyboard focusable', () => {
   const items: { id: string; label: string }[] = [];
   render(<VirtualList items={items} accessibilityLabel="Empty inventory" getItemKey={(item) => item.id} renderItem={(item) => item.label} testId="virtual-list" />);

@@ -80,7 +80,7 @@ test('bounds a large variable-height window and hides recycled rows outside the 
     />,
   );
   await act(async () => mockReported.onViewableItemsChanged?.({ viewableItems: [{ index: 1_004 }, { index: 1_005 }, { index: 1_006 }] }));
-  expect(screen.getAllByTestId(/^paged-row-/)).toHaveLength(mockWindowSize);
+  expect(screen.getAllByTestId(/^paged-row-/, { includeHiddenElements: true })).toHaveLength(mockWindowSize);
   expect(screen.getByText('asset-1000')).toBeTruthy();
   expect(screen.queryByText('asset-0')).toBeNull();
   expect(row(1_000).props.accessibilityElementsHidden).toBe(true);
