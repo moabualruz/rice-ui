@@ -1,8 +1,34 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 
 import { LazyRoute } from './LazyRoute';
 
 const loadRoute = () => import('./LazyRouteExample');
+const loadInventoryRoute = () => import('./LazyRouteInventoryExample');
+
+function TwoRoutesDemo() {
+  const [route, setRoute] = useState<'activity' | 'inventory'>('activity');
+  const loading = <div role="status">Loading route</div>;
+  const error = (cause: Error, retry: () => void) => (
+    <div role="alert">
+      {cause.message}
+      <button type="button" onClick={retry}>Retry route</button>
+    </div>
+  );
+  return (
+    <div>
+      <nav aria-label="Lazy routes">
+        <button type="button" aria-pressed={route === 'activity'} onClick={() => setRoute('activity')}>Activity route</button>
+        <button type="button" aria-pressed={route === 'inventory'} onClick={() => setRoute('inventory')}>Inventory route</button>
+      </nav>
+      {route === 'activity' ? (
+        <LazyRoute load={loadRoute} props={{ title: 'Activity route' }} loading={loading} error={error} />
+      ) : (
+        <LazyRoute load={loadInventoryRoute} props={{}} loading={loading} error={error} />
+      )}
+    </div>
+  );
+}
 const pendingRoute = () => new Promise<typeof import('./LazyRouteExample')>(() => {});
 const failedRoute = () => new Promise<typeof import('./LazyRouteExample')>((_resolve, reject) => reject(new Error('Route unavailable')));
 const denseRows = Array.from({ length: 40 }, (_, i) => `Deferred route row ${i + 1}`);
@@ -67,3 +93,4 @@ export const Dense: Story = {
     }),
   },
 };
+export const TwoRoutes: Story = { render: () => <TwoRoutesDemo /> };

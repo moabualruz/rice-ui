@@ -1,0 +1,36 @@
+import { useEffect, useState } from 'react';
+
+type InventoryResponse = { items: { id: string; label: string }[] };
+
+export default function LazyRouteInventoryExample() {
+  const [items, setItems] = useState<InventoryResponse['items']>([]);
+  const [error, setError] = useState<string>();
+  useEffect(() => {
+    let active = true;
+    void fetch('/api/lazy-route-data')
+      .then((response) => {
+        if (!response.ok) throw new Error(`Inventory request failed: ${response.status}`);
+        return response.json() as Promise<InventoryResponse>;
+      })
+      .then((data) => {
+        if (active) setItems(data.items);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof Error ? cause.message : 'Inventory request failed');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  return (
+    <main>
+      <h2>Inventory route</h2>
+      {error ? <p role="alert">{error}</p> : null}
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>{item.label}</li>
+        ))}
+      </ul>
+    </main>
+  );
+}
