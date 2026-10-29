@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+for name in $(git rev-parse --local-env-vars); do unset "$name"; done
 
 if ! ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"; then
   printf '%s\n' 'pre-push: owning checkout unavailable; run workspace-doctor map' >&2
