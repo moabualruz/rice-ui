@@ -14,9 +14,9 @@
     "smoke": "maestro test -e APP_ID=com.example.riceproduct .maestro/home.yaml"
   },
   "dependencies": {
-    "@moabualruz/rice-ui-core": "1.0.2",
-    "@moabualruz/rice-ui-native": "1.0.2",
-    "@moabualruz/rice-ui-tokens": "1.0.2",
+    "@moabualruz/rice-ui-core": "1.0.3",
+    "@moabualruz/rice-ui-native": "1.0.3",
+    "@moabualruz/rice-ui-tokens": "1.0.3",
     "@react-native-community/slider": "5.2.0",
     "@shopify/flash-list": "2.0.2",
     "expo": "57.0.27",

@@ -62,7 +62,7 @@ test('bounded page query loads on demand, deduplicates stable IDs and evicts old
   expect(result.current.hasNextPage).toBe(false);
 });
 
-test('loading another page cannot cancel an active invalidation refresh', async () => {
+test('loadNextPage waits for an active refresh before loading the next page', async () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   let refresh: ((page: { items: { id: string }[]; next_page_token: string }) => void) | undefined;
   let calls = 0;
@@ -88,16 +88,20 @@ test('loading another page cannot cancel an active invalidation refresh', async 
 
   const invalidation = invalidatePagedQueries(queryClient, 'items');
   await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
+  let nextPage: Promise<unknown> | undefined;
   await act(async () => {
-    await result.current.loadNextPage();
+    nextPage = result.current.loadNextPage();
   });
   expect(fetchPage).toHaveBeenCalledTimes(2);
   expect(refresh).toBeDefined();
   await act(async () => {
     refresh?.({ items: [{ id: 'fresh' }], next_page_token: 'cursor-next' });
-    await invalidation;
+    await Promise.all([invalidation, nextPage]);
   });
-  await waitFor(() => expect(result.current.items).toEqual([{ id: 'fresh' }]));
+
+  await waitFor(() => expect(result.current.items).toEqual([{ id: 'fresh' }, { id: 'next' }]));
+  expect(fetchPage).toHaveBeenCalledTimes(3);
+  expect(fetchPage.mock.calls[2][0]).toMatchObject({ page_token: 'cursor-next' });
 });
 
 test('cursor requests include filter and ordering, retain bounded pages and do not retry auth errors', async () => {

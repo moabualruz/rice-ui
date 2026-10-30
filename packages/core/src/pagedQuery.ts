@@ -157,12 +157,18 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
       }
     return rows;
   }, [options.getItemId, query.data]);
-  const loadNextPage = () => {
-    if (!query.hasNextPage || query.isFetching || queryClient.isFetching({ queryKey, exact: true }) > 0 || nextPagePending.current) return Promise.resolve(undefined);
+  const loadNextPage = async () => {
+    if (!query.hasNextPage || nextPagePending.current) return undefined;
+    if (queryClient.isFetching({ queryKey, exact: true }) > 0 && query.isFetchingNextPage) return undefined;
     nextPagePending.current = true;
-    return query.fetchNextPage({ cancelRefetch: false }).finally(() => {
+    try {
+      if (queryClient.isFetching({ queryKey, exact: true }) > 0) await query.refetch({ cancelRefetch: false });
+      const data = queryClient.getQueryData<PagedQueryData<T>>(queryKey);
+      if (!data?.pages.at(-1)?.next_page_token) return undefined;
+      return await query.fetchNextPage({ cancelRefetch: false });
+    } finally {
       nextPagePending.current = false;
-    });
+    }
   };
   return {
     ...query,
