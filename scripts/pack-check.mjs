@@ -23,6 +23,12 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // The publish target is the operator's: the private npm-hosted registry comes from the environment (a repository variable in CI), never from a tracked file.
 const REGISTRY = process.env.RICE_UI_PUBLISH_REGISTRY ?? '';
 const PACKAGES = ['tokens', 'core', 'web', 'native'].map((d) => ({ dir: `packages/${d}`, name: `@moabualruz/rice-ui-${d}` }));
+const workspaceManifests = new Map(
+  PACKAGES.map(({ dir }) => {
+    const manifest = JSON.parse(readFileSync(join(repo, dir, 'package.json'), 'utf8'));
+    return [`${manifest.name}@${manifest.version}`, manifest];
+  }),
+);
 const flags = new Set(process.argv.slice(2));
 const failures = [];
 const fail = (message) => {
@@ -44,6 +50,123 @@ mkdirSync(out, { recursive: true });
 function run(command, args, options = {}) {
   const r = spawnSync(command, args, { cwd: repo, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options });
   return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+}
+
+function runtimeDependencyRefs(manifest, dependencyNode) {
+  const dependencies = manifest.dependencies ?? {};
+  const optionalDependencies = manifest.optionalDependencies ?? {};
+  const peerDependencies = manifest.peerDependencies ?? {};
+  const optionalPeers = new Set(
+    Object.entries(manifest.peerDependenciesMeta ?? {})
+      .filter(([, metadata]) => metadata.optional === true)
+      .map(([name]) => name),
+  );
+  const required = new Set([...Object.keys(dependencies), ...Object.keys(peerDependencies).filter((name) => !optionalPeers.has(name))]);
+  const allowed = new Set([...required, ...Object.keys(optionalDependencies), ...Object.keys(peerDependencies)]);
+  const refsByName = new Map();
+
+  for (const ref of dependencyNode.dependsOn ?? []) {
+    const names = [...allowed].filter((name) => ref.startsWith(`${name}@`));
+    if (names.length > 1) throw new Error(`dependency reference ${ref} matches multiple manifest entries`);
+    if (names.length === 1) {
+      const [name] = names;
+      if (refsByName.has(name)) throw new Error(`manifest dependency ${name} resolves to multiple package references`);
+      refsByName.set(name, ref);
+    }
+  }
+
+  for (const name of required) {
+    if (!refsByName.has(name)) throw new Error(`required runtime dependency ${name} has no resolved SBOM reference`);
+  }
+
+  return [...refsByName.values()];
+}
+
+function normalizeWorkspaceSbom(raw, manifest, version) {
+  if (raw.bomFormat !== 'CycloneDX' || !raw.specVersion || !Array.isArray(raw.components) || !Array.isArray(raw.dependencies)) {
+    throw new Error('npm sbom output is missing CycloneDX components or dependency edges');
+  }
+  if (manifest.version !== version) throw new Error(`workspace manifest version ${manifest.version} differs from packed version ${version}`);
+
+  const packageRef = `${manifest.name}@${version}`;
+  const rootRef = raw.metadata?.component?.['bom-ref'];
+  if (!rootRef) throw new Error('npm sbom output has no root component reference');
+
+  const componentsByRef = new Map();
+  for (const component of raw.components) {
+    const ref = component['bom-ref'];
+    if (typeof ref !== 'string' || componentsByRef.has(ref)) throw new Error(`SBOM component reference is missing or duplicated: ${ref ?? '(none)'}`);
+    componentsByRef.set(ref, component);
+  }
+
+  const dependencyNodesByRef = new Map();
+  for (const node of raw.dependencies) {
+    if (typeof node.ref !== 'string' || dependencyNodesByRef.has(node.ref)) throw new Error(`SBOM dependency reference is missing or duplicated: ${node.ref ?? '(none)'}`);
+    dependencyNodesByRef.set(node.ref, node);
+  }
+
+  const subject = componentsByRef.get(packageRef);
+  if (!subject || subject.version !== version) throw new Error(`SBOM has no component for ${packageRef}`);
+  const expectedPurl = `pkg:npm/%40${manifest.name.slice(1)}@${version}`;
+  if (subject.purl !== expectedPurl) throw new Error(`SBOM component PURL does not identify ${packageRef}`);
+  if (!dependencyNodesByRef.has(packageRef)) throw new Error(`SBOM dependency graph has no node for ${packageRef}`);
+
+  const reachable = new Set();
+  const normalizedEdges = new Map();
+  const pending = [packageRef];
+
+  while (pending.length > 0) {
+    const ref = pending.pop();
+    if (reachable.has(ref)) continue;
+    if (ref === rootRef && ref !== packageRef) throw new Error(`runtime dependency graph reaches root workspace ${rootRef}`);
+
+    const node = dependencyNodesByRef.get(ref);
+    if (!node) throw new Error(`runtime dependency ${ref} has no SBOM graph node`);
+    if (ref !== packageRef && !componentsByRef.has(ref)) throw new Error(`runtime dependency ${ref} has no SBOM component`);
+
+    const workspace = workspaceManifests.get(ref);
+    const edges = workspace ? runtimeDependencyRefs(workspace, node) : (node.dependsOn ?? []);
+    reachable.add(ref);
+    normalizedEdges.set(ref, edges);
+
+    for (const dependencyRef of edges) {
+      if (dependencyRef === rootRef) throw new Error(`runtime dependency ${ref} points to root workspace ${rootRef}`);
+      if (!componentsByRef.has(dependencyRef)) throw new Error(`runtime dependency ${dependencyRef} has no SBOM component`);
+      if (!dependencyNodesByRef.has(dependencyRef)) throw new Error(`runtime dependency ${dependencyRef} has no SBOM graph node`);
+      pending.push(dependencyRef);
+    }
+  }
+
+  const metadataSubject = { ...subject, name: manifest.name };
+  const components = raw.components
+    .filter((component) => component['bom-ref'] !== packageRef && reachable.has(component['bom-ref']))
+    .map((component) => {
+      const workspace = workspaceManifests.get(component['bom-ref']);
+      return workspace ? { ...component, name: workspace.name } : component;
+    });
+  const dependencies = [...reachable].map((ref) => ({ ref, dependsOn: normalizedEdges.get(ref) }));
+  const refs = new Set([metadataSubject['bom-ref'], ...components.map((component) => component['bom-ref'])]);
+
+  if (refs.size !== components.length + 1) throw new Error('normalized SBOM has duplicate component references');
+  for (const node of dependencies) {
+    if (!refs.has(node.ref)) throw new Error(`normalized SBOM graph root ${node.ref} has no component`);
+    for (const ref of node.dependsOn) {
+      if (!refs.has(ref)) throw new Error(`normalized SBOM edge ${node.ref} -> ${ref} has no component`);
+    }
+  }
+  if (dependencies.some((node) => node.ref === rootRef || node.dependsOn.includes(rootRef))) {
+    throw new Error(`normalized SBOM still references root workspace ${rootRef}`);
+  }
+
+  return {
+    document: {
+      ...raw,
+      metadata: { ...raw.metadata, component: metadataSubject },
+      components,
+      dependencies,
+    },
+    runtimeDependencyCount: reachable.size - 1,
+  };
 }
 
 // 1. pack
@@ -175,6 +298,13 @@ if (!flags.has('--skip-sbom')) {
   for (const p of PACKAGES) {
     const info = report.packages.find((x) => x.name === p.name);
     const sbom = run('npm', ['sbom', '--sbom-format', 'cyclonedx', '-w', p.dir]);
+    const basename = info.filename.replace(/\.tgz$/, '');
+    const rawSbomFile = join(out, `${basename}.sbom.raw.cdx.json`);
+    writeFileSync(rawSbomFile, sbom.stdout);
+    if (sbom.status !== 0) {
+      fail(`${p.name}: npm sbom exited ${sbom.status}`);
+      continue;
+    }
     let doc;
     try {
       doc = JSON.parse(sbom.stdout);
@@ -182,16 +312,27 @@ if (!flags.has('--skip-sbom')) {
       fail(`${p.name}: npm sbom did not print valid JSON (${e instanceof Error ? e.message : e}); exit ${sbom.status}`);
       continue;
     }
-    if (doc.bomFormat !== 'CycloneDX' || !doc.specVersion || !Array.isArray(doc.components)) fail(`${p.name}: the SBOM lacks CycloneDX markers`);
-    const sbomFile = join(out, `${info.filename.replace(/\.tgz$/, '')}.sbom.cdx.json`);
-    writeFileSync(sbomFile, `${JSON.stringify(doc, null, 2)}\n`);
+    let normalized;
+    try {
+      normalized = normalizeWorkspaceSbom(doc, workspaceManifests.get(`${p.name}@${info.version}`), info.version);
+    } catch (error) {
+      fail(`${p.name}: per-package SBOM validation failed: ${error instanceof Error ? error.message : error}`);
+      continue;
+    }
+    const sbomFile = join(out, `${basename}.sbom.cdx.json`);
+    writeFileSync(sbomFile, `${JSON.stringify(normalized.document, null, 2)}\n`);
     info.sbom = {
       file: sbomFile.slice(out.length + 1),
-      specVersion: doc.specVersion,
-      components: doc.components.length,
+      rawFile: rawSbomFile.slice(out.length + 1),
+      rawSha256: createHash('sha256').update(readFileSync(rawSbomFile)).digest('hex'),
+      subject: p.name,
+      version: info.version,
+      specVersion: normalized.document.specVersion,
+      components: normalized.document.components.length,
+      runtimeDependencyCount: normalized.runtimeDependencyCount,
       sha256: createHash('sha256').update(readFileSync(sbomFile)).digest('hex'),
     };
-    note(`sbom ${p.name}: CycloneDX ${doc.specVersion}, ${doc.components.length} components`);
+    note(`sbom ${p.name}@${info.version}: CycloneDX ${normalized.document.specVersion}, ${normalized.document.components.length} runtime components`);
   }
 }
 
