@@ -64,17 +64,7 @@ jobs:
 
       - name: Prepare Node 24
         shell: bash
-        run: |
-          set -euo pipefail
-          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-          test -s "$NVM_DIR/nvm.sh"
-          source "$NVM_DIR/nvm.sh"
-          nvm install 24.18.0
-          nvm use 24.18.0
-          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
-          printf 'NVM_DIR=%s\n' "$NVM_DIR" >> "$GITHUB_ENV"
-          node --version
-          npm --version
+        run: bash scripts/prepare-container-node.sh
 
       - name: Canonical install, contracts, build, typecheck, lint and coverage gate
         shell: bash
@@ -106,14 +96,7 @@ jobs:
         run: echo "CATALOG_T0=$(date +%s)" >> "$GITHUB_ENV"
       - name: Prepare Node 24 and install
         shell: bash
-        run: |
-          set -euo pipefail
-          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-          source "$NVM_DIR/nvm.sh"
-          nvm install 24.18.0
-          nvm use 24.18.0
-          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
-          npm ci
+        run: bash scripts/prepare-container-node.sh --install
       - name: Build the catalog
         shell: bash
         run: npm run build-storybook -w @moabualruz/rice-ui-web
@@ -167,14 +150,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Prepare Node 24 and install
         shell: bash
-        run: |
-          set -euo pipefail
-          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-          source "$NVM_DIR/nvm.sh"
-          nvm install 24.18.0
-          nvm use 24.18.0
-          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
-          npm ci
+        run: bash scripts/prepare-container-node.sh --install
       - name: Build the catalog
         shell: bash
         run: npm run build-storybook -w @moabualruz/rice-ui-web
@@ -209,9 +185,9 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
       options: --init --shm-size=1g
       volumes:
-        - ${{ vars.RICE_RUNNER_NVM_DIR }}:/opt/runner-nvm:ro
+        - /opt/mise/installs/node:/opt/runner-node:ro
     env:
-      NVM_DIR: /opt/runner-nvm
+      RICE_UI_MISE_NODE_ROOT: /opt/runner-node
     # Allow the 90-minute Playwright budget plus catalog build and dependency setup.
     timeout-minutes: 120
     strategy:
@@ -231,9 +207,9 @@ jobs:
           - { engine: webkit, shard: 5, total: 5 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Prepare and verify the preprovisioned NVM runtime
+      - name: Prepare and verify the preprovisioned mise runtime
         shell: bash
-        run: bash scripts/prepare-container-node.sh
+        run: bash scripts/prepare-container-node.sh --container
       - name: Configure isolated npm download cache
         id: npm-cache
         run: node scripts/npm-download-cache.mjs prepare
@@ -284,14 +260,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Prepare Node 24 and install
         shell: bash
-        run: |
-          set -euo pipefail
-          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-          source "$NVM_DIR/nvm.sh"
-          nvm install 24.18.0
-          nvm use 24.18.0
-          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
-          npm ci
+        run: bash scripts/prepare-container-node.sh --install
       - name: Build the catalog and the shell (binary only)
         shell: bash
         run: |
@@ -318,14 +287,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Prepare Node 24 and install
         shell: bash
-        run: |
-          set -euo pipefail
-          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-          source "$NVM_DIR/nvm.sh"
-          nvm install 24.18.0
-          nvm use 24.18.0
-          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
-          npm ci
+        run: bash scripts/prepare-container-node.sh --install
       - name: Host tools (read-only record)
         shell: bash
         run: |
@@ -384,11 +346,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-          source "$NVM_DIR/nvm.sh"
-          nvm install 24.18.0
-          nvm use 24.18.0
-          printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
+          bash scripts/prepare-container-node.sh
           printf '%s\n' "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - name: Canonical pack, SBOM and isolated consumer gate
         shell: bash
