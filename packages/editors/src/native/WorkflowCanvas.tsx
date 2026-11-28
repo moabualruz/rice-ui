@@ -160,6 +160,7 @@ export function WorkflowCanvas({
             onLongPress={view.mode === 'move' ? undefined : () => interaction.inspect(node.id)}
             style={{
               position: 'absolute',
+              // convention-ok: graph coordinates run left to right in every layout direction, like a map
               left: at.x,
               top: at.y,
               width: Math.max(48, box.width * view.viewport.zoom),

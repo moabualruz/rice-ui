@@ -283,9 +283,9 @@ export function WorkflowAuthoring({ editor, tools = defaultTools, onExport, dens
                   <>
                     <h3 {...stylex.props(a.minor)}>{words.join}</h3>
                     <PropertyFields {...fields} entity={`${model.modelId}:join`} value={companion} onChange={setCompanion} />
-                    {companionRoutes.map((route) => (
+                    {companionRoutes.map((route, index) => (
                       <Select
-                        key={route}
+                        key={companionRoutes.indexOf(route) === companionRoutes.lastIndexOf(route) ? route : `join/${index}/${route}`}
                         label={formatMessage(words.routeTarget, { route })}
                         items={nodeOptions}
                         selectedKey={companionTargets[route] ?? null}

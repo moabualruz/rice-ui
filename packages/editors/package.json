@@ -70,6 +70,7 @@
     "@moabualruz/rice-ui-tokens": "1.0.3",
     "@moabualruz/rice-ui-web": "1.0.3",
     "@react-native/jest-preset": "^0.86.3",
+    "@storybook/react-vite": "10.6.2",
     "@stylexjs/stylex": "0.19.1",
     "@stylexjs/unplugin": "0.19.1",
     "@testing-library/jest-dom": "^6.6.3",

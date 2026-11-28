@@ -21,7 +21,8 @@ test('the structural comparison names every node change and the model-wide flags
   const before = copy(workflowModel);
   expect(workflowDiffChanges(null, words)).toEqual([]);
   expect(workflowDiffChanges(workflowDiff(before, before), words)).toEqual([]);
-  const after = copy(workflowModel) as typeof before;
+  // biome-ignore lint/suspicious/noExplicitAny: the test edits the model shape freely to produce each kind of change
+  const after = copy(workflowModel) as any;
   after.nodes = after.nodes.filter((node: { id: string }) => node.id !== 'held');
   after.nodes.push({ id: 'extra', kind: 'end', disposition: 'failed' } as never);
   (after.nodes.find((node: { id: string }) => node.id === 'done') as { disposition: string }).disposition = 'escalated';

@@ -384,9 +384,9 @@ export function WorkflowAuthoring({
             {proposal ? (
               <>
                 <PropertyFields {...fields} value={proposal.node} onChange={(node) => interaction.proposal({ node })} />
-                {routesOf(proposal.node).map((required) => (
+                {routesOf(proposal.node).map((required, index, list) => (
                   <Select
-                    key={required}
+                    key={list.indexOf(required) === list.lastIndexOf(required) ? required : `draft/${index}/${required}`}
                     label={formatMessage(words.routeTarget, { route: required })}
                     items={options}
                     selectedKey={proposal.targets[required] ?? model.edges.find((edge) => edge.from === proposalId && routeKey(edge) === required)?.to ?? null}
@@ -397,9 +397,9 @@ export function WorkflowAuthoring({
                   <>
                     {heading(3, words.join)}
                     <PropertyFields {...fields} value={proposal.companion} onChange={(companion) => interaction.proposal({ companion })} />
-                    {routesOf(proposal.companion).map((required) => (
+                    {routesOf(proposal.companion).map((required, index, list) => (
                       <Select
-                        key={required}
+                        key={list.indexOf(required) === list.lastIndexOf(required) ? required : `join/${index}/${required}`}
                         label={formatMessage(words.routeTarget, { route: required })}
                         items={options}
                         selectedKey={proposal.companionTargets[required] ?? null}

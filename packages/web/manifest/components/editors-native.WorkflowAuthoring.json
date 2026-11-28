@@ -1,0 +1,44 @@
+{
+  "name": "WorkflowAuthoring",
+  "package": "@moabualruz/rice-ui-editors/native",
+  "kind": "component",
+  "symbols": ["WorkflowAuthoring"],
+  "summary": "Complete workflow model authoring on phone and tablet: canvas with pan, move and pinch, outline, inspector, recovery and results panes over the same WorkflowEditor as the web, with input retained across restarts.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is WorkflowAuthoring from @moabualruz/rice-ui-editors/web.",
+      "counterpart": "@moabualruz/rice-ui-editors/web:WorkflowAuthoring"
+    },
+    "native": { "status": "available" },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is WorkflowAuthoring from @moabualruz/rice-ui-editors/web.",
+      "counterpart": "@moabualruz/rice-ui-editors/web:WorkflowAuthoring"
+    }
+  },
+  "base": [
+    { "name": "react-native", "version": "0.86.3", "license": "MIT", "scope": "runtime" },
+    { "name": "react-native-svg", "version": "15.15.4", "license": "MIT", "scope": "runtime" },
+    { "name": "@moabualruz/rice-ui-native", "version": "1.0.3", "license": "Apache-2.0", "scope": "runtime" },
+    { "name": "@moabualruz/rice-flow-model", "version": "0.2.0", "license": "Apache-2.0", "scope": "runtime" }
+  ],
+  "accessibility": {
+    "role": "panes with headings; canvas nodes are buttons with a selected state and an Open inspector action",
+    "name": "Every word is a workflowAuthoring.* catalog key, replaceable through labels.",
+    "keyboard": [
+      "Touch: tap to select, long press to open the inspector (not in move mode)",
+      "Screen reader: the activate and Open inspector actions on each canvas node; the outline offers every edit without gestures",
+      "Android Back closes a gesture, then returns to the outline"
+    ],
+    "evidence": ["packages/editors/src/native/WorkflowAuthoring.test.tsx", "packages/editors/src/native/PropertyFields.test.tsx"],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": ["packages/editors/src/native/WorkflowAuthoring.test.tsx", "packages/editors/src/native/PropertyFields.test.tsx"],
+  "contract": {
+    "file": "packages/editors/src/contracts/WorkflowAuthoring.contract.ts",
+    "props": "WorkflowAuthoringProps",
+    "implementation": "packages/editors/src/native/WorkflowAuthoring.tsx"
+  }
+}
