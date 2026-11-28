@@ -38,7 +38,20 @@ export const f = stylex.create({
   reason: { display: 'block' },
   // Date segments: the group looks like an input, each segment is a spin button inside it.
   segments: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '1px', cursor: 'text' },
-  segment: { paddingInline: '2px', borderRadius: t.rSm, fontVariantNumeric: 'tabular-nums', outlineStyle: 'none' },
+  // A focusable segment is a pointer target of at least 24 by 24 CSS px (WCAG 2.5.8); a literal separator stays narrow.
+  segment: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: '24px',
+    minHeight: '24px',
+    paddingInline: '2px',
+    boxSizing: 'border-box',
+    borderRadius: t.rSm,
+    fontVariantNumeric: 'tabular-nums',
+    outlineStyle: 'none',
+  },
+  segmentLiteral: { minWidth: 0, paddingInline: 0 },
   segmentPlaceholder: { color: t.fg3 },
   segmentFocused: { backgroundColor: t.accent, color: t.accentFg },
   stack: { display: 'grid', gap: t.sp4, minWidth: 0 },

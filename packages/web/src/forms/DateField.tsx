@@ -14,8 +14,8 @@ import { f } from './styles';
 // stays in the segments; onChange receives a complete date, or "" when the field is cleared. The calendar picker and the
 // separate year, month and day boxes are the native renderer's; on web the segments are the keyboard entry.
 
-export const dateSegmentClass = ({ isPlaceholder, isFocused }: { isPlaceholder: boolean; isFocused: boolean }) =>
-  stylex.props(f.segment, isPlaceholder && f.segmentPlaceholder, isFocused && f.segmentFocused).className ?? '';
+export const dateSegmentClass = ({ type, isPlaceholder, isFocused }: { type: string; isPlaceholder: boolean; isFocused: boolean }) =>
+  stylex.props(f.segment, type === 'literal' && f.segmentLiteral, isPlaceholder && f.segmentPlaceholder, isFocused && f.segmentFocused).className ?? '';
 
 export function dateGroupClass(readOnly: boolean | undefined) {
   return ({ isFocusVisible, isInvalid, isDisabled }: { isFocusVisible: boolean; isInvalid: boolean; isDisabled: boolean }) =>
