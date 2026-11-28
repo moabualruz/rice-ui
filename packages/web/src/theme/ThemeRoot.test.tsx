@@ -43,7 +43,7 @@ test('theme, mode, density, direction and language switch at runtime', () => {
   for (const c of themeClasses(paletteThemes.atelier.light).filter((x) => !themeClasses(paletteThemes.terminal.dark).includes(x))) expect(classes(root()).has(c), c).toBe(false);
 });
 
-test('a brand theme of the same group replaces the rice theme (the last theme of a group wins)', () => {
+test('a brand theme replaces the rice theme of its group instead of stacking on it', () => {
   // A brand object as rice-tokens brand writes it; here the brand reuses rice themes so the test needs no fixture.
   const brand = { palette: { observatory: { dark: paletteThemes.terminal.light } }, density: { comfortable: densityThemes.compact }, scale: undefined };
   render(
