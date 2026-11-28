@@ -311,5 +311,15 @@ export function describeFreshness(input: FreshnessInput, labels: Partial<Freshne
   return { freshness, word, relative, absolute, iso: usable === undefined ? null : new Date(usable).toISOString(), label: parts.join(', ') };
 }
 
+export type {
+  ConflictReason,
+  ControlStatus,
+  ControlStatusKind,
+  ControlStatusLabels,
+  ControlStatusPresentation,
+  ControlStatusTone,
+  DeniedReason,
+} from './controlStatus.js';
+export { defaultControlStatusLabels, presentControlStatus } from './controlStatus.js';
 export type { Actor, AttributionLabels, EvidenceItem, EvidenceLabels, IntegrationLabels, StatusMatrixItem } from './status-views.js';
 export { defaultAttributionLabels, defaultEvidenceLabels, defaultIntegrationLabels, unreadReliance } from './status-views.js';
