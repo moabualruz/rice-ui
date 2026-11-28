@@ -26,9 +26,15 @@ export const catalogBudgets = catalogTimeouts();
 // Chromium aborts in-flight loads with ERR_NETWORK_CHANGED when the host's network interfaces change, which a shared CI
 // runner does whenever another job starts or stops a container; the story's module scripts then never run and the
 // render wait used to sit out its whole budget. A story setup that lost requests to a network change is reloaded, a
-// bounded number of times; any other failure is reported as before.
+// bounded number of times after a growing pause; any other failure is reported as before.
 export const NETWORK_CHANGED = 'ERR_NETWORK_CHANGED';
-export const STORY_SETUP_ATTEMPTS = 3;
+export const STORY_SETUP_ATTEMPTS = 6;
+
+// Network changes come in bursts (a container start adds and renames several interfaces), so a reload waits first:
+// 1, 2, 4, 8 and 16 seconds, 31 seconds in all, still far inside one render wait.
+export function storySetupDelay(attempt: number): number {
+  return 1_000 * 2 ** Math.max(0, attempt - 1);
+}
 
 export function retryStorySetup(failures: readonly { code: string }[], attempt: number, attempts = STORY_SETUP_ATTEMPTS): boolean {
   return attempt < attempts && failures.some((failure) => failure.code === NETWORK_CHANGED);
