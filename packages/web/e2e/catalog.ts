@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { type APIRequestContext, type Page, type Request, type Response, test } from '@playwright/test';
-import { catalogBudgets } from './timeouts';
+import { catalogBudgets, NETWORK_CHANGED, retryStorySetup } from './timeouts';
 
 // Shared helpers of the catalog gate. Stories are read from Storybook's index.json, never from a hand list, so
 // a new story is covered with no spec edit.
@@ -40,12 +40,14 @@ export async function openStory(page: Page, id: string, theme: string = THEMES[0
         return 'non-http-request';
       }
     };
+    let networkChanged: (() => void) | undefined;
     const requested = (request: Request) => pending.set(request, path(request.url()));
     const finished = (request: Request) => pending.delete(request);
     const failed = (request: Request) => {
       pending.delete(request);
       failures.push({ path: path(request.url()), code: request.failure()?.errorText.match(/(?:ERR|NS_ERROR)_[A-Z_]+/)?.[0] ?? 'request-failed' });
       if (failures.length > 8) failures.shift();
+      if (failures.at(-1)?.code === NETWORK_CHANGED) networkChanged?.();
     };
     const responded = (response: Response) => {
       if (response.status() >= 400) {
@@ -66,21 +68,42 @@ export async function openStory(page: Page, id: string, theme: string = THEMES[0
     let phase = 'navigation';
     let status: number | null = null;
     try {
-      const response = await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { waitUntil: 'domcontentloaded', timeout: catalogBudgets.wait });
-      status = response?.status() ?? null;
-      if (!response?.ok()) throw new Error(`Story ${id} failed with HTTP ${status ?? 'no-response'}`);
-      phase = 'story-rendered';
-      await page.waitForFunction(
-        ([story, th, m]) =>
-          document.documentElement.dataset.storyRendered === story &&
-          document.documentElement.dataset.theme === th &&
-          document.documentElement.dataset.mode === m &&
-          document.body.classList.contains('sb-show-main'),
-        [id, theme, mode],
-        { timeout: catalogBudgets.wait },
-      );
-      phase = 'fonts';
-      await page.waitForFunction(() => document.fonts.status === 'loaded', undefined, { timeout: catalogBudgets.wait });
+      for (let attempt = 1; ; attempt += 1) {
+        // A load that loses requests to a network change fails this attempt at once instead of waiting out the budget.
+        const lost = new Promise<never>((_, reject) => {
+          networkChanged = () => reject(new Error(`Story ${id}: ${NETWORK_CHANGED}`));
+        });
+        lost.catch(() => undefined);
+        try {
+          phase = 'navigation';
+          const response = await Promise.race([
+            page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { waitUntil: 'domcontentloaded', timeout: catalogBudgets.wait }),
+            lost,
+          ]);
+          status = response?.status() ?? null;
+          if (!response?.ok()) throw new Error(`Story ${id} failed with HTTP ${status ?? 'no-response'}`);
+          phase = 'story-rendered';
+          await Promise.race([
+            page.waitForFunction(
+              ([story, th, m]) =>
+                document.documentElement.dataset.storyRendered === story &&
+                document.documentElement.dataset.theme === th &&
+                document.documentElement.dataset.mode === m &&
+                document.body.classList.contains('sb-show-main'),
+              [id, theme, mode],
+              { timeout: catalogBudgets.wait },
+            ),
+            lost,
+          ]);
+          phase = 'fonts';
+          await Promise.race([page.waitForFunction(() => document.fonts.status === 'loaded', undefined, { timeout: catalogBudgets.wait }), lost]);
+          break;
+        } catch (error) {
+          if (!retryStorySetup(failures, attempt)) throw error;
+          console.error('STORY_SETUP_RETRY', JSON.stringify({ id, theme, mode, phase, attempt, failures }));
+          failures.length = 0;
+        }
+      }
     } catch (error) {
       const bodyClass = await page
         .locator('body')
