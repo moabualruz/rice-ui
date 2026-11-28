@@ -7,7 +7,8 @@
 // Source of truth: one metadata file per component in packages/web/manifest/components/, validated against
 // packages/web/manifest/components.schema.json (JSON Schema 2020-12). `check` fails when
 //   - an entry does not match the schema, or two entries claim the same symbol;
-//   - an exported value symbol of packages/web/src/index.ts or packages/native/src/index.ts has no entry, or
+//   - an exported value symbol of packages/web/src/index.ts, packages/native/src/index.ts or the editors web and native
+//     indexes (packages/editors/src/web/index.ts, src/native/index.ts) has no entry, or
 //     an entry names a symbol that is not exported (read with the TypeScript compiler API);
 //   - a story, test or evidence path does not exist, or a component has no test; a web component lacks a
 //     story file or storyConventions (the seven cases default, disabled, loading, empty, error, longText and
@@ -28,7 +29,16 @@ import ts from 'typescript';
 export const ALLOWED_LICENSES = ['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'OFL-1.1'];
 export const DEV_ONLY_LICENSES = ['MPL-2.0'];
 
-const PACKAGE_DIR = { '@moabualruz/rice-ui-web': 'packages/web', '@moabualruz/rice-ui-native': 'packages/native' };
+// The component-bearing packages: each one's index, the source prefix its renderers live under, its side (web or
+// native) and where its shared contracts come from. The editors package carries a web and a native renderer subpath
+// with their own contracts subpath, so an entry names the subpath as its package.
+const PACKAGES = {
+  '@moabualruz/rice-ui-web': { index: 'packages/web/src/index.ts', source: 'packages/web/src/', side: 'web', contracts: 'core' },
+  '@moabualruz/rice-ui-native': { index: 'packages/native/src/index.ts', source: 'packages/native/src/', side: 'native', contracts: 'core' },
+  '@moabualruz/rice-ui-editors/web': { index: 'packages/editors/src/web/index.ts', source: 'packages/editors/src/web/', side: 'web', contracts: 'editors' },
+  '@moabualruz/rice-ui-editors/native': { index: 'packages/editors/src/native/index.ts', source: 'packages/editors/src/native/', side: 'native', contracts: 'editors' },
+};
+export const sideOf = (pkg) => PACKAGES[pkg]?.side ?? 'native';
 const SCHEMA_PATH = 'packages/web/manifest/components.schema.json';
 const ENTRIES_DIR = 'packages/web/manifest/components';
 export const OUTPUT_PATH = 'packages/web/src/manifest/components.json';
@@ -95,7 +105,7 @@ export const STORY_CASES = ['default', 'disabled', 'loading', 'empty', 'error', 
 // A library can be installed under the workspace package that depends on it when the hoisted copy at the root is another
 // version (anser: React Native's tooling needs 1.x, @moabualruz/rice-ui-core pins 2.3.5). The packages are searched first,
 // so the manifest records the version the shipped package resolves, then the root.
-const WORKSPACES = ['packages/core', 'packages/web', 'packages/native', 'packages/tokens'];
+const WORKSPACES = ['packages/core', 'packages/web', 'packages/native', 'packages/tokens', 'packages/editors'];
 
 function installedPackage(root, name) {
   for (const base of [...WORKSPACES, '.']) {
@@ -113,6 +123,10 @@ function installedPackage(root, name) {
 export const CONTRACT_BASELINE_PATH = 'packages/web/manifest/contract-baseline.json';
 export const CONTRACTS_ENTRY = 'packages/core/src/contractsEntry.ts';
 export const CONTRACTS_SPECIFIER = '@moabualruz/rice-ui-core/contracts';
+const CONTRACT_SOURCES = {
+  core: { entry: CONTRACTS_ENTRY, specifier: CONTRACTS_SPECIFIER },
+  editors: { entry: 'packages/editors/src/contracts/index.ts', specifier: '@moabualruz/rice-ui-editors/contracts' },
+};
 
 const exported = (node) => node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
 const parse = (file) => ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
@@ -138,19 +152,19 @@ export function exportedNames(file) {
 
 // rendererProblems checks one renderer file: it imports the props type from the contracts subpath, and the exported
 // component `name` (a function declaration or an exported const arrow or function) annotates its first parameter with it.
-export function rendererProblems(file, name, props) {
+export function rendererProblems(file, name, props, specifier = CONTRACTS_SPECIFIER) {
   const source = parse(file);
   const problems = [];
   const imported = source.statements.some(
     (node) =>
       ts.isImportDeclaration(node) &&
       ts.isStringLiteral(node.moduleSpecifier) &&
-      node.moduleSpecifier.text === CONTRACTS_SPECIFIER &&
+      node.moduleSpecifier.text === specifier &&
       node.importClause?.namedBindings &&
       ts.isNamedImports(node.importClause.namedBindings) &&
       node.importClause.namedBindings.elements.some((element) => element.name.text === props && !element.propertyName),
   );
-  if (!imported) problems.push(`does not import ${props} from ${CONTRACTS_SPECIFIER}`);
+  if (!imported) problems.push(`does not import ${props} from ${specifier}`);
   let parameters;
   for (const node of source.statements) {
     if (ts.isFunctionDeclaration(node) && exported(node) && node.name?.text === name) parameters = node.parameters;
@@ -175,7 +189,7 @@ export function contractProblems(root, entries, baseline) {
   const fail = (file, message) => problems.push(`${file}: ${message}`);
   const byName = new Map();
   for (const item of entries) {
-    const side = item.entry.package === '@moabualruz/rice-ui-web' ? 'web' : 'native';
+    const side = sideOf(item.entry.package);
     byName.set(item.entry.name, { ...byName.get(item.entry.name), [side]: item });
   }
   const paired = [...byName].filter(([, sides]) => sides.web && sides.native);
@@ -196,16 +210,18 @@ export function contractProblems(root, entries, baseline) {
     else if (sides.web.entry.contract || sides.native.entry.contract) fail(CONTRACT_BASELINE_PATH, `${name} has a contract now; remove it from the baseline`);
   }
 
-  const entryNames = existsSync(join(root, CONTRACTS_ENTRY)) ? exportedNames(join(root, CONTRACTS_ENTRY)) : [];
   for (const { file, entry } of entries) {
     const contract = entry.contract;
     if (!contract) continue;
     if (!existsSync(join(root, contract.file))) fail(file, `contract file does not exist: ${contract.file}`);
     else if (!exportedNames(join(root, contract.file)).includes(contract.props)) fail(file, `${contract.file} does not export ${contract.props}`);
-    if (!entryNames.includes(contract.props)) fail(file, `${contract.props} is not exported through ${CONTRACTS_SPECIFIER} (${CONTRACTS_ENTRY})`);
-    if (!contract.implementation.startsWith(`${PACKAGE_DIR[entry.package]}/src/`)) fail(file, `contract implementation ${contract.implementation} is outside ${entry.package}`);
+    const owner = PACKAGES[entry.package];
+    const source = CONTRACT_SOURCES[owner?.contracts ?? 'core'];
+    const entryNames = existsSync(join(root, source.entry)) ? exportedNames(join(root, source.entry)) : [];
+    if (!entryNames.includes(contract.props)) fail(file, `${contract.props} is not exported through ${source.specifier} (${source.entry})`);
+    if (!owner || !contract.implementation.startsWith(owner.source)) fail(file, `contract implementation ${contract.implementation} is outside ${entry.package}`);
     else if (!existsSync(join(root, contract.implementation))) fail(file, `contract implementation does not exist: ${contract.implementation}`);
-    else for (const problem of rendererProblems(join(root, contract.implementation), entry.name, contract.props)) fail(contract.implementation, problem);
+    else for (const problem of rendererProblems(join(root, contract.implementation), entry.name, contract.props, source.specifier)) fail(contract.implementation, problem);
   }
   return problems;
 }
@@ -244,10 +260,12 @@ export function checkManifest(root, { exports = {}, committed, entries: given, l
     }
   }
 
-  for (const [pkg, dir] of Object.entries(PACKAGE_DIR)) {
-    const exported = exports[pkg] ?? exportedValues(join(root, dir, 'src/index.ts'));
+  for (const [pkg, { index }] of Object.entries(PACKAGES)) {
+    // The editors subpaths are optional in a tree that does not carry the editors package (the test fixtures).
+    if (!exports[pkg] && !existsSync(join(root, index))) continue;
+    const exported = exports[pkg] ?? exportedValues(join(root, index));
     const covered = new Set(entries.filter((e) => e.entry.package === pkg).flatMap((e) => e.entry.symbols));
-    for (const name of exported) if (!covered.has(name)) fail(`${dir}/src/index.ts`, `exported symbol ${name} has no manifest entry (add one under ${ENTRIES_DIR})`);
+    for (const name of exported) if (!covered.has(name)) fail(index, `exported symbol ${name} has no manifest entry (add one under ${ENTRIES_DIR})`);
     for (const name of covered) if (!exported.includes(name)) fail(`${pkg}`, `manifest names ${name}, which the package index does not export`);
   }
 
@@ -260,7 +278,7 @@ export function checkManifest(root, { exports = {}, committed, entries: given, l
       for (const path of paths) if (!existsSync(join(root, path))) fail(file, `${group} path does not exist: ${path}`);
     }
     if (entry.kind === 'component' && entry.tests.length === 0) fail(file, 'a component needs at least one test');
-    if (entry.kind === 'component' && entry.package === '@moabualruz/rice-ui-web') {
+    if (entry.kind === 'component' && sideOf(entry.package) === 'web') {
       if (entry.stories.length === 0) fail(file, 'a web component needs a story file');
       if (!entry.storyConventions) fail(file, 'a web component needs storyConventions (default, disabled, loading, empty, error, longText, dense)');
       else {
@@ -285,8 +303,8 @@ export function checkManifest(root, { exports = {}, committed, entries: given, l
         );
     }
 
-    const own = entry.package === '@moabualruz/rice-ui-web' ? ['web', 'tauri'] : ['native'];
-    const other = entry.package === '@moabualruz/rice-ui-web' ? ['native'] : ['web', 'tauri'];
+    const own = sideOf(entry.package) === 'web' ? ['web', 'tauri'] : ['native'];
+    const other = sideOf(entry.package) === 'web' ? ['native'] : ['web', 'tauri'];
     for (const platform of own) if (entry.platforms[platform].status !== 'available') fail(file, `${platform} must be available for an entry of ${entry.package}`);
     for (const platform of other) if (entry.platforms[platform].status === 'available') fail(file, `${platform} cannot be available for an entry of ${entry.package}`);
     for (const [platform, a] of Object.entries(entry.platforms)) {

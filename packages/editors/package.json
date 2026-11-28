@@ -1,7 +1,7 @@
 {
   "name": "@moabualruz/rice-ui-editors",
   "version": "1.0.3",
-  "description": "Rice authoring editors: headless workflow and decision editor controllers over the rice-flow canonical model.",
+  "description": "Rice authoring editors: headless workflow and decision editor controllers over the rice-flow canonical model, with web (React Aria and StyleX) and React Native renderers.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -15,11 +15,27 @@
     "node": ">=22.12.0"
   },
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/web/assets/stylex.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./contracts": {
+      "types": "./dist/contracts/index.d.ts",
+      "default": "./dist/contracts/index.js"
+    },
+    "./web": {
+      "types": "./dist/web/index.d.ts",
+      "default": "./dist/web/index.js"
+    },
+    "./web/stylex.css": "./dist/web/assets/stylex.css",
+    "./native": {
+      "types": "./dist/native/index.d.ts",
+      "react-native": "./dist/native/index.js",
+      "default": "./dist/native/index.js"
     }
   },
   "files": [
@@ -29,21 +45,86 @@
     "THIRD-PARTY-LICENSES.txt"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node ../../scripts/fix-dts-extensions.mjs dist",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.native.build.json && vite build && tsc -p tsconfig.web.build.json && node ../../scripts/fix-dts-extensions.mjs dist",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.native.json --noEmit",
+    "test": "vitest run && jest",
+    "test:coverage": "vitest run --coverage && jest --coverage",
     "prepublishOnly": "node ../../scripts/publish-guard.mjs",
     "prepack": "node ../../scripts/third-party-licenses.mjs .",
     "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
   },
   "peerDependencies": {
-    "@moabualruz/rice-flow-model": "0.2.0"
+    "@moabualruz/rice-flow-model": "0.2.0",
+    "@moabualruz/rice-ui-native": ">=1.0.3",
+    "@moabualruz/rice-ui-tokens": ">=1.0.3",
+    "@moabualruz/rice-ui-web": ">=1.0.3",
+    "@stylexjs/stylex": "0.19.1",
+    "@xyflow/react": "12.12.0",
+    "react": "^19.2.0",
+    "react-aria-components": "1.22.1",
+    "react-native": ">=0.86.0",
+    "react-native-svg": "*"
   },
   "devDependencies": {
+    "@moabualruz/rice-ui-native": "1.0.3",
+    "@moabualruz/rice-ui-tokens": "1.0.3",
+    "@moabualruz/rice-ui-web": "1.0.3",
+    "@react-native/jest-preset": "^0.86.3",
+    "@stylexjs/stylex": "0.19.1",
+    "@stylexjs/unplugin": "0.19.1",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/react-native": "^14.1.0",
+    "@testing-library/user-event": "^14.6.7",
+    "@types/jest": "^30.0.0",
     "@types/node": "^22.10.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-v8": "5.0.3",
+    "@xyflow/react": "12.12.0",
+    "expo": "^57.0.27",
+    "expo-modules-core": "57.0.21",
+    "jest": "^30.5.2",
+    "jest-expo": "^57.0.5",
+    "jsdom": "^25.0.1",
+    "react": "19.2.3",
+    "react-aria-components": "1.22.1",
+    "react-dom": "19.2.3",
+    "react-native": "^0.86.3",
+    "react-native-svg": "^15.15.4",
+    "test-renderer": "^1.3.0",
     "typescript": "^5.9.3",
+    "vite": "^8.3.3",
     "vitest": "5.0.3"
+  },
+  "dependencies": {
+    "@moabualruz/rice-ui-core": "1.0.3"
+  },
+  "peerDependenciesMeta": {
+    "@moabualruz/rice-ui-native": {
+      "optional": true
+    },
+    "@moabualruz/rice-ui-tokens": {
+      "optional": true
+    },
+    "@moabualruz/rice-ui-web": {
+      "optional": true
+    },
+    "@stylexjs/stylex": {
+      "optional": true
+    },
+    "@xyflow/react": {
+      "optional": true
+    },
+    "react-aria-components": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    },
+    "react-native-svg": {
+      "optional": true
+    }
   }
 }

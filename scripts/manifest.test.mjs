@@ -380,3 +380,43 @@ test('rendererProblems refuses a renderer that widens, renames or omits the cont
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('an editors subpath entry is checked as its side, against its own index and contracts subpath', () => {
+  const add = (entries) => {
+    const web = clone(named(entries, 'Pagination'));
+    Object.assign(web, { name: 'EditorProbe', symbols: ['EditorProbe'], package: '@moabualruz/rice-ui-editors/web' });
+    web.platforms.native = { status: 'unavailable', reason: 'a probe for the editors subpath' };
+    entries.push({ file: 'probe.json', entry: web });
+    return web;
+  };
+  const exports = { ...exportsOf, '@moabualruz/rice-ui-editors/web': ['EditorProbe'], '@moabualruz/rice-ui-editors/native': [] };
+  const problems = check(
+    (entries) => {
+      const web = add(entries);
+      web.platforms.native = { status: 'available' };
+      delete web.storyConventions;
+    },
+    { exports },
+  );
+  assert.ok(
+    problems.some((p) => p.includes('native cannot be available for an entry of @moabualruz/rice-ui-editors/web')),
+    problems.join('\n'),
+  );
+  assert.ok(
+    problems.some((p) => p.includes('a web component needs storyConventions')),
+    problems.join('\n'),
+  );
+  assert.ok(
+    problems.some((p) => p.includes('is not exported through @moabualruz/rice-ui-editors/contracts')),
+    problems.join('\n'),
+  );
+  assert.ok(
+    problems.some((p) => p.includes('is outside @moabualruz/rice-ui-editors/web')),
+    problems.join('\n'),
+  );
+  const unexported = check((entries) => add(entries), { exports: { ...exportsOf, '@moabualruz/rice-ui-editors/web': [] } });
+  assert.ok(
+    unexported.some((p) => p.includes('manifest names EditorProbe, which the package index does not export')),
+    unexported.join('\n'),
+  );
+});

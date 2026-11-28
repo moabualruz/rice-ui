@@ -12,7 +12,7 @@
     "components": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
   },
   "$defs": {
-    "package": { "enum": ["@moabualruz/rice-ui-web", "@moabualruz/rice-ui-native"] },
+    "package": { "enum": ["@moabualruz/rice-ui-web", "@moabualruz/rice-ui-native", "@moabualruz/rice-ui-editors/web", "@moabualruz/rice-ui-editors/native"] },
     "availability": {
       "type": "object",
       "additionalProperties": false,
