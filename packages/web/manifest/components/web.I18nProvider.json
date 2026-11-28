@@ -1,0 +1,59 @@
+{
+  "name": "I18nProvider",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "provider",
+  "symbols": [
+    "I18nProvider"
+  ],
+  "summary": "The kit i18n and RTL contract on the web: the product catalog over English defaults, the React Aria locale, and dir and lang on a display contents element so the logical styles mirror.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use I18nProvider from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:I18nProvider"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Not rendered as a control; sets lang and dir for the subtree.",
+    "keyboard": [
+      "React Aria reads the locale, so arrow key direction follows it"
+    ],
+    "evidence": [
+      "packages/web/src/i18n/I18nProvider.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/data/Pagination.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/i18n/I18nProvider.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/I18nProvider.contract.ts",
+    "props": "I18nProviderProps",
+    "implementation": "packages/web/src/i18n/I18nProvider.tsx"
+  }
+}

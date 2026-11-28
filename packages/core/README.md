@@ -186,6 +186,15 @@ of the events; Observe ticket OF-UI-2 keeps that fan-out and builds it on `subsc
 `Authorization: Bearer <key>` (`bearerOK`); whether `/api/watch` accepts it on a configured instance is for
 OF-UI-2 to confirm against a running server and record there.
 
+## Component contracts and i18n (`/contracts`, `/i18n`)
+
+`@moabualruz/rice-ui-core/contracts` holds the shared props type of each converted component (`PaginationProps`,
+`I18nProviderProps`) and its English copy defaults; the web and native renderers both take exactly that type
+(`docs/STANDARD.md`). `@moabualruz/rice-ui-core/i18n` is the kit i18n and RTL contract: typed message keys with English
+defaults, the headless `MessageProvider` that the platform `I18nProvider` components wrap, `useLabels`, `useMessages`,
+`useDirection`, `useI18n`, `directionOf` and `formatMessage` (`docs/i18n.md`). Both are headless: React context, no
+platform import and no JSX.
+
 ## Tests
 
 `npm test -w @moabualruz/rice-ui-core` builds `dist`, then runs vitest. `test/stub-server.ts` is a loopback

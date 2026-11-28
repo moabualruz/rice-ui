@@ -1,4 +1,5 @@
 import { defaultPaginationLabels, type PaginationProps } from '@moabualruz/rice-ui-core/contracts';
+import { useI18n, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { Text, View } from 'react-native';
 
 import { Button } from '../Button.tsx';
@@ -15,9 +16,11 @@ export { defaultPaginationLabels };
 
 export function Pagination({ window: page, onPrevious, onNext, isLoading, labels }: PaginationProps) {
   const t = useTheme();
-  const l = { ...defaultPaginationLabels, ...labels };
+  const l = useLabels('pagination', labels);
+  // Inside an I18nProvider the provider's direction mirrors the row; outside one the app default (I18nManager) applies.
+  const direction = useI18n().direction ?? 'inherit';
   return (
-    <View accessibilityLabel={l.name} testID="pagination" style={{ gap: t.sp4, paddingVertical: t.sp4 }}>
+    <View accessibilityLabel={l.name} testID="pagination" style={{ direction, gap: t.sp4, paddingVertical: t.sp4 }}>
       <Text role="status" accessibilityLiveRegion="polite" style={{ color: t.fg2, fontSize: t.fs2 }}>
         {page.text}
       </Text>
