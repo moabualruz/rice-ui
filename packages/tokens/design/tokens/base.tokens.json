@@ -1,0 +1,96 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "Rice scales shared by every theme, brand, mode and density. Copied from Rice Observe docs/design/od/unified/tokens.css (see docs/ORIGIN.md).",
+  "font-body": {
+    "$type": "fontFamily",
+    "$value": ["Inter Variable", "system-ui", "-apple-system", "Segoe UI", "Helvetica Neue", "Noto Sans", "Noto Sans Arabic", "Geeza Pro", "Tahoma", "sans-serif"]
+  },
+  "font-mono": {
+    "$type": "fontFamily",
+    "$value": ["JetBrains Mono Variable", "ui-monospace", "SF Mono", "Cascadia Mono", "Menlo", "Consolas", "monospace"]
+  },
+  "font-display": {
+    "$type": "fontFamily",
+    "$value": ["Avenir Next", "Segoe UI Variable Display", "Helvetica Neue", "system-ui", "sans-serif"]
+  },
+  "fs-0": {"$type": "dimension", "$value": {"value": 11, "unit": "px"}},
+  "fs-1": {"$type": "dimension", "$value": {"value": 12, "unit": "px"}},
+  "fs-2": {"$type": "dimension", "$value": {"value": 14, "unit": "px"}},
+  "fs-3": {"$type": "dimension", "$value": {"value": 17.5, "unit": "px"}},
+  "fs-4": {"$type": "dimension", "$value": {"value": 22, "unit": "px"}},
+  "fs-5": {"$type": "dimension", "$value": {"value": 27.5, "unit": "px"}},
+  "fs-6": {"$type": "dimension", "$value": {"value": 34, "unit": "px"}},
+  "lh-tight": {"$type": "number", "$value": 1.15},
+  "lh-snug": {"$type": "number", "$value": 1.35},
+  "lh-body": {"$type": "number", "$value": 1.55},
+  "fw-read": {"$type": "fontWeight", "$value": 400},
+  "fw-emph": {"$type": "fontWeight", "$value": 520},
+  "fw-announce": {"$type": "fontWeight", "$value": 620},
+  "track-caps": {"$type": "number", "$value": 0.08, "$extensions": {"dev.rice-ui": {"unit": "em"}}},
+  "track-display": {"$type": "number", "$value": -0.015, "$extensions": {"dev.rice-ui": {"unit": "em"}}},
+  "track-ui": {"$type": "number", "$value": 0.01, "$extensions": {"dev.rice-ui": {"unit": "em"}}},
+  "measure": {"$type": "number", "$value": 68, "$extensions": {"dev.rice-ui": {"unit": "ch"}}},
+  "sp-1": {"$type": "dimension", "$value": {"value": 2, "unit": "px"}},
+  "sp-2": {"$type": "dimension", "$value": {"value": 4, "unit": "px"}},
+  "sp-3": {"$type": "dimension", "$value": {"value": 6, "unit": "px"}},
+  "sp-4": {"$type": "dimension", "$value": {"value": 8, "unit": "px"}},
+  "sp-5": {"$type": "dimension", "$value": {"value": 12, "unit": "px"}},
+  "sp-6": {"$type": "dimension", "$value": {"value": 16, "unit": "px"}},
+  "sp-7": {"$type": "dimension", "$value": {"value": 20, "unit": "px"}},
+  "sp-8": {"$type": "dimension", "$value": {"value": 24, "unit": "px"}},
+  "sp-9": {"$type": "dimension", "$value": {"value": 32, "unit": "px"}},
+  "sp-10": {"$type": "dimension", "$value": {"value": 40, "unit": "px"}},
+  "sp-11": {"$type": "dimension", "$value": {"value": 56, "unit": "px"}},
+  "r-xs": {"$type": "dimension", "$value": {"value": 3, "unit": "px"}},
+  "r-sm": {"$type": "dimension", "$value": {"value": 5, "unit": "px"}},
+  "r-md": {"$type": "dimension", "$value": {"value": 7, "unit": "px"}},
+  "r-lg": {"$type": "dimension", "$value": {"value": 11, "unit": "px"}},
+  "r-xl": {"$type": "dimension", "$value": {"value": 15, "unit": "px"}},
+  "r-pill": {"$type": "dimension", "$value": {"value": 999, "unit": "px"}},
+  "ease-out": {"$type": "cubicBezier", "$value": [0.23, 1, 0.32, 1]},
+  "dur-fast": {"$type": "duration", "$value": {"value": 150, "unit": "ms"}},
+  "dur-base": {"$type": "duration", "$value": {"value": 200, "unit": "ms"}},
+  "dur-drawer": {"$type": "duration", "$value": {"value": 260, "unit": "ms"}},
+  "top-h": {"$type": "dimension", "$value": {"value": 52, "unit": "px"}},
+  "rail-w": {"$type": "dimension", "$value": {"value": 236, "unit": "px"}},
+  "drawer-w": {"$type": "dimension", "$value": {"value": 368, "unit": "px"}},
+  "font-arabic": {
+    "$type": "fontFamily",
+    "$description": "Arabic script fallback. The bundled fonts are latin only, so Arabic text falls through to these system faces; a brand overlay may put its own Arabic face first.",
+    "$value": ["Noto Sans Arabic", "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", "Tahoma", "sans-serif"]
+  },
+  "r-action": {"$type": "dimension", "$description": "Radius of buttons and other actions.", "$value": "{r-md}"},
+  "r-field": {"$type": "dimension", "$description": "Radius of text fields, selects and other inputs.", "$value": "{r-md}"},
+  "r-surface": {"$type": "dimension", "$description": "Radius of cards, panels, dialogs and sheets.", "$value": "{r-lg}"},
+  "r-bar": {"$type": "dimension", "$description": "Radius of floating bars such as a bottom navigation bar.", "$value": "{r-xl}"},
+  "z": {
+    "$type": "number",
+    "$description": "Stacking roles (z-index). Components take a role, never a literal.",
+    "base": {"$value": 0},
+    "raised": {"$description": "Floating controls over page content.", "$value": 10},
+    "sticky": {"$description": "Sticky headers and navigation.", "$value": 20},
+    "drawer": {"$description": "Side drawers and rails that slide over content.", "$value": 30},
+    "overlay": {"$description": "Modal dialogs, sheets and their scrim.", "$value": 50},
+    "toast": {"$description": "Toasts and live notices above overlays.", "$value": 70},
+    "inspect": {"$description": "Developer and inspection layers.", "$value": 100}
+  },
+  "density": {
+    "$type": "dimension",
+    "$description": "Source sizes per density; the density mode files select one column. A brand overlay changes a column here.",
+    "$extensions": {"dev.rice-ui": {"source": true}},
+    "comfortable": {
+      "$description": "Touch first: every control meets a 44 px target.",
+      "control-sm": {"$value": {"value": 36, "unit": "px"}},
+      "control-md": {"$value": {"value": 44, "unit": "px"}},
+      "control-lg": {"$value": {"value": 52, "unit": "px"}},
+      "target-min": {"$value": {"value": 44, "unit": "px"}}
+    },
+    "compact": {
+      "$description": "Pointer first and dense (the Rice Observe look): the WCAG 2.2 AA 24 px target floor.",
+      "control-sm": {"$value": {"value": 28, "unit": "px"}},
+      "control-md": {"$value": {"value": 34, "unit": "px"}},
+      "control-lg": {"$value": {"value": 40, "unit": "px"}},
+      "target-min": {"$value": {"value": 24, "unit": "px"}}
+    }
+  }
+}

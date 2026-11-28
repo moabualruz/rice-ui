@@ -2,22 +2,26 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-import { FONT_FILES, FONTS_DIR, OUT_CSS, SOURCE } from '../scripts/gen-tokens.mjs';
+import { BASE_CSS, DESIGN, FONT_FILES, FONTS_DIR, OUT_CSS, RESOLVER } from '../scripts/gen-tokens.ts';
 import { TONES, toneGlyph } from './tones';
 import { scales } from './values';
 
-const source = readFileSync(SOURCE, 'utf8');
+const source = readFileSync(BASE_CSS, 'utf8');
 const themesCss = readFileSync(OUT_CSS, 'utf8');
-const mediaBlock = (css: string, query: string) => new RegExp(`@media \\(${query}\\) \\{[\\s\\S]*?\\n\\}`).exec(css)?.[0] ?? '';
+const [unlayered, layered] = themesCss.split('@layer ro-base {');
+// mediaBlock is the first @media block for the query, up to its closing brace at column 0 (or two spaces inside the layer).
+const mediaBlock = (css: string, query: string) => new RegExp(`@media \\(${query}\\) \\{[\\s\\S]*?\\n {0,2}\\}`).exec(css)?.[0] ?? '';
 
 describe('reduced motion', () => {
-  test('the shipped CSS resolves the motion tokens to zero under prefers-reduced-motion', () => {
-    const block = mediaBlock(themesCss, 'prefers-reduced-motion: reduce');
-    expect(block).toMatch(/--dur-fast: 0ms/);
-    expect(block).toMatch(/--dur-base: 0ms/);
-    expect(block).toMatch(/--dur-drawer: 0ms/);
-    expect(block).toMatch(/transition-duration: 0ms !important/);
-    expect(block).toMatch(/animation-duration: 0ms !important/);
+  test('the unlayered token block zeroes every duration token, also on re-themed subtrees, and the base layer stops transitions', () => {
+    const vars = mediaBlock(unlayered, 'prefers-reduced-motion: reduce');
+    expect(vars).toMatch(/:root, \[data-rice-theme\] \{/);
+    expect(vars).toMatch(/--dur-fast: 0ms/);
+    expect(vars).toMatch(/--dur-base: 0ms/);
+    expect(vars).toMatch(/--dur-drawer: 0ms/);
+    const rules = mediaBlock(layered, 'prefers-reduced-motion: reduce');
+    expect(rules).toMatch(/transition-duration: 0ms !important/);
+    expect(rules).toMatch(/animation-duration: 0ms !important/);
   });
 
   test('the motion scales outside the media query stay non-zero (the zeroing is conditional)', () => {
@@ -28,20 +32,27 @@ describe('reduced motion', () => {
 });
 
 describe('forced colors', () => {
-  const block = mediaBlock(themesCss, 'forced-colors: active');
+  const vars = mediaBlock(unlayered, 'forced-colors: active');
+  const rules = mediaBlock(layered, 'forced-colors: active');
   test('the shipped CSS maps the focus ring, borders and status marks to system colors', () => {
-    expect(block).not.toBe('');
-    expect(block).toMatch(/--focus: Highlight/);
-    expect(block).toMatch(/--focus-ring: Highlight/);
-    expect(block).toMatch(/--border: CanvasText/);
-    expect(block).toMatch(/--border-strong: CanvasText/);
-    expect(block).toMatch(/--(success|danger|warn|info): CanvasText/);
-    expect(block).toMatch(/\[data-tone\]/);
-    expect(block).toMatch(/:focus-visible[^{]*\{[^}]*outline: 2px solid Highlight !important/);
+    expect(vars).toMatch(/:root, \[data-rice-theme\] \{/);
+    expect(vars).toMatch(/--focus: Highlight/);
+    expect(vars).toMatch(/--focus-ring: Highlight/);
+    expect(vars).toMatch(/--border: CanvasText/);
+    expect(vars).toMatch(/--border-strong: CanvasText/);
+    expect(vars).toMatch(/--(success|danger|warn|info): CanvasText/);
+    expect(rules).toMatch(/\[data-tone\]/);
+    expect(rules).toMatch(/:focus-visible[^{]*\{[^}]*outline: 2px solid Highlight !important/);
   });
 
-  test('the block lives in the one token source, not only in the generated file', () => {
-    expect(mediaBlock(source, 'forced-colors: active')).toBe(block);
+  test('the system colors live in the token source (the forced-colors mode file), and the element rules in base.css', () => {
+    const forced = JSON.parse(readFileSync(join(DESIGN, 'tokens/mode/forced-colors.tokens.json'), 'utf8'));
+    const declared = [...vars.matchAll(/--([a-z0-9-]+): ([A-Za-z]+);/g)].map((d) => [d[1], d[2]]);
+    expect(declared.length).toBeGreaterThan(15);
+    for (const [name, system] of declared) expect(forced[name].$extensions['dev.rice-ui'].system, name).toBe(system);
+    expect(mediaBlock(source, 'forced-colors: active')).toBe(rules);
+    const resolver = JSON.parse(readFileSync(RESOLVER, 'utf8'));
+    expect(resolver.modifiers.mode.contexts['forced-colors']).toEqual([{ $ref: 'tokens/mode/dark.tokens.json' }, { $ref: 'tokens/mode/forced-colors.tokens.json' }]);
   });
 });
 
