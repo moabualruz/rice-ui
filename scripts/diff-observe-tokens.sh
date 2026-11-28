@@ -35,8 +35,9 @@ trap 'rm -rf "$tmp"' EXIT
 # (the shell part is not tokens). The media queries after it are rice-ui only.
 flatten() {
   # POSIX tools only (this runs on macOS and Linux): cut at the SHELL marker, join lines, drop comments, one
-  # rule per line, then emit one line per custom property declaration.
-  sed -E -e '/^\/\* =+ SHELL/,$d' "$1" |
+  # rule per line, then emit one line per custom property declaration. The generated themes.css opens the ro-base
+  # layer before its first rule; that line is dropped so the first selector reads as in Observe.
+  sed -E -e '/^\/\* =+ SHELL/,$d' -e '/^@layer ro-base \{$/d' "$1" |
     tr '\n' ' ' |
     sed -E -e 's#/\*[^*]*\*+([^/*][^*]*\*+)*/##g' -e 's#\}#}\
 #g' |
