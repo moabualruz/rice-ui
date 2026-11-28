@@ -195,6 +195,14 @@ defaults, the headless `MessageProvider` that the platform `I18nProvider` compon
 `useDirection`, `useI18n`, `directionOf` and `formatMessage` (`docs/i18n.md`). Both are headless: React context, no
 platform import and no JSX.
 
+## Field models (`/fields`)
+
+`@moabualruz/rice-ui-core/fields` holds the headless models behind the value fields (`docs/forms.md`): local dates
+(`isLocalDate`, `parseDateParts`, picker transport fixed to UTC noon), zoned date-time with an explicit transition choice
+(`resolveDateTime`, `committedDateTime`, on `@internationalized/date`), exact money over bigint (`parseMoneyInput`,
+`moneyToMinorUnits`, `minorUnitsToMoney`, `formatMoney`), text commit normalizers and `useTextCommit`, the commit hook both
+TextField renderers share. Parsers return stable codes; the components turn them into words.
+
 ## Tests
 
 `npm test -w @moabualruz/rice-ui-core` builds `dist`, then runs vitest. `test/stub-server.ts` is a loopback

@@ -3,7 +3,7 @@ import type { DateTimeFieldProps } from '@moabualruz/rice-ui-core/contracts';
 import { committedDateTime, type DateTimeDraft, resolveDateTime } from '@moabualruz/rice-ui-core/fields';
 import { formatMessage, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import * as stylex from '@stylexjs/stylex';
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import { DateField as AriaDateField, DateInput, DateSegment } from 'react-aria-components';
 
 import { ActionButton } from '../aria/ActionButton';
@@ -30,6 +30,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
 export function DateTimeField(props: DateTimeFieldProps) {
   const field = useLabels('field', props.labels);
   const l = useLabels('dateTimeField', props.labels);
+  const words = { id: useId(), description: props.description, reason: props.isReadOnly ? props.readOnlyReason : undefined };
   const draft = useRef(props.value);
   draft.current = props.value;
   const locked = props.isReadOnly || props.isDisabled;
@@ -54,6 +55,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
         isDisabled={props.isDisabled}
         isRequired={props.isRequired}
         validationBehavior="aria"
+        aria-describedby={words.description || words.reason ? words.id : undefined}
         onFocusChange={(focused) => {
           if (!focused && !locked) {
             const value = committedDateTime(resolveDateTime(draft.current));
@@ -80,7 +82,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
         <DateInput data-testid={props.testID ? `${props.testID}-wall` : undefined} className={dateGroupClass(props.isReadOnly)}>
           {(segment) => <DateSegment segment={segment} className={dateSegmentClass} />}
         </DateInput>
-        <Words description={props.description} reason={props.isReadOnly ? props.readOnlyReason : undefined} />
+        <Words {...words} />
         <FieldError>{error}</FieldError>
       </AriaDateField>
       <Select

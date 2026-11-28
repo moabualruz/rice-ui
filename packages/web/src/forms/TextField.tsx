@@ -1,7 +1,7 @@
 import type { TextCommitProps } from '@moabualruz/rice-ui-core/contracts';
 import { useTextCommit } from '@moabualruz/rice-ui-core/fields';
 import * as stylex from '@stylexjs/stylex';
-import type { KeyboardEvent, ReactNode } from 'react';
+import { type KeyboardEvent, type ReactNode, useId } from 'react';
 import { TextArea as AriaTextArea, TextField as AriaTextField, type TextFieldProps as AriaTextFieldProps, Input } from 'react-aria-components';
 
 import { type ErrorMessage, FieldError, Label, Words } from './Chrome';
@@ -29,13 +29,19 @@ export type TextFieldProps = Omit<AriaTextFieldProps, 'className' | 'style' | 'c
 
 type Field = Omit<TextFieldProps, 'label' | 'description' | 'errorMessage' | 'placeholder' | 'labels'>;
 
-// useCommitField wires the shared commit hook into the React Aria field props.
-function useCommitField({ value, defaultValue, onChange, onCommit, normalize, readOnlyReason: _reason, onFocusChange, isInvalid, ...rest }: Field) {
+// useCommitField wires the shared commit hook into the React Aria field props, and names the description words in
+// aria-describedby itself (see Words), so words that appear after mount are read too.
+function useCommitField({ value, defaultValue, onChange, onCommit, normalize, readOnlyReason, onFocusChange, isInvalid, ...rest }: Field, description: ReactNode) {
   const control = useTextCommit({ value, defaultValue, onChange, onCommit, normalize, onFocusChange, isLocked: rest.isReadOnly || rest.isDisabled });
+  const wordsId = useId();
+  const reason = rest.isReadOnly ? readOnlyReason : undefined;
+  const described = [description || reason ? wordsId : undefined, rest['aria-describedby']].filter(Boolean).join(' ') || undefined;
   return {
     control,
+    words: { id: wordsId, description, reason },
     field: {
       ...rest,
+      'aria-describedby': described,
       value: control.value,
       onChange: control.change,
       onFocusChange: control.focus,
@@ -46,7 +52,7 @@ function useCommitField({ value, defaultValue, onChange, onCommit, normalize, re
 
 export function TextField({ label, description, errorMessage, placeholder, labels, validationBehavior = 'aria', ...props }: TextFieldProps) {
   const l = { ...defaultFormLabels, ...labels };
-  const { control, field } = useCommitField(props);
+  const { control, field, words } = useCommitField(props, description);
   const onKeyDown = (event: KeyboardEvent) => {
     // Enter inside an IME composition picks a candidate; it is not a commit.
     if (event.key === 'Enter' && !event.nativeEvent.isComposing) control.commit();
@@ -63,7 +69,7 @@ export function TextField({ label, description, errorMessage, placeholder, label
           stylex.props(f.input, isFocusVisible && f.focused, isInvalid && f.invalid, props.isReadOnly && f.readOnly, isDisabled && f.disabled).className ?? ''
         }
       />
-      <Words description={description} reason={props.isReadOnly ? props.readOnlyReason : undefined} />
+      <Words {...words} />
       <FieldError>{control.commitError ?? errorMessage}</FieldError>
     </AriaTextField>
   );
@@ -74,7 +80,7 @@ export type TextAreaProps = TextFieldProps & { rows?: number };
 /** TextArea commits on blur only: Enter is a new line. */
 export function TextArea({ label, description, errorMessage, placeholder, labels, rows = 4, validationBehavior = 'aria', ...props }: TextAreaProps) {
   const l = { ...defaultFormLabels, ...labels };
-  const { control, field } = useCommitField(props);
+  const { control, field, words } = useCommitField(props, description);
   return (
     <AriaTextField {...field} validationBehavior={validationBehavior} className={stylex.props(f.field).className ?? ''}>
       <Label required={props.isRequired} requiredLabel={l.required}>
@@ -87,7 +93,7 @@ export function TextArea({ label, description, errorMessage, placeholder, labels
           stylex.props(f.input, f.textarea, isFocusVisible && f.focused, isInvalid && f.invalid, props.isReadOnly && f.readOnly, isDisabled && f.disabled).className ?? ''
         }
       />
-      <Words description={description} reason={props.isReadOnly ? props.readOnlyReason : undefined} />
+      <Words {...words} />
       <FieldError>{control.commitError ?? errorMessage}</FieldError>
     </AriaTextField>
   );

@@ -319,3 +319,10 @@ describe('MoneyField', () => {
     expect(directionOf('amount')).toBe('rtl');
   });
 });
+
+test('TextField takes its read-only and Done words from the labels prop', async () => {
+  await render(<TextField label="Plate" value="RJ" isReadOnly labels={{ readOnly: 'locked' }} />);
+  expect(screen.getByLabelText('Plate, locked')).toBeTruthy();
+  await render(<TextField label="Count" keyboardType="number-pad" labels={{ done: 'Finish' }} />);
+  expect(screen.getByRole('button', { name: 'Finish', includeHiddenElements: true })).toBeTruthy();
+});

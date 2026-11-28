@@ -149,7 +149,7 @@ test('MoneyField rejects too many decimals for the currency and keeps the text',
   await user.type(input, '12.5{Enter}');
   expect(onCommit).not.toHaveBeenCalled();
   expect(input).toHaveValue('12.5');
-  expect(input).toHaveAccessibleDescription('Amount in JPY, up to 0 decimal places. JPY allows at most 0 decimal places.');
+  expect(input).toHaveAccessibleDescription('JPY allows at most 0 decimal places. Amount in JPY, up to 0 decimal places.');
 });
 
 test('MoneyField takes the currency from the shared Select unless it is locked', async () => {
@@ -188,4 +188,19 @@ test('DateTimeField builds the draft from typed segments and drops an earlier tr
   await user.keyboard('1030');
   await user.tab();
   expect(onCommit).toHaveBeenLastCalledWith({ instant: '2026-02-01T15:30:00.000Z', zone: 'America/Toronto' });
+});
+
+test('a read-only reason that appears after mount is read with the field', async () => {
+  const { DateField } = await import('./DateField');
+  const view = (readOnly: boolean) => (
+    <>
+      <TextField label="Plate" defaultValue="RJ 612" isReadOnly={readOnly} readOnlyReason="Set by the carrier." />
+      <DateField label="Due" value="2026-01-01" onChange={() => {}} isReadOnly={readOnly} readOnlyReason="Locked by the invoice." />
+    </>
+  );
+  const { rerender } = render(view(false));
+  expect(screen.getByRole('textbox', { name: 'Plate' })).not.toHaveAccessibleDescription(/Set by the carrier/);
+  rerender(view(true));
+  expect(screen.getByRole('textbox', { name: 'Plate' })).toHaveAccessibleDescription('Set by the carrier.');
+  expect(screen.getByRole('spinbutton', { name: /month/i })).toHaveAccessibleDescription(/Locked by the invoice\./);
 });

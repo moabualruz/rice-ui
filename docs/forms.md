@@ -79,6 +79,9 @@ Ported from the AirFVR kit (fields and draft store), on the shared contracts of 
   `maxMinorUnits` (default `Number.MAX_SAFE_INTEGER`). The text is parsed at commit into an `ExactMoney` with exactly the
   currency's decimals through bigint; grouping, a decimal comma, Arabic-Indic digits and a leading or trailing code are read,
   and an amount that cannot be represented is a coded rejection that keeps the text.
+  The kit owns no ISO 4217 table: a currency missing from `minorUnits` takes the digits the JavaScript runtime's Intl data gives
+  (`Intl.NumberFormat` currency style), which can differ between engines and versions (Hermes on a device was not checked).
+  A product passes `minorUnits` for every currency it offers, so the scale is its own decision.
 - Both composite fields reuse the kit `Select` on each platform (web React Aria, native sheet with its device evidence).
 - **Keyed draft store** (`createKeyedDraftStore`, `planRecovery`, `createDraftSession`, `useDraftRecovery` in core): drafts keyed
   by namespace, actor, subject and schema version, bound to the server revision they started from, sensitive fields never
@@ -93,9 +96,9 @@ Free open source checked first:
 | `@internationalized/date` 3.12.4 | Apache-2.0 | any | Used in core for transitions and on web for the segment values. |
 | `@react-native-community/datetimepicker` 9.1.0 | MIT | iOS, Android | Used for the native calendar and time pickers (the Expo SDK 57 version). |
 | `@rn-primitives/select` 1.5.2 | MIT | iOS, Android | Not adopted: the kit native `Select` already has TalkBack and VoiceOver evidence and needs no dependency. |
-| `react-currency-input-field` 4.0.14 | MIT | web | Not adopted: it formats while typing (rewrites the text) and works on JavaScript numbers; MoneyField keeps the text and parses exact decimals at commit. |
+| `react-currency-input-field` 4.0.14 | MIT | web | Not adopted: it formats the text while the person types (group separators) and stops extra decimals at the keyboard (`decimalsLimit`); MoneyField keeps the text as typed and explains a rejection at commit. Web only. |
 | `dinero.js` 2.0.2 | MIT | any | Not adopted: an arithmetic library, not input parsing; MoneyField needs only the bigint conversion. A product can wrap `ExactMoney` in it. |
-| `react-native-currency-input` 1.1.1 | MIT | iOS, Android | Not adopted: same rewrite-while-typing model on numbers; no web. |
+| `react-native-currency-input` 1.1.1 | MIT | iOS, Android | Not adopted: its value is a JavaScript number and it formats while typing; no web. |
 
 ## ConfigForm, SecretField and Wizard
 

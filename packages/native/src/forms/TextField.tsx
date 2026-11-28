@@ -1,4 +1,4 @@
-import type { TextCommitProps } from '@moabualruz/rice-ui-core/contracts';
+import type { FieldLabels, TextCommitProps } from '@moabualruz/rice-ui-core/contracts';
 import { useTextCommit } from '@moabualruz/rice-ui-core/fields';
 import { useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { useId } from 'react';
@@ -28,7 +28,8 @@ export type TextFieldProps = Omit<TextInputProps, 'style' | 'accessibilityLabel'
     isDisabled?: boolean;
     isReadOnly?: boolean;
     onFocusChange?: (focused: boolean) => void;
-    labels?: Partial<FormLabels>;
+    /** The control words; `readOnly` and `done` come from the field scope of the I18nProvider catalog unless given here. */
+    labels?: Partial<FormLabels & FieldLabels>;
   };
 
 export function TextField({
@@ -53,7 +54,7 @@ export function TextField({
 }: TextFieldProps) {
   const t = useTheme();
   const l = { ...defaultFormLabels, ...labels };
-  const field = useLabels('field');
+  const field = useLabels('field', labels);
   const labelID = useId();
   const accessory = `rice-done-${labelID.replace(/[^a-zA-Z0-9]/g, '')}`;
   const androidLabelID = Platform.OS === 'android' ? labelID : undefined;

@@ -46,13 +46,24 @@ export function FieldError({ children }: { children?: ErrorMessage }) {
   );
 }
 
-/** Words is the description of a field with the reason a read-only field cannot change, as one description. */
-export function Words({ description, reason }: { description?: ReactNode; reason?: string }) {
+/**
+ * Words is the description of a field with the reason a read-only field cannot change, as one description. With an `id`
+ * it is a plain element the field names in its own aria-describedby: React Aria's TextField ties a description slot to the
+ * input only when the slot is there at mount, so words that appear later (a read-only reason, a preview) would be silent.
+ */
+export function Words({ id, description, reason }: { id?: string; description?: ReactNode; reason?: string }) {
   if (!description && !reason) return null;
-  return (
-    <Description>
+  const words = (
+    <>
       {description}
       {reason ? <span {...stylex.props(f.reason)}>{reason}</span> : null}
-    </Description>
+    </>
   );
+  if (id)
+    return (
+      <div id={id} {...stylex.props(f.description)}>
+        {words}
+      </div>
+    );
+  return <Description>{words}</Description>;
 }
