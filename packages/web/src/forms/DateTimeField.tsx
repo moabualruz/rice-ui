@@ -1,6 +1,6 @@
 import { type CalendarDateTime, parseDateTime } from '@internationalized/date';
 import type { DateTimeFieldProps } from '@moabualruz/rice-ui-core/contracts';
-import { committedDateTime, type DateTimeDraft, resolveDateTime } from '@moabualruz/rice-ui-core/fields';
+import { committedDateTime, type DateTimeDraft, resolveDateTime, useFocusTarget } from '@moabualruz/rice-ui-core/fields';
 import { formatMessage, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import * as stylex from '@stylexjs/stylex';
 import { useId, useRef } from 'react';
@@ -31,6 +31,8 @@ export function DateTimeField(props: DateTimeFieldProps) {
   const field = useLabels('field', props.labels);
   const l = useLabels('dateTimeField', props.labels);
   const words = { id: useId(), description: props.description, reason: props.isReadOnly ? props.readOnlyReason : undefined };
+  const group = useRef<HTMLDivElement>(null);
+  useFocusTarget(props.focusId, () => group.current?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus());
   const draft = useRef(props.value);
   draft.current = props.value;
   const locked = props.isReadOnly || props.isDisabled;
@@ -79,7 +81,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
         <Label required={props.isRequired} requiredLabel={field.required}>
           {props.label}
         </Label>
-        <DateInput data-testid={props.testID ? `${props.testID}-wall` : undefined} className={dateGroupClass(props.isReadOnly)}>
+        <DateInput ref={group} data-testid={props.testID ? `${props.testID}-wall` : undefined} className={dateGroupClass(props.isReadOnly)}>
           {(segment) => <DateSegment segment={segment} className={dateSegmentClass} />}
         </DateInput>
         <Words {...words} />

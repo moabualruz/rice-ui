@@ -1,9 +1,9 @@
 import { type CalendarDate, parseDate } from '@internationalized/date';
 import type { DateFieldProps } from '@moabualruz/rice-ui-core/contracts';
-import { isLocalDate } from '@moabualruz/rice-ui-core/fields';
+import { isLocalDate, useFocusTarget } from '@moabualruz/rice-ui-core/fields';
 import { useLabels } from '@moabualruz/rice-ui-core/i18n';
 import * as stylex from '@stylexjs/stylex';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { DateField as AriaDateField, DateInput, DateSegment } from 'react-aria-components';
 
 import { FieldError, Label, Words } from './Chrome';
@@ -27,6 +27,8 @@ export function DateField(props: DateFieldProps) {
   const field = useLabels('field', props.labels);
   // The words are named in aria-describedby by id (see Words), so a reason that appears after mount is read too.
   const words = { id: useId(), description: props.description, reason: props.isReadOnly ? props.readOnlyReason : undefined };
+  const group = useRef<HTMLDivElement>(null);
+  useFocusTarget(props.focusId, () => group.current?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus());
   const value: CalendarDate | null = isLocalDate(props.value) ? parseDate(props.value) : null;
   return (
     <AriaDateField
@@ -48,7 +50,7 @@ export function DateField(props: DateFieldProps) {
       <Label required={props.isRequired} requiredLabel={field.required}>
         {props.label}
       </Label>
-      <DateInput data-testid={props.testID} className={dateGroupClass(props.isReadOnly)}>
+      <DateInput ref={group} data-testid={props.testID} className={dateGroupClass(props.isReadOnly)}>
         {(segment) => <DateSegment segment={segment} className={dateSegmentClass} />}
       </DateInput>
       <Words {...words} />

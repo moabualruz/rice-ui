@@ -2955,6 +2955,57 @@
       ]
     },
     {
+      "name": "useKeyboardInsetScroll",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "hook",
+      "symbols": [
+        "useKeyboardInsetScroll",
+        "useBlurOnSoftKeyboardHidden"
+      ],
+      "summary": "Keyboard avoidance for a ScrollView of fields: on Android it pads by the keyboard height and lifts the focused field and its message above the keyboard; on iOS it ends editing when the software keyboard collapses to its shortcuts bar.",
+      "platforms": {
+        "web": {
+          "status": "unavailable",
+          "reason": "The browser scrolls a focused input into view and resizes the visual viewport itself; web needs no keyboard inset."
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "unavailable",
+          "reason": "A desktop webview has no software keyboard covering the page; the web package needs no keyboard inset."
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "1.0.3",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not rendered.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/forms/ports.test.tsx",
+          "packages/core/src/focusKeyboard.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/ports.test.tsx"
+      ]
+    },
+    {
       "name": "VirtualList",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",

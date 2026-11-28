@@ -80,6 +80,7 @@ export {
   type FieldOption,
   type FieldProps,
   type FormLabels,
+  type KeyboardInsetScroll,
   type MoneyDraft,
   MoneyField,
   type MoneyFieldLabels,
@@ -98,6 +99,8 @@ export {
   type TextCommitProps,
   TextField,
   type TextFieldProps,
+  useBlurOnSoftKeyboardHidden,
+  useKeyboardInsetScroll,
 } from './forms/index.ts';
 export type { ExplainTreeProps, GraphOutlineProps, ImpactPreviewProps } from './graph/index.ts';
 export { ExplainTree, GraphOutline, ImpactPreview } from './graph/index.ts';

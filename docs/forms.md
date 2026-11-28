@@ -81,6 +81,14 @@ Ported from the AirFVR kit (fields and draft store), on the shared contracts of 
   and an amount that cannot be represented is a coded rejection that keeps the text.
   The scale comes from `minorUnits` first, then the owned ISO 4217 table in core (`ISO_4217_MINOR_UNITS`, the List One codes
   whose minor unit is not 2), then 2. It does not read `Intl`, so it is the same on every engine, Hermes included.
+- **Focus by identity** (`createFocusRegistry`, `FocusRegistryProvider`, `useFocusTarget` in `/fields`): every field takes an
+  optional `focusId`; `registry.request(id)` focuses it, or waits until a field with that id mounts (a recycled list row), and
+  `restore(id, fallback)` returns focus after an overlay without a later focus steal. An error summary links to fields this way.
+- **Native text input hardening**: a pasted line break in a single-line field becomes a space as it arrives (`pastedLine`);
+  at an enlarged system text size a single-line field wraps its value (Return still ends editing), and the switch waits until
+  editing ends so a focused field keeps its keyboard. `useKeyboardInsetScroll` (spread on a ScrollView of fields) pads by the
+  Android keyboard and lifts the focused field and its message above it; on iOS it ends editing when the keyboard collapses
+  to its shortcuts bar (`useBlurOnSoftKeyboardHidden`). The model is headless in core (`keyboardInsetFor`, `revealOffset`).
 - Both composite fields reuse the kit `Select` on each platform (web React Aria, native sheet with its device evidence).
 - **Keyed draft store** (`createKeyedDraftStore`, `planRecovery`, `createDraftSession`, `useDraftRecovery` in core): drafts keyed
   by namespace, actor, subject and schema version, bound to the server revision they started from, sensitive fields never

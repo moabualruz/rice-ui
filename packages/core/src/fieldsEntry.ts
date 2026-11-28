@@ -7,6 +7,10 @@ export { committedDateTime, isTimeZone, isWallTime, resolveDateTime } from './fi
 export type { ExactMoney, MinorUnitTable, MoneyErrorCode, MoneyOptions, MoneyParse } from './fieldMoney.js';
 export { formatMoney, ISO_4217_MINOR_UNITS, minorUnitsOf, minorUnitsToMoney, moneyToMinorUnits, parseMoneyInput } from './fieldMoney.js';
 export type { TextCommit } from './fieldText.js';
-export { asciiDigits, graphemeLength, multiLine, singleLine } from './fieldText.js';
+export { asciiDigits, graphemeLength, multiLine, pastedLine, singleLine } from './fieldText.js';
+export type { FocusRegistry, FocusTarget } from './focusRegistry.js';
+export { createFocusRegistry, FocusRegistryProvider, useFocusRegistry, useFocusTarget } from './focusRegistry.js';
+export type { KeyboardEvents, KeyboardFrame, RevealInput } from './keyboardInset.js';
+export { keyboardInsetFor, revealOffset, subscribeKeyboardInset, subscribeSoftKeyboardHidden } from './keyboardInset.js';
 export type { TextCommitOptions, TextCommitState } from './useTextCommit.js';
 export { useTextCommit } from './useTextCommit.js';

@@ -15,6 +15,7 @@ export { defaultDateFieldLabels, defaultDateTimeFieldLabels, defaultMoneyFieldLa
 export { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps } from './Checkbox.tsx';
 export { DateField } from './DateField.tsx';
 export { DateTimeField } from './DateTimeField.tsx';
+export { type KeyboardInsetScroll, useBlurOnSoftKeyboardHidden, useKeyboardInsetScroll } from './keyboard.ts';
 export { defaultFormLabels, type FormLabels } from './labels.ts';
 export { MoneyField } from './MoneyField.tsx';
 export { Radio, RadioGroup, type RadioGroupProps, type RadioProps } from './RadioGroup.tsx';
