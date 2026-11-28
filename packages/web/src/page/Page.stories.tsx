@@ -13,11 +13,21 @@ const body = (
     <PageHeading level={2}>Recent runs</PageHeading>
     <PageText>Forty runs finished in the last hour; three failed and are waiting for a retry.</PageText>
     <PageText variant="support">Updated every minute.</PageText>
-    <PageStatus>Last refreshed 12:04</PageStatus>
   </>
 );
 
-export const Default: Story = { args: { children: body } };
+// PageStatus is a complementary landmark, so it sits beside the section, never inside the region.
+export const Default: Story = {
+  args: { children: body },
+  decorators: [
+    (Story) => (
+      <>
+        <Story />
+        <PageStatus>Last refreshed 12:04</PageStatus>
+      </>
+    ),
+  ],
+};
 export const Readable: Story = { args: { readable: true, children: body } };
 export const Headings: Story = {
   args: {
@@ -47,7 +57,6 @@ export const ArabicRtl: Story = {
       <>
         <PageHeading level={2}>التشغيلات الأخيرة</PageHeading>
         <PageText>انتهى أربعون تشغيلا في الساعة الأخيرة.</PageText>
-        <PageStatus>آخر تحديث ١٢:٠٤</PageStatus>
       </>
     ),
   },
@@ -55,6 +64,7 @@ export const ArabicRtl: Story = {
     (Story) => (
       <I18nProvider locale="ar" messages={{ 'pageStatus.name': 'الحالة' }}>
         <Story />
+        <PageStatus>آخر تحديث ١٢:٠٤</PageStatus>
       </I18nProvider>
     ),
   ],

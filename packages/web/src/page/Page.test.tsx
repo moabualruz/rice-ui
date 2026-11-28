@@ -53,8 +53,8 @@ test('inside an Arabic provider the status speaks the catalog and the page is ri
       <PageHeading>التشغيلات</PageHeading>
       <PageSection label="القسم">
         <PageText>نص</PageText>
-        <PageStatus testID="status">آخر حفظ قبل دقيقة</PageStatus>
       </PageSection>
+      <PageStatus testID="status">آخر حفظ قبل دقيقة</PageStatus>
     </I18nProvider>,
   );
   const status = screen.getByRole('complementary', { name: 'الحالة' });

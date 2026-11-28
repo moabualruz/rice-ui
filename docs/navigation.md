@@ -73,10 +73,12 @@ The web has no counterparts: the browser owns text zoom and keyboard avoidance a
 
 ## Free open source checked first
 
+Versions and licenses read from the npm registry on 2026-11-28.
+
 | Need | Library | License | Decision |
 | --- | --- | --- | --- |
 | Tabs on the web | React Aria Components 1.22.1 `Tabs` | Apache-2.0 | Adopted. |
 | Tabs on native | @rn-primitives/tabs 1.5.2 | MIT | Adopted; it pulls `@radix-ui/react-tabs` for its web path, which native never loads. |
-| Avatar | Radix `Avatar`, @rn-primitives/avatar | MIT | Not adopted: both are an image with a fallback slot and no initials rule; the kit avatar has no image (a user picture is product media), so the owned part is the initials function and a circle. |
-| Back ownership | React Navigation `usePreventRemove`, `BackHandler` | MIT | Complementary, not a replacement: they stop a screen removal, not the order between an open overlay, a menu and a draft. Products keep using them for screen removal; `useHardwareBack` sits on `BackHandler`. |
-| Keyboard insets | react-native-keyboard-controller | MIT | Not adopted: a native module with its own build step; the kit needs only the Android edge-to-edge padding and the reveal offset. A product that already uses it can skip `useKeyboardInsetScroll`. |
+| Avatar | @radix-ui/react-avatar 1.3.1, @rn-primitives/avatar 1.5.2 | MIT | Not adopted: both are an image with a fallback slot and no initials rule; the kit avatar has no image (a user picture is product media), so the owned part is the initials function and a circle. |
+| Back ownership | React Navigation 7.5.2 (`@react-navigation/native`) `usePreventRemove`, React Native `BackHandler` | MIT | Complementary, not a replacement: they stop a screen removal, not the order between an open overlay, a menu and a draft. Products keep using them for screen removal; `useHardwareBack` sits on `BackHandler`. |
+| Keyboard insets | react-native-keyboard-controller 1.24.0 | MIT | Not adopted: a native module with its own build step; the kit needs only the Android edge-to-edge padding and the reveal offset. A product that already uses it can skip `useKeyboardInsetScroll`. |

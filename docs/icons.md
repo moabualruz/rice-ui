@@ -45,11 +45,13 @@ the product's `symbols`.
 
 ## Free open source checked first
 
+Versions and licenses read from the npm registry on 2026-11-28.
+
 | Library | License | Platforms | Decision |
 | --- | --- | --- | --- |
-| lucide-react 1.x and lucide-react-native | ISC | web, native | Not adopted as the base: two packages with separate component sets per platform, one component per glyph, no logical (mirrored) names and no shared typed registry a product extends. Its glyph style matches the kit's (24 unit box, round 1.6 to 2 strokes), so a product can register Lucide paths through `registerIcons`. |
-| @expo/vector-icons | MIT | native (web through react-native-web) | Not adopted: icon fonts, no web renderer for the web package's StyleX and DOM path, no mirroring rule. |
+| lucide-react 1.83.0 and lucide-react-native 1.83.0 | ISC | web, native | Not adopted as the base: two packages with separate component sets per platform, one component per glyph, no logical (mirrored) names and no shared typed registry a product extends. Its glyph style matches the kit's (24 unit box, round 1.6 to 2 strokes), so a product can register Lucide paths through `registerIcons`. |
+| @expo/vector-icons 15.1.1 | MIT | native (web through react-native-web) | Not adopted: icon fonts, no web renderer for the web package's StyleX and DOM path, no mirroring rule. |
 | react-native-svg 15.15.4 | MIT | native | Adopted (already a native peer) as the native drawing layer. |
-| Iconify | MIT (framework), per set licenses | web, native through adapters | Not adopted: runtime fetching or large per-set data, and mixed set licenses to audit per glyph. |
+| Iconify (@iconify/react 6.0.4) | MIT (framework), per set licenses | web, native through adapters | Not adopted: runtime fetching or large per-set data, and mixed set licenses to audit per glyph. |
 
 The owned part is the glyph table, the direction rule and two thin renderers.
