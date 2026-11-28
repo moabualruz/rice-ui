@@ -31,7 +31,7 @@ Nexus URLs and require reachable private-scope configuration; they do not exist 
   Chromium touch emulation is not physical-device qualification.
 
 - `adoption`: a committed-lock Vite plus Expo product using published exact 0.5.0 packages, its own
-  generated API paths, AppShell/DataTable/ScreenContainer/DataList and real GET/SSE state.
+  generated API paths, AppShell/DataTable/AppShell/DataTable and real GET/SSE state.
   Its vendored Expo template has a release-specific provenance lock. The runner rejects workspace
   links and performs independent install, types, both Hermes exports and full-page Chromium axe.
   Prepared Maestro inputs are not native-run evidence. See [the reference](adoption/README.md).

@@ -54,6 +54,15 @@ Packages (npm workspaces, scope `@moabualruz`):
 
 ## Component contract
 
+The standard is `docs/STANDARD.md`: one public name and one props contract per component on every platform, a web
+renderer (React Aria Components and StyleX) and a native renderer (React Native, then `@rn-primitives/*` native paths,
+then `@expo/ui`) behind it, W3C design tokens (2025.10 format) as the single token source, and no React Strict DOM as a
+base. A component offered by both packages has `packages/core/src/contracts/X.contract.ts` (the `XProps` type, label
+types and English defaults, exported through `@moabualruz/rice-ui-core/contracts`); the web and native files each
+export `function X(props: XProps)` with exactly that type. Never give the same capability another name on one platform;
+mark the platform `unavailable` and name the alternative in the reason. Components not converted yet are listed in
+`packages/web/manifest/contract-baseline.json`, which may only shrink.
+
 Every exported component has a metadata file in `packages/web/manifest/components/` (name, package,
 exported symbols, per-platform availability `available | fallback | unavailable` with a reason, base
 library with version and license, role, accessible name, keyboard behavior, stories, tests and evidence
@@ -62,7 +71,9 @@ tarball, rendered by the catalog page "Docs/Platform availability"). `npm run ch
 job) fails when an exported value symbol of the web or native index has no entry, a referenced file is
 missing, a base library's installed version or license differs from the entry or falls outside the
 allow-list (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, OFL-1.1; MPL-2.0 only for dev-scope axe-core),
-platform claims contradict the package, or the committed `components.json` drifted.
+platform claims contradict the package, the committed `components.json` drifted, a counterpart carries another name, or
+the shared contract rules of `docs/STANDARD.md` fail (both entries of a paired component declare the same `contract`
+and both renderers take exactly its props type, or the name is in the shrink-only baseline).
 Every web component entry also carries `storyConventions` (default, disabled, loading, empty, error, longText, dense: an exported story of the entry or a stated n/a); the check reads the story files. The Playwright catalog gate (axe at three widths in 3 themes x 2 modes, keyboard, reflow and zoom, target size, forced colors, reduced motion, and the `negative` control) reads `index.json`, so a new story is covered with no spec edit; see `docs/accessibility-gate.md`.
 `npm run check:conventions` scans the web and native sources for color literals, `dangerouslySetInnerHTML`,
 physical style properties and hard-coded user-visible strings (a heuristic; limits in the script header; an

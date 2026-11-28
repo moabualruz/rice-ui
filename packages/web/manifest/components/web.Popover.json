@@ -31,9 +31,8 @@
       "status": "available"
     },
     "native": {
-      "status": "fallback",
-      "reason": "Native shows the same content in a Sheet (a bottom sheet).",
-      "counterpart": "@moabualruz/rice-ui-native:Sheet"
+      "status": "unavailable",
+      "reason": "Use Drawer from @moabualruz/rice-ui-native (a bottom sheet) for the same content."
     },
     "tauri": {
       "status": "available",

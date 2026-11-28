@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # TalkBack scenarios over the catalog build (EXPO_PUBLIC_RICE_SCREEN=catalog), ticket rice-ui-v1/16.
-#   S8  Sheet: opening it moves TalkBack into the sheet, traversal stays inside (heading, content, Close) and never
+#   S8  Drawer: opening it moves TalkBack into the sheet, traversal stays inside (heading, content, Close) and never
 #       reaches the page behind; Back closes it and TalkBack focus returns to the opener.
-#   S9  ActionMenu: every command is a stop with its role, a disabled one says so; choosing one closes the menu.
+#   S9  Menu: every command is a stop with its role, a disabled one says so; choosing one closes the menu.
 #   S10 Toast: a toast is spoken when it appears, an error and a status; with TalkBack on a status toast is NOT removed
 #       by its timer (WCAG 2.2.1), it waits for its Dismiss button.
 # Navigation to each overlay uses injected taps (they reach the view directly); everything TalkBack does is observed
@@ -56,9 +56,9 @@ tb_off() { "$tb" disable >/dev/null 2>&1 || true; sleep 2; }
 adb wait-for-device; sleep 2
 adb shell settings put system font_scale 1.0
 
-# S8 Sheet: opened with TalkBack on
+# S8 Drawer: opened with TalkBack on
 tb_off; "$tb" launch
-tap_text "Sheet"; sleep 1
+tap_text "Drawer"; sleep 1
 open="$(coords "Open filters")"
 "$tb" prepare
 adb logcat -c
@@ -81,9 +81,9 @@ back="$(heard)"; echo "after Back: $back" | tee -a "$OUT_DIR/android-s8-sheet.tx
 case "$back" in *"Open filters"*) r=0 ;; *) r=1 ;; esac
 check "Back closes the sheet and TalkBack focus returns to the opener (Open filters is spoken)" "$r"
 
-# S9 ActionMenu
+# S9 Menu
 tb_off; "$tb" launch
-tap_text "ActionMenu"; sleep 1
+tap_text "Menu"; sleep 1
 open="$(coords "Run actions")"
 "$tb" prepare
 adb logcat -c

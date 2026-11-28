@@ -145,7 +145,7 @@
         "MOB-ios-sim"
       ],
       "components": [
-        "@moabualruz/rice-ui-native:ActionMenu",
+        "@moabualruz/rice-ui-native:Menu",
         "@moabualruz/rice-ui-native:Attribution",
         "@moabualruz/rice-ui-native:Badge",
         "@moabualruz/rice-ui-native:BarChart",
@@ -154,14 +154,14 @@
         "@moabualruz/rice-ui-native:ConfigForm",
         "@moabualruz/rice-ui-native:ConfirmDialog",
         "@moabualruz/rice-ui-native:CountText",
-        "@moabualruz/rice-ui-native:DataList",
+        "@moabualruz/rice-ui-native:DataTable",
         "@moabualruz/rice-ui-native:Dialog",
         "@moabualruz/rice-ui-native:DownloadAction",
         "@moabualruz/rice-ui-native:EmptyState",
         "@moabualruz/rice-ui-native:ErrorState",
         "@moabualruz/rice-ui-native:EvidencePanel",
         "@moabualruz/rice-ui-native:FreshnessBadge",
-        "@moabualruz/rice-ui-native:Hint",
+        "@moabualruz/rice-ui-native:Tooltip",
         "@moabualruz/rice-ui-native:Histogram",
         "@moabualruz/rice-ui-native:IntegrationTile",
         "@moabualruz/rice-ui-native:LineChart",
@@ -173,12 +173,12 @@
         "@moabualruz/rice-ui-native:RadioGroup",
         "@moabualruz/rice-ui-native:RatioBar",
         "@moabualruz/rice-ui-native:RedactedValue",
-        "@moabualruz/rice-ui-native:ScreenContainer",
+        "@moabualruz/rice-ui-native:AppShell",
         "@moabualruz/rice-ui-native:SearchResults",
-        "@moabualruz/rice-ui-native:SearchScreen",
+        "@moabualruz/rice-ui-native:CommandPalette",
         "@moabualruz/rice-ui-native:SecretField",
         "@moabualruz/rice-ui-native:Select",
-        "@moabualruz/rice-ui-native:Sheet",
+        "@moabualruz/rice-ui-native:Drawer",
         "@moabualruz/rice-ui-native:Skeleton",
         "@moabualruz/rice-ui-native:Slider",
         "@moabualruz/rice-ui-native:StackedRatioBar",
@@ -231,7 +231,7 @@
         "@moabualruz/rice-ui-native:Checkbox",
         "@moabualruz/rice-ui-native:Switch",
         "@moabualruz/rice-ui-native:Dialog",
-        "@moabualruz/rice-ui-native:DataList",
+        "@moabualruz/rice-ui-native:DataTable",
         "@moabualruz/rice-ui-native:LineChart",
         "@moabualruz/rice-ui-native:Attribution",
         "@moabualruz/rice-ui-native:MetricTile"
@@ -300,7 +300,7 @@
       "components": [
         "@moabualruz/rice-ui-native:Button",
         "@moabualruz/rice-ui-native:Dialog",
-        "@moabualruz/rice-ui-native:DataList",
+        "@moabualruz/rice-ui-native:DataTable",
         "@moabualruz/rice-ui-native:LineChart"
       ],
       "scope": "Actual iPad A16/iOS 27.0 simulator original four cases in portrait and landscape, eight unclipped screenshots. Retained 521 executable/Hermes and endpoint-only invariance. Both independent literal case-local reviews at b7 accepted selected functions/shared setup unchanged; current 77f product 516 equal. Emulated iOS target, native Mac toolchain; no full-component/AT/current-artifact run.",
@@ -351,7 +351,7 @@
       "components": [
         "@moabualruz/rice-ui-native:Button",
         "@moabualruz/rice-ui-native:Dialog",
-        "@moabualruz/rice-ui-native:DataList",
+        "@moabualruz/rice-ui-native:DataTable",
         "@moabualruz/rice-ui-native:LineChart"
       ],
       "scope": "Actual true Rice UI/Calendar side-by-side iPad A16/iOS 27.0 simulator: original Button prefix plus byte-exact Dialog/DataList/LineChart suffix, four unclipped screenshots and strict assertions. Retained 089 artifact, pinned native-coordinate driver and separate final cleanup; original exit 65/cleanup failure/EOF preserved. Both axes accept literal case-local bridge, no new whole-run/AT/current-artifact claim.",
@@ -391,68 +391,52 @@
   ],
   "components": [
     {
-      "id": "@moabualruz/rice-ui-native:ActionMenu",
+      "id": "@moabualruz/rice-ui-native:AppShell",
       "kind": "component",
       "cells": {
         "WEB-chromium": {
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
         },
         "WEB-firefox": {
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
         },
         "WEB-webkit": {
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
         },
         "MOB-ios-sim": {
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [
             "ios-catalog-graph-federation-audit-0c7aa04"
@@ -463,13 +447,9 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only"
@@ -478,13 +458,9 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only"
@@ -493,13 +469,9 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only"
@@ -508,97 +480,73 @@
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
         },
         "DSK-macos-amd64": {
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
         },
         "DSK-linux-amd64": {
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
         },
         "DSK-linux-arm64": {
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
         },
         "DSK-windows-amd64": {
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
         },
         "DSK-windows-arm64": {
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
-            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
         }
       }
     },
@@ -1098,7 +1046,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web."
+          "reason": "Use Button from @moabualruz/rice-ui-web."
         },
         "WEB-firefox": {
           "status": "evidence",
@@ -1110,7 +1058,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web."
+          "reason": "Use Button from @moabualruz/rice-ui-web."
         },
         "WEB-webkit": {
           "status": "evidence",
@@ -1122,7 +1070,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web."
+          "reason": "Use Button from @moabualruz/rice-ui-web."
         },
         "MOB-ios-sim": {
           "status": "evidence",
@@ -1185,7 +1133,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web."
+          "reason": "Use Button from @moabualruz/rice-ui-web."
         },
         "DSK-macos-amd64": {
           "status": "evidence",
@@ -1197,7 +1145,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web."
+          "reason": "Use Button from @moabualruz/rice-ui-web."
         },
         "DSK-linux-amd64": {
           "status": "evidence",
@@ -1209,7 +1157,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web."
+          "reason": "Use Button from @moabualruz/rice-ui-web."
         },
         "DSK-linux-arm64": {
           "status": "evidence",
@@ -1221,7 +1169,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web."
+          "reason": "Use Button from @moabualruz/rice-ui-web."
         },
         "DSK-windows-amd64": {
           "status": "evidence",
@@ -1233,7 +1181,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web."
+          "reason": "Use Button from @moabualruz/rice-ui-web."
         },
         "DSK-windows-arm64": {
           "status": "evidence",
@@ -1245,7 +1193,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web."
+          "reason": "Use Button from @moabualruz/rice-ui-web."
         }
       }
     },
@@ -1395,6 +1343,166 @@
           "records": [],
           "qualification": "source-inspected-only",
           "reason": "The web and Tauri equivalent is Checkbox and CheckboxGroup from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-native:CommandPalette",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [
+            "ios-catalog-graph-federation-audit-0c7aa04"
+          ],
+          "qualification": "partial-recorded-scope"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/shell/shell.test.tsx",
+            "apps/native-playground/.maestro/navigation.yaml",
+            "docs/shell.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
         }
       }
     },
@@ -1892,21 +2000,21 @@
       }
     },
     {
-      "id": "@moabualruz/rice-ui-native:DataList",
+      "id": "@moabualruz/rice-ui-native:DataTable",
       "kind": "component",
       "cells": {
         "WEB-chromium": {
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -1922,14 +2030,14 @@
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -1945,14 +2053,14 @@
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -1968,14 +2076,14 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -1992,14 +2100,14 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -2017,14 +2125,14 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -2041,14 +2149,14 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -2063,14 +2171,14 @@
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -2086,14 +2194,14 @@
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -2109,14 +2217,14 @@
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -2132,14 +2240,14 @@
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -2155,14 +2263,14 @@
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -2178,14 +2286,14 @@
           "status": "evidence",
           "availability": "fallback",
           "sourceReferences": [
-            "packages/native/src/DataList.test.tsx",
-            "packages/native/src/DataList.order.test.tsx",
-            "packages/native/src/DataList.a11y.test.tsx",
+            "packages/native/src/DataTable.test.tsx",
+            "packages/native/src/DataTable.order.test.tsx",
+            "packages/native/src/DataTable.a11y.test.tsx",
             "apps/native-playground/.maestro/smoke.yaml",
             "docs/prototype-results.md",
             "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
             "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-            "packages/native/src/DataList.features.test.tsx",
+            "packages/native/src/DataTable.features.test.tsx",
             "apps/native-playground/.maestro/list.yaml",
             "docs/data-display.md",
             "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -2722,6 +2830,218 @@
           "records": [],
           "qualification": "source-inspected-only",
           "reason": "The web and Tauri equivalent is DownloadAction from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-native:Drawer",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [
+            "ios-catalog-graph-federation-audit-0c7aa04"
+          ],
+          "qualification": "partial-recorded-scope"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
         }
       }
     },
@@ -3846,166 +4166,6 @@
       }
     },
     {
-      "id": "@moabualruz/rice-ui-native:Hint",
-      "kind": "component",
-      "cells": {
-        "WEB-chromium": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
-        },
-        "WEB-firefox": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
-        },
-        "WEB-webkit": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
-        },
-        "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [
-            "ios-catalog-graph-federation-audit-0c7aa04"
-          ],
-          "qualification": "partial-recorded-scope"
-        },
-        "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "DSK-macos-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
-        },
-        "DSK-macos-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
-        },
-        "DSK-linux-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
-        },
-        "DSK-linux-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
-        },
-        "DSK-windows-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
-        },
-        "DSK-windows-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
-        }
-      }
-    },
-    {
       "id": "@moabualruz/rice-ui-native:Histogram",
       "kind": "component",
       "cells": {
@@ -5038,6 +5198,218 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-native:Menu",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [
+            "ios-catalog-graph-federation-audit-0c7aa04"
+          ],
+          "qualification": "partial-recorded-scope"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md",
+            "apps/native-playground/a11y/android-overlays-scenarios.sh",
+            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+            "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+            "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-native:MetricTile",
       "kind": "component",
       "cells": {
@@ -5414,138 +5786,6 @@
           "records": [],
           "qualification": "source-inspected-only",
           "reason": "The web and Tauri equivalent is Notice from @moabualruz/rice-ui-web."
-        }
-      }
-    },
-    {
-      "id": "@moabualruz/rice-ui-native:PagedList",
-      "kind": "component",
-      "cells": {
-        "WEB-chromium": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
-        },
-        "WEB-firefox": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
-        },
-        "WEB-webkit": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
-        },
-        "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "DSK-macos-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
-        },
-        "DSK-macos-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
-        },
-        "DSK-linux-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
-        },
-        "DSK-linux-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
-        },
-        "DSK-windows-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
-        },
-        "DSK-windows-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/PagedList.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
         }
       }
     },
@@ -6337,166 +6577,6 @@
       }
     },
     {
-      "id": "@moabualruz/rice-ui-native:ScreenContainer",
-      "kind": "component",
-      "cells": {
-        "WEB-chromium": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
-        },
-        "WEB-firefox": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
-        },
-        "WEB-webkit": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
-        },
-        "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [
-            "ios-catalog-graph-federation-audit-0c7aa04"
-          ],
-          "qualification": "partial-recorded-scope"
-        },
-        "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "DSK-macos-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
-        },
-        "DSK-macos-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
-        },
-        "DSK-linux-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
-        },
-        "DSK-linux-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
-        },
-        "DSK-windows-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
-        },
-        "DSK-windows-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web."
-        }
-      }
-    },
-    {
       "id": "@moabualruz/rice-ui-native:SearchResults",
       "kind": "component",
       "cells": {
@@ -6653,166 +6733,6 @@
           "records": [],
           "qualification": "source-inspected-only",
           "reason": "The web and Tauri equivalent is SearchResults from @moabualruz/rice-ui-web."
-        }
-      }
-    },
-    {
-      "id": "@moabualruz/rice-ui-native:SearchScreen",
-      "kind": "component",
-      "cells": {
-        "WEB-chromium": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
-        },
-        "WEB-firefox": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
-        },
-        "WEB-webkit": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
-        },
-        "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [
-            "ios-catalog-graph-federation-audit-0c7aa04"
-          ],
-          "qualification": "partial-recorded-scope"
-        },
-        "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "DSK-macos-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
-        },
-        "DSK-macos-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
-        },
-        "DSK-linux-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
-        },
-        "DSK-linux-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
-        },
-        "DSK-windows-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
-        },
-        "DSK-windows-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/shell/shell.test.tsx",
-            "apps/native-playground/.maestro/navigation.yaml",
-            "docs/shell.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web."
         }
       }
     },
@@ -7107,218 +7027,6 @@
           "records": [],
           "qualification": "source-inspected-only",
           "reason": "The web and Tauri equivalent is Select from @moabualruz/rice-ui-web."
-        }
-      }
-    },
-    {
-      "id": "@moabualruz/rice-ui-native:Sheet",
-      "kind": "component",
-      "cells": {
-        "WEB-chromium": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
-        },
-        "WEB-firefox": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
-        },
-        "WEB-webkit": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
-        },
-        "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [
-            "ios-catalog-graph-federation-audit-0c7aa04"
-          ],
-          "qualification": "partial-recorded-scope"
-        },
-        "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "available",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only"
-        },
-        "DSK-macos-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
-        },
-        "DSK-macos-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
-        },
-        "DSK-linux-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
-        },
-        "DSK-linux-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
-        },
-        "DSK-windows-amd64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
-        },
-        "DSK-windows-arm64": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/native/src/overlays/overlays.test.tsx",
-            "apps/native-playground/.maestro/overlays.yaml",
-            "docs/overlays.md",
-            "apps/native-playground/a11y/android-overlays-scenarios.sh",
-            "apps/native-playground/a11y/ios-overlays-scenarios.sh",
-            "docs/prototype-evidence/overlays/android-s8-sheet.txt",
-            "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
         }
       }
     },
@@ -8537,6 +8245,298 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-native:Tooltip",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [
+            "ios-catalog-graph-federation-audit-0c7aa04"
+          ],
+          "qualification": "partial-recorded-scope"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/overlays/overlays.test.tsx",
+            "apps/native-playground/.maestro/overlays.yaml",
+            "docs/overlays.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Tooltip from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-native:VirtualList",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/VirtualList.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-native:Wizard",
       "kind": "component",
       "cells": {
@@ -8725,52 +8725,20 @@
           "qualification": "partial-recorded-scope"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/aria/ActionButton.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "packages/web/e2e/forced-colors.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use Button from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use Button from @moabualruz/rice-ui-native; ActionButton is the React Aria web button that folds into Button."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/aria/ActionButton.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "packages/web/e2e/forced-colors.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use Button from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use Button from @moabualruz/rice-ui-native; ActionButton is the React Aria web button that folds into Button."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/aria/ActionButton.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "packages/web/e2e/forced-colors.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use Button from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use Button from @moabualruz/rice-ui-native; ActionButton is the React Aria web button that folds into Button."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/aria/ActionButton.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "packages/web/e2e/forced-colors.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use Button from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use Button from @moabualruz/rice-ui-native; ActionButton is the React Aria web button that folds into Button."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -8895,20 +8863,60 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "unsupported",
-          "reason": "The native app keeps its own router (expo-router); rice-ui gives it useNavigationOptions, ScreenContainer and SearchScreen."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/shell/shell.test.tsx",
+            "packages/web/e2e/shell.spec.ts",
+            "docs/shell.md",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AppShell from @moabualruz/rice-ui-native (the screen container); the app keeps its own router (expo-router), styled by useNavigationOptions."
         },
         "MOB-ipados-sim": {
-          "status": "unsupported",
-          "reason": "The native app keeps its own router (expo-router); rice-ui gives it useNavigationOptions, ScreenContainer and SearchScreen."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/shell/shell.test.tsx",
+            "packages/web/e2e/shell.spec.ts",
+            "docs/shell.md",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AppShell from @moabualruz/rice-ui-native (the screen container); the app keeps its own router (expo-router), styled by useNavigationOptions."
         },
         "MOB-android-emu": {
-          "status": "unsupported",
-          "reason": "The native app keeps its own router (expo-router); rice-ui gives it useNavigationOptions, ScreenContainer and SearchScreen."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/shell/shell.test.tsx",
+            "packages/web/e2e/shell.spec.ts",
+            "docs/shell.md",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AppShell from @moabualruz/rice-ui-native (the screen container); the app keeps its own router (expo-router), styled by useNavigationOptions."
         },
         "MOB-android-amd64-emu": {
-          "status": "unsupported",
-          "reason": "The native app keeps its own router (expo-router); rice-ui gives it useNavigationOptions, ScreenContainer and SearchScreen."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/shell/shell.test.tsx",
+            "packages/web/e2e/shell.spec.ts",
+            "docs/shell.md",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AppShell from @moabualruz/rice-ui-native (the screen container); the app keeps its own router (expo-router), styled by useNavigationOptions."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -9874,52 +9882,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/Select.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "There is no combo box on native; use Select from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use Select from @moabualruz/rice-ui-native; native has no free-text combo box."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/Select.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "There is no combo box on native; use Select from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use Select from @moabualruz/rice-ui-native; native has no free-text combo box."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/Select.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "There is no combo box on native; use Select from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use Select from @moabualruz/rice-ui-native; native has no free-text combo box."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/Select.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "There is no combo box on native; use Select from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use Select from @moabualruz/rice-ui-native; native has no free-text combo box."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -10039,20 +10015,60 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "unsupported",
-          "reason": "Touch has no palette key; the native counterpart is SearchScreen, a full screen search over the same headless model."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/shell/palette.test.tsx",
+            "packages/web/e2e/shell.spec.ts",
+            "docs/shell.md",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use CommandPalette from @moabualruz/rice-ui-native: touch has no palette key, so it is a full screen search over the same headless model."
         },
         "MOB-ipados-sim": {
-          "status": "unsupported",
-          "reason": "Touch has no palette key; the native counterpart is SearchScreen, a full screen search over the same headless model."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/shell/palette.test.tsx",
+            "packages/web/e2e/shell.spec.ts",
+            "docs/shell.md",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use CommandPalette from @moabualruz/rice-ui-native: touch has no palette key, so it is a full screen search over the same headless model."
         },
         "MOB-android-emu": {
-          "status": "unsupported",
-          "reason": "Touch has no palette key; the native counterpart is SearchScreen, a full screen search over the same headless model."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/shell/palette.test.tsx",
+            "packages/web/e2e/shell.spec.ts",
+            "docs/shell.md",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use CommandPalette from @moabualruz/rice-ui-native: touch has no palette key, so it is a full screen search over the same headless model."
         },
         "MOB-android-amd64-emu": {
-          "status": "unsupported",
-          "reason": "Touch has no palette key; the native counterpart is SearchScreen, a full screen search over the same headless model."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/shell/palette.test.tsx",
+            "packages/web/e2e/shell.spec.ts",
+            "docs/shell.md",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use CommandPalette from @moabualruz/rice-ui-native: touch has no palette key, so it is a full screen search over the same headless model."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -10755,7 +10771,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Use DataList from @moabualruz/rice-ui-native (a list, not a grid)."
+          "reason": "Use DataTable from @moabualruz/rice-ui-native (a list, not a grid)."
         },
         "MOB-ipados-sim": {
           "status": "evidence",
@@ -10771,7 +10787,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Use DataList from @moabualruz/rice-ui-native (a list, not a grid)."
+          "reason": "Use DataTable from @moabualruz/rice-ui-native (a list, not a grid)."
         },
         "MOB-android-emu": {
           "status": "evidence",
@@ -10787,7 +10803,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Use DataList from @moabualruz/rice-ui-native (a list, not a grid)."
+          "reason": "Use DataTable from @moabualruz/rice-ui-native (a list, not a grid)."
         },
         "MOB-android-amd64-emu": {
           "status": "evidence",
@@ -10803,7 +10819,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Use DataList from @moabualruz/rice-ui-native (a list, not a grid)."
+          "reason": "Use DataTable from @moabualruz/rice-ui-native (a list, not a grid)."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -11471,7 +11487,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Native shows the detail in a Sheet."
+          "reason": "Native shows the detail in a Drawer."
         },
         "MOB-ipados-sim": {
           "status": "evidence",
@@ -11484,7 +11500,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Native shows the detail in a Sheet."
+          "reason": "Native shows the detail in a Drawer."
         },
         "MOB-android-emu": {
           "status": "evidence",
@@ -11497,7 +11513,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Native shows the detail in a Sheet."
+          "reason": "Native shows the detail in a Drawer."
         },
         "MOB-android-amd64-emu": {
           "status": "evidence",
@@ -11510,7 +11526,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Native shows the detail in a Sheet."
+          "reason": "Native shows the detail in a Drawer."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -11624,44 +11640,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/ui/kit.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use EmptyState from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use EmptyState from @moabualruz/rice-ui-native; Empty is the older web empty block."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/ui/kit.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use EmptyState from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use EmptyState from @moabualruz/rice-ui-native; Empty is the older web empty block."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/ui/kit.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use EmptyState from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use EmptyState from @moabualruz/rice-ui-native; Empty is the older web empty block."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/ui/kit.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use EmptyState from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use EmptyState from @moabualruz/rice-ui-native; Empty is the older web empty block."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -12419,44 +12411,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/ui/kit.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use ErrorState from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use ErrorState from @moabualruz/rice-ui-native; Failed is the older web error block."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/ui/kit.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use ErrorState from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use ErrorState from @moabualruz/rice-ui-native; Failed is the older web error block."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/ui/kit.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use ErrorState from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use ErrorState from @moabualruz/rice-ui-native; Failed is the older web error block."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/ui/kit.test.tsx"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use ErrorState from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use ErrorState from @moabualruz/rice-ui-native; Failed is the older web error block."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -12835,19 +12803,19 @@
         },
         "MOB-ios-sim": {
           "status": "unsupported",
-          "reason": "Native lists take their filters through a Sheet and the product's own screen; the saved view state (core ViewState) is shared with the native DataList."
+          "reason": "Native lists take their filters through a Drawer and the product's own screen; the saved view state (core ViewState) is shared with the native DataTable."
         },
         "MOB-ipados-sim": {
           "status": "unsupported",
-          "reason": "Native lists take their filters through a Sheet and the product's own screen; the saved view state (core ViewState) is shared with the native DataList."
+          "reason": "Native lists take their filters through a Drawer and the product's own screen; the saved view state (core ViewState) is shared with the native DataTable."
         },
         "MOB-android-emu": {
           "status": "unsupported",
-          "reason": "Native lists take their filters through a Sheet and the product's own screen; the saved view state (core ViewState) is shared with the native DataList."
+          "reason": "Native lists take their filters through a Drawer and the product's own screen; the saved view state (core ViewState) is shared with the native DataTable."
         },
         "MOB-android-amd64-emu": {
           "status": "unsupported",
-          "reason": "Native lists take their filters through a Sheet and the product's own screen; the saved view state (core ViewState) is shared with the native DataList."
+          "reason": "Native lists take their filters through a Drawer and the product's own screen; the saved view state (core ViewState) is shared with the native DataTable."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -15476,7 +15444,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Native shows the commands in an ActionMenu sheet."
+          "reason": "Native shows the commands in an Menu sheet."
         },
         "MOB-ipados-sim": {
           "status": "evidence",
@@ -15489,7 +15457,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Native shows the commands in an ActionMenu sheet."
+          "reason": "Native shows the commands in an Menu sheet."
         },
         "MOB-android-emu": {
           "status": "evidence",
@@ -15502,7 +15470,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Native shows the commands in an ActionMenu sheet."
+          "reason": "Native shows the commands in an Menu sheet."
         },
         "MOB-android-amd64-emu": {
           "status": "evidence",
@@ -15515,7 +15483,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Native shows the commands in an ActionMenu sheet."
+          "reason": "Native shows the commands in an Menu sheet."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -16383,56 +16351,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/overlays/Popover.test.tsx",
-            "packages/web/e2e/overlays.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "packages/web/e2e/forced-colors.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Native shows the same content in a Sheet (a bottom sheet)."
+          "status": "unsupported",
+          "reason": "Use Drawer from @moabualruz/rice-ui-native (a bottom sheet) for the same content."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/overlays/Popover.test.tsx",
-            "packages/web/e2e/overlays.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "packages/web/e2e/forced-colors.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Native shows the same content in a Sheet (a bottom sheet)."
+          "status": "unsupported",
+          "reason": "Use Drawer from @moabualruz/rice-ui-native (a bottom sheet) for the same content."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/overlays/Popover.test.tsx",
-            "packages/web/e2e/overlays.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "packages/web/e2e/forced-colors.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Native shows the same content in a Sheet (a bottom sheet)."
+          "status": "unsupported",
+          "reason": "Use Drawer from @moabualruz/rice-ui-native (a bottom sheet) for the same content."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/overlays/Popover.test.tsx",
-            "packages/web/e2e/overlays.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "packages/web/e2e/forced-colors.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Native shows the same content in a Sheet (a bottom sheet)."
+          "status": "unsupported",
+          "reason": "Use Drawer from @moabualruz/rice-ui-native (a bottom sheet) for the same content."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -17178,19 +17110,19 @@
         },
         "MOB-ios-sim": {
           "status": "unsupported",
-          "reason": "Native uses the same core store (createSavedViews) with an ActionMenu; there is no dedicated native component yet."
+          "reason": "Native uses the same core store (createSavedViews) with an Menu; there is no dedicated native component yet."
         },
         "MOB-ipados-sim": {
           "status": "unsupported",
-          "reason": "Native uses the same core store (createSavedViews) with an ActionMenu; there is no dedicated native component yet."
+          "reason": "Native uses the same core store (createSavedViews) with an Menu; there is no dedicated native component yet."
         },
         "MOB-android-emu": {
           "status": "unsupported",
-          "reason": "Native uses the same core store (createSavedViews) with an ActionMenu; there is no dedicated native component yet."
+          "reason": "Native uses the same core store (createSavedViews) with an Menu; there is no dedicated native component yet."
         },
         "MOB-android-amd64-emu": {
           "status": "unsupported",
-          "reason": "Native uses the same core store (createSavedViews) with an ActionMenu; there is no dedicated native component yet."
+          "reason": "Native uses the same core store (createSavedViews) with an Menu; there is no dedicated native component yet."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -17310,52 +17242,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/SearchField.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use TextField with a search keyboard from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use TextField from @moabualruz/rice-ui-native with a search keyboard."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/SearchField.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use TextField with a search keyboard from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use TextField from @moabualruz/rice-ui-native with a search keyboard."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/SearchField.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use TextField with a search keyboard from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use TextField from @moabualruz/rice-ui-native with a search keyboard."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/SearchField.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use TextField with a search keyboard from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use TextField from @moabualruz/rice-ui-native with a search keyboard."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -19271,52 +19171,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/TextField.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use TextField with multiline from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use TextField from @moabualruz/rice-ui-native with multiline."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/TextField.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use TextField with multiline from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use TextField from @moabualruz/rice-ui-native with multiline."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/TextField.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use TextField with multiline from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use TextField from @moabualruz/rice-ui-native with multiline."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/forms/TextField.test.tsx",
-            "packages/web/e2e/forms.spec.ts",
-            "packages/web/e2e/catalog-a11y.spec.ts"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use TextField with multiline from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "Use TextField from @moabualruz/rice-ui-native with multiline."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -19845,7 +19713,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Touch has no hover or focus hint; native offers the long-press Hint, and a screen reader reads the text as the accessibility hint."
+          "reason": "Touch has no hover or focus hint; native offers the long-press Tooltip, and a screen reader reads the text as the accessibility hint."
         },
         "MOB-ipados-sim": {
           "status": "evidence",
@@ -19858,7 +19726,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Touch has no hover or focus hint; native offers the long-press Hint, and a screen reader reads the text as the accessibility hint."
+          "reason": "Touch has no hover or focus hint; native offers the long-press Tooltip, and a screen reader reads the text as the accessibility hint."
         },
         "MOB-android-emu": {
           "status": "evidence",
@@ -19871,7 +19739,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Touch has no hover or focus hint; native offers the long-press Hint, and a screen reader reads the text as the accessibility hint."
+          "reason": "Touch has no hover or focus hint; native offers the long-press Tooltip, and a screen reader reads the text as the accessibility hint."
         },
         "MOB-android-amd64-emu": {
           "status": "evidence",
@@ -19884,7 +19752,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Touch has no hover or focus hint; native offers the long-press Hint, and a screen reader reads the text as the accessibility hint."
+          "reason": "Touch has no hover or focus hint; native offers the long-press Tooltip, and a screen reader reads the text as the accessibility hint."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -20011,19 +19879,19 @@
         },
         "MOB-ios-sim": {
           "status": "unsupported",
-          "reason": "The native header is drawn by the app router and styled by useNavigationOptions; the search is the SearchScreen route."
+          "reason": "The native header is drawn by the app router and styled by useNavigationOptions; the search is the CommandPalette route."
         },
         "MOB-ipados-sim": {
           "status": "unsupported",
-          "reason": "The native header is drawn by the app router and styled by useNavigationOptions; the search is the SearchScreen route."
+          "reason": "The native header is drawn by the app router and styled by useNavigationOptions; the search is the CommandPalette route."
         },
         "MOB-android-emu": {
           "status": "unsupported",
-          "reason": "The native header is drawn by the app router and styled by useNavigationOptions; the search is the SearchScreen route."
+          "reason": "The native header is drawn by the app router and styled by useNavigationOptions; the search is the CommandPalette route."
         },
         "MOB-android-amd64-emu": {
           "status": "unsupported",
-          "reason": "The native header is drawn by the app router and styled by useNavigationOptions; the search is the SearchScreen route."
+          "reason": "The native header is drawn by the app router and styled by useNavigationOptions; the search is the CommandPalette route."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -20317,7 +20185,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Use PagedList from @moabualruz/rice-ui-native."
+          "reason": "Use VirtualList from @moabualruz/rice-ui-native."
         },
         "MOB-ipados-sim": {
           "status": "evidence",
@@ -20327,7 +20195,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Use PagedList from @moabualruz/rice-ui-native."
+          "reason": "Use VirtualList from @moabualruz/rice-ui-native."
         },
         "MOB-android-emu": {
           "status": "evidence",
@@ -20337,7 +20205,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Use PagedList from @moabualruz/rice-ui-native."
+          "reason": "Use VirtualList from @moabualruz/rice-ui-native."
         },
         "MOB-android-amd64-emu": {
           "status": "evidence",
@@ -20347,7 +20215,7 @@
           ],
           "records": [],
           "qualification": "source-inspected-only",
-          "reason": "Use PagedList from @moabualruz/rice-ui-native."
+          "reason": "Use VirtualList from @moabualruz/rice-ui-native."
         },
         "DSK-macos-arm64": {
           "status": "evidence",

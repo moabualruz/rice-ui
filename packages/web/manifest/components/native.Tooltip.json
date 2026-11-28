@@ -1,9 +1,9 @@
 {
-  "name": "Hint",
+  "name": "Tooltip",
   "package": "@moabualruz/rice-ui-native",
   "kind": "component",
   "symbols": [
-    "Hint"
+    "Tooltip"
   ],
   "summary": "The touch counterpart of a tooltip: a screen reader reads the text as the accessibility hint; a long press shows a bubble for five seconds.",
   "platforms": {

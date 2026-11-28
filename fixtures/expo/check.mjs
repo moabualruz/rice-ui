@@ -25,7 +25,7 @@ for (const platform of ['ios', 'android']) {
   const size = statSync(file).size;
   assert.ok(size > 100_000, `${platform}: bundle is only ${size} bytes`);
   const text = readFileSync(file).toString('latin1');
-  // Strings from the compiled packages: the DataList collection props and the token theme names.
+  // Strings from the compiled packages: the DataTable collection props and the token theme names.
   for (const needle of ['accessibilityCollectionItem', 'Sorts the table by this column', 'observatory']) assert.ok(text.includes(needle), `${platform}: bundle lacks "${needle}"`);
   console.log(`expo fixture: ${platform} Hermes bundle ${bundles[0]} (${size} bytes) holds the packages' code`);
 }

@@ -13,13 +13,13 @@ import { Pressable, SectionList, Text, TextInput, View } from 'react-native';
 
 import { useTheme } from '../theme.tsx';
 
-// SearchScreen is the native counterpart of the web command palette (the palette itself is unavailable on touch): a full
+// CommandPalette is the native counterpart of the web command palette (the palette itself is unavailable on touch): a full
 // screen with a search field over the same headless model, so the rows are filtered, ranked, grouped and worded as on the
 // web: recent items first with no query, the product's sections filtered by the query, a server search (debounced, the
 // newest request wins) after them, and the states Searching, N results, No match and the failure. The app puts it in a
 // route; choosing a row calls onSelect and the app navigates.
 
-export type SearchScreenProps = {
+export type CommandPaletteProps = {
   sections: PaletteSection[];
   recent?: PaletteItem[];
   search?: (query: string, signal: AbortSignal) => Promise<readonly PaletteSection[]>;
@@ -32,7 +32,7 @@ export type SearchScreenProps = {
 
 const idle: PaletteSearchState = { status: 'idle', query: '', sections: [] };
 
-export function SearchScreen({ sections, recent, search, debounceMs, emptyLimit, onSelect, autoFocus = true, labels }: SearchScreenProps) {
+export function CommandPalette({ sections, recent, search, debounceMs, emptyLimit, onSelect, autoFocus = true, labels }: CommandPaletteProps) {
   const t = useTheme();
   const l = { ...defaultPaletteLabels, recent: 'Recent', ...labels };
   const [query, setQuery] = useState('');

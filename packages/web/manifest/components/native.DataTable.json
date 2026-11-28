@@ -1,11 +1,11 @@
 {
-  "name": "DataList",
+  "name": "DataTable",
   "package": "@moabualruz/rice-ui-native",
   "kind": "component",
   "symbols": [
-    "DataList",
-    "dataListFeatures",
-    "listColumnHelper"
+    "DataTable",
+    "dataTableFeatures",
+    "columnHelper"
   ],
   "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, row and column are in the cell labels on Android, rows outside the viewable range are hidden from assistive technology; selection with a select-all box, pull to refresh, load more, loading and error states, and the same serializable ViewState as the web table.",
   "platforms": {
@@ -52,14 +52,14 @@
       "Touch: pull down to refresh, tap Load more"
     ],
     "evidence": [
-      "packages/native/src/DataList.test.tsx",
-      "packages/native/src/DataList.order.test.tsx",
-      "packages/native/src/DataList.a11y.test.tsx",
+      "packages/native/src/DataTable.test.tsx",
+      "packages/native/src/DataTable.order.test.tsx",
+      "packages/native/src/DataTable.a11y.test.tsx",
       "apps/native-playground/.maestro/smoke.yaml",
       "docs/prototype-results.md",
       "docs/prototype-evidence/a11y-fixed/android-scenarios.log",
       "docs/prototype-evidence/a11y-fixed/ios-scenarios-s3-s5.log",
-      "packages/native/src/DataList.features.test.tsx",
+      "packages/native/src/DataTable.features.test.tsx",
       "apps/native-playground/.maestro/list.yaml",
       "docs/data-display.md",
       "apps/native-playground/a11y/android-list-scenarios.sh",
@@ -71,9 +71,9 @@
   },
   "stories": [],
   "tests": [
-    "packages/native/src/DataList.test.tsx",
-    "packages/native/src/DataList.order.test.tsx",
-    "packages/native/src/DataList.a11y.test.tsx",
-    "packages/native/src/DataList.features.test.tsx"
+    "packages/native/src/DataTable.test.tsx",
+    "packages/native/src/DataTable.order.test.tsx",
+    "packages/native/src/DataTable.a11y.test.tsx",
+    "packages/native/src/DataTable.features.test.tsx"
   ]
 }

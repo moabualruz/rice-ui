@@ -1,10 +1,10 @@
-import { Button, type PaletteItem, type PaletteSection, ScreenContainer, SearchScreen, useNavigationOptions, useTheme } from '@moabualruz/rice-ui-native';
+import { AppShell, Button, CommandPalette, type PaletteItem, type PaletteSection, useNavigationOptions, useTheme } from '@moabualruz/rice-ui-native';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // The navigation screen (ticket rice-ui-v1/17), selected with EXPO_PUBLIC_RICE_SCREEN=nav: the shape of an app with a header,
-// three tabs and a search route, built with ScreenContainer, useNavigationOptions and SearchScreen. The router here is plain
+// three tabs and a search route, built with AppShell, useNavigationOptions and CommandPalette. The router here is plain
 // state because the playground does not carry expo-router (an app keeps it and passes the same options to its Stack and Tabs).
 // The Maestro navigation flow (.maestro/navigation.yaml) drives it on the simulator and the emulator.
 type Tab = 'work' | 'search' | 'settings';
@@ -37,7 +37,7 @@ export function NavScreen() {
     }
   };
   return (
-    <ScreenContainer insets={insets} withTopInset testID="nav-screen">
+    <AppShell insets={insets} withTopInset testID="nav-screen">
       <View style={{ ...options.stack.headerStyle, paddingHorizontal: t.sp6, paddingVertical: t.sp5 }}>
         <Text accessibilityRole="header" style={options.stack.headerTitleStyle}>
           {title}
@@ -50,7 +50,7 @@ export function NavScreen() {
             <Text style={{ color: t.fg2 }}>The work list of the product goes here.</Text>
           </View>
         ) : null}
-        {tab === 'search' ? <SearchScreen sections={SECTIONS} onSelect={choose} autoFocus={false} /> : null}
+        {tab === 'search' ? <CommandPalette sections={SECTIONS} onSelect={choose} autoFocus={false} /> : null}
         {tab === 'settings' ? (
           <View style={{ padding: t.sp6 }}>
             <Text style={{ color: t.fg }}>Settings of the product go here.</Text>
@@ -64,6 +64,6 @@ export function NavScreen() {
           </Button>
         ))}
       </View>
-    </ScreenContainer>
+    </AppShell>
   );
 }

@@ -9,17 +9,15 @@
   "summary": "Stack and tab options in the token colors for expo-router or React Navigation; the router stays in the app.",
   "platforms": {
     "web": {
-      "status": "fallback",
-      "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web.",
-      "counterpart": "@moabualruz/rice-ui-web:AppShell"
+      "status": "unavailable",
+      "reason": "Router options for expo-router or React Navigation; on web and Tauri the product router sits inside AppShell."
     },
     "native": {
       "status": "available"
     },
     "tauri": {
-      "status": "fallback",
-      "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web.",
-      "counterpart": "@moabualruz/rice-ui-web:AppShell"
+      "status": "unavailable",
+      "reason": "Router options for expo-router or React Navigation; on web and Tauri the product router sits inside AppShell."
     }
   },
   "base": [

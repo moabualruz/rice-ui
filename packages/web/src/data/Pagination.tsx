@@ -1,4 +1,4 @@
-import type { PageWindow } from '@moabualruz/rice-ui-core/data';
+import { defaultPaginationLabels, type PaginationProps } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
@@ -18,18 +18,9 @@ const s = stylex.create({
   error: { color: t.danger, fontSize: t.fs1 },
 });
 
-export type PaginationLabels = { name: string; previous: string; next: string };
-export const defaultPaginationLabels: PaginationLabels = { name: 'Pagination', previous: 'Previous page', next: 'Next page' };
-
-export type PaginationProps = {
-  /** From pageWindow in @moabualruz/rice-ui-core/data. */
-  window: Pick<PageWindow, 'text' | 'hasPrevious' | 'hasNext'>;
-  onPrevious: () => void;
-  onNext: () => void;
-  /** True while a page is loading: both buttons wait. */
-  isLoading?: boolean;
-  labels?: Partial<PaginationLabels>;
-};
+// Pagination takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { PaginationLabels, PaginationProps } from '@moabualruz/rice-ui-core/contracts';
+export { defaultPaginationLabels };
 
 export function Pagination({ window: page, onPrevious, onNext, isLoading, labels }: PaginationProps) {
   const l = { ...defaultPaginationLabels, ...labels };

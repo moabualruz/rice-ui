@@ -11,9 +11,8 @@
       "status": "available"
     },
     "native": {
-      "status": "fallback",
-      "reason": "Use TextField with a search keyboard from @moabualruz/rice-ui-native.",
-      "counterpart": "@moabualruz/rice-ui-native:TextField"
+      "status": "unavailable",
+      "reason": "Use TextField from @moabualruz/rice-ui-native with a search keyboard."
     },
     "tauri": {
       "status": "available",

@@ -1,7 +1,7 @@
 # Data display, empty, error and loading states
 
 Ticket rice-ui-v1/18. Web `DataTable`, `FilterBar`, `SavedViewMenu`, `Pagination`, `LoadMore`, `EmptyState`, `ErrorState`,
-`PartialBanner`, `CountText`, `RedactedValue`, `DownloadAction`, `SearchResults`; native `DataList` (selection, pull to
+`PartialBanner`, `CountText`, `RedactedValue`, `DownloadAction`, `SearchResults`; native `DataTable` (selection, pull to
 refresh, load more, states) and the native counterparts of the state components. The headless vocabulary is
 `@moabualruz/rice-ui-core/data`.
 
@@ -50,9 +50,9 @@ it too) and is not a component.
 
 | Web | Native | Notes |
 | --- | --- | --- |
-| `DataTable` | `DataList` | Sort, selection with select-all, view state; web adds resize, column visibility and order, sticky header, density, windowing; native adds pull to refresh and the footer. |
-| `FilterBar`, `SavedViewMenu` | none | Native shares the view state and the saved view store; its filters live in a Sheet of the product's own screen. |
-| `Pagination`, `LoadMore` | `Pagination`, `LoadMore` | `LoadMore` is the footer of `DataList`, so a screen reader user reaches more rows with a button. |
+| `DataTable` | `DataTable` | Sort, selection with select-all, view state; web adds resize, column visibility and order, sticky header, density, windowing; native adds pull to refresh and the footer. |
+| `FilterBar`, `SavedViewMenu` | none | Native shares the view state and the saved view store; its filters live in a Drawer of the product's own screen. |
+| `Pagination`, `LoadMore` | `Pagination`, `LoadMore` | `LoadMore` is the footer of `DataTable`, so a screen reader user reaches more rows with a button. |
 | `EmptyState`, `ErrorState`, `PartialBanner`, `Skeleton` | same names | Empty is an observed zero; an unavailable source is unknown or an error, never empty. |
 | `CountText`, `RedactedValue`, `DownloadAction` | same names | Carriers for CB-11 (redacted export and its download). |
 | `SearchResults` | `SearchResults` | Carrier for CB-04: scope, count, coverage, partial banner, honest empty state. |
@@ -71,21 +71,21 @@ All local, 2026-10-12 and 2026-10-13, this MacBook.
   width in the view, hidden and ordered columns, a sticky header, the filter bar landmark and the Columns panel, a saved view
   stored and applied) and the all-stories gate over the new stories with `STORY_FILTER` (axe in 3 themes x 2 modes at 320, 768
   and 1280 px, reflow, target size, forced colors, reduced motion).
-- Native unit (RNTL): `packages/native/src/data/data.test.tsx` and `DataList.features.test.tsx`.
+- Native unit (RNTL): `packages/native/src/data/data.test.tsx` and `DataTable.features.test.tsx`.
 - Maestro list flow `apps/native-playground/.maestro/list.yaml` on the list screen (`EXPO_PUBLIC_RICE_SCREEN=list`, release builds):
   Android emulator exit 0, 24 steps, 28 s; iPhone 17 simulator exit 0, 24 steps, 29 s; logs and screenshots in
   `docs/prototype-evidence/data-display/`. The flow sorts by a header, selects a row, selects all (worded "All 6 loaded rows
   selected" while more exist), clears, loads the next page by the footer button, and pulls to refresh. The iOS pull needs a slow
   long drag (1800 ms, 45 percent to 95 percent of the screen); a 600 ms drag did not trigger the refresh control, which is the
   XCUITest gesture, not the component. The loading, error, partial and search result states are in the catalog flow (the
-  catalog cases `DataList/loading`, `DataList/failed`, `PartialBanner`, `SearchResults/partial`, `SearchResults/emptyPartial`).
+  catalog cases `DataTable/loading`, `DataTable/failed`, `PartialBanner`, `SearchResults/partial`, `SearchResults/emptyPartial`).
 - TalkBack 16 (`apps/native-playground/a11y/android-list-scenarios.sh`, 5 checks, 0 failures): the traversal is the status lines,
   the summary, "Select all, Check box, not checked", the column headers, then for each row the box ("Select job-1, Check box"), the
   name with its row and column and the value; choosing a row speaks "1 selected" and the select-all box then reads "mixed".
   Verbosity preset `pref_verbosity_preset_value_high` before and after.
 - VoiceOver (`ios-list-scenarios.sh`, 1 check, 0 failures): heading, status lines, summary, select all, the two headers, then box, name
   and value per row. Focus targets only (label and frame).
-- Regression of the ticket 01 oracles after the DataList change (component screen, release builds): TalkBack
+- Regression of the ticket 01 oracles after the DataTable change (component screen, release builds): TalkBack
   `android-scenarios.sh` 0 failures; VoiceOver `ios-scenarios.sh` one failure on the first run and every other check passing, S1 "focus order is
   heading, five buttons, chart, three column headers, then row cells": the 13th stop was `2210` instead of `420`, in a run that
   overlapped other host work. The same walk rerun alone (`ios-voiceover.sh walk 12`) gives exactly the expected 13 stops

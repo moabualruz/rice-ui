@@ -32,8 +32,8 @@
     },
     "native": {
       "status": "fallback",
-      "reason": "Native shows the detail in a Sheet.",
-      "counterpart": "@moabualruz/rice-ui-native:Sheet"
+      "reason": "Native shows the detail in a Drawer.",
+      "counterpart": "@moabualruz/rice-ui-native:Drawer"
     },
     "tauri": {
       "status": "available",

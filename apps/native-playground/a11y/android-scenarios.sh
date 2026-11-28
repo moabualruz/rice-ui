@@ -56,7 +56,7 @@ check "Back from the dialog returns focus to the Open dialog trigger" "$r"
 if grep -E $'^dialog-next-' "$OUT_DIR/android-s2-dialog.tsv" | grep -q -E $'\t(Theme|Mode|Open dialog)( |$)'; then r=1; else r=0; fi
 check "background controls (Theme, Mode, Open dialog) are not reached inside the dialog" "$r"
 
-# S3 DataList: sort header, then 200 rows scrolled through FlashList recycling
+# S3 DataTable: sort header, then 200 rows scrolled through FlashList recycling
 "$tb" launch
 {
   echo "# S3 table header: Name is the sixth stop after Theme"
@@ -108,9 +108,9 @@ rows_pass() {
     grep -E "text=$line\b" "$OUT_DIR/android-s3-$label-tree.tsv" >/dev/null || { echo "announced $line is not in the accessibility tree dump"; ok=1; }
   done < <(grep -E $'^stop-(9|1[0-9]|20)\t' "$OUT_DIR/android-s3-rows-$label.tsv" | cut -f2 | sed -E 's/ \| .*//; s/, (row [0-9]+, )?column [0-9]+$//' | grep -E '^job-')
   check "rows announced in visual order (name, status, ms), list scrolled with $swipes swipes" "$ok"
-  # Each cell is a focus stop whose label names its position (DataList cellLabel): "job-N, row R, column 1" on the first cell (the
+  # Each cell is a focus stop whose label names its position (DataTable cellLabel): "job-N, row R, column 1" on the first cell (the
   # header is row 1 and job-N is data index N + 4, so R = N + 6), "column 2" and "column 3" on the next two, then "row R+1, column 1"
-  # (ticket rice-ui-v1/18). TalkBack's own collection announcements are not used, see the DataList comment.
+  # (ticket rice-ui-v1/18). TalkBack's own collection announcements are not used, see the DataTable comment.
   first=$(grep -E $'^stop-9\t' "$OUT_DIR/android-s3-rows-$label.tsv" | cut -f2 | sed -E 's/ \| .*//; s/, (row [0-9]+, )?column [0-9]+$//'); first="${first#job-}"
   pos=0
   grep -E $'^stop-9\t' "$OUT_DIR/android-s3-rows-$label.tsv" | grep -q -E "row $((first + 6)), column 1" || pos=1

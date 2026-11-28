@@ -68,7 +68,7 @@ await clearPagedQueries(queryClient);
 ```
 
 Use `@moabualruz/rice-ui-web` `VirtualList` for semantic windowed DOM rows and `LazyRoute` for route imports with
-loading/error states. `@moabualruz/rice-ui-native` `PagedList` adapts paged results to FlashList; React Native screen imports
+loading/error states. `@moabualruz/rice-ui-native` `VirtualList` adapts paged results to FlashList; React Native screen imports
 can be deferred with `React.lazy` and `Suspense`. Metro's native production bundle remains a single bundle unless the app
 has separately qualified a byte-splitting mechanism.
 

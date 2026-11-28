@@ -13,7 +13,7 @@
     },
     "standalone": { "expect": ["No sibling configured", "No linked context"] }
   },
-  "ActionMenu": {
+  "Menu": {
     "default": {
       "expect": ["Run actions", "Last action: none"]
     }
@@ -73,7 +73,7 @@
       "expect": ["0 events", "1204 events", "Unknown"]
     }
   },
-  "DataList": {
+  "DataTable": {
     "default": {
       "expect": ["NAME", "build", "deploy"]
     },
@@ -166,7 +166,7 @@
       "labels": ["evil<U+202E>gnp.exe, nul<U+0000>, level 1"]
     }
   },
-  "Hint": {
+  "Tooltip": {
     "default": {
       "expect": ["Retry"]
     }
@@ -240,7 +240,7 @@
       "expect": ["1 to 50 of 120", "Next page"]
     }
   },
-  "PagedList": {
+  "VirtualList": {
     "default": {
       "expect": ["Loaded 2 of 9", "job-1", "Load more"]
     }
@@ -266,7 +266,7 @@
       "labels": ["Redacted: retention policy"]
     }
   },
-  "ScreenContainer": {
+  "AppShell": {
     "default": {
       "expect": ["Content inside the safe area"]
     }
@@ -279,7 +279,7 @@
       "expect": ["No results in the sources that answered", "Partial results"]
     }
   },
-  "SearchScreen": {
+  "CommandPalette": {
     "default": {
       "expect": ["Recent", "Fix the flaky build", "Go to"]
     }
@@ -300,7 +300,7 @@
       "labels": ["Report format, HTML"]
     }
   },
-  "Sheet": {
+  "Drawer": {
     "default": {
       "expect": ["Open filters"]
     }

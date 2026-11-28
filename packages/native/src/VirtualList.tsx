@@ -6,7 +6,7 @@ import { LoadMore, type LoadMoreLabels } from './data/Pagination.tsx';
 
 const viewability = { itemVisiblePercentThreshold: 1 };
 
-export type PagedListProps<T> = Omit<
+export type VirtualListProps<T> = Omit<
   FlashListProps<T>,
   'data' | 'keyExtractor' | 'renderItem' | 'ListFooterComponent' | 'extraData' | 'onViewableItemsChanged' | 'viewabilityConfig'
 > & {
@@ -24,7 +24,7 @@ export type PagedListProps<T> = Omit<
   footer?: ReactNode;
 };
 
-export function PagedList<T>({
+export function VirtualList<T>({
   items,
   accessibilityLabel,
   getItemId,
@@ -38,7 +38,7 @@ export function PagedList<T>({
   labels,
   footer,
   ...props
-}: PagedListProps<T>) {
+}: VirtualListProps<T>) {
   const [range, setRange] = useState<{ first: number; last: number } | null>(null);
   const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: ViewToken[] }) => {
     const indexes = viewableItems.map((item) => item.index).filter((index): index is number => typeof index === 'number');
@@ -77,3 +77,11 @@ export function PagedList<T>({
     />
   );
 }
+
+/**
+ * @deprecated Renamed to VirtualList (one public name per component, docs/STANDARD.md). Kept because a product pins
+ * PagedList; it is removed in the next major version.
+ */
+export const PagedList = VirtualList;
+/** @deprecated Renamed to VirtualListProps. */
+export type PagedListProps<T> = VirtualListProps<T>;

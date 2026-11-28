@@ -4,7 +4,7 @@ This independent Vite plus Expo product installs all four Rice UI packages at pu
 It is not a workspace consumer, a package-release candidate test or a claim of 0.1.0 compatibility.
 The product owns `shared/api.json`, generated `shared/paths.ts`, transport origin, vocabulary,
 item state and SSE refresh. Rice UI supplies the client, web AppShell/DataTable and native
-ScreenContainer/DataList. Both surfaces use the same product hook.
+AppShell/DataTable. Both surfaces use the same product hook.
 
 ## Reproducible checks
 
@@ -49,7 +49,7 @@ It asserts the heading, live connection and initial API row. Send a POST to
 it asserts the changed row after the real SSE refresh. Keep the stub running across both flows.
 An authorized iPhone 17 / iOS 27.0 simulator run on 2026-10-13 built the independent Release app,
 passed both Maestro flows against the real loopback stub, and retained the changed-row screenshot.
-The product supplies safe-area insets to ScreenContainer; the original status-bar overlap and its
+The product supplies safe-area insets to AppShell; the original status-bar overlap and its
 corrected screenshot are retained separately. Source, lock and binary digests and native exit statuses
 are in [the scoped receipt](../../docs/prototype-evidence/platform-matrix/adoption-ios-evidence.json).
 This is not Android, screen-reader or full native catalog qualification. No device tool is invoked

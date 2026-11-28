@@ -1,4 +1,4 @@
-import type { PageWindow } from '@moabualruz/rice-ui-core/data';
+import { defaultPaginationLabels, type PaginationProps } from '@moabualruz/rice-ui-core/contracts';
 import { Text, View } from 'react-native';
 
 import { Button } from '../Button.tsx';
@@ -6,19 +6,12 @@ import { useTheme } from '../theme.tsx';
 
 // Pagination and LoadMore are the two ways through a cursor paged list, as on the web: Pagination replaces the rows with
 // the previous or next page and says where the person is; LoadMore appends the next page below the rows and says when there
-// is nothing more. LoadMore is also the footer of DataList, so a screen reader user reaches more rows with a button and
+// is nothing more. LoadMore is also the footer of DataTable, so a screen reader user reaches more rows with a button and
 // does not depend on scrolling to the end.
 
-export type PaginationLabels = { name: string; previous: string; next: string };
-export const defaultPaginationLabels: PaginationLabels = { name: 'Pagination', previous: 'Previous page', next: 'Next page' };
-
-export type PaginationProps = {
-  window: Pick<PageWindow, 'text' | 'hasPrevious' | 'hasNext'>;
-  onPrevious: () => void;
-  onNext: () => void;
-  isLoading?: boolean;
-  labels?: Partial<PaginationLabels>;
-};
+// Pagination takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { PaginationLabels, PaginationProps } from '@moabualruz/rice-ui-core/contracts';
+export { defaultPaginationLabels };
 
 export function Pagination({ window: page, onPrevious, onNext, isLoading, labels }: PaginationProps) {
   const t = useTheme();

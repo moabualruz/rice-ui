@@ -21,7 +21,7 @@ export {
   Wizard,
   type WizardProps,
 } from './config/index.ts';
-export { DataList, type DataListColumns, type DataListLabels, type DataListProps, dataListFeatures, listColumnHelper } from './DataList.tsx';
+export { columnHelper, DataTable, type DataTableColumns, type DataTableLabels, type DataTableProps, dataTableFeatures } from './DataTable.tsx';
 export { Dialog, type DialogProps } from './Dialog.tsx';
 export {
   CountText,
@@ -85,35 +85,34 @@ export type { ExplainTreeProps, GraphOutlineProps, ImpactPreviewProps } from './
 export { ExplainTree, GraphOutline, ImpactPreview } from './graph/index.ts';
 export { LineChart, type LineChartProps } from './LineChart.tsx';
 export {
-  ActionMenu,
-  type ActionMenuItem,
-  type ActionMenuProps,
-  type ActionMenuSection,
   ConfirmDialog,
   type ConfirmDialogProps,
   type ConfirmLabels,
   createToastQueue,
+  Drawer,
+  type DrawerProps,
   defaultConfirmLabels,
   defaultToastLabels,
-  Hint,
-  type HintProps,
+  Menu,
+  type MenuItem,
+  type MenuProps,
+  type MenuSection,
   Notice,
   type NoticeProps,
-  Sheet,
-  type SheetProps,
   type ToastLabels,
   type ToastQueue,
   ToastRegion,
   type ToastRegionProps,
+  Tooltip,
+  type TooltipProps,
 } from './overlays/index.ts';
-export { PagedList, type PagedListProps } from './PagedList.tsx';
 export {
+  AppShell,
+  type AppShellProps,
+  CommandPalette,
+  type CommandPaletteProps,
   type Insets,
   navigationOptions,
-  ScreenContainer,
-  type ScreenContainerProps,
-  SearchScreen,
-  type SearchScreenProps,
   type StackOptions,
   type TabsOptions,
   useNavigationOptions,
@@ -137,5 +136,6 @@ export {
   type StatusMatrixProps,
 } from './status/index.ts';
 export { type ThemeMode, type ThemeName, ThemeProvider, useReduceMotion, useTheme } from './theme.tsx';
+export { PagedList, type PagedListProps, VirtualList, type VirtualListProps } from './VirtualList.tsx';
 export type { DiffProps, LogViewerProps, TimelineProps } from './viewers/index.ts';
 export { Diff, LogViewer, Timeline } from './viewers/index.ts';

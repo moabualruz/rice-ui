@@ -4,12 +4,12 @@ import { AccessibilityInfo, Platform, Pressable, Text, type View } from 'react-n
 
 import { Button } from '../Button';
 import { ThemeProvider } from '../theme';
-import { ActionMenu } from './ActionMenu';
 import { ConfirmDialog } from './ConfirmDialog';
-import { Hint } from './Hint';
+import { Drawer } from './Drawer';
+import { Menu } from './Menu';
 import { Notice } from './Notice';
-import { Sheet } from './Sheet';
 import { createToastQueue, ToastRegion } from './Toast';
+import { Tooltip } from './Tooltip';
 
 // A test renderer host has no native tag; the focus request needs one.
 jest.mock('react-native/Libraries/ReactNative/RendererProxy', () => ({ ...jest.requireActual('react-native/Libraries/ReactNative/RendererProxy'), findNodeHandle: () => 7 }));
@@ -28,13 +28,13 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('Sheet', () => {
+describe('Drawer', () => {
   test('it is a modal with a heading, content and a close button; Back and the escape gesture close it', async () => {
     const close = jest.fn();
     await render(
-      <Sheet visible title="Filters" onClose={close}>
+      <Drawer visible title="Filters" onClose={close}>
         <Text>Only failing runs</Text>
-      </Sheet>,
+      </Drawer>,
     );
     expect(screen.getByRole('header', { name: 'Filters' })).toBeOnTheScreen();
     expect(screen.getByText('Only failing runs')).toBeOnTheScreen();
@@ -47,9 +47,9 @@ describe('Sheet', () => {
 
   test('the close label is replaceable and the backdrop is not an accessibility element', async () => {
     await render(
-      <Sheet visible title="Filter" closeLabel="Schliessen" onClose={() => {}}>
+      <Drawer visible title="Filter" closeLabel="Schliessen" onClose={() => {}}>
         <Text>x</Text>
-      </Sheet>,
+      </Drawer>,
     );
     expect(screen.getByRole('button', { name: 'Schliessen' })).toBeOnTheScreen();
     expect(screen.getByTestId('sheet-backdrop', { hidden: true }).props.accessible).toBe(false);
@@ -61,9 +61,9 @@ describe('Sheet', () => {
     const view = (visible: boolean) => (
       <>
         <Pressable ref={ref} role="button" accessibilityLabel="Open filters" />
-        <Sheet visible={visible} title="Filters" onClose={() => {}} returnFocusRef={ref}>
+        <Drawer visible={visible} title="Filters" onClose={() => {}} returnFocusRef={ref}>
           <Text>x</Text>
-        </Sheet>
+        </Drawer>
       </>
     );
     const { rerender } = await render(view(true));
@@ -77,7 +77,7 @@ describe('Sheet', () => {
   });
 });
 
-describe('ActionMenu', () => {
+describe('Menu', () => {
   const sections = [
     {
       id: 'a',
@@ -90,7 +90,7 @@ describe('ActionMenu', () => {
   ];
 
   test('every command is a 48 point row; iOS says button and Android says menu item; a disabled row says so', async () => {
-    await render(<ActionMenu visible title="Row actions" sections={sections} onAction={() => {}} onRequestClose={() => {}} />);
+    await render(<Menu visible title="Row actions" sections={sections} onAction={() => {}} onRequestClose={() => {}} />);
     expect(screen.getByRole('header', { name: 'Row actions' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Danger zone' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Open' })).toBeOnTheScreen();
@@ -100,7 +100,7 @@ describe('ActionMenu', () => {
 
   test('choosing a command closes the menu first and then runs it; a disabled command does nothing', async () => {
     const calls: string[] = [];
-    await render(<ActionMenu visible title="Row actions" sections={sections} onAction={(id) => calls.push(`action:${id}`)} onRequestClose={() => calls.push('close')} />);
+    await render(<Menu visible title="Row actions" sections={sections} onAction={(id) => calls.push(`action:${id}`)} onRequestClose={() => calls.push('close')} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Copy link' }));
     expect(calls).toEqual([]);
     await fireEvent.press(screen.getByRole('button', { name: 'Delete run' }));
@@ -301,14 +301,14 @@ describe('Toast', () => {
   });
 });
 
-describe('Hint', () => {
+describe('Tooltip', () => {
   test('a screen reader gets the text as the hint; a long press shows the bubble for five seconds and announces it', async () => {
     jest.useFakeTimers();
     const press = jest.fn();
     await render(
-      <Hint label="Re-run the failed jobs">
+      <Tooltip label="Re-run the failed jobs">
         <Button onLongPress={press}>Retry</Button>
-      </Hint>,
+      </Tooltip>,
     );
     expect(screen.getByRole('button', { name: 'Retry' }).props.accessibilityHint).toBe('Re-run the failed jobs');
     expect(screen.queryByTestId('hint-bubble')).toBeNull();
@@ -324,9 +324,9 @@ describe('Hint', () => {
 
   test('a hint the control already has is kept', async () => {
     await render(
-      <Hint label="Fallback">
+      <Tooltip label="Fallback">
         <Button accessibilityHint="Own hint">Go</Button>
-      </Hint>,
+      </Tooltip>,
     );
     expect(screen.getByRole('button', { name: 'Go' }).props.accessibilityHint).toBe('Own hint');
   });

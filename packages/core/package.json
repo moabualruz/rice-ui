@@ -68,6 +68,10 @@
     "./config": {
       "types": "./dist/configEntry.d.ts",
       "default": "./dist/configEntry.js"
+    },
+    "./contracts": {
+      "types": "./dist/contractsEntry.d.ts",
+      "default": "./dist/contractsEntry.js"
     }
   },
   "files": [

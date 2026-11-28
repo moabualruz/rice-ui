@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
-import { PagedList } from './PagedList';
+import { PagedList, VirtualList } from './VirtualList';
 
 test('shows rows and loads the next page only from the accessible footer action', async () => {
   const loadNextPage = jest.fn();
@@ -10,7 +10,7 @@ test('shows rows and loads the next page only from the accessible footer action'
     { id: 'two', label: 'Two' },
   ];
   await render(
-    <PagedList
+    <VirtualList
       items={items}
       accessibilityLabel="Inventory"
       getItemId={(item) => item.id}
@@ -35,23 +35,23 @@ test('announces the terminal state only after a successful initial load', async 
     hasNextPage: false,
     onLoadNextPage: jest.fn(),
   };
-  const view = await render(<PagedList {...props} />);
+  const view = await render(<VirtualList {...props} />);
   expect(screen.queryByText('All results loaded')).toBeNull();
 
-  await view.rerender(<PagedList {...props} hasLoadedSuccessfully />);
+  await view.rerender(<VirtualList {...props} hasLoadedSuccessfully />);
   expect(screen.getByText('All results loaded')).toBeOnTheScreen();
 
-  await view.rerender(<PagedList {...props} hasLoadedSuccessfully nextPageError="Page failed" />);
+  await view.rerender(<VirtualList {...props} hasLoadedSuccessfully nextPageError="Page failed" />);
   expect(screen.queryByText('All results loaded')).toBeNull();
 
-  await view.rerender(<PagedList {...props} />);
+  await view.rerender(<VirtualList {...props} />);
   expect(screen.queryByText('All results loaded')).toBeNull();
 });
 
 test('shows retry and end states without triggering an automatic retry', async () => {
   const loadNextPage = jest.fn();
   await render(
-    <PagedList
+    <VirtualList
       items={[{ id: 'one', label: 'One' }]}
       accessibilityLabel="Inventory"
       getItemId={(item) => item.id}
@@ -65,4 +65,8 @@ test('shows retry and end states without triggering an automatic retry', async (
   expect(loadNextPage).not.toHaveBeenCalled();
   fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
   expect(loadNextPage).toHaveBeenCalledTimes(1);
+});
+
+test('PagedList is the deprecated alias of VirtualList, kept for a product that pins it', () => {
+  expect(PagedList).toBe(VirtualList);
 });

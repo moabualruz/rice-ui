@@ -1,9 +1,9 @@
 {
-  "name": "Sheet",
+  "name": "Drawer",
   "package": "@moabualruz/rice-ui-native",
   "kind": "component",
   "symbols": [
-    "Sheet"
+    "Drawer"
   ],
   "summary": "A bottom sheet in a Modal: modal for VoiceOver, a heading, scrolling content and a close button; Back and the escape gesture close it and focus returns to the opener.",
   "platforms": {
