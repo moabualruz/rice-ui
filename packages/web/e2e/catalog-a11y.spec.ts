@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { CHUNKS, inChunk, loadIndex, MODES, openStory, stories, switchMode, THEMES, WIDTHS, withAxeRetry } from './catalog';
-import { catalogBudgets, chunkTestTimeout } from './timeouts';
+import { chunkTestTimeout } from './timeouts';
 
 // Every story of the built Storybook catalog, in a real Chromium, in 3 themes x 2 modes at 320, 768 and 1280 px,
 // checked by axe-core including color contrast (which jsdom cannot measure). The story list is the catalog's
