@@ -18,8 +18,8 @@ function Fixture() {
           <Menu trigger={<Button>Unsupported pressable</Button>} sections={[{ id: 'main', items: [{ id: 'run', label: 'Run' }] }]} onAction={activate} />
         )}
         {negative === 'dialog' && (
-          <Dialog title="Unsupported dialog" isOpen>
-            <p>Modal overlay with the default React Aria action.</p>
+          <Dialog title="Unsupported dialog" trigger={<Button>Unsupported dialog trigger</Button>} defaultOpen>
+            <p>Modal overlay opened from a Button trigger, which renders as the internal React Aria pressable.</p>
           </Dialog>
         )}
         {negative === 'popover' && (

@@ -77,12 +77,12 @@ import { Badge, Button, Kbd, Notice } from '@moabualruz/rice-ui-web';
 **Every other export is unqualified for this strict-CSP contract.** Exclusion is not a claim that
 all of them fail in every state. The representative browser negatives establish actual failures for
 a `Menu` trigger (a `Button` passed as an overlay trigger becomes the internal React Aria pressable), an open `Dialog`
-with its default action, and an open anchored `Popover`.
+opened from a `Button` trigger, and an open anchored `Popover`.
 
 | Surface | Producer or qualification gap |
 | --- | --- |
 | Overlay triggers (a `Button` passed to `Dialog`, `Drawer`, `ConfirmDialog`, `Popover`, `Menu` or `Tooltip`) and React Aria pressables, including controls used by compound components | React Aria `usePress` inserts the inline `<style id="react-aria-pressable-style">` rule for `data-react-aria-pressable`, setting `touch-action: pan-x pan-y pinch-zoom`. The browser blocks the rule under the exact header. A button can still render and click while this required rule is missing. |
-| `Dialog`, `Drawer`, `ConfirmDialog` | React Aria modal/overlay behavior and pressable actions, including the default dialog close action. Modal viewport variables and scroll-lock updates are additional transient style producers. Open states, not just closed triggers, need a separate integration. |
+| `Dialog`, `Drawer`, `ConfirmDialog` | React Aria modal/overlay behavior and pressable actions, including a `Button` trigger rendered as the internal React Aria pressable. Modal viewport variables and scroll-lock updates are additional transient style producers. Open states, not just closed triggers, need a separate integration. |
 | `Popover`, `Menu`, `Tooltip`, `Select`, `ComboBox` and floating surfaces | Runtime positioning and viewport style properties, sometimes hidden dismissal controls, plus pressable triggers/items. The open Popover negative observes these styles and a blocked pressable stylesheet. |
 | `ToastRegion`, React Aria forms, config forms, data tables, shell and composite features | Internal controls, positioning, focus/scroll behavior or caller-defined children are not qualified by this fixture. Do not extend the four-component allowlist to an entire component family. |
 | `IconSprite` and icon-dependent compositions such as `IconButton`, `Status`, `Empty` and `Failed` | The shipped sprite writes an inline positioning style. Alternative static sprite integration and its visual/behavior proof are outside this contract. `Icon` by itself is also not qualified here. |
