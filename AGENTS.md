@@ -56,8 +56,8 @@ Packages (npm workspaces, scope `@moabualruz`):
 
 The standard is `docs/STANDARD.md`: one public name and one props contract per component on every platform, a web
 renderer (React Aria Components and StyleX) and a native renderer (React Native, then `@rn-primitives/*` native paths,
-then `@expo/ui`) behind it, W3C design tokens (2025.10 format) as the single token source, and no React Strict DOM as a
-base. A component offered by both packages has `packages/core/src/contracts/X.contract.ts` (the `XProps` type, label
+then `@expo/ui`) behind it, W3C design tokens (2025.10 format) as the decided single token source (delivered by the
+token lane; `design/tokens.css` until then), and no React Strict DOM as a base. A component offered by both packages has `packages/core/src/contracts/X.contract.ts` (the `XProps` type, label
 types and English defaults, exported through `@moabualruz/rice-ui-core/contracts`); the web and native files each
 export `function X(props: XProps)` with exactly that type. Never give the same capability another name on one platform;
 mark the platform `unavailable` and name the alternative in the reason. Components not converted yet are listed in

@@ -11,8 +11,9 @@ Owner decision of 2026-11-28. The decision record with its rationale and the opt
 2. **Two renderers behind the contract.** Web and Tauri: React Aria Components for behavior, StyleX for styling
    (`packages/web`). iOS and Android: React Native core accessibility props first, then the native code paths of
    `@rn-primitives/*`, then `@expo/ui` where a platform control is the better answer (`packages/native`).
-3. **One token source.** W3C Design Tokens Format Module 2025.10 JSON is the single token source; the generator emits the
-   CSS variables, the StyleX constants and the React Native values from it (`packages/tokens`, see its README).
+3. **One token source.** The decided target is W3C Design Tokens Format Module 2025.10 JSON as the single token source,
+   from which the generator emits the CSS variables, the StyleX constants and the React Native values. The token lane
+   delivers that move; until it lands, `packages/tokens/design/tokens.css` is the source (see its README).
 4. **React Strict DOM is not the base.** It is not a public dependency of any package. It may appear later only inside a
    private primitive implementation, and only with the StyleX version the kit pins.
 5. **Kit-level i18n and RTL.** Components take user-visible words from a small message provider contract with English
@@ -62,7 +63,7 @@ Nine names drifted between the packages. Each now has one name; where both names
 | `Sheet` | `Drawer` | `Drawer` | |
 | `DataList` | `DataTable` | `DataTable` | `listColumnHelper` became `columnHelper`. |
 | `Hint` | `Tooltip` | `Tooltip` | |
-| `PagedList` | `VirtualList` | `VirtualList` | `PagedList` stays as a deprecated alias: Rice Observe mobile imports it. |
+| `PagedList` | `VirtualList` | `VirtualList` | `PagedList` stays as a deprecated alias: four product mobile clients import it. |
 | `ActionMenu` | `Menu` | `Menu` | |
 | `SearchScreen` | `CommandPalette` | `CommandPalette` | |
 | `ScreenContainer` | `AppShell` | `AppShell` | |
@@ -71,5 +72,18 @@ Nine names drifted between the packages. Each now has one name; where both names
 The web-only fallbacks that pointed at another native name (`ComboBox`, `Empty`, `Failed`, `Popover`, `SearchField`,
 `TextArea`) are now `unavailable` on native, with the native alternative named in the reason.
 
+Status of the nine: seven were renamed, `NavigationOptions` was reclassified as native-only, and the `Button` pair was
+only repointed. Web still exports both `Button` and `ActionButton` for one capability, which breaks rule 1 until the
+fold lands; that needs an owner decision because products import both and the props differ.
+
 Migration for a product: rename the native imports per the table; props and behavior are unchanged. Historical evidence
-records under `docs/prototype-evidence/` keep the names they were recorded with.
+records under `docs/prototype-evidence/` keep the names they were recorded with. Removing six native exports is a
+breaking change, so the next release is a major version.
+
+Migration notes per affected product (checked on 2026-11-28 against the main checkouts of the product repositories):
+
+| Product | Uses | Action on the next rice-ui upgrade |
+| --- | --- | --- |
+| Rice Observe mobile, Rice Catalog mobile, Rice Index mobile, Rice Edit mobile | native `PagedList` | None required: the alias stays; move to `VirtualList` when convenient. |
+| Competitive carriers CB-02 (review), CB-05 (index), CB-11 and CB-13 (observe, review), CB-14, CB-16, CB-18, CB-26, CB-27 | native `DataList` as the carrier | The carrier is now native `DataTable` (same component, renamed atomically in `packages/web/manifest/competitive.json`). A product that imports `DataList` or `listColumnHelper` renames them to `DataTable` and `columnHelper`; no product main checkout imports them today. |
+| Any product | native `ActionMenu`, `Hint`, `Sheet`, `SearchScreen`, `ScreenContainer` | Rename to `Menu`, `Tooltip`, `Drawer`, `CommandPalette`, `AppShell`; no product main checkout imports them today. |
