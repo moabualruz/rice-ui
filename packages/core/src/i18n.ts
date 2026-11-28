@@ -2,6 +2,7 @@ import { createContext, createElement, useContext, useMemo } from 'react';
 
 import type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
 import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
+import { defaultWorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';
 
 // The kit-level i18n and RTL contract (docs/i18n.md). Components read their words through useMessages, keyed by typed
 // message keys whose English defaults live in the component contracts; a product supplies its own catalog for its
@@ -10,11 +11,17 @@ import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 
 export type Direction = 'ltr' | 'rtl';
 
+/** scoped turns a component's English defaults into `scope.field` message keys, keeping each key typed. */
+function scoped<S extends string, T extends Record<string, string>>(scope: S, labels: T): { [K in keyof T & string as `${S}.${K}`]: string } {
+  return Object.fromEntries(Object.entries(labels).map(([field, text]) => [`${scope}.${field}`, text])) as { [K in keyof T & string as `${S}.${K}`]: string };
+}
+
 /** Every kit message key with its English default. A new component adds its keys here from its contract defaults. */
 export const defaultMessages = {
   'pagination.name': defaultPaginationLabels.name,
   'pagination.previous': defaultPaginationLabels.previous,
   'pagination.next': defaultPaginationLabels.next,
+  ...scoped('workflowAuthoring', defaultWorkflowAuthoringLabels),
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof defaultMessages;

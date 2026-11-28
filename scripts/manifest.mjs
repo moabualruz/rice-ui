@@ -21,7 +21,7 @@
 //   - the shared contract rules of docs/STANDARD.md fail (see contractProblems below);
 //   - the committed components.json is not what the generator produces.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import ts from 'typescript';
@@ -125,7 +125,8 @@ export const CONTRACTS_ENTRY = 'packages/core/src/contractsEntry.ts';
 export const CONTRACTS_SPECIFIER = '@moabualruz/rice-ui-core/contracts';
 const CONTRACT_SOURCES = {
   core: { entry: CONTRACTS_ENTRY, specifier: CONTRACTS_SPECIFIER },
-  editors: { entry: 'packages/editors/src/contracts/index.ts', specifier: '@moabualruz/rice-ui-editors/contracts' },
+  // Inside its own package a renderer reaches the contracts subpath by its relative path, which is the same module.
+  editors: { entry: 'packages/editors/src/contracts/index.ts', specifier: '@moabualruz/rice-ui-editors/contracts', relative: 'packages/editors/src/contracts/index.ts' },
 };
 
 const exported = (node) => node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
@@ -150,16 +151,19 @@ export function exportedNames(file) {
   return names.sort();
 }
 
+// sameModule: a relative specifier written with the .js extension TypeScript resolves to the .ts source.
+const sameModule = (file, specifier, target) => specifier.startsWith('.') && resolve(dirname(file), specifier.replace(/\.js$/, '.ts')).endsWith(target.split('/').join(sep));
+
 // rendererProblems checks one renderer file: it imports the props type from the contracts subpath, and the exported
 // component `name` (a function declaration or an exported const arrow or function) annotates its first parameter with it.
-export function rendererProblems(file, name, props, specifier = CONTRACTS_SPECIFIER) {
+export function rendererProblems(file, name, props, specifier = CONTRACTS_SPECIFIER, relative) {
   const source = parse(file);
   const problems = [];
   const imported = source.statements.some(
     (node) =>
       ts.isImportDeclaration(node) &&
       ts.isStringLiteral(node.moduleSpecifier) &&
-      node.moduleSpecifier.text === specifier &&
+      (node.moduleSpecifier.text === specifier || (relative !== undefined && sameModule(file, node.moduleSpecifier.text, relative))) &&
       node.importClause?.namedBindings &&
       ts.isNamedImports(node.importClause.namedBindings) &&
       node.importClause.namedBindings.elements.some((element) => element.name.text === props && !element.propertyName),
@@ -221,7 +225,9 @@ export function contractProblems(root, entries, baseline) {
     if (!entryNames.includes(contract.props)) fail(file, `${contract.props} is not exported through ${source.specifier} (${source.entry})`);
     if (!owner || !contract.implementation.startsWith(owner.source)) fail(file, `contract implementation ${contract.implementation} is outside ${entry.package}`);
     else if (!existsSync(join(root, contract.implementation))) fail(file, `contract implementation does not exist: ${contract.implementation}`);
-    else for (const problem of rendererProblems(join(root, contract.implementation), entry.name, contract.props, source.specifier)) fail(contract.implementation, problem);
+    else
+      for (const problem of rendererProblems(join(root, contract.implementation), entry.name, contract.props, source.specifier, source.relative))
+        fail(contract.implementation, problem);
   }
   return problems;
 }

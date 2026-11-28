@@ -3,3 +3,5 @@
 export type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
 export type { PaginationLabels, PaginationProps } from './contracts/Pagination.contract.js';
 export { defaultPaginationLabels } from './contracts/Pagination.contract.js';
+export type { WorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';
+export { defaultWorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';

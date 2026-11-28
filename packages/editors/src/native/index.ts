@@ -1,2 +1,3 @@
 // React Native renderers of the editor components.
-export {};
+export type { WorkflowAuthoringProps } from '../contracts/index.js';
+export { WorkflowAuthoring } from './WorkflowAuthoring.js';
