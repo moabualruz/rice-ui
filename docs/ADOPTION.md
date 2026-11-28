@@ -293,7 +293,8 @@ boundary guard, not a proof that arbitrary code or every external dependency is 
 
 [`fixtures/adoption/`](../fixtures/adoption/README.md) is an independent product using published
 exact 0.5.0 packages and a committed portable npm lock. It owns its OpenAPI paths, typed GET and
-SSE refresh hook; web renders AppShell/DataTable, while Expo renders AppShell/DataTable.
+SSE refresh hook; web renders AppShell/DataTable, while Expo renders ScreenContainer/DataList (the released 0.5.0 names; the
+native packages now call them AppShell and DataTable, see docs/STANDARD.md).
 The unchanged Expo template baseline has its own release-specific provenance lock.
 
 `npm run check:adoption` rejects workspace links, nonregistry sources, incorrect pins and template
