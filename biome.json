@@ -36,7 +36,6 @@
       "formatter": { "enabled": false }
     },
     {
-      // The canonical decision model names a rule's results `then`; the editors read and write that field.
       "includes": ["packages/editors/**"],
       "linter": { "rules": { "suspicious": { "noThenProperty": "off" } } }
     }
