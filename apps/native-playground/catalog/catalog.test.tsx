@@ -54,6 +54,7 @@ test('every native component of the manifest has catalog cases with renderers an
     'FreshnessBadge',
     'GraphOutline',
     'Histogram',
+    'I18nProvider',
     'ImpactPreview',
     'IntegrationTile',
     'LineChart',

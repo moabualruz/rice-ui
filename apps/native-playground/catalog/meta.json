@@ -1,6 +1,8 @@
 {
   "FederationPanel": {
-    "default": { "expect": ["Linked context", "Pending", "Digest:"] },
+    "default": {
+      "expect": ["Linked context", "Pending", "Digest:"]
+    },
     "states": {
       "labels": [
         "ok source, Observed",
@@ -11,7 +13,9 @@
         "unsupported-version source, Unsupported version"
       ]
     },
-    "standalone": { "expect": ["No sibling configured", "No linked context"] }
+    "standalone": {
+      "expect": ["No sibling configured", "No linked context"]
+    }
   },
   "Menu": {
     "default": {
@@ -364,6 +368,12 @@
     "default": {
       "expect": ["Step 1 of 5"],
       "labels": ["Server, Current", "Retention, Upcoming"]
+    }
+  },
+  "I18nProvider": {
+    "arabicRtl": {
+      "expect": ["الصفحة التالية", "الصفحة السابقة"],
+      "labels": ["التنقل بين الصفحات"]
     }
   }
 }
