@@ -1,28 +1,29 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { delimiter, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('./prepare-container-node.sh', import.meta.url));
-const nvm = process.env.NVM_DIR || join(homedir(), '.nvm');
+const repo = fileURLToPath(new URL('../', import.meta.url));
+const version = readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim();
+const nodeRoot = dirname(dirname(dirname(realpathSync(process.execPath))));
 
-test('container bootstrap selects the approved preinstalled NVM runtime before later job commands', { skip: process.platform === 'win32' }, () => {
+test('container bootstrap selects the approved preinstalled mise runtime before later job commands', { skip: process.platform === 'win32' }, () => {
   const directory = mkdtempSync(join(tmpdir(), 'rice-container-node-'));
   try {
     const output = join(directory, 'github-path');
-    const result = spawnSync('bash', [script], {
-      cwd: fileURLToPath(new URL('../', import.meta.url)),
-      env: { ...process.env, NVM_DIR: nvm, GITHUB_PATH: output },
+    const result = spawnSync('bash', [script, '--container'], {
+      cwd: repo,
+      env: { ...process.env, RICE_UI_MISE_NODE_ROOT: nodeRoot, GITHUB_PATH: output, npm_config_prefix: '/foreign/node' },
       encoding: 'utf8',
     });
     assert.equal(result.status, 0, result.stdout + result.stderr);
-    const bin = join(nvm, 'versions/node/v24.18.0/bin');
+    const bin = join(nodeRoot, version, 'bin');
     assert.equal(readFileSync(output, 'utf8'), `${bin}\n`);
-    assert.match(result.stdout, /NVM node: .* v24\.18\.0/);
-    assert.match(result.stdout, /NVM npm: .* 11\.16\.0/);
+    assert.match(result.stdout, /mise Node v24\.18\.0 and npm 11\.16\.0 verified/);
     const next = spawnSync('node', ['-p', 'process.execPath'], {
       env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` },
       encoding: 'utf8',
@@ -42,12 +43,13 @@ test('container bootstrap fails before Node or npm when the qualified mount or j
     mkdirSync(bin);
     for (const tool of ['node', 'npm']) writeFileSync(join(bin, tool), '#!/bin/sh\nprintf reached > "$RUNTIME_MARKER"\nexit 99\n', { mode: 0o755 });
     for (const [root, output] of [
-      [join(directory, 'missing-nvm'), join(directory, 'github-path')],
+      [join(directory, 'missing-mise-node'), join(directory, 'github-path')],
       ['', join(directory, 'github-path')],
-      [nvm, ''],
+      [nodeRoot, ''],
     ]) {
-      const result = spawnSync('bash', [script], {
-        env: { ...process.env, NVM_DIR: root, GITHUB_PATH: output, PATH: `${bin}${delimiter}${process.env.PATH}`, RUNTIME_MARKER: marker },
+      const result = spawnSync('bash', [script, '--container'], {
+        cwd: repo,
+        env: { ...process.env, RICE_UI_MISE_NODE_ROOT: root, GITHUB_PATH: output, PATH: `${bin}${delimiter}${process.env.PATH}`, RUNTIME_MARKER: marker },
         encoding: 'utf8',
       });
       assert.notEqual(result.status, 0);

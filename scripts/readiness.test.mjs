@@ -26,6 +26,7 @@ function fixture(t) {
     chmodSync(file, 0o755);
   };
   symlinkSync(process.execPath, join(bin, 'node'));
+  executable(join(bin, 'mise'), '#!/bin/sh\nprintf "%s\\n" "$READINESS_MISE_NODE"\n');
   executable(
     join(bin, 'npm'),
     `#!/bin/sh
@@ -73,7 +74,7 @@ esac
   for (const command of ['npm', 'git']) assert.equal(spawnSync('/bin/bash', ['-n', join(bin, command)]).status, 0);
   const pkg = JSON.parse(readFileSync(join(repository, 'package.json'), 'utf8'));
   writeFileSync(join(root, 'package.json'), JSON.stringify(pkg));
-  copyFileSync(join(repository, '.nvmrc'), join(root, '.nvmrc'));
+  copyFileSync(join(repository, '.node-version'), join(root, '.node-version'));
   const lock = { lockfileVersion: 3, packages: { '': { name: pkg.name }, 'packages/core': { name: '@moabualruz/rice-ui-core' } } };
   mkdirSync(join(root, 'packages/core'), { recursive: true });
   writeFileSync(join(root, 'packages/core/package.json'), JSON.stringify({ name: '@moabualruz/rice-ui-core' }));
@@ -88,6 +89,7 @@ esac
     ...process.env,
     PATH: bin,
     READINESS_TRACE: trace,
+    READINESS_MISE_NODE: dirname(dirname(process.execPath)),
     READINESS_GIT_ROOT: root,
     READINESS_NPM_VERSION: pkg.packageManager.split('@')[1],
     READINESS_SUBMODULES: '',
@@ -144,7 +146,12 @@ test('readiness refuses a nonexecutable required pre-push hook without changing 
 test('readiness refuses missing PATH tools and never bootstraps them', fixtureOnly, (t) => {
   const owned = fixture(t);
   rmSync(join(owned.bin, 'npm'));
-  refused(owned.run(), owned, /npm.*nvm use/);
+  refused(owned.run(), owned, /npm.*mise Node/);
+});
+
+test('readiness refuses Node outside the installation selected by mise', fixtureOnly, (t) => {
+  const owned = fixture(t);
+  refused(owned.run({ READINESS_MISE_NODE: owned.root }), owned, /mise Node does not match/);
 });
 
 test('readiness refuses an incompatible npm version without printing native output', fixtureOnly, (t) => {

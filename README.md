@@ -4,12 +4,12 @@ Private shared React and React Native UI foundation for the Rice product family.
 the rules, `docs/ORIGIN.md` for where the code came from and `packages/*/` for the individual packages.
 
 ```sh
-npm run gate
+mise exec "node@$(cat .node-version)" -- npm run gate
 ```
 
 ## Canonical qualification
 
-Run the gate from the repository root with Node 24.18.0 and npm. It installs dependencies, checks
+Run the gate from the repository root with the mise Node pin in `.node-version` and the npm pin in `package.json`. It installs dependencies, checks
 pins and package contracts, builds before dependent type checks, runs Biome and per-file coverage,
 then packs and checks isolated Node, web, Expo, Go embed, strict-CSP and vendored Tauri consumers.
 Each child failure stops dependent steps and returns a nonzero exit status. No registry publication
