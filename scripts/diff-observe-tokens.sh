@@ -32,7 +32,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 # Flatten a stylesheet to "selector|--name<TAB>value" lines, comments dropped, only above the SHELL marker
-# (the shell part is not tokens). The @contrast block and media queries after it are rice-ui only.
+# (the shell part is not tokens). The media queries after it are rice-ui only.
 flatten() {
   # POSIX tools only (this runs on macOS and Linux): cut at the SHELL marker, join lines, drop comments, one
   # rule per line, then emit one line per custom property declaration.

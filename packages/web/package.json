@@ -40,6 +40,7 @@
     "test:coverage": "vitest run --coverage",
     "prestorybook": "npm run build -w @moabualruz/rice-ui-tokens -w @moabualruz/rice-ui-core",
     "storybook": "storybook dev -p 6006",
+    "gen:story-brand": "npm run build -w @moabualruz/rice-ui-tokens && node ../tokens/dist/cli.js brand ../tokens/fixtures/brands/airfvr.tokens.json --name airfvr --out .storybook/brands --only stylex",
     "prebuild-storybook": "npm run build -w @moabualruz/rice-ui-tokens -w @moabualruz/rice-ui-core",
     "build-storybook": "storybook build -o storybook-static --quiet",
     "prepublishOnly": "node ../../scripts/publish-guard.mjs",

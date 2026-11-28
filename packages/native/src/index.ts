@@ -136,6 +136,6 @@ export {
   StatusMatrix,
   type StatusMatrixProps,
 } from './status/index.ts';
-export { type ThemeMode, type ThemeName, ThemeProvider, useReduceMotion, useTheme } from './theme.tsx';
+export { type BrandValues, type DensityName, type ThemeMode, type ThemeName, ThemeProvider, useReduceMotion, useTheme } from './theme.tsx';
 export type { DiffProps, LogViewerProps, TimelineProps } from './viewers/index.ts';
 export { Diff, LogViewer, Timeline } from './viewers/index.ts';
