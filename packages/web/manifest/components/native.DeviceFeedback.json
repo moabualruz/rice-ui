@@ -1,0 +1,60 @@
+{
+  "name": "DeviceFeedback",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "DeviceFeedback",
+    "defaultDeviceFeedbackLabels"
+  ],
+  "summary": "Why a device capability did not deliver, through Notice, with try again, open settings and enter manually.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:DeviceFeedback"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:DeviceFeedback"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "alert (denied, error) or status",
+    "name": "Its message: the deviceFeedback message scope, or detail.",
+    "keyboard": [
+      "Touch: tap"
+    ],
+    "evidence": [
+      "packages/native/src/status/kit-status.test.tsx",
+      "apps/native-playground/.maestro/catalog.yaml"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/status/kit-status.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/DeviceFeedback.contract.ts",
+    "props": "DeviceFeedbackProps",
+    "implementation": "packages/native/src/status/DeviceFeedback.tsx"
+  }
+}

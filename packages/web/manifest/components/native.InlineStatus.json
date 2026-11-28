@@ -1,0 +1,57 @@
+{
+  "name": "InlineStatus",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "InlineStatus"
+  ],
+  "summary": "The outcome of the last command of a control or form as words and a tone glyph; a live region on Android and announceForAccessibility on iOS.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:InlineStatus"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:InlineStatus"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "alert (errors and conflicts) or status",
+    "name": "Its text: the outcome words from the controlStatus message scope.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/status/kit-status.test.tsx",
+      "apps/native-playground/.maestro/catalog.yaml"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/status/kit-status.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/InlineStatus.contract.ts",
+    "props": "InlineStatusProps",
+    "implementation": "packages/native/src/status/InlineStatus.tsx"
+  }
+}

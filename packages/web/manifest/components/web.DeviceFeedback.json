@@ -1,0 +1,82 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "DeviceFeedback",
+  "symbols": [
+    "DeviceFeedback",
+    "defaultDeviceFeedbackLabels"
+  ],
+  "summary": "Why a device capability (camera, microphone, location) did not deliver, through Notice, with the ways on the product offers: try again, open settings, enter details manually.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use DeviceFeedback from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:DeviceFeedback"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "alert (denied, error) or status",
+    "name": "Its message: the deviceFeedback message scope, or detail.",
+    "keyboard": [
+      "Tab to each action",
+      "Enter or Space on an action"
+    ],
+    "evidence": [
+      "packages/web/src/status/DeviceFeedback.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/status/DeviceFeedback.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/status/DeviceFeedback.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Busy",
+    "loading": "Busy",
+    "empty": {
+      "na": "States that need no message render nothing."
+    },
+    "error": "Default",
+    "longText": "LongText",
+    "dense": {
+      "na": "One message with up to three actions."
+    }
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/DeviceFeedback.contract.ts",
+    "props": "DeviceFeedbackProps",
+    "implementation": "packages/web/src/status/DeviceFeedback.tsx"
+  }
+}

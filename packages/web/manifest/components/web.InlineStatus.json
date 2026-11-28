@@ -1,0 +1,72 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "InlineStatus",
+  "symbols": [
+    "InlineStatus"
+  ],
+  "summary": "The outcome of the last command of a control or form (saving, pending, conflict, denied, offline, stale) as words and a tone glyph, announced by severity; renamed from the AirFVR StatusLine because StatusLine is the shell footer.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use InlineStatus from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:InlineStatus"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "alert (errors and conflicts) or status",
+    "name": "Its text: the outcome words from the controlStatus message scope.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/status/InlineStatus.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/status/InlineStatus.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/status/InlineStatus.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "ReadOnly",
+    "loading": "Pending",
+    "empty": {
+      "na": "Idle renders nothing."
+    },
+    "error": "Denied",
+    "longText": "LongText",
+    "dense": {
+      "na": "One text line with an optional detail line; no size variants."
+    }
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/InlineStatus.contract.ts",
+    "props": "InlineStatusProps",
+    "implementation": "packages/web/src/status/InlineStatus.tsx"
+  }
+}

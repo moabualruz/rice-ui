@@ -1,0 +1,63 @@
+{
+  "name": "ProgressIndicator",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "ProgressIndicator"
+  ],
+  "summary": "Truthful task progress: the platform spinner for work of unknown length (a still ring under reduced motion) or a react-native-svg ring with the known fraction.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:ProgressIndicator"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:ProgressIndicator"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "react-native-svg",
+      "version": "15.15.4",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "progressbar (indeterminate work adds a status region that announces the name once)",
+    "name": "Required: label.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/status/kit-status.test.tsx",
+      "apps/native-playground/.maestro/catalog.yaml"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/status/kit-status.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/ProgressIndicator.contract.ts",
+    "props": "ProgressIndicatorProps",
+    "implementation": "packages/native/src/status/ProgressIndicator.tsx"
+  }
+}
