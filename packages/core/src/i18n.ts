@@ -3,6 +3,7 @@ import { createContext, createElement, useContext, useMemo } from 'react';
 import type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
 import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 import { defaultWorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';
+import { defaultDecisionAuthoringLabels } from './decisionAuthoringLabels.js';
 
 // The kit-level i18n and RTL contract (docs/i18n.md). Components read their words through useMessages, keyed by typed
 // message keys whose English defaults live in the component contracts; a product supplies its own catalog for its
@@ -22,6 +23,7 @@ export const defaultMessages = {
   'pagination.previous': defaultPaginationLabels.previous,
   'pagination.next': defaultPaginationLabels.next,
   ...scoped('workflowAuthoring', defaultWorkflowAuthoringLabels),
+  ...scoped('decisionAuthoring', defaultDecisionAuthoringLabels),
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof defaultMessages;
@@ -95,6 +97,8 @@ export function useLabels<S extends MessageScope>(scope: S, labels?: Partial<Sco
   }
   return resolved as ScopeLabels<S>;
 }
+
+export { type DecisionAuthoringLabels, defaultDecisionAuthoringLabels } from './decisionAuthoringLabels.js';
 
 /** useDirection returns the writing direction, "ltr" outside any provider. */
 export function useDirection(): Direction {

@@ -67,7 +67,7 @@
         "props": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*Props$", "description": "the props type the contract file exports" },
         "implementation": {
           "type": "string",
-          "pattern": "^packages/(web|native|editors)/src/[A-Za-z0-9_./-]+\\.tsx$",
+          "pattern": "^packages/(web/src|native/src|editors/src/web|editors/src/native)/[A-Za-z0-9_./-]+\\.tsx$",
           "description": "this package's renderer file; its exported component takes exactly the contract props type"
         }
       },

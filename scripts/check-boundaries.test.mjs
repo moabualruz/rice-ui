@@ -214,15 +214,24 @@ test('shared JSON proof fixtures are allowed only for tests/stories, never runti
 
 test('negative control: editors source follows the role of its directory', (t) => {
   const { root, write, manifest } = fixture(t);
-  manifest('editors', { dependencies: { '@moabualruz/rice-ui-core': '0.5.0' }, peerDependencies: { 'react-native': '*', 'react-dom': '*' } });
+  manifest('editors', {
+    exports: { '.': './dist/index.js', './contracts': './dist/contracts/index.js', './web': './dist/web/index.js' },
+    dependencies: { '@moabualruz/rice-ui-core': '0.5.0' },
+    peerDependencies: { 'react-native': '*', 'react-dom': '*' },
+  });
   write('packages/editors/tsconfig.json', { compilerOptions: { moduleResolution: 'bundler', module: 'esnext', target: 'es2022', jsx: 'react-jsx' } });
   write('packages/editors/src/index.ts', "import '../src/web/view';\nexport {};\n");
-  write('packages/editors/src/web/view.tsx', "import 'react-dom';\nexport const View = () => <div />;\n");
+  write('packages/editors/src/web/view.tsx', "import 'react-dom';\nimport type { P } from '@moabualruz/rice-ui-editors/contracts';\nexport const View = (_p: P) => <div />;\n");
+  // A renderer may name its contract through the package's own contracts subpath; no other self import is an edge.
+  write('packages/editors/src/native/other.tsx', "import '@moabualruz/rice-ui-editors/web';\nexport {};\n");
+  write('packages/editors/src/workflow/contract.ts', "import type { P } from '@moabualruz/rice-ui-editors/contracts';\nexport type Q = P;\n");
   write('packages/editors/src/native/view.tsx', "import '../web/view';\nexport {};\n");
   write('packages/editors/src/workflow/model.ts', "import 'react-native';\nexport const view = <div />;\n");
   const failures = checkBoundaries(root).map((f) => `${f.file}:${f.rule}`);
   assert.ok(failures.includes('packages/editors/src/index.ts:package-edge'), failures.join('\n'));
   assert.ok(failures.includes('packages/editors/src/native/view.tsx:package-edge'), failures.join('\n'));
   assert.ok(failures.includes('packages/editors/src/workflow/model.ts:platform'), failures.join('\n'));
+  assert.ok(failures.includes('packages/editors/src/native/other.tsx:package-edge'), failures.join('\n'));
+  assert.ok(failures.includes('packages/editors/src/workflow/contract.ts:package-edge'), failures.join('\n'));
   assert.ok(!failures.some((f) => f.startsWith('packages/editors/src/web/')), failures.join('\n'));
 });

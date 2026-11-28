@@ -1,0 +1,86 @@
+{
+  "package": "@moabualruz/rice-ui-editors/web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-web",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-flow-model",
+      "version": "0.2.0",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "name": "DecisionAuthoring",
+  "symbols": [
+    "DecisionAuthoring"
+  ],
+  "summary": "Full decision table authoring over a DecisionEditor: decisions and rule priority, typed table, column and expression forms, draft recovery and comparison, validation and registered simulation, governance preparation and pinned execution inspection.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use DecisionAuthoring from @moabualruz/rice-ui-editors/native.",
+      "counterpart": "@moabualruz/rice-ui-editors/native:DecisionAuthoring"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; not launched in a Tauri shell for this component yet."
+    }
+  },
+  "accessibility": {
+    "role": "sections with headings, buttons, form fields and a rule grid",
+    "name": "Every word is replaceable through labels or the I18nProvider catalog (decisionAuthoring keys).",
+    "keyboard": [
+      "Tab through every action and field; Enter or Space on a button",
+      "Ctrl or Cmd+Z undo and Shift+Ctrl or Cmd+Z redo outside text fields",
+      "Escape cancels the observed request"
+    ],
+    "evidence": [
+      "packages/editors/src/web/DecisionAuthoring.test.tsx",
+      "packages/editors/src/web/DecisionFields.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/editors/src/web/DecisionAuthoring.stories.tsx"
+  ],
+  "tests": [
+    "packages/editors/src/web/DecisionAuthoring.test.tsx",
+    "packages/editors/src/web/DecisionFields.test.tsx",
+    "packages/editors/test/decision-authoring.test.ts"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "ReadOnly",
+    "loading": "Pending",
+    "empty": "Unavailable",
+    "error": "Held",
+    "longText": "LongNames",
+    "dense": "Compact"
+  },
+  "contract": {
+    "file": "packages/editors/src/contracts/DecisionAuthoring.contract.ts",
+    "props": "DecisionAuthoringProps",
+    "implementation": "packages/editors/src/web/DecisionAuthoring.tsx"
+  }
+}
