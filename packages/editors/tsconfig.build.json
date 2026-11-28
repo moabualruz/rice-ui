@@ -6,7 +6,6 @@
     "allowImportingTsExtensions": false,
     "outDir": "dist",
     "rootDir": "src",
-    "lib": ["ES2022"],
     "types": []
   },
   "include": ["src"],

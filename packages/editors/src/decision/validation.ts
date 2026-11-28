@@ -1,6 +1,6 @@
 import { canonicalJson, type DecisionModel, MODEL_BOUNDS, type ModelDiagnostic, sha256Hex, validateDecisionModel } from '@moabualruz/rice-flow-model';
 import type { DecisionBinding, DecisionContext, DecisionPresentation } from './types.js';
-export const semanticDecisionDocument = (model: DecisionModel) => {
+export const semanticDecisionDocument = (model: DecisionModel): Omit<DecisionModel, 'semanticHash'> => {
   const value = { ...model };
   delete value.semanticHash;
   return value;

@@ -10,7 +10,7 @@ import {
   type WorkflowNode,
 } from '@moabualruz/rice-flow-model';
 /** The accepted verbatim canonical model, excluding ONLY its reported semanticHash. */
-export function semanticDocument(model: WorkflowModel) {
+export function semanticDocument(model: WorkflowModel): Omit<WorkflowModel, 'semanticHash'> {
   const value = { ...model };
   delete value.semanticHash;
   return value;
