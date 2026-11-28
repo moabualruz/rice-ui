@@ -2335,6 +2335,299 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Display name.*"
 - takeScreenshot: all-observatory-dark-TextField-invalid
 - scrollUntilVisible:
+    element: "case commit"
+    direction: UP
+    timeout: 20000
+- tapOn: "case commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: commit"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Spaces are trimmed when you leave the field\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Spaces are trimmed when you leave the field\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reference.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reference.*"
+- takeScreenshot: all-observatory-dark-TextField-commit
+- scrollUntilVisible:
+    element: "case readOnly"
+    direction: UP
+    timeout: 20000
+- tapOn: "case readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: readOnly"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Set by the carrier\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Set by the carrier\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Plate, read only.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Plate, read only.*"
+- takeScreenshot: all-observatory-dark-TextField-readOnly
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateField$"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*2026-03-08.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*2026-03-08.*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*The day you leave\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*The day you leave\\..*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Departure, Year.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Departure, Year.*"
+- takeScreenshot: all-observatory-dark-DateField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*المغادرة, السنة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*المغادرة, السنة.*"
+- takeScreenshot: all-observatory-dark-DateField-arabic
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateTimeField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateTimeField$"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*10:30.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*10:30.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Toronto.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Toronto.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup time zone.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup time zone.*"
+- takeScreenshot: all-observatory-dark-DateTimeField-default
+- scrollUntilVisible:
+    element: "case repeated"
+    direction: UP
+    timeout: 20000
+- tapOn: "case repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: repeated"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*This time happens twice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*This time happens twice.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup at the clock change.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup at the clock change.*"
+- takeScreenshot: all-observatory-dark-DateTimeField-repeated
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^MoneyField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^MoneyField$"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Exact amount: 1,250\\.50 USD.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Exact amount: 1,250\\.50 USD.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Amount currency.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Amount currency.*"
+- takeScreenshot: all-observatory-dark-MoneyField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*المبلغ الدقيق.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*المبلغ الدقيق.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عملة المبلغ.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عملة المبلغ.*"
+- takeScreenshot: all-observatory-dark-MoneyField-arabic
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -4845,6 +5138,299 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Display name.*"
 - takeScreenshot: all-observatory-light-TextField-invalid
+- scrollUntilVisible:
+    element: "case commit"
+    direction: UP
+    timeout: 20000
+- tapOn: "case commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: commit"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Spaces are trimmed when you leave the field\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Spaces are trimmed when you leave the field\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reference.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reference.*"
+- takeScreenshot: all-observatory-light-TextField-commit
+- scrollUntilVisible:
+    element: "case readOnly"
+    direction: UP
+    timeout: 20000
+- tapOn: "case readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: readOnly"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Set by the carrier\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Set by the carrier\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Plate, read only.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Plate, read only.*"
+- takeScreenshot: all-observatory-light-TextField-readOnly
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateField$"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*2026-03-08.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*2026-03-08.*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*The day you leave\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*The day you leave\\..*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Departure, Year.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Departure, Year.*"
+- takeScreenshot: all-observatory-light-DateField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*المغادرة, السنة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*المغادرة, السنة.*"
+- takeScreenshot: all-observatory-light-DateField-arabic
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateTimeField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateTimeField$"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*10:30.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*10:30.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Toronto.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Toronto.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup time zone.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup time zone.*"
+- takeScreenshot: all-observatory-light-DateTimeField-default
+- scrollUntilVisible:
+    element: "case repeated"
+    direction: UP
+    timeout: 20000
+- tapOn: "case repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: repeated"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*This time happens twice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*This time happens twice.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup at the clock change.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup at the clock change.*"
+- takeScreenshot: all-observatory-light-DateTimeField-repeated
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^MoneyField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^MoneyField$"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Exact amount: 1,250\\.50 USD.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Exact amount: 1,250\\.50 USD.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Amount currency.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Amount currency.*"
+- takeScreenshot: all-observatory-light-MoneyField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*المبلغ الدقيق.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*المبلغ الدقيق.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عملة المبلغ.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عملة المبلغ.*"
+- takeScreenshot: all-observatory-light-MoneyField-arabic
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -7357,6 +7943,299 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Display name.*"
 - takeScreenshot: all-atelier-light-TextField-invalid
 - scrollUntilVisible:
+    element: "case commit"
+    direction: UP
+    timeout: 20000
+- tapOn: "case commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: commit"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Spaces are trimmed when you leave the field\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Spaces are trimmed when you leave the field\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reference.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reference.*"
+- takeScreenshot: all-atelier-light-TextField-commit
+- scrollUntilVisible:
+    element: "case readOnly"
+    direction: UP
+    timeout: 20000
+- tapOn: "case readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: readOnly"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Set by the carrier\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Set by the carrier\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Plate, read only.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Plate, read only.*"
+- takeScreenshot: all-atelier-light-TextField-readOnly
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateField$"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*2026-03-08.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*2026-03-08.*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*The day you leave\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*The day you leave\\..*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Departure, Year.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Departure, Year.*"
+- takeScreenshot: all-atelier-light-DateField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*المغادرة, السنة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*المغادرة, السنة.*"
+- takeScreenshot: all-atelier-light-DateField-arabic
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateTimeField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateTimeField$"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*10:30.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*10:30.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Toronto.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Toronto.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup time zone.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup time zone.*"
+- takeScreenshot: all-atelier-light-DateTimeField-default
+- scrollUntilVisible:
+    element: "case repeated"
+    direction: UP
+    timeout: 20000
+- tapOn: "case repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: repeated"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*This time happens twice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*This time happens twice.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup at the clock change.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup at the clock change.*"
+- takeScreenshot: all-atelier-light-DateTimeField-repeated
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^MoneyField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^MoneyField$"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Exact amount: 1,250\\.50 USD.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Exact amount: 1,250\\.50 USD.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Amount currency.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Amount currency.*"
+- takeScreenshot: all-atelier-light-MoneyField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*المبلغ الدقيق.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*المبلغ الدقيق.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عملة المبلغ.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عملة المبلغ.*"
+- takeScreenshot: all-atelier-light-MoneyField-arabic
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -9867,6 +10746,299 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Display name.*"
 - takeScreenshot: all-atelier-dark-TextField-invalid
+- scrollUntilVisible:
+    element: "case commit"
+    direction: UP
+    timeout: 20000
+- tapOn: "case commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: commit"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Spaces are trimmed when you leave the field\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Spaces are trimmed when you leave the field\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reference.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reference.*"
+- takeScreenshot: all-atelier-dark-TextField-commit
+- scrollUntilVisible:
+    element: "case readOnly"
+    direction: UP
+    timeout: 20000
+- tapOn: "case readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: readOnly"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Set by the carrier\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Set by the carrier\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Plate, read only.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Plate, read only.*"
+- takeScreenshot: all-atelier-dark-TextField-readOnly
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateField$"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*2026-03-08.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*2026-03-08.*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*The day you leave\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*The day you leave\\..*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Departure, Year.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Departure, Year.*"
+- takeScreenshot: all-atelier-dark-DateField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*المغادرة, السنة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*المغادرة, السنة.*"
+- takeScreenshot: all-atelier-dark-DateField-arabic
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateTimeField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateTimeField$"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*10:30.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*10:30.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Toronto.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Toronto.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup time zone.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup time zone.*"
+- takeScreenshot: all-atelier-dark-DateTimeField-default
+- scrollUntilVisible:
+    element: "case repeated"
+    direction: UP
+    timeout: 20000
+- tapOn: "case repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: repeated"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*This time happens twice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*This time happens twice.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup at the clock change.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup at the clock change.*"
+- takeScreenshot: all-atelier-dark-DateTimeField-repeated
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^MoneyField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^MoneyField$"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Exact amount: 1,250\\.50 USD.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Exact amount: 1,250\\.50 USD.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Amount currency.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Amount currency.*"
+- takeScreenshot: all-atelier-dark-MoneyField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*المبلغ الدقيق.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*المبلغ الدقيق.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عملة المبلغ.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عملة المبلغ.*"
+- takeScreenshot: all-atelier-dark-MoneyField-arabic
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -12379,6 +13551,299 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Display name.*"
 - takeScreenshot: all-terminal-dark-TextField-invalid
 - scrollUntilVisible:
+    element: "case commit"
+    direction: UP
+    timeout: 20000
+- tapOn: "case commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: commit"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Spaces are trimmed when you leave the field\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Spaces are trimmed when you leave the field\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reference.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reference.*"
+- takeScreenshot: all-terminal-dark-TextField-commit
+- scrollUntilVisible:
+    element: "case readOnly"
+    direction: UP
+    timeout: 20000
+- tapOn: "case readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: readOnly"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Set by the carrier\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Set by the carrier\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Plate, read only.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Plate, read only.*"
+- takeScreenshot: all-terminal-dark-TextField-readOnly
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateField$"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*2026-03-08.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*2026-03-08.*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*The day you leave\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*The day you leave\\..*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Departure, Year.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Departure, Year.*"
+- takeScreenshot: all-terminal-dark-DateField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*المغادرة, السنة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*المغادرة, السنة.*"
+- takeScreenshot: all-terminal-dark-DateField-arabic
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateTimeField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateTimeField$"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*10:30.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*10:30.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Toronto.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Toronto.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup time zone.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup time zone.*"
+- takeScreenshot: all-terminal-dark-DateTimeField-default
+- scrollUntilVisible:
+    element: "case repeated"
+    direction: UP
+    timeout: 20000
+- tapOn: "case repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: repeated"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*This time happens twice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*This time happens twice.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup at the clock change.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup at the clock change.*"
+- takeScreenshot: all-terminal-dark-DateTimeField-repeated
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^MoneyField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^MoneyField$"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Exact amount: 1,250\\.50 USD.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Exact amount: 1,250\\.50 USD.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Amount currency.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Amount currency.*"
+- takeScreenshot: all-terminal-dark-MoneyField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*المبلغ الدقيق.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*المبلغ الدقيق.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عملة المبلغ.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عملة المبلغ.*"
+- takeScreenshot: all-terminal-dark-MoneyField-arabic
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -14889,6 +16354,299 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Display name.*"
 - takeScreenshot: all-terminal-light-TextField-invalid
+- scrollUntilVisible:
+    element: "case commit"
+    direction: UP
+    timeout: 20000
+- tapOn: "case commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: commit"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: commit"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Spaces are trimmed when you leave the field\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Spaces are trimmed when you leave the field\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reference.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reference.*"
+- takeScreenshot: all-terminal-light-TextField-commit
+- scrollUntilVisible:
+    element: "case readOnly"
+    direction: UP
+    timeout: 20000
+- tapOn: "case readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TextField"
+- scrollUntilVisible:
+    element: "Case: readOnly"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: readOnly"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Set by the carrier\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Set by the carrier\\..*"
+- scrollUntilVisible:
+    element: "Component: TextField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Plate, read only.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Plate, read only.*"
+- takeScreenshot: all-terminal-light-TextField-readOnly
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateField$"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*2026-03-08.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*2026-03-08.*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*The day you leave\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*The day you leave\\..*"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Departure, Year.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Departure, Year.*"
+- takeScreenshot: all-terminal-light-DateField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: DateField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*المغادرة, السنة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*المغادرة, السنة.*"
+- takeScreenshot: all-terminal-light-DateField-arabic
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DateTimeField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DateTimeField$"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*10:30.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*10:30.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Toronto.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Toronto.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup time zone.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup time zone.*"
+- takeScreenshot: all-terminal-light-DateTimeField-default
+- scrollUntilVisible:
+    element: "case repeated"
+    direction: UP
+    timeout: 20000
+- tapOn: "case repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DateTimeField"
+- scrollUntilVisible:
+    element: "Case: repeated"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: repeated"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*This time happens twice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*This time happens twice.*"
+- scrollUntilVisible:
+    element: "Component: DateTimeField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Pickup at the clock change.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Pickup at the clock change.*"
+- takeScreenshot: all-terminal-light-DateTimeField-repeated
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^MoneyField$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^MoneyField$"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Exact amount: 1,250\\.50 USD.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Exact amount: 1,250\\.50 USD.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Amount currency.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Amount currency.*"
+- takeScreenshot: all-terminal-light-MoneyField-default
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: MoneyField"
+- scrollUntilVisible:
+    element: "Case: arabic"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabic"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*المبلغ الدقيق.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*المبلغ الدقيق.*"
+- scrollUntilVisible:
+    element: "Component: MoneyField"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عملة المبلغ.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عملة المبلغ.*"
+- takeScreenshot: all-terminal-light-MoneyField-arabic
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP

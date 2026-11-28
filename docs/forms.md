@@ -54,6 +54,49 @@ the message Text itself and must stay mounted (a live region added together with
 spoken); and an accessible parent must hide its badge (TalkBack made the nested badge a second stop). On iOS the VoiceOver log
 shows an announcement when the error appears, but its text is redacted (`{sensitive}`), so the wording is not captured.
 
+## Value fields: TextField commit, DateField, DateTimeField, MoneyField
+
+Ported from the AirFVR kit (fields and draft store), on the shared contracts of `docs/STANDARD.md`.
+
+- **Error and description contract** (`FieldProps` in `packages/core/src/contracts/Field.contract.ts`): `label`, a string
+  `description`, a string `error` from the product (server or form validation) that wins over the field's own parse error,
+  `isRequired`, `isDisabled`, `isReadOnly` with `readOnlyReason` (read only is focusable and announced; disabled is not),
+  `onFocusChange` and `testID`. Strings, not elements, because native puts the description and the error in the hint.
+- **TextField commit** (`TextCommitProps`, added to both existing TextField prop types; TextField itself stays in the contract
+  baseline): the text passes through untouched while the person types, pastes or composes; `normalize` and `onCommit` run
+  once, on blur or on Enter outside an IME composition (web checks `isComposing`; native commits on blur only, and a
+  single-line Return blurs). A rejected commit keeps the text and shows its reason as the error. Native read only never raises
+  a keyboard and says "read only" in its name (React Native has no read-only state); an iPhone keypad or multi-line keyboard
+  gets a Done bar. The shared logic is `useTextCommit` in `@moabualruz/rice-ui-core/fields`.
+- **DateField**: an ISO local date string; no Date object or zone crosses the field. Web: React Aria date segments. Native: a
+  calendar button that opens `@react-native-community/datetimepicker` 9.1.0 (MIT, Expo SDK 57 bundles it, so it is an SDK-bound
+  pin in `npm run check:pins`) and labelled year, month and day boxes for typing. The picker Date is transport only, fixed to
+  UTC noon.
+- **DateTimeField**: a wall-clock draft with an explicit IANA zone, resolved by `resolveDateTime` (`@internationalized/date`
+  3.12.4, Apache-2.0). A daylight saving gap or overlap is never resolved silently: a second Select asks for the earlier or later
+  instant, and `onCommit` receives `{ instant, zone }` only when the draft is complete and decided, `null` when cleared.
+- **MoneyField**: generic `currencies`, `minorUnits` (a table that overrides the runtime's ISO 4217 digits) and
+  `maxMinorUnits` (default `Number.MAX_SAFE_INTEGER`). The text is parsed at commit into an `ExactMoney` with exactly the
+  currency's decimals through bigint; grouping, a decimal comma, Arabic-Indic digits and a leading or trailing code are read,
+  and an amount that cannot be represented is a coded rejection that keeps the text.
+- Both composite fields reuse the kit `Select` on each platform (web React Aria, native sheet with its device evidence).
+- **Keyed draft store** (`createKeyedDraftStore`, `planRecovery`, `createDraftSession`, `useDraftRecovery` in core): drafts keyed
+  by namespace, actor, subject and schema version, bound to the server revision they started from, sensitive fields never
+  written, an older-revision draft reviewed field by field, and the same memory fallback and `degraded` flag as the wizard
+  store. A web product passes `() => window.localStorage`; a native product passes AsyncStorage.
+
+Free open source checked first:
+
+| Library | License | Platforms | Decision |
+| --- | --- | --- | --- |
+| React Aria `DateField` (react-aria-components 1.22.1) | Apache-2.0 | web, Tauri | Used for the web date and date-time segments. It peers `react-dom`, so not native. |
+| `@internationalized/date` 3.12.4 | Apache-2.0 | any | Used in core for transitions and on web for the segment values. |
+| `@react-native-community/datetimepicker` 9.1.0 | MIT | iOS, Android | Used for the native calendar and time pickers (the Expo SDK 57 version). |
+| `@rn-primitives/select` 1.5.2 | MIT | iOS, Android | Not adopted: the kit native `Select` already has TalkBack and VoiceOver evidence and needs no dependency. |
+| `react-currency-input-field` 4.0.14 | MIT | web | Not adopted: it formats while typing (rewrites the text) and works on JavaScript numbers; MoneyField keeps the text and parses exact decimals at commit. |
+| `dinero.js` 2.0.2 | MIT | any | Not adopted: an arithmetic library, not input parsing; MoneyField needs only the bigint conversion. A product can wrap `ExactMoney` in it. |
+| `react-native-currency-input` 1.1.1 | MIT | iOS, Android | Not adopted: same rewrite-while-typing model on numbers; no web. |
+
 ## ConfigForm, SecretField and Wizard
 
 Input: the product's `config/v1/schema` key list, its values JSON Schema, the effective values (`config/v1/explain`) and

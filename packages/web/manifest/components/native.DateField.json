@@ -1,0 +1,67 @@
+{
+  "name": "DateField",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "DateField",
+    "defaultDateFieldLabels"
+  ],
+  "summary": "A local date: a calendar button that opens the platform date picker, and labelled year, month and day boxes for typing.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is DateField from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:DateField"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is DateField from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:DateField"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@react-native-community/datetimepicker",
+      "version": "9.1.0",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "button and text fields",
+    "name": "The label is part of the accessibility label of each control.",
+    "keyboard": [
+      "Touch: tap the calendar button",
+      "Type the year, month and day; focus moves on when a box is full"
+    ],
+    "evidence": [
+      "packages/native/src/forms/fields.test.tsx",
+      "apps/native-playground/catalog/cases.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/forms/fields.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/DateField.contract.ts",
+    "props": "DateFieldProps",
+    "implementation": "packages/native/src/forms/DateField.tsx"
+  }
+}

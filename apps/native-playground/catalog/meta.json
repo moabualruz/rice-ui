@@ -342,6 +342,43 @@
     "invalid": {
       "expect": ["Use at least 2 characters."],
       "labels": ["Display name"]
+    },
+    "commit": {
+      "expect": ["Spaces are trimmed when you leave the field."],
+      "labels": ["Reference"]
+    },
+    "readOnly": {
+      "expect": ["Set by the carrier."],
+      "labels": ["Plate, read only"]
+    }
+  },
+  "DateField": {
+    "default": {
+      "expect": ["2026-03-08", "The day you leave."],
+      "labels": ["Departure, Year"]
+    },
+    "arabic": {
+      "labels": ["المغادرة, السنة"]
+    }
+  },
+  "DateTimeField": {
+    "default": {
+      "expect": ["10:30", "Toronto"],
+      "labels": ["Pickup time zone"]
+    },
+    "repeated": {
+      "expect": ["This time happens twice"],
+      "labels": ["Pickup at the clock change"]
+    }
+  },
+  "MoneyField": {
+    "default": {
+      "expect": ["Exact amount: 1,250.50 USD"],
+      "labels": ["Amount currency"]
+    },
+    "arabic": {
+      "expect": ["المبلغ الدقيق"],
+      "labels": ["عملة المبلغ"]
     }
   },
   "ThemeProvider": {

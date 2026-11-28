@@ -5,7 +5,7 @@
   "symbols": [
     "TextField"
   ],
-  "summary": "A labelled text input (React Aria): label, description and error tied to the input, required marker, validate on change.",
+  "summary": "A labelled text input (React Aria): label, description and error tied to the input, required marker, validate on change; normalize and onCommit run once on blur or on Enter outside an IME composition, and a read-only field gives its reason.",
   "platforms": {
     "web": {
       "status": "available"
@@ -49,6 +49,7 @@
     ],
     "evidence": [
       "packages/web/src/forms/TextField.test.tsx",
+      "packages/web/src/forms/fields.test.tsx",
       "packages/web/e2e/forms.spec.ts",
       "packages/web/e2e/catalog-a11y.spec.ts"
     ],
@@ -58,7 +59,8 @@
     "packages/web/src/forms/TextField.stories.tsx"
   ],
   "tests": [
-    "packages/web/src/forms/TextField.test.tsx"
+    "packages/web/src/forms/TextField.test.tsx",
+    "packages/web/src/forms/fields.test.tsx"
   ],
   "storyConventions": {
     "default": "Default",
