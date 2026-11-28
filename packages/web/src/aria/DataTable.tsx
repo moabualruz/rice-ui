@@ -153,10 +153,37 @@ const s = stylex.create({
   },
   boxOn: { backgroundColor: t.accent, borderColor: t.accent },
   boxFocus: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px', outlineColor: t.focus },
-  // Cards: the same grid, restyled. Every row is a card, every cell a line with its column name; the header row stays in
-  // the accessibility tree (column headers still name the cells) and leaves the screen.
+  // Cards: the same grid, restyled. Every row is a card, every cell a line with its column name. The header row stays: its
+  // sortable headers and the select-all box become a wrapping row of controls above the cards (an inline header cell
+  // flows in one anonymous table cell), and the other headers leave the screen but still name the cells.
   cardTable: { display: 'block' },
-  cardHeader: {
+  cardHeader: { display: 'block', marginBlockEnd: t.sp3 },
+  cardTh: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    position: 'static',
+    width: 'auto',
+    height: 'auto',
+    minHeight: '44px',
+    marginInlineEnd: t.sp3,
+    marginBlockEnd: t.sp3,
+    whiteSpace: 'normal',
+    borderTopWidth: '1px',
+    borderBottomWidth: '1px',
+    borderInlineStartWidth: '1px',
+    borderInlineEndWidth: '1px',
+    borderTopStyle: 'solid',
+    borderBottomStyle: 'solid',
+    borderInlineStartStyle: 'solid',
+    borderInlineEndStyle: 'solid',
+    borderTopColor: t.border,
+    borderBottomColor: t.border,
+    borderInlineStartColor: t.border,
+    borderInlineEndColor: t.border,
+    borderRadius: t.rMd,
+    cursor: 'pointer',
+  },
+  visuallyHidden: {
     position: 'absolute',
     width: '1px',
     height: '1px',
@@ -208,7 +235,12 @@ function HeaderWithSelection({ cards, children }: { cards: boolean; children: Re
   return (
     <TableHeader className={stylex.props(cards && s.cardHeader).className ?? ''}>
       {selectionBehavior === 'toggle' && (
-        <Column width={44} minWidth={44} maxWidth={44} className={stylex.props(s.th, s.select).className ?? ''}>
+        <Column
+          width={44}
+          minWidth={44}
+          maxWidth={44}
+          className={stylex.props(s.th, s.select, cards && s.cardTh, cards && selectionMode !== 'multiple' && s.visuallyHidden).className ?? ''}
+        >
           {selectionMode === 'multiple' ? <SelectBox /> : null}
         </Column>
       )}
@@ -335,7 +367,11 @@ export function DataTable<T extends RowData>({
 
   const selection: Selection | undefined = selectionMode !== 'none' ? new Set<string>(selected) : undefined;
   const onSelection = (next: Selection) => {
-    const ids = next === 'all' ? new Set(rows.map((r) => r.id)) : new Set([...next].map(String));
+    // Rows the search hides keep their selection, as on native: select all and clear all act on the shown rows only.
+    const shown = new Set(rows.map((r) => r.id));
+    const picked = next === 'all' ? [...shown] : [...next].map(String);
+    const kept = selectionMode === 'multiple' ? [...selected].filter((id) => !shown.has(id)) : [];
+    const ids = new Set([...kept, ...picked]);
     setOwnSelected(ids);
     onSelectionChange?.(ids);
   };
@@ -413,7 +449,9 @@ export function DataTable<T extends RowData>({
               isRowHeader={header.column.id === firstId}
               allowsSorting={header.column.getCanSort()}
               {...(widthOf(header.column.id) !== undefined ? { width: widthOf(header.column.id) } : {})}
-              className={({ isFocusVisible }) => stylex.props(s.th, isFocusVisible && s.thFocus).className ?? ''}
+              className={({ isFocusVisible }) =>
+                stylex.props(s.th, cards && s.cardTh, cards && !header.column.getCanSort() && s.visuallyHidden, isFocusVisible && s.thFocus).className ?? ''
+              }
             >
               {({ sortDirection }) => (
                 <div {...stylex.props(s.headInner)}>

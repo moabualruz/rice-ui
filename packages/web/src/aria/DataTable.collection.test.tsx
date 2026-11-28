@@ -171,3 +171,20 @@ test('a labels prop wins over the catalog and a missing key falls back to Englis
   expect(screen.getByText('Nothing ran')).toBeInTheDocument();
   expect(within(screen.getByRole('grid', { name: 'Searched' })).getByText('No rows match the search')).toBeInTheDocument();
 });
+
+test('select all and clear all act on the shown rows: rows the search hides keep their selection', async () => {
+  const user = userEvent.setup();
+  const onSelectionChange = vi.fn();
+  render(<DataTable {...base} selectionMode="multiple" selectedIds={new Set(['b'])} onSelectionChange={onSelectionChange} view={{ ...emptyView(), search: 'de' }} />);
+  const selectAll = within(screen.getByRole('grid')).getAllByRole('checkbox')[0] as HTMLElement;
+  await user.click(selectAll);
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(['b', 'c']));
+});
+
+test('in cards the sortable headers stay pressable sort controls', async () => {
+  const user = userEvent.setup();
+  const onViewChange = vi.fn();
+  render(<DataTable {...base} layout="cards" onViewChange={onViewChange} />);
+  await user.click(screen.getByRole('columnheader', { name: 'Status' }));
+  expect(onViewChange).toHaveBeenLastCalledWith(expect.objectContaining({ sort: [{ id: 'status', desc: false }] }));
+});
