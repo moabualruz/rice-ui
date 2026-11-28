@@ -10,7 +10,7 @@ test('the table has a row per manifest entry with the availability of every plat
   expect(within(table).getAllByRole('row')).toHaveLength(manifest.components.length + 1);
   const row = screen.getByRole('rowheader', { name: /^ActionButton/ }).closest('tr') as HTMLElement;
   expect(within(row).getAllByText(/available|fallback|unavailable/).length).toBeGreaterThanOrEqual(3);
-  expect(within(row).getByText('use Button')).toBeInTheDocument();
+  expect(within(row).getByText(/^Use Button from @moabualruz\/rice-ui-native/)).toBeInTheDocument();
   expect(within(row).getByText(/react-aria-components 1\.22\.1 \(Apache-2\.0\)/)).toBeInTheDocument();
 });
 
