@@ -11,4 +11,14 @@ export function catalogTimeouts(env: NodeJS.ProcessEnv = process.env) {
   return { wait, test, global, diagnostic };
 }
 
+// One catalog-a11y chunk runs every story in the chunk across dark and light. A single heavy story (for example a dense
+// graph on WebKit) can consume a full test budget, so the chunk timeout scales with the story count and caps at the test
+// budget maximum.
+export function chunkTestTimeout(storyCount: number, env: NodeJS.ProcessEnv = process.env): number {
+  const { test: testBudget, wait } = catalogTimeouts(env);
+  const modes = 2;
+  const slots = Math.max(1, storyCount) * modes;
+  return Math.min(1_800_000, Math.max(testBudget, testBudget + wait * slots));
+}
+
 export const catalogBudgets = catalogTimeouts();
