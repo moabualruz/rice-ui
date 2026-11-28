@@ -18,7 +18,7 @@ Owner decision of 2026-11-28. The decision record with its rationale and the opt
    private primitive implementation, and only with the StyleX version the kit pins.
 5. **Kit-level i18n and RTL.** Components take user-visible words from a small message provider contract with English
    defaults; products supply their own catalogs. Components mirror in right-to-left layouts. Fonts carry an Arabic
-   fallback (token work).
+   fallback (token work). The contract is `docs/i18n.md`.
 6. **UI only.** Workflow and decision engines live in their own shared repository, not here.
 
 ## Files of a component

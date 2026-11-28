@@ -28,6 +28,7 @@ import {
   FreshnessBadge,
   GraphOutline,
   Histogram,
+  I18nProvider,
   ImpactPreview,
   IntegrationTile,
   LineChart,
@@ -63,6 +64,9 @@ import { Text, View } from 'react-native';
 import federationFixture from '../../../packages/core/test/fixtures/federation-v1/panel-review-with-pending.json';
 import { EVENTS, EXPLAIN_NODES, effective, GRAPH_EDGES, GRAPH_NODES, HOSTILE_LINES, IMPACT_CATEGORIES, LOG_LINES, PATCH, schema, steps, values } from './fixtures';
 import meta from './meta.json';
+
+// convention-ok: catalog fixture copy, the product side of the i18n contract
+const ARABIC_PAGINATION = { 'pagination.name': 'التنقل بين الصفحات', 'pagination.previous': 'الصفحة السابقة', 'pagination.next': 'الصفحة التالية' };
 
 const federationPanel = readPanelRecord(federationFixture, federationFixture.project);
 const federationStates: FederationState[] = ['ok', 'stale', 'pending', 'unavailable', 'denied', 'unsupported-version'];
@@ -521,6 +525,14 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   Pagination: {
     default: () => <PagedWindow />,
+  },
+  // The kit i18n and RTL contract (docs/i18n.md): a product's Arabic catalog through I18nProvider, laid out right to left.
+  I18nProvider: {
+    arabicRtl: () => (
+      <I18nProvider locale="ar" messages={ARABIC_PAGINATION}>
+        <Pagination window={pageWindow({ page: 2, pageSize: 50, total: { state: 'observed', value: 120 }, loaded: 50 })} onPrevious={() => undefined} onNext={() => undefined} />
+      </I18nProvider>
+    ),
   },
   PartialBanner: {
     default: () => <PartialBanner coverage={{ answered: 3, total: 5, missing: ['gateway', 'billing'], reason: 'Two sources timed out.' }} />,

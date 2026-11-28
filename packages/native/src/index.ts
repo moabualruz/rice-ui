@@ -1,3 +1,4 @@
+export type { I18nProviderProps } from '@moabualruz/rice-ui-core/contracts';
 export type { ApiError, Count, Coverage, ExportInfo, Redaction } from '@moabualruz/rice-ui-core/data';
 export type { PaletteItem, PaletteSection } from '@moabualruz/rice-ui-core/shell';
 export type { ToastContent, ToastTone } from '@moabualruz/rice-ui-core/toast';
@@ -83,6 +84,7 @@ export {
 } from './forms/index.ts';
 export type { ExplainTreeProps, GraphOutlineProps, ImpactPreviewProps } from './graph/index.ts';
 export { ExplainTree, GraphOutline, ImpactPreview } from './graph/index.ts';
+export { I18nProvider } from './I18nProvider.tsx';
 export { LineChart, type LineChartProps } from './LineChart.tsx';
 export {
   ConfirmDialog,

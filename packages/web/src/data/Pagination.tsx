@@ -1,4 +1,5 @@
 import { defaultPaginationLabels, type PaginationProps } from '@moabualruz/rice-ui-core/contracts';
+import { useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
@@ -23,7 +24,7 @@ export type { PaginationLabels, PaginationProps } from '@moabualruz/rice-ui-core
 export { defaultPaginationLabels };
 
 export function Pagination({ window: page, onPrevious, onNext, isLoading, labels }: PaginationProps) {
-  const l = { ...defaultPaginationLabels, ...labels };
+  const l = useLabels('pagination', labels);
   return (
     <nav aria-label={l.name} {...stylex.props(s.nav)}>
       <span role="status" {...stylex.props(s.status)}>

@@ -61,7 +61,9 @@ token lane; `design/tokens.css` until then), and no React Strict DOM as a base. 
 types and English defaults, exported through `@moabualruz/rice-ui-core/contracts`); the web and native files each
 export `function X(props: XProps)` with exactly that type. Never give the same capability another name on one platform;
 mark the platform `unavailable` and name the alternative in the reason. Components not converted yet are listed in
-`packages/web/manifest/contract-baseline.json`, which may only shrink.
+`packages/web/manifest/contract-baseline.json`, which may only shrink. User-visible words follow `docs/i18n.md`: a
+`labels` prop first, then the `I18nProvider` catalog through `useLabels(scope, labels)`, then the English default from
+the contract; native renderers set `direction` from `useI18n()` on their root.
 
 Every exported component has a metadata file in `packages/web/manifest/components/` (name, package,
 exported symbols, per-platform availability `available | fallback | unavailable` with a reason, base
