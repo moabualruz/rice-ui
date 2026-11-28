@@ -21,6 +21,8 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
   const core = await import(/* @vite-ignore */ dist.href);
   expect(Object.keys(core).sort()).toEqual([
     'ApiError',
+    'EditHistoryError',
+    'FeedbackProvider',
     'LAYER_ORDER',
     'SAFE_URL_PROTOCOLS',
     'STATUS_TONES',
@@ -34,6 +36,7 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'buildFields',
     'canAdvance',
     'checkJson',
+    'classifyDeviceFailure',
     'classifyFreshness',
     'clearPagedQueries',
     'coerceValue',
@@ -41,7 +44,9 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'copyText',
     'countCharacters',
     'createDraftStore',
+    'createEditHistory',
     'createExpoTokenStore',
+    'createFeedback',
     'createMemoryTokenStore',
     'createProductClient',
     'createSession',
@@ -55,6 +60,7 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'defaultIntegrationLabels',
     'defaultRatioLabels',
     'describeFreshness',
+    'deviceTone',
     'diffValues',
     'displayValue',
     'editEffect',
@@ -63,9 +69,11 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'formatJson',
     'formatRatio',
     'formatUtc',
+    'hapticForTone',
     'initialValues',
     'initials',
     'invalidatePagedQueries',
+    'isDeviceFailure',
     'isDirty',
     'isRedactedSecret',
     'isRetryableLoadError',
@@ -94,6 +102,8 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'unreadReliance',
     'unwrap',
     'useConfigForm',
+    'useEditHistory',
+    'useFeedback',
     'useLive',
     'useLoad',
     'usePagedQuery',
@@ -110,6 +120,7 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
   // The status vocabulary also loads on its own subpath, without the client and hooks.
   const status = await import(/* @vite-ignore */ new URL('status.js', dist).href);
   expect(status.classifyFreshness({ observedAt: null, now: 0, budgetMs: 1 })).toBe('unknown');
+  expect(status.presentControlStatus({ kind: 'offline' }).label).toBe('Offline');
   // The configuration model, and the two JSON Schema engines, load on their own subpaths in Node.
   const config = await import(/* @vite-ignore */ new URL('configEntry.js', dist).href);
   expect(config.parseSecretRef('env:RICE_TOKEN')?.scheme).toBe('env');
