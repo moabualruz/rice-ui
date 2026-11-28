@@ -50,3 +50,16 @@ test('a provider supplies the product catalog over English, derives the directio
   );
   expect(screen.getByText(`rtl ${arabic['pagination.name']} Back`)).toBeTruthy();
 });
+
+test('useLabels resolves a scope: the labels prop first, then the catalog, then English', () => {
+  const english = renderHook(() => useLabels('pagination'));
+  expect(english.result.current).toEqual({ name: 'Pagination', previous: 'Previous page', next: 'Next page' });
+
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <MessageProvider locale="ar" messages={arabic}>
+      {children}
+    </MessageProvider>
+  );
+  const resolved = renderHook(() => useLabels('pagination', { next: 'Onward' }), { wrapper });
+  expect(resolved.result.current).toEqual({ name: arabic['pagination.name'], previous: 'Previous page', next: 'Onward' });
+});
