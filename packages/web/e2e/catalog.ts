@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { type APIRequestContext, type Page, type Request, type Response, test } from '@playwright/test';
-import { catalogBudgets, NETWORK_CHANGED, retryStorySetup } from './timeouts';
+import { catalogBudgets, NETWORK_CHANGED, retryStorySetup, storySetupDelay } from './timeouts';
 
 // Shared helpers of the catalog gate. Stories are read from Storybook's index.json, never from a hand list, so
 // a new story is covered with no spec edit.
@@ -101,6 +101,7 @@ export async function openStory(page: Page, id: string, theme: string = THEMES[0
         } catch (error) {
           if (!retryStorySetup(failures, attempt)) throw error;
           console.error('STORY_SETUP_RETRY', JSON.stringify({ id, theme, mode, phase, attempt, failures }));
+          await page.waitForTimeout(storySetupDelay(attempt));
           failures.length = 0;
         }
       }

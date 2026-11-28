@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalogTimeouts, chunkTestTimeout, NETWORK_CHANGED, parseCatalogTimeout, retryStorySetup, STORY_SETUP_ATTEMPTS } from '../packages/web/e2e/timeouts.ts';
+import { catalogTimeouts, chunkTestTimeout, NETWORK_CHANGED, parseCatalogTimeout, retryStorySetup, STORY_SETUP_ATTEMPTS, storySetupDelay } from '../packages/web/e2e/timeouts.ts';
 
 test('catalog budgets have load-tolerant defaults and bounded finite overrides', () => {
   assert.deepEqual(catalogTimeouts({}), { wait: 120_000, test: 300_000, global: 5_400_000, diagnostic: 1_000 });
@@ -51,4 +51,5 @@ test('a story setup is retried only after a network change, and only a bounded n
   assert.equal(retryStorySetup(changed, STORY_SETUP_ATTEMPTS), false);
   assert.equal(retryStorySetup([{ code: 'ERR_CONNECTION_REFUSED' }], 1), false);
   assert.equal(retryStorySetup([], 1), false);
+  assert.deepEqual([1, 2, 3, 4, 5].map(storySetupDelay), [1_000, 2_000, 4_000, 8_000, 16_000]);
 });
