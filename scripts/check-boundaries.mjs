@@ -265,8 +265,7 @@ export function checkBoundaries(repository = root) {
         if (foreign(name, specifier)) return report(file, node, 'product', `product or generated API import ${specifier}`);
         if (specifier.startsWith('node:')) return;
         if (/^(?:https?:|data:|file:)/.test(specifier)) return report(file, node, 'source-link', `nonpackage import ${specifier}`);
-        if (headless.has(name) && !testOnly(file) && forbiddenPlatform(name, specifier))
-          return report(file, node, 'platform', `${name} cannot import ${specifier}`);
+        if (headless.has(name) && !testOnly(file) && forbiddenPlatform(name, specifier)) return report(file, node, 'platform', `${name} cannot import ${specifier}`);
         const resolved = ts.resolveModuleName(specifier, file, options, ts.sys).resolvedModule;
         const target = names[bareName(specifier)];
         if (target) {
@@ -297,8 +296,7 @@ export function checkBoundaries(repository = root) {
             const identity = resolvedIdentity(destination);
             if (identity && foreign(name, identity)) report(file, node, 'product', `resolved product or generated API dependency: ${specifier}`);
             if (identity && names[identity]) report(file, node, 'source-link', `Rice UI dependencies must use their published name: ${specifier}`);
-            if (headless.has(name) && !testOnly(file) && identity && forbiddenPlatform(name, identity))
-              report(file, node, 'platform', `${name} cannot import ${identity}`);
+            if (headless.has(name) && !testOnly(file) && identity && forbiddenPlatform(name, identity)) report(file, node, 'platform', `${name} cannot import ${identity}`);
             if ((!resolved || specifier.startsWith('.')) && !testOnly(file))
               report(file, node, 'source-link', `production source must use a declared package import: ${specifier}`);
             if (!specifier.startsWith('.') && !isAbsolute(specifier) && !dependencies.has(bareName(specifier)))
