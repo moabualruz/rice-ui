@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalogTimeouts, parseCatalogTimeout } from '../packages/web/e2e/timeouts.ts';
+import { catalogTimeouts, chunkTestTimeout, parseCatalogTimeout } from '../packages/web/e2e/timeouts.ts';
 
 test('catalog budgets have load-tolerant defaults and bounded finite overrides', () => {
   assert.deepEqual(catalogTimeouts({}), { wait: 120_000, test: 300_000, global: 5_400_000, diagnostic: 1_000 });
@@ -36,4 +36,10 @@ test('catalog budgets have load-tolerant defaults and bounded finite overrides',
     global: 600_000,
     diagnostic: 1_000,
   });
+});
+
+test('chunk axe tests scale with story count inside the test-timeout envelope', () => {
+  assert.equal(chunkTestTimeout(1), 540_000);
+  assert.equal(chunkTestTimeout(23), 1_800_000);
+  assert.equal(chunkTestTimeout(1, { RICE_UI_CATALOG_WAIT_MS: '150000', RICE_UI_CATALOG_TEST_TIMEOUT_MS: '450000' }), 750_000);
 });
