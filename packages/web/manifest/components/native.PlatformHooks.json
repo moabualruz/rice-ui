@@ -1,0 +1,54 @@
+{
+  "name": "PlatformHooks",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "hook",
+  "symbols": [
+    "useBlurOnSoftKeyboardHidden",
+    "useHardwareBack",
+    "useKeyboardInsetScroll",
+    "useTextScale"
+  ],
+  "summary": "Native platform hooks: the system text scale, Android back routed to the kit Back owners after the keyboard, and keyboard insets that keep a focused field above the keyboard.",
+  "platforms": {
+    "web": {
+      "status": "unavailable",
+      "reason": "The browser owns text zoom and keyboard avoidance and has no hardware Back; in-app Back uses requestBack from @moabualruz/rice-ui-core/navigation."
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "unavailable",
+      "reason": "Tauri runs the web bundle."
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Not rendered.",
+    "keyboard": [
+      "Android back button: keyboard first, then the foreground Back owner"
+    ],
+    "evidence": [
+      "packages/native/src/kit-navigation.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-navigation.test.tsx"
+  ]
+}

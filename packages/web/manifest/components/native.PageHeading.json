@@ -1,0 +1,56 @@
+{
+  "name": "PageHeading",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "PageHeading"
+  ],
+  "summary": "A page, section or group heading with a real level (h1 to h3 on the web, the header role on native); level 1 is the focus target AppShell moves to after a navigation.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageHeading from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageHeading"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageHeading from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageHeading"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "header",
+    "name": "Its text.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/kit-navigation.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-navigation.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "PageHeadingProps",
+    "implementation": "packages/native/src/page/Page.tsx"
+  }
+}

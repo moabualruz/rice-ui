@@ -1,0 +1,57 @@
+{
+  "name": "PageStatus",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "PageStatus",
+    "defaultPageStatusLabels"
+  ],
+  "summary": "Static secondary status of a page (last saved, data source) in a named complementary region; not an announcement.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageStatus from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageStatus"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageStatus from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageStatus"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "summary",
+    "name": "Replaceable through labels.name or the pageStatus.name message.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/kit-navigation.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-navigation.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "PageStatusProps",
+    "implementation": "packages/native/src/page/Page.tsx"
+  }
+}

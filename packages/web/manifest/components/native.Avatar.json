@@ -1,0 +1,62 @@
+{
+  "name": "Avatar",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "Avatar"
+  ],
+  "summary": "Up to two initials of a display name in a circle, or the person glyph; a named image with a label, decoration without one.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Avatar from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Avatar"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Avatar from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Avatar"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "react-native-svg",
+      "version": "15.15.4",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "img when labelled",
+    "name": "The label prop; hidden without one.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/kit-navigation.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-navigation.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Avatar.contract.ts",
+    "props": "AvatarProps",
+    "implementation": "packages/native/src/Avatar.tsx"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "name": "Tabs",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Tabs"
+  ],
+  "summary": "A controlled tab list that owns its panels: one tab stop, arrow keys that move focus in the reading direction, manual activation, disabled and read-only states.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use Tabs from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:Tabs"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "tablist, tab, tabpanel",
+    "name": "The label prop names the tablist; each tab is named by its label.",
+    "keyboard": [
+      "Tab into the list, then Arrow Left and Arrow Right (mirrored in right-to-left), Home and End",
+      "Enter or Space selects the focused tab"
+    ],
+    "evidence": [
+      "packages/web/src/navigation/Tabs.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/navigation/Tabs.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/navigation/Tabs.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "Tabs has no loading state; a panel shows its own."
+    },
+    "empty": {
+      "na": "Tabs always has at least one tab."
+    },
+    "error": {
+      "na": "Tabs has no error state; a panel shows its own."
+    },
+    "longText": "LongText",
+    "dense": {
+      "na": "Tabs has one size."
+    }
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Tabs.contract.ts",
+    "props": "TabsProps",
+    "implementation": "packages/web/src/navigation/Tabs.tsx"
+  }
+}

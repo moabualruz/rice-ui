@@ -1,0 +1,64 @@
+{
+  "name": "Tabs",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "Tabs"
+  ],
+  "summary": "A controlled tab list that owns its panels: one tab stop, arrow keys that move focus in the reading direction, manual activation, disabled and read-only states.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Tabs from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Tabs"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Tabs from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Tabs"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@rn-primitives/tabs",
+      "version": "1.5.2",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "tablist, tab, tabpanel",
+    "name": "The label prop names the tablist; each tab is named by its label.",
+    "keyboard": [
+      "Touch: tap a tab"
+    ],
+    "evidence": [
+      "packages/native/src/kit-navigation.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-navigation.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Tabs.contract.ts",
+    "props": "TabsProps",
+    "implementation": "packages/native/src/navigation/Tabs.tsx"
+  }
+}

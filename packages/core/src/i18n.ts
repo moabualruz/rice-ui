@@ -1,6 +1,7 @@
 import { createContext, createElement, useContext, useMemo } from 'react';
 
 import type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
+import { defaultPageStatusLabels } from './contracts/Page.contract.js';
 import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 
 // The kit-level i18n and RTL contract (docs/i18n.md). Components read their words through useMessages, keyed by typed
@@ -15,6 +16,7 @@ export const defaultMessages = {
   'pagination.name': defaultPaginationLabels.name,
   'pagination.previous': defaultPaginationLabels.previous,
   'pagination.next': defaultPaginationLabels.next,
+  'pageStatus.name': defaultPageStatusLabels.name,
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof defaultMessages;

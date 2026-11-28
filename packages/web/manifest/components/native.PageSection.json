@@ -1,0 +1,56 @@
+{
+  "name": "PageSection",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "PageSection"
+  ],
+  "summary": "A column of page content; with a label it is a named region, with readable it caps the width at the reading measure.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageSection from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageSection"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageSection from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageSection"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "group when labelled",
+    "name": "The label prop.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/kit-navigation.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-navigation.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "PageSectionProps",
+    "implementation": "packages/native/src/page/Page.tsx"
+  }
+}

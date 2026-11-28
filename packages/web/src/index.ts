@@ -78,6 +78,8 @@ export { Checkbox, CheckboxGroup, ComboBox, defaultFormLabels, FieldError, Form,
 export type { ExplainTreeProps, GraphCanvasProps, GraphOutlineProps, ImpactPreviewProps } from './graph';
 export { ExplainTree, GraphCanvas, GraphOutline, ImpactPreview } from './graph';
 export { I18nProvider } from './i18n';
+export type { TabItem, TabsProps } from './navigation/Tabs';
+export { Tabs } from './navigation/Tabs';
 export type {
   ConfirmDialogProps,
   ConfirmLabels,
@@ -111,6 +113,8 @@ export {
   ToastRegion,
   Tooltip,
 } from './overlays';
+export type { PageHeadingProps, PageSectionProps, PageStatusLabels, PageStatusProps, PageTextProps } from './page';
+export { defaultPageStatusLabels, PageSection, PageStatus, PageText } from './page';
 export type { AppShellLabels, AppShellProps, CommandPaletteProps, RailGroup, RailItem, RailNavProps, SearchButtonProps, StatusLineProps, TopBarProps } from './shell';
 export { AppShell, CommandPalette, defaultShellLabels, PageHeading, RailNav, SearchButton, StatusLine, TopBar, useCommandPalette, useShortcut, useShortcutRegistry } from './shell';
 export type { LazyRouteProps } from './shell/LazyRoute';
@@ -142,10 +146,14 @@ export {
   RatioBar,
   StatusMatrix,
 } from './status';
+export type { AvatarProps } from './ui/Avatar';
+export { Avatar } from './ui/Avatar';
 export type { Level, LevelWords, Series, Thresholds } from './ui/charts';
 export { DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, level, Meter, nice, Spark } from './ui/charts';
-export type { IconSymbols } from './ui/Icon';
+export type { IconProps, IconSymbols } from './ui/Icon';
 export { Icon, IconSprite } from './ui/Icon';
+export type { IllustrationDrawing, IllustrationProps, IllustrationShape } from './ui/Illustration';
+export { Illustration } from './ui/Illustration';
 export type { SegOption, Tone } from './ui/kit';
 export { Badge, Button, Empty, Failed, Hints, IconButton, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, tb, ViewHead, x } from './ui/kit';
 export { bp } from './ui/media.stylex';

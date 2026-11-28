@@ -27,6 +27,8 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'StatusError',
     'aggregateStatus',
     'alwaysActive',
+    'avatarInitials',
+    'avatarMetrics',
     'backoffDelay',
     'boundedPageSize',
     'buildFields',

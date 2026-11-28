@@ -1,0 +1,73 @@
+{
+  "name": "Avatar",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Avatar"
+  ],
+  "summary": "Up to two initials of a display name in a circle, or the person glyph; a named image with a label, decoration without one.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use Avatar from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:Avatar"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "img when labelled",
+    "name": "The label prop; hidden without one.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/ui/Avatar.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/ui/Avatar.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/ui/Avatar.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "An avatar is not interactive."
+    },
+    "loading": {
+      "na": "An avatar has no loading state."
+    },
+    "empty": "NoName",
+    "error": {
+      "na": "An avatar has no error state."
+    },
+    "longText": "LongText",
+    "dense": "Sizes"
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Avatar.contract.ts",
+    "props": "AvatarProps",
+    "implementation": "packages/web/src/ui/Avatar.tsx"
+  }
+}

@@ -21,6 +21,7 @@ export type { ConfigLabels } from './configLabels.js';
 export { defaultConfigLabels, displayValue, layerWord } from './configLabels.js';
 export type { DraftStorage, DraftStore } from './draftStore.js';
 export { createDraftStore } from './draftStore.js';
+export { avatarInitials, avatarMetrics } from './initials.js';
 export type { CursorPage, PagedQueryData, PagedQueryOptions, PageRequest } from './pagedQuery.js';
 export { boundedPageSize, clearPagedQueries, invalidatePagedQueries, usePagedQuery } from './pagedQuery.js';
 export type { ExpoSecureStore, TauriInvoke } from './platformStores.js';

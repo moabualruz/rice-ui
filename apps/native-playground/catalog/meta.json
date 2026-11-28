@@ -375,5 +375,35 @@
       "expect": ["الصفحة التالية", "الصفحة السابقة"],
       "labels": ["التنقل بين الصفحات"]
     }
+  },
+  "Icon": {
+    "logical": { "expect": ["back", "previous", "next", "disclosure", "forward"] },
+    "arabicRtl": { "expect": ["back", "forward"] }
+  },
+  "PageHeading": {
+    "default": { "expect": ["Runs", "Failing", "Today"] }
+  },
+  "PageText": {
+    "default": { "expect": ["Forty runs finished in the last hour.", "Updated every minute."] }
+  },
+  "PageSection": {
+    "default": { "expect": ["Three runs failed"], "labels": ["Recent runs"] }
+  },
+  "PageStatus": {
+    "default": { "expect": ["Last refreshed 12:04"], "labels": ["Status"] },
+    "arabicRtl": { "expect": ["آخر تحديث"], "labels": ["الحالة"] }
+  },
+  "Tabs": {
+    "default": { "expect": ["Runs", "Logs", "Archived", "Forty finished in the last hour"], "labels": ["Run views"] },
+    "arabicRtl": { "expect": ["التشغيلات", "السجلات", "أربعون تشغيلا"], "labels": ["عروض التشغيل"] }
+  },
+  "Avatar": {
+    "default": { "expect": ["AL"], "labels": ["Ada Lovelace", "محمد علي", "Signed-in user"] }
+  },
+  "Illustration": {
+    "default": { "expect": ["A product drawing in the slot"] }
+  },
+  "PlatformHooks": {
+    "textScale": { "expect": ["Text scale"] }
   }
 }
