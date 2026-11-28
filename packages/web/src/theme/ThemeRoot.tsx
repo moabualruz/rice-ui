@@ -50,7 +50,10 @@ export function ThemeRoot({ theme = 'observatory', mode = 'dark', density = 'com
       data-rice-density={density}
       dir={dir}
       lang={lang}
-      {...stylex.props(paint ? s.paint : s.scope, paletteThemes[theme][mode], densityThemes[density], brand?.scale, brand?.palette?.[theme]?.[mode], brand?.density?.[density])}
+      // A brand theme replaces the rice theme of its group instead of stacking on it: rice comes precompiled in the
+      // web dist and the brand is compiled by the product, so the group class StyleX uses for "last theme wins" may
+      // differ between the two builds. Brand themes are complete, so nothing is lost.
+      {...stylex.props(paint ? s.paint : s.scope, brand?.palette?.[theme]?.[mode] ?? paletteThemes[theme][mode], brand?.density?.[density] ?? densityThemes[density], brand?.scale)}
     >
       {children}
     </div>
