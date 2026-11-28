@@ -1,0 +1,49 @@
+{
+  "name": "@moabualruz/rice-ui-editors",
+  "version": "1.0.3",
+  "description": "Rice authoring editors: headless workflow and decision editor controllers over the rice-flow canonical model.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moabualruz/rice-ui.git",
+    "directory": "packages/editors"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "THIRD-PARTY-LICENSES.txt"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/fix-dts-extensions.mjs dist",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "prepublishOnly": "node ../../scripts/publish-guard.mjs",
+    "prepack": "node ../../scripts/third-party-licenses.mjs .",
+    "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
+  },
+  "peerDependencies": {
+    "@moabualruz/rice-flow-model": "0.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@vitest/coverage-v8": "5.0.3",
+    "typescript": "^5.9.3",
+    "vitest": "5.0.3"
+  }
+}
