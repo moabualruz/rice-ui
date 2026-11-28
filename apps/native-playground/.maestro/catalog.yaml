@@ -2632,6 +2632,35 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^useKeyboardInsetScroll$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useKeyboardInsetScroll$"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useKeyboardInsetScroll"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-observatory-dark-useKeyboardInsetScroll-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^ThemeProvider$"
     direction: DOWN
     timeout: 20000
@@ -5431,6 +5460,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*عملة المبلغ.*"
 - takeScreenshot: all-observatory-light-MoneyField-arabic
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useKeyboardInsetScroll$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useKeyboardInsetScroll$"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useKeyboardInsetScroll"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-observatory-light-useKeyboardInsetScroll-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -8240,6 +8298,35 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^useKeyboardInsetScroll$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useKeyboardInsetScroll$"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useKeyboardInsetScroll"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-atelier-light-useKeyboardInsetScroll-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^ThemeProvider$"
     direction: DOWN
     timeout: 20000
@@ -11039,6 +11126,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*عملة المبلغ.*"
 - takeScreenshot: all-atelier-dark-MoneyField-arabic
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useKeyboardInsetScroll$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useKeyboardInsetScroll$"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useKeyboardInsetScroll"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-atelier-dark-useKeyboardInsetScroll-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -13848,6 +13964,35 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^useKeyboardInsetScroll$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useKeyboardInsetScroll$"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useKeyboardInsetScroll"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-terminal-dark-useKeyboardInsetScroll-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^ThemeProvider$"
     direction: DOWN
     timeout: 20000
@@ -16647,6 +16792,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*عملة المبلغ.*"
 - takeScreenshot: all-terminal-light-MoneyField-arabic
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useKeyboardInsetScroll$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useKeyboardInsetScroll$"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useKeyboardInsetScroll"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useKeyboardInsetScroll"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-terminal-light-useKeyboardInsetScroll-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP

@@ -58,12 +58,13 @@ import {
   Timeline,
   ToastRegion,
   Tooltip,
+  useKeyboardInsetScroll,
   useNavigationOptions,
   useTheme,
   Wizard,
 } from '@moabualruz/rice-ui-native';
 import { type ReactElement, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import federationFixture from '../../../packages/core/test/fixtures/federation-v1/panel-review-with-pending.json';
 import { EVENTS, EXPLAIN_NODES, effective, GRAPH_EDGES, GRAPH_NODES, HOSTILE_LINES, IMPACT_CATEGORIES, LOG_LINES, PATCH, schema, steps, values } from './fixtures';
 import meta from './meta.json';
@@ -318,6 +319,18 @@ function Tokens() {
       <Text style={{ color: t.fg }}>{`Token bg ${t.bg}`}</Text>
       <Text style={{ color: t.fg }}>{`Token accent ${t.accent}`}</Text>
     </View>
+  );
+}
+
+// A scroll area of fields with keyboard avoidance: on a device, focus the last field and the keyboard lifts it into view.
+function KeyboardInsetDemo() {
+  const scroll = useKeyboardInsetScroll();
+  return (
+    <ScrollView {...scroll} style={{ height: 320 }}>
+      {['Street', 'City', 'Postal code', 'Country', 'Delivery note'].map((label) => (
+        <TextField key={label} label={label} />
+      ))}
+    </ScrollView>
   );
 }
 
@@ -686,6 +699,9 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
       <TextField label="Reference" defaultValue="  RJ 612  " normalize={(raw) => ({ kind: 'ok', value: raw.trim() })} description="Spaces are trimmed when you leave the field." />
     ),
     readOnly: () => <TextField label="Plate" value="RJ 612" isReadOnly readOnlyReason="Set by the carrier." />,
+  },
+  useKeyboardInsetScroll: {
+    default: () => <KeyboardInsetDemo />,
   },
   DateField: {
     default: () => <Stateful initial="2026-03-08">{(value, set) => <DateField label="Departure" value={value} onChange={set} description="The day you leave." />}</Stateful>,

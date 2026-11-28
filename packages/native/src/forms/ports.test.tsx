@@ -71,7 +71,11 @@ function fakeKeyboard() {
   jest.spyOn(Keyboard, 'addListener').mockImplementation(((event: string, listener: Listener) => {
     listeners.set(event, listener);
     open += 1;
-    return { remove: () => void (open -= 1) };
+    return {
+      remove: () => {
+        open -= 1;
+      },
+    };
   }) as unknown as typeof Keyboard.addListener);
   return Object.assign(listeners, { open: () => open });
 }

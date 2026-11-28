@@ -381,6 +381,11 @@
       "labels": ["عملة المبلغ"]
     }
   },
+  "useKeyboardInsetScroll": {
+    "default": {
+      "labels": ["Delivery note"]
+    }
+  },
   "ThemeProvider": {
     "tokens": {
       "expect": ["Token bg", "Token accent"]
