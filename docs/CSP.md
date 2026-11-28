@@ -22,13 +22,17 @@ Only these four component exports are qualified, subject to the composition rest
 
 | Component | Qualified surface | Evidence |
 | --- | --- | --- |
-| `Button` | `default`, `primary`, `ghost`, `danger`; normal and `small`; native `disabled`; text and `Kbd` labels; React `onClick` | Mouse and emulated touch activation; Tab order and disabled skip; Enter and Space; disabled does not activate |
+| `Button` (and its deprecated alias `ActionButton`) | `default`, `primary`, `ghost`, `danger`; normal and `small`; `isDisabled` or `disabled`; `isPending`; text and `Kbd` labels; `onPress` or `onClick` | Mouse and emulated touch activation; Tab order and disabled skip; Enter and Space; disabled does not activate; a pending button stays focusable, says `aria-disabled` and does not activate |
 | `Kbd` | Text children; regular and `inButton` rendering | Extracted styles, text visibility and axe, including inside a native button |
 | `Badge` | Text children; no `icon`; no tone or `success`, `info`, `warn`, `danger`, `neutral`, `stale`, `unknown`, `partial` | Tone glyph and text rendering in all themes and modes, axe and zero inline style producers |
 | `Notice` | Text title/children; all four tones; default live region or `live={false}`; `Button` actions | Initial, newly mounted and dismissed notice states; action activation; axe and zero transient style producers |
 
-A native `Button` uses `disabled` and `onClick`. `ActionButton` is a different React Aria component
-with `isDisabled` and `onPress`; replacing the import changes the CSP contract.
+`Button` is the one shared Button (docs/STANDARD.md): a plain HTML button on static StyleX classes with the React Aria
+style props (`onPress`, `isDisabled`, `isPending`), still accepting `onClick` and `disabled`. It never uses React Aria
+`usePress`, so it adds no runtime style. `ActionButton`, formerly a separate React Aria button, is now a deprecated alias
+of `Button` and inherits this qualification. Overlays (`Dialog`, `Drawer`, `ConfirmDialog`, `Popover`, `Menu`,
+`Tooltip`) render a `Button` trigger as an internal, unexported React Aria button, so an overlay trigger is a React Aria
+pressable and stays outside this subset.
 
 The subset is useful for strict local pages with ordinary actions, status chips and inline feedback.
 It deliberately does not provide an approved modal, popup, form-control suite or application shell.
@@ -72,11 +76,12 @@ import { Badge, Button, Kbd, Notice } from '@moabualruz/rice-ui-web';
 
 **Every other export is unqualified for this strict-CSP contract.** Exclusion is not a claim that
 all of them fail in every state. The representative browser negatives establish actual failures for
-`ActionButton`, an open `Dialog` with its default action, and an open anchored `Popover`.
+a `Menu` trigger (a `Button` passed as an overlay trigger becomes the internal React Aria pressable), an open `Dialog`
+with its default action, and an open anchored `Popover`.
 
 | Surface | Producer or qualification gap |
 | --- | --- |
-| `ActionButton` and React Aria pressables, including controls used by compound components | React Aria `usePress` inserts the inline `<style id="react-aria-pressable-style">` rule for `data-react-aria-pressable`, setting `touch-action: pan-x pan-y pinch-zoom`. The browser blocks the rule under the exact header. A button can still render and click while this required rule is missing. |
+| Overlay triggers (a `Button` passed to `Dialog`, `Drawer`, `ConfirmDialog`, `Popover`, `Menu` or `Tooltip`) and React Aria pressables, including controls used by compound components | React Aria `usePress` inserts the inline `<style id="react-aria-pressable-style">` rule for `data-react-aria-pressable`, setting `touch-action: pan-x pan-y pinch-zoom`. The browser blocks the rule under the exact header. A button can still render and click while this required rule is missing. |
 | `Dialog`, `Drawer`, `ConfirmDialog` | React Aria modal/overlay behavior and pressable actions, including the default dialog close action. Modal viewport variables and scroll-lock updates are additional transient style producers. Open states, not just closed triggers, need a separate integration. |
 | `Popover`, `Menu`, `Tooltip`, `Select`, `ComboBox` and floating surfaces | Runtime positioning and viewport style properties, sometimes hidden dismissal controls, plus pressable triggers/items. The open Popover negative observes these styles and a blocked pressable stylesheet. |
 | `ToastRegion`, React Aria forms, config forms, data tables, shell and composite features | Internal controls, positioning, focus/scroll behavior or caller-defined children are not qualified by this fixture. Do not extend the four-component allowlist to an entire component family. |
@@ -131,13 +136,14 @@ The proof performs:
   and exact enforced CSP checked for every asset. Probe and axe scripts are same-origin external
   hashed files, not injected inline scripts. Browser launch never uses `bypassCSP`.
 - 12 desktop-pointer cases: three themes, two modes and 375/1280 CSS-pixel widths. Each exercises all
-  qualified buttons and notice actions, disabled behavior, notice mount/dismiss, Tab traversal,
+  qualified buttons and notice actions, the shared Button props (`onPress`, the `ActionButton` alias and a pending
+  button that does not activate), disabled behavior, notice mount/dismiss, Tab traversal,
   Enter/Space activation, no horizontal overflow, loaded fonts, zero style producers, zero policy
   violations and axe 4.14.0 with zero violations.
 - One Chromium emulated-touch case at 390 CSS pixels, tapping the same actions and dynamically
   mounting/dismissing notices, plus axe and the same CSP/style assertions. This is browser touch
   emulation, not physical touch hardware or a Safari qualification.
-- Three fresh-document negative cases for `ActionButton`, open `Dialog` and open `Popover`. Each
+- Three fresh-document negative cases for a `Menu` trigger, open `Dialog` and open `Popover`. Each
   must contain `react-aria-pressable-style`, emit only the expected enforced `style-src-elem: inline`
   violations under the exact policy, and have zero applied rules in that blocked stylesheet.
 - A separate policy-enforcement negative with inline CSS and inline JS. It requires both

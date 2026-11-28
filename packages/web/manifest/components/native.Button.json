@@ -5,7 +5,7 @@
   "symbols": [
     "Button"
   ],
-  "summary": "The Pressable button with default, primary, ghost and danger variants on the native token object.",
+  "summary": "The native renderer of the one Button contract: Pressable with default, primary, ghost and danger variants, pending and disabled states, on the native token object.",
   "platforms": {
     "web": {
       "status": "fallback",
@@ -46,5 +46,10 @@
   "stories": [],
   "tests": [
     "packages/native/src/Button.test.tsx"
-  ]
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Button.contract.ts",
+    "props": "ButtonProps",
+    "implementation": "packages/native/src/Button.tsx"
+  }
 }

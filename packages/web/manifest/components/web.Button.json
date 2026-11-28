@@ -3,9 +3,10 @@
   "package": "@moabualruz/rice-ui-web",
   "kind": "component",
   "symbols": [
+    "ActionButton",
     "Button"
   ],
-  "summary": "The kit button (.btn): default, primary, ghost and danger variants, small size, on the generated tokens.",
+  "summary": "The one Button (docs/STANDARD.md): a plain HTML button on static StyleX classes with default, primary, ghost and danger variants, small and pending, inside the strict-CSP subset. It takes onPress, isDisabled and isPending and still accepts onClick and disabled. Overlays render a Button trigger as an internal React Aria button. ActionButton is its deprecated alias.",
   "platforms": {
     "web": {
       "status": "available"
@@ -36,27 +37,37 @@
       "Tab moves focus"
     ],
     "evidence": [
-      "packages/web/src/ui/kit.test.tsx"
+      "packages/web/src/ui/kit.test.tsx",
+      "packages/web/src/ui/Button.test.tsx",
+      "packages/web/src/aria/ActionButton.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
     ],
     "screenReader": "none"
   },
   "stories": [
-    "packages/web/src/ui/Button.stories.tsx"
+    "packages/web/src/ui/Button.stories.tsx",
+    "packages/web/src/aria/ActionButton.stories.tsx"
   ],
   "tests": [
-    "packages/web/src/ui/kit.test.tsx"
+    "packages/web/src/ui/kit.test.tsx",
+    "packages/web/src/ui/Button.test.tsx",
+    "packages/web/src/aria/ActionButton.test.tsx"
   ],
   "storyConventions": {
     "default": "Default",
     "disabled": "Disabled",
-    "loading": {
-      "na": "Button has no pending state; use ActionButton for a pending action."
-    },
+    "loading": "Pending",
     "empty": {
       "na": "A button always has a label; there is no empty state."
     },
     "error": "Danger",
     "longText": "LongLabel",
     "dense": "Small"
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Button.contract.ts",
+    "props": "ButtonProps",
+    "implementation": "packages/web/src/ui/Button.tsx"
   }
 }

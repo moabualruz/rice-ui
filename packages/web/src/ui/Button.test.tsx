@@ -1,0 +1,188 @@
+import type { ButtonProps } from '@moabualruz/rice-ui-core/contracts';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { type ComponentProps, createRef } from 'react';
+import { expect, expectTypeOf, test, vi } from 'vitest';
+
+import { ActionButton } from '../aria/ActionButton';
+import { Dialog } from '../aria/Dialog';
+import { focusableTrigger, pressableTrigger, TriggerButton } from '../aria/TriggerButton';
+import { Menu } from '../overlays/Menu';
+import { Tooltip } from '../overlays/Tooltip';
+import { Button } from './Button';
+
+test('the renderer takes exactly the shared contract, and ActionButton is the same component', () => {
+  expectTypeOf<ComponentProps<typeof Button>>().toEqualTypeOf<ButtonProps<HTMLButtonElement>>();
+  expect(ActionButton).toBe(Button);
+});
+
+test('the former web props still work: onClick runs on press, disabled disables, type and title pass through', async () => {
+  const user = userEvent.setup();
+  const click = vi.fn();
+  const { rerender } = render(
+    <Button onClick={click} type="submit" title="Send the form">
+      Send
+    </Button>,
+  );
+  const button = screen.getByRole('button', { name: 'Send' });
+  expect(button).toHaveAttribute('type', 'submit');
+  expect(button).toHaveAttribute('title', 'Send the form');
+  await user.click(button);
+  expect(click).toHaveBeenCalledTimes(1);
+  rerender(
+    <Button disabled onClick={click}>
+      Send
+    </Button>,
+  );
+  expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+});
+
+test('onPress wins over onClick; the native names map to web ARIA; native-only props are ignored', async () => {
+  const user = userEvent.setup();
+  const press = vi.fn();
+  const click = vi.fn();
+  const focus = vi.fn();
+  const blur = vi.fn();
+  const ref = createRef<HTMLButtonElement>();
+  render(
+    <Button
+      ref={ref}
+      id="filters"
+      testID="filters-button"
+      onPress={press}
+      onClick={click}
+      onFocus={focus}
+      onBlur={blur}
+      onLongPress={() => undefined}
+      accessibilityLabel="Open the filters"
+      accessibilityHint="Shows the filter panel"
+      accessibilityState={{ selected: true, expanded: false }}
+      aria-describedby="hint"
+      aria-controls="panel"
+    >
+      Filters
+    </Button>,
+  );
+  const button = screen.getByRole('button', { name: 'Open the filters' });
+  expect(ref.current).toBe(button);
+  expect(button).toHaveAttribute('id', 'filters');
+  expect(button).toHaveAttribute('data-testid', 'filters-button');
+  expect(button).toHaveAttribute('aria-pressed', 'true');
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  expect(button).toHaveAttribute('aria-describedby', 'hint');
+  expect(button).toHaveAttribute('aria-controls', 'panel');
+  expect(button).toHaveAttribute('type', 'button');
+  await user.click(button);
+  expect(press).toHaveBeenCalledTimes(1);
+  expect(click).not.toHaveBeenCalled();
+  expect(focus).toHaveBeenCalled();
+  await user.tab();
+  expect(blur).toHaveBeenCalled();
+});
+
+test('a pending button is focusable, busy and ignores presses; a button without a handler does nothing', async () => {
+  const user = userEvent.setup();
+  const press = vi.fn();
+  render(
+    <>
+      <Button isPending onPress={press} aria-pressed={false} aria-expanded>
+        Saving
+      </Button>
+      <Button accessibilityState={{ busy: true }}>Idle</Button>
+    </>,
+  );
+  const button = screen.getByRole('button', { name: 'Saving' });
+  expect(button).toHaveAttribute('aria-disabled', 'true');
+  expect(button).toHaveAttribute('aria-busy', 'true');
+  expect(button).toHaveAttribute('aria-pressed', 'false');
+  expect(button).toHaveAttribute('aria-expanded', 'true');
+  await user.click(button);
+  expect(press).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Idle' })).toHaveAttribute('aria-busy', 'true');
+  await user.click(screen.getByRole('button', { name: 'Idle' }));
+});
+
+test('an overlay renders a Button trigger as the internal React Aria button, which opens it', async () => {
+  const user = userEvent.setup();
+  const press = vi.fn();
+  render(
+    <Dialog title="Details" trigger={<Button onPress={press}>Open details</Button>}>
+      <p>Body</p>
+    </Dialog>,
+  );
+  await user.click(screen.getByRole('button', { name: 'Open details' }));
+  expect(await screen.findByRole('dialog', { name: 'Details' })).toBeInTheDocument();
+  expect(press).toHaveBeenCalledTimes(1);
+});
+
+test('a host element trigger is wrapped in a React Aria pressable that opens the dialog', async () => {
+  const user = userEvent.setup();
+  render(
+    <Dialog title="Host" trigger={<button type="button">Open host</button>}>
+      <p>Body</p>
+    </Dialog>,
+  );
+  await user.click(screen.getByRole('button', { name: 'Open host' }));
+  expect(await screen.findByRole('dialog', { name: 'Host' })).toBeInTheDocument();
+});
+
+test('a menu opens from an ActionButton trigger, the deprecated alias of Button', async () => {
+  const user = userEvent.setup();
+  render(<Menu trigger={<ActionButton>Actions</ActionButton>} sections={[{ id: 'main', items: [{ id: 'run', label: 'Run' }] }]} onAction={() => undefined} />);
+  await user.click(screen.getByRole('button', { name: 'Actions' }));
+  expect(await screen.findByRole('menuitem', { name: 'Run' })).toBeInTheDocument();
+});
+
+test('a Tooltip renders a Button trigger as a focusable React Aria button and shows the hint on focus', async () => {
+  const user = userEvent.setup();
+  render(
+    <Tooltip content="Runs the job again">
+      <Button>Retry</Button>
+    </Tooltip>,
+  );
+  await user.tab();
+  expect(await screen.findByRole('tooltip')).toHaveTextContent('Runs the job again');
+});
+
+test('the trigger helpers leave other nodes alone and map every Button prop onto the React Aria button', async () => {
+  const user = userEvent.setup();
+  expect(pressableTrigger('text')).toBe('text');
+  expect(focusableTrigger(null)).toBeNull();
+  const custom = <TriggerButton>Custom</TriggerButton>;
+  expect(pressableTrigger(custom)).toBe(custom);
+  expect(focusableTrigger(custom)).toBe(custom);
+  const click = vi.fn();
+  const focus = vi.fn();
+  const blur = vi.fn();
+  render(
+    <>
+      {focusableTrigger(<span>Host span</span>)}
+      <TriggerButton
+        onClick={click}
+        onFocus={focus}
+        onBlur={blur}
+        disabled={false}
+        variant="danger"
+        small
+        accessibilityLabel="Remove"
+        accessibilityState={{ selected: true }}
+        testID="remove"
+        id="remove"
+        aria-describedby="why"
+        aria-controls="list"
+      >
+        X
+      </TriggerButton>
+      <TriggerButton isPending>Waiting</TriggerButton>
+    </>,
+  );
+  const button = screen.getByRole('button', { name: 'Remove' });
+  expect(button).toHaveAttribute('aria-pressed', 'true');
+  expect(button).toHaveAttribute('data-testid', 'remove');
+  await user.click(button);
+  expect(click).toHaveBeenCalledTimes(1);
+  expect(focus).toHaveBeenCalled();
+  await user.tab();
+  expect(blur).toHaveBeenCalled();
+  expect(screen.getByText('Host span')).toBeInTheDocument();
+});
