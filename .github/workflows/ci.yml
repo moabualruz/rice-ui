@@ -188,6 +188,8 @@ jobs:
         - /opt/mise/installs/node:/opt/runner-node:ro
     env:
       RICE_UI_MISE_NODE_ROOT: /opt/runner-node
+      # WebKit axe catalog chunks on shared runners can exceed the 300s default when two workers overlap.
+      RICE_UI_CATALOG_TEST_TIMEOUT_MS: 450000
     # Allow the 90-minute Playwright budget plus catalog build and dependency setup.
     timeout-minutes: 120
     strategy:
