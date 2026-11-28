@@ -521,9 +521,10 @@
       "symbols": [
         "DataTable",
         "dataTableFeatures",
-        "columnHelper"
+        "columnHelper",
+        "defaultDataTableLabels"
       ],
-      "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, row and column are in the cell labels on Android, rows outside the viewable range are hidden from assistive technology; selection with a select-all box, pull to refresh, load more, loading and error states, and the same serializable ViewState as the web table.",
+      "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, row and column are in the cell labels on Android, rows outside the viewable range are hidden from assistive technology; single or multiple selection with a select-all box, a row action, an opt-in search with a matching status, reveal by row id, a card layout for phones, pull to refresh, load more, loading and error states, and the same serializable ViewState as the web table.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -565,7 +566,8 @@
         "keyboard": [
           "Touch: tap a header to sort",
           "Touch: tap a row box or Select all",
-          "Touch: pull down to refresh, tap Load more"
+          "Touch: pull down to refresh, tap Load more",
+          "Touch: tap the first cell to open a row when there is a row action"
         ],
         "evidence": [
           "packages/native/src/DataTable.test.tsx",
@@ -581,7 +583,8 @@
           "apps/native-playground/a11y/android-list-scenarios.sh",
           "apps/native-playground/a11y/ios-list-scenarios.sh",
           "docs/prototype-evidence/data-display/android-s12-walk.tsv",
-          "docs/prototype-evidence/data-display/ios-s12-walk.tsv"
+          "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
+          "packages/native/src/DataTable.collection.test.tsx"
         ],
         "screenReader": "run"
       },
@@ -590,8 +593,14 @@
         "packages/native/src/DataTable.test.tsx",
         "packages/native/src/DataTable.order.test.tsx",
         "packages/native/src/DataTable.a11y.test.tsx",
-        "packages/native/src/DataTable.features.test.tsx"
-      ]
+        "packages/native/src/DataTable.features.test.tsx",
+        "packages/native/src/DataTable.collection.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/DataTable.contract.ts",
+        "props": "DataTableProps",
+        "implementation": "packages/native/src/DataTable.tsx"
+      }
     },
     {
       "name": "Dialog",
@@ -3851,7 +3860,7 @@
         "dataTableFeatures",
         "defaultDataTableLabels"
       ],
-      "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort, arrow-key navigation, multi-select with select-all, column resize, visibility and order, sticky header, density, and a windowed body for 10,000 rows with aria-rowcount; the view is one serializable ViewState.",
+      "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort, arrow-key navigation, single or multiple selection with select-all, row actions, an opt-in search with a matching status, reveal by row id, column resize, visibility and order, sticky header, density, a card layout for phones, and a windowed body for 10,000 rows with aria-rowcount; the view is one serializable ViewState.",
       "platforms": {
         "web": {
           "status": "available"
@@ -3899,11 +3908,13 @@
           "Arrow keys move between cells and rows",
           "Enter or Space on a sortable header sorts",
           "Space on a row or its box toggles selection",
+          "Enter on a row runs the row action",
           "Tab leaves the grid"
         ],
         "evidence": [
           "packages/web/src/aria/DataTable.test.tsx",
           "packages/web/src/aria/DataTable.features.test.tsx",
+          "packages/web/src/aria/DataTable.collection.test.tsx",
           "packages/web/e2e/data.spec.ts",
           "packages/web/bench/virtual-scroll.mjs",
           "docs/data-display.md",
@@ -3917,7 +3928,8 @@
       ],
       "tests": [
         "packages/web/src/aria/DataTable.test.tsx",
-        "packages/web/src/aria/DataTable.features.test.tsx"
+        "packages/web/src/aria/DataTable.features.test.tsx",
+        "packages/web/src/aria/DataTable.collection.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
@@ -3929,6 +3941,11 @@
         "error": "ErrorState",
         "longText": "LongText",
         "dense": "Compact"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/DataTable.contract.ts",
+        "props": "DataTableProps",
+        "implementation": "packages/web/src/aria/DataTable.tsx"
       }
     },
     {

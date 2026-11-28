@@ -1,5 +1,5 @@
+import { type DataTableFeatures, type DataTableLabels, type DataTableProps, defaultDataTableLabels } from '@moabualruz/rice-ui-core/contracts';
 import {
-  type ApiError,
   defaultSelectionLabels,
   describeSelection,
   emptyView,
@@ -9,11 +9,17 @@ import {
   toggleSelection,
   type ViewState,
 } from '@moabualruz/rice-ui-core/data';
-import { FlashList } from '@shopify/flash-list';
+import { formatMessage, useI18n, useLabels } from '@moabualruz/rice-ui-core/i18n';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import {
-  type ColumnDef,
+  columnFilteringFeature,
   createColumnHelper,
+  createFilteredRowModel,
   createSortedRowModel,
+  filterFn_includesString,
+  globalFilteringFeature,
+  type Row,
+  type RowData,
   rowSortingFeature,
   type SortingState,
   sortFn_alphanumeric,
@@ -21,9 +27,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View, type ViewToken } from 'react-native';
-import { LoadMore, type LoadMoreLabels } from './data/Pagination.tsx';
+import { isValidElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type ViewToken } from 'react-native';
+import { LoadMore } from './data/Pagination.tsx';
 import { ErrorState, Skeleton } from './data/states.tsx';
 import { useTheme } from './theme.tsx';
 
@@ -40,81 +46,34 @@ import { useTheme } from './theme.tsx';
 // - FlashList keeps recycled and pre-rendered rows mounted. Rows outside the viewable range, with one row of
 //   margin on each side so the screen reader can still move on and scroll the list, are hidden from
 //   assistive technology; otherwise VoiceOver reaches off-screen rows before the visible ones.
+// - Recycled rows hold no state of their own: selection, reveal and the row action are keyed by the row id, so recycling
+//   never moves a selection or an error to another record.
 
-// DataTable is the native table: the same TanStack Table v9 model the web DataTable uses (columns, sorting)
-// rendered as a FlashList. Rows use the ARIA table roles React Native maps to the platform accessibility
-// APIs; header cells are buttons that sort and announce the sort direction through accessibilityState.
+// DataTable is the native table: the same TanStack Table v9 model the web DataTable uses (columns, sorting, the opt-in
+// search) rendered as a FlashList. It takes the shared contract (DataTableProps in @moabualruz/rice-ui-core/contracts) and
+// ignores the web-only props (isResizable, height, virtualized). In the table layout rows use the ARIA table roles React
+// Native maps to the platform accessibility APIs and header cells are buttons that sort; in the card layout (layout="cards",
+// or "auto" on a window under 600 points wide) each row is a card and the sortable columns are a row of sort buttons.
 
-export const dataTableFeatures = tableFeatures({
+export const dataTableFeatures: DataTableFeatures = tableFeatures({
   rowSortingFeature,
+  columnFilteringFeature,
+  globalFilteringFeature,
   sortedRowModel: createSortedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
   sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
+  filterFns: { includesString: filterFn_includesString },
 });
 
-export const columnHelper = <T extends object>() => createColumnHelper<typeof dataTableFeatures, T>();
-export type DataTableColumns<T extends object> = ColumnDef<typeof dataTableFeatures, T>[];
+export const columnHelper = <T extends RowData>() => createColumnHelper<DataTableFeatures, T>();
 
-export type DataTableLabels = {
-  sortHint: string;
-  ascending: string;
-  descending: string;
-  // announceSorted is spoken after a header press; unsorted when the sort was cleared.
-  announceSorted: (column: string, direction: string) => string;
-  announceUnsorted: string;
-  // row and column are spoken on Android cells: the first cell of a row says its row (the header is row 1) and its column, the others only their column.
-  row: (n: number) => string;
-  column: (n: number) => string;
-};
+// DataTable takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { DataTableColumns, DataTableLabels, DataTableLayout, DataTableProps } from '@moabualruz/rice-ui-core/contracts';
+export { defaultDataTableLabels };
 
-export const defaultDataTableLabels: DataTableLabels = {
-  sortHint: 'Sorts the table by this column',
-  ascending: 'sorted ascending',
-  descending: 'sorted descending',
-  announceSorted: (column, direction) => `Sorted by ${column}, ${direction}`,
-  announceUnsorted: 'Sorting cleared',
-  row: (n) => `row ${n}`,
-  column: (n) => `column ${n}`,
-};
-
-export type DataTableProps<T extends object> = {
-  accessibilityLabel: string;
-  // emptyLabel is shown when there are no rows; the English default is replaced by the product's own words.
-  emptyLabel?: string;
-  data: T[];
-  columns: DataTableColumns<T>;
-  getRowId: (row: T) => string;
-  initialSorting?: SortingState;
-  // labels replaces the English words spoken for the sort state; products pass their own translations.
-  labels?: Partial<DataTableLabels>;
-  testID?: string;
-  /** The state a person set (sort, hidden and ordered columns, density), controlled; it serializes to JSON like the web table's. */
-  view?: ViewState;
-  defaultView?: ViewState;
-  onViewChange?: (view: ViewState) => void;
-  /** multiple adds a checkbox to every row and a select-all box to the header. */
-  selectionMode?: 'none' | 'multiple';
-  selectedIds?: ReadonlySet<string>;
-  onSelectionChange?: (ids: Set<string>) => void;
-  selectionLabels?: Partial<SelectionLabels & { selectAll: string; selectRow: (label: string) => string }>;
-  /** The words that name a row to a screen reader ("Select build"); defaults to the row id. */
-  getRowLabel?: (row: T) => string;
-  /** Pull to refresh: the list shows the platform refresh control while `refreshing` is true. */
-  onRefresh?: () => void;
-  refreshing?: boolean;
-  /** Load more: asked for near the end of the list, and offered as a button in the footer so a screen reader user does not need to reach the end. */
-  onLoadMore?: () => void;
-  hasMore?: boolean;
-  isLoadingMore?: boolean;
-  /** False keeps the footer button as the only way to load more (no asking at the end of the list). Defaults to true. */
-  autoLoadMore?: boolean;
-  loadMoreError?: string;
-  loadMoreLabels?: Partial<LoadMoreLabels>;
-  isLoading?: boolean;
-  error?: ApiError;
-  onRetry?: () => void;
-};
-
-const noSorting: SortingState = [];
+const PHONE_WIDTH = 600;
+const noSorting: NonNullable<DataTableProps<RowData>['initialSorting']> = [];
+const noop = () => {};
 const viewability = { itemVisiblePercentThreshold: 1 };
 
 // Android-only prop that React Native forwards but its TypeScript types do not declare.
@@ -122,58 +81,70 @@ const headingItem = (columnIndex: number) => ({ accessibilityCollectionItem: { r
 
 // cellLabel: the text of a cell with its position, in the words of the labels prop.
 export const cellLabel = (text: string, row: number, column: number, words: Pick<DataTableLabels, 'row' | 'column'>) =>
-  column === 0 ? `${text}, ${words.row(row)}, ${words.column(1)}` : `${text}, ${words.column(column + 1)}`;
+  column === 0 ? `${text}, ${formatMessage(words.row, { n: row })}, ${formatMessage(words.column, { n: 1 })}` : `${text}, ${formatMessage(words.column, { n: column + 1 })}`;
 
 // On Android the cell is the focus stop and carries its position; elsewhere it stays a plain container around its text.
 const cellProps = (text: string, row: number, column: number, words: DataTableLabels) =>
   Platform.OS === 'android' ? { accessible: true, accessibilityLabel: cellLabel(text, row, column, words) } : {};
 
-const defaultSelectWords = { selectAll: 'Select all', selectRow: (label: string) => `Select ${label}` };
-
-export function DataTable<T extends object>({
+export function DataTable<T extends RowData>({
   data,
   columns,
   getRowId,
   initialSorting = noSorting,
-  accessibilityLabel,
-  emptyLabel = 'No rows',
-  labels,
-  testID,
+  empty,
   view: controlled,
   defaultView,
   onViewChange,
+  processing = 'local',
   selectionMode = 'none',
   selectedIds,
   onSelectionChange,
   selectionLabels,
   getRowLabel,
+  onRowAction,
+  reveal,
+  layout = 'table',
+  isLoading,
+  isRefreshing,
   onRefresh,
-  refreshing,
+  error,
+  onRetry,
   onLoadMore,
   hasMore = false,
   isLoadingMore,
   autoLoadMore = true,
   loadMoreError,
   loadMoreLabels,
-  isLoading,
-  error,
-  onRetry,
+  labels,
+  testID,
+  ...rest
 }: DataTableProps<T>) {
   const t = useTheme();
-  const words: DataTableLabels = { ...defaultDataTableLabels, ...labels };
+  const words = useLabels('dataTable', labels);
+  // Inside an I18nProvider the provider's direction mirrors the table; outside one the app default (I18nManager) applies.
+  const direction = useI18n().direction ?? 'inherit';
+  const { width } = useWindowDimensions();
+  const cards = layout === 'cards' || (layout === 'auto' && width < PHONE_WIDTH);
   const [own, setOwn] = useState<ViewState>(() => defaultView ?? { ...emptyView(), sort: initialSorting.map(({ id, desc }) => ({ id, desc })) });
   const view = controlled ?? own;
   const commit = (next: ViewState) => {
     setOwn(next);
     onViewChange?.(next);
   };
+  const remote = processing === 'remote';
   const sorting: SortingState = useMemo(() => view.sort.map(({ id, desc }) => ({ id, desc })), [view.sort]);
   const table = useTable({
     features: dataTableFeatures,
     columns,
     data,
     getRowId,
-    state: { sorting },
+    state: { sorting, globalFilter: view.search },
+    manualSorting: remote,
+    manualFiltering: remote,
+    // Search is opt-in per column: only a column that sets enableGlobalFilter: true is searched.
+    getColumnCanGlobalFilter: (column) => (column.columnDef as { enableGlobalFilter?: boolean }).enableGlobalFilter === true,
+    onGlobalFilterChange: noop,
     onSortingChange: (updater) => {
       const next = typeof updater === 'function' ? updater(sorting) : updater;
       commit({ ...view, sort: next.map(({ id, desc }) => ({ id, desc })) });
@@ -188,17 +159,18 @@ export function DataTable<T extends object>({
   }, [allHeaders, view.columns.order, view.columns.hidden]);
   const rows = table.getRowModel().rows;
   const minRow = view.density === 'compact' ? 36 : 44;
+  const searching = !remote && view.search.trim() !== '' && allHeaders.some((h) => h.column.getCanGlobalFilter());
 
   const [ownSelected, setOwnSelected] = useState<ReadonlySet<string>>(new Set());
   const selected = selectedIds ?? ownSelected;
-  const selecting = selectionMode === 'multiple';
+  const selecting = selectionMode !== 'none';
   const rowIds = rows.map((r) => r.id);
   const picked = selectionState(selected, rowIds);
   const select = (next: Set<string>) => {
     setOwnSelected(next);
     onSelectionChange?.(next);
   };
-  const sel = { ...defaultSelectWords, ...selectionLabels };
+  const toggleRow = (id: string) => select(selectionMode === 'single' ? (selected.has(id) ? new Set() : new Set([id])) : toggleSelection(selected, id));
   const summaryWords: SelectionLabels = { ...defaultSelectionLabels, ...selectionLabels };
   const headerLabel = (id: string) => {
     const header = headers.find((h) => h.column.id === id);
@@ -224,65 +196,198 @@ export function DataTable<T extends object>({
     announced.current = sorting;
     const { words: w, headerLabel: name } = spoken.current;
     const active = sorting[0];
-    AccessibilityInfo.announceForAccessibility(active ? w.announceSorted(name(active.id), active.desc ? w.descending : w.ascending) : w.announceUnsorted);
+    AccessibilityInfo.announceForAccessibility(
+      active ? formatMessage(w.announceSorted, { column: name(active.id), direction: active.desc ? w.descending : w.ascending }) : w.announceUnsorted,
+    );
   }, [sorting]);
 
+  // reveal: scroll the row with that id into view (for example the row of an error); a new seq asks again.
+  const list = useRef<FlashListRef<Row<DataTableFeatures, T>>>(null);
+  const revealIndex = rowIds.indexOf(reveal?.id ?? '');
+  const revealAt = useRef(revealIndex);
+  revealAt.current = revealIndex;
+  const revealId = reveal?.id;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new seq or id asks again; the index is read through a ref.
+  useEffect(() => {
+    if (revealId === undefined || revealAt.current < 0) return;
+    list.current?.scrollToIndex({ index: revealAt.current, animated: false, viewPosition: 0.3 });
+  }, [revealId, reveal?.seq]);
+
+  const emptyNode = searching && data.length > 0 ? words.filteredEmpty : empty === undefined || empty === null || empty === false ? words.empty : empty;
+  const emptyContent =
+    typeof emptyNode === 'string' || typeof emptyNode === 'number' || !isValidElement(emptyNode) ? (
+      <Text style={{ color: t.fg3, padding: t.sp8, textAlign: 'center' }}>{emptyNode as string}</Text>
+    ) : (
+      emptyNode
+    );
+
+  const sortHeader = (header: (typeof headers)[number], column: number, asButton: boolean) => {
+    const dir = header.column.getIsSorted();
+    const label = String(header.column.columnDef.header ?? header.column.id);
+    const sortable = header.column.getCanSort();
+    return (
+      <Pressable
+        key={header.id}
+        role={asButton ? 'button' : 'columnheader'}
+        accessibilityRole={sortable || asButton ? 'button' : undefined}
+        accessibilityLabel={label}
+        accessibilityHint={sortable ? words.sortHint : undefined}
+        accessibilityState={{ disabled: !sortable }}
+        accessibilityValue={dir ? { text: dir === 'asc' ? words.ascending : words.descending } : undefined}
+        aria-sort={asButton ? undefined : dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}
+        disabled={!sortable}
+        onPress={header.column.getToggleSortingHandler()}
+        testID={asButton ? `sort-${header.column.id}` : undefined}
+        style={
+          asButton
+            ? [styles.sortButton, { paddingHorizontal: t.sp4, minHeight: 44, borderColor: t.border, borderRadius: t.rMd }]
+            : [styles.cell, { padding: t.sp4, minHeight: minRow, justifyContent: 'center' }]
+        }
+        // heading: TalkBack speaks "Heading" for a node whose collection item info says so (nothing else of it is spoken without a collection)
+        {...(asButton ? {} : headingItem(column))}
+      >
+        <Text style={{ color: asButton ? t.fg2 : t.fg3, fontSize: t.fs1, fontWeight: '600', textTransform: 'uppercase' }}>
+          {label}
+          {dir ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}
+        </Text>
+      </Pressable>
+    );
+  };
+
+  const selectAllBox = (
+    <Pressable
+      role="checkbox"
+      testID="select-all"
+      accessibilityLabel={words.selectAll}
+      accessibilityState={{ checked: picked === 'all' ? true : picked === 'some' ? 'mixed' : false }}
+      onPress={() => select(toggleSelectAll(selected, rowIds))}
+      style={[styles.check, { minHeight: 44 }]}
+    >
+      <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg, fontSize: t.fs3 }}>
+        {picked === 'all' ? '☑' : picked === 'some' ? '▣' : '☐'}
+      </Text>
+    </Pressable>
+  );
+
+  const rowBox = (row: (typeof rows)[number], height: number) => (
+    <Pressable
+      role="checkbox"
+      testID={`select-${row.id}`}
+      accessibilityLabel={formatMessage(words.selectRow, { label: getRowLabel ? getRowLabel(row.original) : row.id })}
+      accessibilityState={{ checked: selected.has(row.id) }}
+      onPress={() => toggleRow(row.id)}
+      style={[styles.check, { minHeight: height }]}
+    >
+      <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg, fontSize: t.fs3 }}>
+        {selected.has(row.id) ? '☑' : '☐'}
+      </Text>
+    </Pressable>
+  );
+
+  const cellText = (row: (typeof rows)[number], columnId: string) =>
+    String(
+      row
+        .getAllCells()
+        .find((c) => c.column.id === columnId)
+        ?.getValue() ?? '',
+    );
+
+  // The first cell opens the row when there is a row action; otherwise it is plain text.
+  const titleText = (row: (typeof rows)[number], text: string, style: object) =>
+    onRowAction ? (
+      <Pressable role="button" accessibilityLabel={text} testID={`open-${row.id}`} onPress={() => onRowAction(row.id)} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Text style={[style, { color: t.accentText, textDecorationLine: 'underline' }]}>{text}</Text>
+      </Pressable>
+    ) : (
+      <Text style={style}>{text}</Text>
+    );
+
+  const tableRow = (row: (typeof rows)[number], index: number) => {
+    const hidden = range !== null && (index < range.first - 1 || index > range.last + 1);
+    return (
+      <View
+        role="row"
+        accessibilityElementsHidden={hidden}
+        importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+        style={[styles.row, { borderBottomColor: t.border, borderBottomWidth: 1 }]}
+      >
+        {selecting ? rowBox(row, minRow) : null}
+        {headers.map((header, column) => {
+          const text = cellText(row, header.column.id);
+          return (
+            <View
+              key={`${row.id}:${header.column.id}`}
+              role="cell"
+              style={[styles.cell, { padding: t.sp4, minHeight: minRow }]}
+              {...(column === 0 && onRowAction ? {} : cellProps(text, index + 2, column, words))}
+            >
+              {column === 0 ? titleText(row, text, { color: t.fg, fontSize: t.fs2 }) : <Text style={{ color: t.fg, fontSize: t.fs2 }}>{text}</Text>}
+            </View>
+          );
+        })}
+      </View>
+    );
+  };
+
+  const cardRow = (row: (typeof rows)[number], index: number) => {
+    const hidden = range !== null && (index < range.first - 1 || index > range.last + 1);
+    const [first, ...others] = headers;
+    const title = first ? cellText(row, first.column.id) : row.id;
+    return (
+      <View
+        testID={`card-${row.id}`}
+        accessibilityElementsHidden={hidden}
+        importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+        style={[styles.card, { gap: t.sp2, padding: t.sp4, marginBottom: t.sp4, borderColor: t.border, borderRadius: t.rMd, backgroundColor: t.surface }]}
+      >
+        <View style={[styles.row, { alignItems: 'center', gap: t.sp4 }]}>
+          <View style={styles.cell}>{titleText(row, title, { color: t.fg, fontSize: t.fs3, fontWeight: '600' })}</View>
+          {selecting ? rowBox(row, 44) : null}
+        </View>
+        {others.map((header) => {
+          const name = headerLabel(header.column.id);
+          const text = cellText(row, header.column.id);
+          return (
+            <View key={`${row.id}:${header.column.id}`} accessible accessibilityLabel={`${name}, ${text}`} style={[styles.row, { justifyContent: 'space-between', gap: t.sp4 }]}>
+              <Text style={{ color: t.fg3, fontSize: t.fs1 }}>{name}</Text>
+              <Text style={{ color: t.fg, fontSize: t.fs2, flexShrink: 1 }}>{text}</Text>
+            </View>
+          );
+        })}
+      </View>
+    );
+  };
+
   return (
-    <View role="table" accessibilityLabel={accessibilityLabel} style={styles.fill} testID={testID}>
+    <View role="table" accessibilityLabel={rest['aria-label']} style={[styles.fill, { direction }]} testID={testID}>
       {selecting ? (
         <Text role="status" accessibilityLiveRegion="polite" testID="selection-summary" style={{ color: t.fg2, fontSize: t.fs1, padding: t.sp4 }}>
           {describeSelection(selected.size, rows.length, hasMore, summaryWords)}
         </Text>
       ) : null}
-      <View role="row" style={[styles.row, { borderBottomColor: t.borderStrong, borderBottomWidth: 1 }]}>
-        {selecting ? (
-          <Pressable
-            role="checkbox"
-            testID="select-all"
-            accessibilityLabel={sel.selectAll}
-            accessibilityState={{ checked: picked === 'all' ? true : picked === 'some' ? 'mixed' : false }}
-            onPress={() => select(toggleSelectAll(selected, rowIds))}
-            style={[styles.check, { minHeight: 44 }]}
-          >
-            <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg, fontSize: t.fs3 }}>
-              {picked === 'all' ? '☑' : picked === 'some' ? '▣' : '☐'}
-            </Text>
-          </Pressable>
-        ) : null}
-        {headers.map((header, column) => {
-          const dir = header.column.getIsSorted();
-          const label = String(header.column.columnDef.header ?? header.column.id);
-          const sortable = header.column.getCanSort();
-          return (
-            <Pressable
-              key={header.id}
-              role="columnheader"
-              accessibilityRole={sortable ? 'button' : undefined}
-              accessibilityLabel={label}
-              accessibilityHint={sortable ? words.sortHint : undefined}
-              accessibilityState={{ disabled: !sortable }}
-              accessibilityValue={dir ? { text: dir === 'asc' ? words.ascending : words.descending } : undefined}
-              aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}
-              disabled={!sortable}
-              onPress={header.column.getToggleSortingHandler()}
-              style={[styles.cell, { padding: t.sp4, minHeight: minRow, justifyContent: 'center' }]}
-              // heading: TalkBack speaks "Heading" for a node whose collection item info says so (nothing else of it is spoken without a collection)
-              {...headingItem(column)}
-            >
-              <Text style={{ color: t.fg3, fontSize: t.fs1, fontWeight: '600', textTransform: 'uppercase' }}>
-                {label}
-                {dir ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      {searching ? (
+        <Text role="status" accessibilityLiveRegion="polite" testID="data-table-matching" style={{ color: t.fg3, fontSize: t.fs1, paddingHorizontal: t.sp4 }}>
+          {formatMessage(words.matching, { matching: rows.length, total: data.length })}
+        </Text>
+      ) : null}
+      {cards ? (
+        <View style={[styles.row, styles.wrap, { gap: t.sp3, padding: t.sp4 }]}>
+          {selectionMode === 'multiple' ? selectAllBox : null}
+          {headers.filter((h) => h.column.getCanSort()).map((header, column) => sortHeader(header, column, true))}
+        </View>
+      ) : (
+        <View role="row" style={[styles.row, { borderBottomColor: t.borderStrong, borderBottomWidth: 1 }]}>
+          {selectionMode === 'multiple' ? selectAllBox : selecting ? <View style={styles.check} /> : null}
+          {headers.map((header, column) => sortHeader(header, column, false))}
+        </View>
+      )}
       <FlashList
+        ref={list}
         testID="data-list-scroll"
         data={rows}
         keyExtractor={(row) => row.id}
-        extraData={{ sorting, range, selected, selecting, headers: headers.map((h) => h.column.id).join(), minRow }}
-        refreshing={onRefresh ? !!refreshing : undefined}
+        extraData={{ sorting, range, selected, selecting, cards, headers: headers.map((h) => h.column.id).join(), minRow, words }}
+        refreshing={onRefresh ? !!isRefreshing : undefined}
         onRefresh={onRefresh}
         onEndReached={() => {
           if (autoLoadMore && onLoadMore && hasMore && !isLoadingMore && !loadMoreError) onLoadMore();
@@ -290,55 +395,9 @@ export function DataTable<T extends object>({
         onEndReachedThreshold={0.5}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewability}
-        renderItem={({ item: row, index }) => {
-          const hidden = range !== null && (index < range.first - 1 || index > range.last + 1);
-          return (
-            <View
-              role="row"
-              accessibilityElementsHidden={hidden}
-              importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
-              style={[styles.row, { borderBottomColor: t.border, borderBottomWidth: 1 }]}
-            >
-              {selecting ? (
-                <Pressable
-                  role="checkbox"
-                  testID={`select-${row.id}`}
-                  accessibilityLabel={sel.selectRow(getRowLabel ? getRowLabel(row.original) : row.id)}
-                  accessibilityState={{ checked: selected.has(row.id) }}
-                  onPress={() => select(toggleSelection(selected, row.id))}
-                  style={[styles.check, { minHeight: minRow }]}
-                >
-                  <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg, fontSize: t.fs3 }}>
-                    {selected.has(row.id) ? '☑' : '☐'}
-                  </Text>
-                </Pressable>
-              ) : null}
-              {headers.map((header, column) => {
-                const cell = row.getAllCells().find((c) => c.column.id === header.column.id);
-                const text = String(cell?.getValue() ?? '');
-                return (
-                  <View
-                    key={`${row.id}:${header.column.id}`}
-                    role="cell"
-                    style={[styles.cell, { padding: t.sp4, minHeight: minRow }]}
-                    {...cellProps(text, index + 2, column, words)}
-                  >
-                    <Text style={{ color: t.fg, fontSize: t.fs2 }}>{text}</Text>
-                  </View>
-                );
-              })}
-            </View>
-          );
-        }}
-        ListEmptyComponent={
-          isLoading ? (
-            <Skeleton />
-          ) : error ? (
-            <ErrorState error={error} onRetry={onRetry} />
-          ) : (
-            <Text style={{ color: t.fg3, padding: t.sp8, textAlign: 'center' }}>{emptyLabel}</Text>
-          )
-        }
+        contentContainerStyle={cards ? { paddingHorizontal: t.sp4 } : undefined}
+        renderItem={({ item: row, index }) => (cards ? cardRow(row, index) : tableRow(row, index))}
+        ListEmptyComponent={isLoading ? <Skeleton label={words.loading} /> : error ? <ErrorState error={error} onRetry={onRetry} /> : emptyContent}
         ListFooterComponent={
           onLoadMore && rows.length > 0 ? <LoadMore hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={onLoadMore} error={loadMoreError} labels={loadMoreLabels} /> : null
         }
@@ -350,6 +409,9 @@ export function DataTable<T extends object>({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   row: { flexDirection: 'row' },
+  wrap: { flexWrap: 'wrap' },
   cell: { flex: 1 },
   check: { width: 44, alignItems: 'center', justifyContent: 'center' },
+  card: { borderWidth: 1 },
+  sortButton: { borderWidth: 1, justifyContent: 'center' },
 });

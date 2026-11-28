@@ -87,3 +87,23 @@ Migration notes per affected product (checked on 2026-11-28 against the main che
 | Rice Observe mobile, Rice Catalog mobile, Rice Index mobile, Rice Edit mobile | native `PagedList` | None required: the alias stays; move to `VirtualList` when convenient. |
 | Competitive carriers CB-02 (review), CB-05 (index), CB-11 and CB-13 (observe, review), CB-14, CB-16, CB-18, CB-26, CB-27 | native `DataList` as the carrier | The carrier is now native `DataTable` (same component, renamed atomically in `packages/web/manifest/competitive.json`). A product that imports `DataList` or `listColumnHelper` renames them to `DataTable` and `columnHelper`; no product main checkout imports them today. |
 | Any product | native `ActionMenu`, `Hint`, `Sheet`, `SearchScreen`, `ScreenContainer` | Rename to `Menu`, `Tooltip`, `Drawer`, `CommandPalette`, `AppShell`; no product main checkout imports them today. |
+
+## DataTable contract of 2026-11-28
+
+`DataTable` is converted: `DataTableProps<T>` in `packages/core/src/contracts/DataTable.contract.ts`, with columns as
+TanStack Table v9 column definitions over one shared feature set (`DataTableFeatures`). Core imports the TanStack types
+only, as an optional peer dependency. The web names won where the two packages differed.
+
+| Native before | Now | Note |
+| --- | --- | --- |
+| `accessibilityLabel` | `aria-label` | The root still sets the accessibility label. |
+| `emptyLabel` (string) | `empty` (node; a string renders as text) | Defaults to `labels.empty`. |
+| `refreshing` | `isRefreshing` | Same pull to refresh spinner. |
+| `selectionLabels.selectAll`, `selectionLabels.selectRow(label)` | `labels.selectAll`, `labels.selectRow` (`Select {label}`) | `selectionLabels` keeps the summary words. |
+| `labels.row(n)`, `labels.column(n)`, `labels.announceSorted(column, direction)` | templates `row {n}`, `column {n}`, `Sorted by {column}, {direction}` | Message keys must be strings (docs/i18n.md). |
+| Skeleton name `Loading` | `labels.loading` (`Loading rows`) | The same word as on web. |
+
+Web callers keep their props; `initialSorting` is typed as `SortEntry[]` (the same `{ id, desc }` shape). New on both
+platforms: `selectionMode="single"`, `onRowAction`, `reveal`, `layout` (`table`, `cards`, `auto`), `processing` and the opt-in
+search over `view.search` (a column sets `enableGlobalFilter: true`). No product main checkout imports the native
+`DataTable` today.

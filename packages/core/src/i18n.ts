@@ -1,5 +1,6 @@
 import { createContext, createElement, useContext, useMemo } from 'react';
 
+import { defaultDataTableLabels } from './contracts/DataTable.contract.js';
 import type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
 import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 
@@ -12,6 +13,20 @@ export type Direction = 'ltr' | 'rtl';
 
 /** Every kit message key with its English default. A new component adds its keys here from its contract defaults. */
 export const defaultMessages = {
+  'dataTable.loading': defaultDataTableLabels.loading,
+  'dataTable.refreshing': defaultDataTableLabels.refreshing,
+  'dataTable.empty': defaultDataTableLabels.empty,
+  'dataTable.filteredEmpty': defaultDataTableLabels.filteredEmpty,
+  'dataTable.matching': defaultDataTableLabels.matching,
+  'dataTable.sortHint': defaultDataTableLabels.sortHint,
+  'dataTable.ascending': defaultDataTableLabels.ascending,
+  'dataTable.descending': defaultDataTableLabels.descending,
+  'dataTable.announceSorted': defaultDataTableLabels.announceSorted,
+  'dataTable.announceUnsorted': defaultDataTableLabels.announceUnsorted,
+  'dataTable.row': defaultDataTableLabels.row,
+  'dataTable.column': defaultDataTableLabels.column,
+  'dataTable.selectAll': defaultDataTableLabels.selectAll,
+  'dataTable.selectRow': defaultDataTableLabels.selectRow,
   'pagination.name': defaultPaginationLabels.name,
   'pagination.previous': defaultPaginationLabels.previous,
   'pagination.next': defaultPaginationLabels.next,

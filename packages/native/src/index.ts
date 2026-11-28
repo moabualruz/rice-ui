@@ -22,7 +22,16 @@ export {
   Wizard,
   type WizardProps,
 } from './config/index.ts';
-export { columnHelper, DataTable, type DataTableColumns, type DataTableLabels, type DataTableProps, dataTableFeatures } from './DataTable.tsx';
+export {
+  columnHelper,
+  DataTable,
+  type DataTableColumns,
+  type DataTableLabels,
+  type DataTableLayout,
+  type DataTableProps,
+  dataTableFeatures,
+  defaultDataTableLabels,
+} from './DataTable.tsx';
 export { Dialog, type DialogProps } from './Dialog.tsx';
 export {
   CountText,
