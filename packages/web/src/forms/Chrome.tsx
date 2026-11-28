@@ -45,3 +45,14 @@ export function FieldError({ children }: { children?: ErrorMessage }) {
     </AriaFieldError>
   );
 }
+
+/** Words is the description of a field with the reason a read-only field cannot change, as one description. */
+export function Words({ description, reason }: { description?: ReactNode; reason?: string }) {
+  if (!description && !reason) return null;
+  return (
+    <Description>
+      {description}
+      {reason ? <span {...stylex.props(f.reason)}>{reason}</span> : null}
+    </Description>
+  );
+}

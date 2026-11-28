@@ -33,6 +33,15 @@ export const f = stylex.create({
   focused: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '1px', outlineColor: t.focus },
   invalid: { borderColor: t.danger },
   disabled: { opacity: 0.55, cursor: 'not-allowed' },
+  // A read-only field keeps full contrast (it is still read) and loses the sunk fill and the solid edge of an editable one.
+  readOnly: { backgroundColor: t.surface, borderStyle: 'dashed' },
+  reason: { display: 'block' },
+  // Date segments: the group looks like an input, each segment is a spin button inside it.
+  segments: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '1px', cursor: 'text' },
+  segment: { paddingInline: '2px', borderRadius: t.rSm, fontVariantNumeric: 'tabular-nums', outlineStyle: 'none' },
+  segmentPlaceholder: { color: t.fg3 },
+  segmentFocused: { backgroundColor: t.accent, color: t.accentFg },
+  stack: { display: 'grid', gap: t.sp4, minWidth: 0 },
   row: { display: 'flex', alignItems: 'center', gap: t.sp3, minWidth: 0 },
   trigger: {
     display: 'flex',

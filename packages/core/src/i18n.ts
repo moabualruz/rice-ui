@@ -1,6 +1,9 @@
 import { createContext, createElement, useContext, useMemo } from 'react';
-
+import { defaultDateFieldLabels } from './contracts/DateField.contract.js';
+import { defaultDateTimeFieldLabels } from './contracts/DateTimeField.contract.js';
+import { defaultFieldLabels } from './contracts/Field.contract.js';
 import type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
+import { defaultMoneyFieldLabels } from './contracts/MoneyField.contract.js';
 import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 
 // The kit-level i18n and RTL contract (docs/i18n.md). Components read their words through useMessages, keyed by typed
@@ -10,11 +13,20 @@ import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 
 export type Direction = 'ltr' | 'rtl';
 
+/** scoped turns a contract's English label defaults into message keys `scope.field`. */
+function scoped<S extends string, L extends Record<string, string>>(scope: S, labels: L): { [K in keyof L & string as `${S}.${K}`]: string } {
+  return Object.fromEntries(Object.entries(labels).map(([field, text]) => [`${scope}.${field}`, text])) as { [K in keyof L & string as `${S}.${K}`]: string };
+}
+
 /** Every kit message key with its English default. A new component adds its keys here from its contract defaults. */
 export const defaultMessages = {
   'pagination.name': defaultPaginationLabels.name,
   'pagination.previous': defaultPaginationLabels.previous,
   'pagination.next': defaultPaginationLabels.next,
+  ...scoped('field', defaultFieldLabels),
+  ...scoped('dateField', defaultDateFieldLabels),
+  ...scoped('dateTimeField', defaultDateTimeFieldLabels),
+  ...scoped('moneyField', defaultMoneyFieldLabels),
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof defaultMessages;

@@ -1,0 +1,54 @@
+import { type CalendarDate, parseDate } from '@internationalized/date';
+import type { DateFieldProps } from '@moabualruz/rice-ui-core/contracts';
+import { isLocalDate } from '@moabualruz/rice-ui-core/fields';
+import { useLabels } from '@moabualruz/rice-ui-core/i18n';
+import * as stylex from '@stylexjs/stylex';
+import { DateField as AriaDateField, DateInput, DateSegment } from 'react-aria-components';
+
+import { FieldError, Label, Words } from './Chrome';
+import { f } from './styles';
+
+// DateField on web is the React Aria date field: locale-ordered year, month and day segments, each a spin button that
+// takes digits, arrows, Page Up and Down, Home and End, and Backspace. The value crossing the field is an ISO local date
+// string; the CalendarDate stays inside this renderer, so the device time zone never moves the day. A partial entry
+// stays in the segments; onChange receives a complete date, or "" when the field is cleared. The calendar picker and the
+// separate year, month and day boxes are the native renderer's; on web the segments are the keyboard entry.
+
+export const dateSegmentClass = ({ isPlaceholder, isFocused }: { isPlaceholder: boolean; isFocused: boolean }) =>
+  stylex.props(f.segment, isPlaceholder && f.segmentPlaceholder, isFocused && f.segmentFocused).className ?? '';
+
+export function dateGroupClass(readOnly: boolean | undefined) {
+  return ({ isFocusVisible, isInvalid, isDisabled }: { isFocusVisible: boolean; isInvalid: boolean; isDisabled: boolean }) =>
+    stylex.props(f.input, f.segments, isFocusVisible && f.focused, isInvalid && f.invalid, readOnly && f.readOnly, isDisabled && f.disabled).className ?? '';
+}
+
+export function DateField(props: DateFieldProps) {
+  const field = useLabels('field', props.labels);
+  const value: CalendarDate | null = isLocalDate(props.value) ? parseDate(props.value) : null;
+  return (
+    <AriaDateField
+      value={value}
+      onChange={(next) => {
+        if (props.isReadOnly || props.isDisabled) return;
+        props.onChange(next ? next.toString() : '');
+      }}
+      granularity="day"
+      isInvalid={props.error ? true : undefined}
+      isReadOnly={props.isReadOnly}
+      isDisabled={props.isDisabled}
+      isRequired={props.isRequired}
+      onFocusChange={props.onFocusChange}
+      validationBehavior="aria"
+      className={stylex.props(f.field).className ?? ''}
+    >
+      <Label required={props.isRequired} requiredLabel={field.required}>
+        {props.label}
+      </Label>
+      <DateInput data-testid={props.testID} className={dateGroupClass(props.isReadOnly)}>
+        {(segment) => <DateSegment segment={segment} className={dateSegmentClass} />}
+      </DateInput>
+      <Words description={props.description} reason={props.isReadOnly ? props.readOnlyReason : undefined} />
+      <FieldError>{props.error}</FieldError>
+    </AriaDateField>
+  );
+}
