@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // rice-tokens: the product side of the token pipeline. No network access; every input is a local file.
 //
-//   rice-tokens brand <overlay.tokens.json> --name <brand> [--out <dir>] [--strict]
-//       Writes <brand>.brand.css, <brand>.brand.stylex.ts and <brand>.brand.values.ts and prints the contrast
-//       pairs the brand misses (--strict exits 1 when any pair misses).
+//   rice-tokens brand <overlay.tokens.json> --name <brand> [--out <dir>] [--only css,stylex,values] [--strict]
+//       Writes <brand>.brand.css, <brand>.brand.stylex.ts and <brand>.brand.values.ts (or the --only subset) and
+//       prints the contrast pairs the brand misses (--strict exits 1 when any pair misses).
 //   rice-tokens figma <variables.json> --out <overlay.tokens.json> [--map <mapping.json>]
 //       Converts a saved Figma GET variables/local response into a DTCG overlay (see import.ts for the mapping).
 //   rice-tokens tokens-studio <tokens.json> --out <dir>
@@ -31,7 +31,7 @@ export function main(argv: string[], log: (line: string) => void = console.log):
     return i >= 0 ? rest[i + 1] : undefined;
   };
   if (!command || !input || command === '--help') {
-    log('usage: rice-tokens brand <overlay.tokens.json> --name <brand> [--out <dir>] [--strict]');
+    log('usage: rice-tokens brand <overlay.tokens.json> --name <brand> [--out <dir>] [--only css,stylex,values] [--strict]');
     log('       rice-tokens figma <variables.json> --out <overlay.tokens.json> [--map <mapping.json>]');
     log('       rice-tokens tokens-studio <tokens.json> --out <dir>');
     return command ? 0 : 2;
@@ -48,11 +48,12 @@ export function main(argv: string[], log: (line: string) => void = console.log):
       readJson(input) as JsonObject,
       readJson(join(design, 'contrast.json')) as unknown as ContrastFile,
     );
+    const outputs = { css: [`${name}.brand.css`, build.css], stylex: [`${name}.brand.stylex.ts`, build.stylexTs], values: [`${name}.brand.values.ts`, build.valuesTs] } as const;
+    const only = (flag('only') ?? 'css,stylex,values').split(',') as (keyof typeof outputs)[];
+    for (const kind of only) if (!(kind in outputs)) throw new Error(`rice-tokens brand: --only takes css, stylex and values, not ${kind}`);
     mkdirSync(out, { recursive: true });
-    writeFileSync(join(out, `${name}.brand.css`), build.css);
-    writeFileSync(join(out, `${name}.brand.stylex.ts`), build.stylexTs);
-    writeFileSync(join(out, `${name}.brand.values.ts`), build.valuesTs);
-    log(`rice-tokens: wrote ${name}.brand.css, ${name}.brand.stylex.ts and ${name}.brand.values.ts to ${out}`);
+    for (const kind of only) writeFileSync(join(out, outputs[kind][0]), outputs[kind][1]);
+    log(`rice-tokens: wrote ${only.map((k) => outputs[k][0]).join(', ')} to ${out}`);
     for (const miss of build.contrast) log(`contrast: ${miss}`);
     return rest.includes('--strict') && build.contrast.length ? 1 : 0;
   }

@@ -107,22 +107,26 @@ describe('tokens are generated from the DTCG source (design/rice.resolver.json)'
     expect(themesCss).toMatch(/\[data-density="comfortable"\] \{/);
   });
 
-  test('custom property blocks are unlayered and the base rules sit in the lowest layer, ro-base', () => {
+  test('everything sits in the lowest layer, ro-base: the variable blocks, then base.css, then the important overrides', () => {
     const layer = themesCss.indexOf('@layer ro-base {');
-    expect(layer).toBeGreaterThan(themesCss.indexOf('[data-density="compact"]'));
-    expect(themesCss.slice(0, layer)).not.toMatch(/@layer/);
+    expect(themesCss.slice(0, layer)).not.toMatch(/[{}]/);
+    expect(themesCss.trimEnd().endsWith('}')).toBe(true);
+    expect(themesCss.indexOf('[data-density="compact"]')).toBeLessThan(themesCss.indexOf('@font-face'));
+    expect(themesCss.indexOf('@font-face')).toBeLessThan(themesCss.indexOf('Reduced motion (variables)'));
     expect(themesCss.slice(layer)).toContain(baseCss.trimEnd().replaceAll('url(fonts/', 'url(../design/fonts/'));
     expect(themesCss.slice(layer)).toMatch(/url\(\.\.\/design\/fonts\/inter-latin-wght-normal\.woff2\)/);
   });
 
-  test('the StyleX module names every token as var(--name) and defines the three createTheme groups with literal names', () => {
+  test('the StyleX module names every token as var(--name) and defines the three createTheme groups with literal names and no defaults', () => {
     const ts = readFileSync(OUT_TS, 'utf8');
     for (const n of m.names) expect(ts).toContain(`'var(--${n})'`);
     const { palette, density, fixed } = rolesOf(m);
     expect(palette.length + density.length + fixed.length).toBe(m.names.length);
     expect(ts).toMatch(/export const scale = stylex\.defineVars\(\{\n {2}"--font-body":/);
     expect(ts).toMatch(/export const palette = stylex\.defineVars\(\{\n {2}"--font-display":/);
-    expect(ts).toMatch(/export const density = stylex\.defineVars\(\{\n {2}"--control-sm": "36px",/);
+    expect(ts).toMatch(/export const density = stylex\.defineVars\(\{\n {2}"--control-sm": \{ default: null as unknown as string \},/);
+    // No defaults: StyleX must emit no rule that competes with the data attributes.
+    expect(ts.split('export const scale')[1]).not.toMatch(/: "[^"]*",/);
   });
 
   test('stylex-themes.ts holds one complete createTheme per theme and mode and per density', () => {

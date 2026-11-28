@@ -22,19 +22,22 @@ git subtree split --prefix=web -b observe-web-history
 
 | Here | Observe path at e72ad69 |
 | --- | --- |
-| `packages/tokens/design/tokens.css` | `docs/design/od/unified/tokens.css` |
+| `packages/tokens/design/tokens/` (DTCG 2025.10, converted 2026-11-28) and `design/base.css` | `docs/design/od/unified/tokens.css` |
 | `packages/tokens/design/fonts/` | `docs/design/od/unified/fonts/` (generated from the Fontsource npm packages) |
 
-`packages/tokens/scripts/gen-tokens.mjs` regenerates `src/themes.css`, `src/tokens.stylex.ts` and
-`src/values.ts` from `design/tokens.css`. The design owner in Observe is still
-`docs/design/od/unified/tokens.css`; a change there is copied here by hand and regenerated.
+The copied `tokens.css` was converted on 2026-11-28 into W3C DTCG 2025.10 files under `packages/tokens/design/tokens/`
+(layered by `design/rice.resolver.json`); its rules that are not tokens (font faces, element rules, the shell) became
+`design/base.css`. `packages/tokens/scripts/gen-tokens.ts` regenerates `src/themes.css`, `src/tokens.stylex.ts`,
+`src/stylex-themes.ts` and `src/values.ts` from them. The design owner in Observe is still
+`docs/design/od/unified/tokens.css`; a change there is copied here by hand into the DTCG files and regenerated
+(`scripts/diff-observe-tokens.sh` compares it with the generated `themes.css`).
 
 ## Where the moved code came from
 
 | Here | Observe path (web/) |
 | --- | --- |
 | `packages/tokens/src/tokens.stylex.ts`, `themes.css`, `tokens.test.ts` | `src/tokens/` |
-| `packages/tokens/scripts/gen-tokens.mjs` | `scripts/gen-tokens.mjs` |
+| `packages/tokens/scripts/gen-tokens.ts` (rewritten in TypeScript for DTCG) | `scripts/gen-tokens.mjs` |
 | `packages/web/src/ui/kit.tsx`, `Icon.tsx`, `charts.tsx`, `media.stylex.ts` | `src/ui/` |
 | `packages/web/src/useMedia.ts` | `src/lib/useMedia.ts` |
 | `packages/core/src/useLoad.ts` | `src/lib/useLoad.ts` |

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
@@ -86,6 +86,10 @@ describe('the rice-tokens command line', () => {
     expect(lines.filter((l) => l.startsWith('contrast: '))).toHaveLength(build.contrast.length);
     expect(main(['brand', overlayFile, '--name', 'airfvr', '--out', out, '--strict'], log)).toBe(1);
     expect(() => main(['brand', overlayFile], log)).toThrow(/--name is required/);
+    const one = join(out, 'one');
+    expect(main(['brand', overlayFile, '--name', 'airfvr', '--out', one, '--only', 'stylex'], log)).toBe(0);
+    expect(readdirSync(one)).toEqual(['airfvr.brand.stylex.ts']);
+    expect(() => main(['brand', overlayFile, '--name', 'airfvr', '--only', 'svg'], log)).toThrow(/not svg/);
   });
 
   test('figma and tokens-studio write DTCG files from the fixtures', () => {
@@ -106,5 +110,12 @@ describe('the rice-tokens command line', () => {
     expect(main(['--help', 'x'], log)).toBe(0);
     expect(lines.some((l) => l.startsWith('usage: rice-tokens brand'))).toBe(true);
     expect(() => main(['paint', 'x'], log)).toThrow(/unknown command paint/);
+  });
+});
+
+describe('the Storybook example brand', () => {
+  test('is the current output of the AirFVR fixture (run npm run gen:story-brand in packages/web)', () => {
+    const story = join(import.meta.dirname, '../../web/.storybook/brands/airfvr.brand.stylex.ts');
+    expect(readFileSync(story, 'utf8')).toBe(build.stylexTs);
   });
 });

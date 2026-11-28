@@ -9,10 +9,11 @@ later, React Native components. It was seeded from the Rice Observe `web/` direc
 
 Packages (npm workspaces, scope `@moabualruz`):
 
-- `packages/tokens` (`@moabualruz/rice-ui-tokens`): one token source (`design/tokens.css`) generates
-  `themes.css`, `tokens.stylex.ts` and the plain `values.ts` for React Native. Run `npm run gen:tokens`
-  after editing the source; the parity test fails while outputs drift. The token contract (owner, new roles,
-  the contrast gate and its `@contrast` pair list, forced colors, reduced motion, tone glyphs, bundled fonts)
+- `packages/tokens` (`@moabualruz/rice-ui-tokens`): one W3C DTCG 2025.10 token source (`design/rice.resolver.json`:
+  base, theme, brand overlay, mode, density) generates `themes.css`, `tokens.stylex.ts`, `stylex-themes.ts` and the
+  plain `values.ts` for React Native. Run `npm run gen:tokens` after editing the source; the parity test fails while
+  outputs drift. The token contract (owner, roles, density, brand overlays, the Figma and Tokens Studio import, the
+  contrast gate and its pair list, forced colors, reduced motion, tone glyphs, bundled fonts)
   is in `packages/tokens/README.md`; `scripts/diff-observe-tokens.sh <observe-checkout>` prints the drift
   against Observe's copy.
 - `packages/web` (`@moabualruz/rice-ui-web`): StyleX primitives, charts and icons.
