@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 
 import { isLocalDate, localDateOfPicker, parseDateParts, pickerDateOf, splitLocalDate, todayOf } from './fieldDate';
 import { committedDateTime, isTimeZone, isWallTime, resolveDateTime } from './fieldDateTime';
-import { formatMoney, minorUnitsOf, minorUnitsToMoney, moneyToMinorUnits, parseMoneyInput } from './fieldMoney';
+import { formatMoney, ISO_4217_MINOR_UNITS, minorUnitsOf, minorUnitsToMoney, moneyToMinorUnits, parseMoneyInput } from './fieldMoney';
 import { asciiDigits, graphemeLength, multiLine, singleLine } from './fieldText';
 
 const TABLE = { JOD: 3, BHD: 3 };
@@ -12,11 +12,15 @@ const amount = (raw: string, currency: string) => {
 };
 
 describe('money', () => {
-  test('minor units come from the table, then Intl, then 2', () => {
-    expect(minorUnitsOf('JOD', TABLE)).toBe(3);
+  test('minor units come from the caller table, then the owned ISO 4217 table, then 2', () => {
+    expect(minorUnitsOf('JOD', { JOD: 2 })).toBe(2);
+    expect(minorUnitsOf('JOD')).toBe(3);
+    expect(minorUnitsOf('IQD')).toBe(3);
     expect(minorUnitsOf('JPY')).toBe(0);
+    expect(minorUnitsOf('CLF')).toBe(4);
     expect(minorUnitsOf('USD')).toBe(2);
     expect(minorUnitsOf('not a code')).toBe(2);
+    expect(Object.isFrozen(ISO_4217_MINOR_UNITS)).toBe(true);
   });
 
   test('an amount is padded to the currency minor units, never rounded', () => {

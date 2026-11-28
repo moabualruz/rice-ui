@@ -5,7 +5,7 @@ export { isLocalDate, localDateOfPicker, parseDateParts, pickerDateOf, splitLoca
 export type { DateTimeDraft, DateTimeErrorCode, DateTimeOption, DateTimeResolution, ZonedInstant } from './fieldDateTime.js';
 export { committedDateTime, isTimeZone, isWallTime, resolveDateTime } from './fieldDateTime.js';
 export type { ExactMoney, MinorUnitTable, MoneyErrorCode, MoneyOptions, MoneyParse } from './fieldMoney.js';
-export { formatMoney, minorUnitsOf, minorUnitsToMoney, moneyToMinorUnits, parseMoneyInput } from './fieldMoney.js';
+export { formatMoney, ISO_4217_MINOR_UNITS, minorUnitsOf, minorUnitsToMoney, moneyToMinorUnits, parseMoneyInput } from './fieldMoney.js';
 export type { TextCommit } from './fieldText.js';
 export { asciiDigits, graphemeLength, multiLine, singleLine } from './fieldText.js';
 export type { TextCommitOptions, TextCommitState } from './useTextCommit.js';

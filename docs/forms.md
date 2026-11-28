@@ -79,9 +79,8 @@ Ported from the AirFVR kit (fields and draft store), on the shared contracts of 
   `maxMinorUnits` (default `Number.MAX_SAFE_INTEGER`). The text is parsed at commit into an `ExactMoney` with exactly the
   currency's decimals through bigint; grouping, a decimal comma, Arabic-Indic digits and a leading or trailing code are read,
   and an amount that cannot be represented is a coded rejection that keeps the text.
-  The kit owns no ISO 4217 table: a currency missing from `minorUnits` takes the digits the JavaScript runtime's Intl data gives
-  (`Intl.NumberFormat` currency style), which can differ between engines and versions (Hermes on a device was not checked).
-  A product passes `minorUnits` for every currency it offers, so the scale is its own decision.
+  The scale comes from `minorUnits` first, then the owned ISO 4217 table in core (`ISO_4217_MINOR_UNITS`, the List One codes
+  whose minor unit is not 2), then 2. It does not read `Intl`, so it is the same on every engine, Hermes included.
 - Both composite fields reuse the kit `Select` on each platform (web React Aria, native sheet with its device evidence).
 - **Keyed draft store** (`createKeyedDraftStore`, `planRecovery`, `createDraftSession`, `useDraftRecovery` in core): drafts keyed
   by namespace, actor, subject and schema version, bound to the server revision they started from, sensitive fields never

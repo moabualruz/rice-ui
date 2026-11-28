@@ -2,8 +2,8 @@ import { asciiDigits } from './fieldText.js';
 
 // Exact money entry. An amount stays a decimal string with exactly the currency's minor units and is converted only
 // through bigint: no binary floating point, no rounding, no truncation. An amount with too many decimals is an explained
-// rejection that keeps the typed text. The minor units of a currency come from the caller's table first, then from Intl
-// (the ISO 4217 digits the runtime knows). Parsers return stable codes; MoneyField turns them into words. Headless.
+// rejection that keeps the typed text. The minor units of a currency come from the caller's table first, then from the
+// owned ISO 4217 table below (the same on every JavaScript engine, Hermes included), then 2. Parsers return stable codes; MoneyField turns them into words. Headless.
 
 /** An exact amount: a non-negative decimal string with exactly the currency's minor units, and an ISO 4217 code. */
 export type ExactMoney = { readonly amount: string; readonly currency: string };
@@ -23,15 +23,43 @@ export type MoneyOptions = {
 
 const DEFAULT_MAX = BigInt(Number.MAX_SAFE_INTEGER);
 
-/** minorUnitsOf returns the decimal places of a currency: the table entry, else Intl's ISO 4217 data, else 2. */
+/**
+ * The ISO 4217 currencies whose minor unit is not 2 (ISO 4217 List One). Every other code has 2. Codes with
+ * no minor unit (precious metals, testing and special drawing codes such as XAU, XTS and XDR) are left out: they are not
+ * money a person types, and the caller can set them in `minorUnits`.
+ */
+export const ISO_4217_MINOR_UNITS: MinorUnitTable = Object.freeze({
+  BHD: 3,
+  BIF: 0,
+  CLF: 4,
+  CLP: 0,
+  DJF: 0,
+  GNF: 0,
+  IQD: 3,
+  ISK: 0,
+  JOD: 3,
+  JPY: 0,
+  KMF: 0,
+  KRW: 0,
+  KWD: 3,
+  LYD: 3,
+  OMR: 3,
+  PYG: 0,
+  RWF: 0,
+  TND: 3,
+  UGX: 0,
+  UYI: 0,
+  UYW: 4,
+  VND: 0,
+  VUV: 0,
+  XAF: 0,
+  XOF: 0,
+  XPF: 0,
+});
+
+/** minorUnitsOf returns the decimal places of a currency: the caller's table, else the ISO 4217 table, else 2. */
 export function minorUnitsOf(currency: string, table?: MinorUnitTable): number {
-  const given = table?.[currency];
-  if (given !== undefined) return given;
-  try {
-    return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
-  } catch {
-    return 2;
-  }
+  return table?.[currency] ?? ISO_4217_MINOR_UNITS[currency] ?? 2;
 }
 
 const amountPattern = (scale: number) => new RegExp(`^(?:0|[1-9][0-9]*)${scale === 0 ? '' : `\\.[0-9]{${scale}}`}$`);
