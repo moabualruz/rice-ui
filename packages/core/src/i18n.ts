@@ -26,6 +26,7 @@ export const defaultMessages = {
   'dataTable.row': defaultDataTableLabels.row,
   'dataTable.column': defaultDataTableLabels.column,
   'dataTable.selectAll': defaultDataTableLabels.selectAll,
+  'dataTable.selection': defaultDataTableLabels.selection,
   'dataTable.selectRow': defaultDataTableLabels.selectRow,
   'pagination.name': defaultPaginationLabels.name,
   'pagination.previous': defaultPaginationLabels.previous,

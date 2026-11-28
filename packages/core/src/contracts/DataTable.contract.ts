@@ -60,6 +60,8 @@ export type DataTableLabels = {
   column: string;
   /** Native: the select-all box. */
   selectAll: string;
+  /** Web: the name of the selection column in single selection (shown to assistive technology only). */
+  selection: string;
   /** Native: a row box; `{label}` is getRowLabel of the row, or its id. */
   selectRow: string;
 };
@@ -78,6 +80,7 @@ export const defaultDataTableLabels: DataTableLabels = {
   row: 'row {n}',
   column: 'column {n}',
   selectAll: 'Select all',
+  selection: 'Selection',
   selectRow: 'Select {label}',
 };
 

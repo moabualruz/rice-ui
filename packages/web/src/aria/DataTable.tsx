@@ -230,7 +230,7 @@ function SelectBox() {
   );
 }
 
-function HeaderWithSelection({ cards, children }: { cards: boolean; children: ReactNode }) {
+function HeaderWithSelection({ cards, selectionName, children }: { cards: boolean; selectionName: string; children: ReactNode }) {
   const { selectionBehavior, selectionMode } = useTableOptions();
   return (
     <TableHeader className={stylex.props(cards && s.cardHeader).className ?? ''}>
@@ -241,7 +241,7 @@ function HeaderWithSelection({ cards, children }: { cards: boolean; children: Re
           maxWidth={44}
           className={stylex.props(s.th, s.select, cards && s.cardTh, cards && selectionMode !== 'multiple' && s.visuallyHidden).className ?? ''}
         >
-          {selectionMode === 'multiple' ? <SelectBox /> : null}
+          {selectionMode === 'multiple' ? <SelectBox /> : <span {...stylex.props(s.visuallyHidden)}>{selectionName}</span>}
         </Column>
       )}
       {children}
@@ -441,7 +441,7 @@ export function DataTable<T extends RowData>({
       className={stylex.props(s.table, cards && s.cardTable, height !== undefined && !isResizable && s.scroller).className ?? ''}
       style={height !== undefined && !isResizable ? { height } : undefined}
     >
-      <HeaderWithSelection cards={cards}>
+      <HeaderWithSelection cards={cards} selectionName={l.selection}>
         <Collection items={headers.map((h) => ({ id: h.column.id, header: h }))}>
           {({ header }) => (
             <Column

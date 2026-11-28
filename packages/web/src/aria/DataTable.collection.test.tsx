@@ -188,3 +188,9 @@ test('in cards the sortable headers stay pressable sort controls', async () => {
   await user.click(screen.getByRole('columnheader', { name: 'Status' }));
   expect(onViewChange).toHaveBeenLastCalledWith(expect.objectContaining({ sort: [{ id: 'status', desc: false }] }));
 });
+
+test('single selection names its selection column for assistive technology', async () => {
+  const { container } = render(<DataTable {...base} selectionMode="single" labels={{ selection: 'Pick' }} />);
+  expect(screen.getByRole('columnheader', { name: 'Pick' })).toBeInTheDocument();
+  expect(await a11yViolations(container)).toEqual([]);
+});
