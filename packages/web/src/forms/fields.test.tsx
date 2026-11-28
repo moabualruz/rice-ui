@@ -178,3 +178,14 @@ test('inside an Arabic provider the fields speak the catalog, mirror, and pass a
   expect(screen.getByRole('textbox', { name: 'المبلغ' })).toHaveAccessibleDescription(/12\.000/);
   expect(await a11yViolations(container)).toEqual([]);
 });
+
+test('DateTimeField builds the draft from typed segments and drops an earlier transition choice', async () => {
+  const user = userEvent.setup();
+  const onCommit = vi.fn();
+  render(<DateTimeHarness initial={{ localDate: '', localTime: '', zone: 'America/Toronto', disambiguation: 'later' }} onCommit={onCommit} />);
+  await user.click(screen.getByRole('spinbutton', { name: /month/i }));
+  await user.keyboard('02012026');
+  await user.keyboard('1030');
+  await user.tab();
+  expect(onCommit).toHaveBeenLastCalledWith({ instant: '2026-02-01T15:30:00.000Z', zone: 'America/Toronto' });
+});
