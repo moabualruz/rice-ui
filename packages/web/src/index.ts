@@ -2,7 +2,7 @@ export type { I18nProviderProps } from '@moabualruz/rice-ui-core/contracts';
 export type { PaletteItem, PaletteSection } from '@moabualruz/rice-ui-core/shell';
 export type { ActionButtonProps } from './aria/ActionButton';
 export { ActionButton } from './aria/ActionButton';
-export type { DataTableColumns, DataTableLabels, DataTableLayout, DataTableProps } from './aria/DataTable';
+export type { DataTableColumns, DataTableFreshness, DataTableLabels, DataTableLayout, DataTablePage, DataTableProps, DataTableRowAction } from './aria/DataTable';
 export { columnHelper, DataTable, dataTableFeatures, defaultDataTableLabels } from './aria/DataTable';
 export type { DialogProps } from './aria/Dialog';
 export { Dialog } from './aria/Dialog';

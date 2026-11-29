@@ -3,10 +3,13 @@
 export type {
   DataTableColumns,
   DataTableFeatures,
+  DataTableFreshness,
   DataTableLabels,
   DataTableLayout,
   DataTableLoadMoreLabels,
+  DataTablePage,
   DataTableProps,
+  DataTableRowAction,
 } from './contracts/DataTable.contract.js';
 export { defaultDataTableLabels } from './contracts/DataTable.contract.js';
 export type { I18nProviderProps } from './contracts/I18nProvider.contract.js';

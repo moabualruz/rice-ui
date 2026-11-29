@@ -2021,7 +2021,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2045,7 +2046,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2069,7 +2071,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2093,7 +2096,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [
             "ios-catalog-graph-federation-audit-0c7aa04"
@@ -2118,7 +2122,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [
             "ipad-original-four-orientation-521d7ab",
@@ -2144,7 +2149,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [
             "android-talkback-nine-fixtures-0c7aa04"
@@ -2169,7 +2175,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only"
@@ -2192,7 +2199,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2216,7 +2224,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2240,7 +2249,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2264,7 +2274,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2288,7 +2299,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2312,7 +2324,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -10786,6 +10799,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10802,6 +10816,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10820,6 +10835,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10838,6 +10854,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10855,6 +10872,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10872,6 +10890,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10889,6 +10908,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10906,6 +10926,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10926,6 +10947,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10943,6 +10965,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10960,6 +10983,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10979,6 +11003,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -10996,6 +11021,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
