@@ -834,7 +834,7 @@ export class DecisionEditor {
           },
           controller,
         );
-        if (this.#pending === target && this.#state.context?.scopeKey === binding.scopeKey) this.#acceptOperation(result, target);
+        if (this.#pending === target && this.#state.context?.scopeKey === binding.scopeKey) await this.#acceptOperation(result, target);
       } catch (error) {
         if (this.#pending === target && this.#state.context?.scopeKey === binding.scopeKey) {
           if (!dispatched) return this.#releasePrepare(target, controller.signal.aborted ? 'cancelled' : 'pre-dispatch-unavailable');

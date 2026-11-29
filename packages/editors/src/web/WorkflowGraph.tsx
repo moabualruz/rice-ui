@@ -43,13 +43,13 @@ function useBaseStyles() {
   }, []);
 }
 
-type GraphData = { semantic: WorkflowNode; label: string; kind: string; ports: readonly string[]; status: string | null; routeLabel: (route: string) => string };
+type GraphData = { semantic: WorkflowNode; label: string; kind: string; ports: readonly string[]; status: string | null };
 type GraphNode = Node<GraphData, 'semantic'>;
 
 function SemanticNode({ data, selected }: NodeProps<GraphNode>) {
   return (
     <div {...stylex.props(a.node, selected && a.nodeSelected)}>
-      <Handle type="target" position={Position.Left} />
+      <Handle type="target" position={Position.Left} aria-hidden="true" />
       <p {...stylex.props(a.nodeTitle)}>{data.label}</p>
       <p {...stylex.props(a.nodeKind)}>
         {data.kind}
@@ -58,7 +58,7 @@ function SemanticNode({ data, selected }: NodeProps<GraphNode>) {
       {data.ports.map((port) => (
         <div key={port} {...stylex.props(a.port)}>
           {port}
-          <Handle type="source" position={Position.Right} id={port} aria-label={data.routeLabel(port)} />
+          <Handle type="source" position={Position.Right} id={port} aria-hidden="true" />
         </div>
       ))}
     </div>
@@ -177,7 +177,6 @@ export function WorkflowGraph({
           label: snapshot.presentation.labels[node.id] ?? node.id,
           kind: constructName(node.kind, constructNames),
           ports: routesFor(node),
-          routeLabel,
           status:
             snapshot.inspection?.semanticHash === snapshot.semanticHash ? (snapshot.inspection?.events.filter((event) => event.nodeId === node.id).at(-1)?.state ?? null) : null,
         },
