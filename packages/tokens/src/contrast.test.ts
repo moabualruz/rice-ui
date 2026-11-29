@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-import { SOURCE } from '../scripts/gen-tokens.mjs';
-import { luminance, MINIMUM, measure, type Pair, parseColor, parsePairs, ratio } from './contrast';
+import { CONTRAST } from '../scripts/gen-tokens.ts';
+import { type ContrastFile, luminance, MINIMUM, measure, type Pair, parseColor, parsePairs, ratio } from './contrast.ts';
 import { type ThemeMode, type ThemeName, themes } from './values';
 
-const css = readFileSync(SOURCE, 'utf8');
-const pairs = parsePairs(css);
+const file: ContrastFile = JSON.parse(readFileSync(CONTRAST, 'utf8'));
+const pairs = parsePairs(file);
 const THEMES = Object.keys(themes) as ThemeName[];
 const MODES: ThemeMode[] = ['dark', 'light'];
 const roles = (theme: ThemeName, mode: ThemeMode) => themes[theme][mode] as unknown as Record<string, string | number>;
@@ -29,7 +29,7 @@ function failures(rolesOf: (theme: ThemeName, mode: ThemeMode) => Record<string,
 }
 
 describe('the contrast gate', () => {
-  test('the pair list lives in the token source and covers text, non-text, the new roles and the chart series', () => {
+  test('the pair list lives beside the token source (design/contrast.json) and covers text, non-text, the new roles and the chart series', () => {
     expect(pairs.length).toBeGreaterThanOrEqual(60);
     const names = new Set(pairs.flatMap((p) => [p.fg, p.bg]));
     for (const role of [
@@ -108,14 +108,16 @@ describe('contrast math', () => {
     expect(MINIMUM).toEqual({ text: 4.5, large: 3, 'non-text': 3 });
   });
 
-  test('the directive reader accepts comments, over clauses and rejects malformed lines', () => {
-    const block = (body: string) => `/* @contrast\n${body}\n*/`;
-    expect(parsePairs(block('# a comment\ntext fg bg\nlarge fg-2 bg over surface-sunk'))).toEqual<Pair[]>([
+  test('the pair reader accepts groups and over clauses and rejects malformed lines', () => {
+    const block = (...pairs: string[]): ContrastFile => ({ groups: [{ note: 'a note', pairs }] });
+    expect(parsePairs(block('text fg bg', 'large fg-2 bg over surface-sunk'))).toEqual<Pair[]>([
       { kind: 'text', fg: 'fg', bg: 'bg', over: 'surface' },
       { kind: 'large', fg: 'fg-2', bg: 'bg', over: 'surface-sunk' },
     ]);
     expect(() => parsePairs(block('text fg'))).toThrow(/cannot read/);
-    expect(() => parsePairs('/* nothing */')).toThrow(/no @contrast block/);
+    expect(() => parsePairs({} as ContrastFile)).toThrow(/no groups/);
+    expect(parseColor('#ff0000')).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+    expect(parseColor('rgba(20, 27, 39, 0.6)')).toEqual({ r: 20, g: 27, b: 39, a: 0.6 });
     expect(() => measure({ kind: 'text', fg: 'fg', bg: 'zz', over: 'surface' }, { fg: 'oklch(1 0 0)', surface: 'oklch(0 0 0)' })).toThrow(/not a color/);
   });
 });
