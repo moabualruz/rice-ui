@@ -1,0 +1,54 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "version": "2025.10",
+  "name": "rice-ui",
+  "description": "Layering: base, then theme palette, then brand overlay, then mode (light, dark, forced colors), then density. Sets and modifiers define values; mode and density files only select them through aliases, so a brand overlay that changes a palette or density column reaches every mode and density.",
+  "sets": {
+    "base": {
+      "description": "Scales and roles shared by every theme.",
+      "sources": [{"$ref": "tokens/base.tokens.json"}]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "description": "The three rice palettes. Each defines palette.dark and palette.light and may override scales (the display font).",
+      "contexts": {
+        "observatory": [{"$ref": "tokens/theme/observatory.tokens.json"}],
+        "atelier": [{"$ref": "tokens/theme/atelier.tokens.json"}],
+        "terminal": [{"$ref": "tokens/theme/terminal.tokens.json"}]
+      },
+      "default": "observatory"
+    },
+    "brand": {
+      "description": "A product brand overlay. rice-ui ships none; a product adds a context that names its overlay file (see packages/tokens/README.md).",
+      "contexts": {
+        "none": []
+      },
+      "default": "none"
+    },
+    "mode": {
+      "description": "Light, dark and forced colors. Forced colors is dark plus the system colors the user agent substitutes; the web emits it under @media (forced-colors: active).",
+      "contexts": {
+        "dark": [{"$ref": "tokens/mode/dark.tokens.json"}],
+        "light": [{"$ref": "tokens/mode/light.tokens.json"}],
+        "forced-colors": [{"$ref": "tokens/mode/dark.tokens.json"}, {"$ref": "tokens/mode/forced-colors.tokens.json"}]
+      },
+      "default": "dark"
+    },
+    "density": {
+      "description": "Control sizes and the target floor.",
+      "contexts": {
+        "comfortable": [{"$ref": "tokens/density/comfortable.tokens.json"}],
+        "compact": [{"$ref": "tokens/density/compact.tokens.json"}]
+      },
+      "default": "comfortable"
+    }
+  },
+  "resolutionOrder": [
+    {"$ref": "#/sets/base"},
+    {"$ref": "#/modifiers/theme"},
+    {"$ref": "#/modifiers/brand"},
+    {"$ref": "#/modifiers/mode"},
+    {"$ref": "#/modifiers/density"}
+  ]
+}

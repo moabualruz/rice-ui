@@ -11,7 +11,7 @@ if ! cd "$ROOT" 2>/dev/null; then
   exit 1
 fi
 if ! command -v node >/dev/null 2>&1; then
-  printf '%s\n' 'pre-push: Node unavailable; run nvm install and nvm use' >&2
+  printf '%s\n' 'pre-push: Node unavailable; select the .node-version pin with mise' >&2
   exit 1
 fi
 node scripts/readiness.mjs

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "Forced colors: the system color each role takes when the user agent replaces the palette. $value is an sRGB stand-in for tools without system colors.",
+  "focus": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0.4, 0.8]},
+    "$extensions": {"dev.rice-ui": {"system": "Highlight"}}
+  },
+  "focus-ring": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0.4, 0.8]},
+    "$extensions": {"dev.rice-ui": {"system": "Highlight"}}
+  },
+  "border": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "border-strong": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "accent": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0.4, 0.8]},
+    "$extensions": {"dev.rice-ui": {"system": "Highlight"}}
+  },
+  "accent-text": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0.93]},
+    "$extensions": {"dev.rice-ui": {"system": "LinkText"}}
+  },
+  "accent-fg": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [1, 1, 1]},
+    "$extensions": {"dev.rice-ui": {"system": "HighlightText"}}
+  },
+  "selection": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0.4, 0.8]},
+    "$extensions": {"dev.rice-ui": {"system": "Highlight"}}
+  },
+  "success": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "warn": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "danger": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "info": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "stale-fg": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "unknown-fg": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0.43, 0.43, 0.43]},
+    "$extensions": {"dev.rice-ui": {"system": "GrayText"}}
+  },
+  "partial-fg": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "stale-border": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "unknown-border": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0.43, 0.43, 0.43]},
+    "$extensions": {"dev.rice-ui": {"system": "GrayText"}}
+  },
+  "partial-border": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "log-stderr": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "syntax-keyword": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "syntax-string": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "syntax-number": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "syntax-name": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "syntax-comment": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0.43, 0.43, 0.43]},
+    "$extensions": {"dev.rice-ui": {"system": "GrayText"}}
+  }
+}

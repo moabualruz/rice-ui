@@ -69,3 +69,31 @@ test('a component outside any provider sees the default theme and no reduced mot
   await render(<Probe />);
   expect(screen.getByTestId('probe')).toHaveTextContent('150|200|260|false');
 });
+
+function SizeProbe() {
+  const theme = useTheme();
+  return <Text testID="size">{`${theme.controlMd}|${theme.targetMin}|${theme.rAction}|${theme.accent}`}</Text>;
+}
+
+test('density and a brand re-theme the tree at runtime, in resolver order', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  const brand = { name: 'probe', scales: { rAction: 8 }, themes: { observatory: { light: { accent: '#4255ff' } } }, densities: { comfortable: { controlMd: 58 } } } as const;
+  const view = await render(
+    <ThemeProvider mode="light">
+      <SizeProbe />
+    </ThemeProvider>,
+  );
+  expect(screen.getByTestId('size')).toHaveTextContent(/^44\|44\|7\|rgba\(/);
+  await view.rerender(
+    <ThemeProvider mode="light" density="compact">
+      <SizeProbe />
+    </ThemeProvider>,
+  );
+  expect(screen.getByTestId('size')).toHaveTextContent(/^34\|24\|7\|/);
+  await view.rerender(
+    <ThemeProvider mode="light" brand={brand}>
+      <SizeProbe />
+    </ThemeProvider>,
+  );
+  expect(screen.getByTestId('size')).toHaveTextContent('58|44|8|#4255ff');
+});
