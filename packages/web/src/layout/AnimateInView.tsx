@@ -41,15 +41,19 @@ export type AnimateInViewProps = {
 
 const reducedMotion = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Motion needs a browser with IntersectionObserver and no reduced motion; without a window (a server render) the
+// content is shown as it is.
+const canMove = () => typeof window !== 'undefined' && typeof IntersectionObserver !== 'undefined' && !reducedMotion();
+
 export function AnimateInView({ children, animation = 'fade-up', delay = 0, threshold = 0.15, once = true, as: Tag = 'div' }: AnimateInViewProps) {
   const ref = useRef<HTMLElement>(null);
-  const [shown, setShown] = useState(false);
   // Without motion (reduced motion, or no IntersectionObserver to time an entrance) the content is shown as it is: no
-  // keyframes and no stagger delay, so nothing starts at opacity 0.
-  const [motion, setMotion] = useState(true);
+  // keyframes and no stagger delay. This is decided during the first render, so nothing starts at opacity 0.
+  const [motion, setMotion] = useState(canMove);
+  const [shown, setShown] = useState(() => !motion);
   useEffect(() => {
     const element = ref.current;
-    if (!element || typeof IntersectionObserver === 'undefined' || reducedMotion()) {
+    if (!element || !canMove()) {
       setMotion(false);
       setShown(true);
       return;

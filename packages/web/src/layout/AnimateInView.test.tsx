@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { a11yViolations } from '../test/axe';
@@ -102,4 +103,19 @@ test('with motion the entrance and the delay apply once revealed', () => {
   expect(element).toHaveAttribute('data-motion', 'entrance');
   act(() => callback([{ isIntersecting: true }]));
   expect(element.style.animationDelay).toBe('300ms');
+});
+
+test('the first render is already visible without motion: no observer, reduced motion, or no window', () => {
+  vi.stubGlobal('IntersectionObserver', undefined);
+  expect(renderToStaticMarkup(<AnimateInView delay={900}>First</AnimateInView>)).toContain('data-state="shown"');
+  vi.unstubAllGlobals();
+  withObserver();
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') }));
+  const markup = renderToStaticMarkup(<AnimateInView delay={900}>Calm</AnimateInView>);
+  expect(markup).toContain('data-state="shown"');
+  expect(markup).toContain('data-motion="none"');
+  expect(markup).not.toContain('animation-delay');
+  vi.unstubAllGlobals();
+  withObserver();
+  expect(renderToStaticMarkup(<AnimateInView>Moving</AnimateInView>)).toContain('data-state="waiting"');
 });

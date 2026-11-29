@@ -40,7 +40,8 @@
     "evidence": [
       "packages/web/src/layout/AnimateInView.test.tsx",
       "packages/web/e2e/catalog-a11y.spec.ts",
-      "packages/web/e2e/modes-all-stories.spec.ts"
+      "packages/web/e2e/modes-all-stories.spec.ts",
+      "packages/web/e2e/animate-in-view.spec.ts"
     ],
     "screenReader": "none"
   },
