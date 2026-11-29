@@ -1,0 +1,166 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "LogViewer",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "LogViewer"
+      ],
+      "summary": "Log lines over FlashList with follow and pause, search, line anchors, ANSI colors with every other terminal sequence removed, and one coalesced announcement of new lines that is off until the switch is on.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LogViewer from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LogViewer"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LogViewer from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LogViewer"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@shopify/flash-list",
+          "version": "2.0.2",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "1.0.3",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "anser",
+          "version": "2.3.5",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "list of lines; each line named by its plain text",
+        "name": "Required: label.",
+        "keyboard": [
+          "Touch: type in the search field, tap Next match and Previous match, Pause and Follow",
+          "Touch: tap a line number to report its anchor"
+        ],
+        "evidence": [
+          "packages/core/src/logs.test.ts",
+          "packages/native/src/viewers/viewers.test.tsx",
+          "apps/native-playground/.maestro/viewers.yaml",
+          "docs/viewers.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/viewers/viewers.test.tsx",
+        "packages/core/src/logs.test.ts",
+        "packages/core/src/viewerText.test.ts"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "1.0.3",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "anser",
+          "version": "2.3.5",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "LogViewer"
+      ],
+      "summary": "Virtualized log with follow and pause, search, line anchors, ANSI colors with every other terminal sequence removed, and announcements off until turned on.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use LogViewer from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:LogViewer"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "log",
+        "name": "Required: label.",
+        "keyboard": [
+          "Tab reaches the log; arrow keys, PageUp, PageDown, Home and End scroll it",
+          "End resumes following",
+          "Enter and Shift+Enter in the search field step through matches"
+        ],
+        "evidence": [
+          "packages/web/e2e/viewers.spec.ts",
+          "packages/core/src/logs.test.ts",
+          "docs/viewers.md",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/viewers/LogViewer.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/viewers/LogViewer.test.tsx",
+        "packages/core/src/logs.test.ts",
+        "packages/core/src/viewerText.test.ts"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A viewer is read only; nothing in it can be disabled."
+        },
+        "loading": {
+          "na": "The component shows what it is given; a loading view is the Skeleton component."
+        },
+        "empty": "NoLines",
+        "error": "ErrorLines",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

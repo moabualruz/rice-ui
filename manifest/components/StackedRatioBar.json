@@ -1,0 +1,138 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "StackedRatioBar",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "StackedRatioBar"
+      ],
+      "summary": "The parts of one whole as pattern filled segments with an unknown segment inside the denominator.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is StackedRatioBar from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:StackedRatioBar"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is StackedRatioBar from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:StackedRatioBar"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "1.0.3",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "img (one element with the summary); a table of text rows",
+        "name": "Required: label.",
+        "keyboard": [
+          "Touch: tap View as table"
+        ],
+        "evidence": [
+          "packages/native/src/charts/charts.test.tsx",
+          "apps/native-playground/.maestro/charts.yaml",
+          "docs/charts.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/charts/charts.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "1.0.3",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "StackedRatioBar"
+      ],
+      "summary": "The parts of one whole as pattern filled segments with counts and percents; an unknown count is its own segment inside the denominator (carrier for CB-22 and CB-17).",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use StackedRatioBar from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:StackedRatioBar"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "figure with a list",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/charts/charts.test.tsx",
+          "packages/web/e2e/charts.spec.ts",
+          "docs/charts.md",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/charts/StackedRatioBar.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/charts/charts.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A chart is a read-only graphic with no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "WithUnknown",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

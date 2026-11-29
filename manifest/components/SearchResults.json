@@ -1,0 +1,134 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "SearchResults",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "SearchResults",
+        "defaultSearchResultsLabels"
+      ],
+      "summary": "A result list that says what it searched and how much answered, with a partial banner and an honest empty state.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is SearchResults from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:SearchResults"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is SearchResults from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:SearchResults"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "1.0.3",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "links in a labelled container",
+        "name": "Required: accessibilityLabel.",
+        "keyboard": [
+          "Touch: tap a result"
+        ],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "SearchResults",
+        "defaultSearchResultsLabels"
+      ],
+      "summary": "A result list that says what it searched and how much answered (carrier for CB-04): scope, count (unknown when not counted), coverage, a partial banner, and an honest empty state.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use SearchResults from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:SearchResults"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "region",
+        "name": "Required: aria-label names the region.",
+        "keyboard": [
+          "Tab reaches the result links"
+        ],
+        "evidence": [
+          "packages/web/src/data/SearchResults.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/SearchResults.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/SearchResults.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive beyond its links, so it has no disabled state."
+        },
+        "loading": {
+          "na": "A loading search is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "EmptyPartial",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

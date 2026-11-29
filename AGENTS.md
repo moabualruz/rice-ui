@@ -66,8 +66,10 @@ mark the platform `unavailable` and name the alternative in the reason. Componen
 `labels` prop first, then the `I18nProvider` catalog through `useLabels(scope, labels)`, then the English default from
 the contract; native renderers set `direction` from `useI18n()` on their root.
 
-Every exported component has a metadata file in `packages/web/manifest/components/` (name, package,
-exported symbols, per-platform availability `available | fallback | unavailable` with a reason, base
+Every exported component has one package-neutral metadata file `manifest/components/<Name>.json` (its name, the shared
+`contract` and, under `implementations`, one entry per package; legacy per-package files in
+`packages/web/manifest/components/` are still read while the component lanes move them, but one component may not be
+split across both). Each package entry holds its exported symbols, per-platform availability `available | fallback | unavailable` with a reason, base
 library with version and license, role, accessible name, keyboard behavior, stories, tests and evidence
 paths). `npm run gen:manifest` builds `packages/web/src/manifest/components.json` (shipped in the web
 tarball, rendered by the catalog page "Docs/Platform availability"). `npm run check:manifest` (CI, `ci`

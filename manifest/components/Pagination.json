@@ -1,0 +1,142 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Pagination",
+  "contract": {
+    "file": "packages/core/src/contracts/Pagination.contract.ts",
+    "props": "PaginationProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "Pagination",
+        "defaultPaginationLabels"
+      ],
+      "summary": "Previous and next for a cursor paged list with a status that says where the person is.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Pagination from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Pagination"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Pagination from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Pagination"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "1.0.3",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button rows with a status",
+        "name": "The name is replaceable through labels.name.",
+        "keyboard": [
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
+      ],
+      "implementation": "packages/native/src/data/Pagination.tsx"
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "Pagination",
+        "defaultPaginationLabels"
+      ],
+      "summary": "Previous and next for a cursor paged list with a status that says where the person is, and \"total: unknown\" when the owner cannot count.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Pagination from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Pagination"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "navigation",
+        "name": "The name is replaceable through labels.name.",
+        "keyboard": [
+          "Enter or Space on Previous page or Next page"
+        ],
+        "evidence": [
+          "packages/web/src/data/Pagination.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/Pagination.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/Pagination.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "FirstPage",
+        "loading": "Loading",
+        "empty": "NoRows",
+        "error": {
+          "na": "A failed page load is the LoadMore error or the ErrorState component."
+        },
+        "longText": {
+          "na": "The status is one short line."
+        },
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      },
+      "implementation": "packages/web/src/data/Pagination.tsx"
+    }
+  }
+}

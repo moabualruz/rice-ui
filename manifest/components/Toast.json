@@ -1,0 +1,147 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Toast",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "utility",
+      "symbols": [
+        "createToastQueue",
+        "ToastRegion",
+        "defaultToastLabels"
+      ],
+      "summary": "Toasts on the shared policy of rice-ui-core: announced once, danger and action toasts stay, timers pause while touched, focused or a screen reader is on.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Toast from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Toast"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Toast from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Toast"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "1.0.3",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "live announcement; Dismiss and action buttons",
+        "name": "The Dismiss button takes a replaceable label.",
+        "keyboard": [
+          "Touch: tap Dismiss or the action"
+        ],
+        "evidence": [
+          "packages/native/src/overlays/overlays.test.tsx",
+          "apps/native-playground/.maestro/overlays.yaml",
+          "docs/overlays.md",
+          "apps/native-playground/a11y/android-overlays-scenarios.sh",
+          "docs/prototype-evidence/overlays/android-s10-toast.txt"
+        ],
+        "screenReader": "run"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/overlays/overlays.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "utility",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "createToastQueue",
+        "ToastRegion",
+        "autoDismisses",
+        "defaultToastLabels",
+        "TOAST_DEFAULT_LIMIT",
+        "TOAST_DEFAULT_TIMEOUT",
+        "TOAST_MIN_TIMEOUT"
+      ],
+      "summary": "Toasts over the React Aria toast queue in one module: polite status and assertive alert by tone, no auto-dismiss for errors or actions, pause on hover and focus, stack limit.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Toast from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Toast"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "region (Notifications) with alertdialog toasts; status or alert content",
+        "name": "The region and the close button take replaceable labels.",
+        "keyboard": [
+          "Tab walks the toasts",
+          "Enter or Space on Dismiss closes one"
+        ],
+        "evidence": [
+          "packages/web/src/overlays/toast.test.tsx",
+          "packages/web/src/overlays/toast.contract.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/Toast.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/toast.test.tsx",
+        "packages/web/src/overlays/toast.contract.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A toast is not interactive until shown; there is no disabled state."
+        },
+        "loading": {
+          "na": "A toast reports an outcome; progress is a status in the page."
+        },
+        "empty": {
+          "na": "With no toast the region renders nothing."
+        },
+        "error": "ErrorState",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moabualruz/rice-ui/manifest/component.schema.json",
+  "title": "Rice UI component (package-neutral source)",
+  "description": "One file per component (docs/STANDARD.md): the one public name, the shared contract and each package's entry. scripts/manifest.mjs expands it into one entry per package, validated against packages/web/manifest/components.schema.json, and writes packages/web/src/manifest/components.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "implementations"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "props"
+      ],
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "props": {
+          "type": "string"
+        }
+      },
+      "description": "The shared contract file and props type; each implementation names its renderer file."
+    },
+    "implementations": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^@moabualruz/rice-ui-[a-z]+(/[a-z]+)?$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "description": "That package's entry without name, package and contract (the component carries them); implementation is its renderer file when the component has a contract.",
+        "properties": {
+          "name": false,
+          "package": false,
+          "contract": false
+        }
+      }
+    }
+  }
+}

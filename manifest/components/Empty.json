@@ -1,0 +1,64 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Empty",
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "symbols": [
+        "Empty"
+      ],
+      "summary": "The empty state: icon, title, scoped explanation and an optional action; the bad variant is an alert.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Use EmptyState from @moabualruz/rice-ui-native; Empty is the older web empty block."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alert when bad",
+        "name": "Required: title.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/ui/Empty.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": "Default",
+        "error": "ErrorState",
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    }
+  }
+}
