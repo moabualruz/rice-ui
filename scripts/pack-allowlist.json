@@ -48,17 +48,7 @@
       "dist/contractsEntry.js",
       "dist/contractsEntry.d.ts"
     ],
-    "allowed": [
-      "package.json",
-      "README.md",
-      "LICENSE",
-      "NOTICE",
-      "THIRD-PARTY-LICENSES.txt",
-      "dist/*.js",
-      "dist/*.d.ts",
-      "dist/contracts/*.contract.js",
-      "dist/contracts/*.contract.d.ts"
-    ]
+    "allowed": ["package.json", "README.md", "LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.txt", "dist/*.js", "dist/*.d.ts", "dist/contracts/*.js", "dist/contracts/*.d.ts"]
   },
   "@moabualruz/rice-ui-web": {
     "required": [
