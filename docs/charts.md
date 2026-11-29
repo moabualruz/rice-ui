@@ -41,8 +41,11 @@ required on `LineChart` and `BarChart`, and `xTitle` on `Histogram`, on both pla
   accepted by both renderers. `lineChartSeriesProps` normalizes it at the renderer boundary to the shared chart with one series
   named "Value" over the x title "Step" (`value` and `step` in `defaultChartLabels`), the label as its name and an empty
   summary, so the image element is still named by the
-  takeaway alone; a missing x step name is its 1-based position. It now draws the framed chart (table toggle and legend), not
-  the bare drawing. Move to `label`, `labels`, `series`, `yTitle` and `xTitle`.
+  takeaway alone; a missing x step name is its 1-based position. Native draws it bare: the image element alone, with no table
+  toggle, legend or y title and 160 points high by default, so it stays one screen reader stop. Web draws the framed chart. Move to `label`, `labels`, `series`, `yTitle` and `xTitle`.
+- A negative reading extends the `LineChart` value axis below zero by its own nice step (`lineScale` in
+  `@moabualruz/rice-ui-core/charts`, shared by both renderers), so it is drawn inside the plot. The ticks are then bottom, zero
+  and top, and an end tick within a tenth of the span of zero is dropped so its label does not overprint zero.
 
 ## Strict local CSP
 

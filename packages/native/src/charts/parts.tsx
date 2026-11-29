@@ -113,7 +113,8 @@ export function ChartFrame({ label, summary, table, legend, idPrefix, words, bar
   const l = { ...defaultChartLabels, tableTruncated: (shown: number, total: number) => `Showing the first ${shown} of ${total} rows.`, ...words };
   const [asTable, setAsTable] = useState(false);
   const image = (
-    <View role="img" accessible accessibilityLabel={summary ? `${label}. ${summary}` : label}>
+    // Bare, the element shrinks to the drawing, so the screen reader focus outline matches what is drawn.
+    <View role="img" accessible accessibilityLabel={summary ? `${label}. ${summary}` : label} style={bare ? { alignSelf: 'flex-start' } : undefined}>
       {children}
     </View>
   );

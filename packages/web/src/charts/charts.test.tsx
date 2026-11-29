@@ -43,6 +43,20 @@ test('the deprecated values input draws the shared chart: one "Value" series, na
   expect(await a11yViolations()).toEqual([]);
 });
 
+test('negative readings extend the scale below zero and are drawn inside the plot, as on native', () => {
+  const { container } = render(<LineChart accessibilityLabel="Balance dipped below zero" values={[4, -6, 2]} />);
+  expect([...container.querySelectorAll('[data-axis-value]')].map((t) => t.textContent)).toEqual(['-10', '0', '5']);
+  const ys = [...container.querySelectorAll('path')]
+    .map((p) => p.getAttribute('d') ?? '')
+    .filter((d) => d.startsWith('M'))
+    .flatMap((d) => [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => Number(m[2])));
+  expect(ys.length).toBeGreaterThan(0);
+  for (const y of ys) {
+    expect(y).toBeGreaterThanOrEqual(22);
+    expect(y).toBeLessThanOrEqual(260 - 40);
+  }
+});
+
 test('a product summary replaces the generated one', () => {
   render(line({ summary: 'Blocked work is rising while open work is flat.' }));
   const figure = screen.getByRole('figure');

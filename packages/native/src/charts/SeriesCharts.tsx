@@ -1,4 +1,4 @@
-import { type Band, chartTable, checkBands, checkSeries, downsample, niceTop, stackTotals, summarize } from '@moabualruz/rice-ui-core/charts';
+import { type Band, chartTable, checkBands, checkSeries, downsample, lineScale, niceTop, stackTotals, summarize } from '@moabualruz/rice-ui-core/charts';
 import type { BarChartProps, ChartSeriesInput, LineChartSeriesProps } from '@moabualruz/rice-ui-core/contracts';
 import Svg, { G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
@@ -52,10 +52,8 @@ export function SeriesLineChart({
   const iw = width - PAD.l - PAD.r;
   const ih = height - PAD.t - PAD.b;
   const all = series.flatMap((q) => q.values.filter((v): v is number => v !== null));
-  const top = niceTop(Math.max(1, ...all) * 1.1);
-  // A negative reading extends the scale below zero by its own nice step, so it is drawn inside the plot, never clipped.
-  const low = Math.min(0, ...all);
-  const bottom = low < 0 ? -niceTop(-low * 1.1) : 0;
+  // A negative reading extends the scale below zero (lineScale), so it is drawn inside the plot, never clipped.
+  const { bottom, top, ticks } = lineScale(all, 2);
   const y = (v: number) => PAD.t + ih - ((v - bottom) / (top - bottom)) * ih;
   const xOf = (i: number) => PAD.l + (n > 1 ? (i * iw) / (n - 1) : iw / 2);
   const kept = n > maxPoints ? [...new Set(series.flatMap((q) => downsample(q.values, maxPoints)))].sort((a, b) => a - b) : labels.map((_, i) => i);
@@ -84,7 +82,7 @@ export function SeriesLineChart({
             {yTitle}
           </SvgText>
         ) : null}
-        {(bottom < 0 ? [bottom, 0, top] : [0, top / 2, top]).map((v) => (
+        {ticks.map((v) => (
           <G key={v}>
             <Line x1={PAD.l} x2={PAD.l + iw} y1={y(v)} y2={y(v)} stroke={v === 0 ? t.borderStrong : t.border} strokeWidth={1} />
             <SvgText testID="line-tick" x={PAD.l - 4} y={y(v) + 4} fill={t.fg3} fontSize={t.fs0} textAnchor="end">

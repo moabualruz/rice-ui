@@ -204,6 +204,20 @@ export function niceTop(m: number): number {
   return Math.max(4, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p);
 }
 
+/**
+ * lineScale is the value axis of a line chart: a nice top over the readings and, when a reading is negative, a nice bottom below
+ * zero, so every reading is drawn inside the plot. Without a negative reading the ticks are `steps` even parts of zero to top;
+ * with one they are bottom, zero and top, and an end tick too close to zero to read apart (under a tenth of the span) is dropped.
+ */
+export function lineScale(values: readonly number[], steps: number): { bottom: number; top: number; ticks: number[] } {
+  const top = niceTop(Math.max(1, ...values) * 1.1);
+  const low = Math.min(0, ...values);
+  const bottom = low < 0 ? -niceTop(-low * 1.1) : 0;
+  if (bottom === 0) return { bottom, top, ticks: Array.from({ length: steps + 1 }, (_, i) => (top * i) / steps) };
+  const legible = (v: number) => Math.abs(v) / (top - bottom) >= 0.1;
+  return { bottom, top, ticks: [bottom, 0, top].filter((v) => v === 0 || legible(v)) };
+}
+
 export type Band = { id: string; name: string; from: number; to: number; tone?: 'success' | 'warn' | 'danger' | 'info' | 'neutral' };
 
 /** The bands a value falls in, in order; thresholds belong to the product, so bands arrive as data. */

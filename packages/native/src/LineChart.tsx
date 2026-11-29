@@ -9,6 +9,9 @@ import { SeriesLineChart } from './charts/SeriesCharts.tsx';
 export type { LineChartProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function LineChart(props: LineChartProps) {
-  // The deprecated input keeps its one screen reader stop: the image element alone, without the table toggle and legend.
-  return <SeriesLineChart {...lineChartSeriesProps(props)} bare={props.series === undefined} />;
+  const normalized = lineChartSeriesProps(props);
+  if (props.series !== undefined) return <SeriesLineChart {...normalized} />;
+  // The deprecated input keeps its one screen reader stop and its drawing: the image element alone (no table toggle or legend),
+  // 160 points high and with no y title, as before the shared contract.
+  return <SeriesLineChart {...normalized} yTitle="" height={props.height ?? 160} bare />;
 }

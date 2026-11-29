@@ -40,3 +40,13 @@ test('negative readings extend the scale below zero and are drawn inside the plo
   }
   expect(ys[1]).toBeGreaterThan(ys[0] as number);
 });
+
+test('a tick too close to zero to read apart is dropped, and the deprecated drawing keeps its size and has no y title', async () => {
+  await render(<LineChart accessibilityLabel="Mostly positive" values={[1000, -1]} />);
+  const hidden = { includeHiddenElements: true };
+  const text = (n: { props: { content?: string | null }; children: unknown[] }) => n.props.content ?? (n.children[0] as { props: { content: string } }).props.content;
+  expect(screen.getAllByTestId('line-tick', hidden).map(text)).toEqual(['0', '2000']);
+  const image = screen.getByRole('img', { name: 'Mostly positive' });
+  expect(image.props.style).toEqual({ alignSelf: 'flex-start' });
+  expect(screen.queryByText('Value', hidden)).toBeNull();
+});

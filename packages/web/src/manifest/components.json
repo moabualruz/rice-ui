@@ -1483,7 +1483,7 @@
       "symbols": [
         "LineChart"
       ],
-      "summary": "A react-native-svg line chart: with series it is the framed chart (markers, bands, unknown readings, LTTB thinning, summary, legend, view as table); the deprecated values input of ticket 11 is normalized to the same framed chart with one series.",
+      "summary": "A react-native-svg line chart: with series it is the framed chart (markers, bands, unknown readings, LTTB thinning, summary, legend, view as table); the deprecated values input of ticket 11 is normalized to one series and drawn bare (the image element alone, one screen reader stop) on native and as the framed chart on web.",
       "platforms": {
         "web": {
           "status": "fallback",
