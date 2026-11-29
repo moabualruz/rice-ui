@@ -65,7 +65,7 @@ Highlighting: `Diff` takes `language` and `highlight`. `createShikiHighlighter()
 dependency, pinned 4.5.0), runs the JavaScript regex engine (no WebAssembly) and maps each token's TextMate scope to one of five
 kinds (`keyword`, `string`, `number`, `name`, `comment`) that take the new `syntax-*` token roles, so highlighted code keeps the
 contrast gate. Shiki's own colors are not used. The five roles were added to the token source for this ticket
-(`packages/tokens/design/tokens.css`) with 20 contrast pairs over the sunk surface and the three diff tints, in all six
+(now `packages/tokens/design/tokens/theme/*.tokens.json`, pairs in `design/contrast.json`) with 20 contrast pairs over the sunk surface and the three diff tints, in all six
 combinations; forced colors maps them to `CanvasText` and `GrayText`.
 
 `createShikiHighlighter({ tokenizeTimeLimit: 5000 })` configures a millisecond budget, defaulting to 5000 and bounded to

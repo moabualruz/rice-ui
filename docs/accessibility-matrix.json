@@ -20493,6 +20493,64 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-web:ThemeRoot",
+      "kind": "provider",
+      "cells": {
+        "WEB-chromium": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "WEB-firefox": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "WEB-webkit": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "MOB-ios-sim": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "MOB-ipados-sim": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "MOB-android-emu": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "DSK-macos-arm64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "DSK-macos-amd64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "DSK-linux-amd64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "DSK-linux-arm64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "DSK-windows-amd64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        },
+        "DSK-windows-arm64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: provider. Package tests cover this exported surface."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-web:Timeline",
       "kind": "component",
       "cells": {
