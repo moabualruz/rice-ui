@@ -45,5 +45,10 @@
   "tests": [
     "packages/native/src/forms/forms.test.tsx",
     "packages/native/src/forms/fields.test.tsx"
-  ]
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/TextField.contract.ts",
+    "props": "TextFieldProps",
+    "implementation": "packages/native/src/forms/TextField.tsx"
+  }
 }

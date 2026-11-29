@@ -77,7 +77,7 @@ export function ConfirmDialog({ children, preview, destructive, confirmText, onC
             {preview}
           </ScrollView>
         ) : null}
-        {confirmText !== undefined ? <TextField label={l.typeToConfirm(confirmText)} value={typed} onChangeText={setTyped} autoCapitalize="none" autoCorrect={false} /> : null}
+        {confirmText !== undefined ? <TextField label={l.typeToConfirm(confirmText)} value={typed} onChange={setTyped} autoCapitalize="none" autoCorrect={false} /> : null}
       </View>
     </Dialog>
   );

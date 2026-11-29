@@ -12,3 +12,4 @@ export type { MoneyDraft, MoneyFieldLabels, MoneyFieldProps } from './contracts/
 export { defaultMoneyFieldLabels } from './contracts/MoneyField.contract.js';
 export type { PaginationLabels, PaginationProps } from './contracts/Pagination.contract.js';
 export { defaultPaginationLabels } from './contracts/Pagination.contract.js';
+export type { TextAutoComplete, TextFieldLabels, TextFieldProps, TextInputMode } from './contracts/TextField.contract.js';

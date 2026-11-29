@@ -1,4 +1,4 @@
-import type { DateFieldProps, DateTimeFieldProps, MoneyFieldProps } from '@moabualruz/rice-ui-core/contracts';
+import type { DateFieldProps, DateTimeFieldProps, MoneyFieldProps, TextFieldProps } from '@moabualruz/rice-ui-core/contracts';
 import type { DateTimeDraft } from '@moabualruz/rice-ui-core/fields';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { type ComponentProps, useState } from 'react';
@@ -42,10 +42,11 @@ const sameProps: [
   Equal<ComponentProps<typeof DateField>, DateFieldProps>,
   Equal<ComponentProps<typeof DateTimeField>, DateTimeFieldProps>,
   Equal<ComponentProps<typeof MoneyField>, MoneyFieldProps>,
-] = [true, true, true];
+  Equal<ComponentProps<typeof TextField>, TextFieldProps>,
+] = [true, true, true, true];
 
 test('the renderers take exactly the shared contract props', () => {
-  expect(sameProps).toEqual([true, true, true]);
+  expect(sameProps).toEqual([true, true, true, true]);
 });
 
 describe('TextField commit', () => {
@@ -78,7 +79,7 @@ describe('TextField commit', () => {
 
   test('a read-only field says so in its name, gives its reason, never raises a keyboard and never changes', async () => {
     const onChangeText = jest.fn();
-    await render(<TextField label="Plate" value="RJ 612" isReadOnly readOnlyReason="Set by the carrier." onChangeText={onChangeText} />);
+    await render(<TextField label="Plate" value="RJ 612" isReadOnly readOnlyReason="Set by the carrier." onChange={onChangeText} />);
     const input = screen.getByLabelText('Plate, read only');
     expect(input.props.editable).toBe(false);
     expect(input.props.showSoftInputOnFocus).toBe(false);
@@ -88,11 +89,11 @@ describe('TextField commit', () => {
   });
 
   test('an iPhone number pad gets a Done bar; iPad and Android do not', async () => {
-    await render(<TextField label="Count" keyboardType="number-pad" />);
+    await render(<TextField label="Count" inputMode="numeric" />);
     expect(screen.getByLabelText('Count').props.inputAccessoryViewID).toMatch(/^rice-done-/);
     expect(screen.getByTestId('done-accessory', { includeHiddenElements: true })).toBeTruthy();
     Platform.OS = 'android';
-    await render(<TextField label="Other" keyboardType="number-pad" />);
+    await render(<TextField label="Other" inputMode="numeric" />);
     expect(screen.getByLabelText('Other').props.inputAccessoryViewID).toBeUndefined();
   });
 });
@@ -323,6 +324,17 @@ describe('MoneyField', () => {
 test('TextField takes its read-only and Done words from the labels prop', async () => {
   await render(<TextField label="Plate" value="RJ" isReadOnly labels={{ readOnly: 'locked' }} />);
   expect(screen.getByLabelText('Plate, locked')).toBeTruthy();
-  await render(<TextField label="Count" keyboardType="number-pad" labels={{ done: 'Finish' }} />);
+  await render(<TextField label="Count" inputMode="numeric" labels={{ done: 'Finish' }} />);
   expect(screen.getByRole('button', { name: 'Finish', includeHiddenElements: true })).toBeTruthy();
+});
+
+test('TextField maps the shared contract: validate after a change, masking, input mode, autofill off', async () => {
+  await render(<TextField label="Port" validate={(v) => (/^\d+$/.test(v) ? null : 'Digits only.')} inputMode="numeric" isMasked autoComplete="off" />);
+  const input = screen.getByLabelText('Port');
+  expect(screen.getByTestId('field-error-text')).toHaveTextContent('');
+  expect(input.props).toMatchObject({ keyboardType: 'number-pad', secureTextEntry: true, textContentType: 'none', importantForAutofill: 'no' });
+  await fireEvent.changeText(input, 'ab');
+  expect(screen.getByTestId('field-error-text')).toHaveTextContent('Digits only.');
+  await fireEvent.changeText(input, '80');
+  expect(screen.getByTestId('field-error-text')).toHaveTextContent('');
 });

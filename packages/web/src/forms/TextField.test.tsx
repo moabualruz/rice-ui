@@ -19,7 +19,7 @@ test('a required field says so in text and to assistive technology', () => {
 });
 
 test('an invalid field announces its message through aria-describedby and aria-errormessage, with a glyph', () => {
-  render(<TextField label="Name" isInvalid errorMessage="Use at least 2 characters." />);
+  render(<TextField label="Name" error="Use at least 2 characters." />);
   const input = screen.getByRole('textbox', { name: 'Name' });
   expect(input).toHaveAttribute('aria-invalid', 'true');
   expect(input).toHaveAccessibleDescription('Use at least 2 characters.');
@@ -39,9 +39,26 @@ test('validate runs as the value changes and the error clears when the value is 
   expect(input).not.toHaveAccessibleDescription('Digits only.');
 });
 
-test('a message function receives the validation result', () => {
-  render(<TextField label="Name" isInvalid validate={() => 'No.'} errorMessage={(v) => `Problems: ${v.validationErrors.join('')}`} />);
-  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAccessibleDescription(/Problems/);
+test('a product error wins over a validate message, and isInvalid alone marks the field', () => {
+  render(
+    <>
+      <TextField label="Name" defaultValue="x" validate={() => 'No.'} error="Taken." />
+      <TextField label="Other" isInvalid />
+    </>,
+  );
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAccessibleDescription('Taken.');
+  expect(screen.getByRole('textbox', { name: 'Other' })).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('masking, input hints and the form name reach the input', () => {
+  render(<TextField label="Pin" isMasked inputMode="numeric" autoComplete="one-time-code" autoCorrect={false} name="pin" maxLength={6} testID="pin" />);
+  const input = screen.getByTestId('pin');
+  expect(input).toHaveAttribute('type', 'password');
+  expect(input).toHaveAttribute('inputmode', 'numeric');
+  expect(input).toHaveAttribute('autocomplete', 'one-time-code');
+  expect(input).toHaveAttribute('spellcheck', 'false');
+  expect(input).toHaveAttribute('name', 'pin');
+  expect(input).toHaveAttribute('maxlength', '6');
 });
 
 test('disabled and read-only fields cannot be edited', async () => {
@@ -65,7 +82,7 @@ test('a product replaces the required word', () => {
 
 test('TextArea is a multi-line textbox with the same label, description and error behavior', async () => {
   const user = userEvent.setup();
-  render(<TextArea label="Notes" description="Plain text." rows={3} isInvalid errorMessage="Required." />);
+  render(<TextArea label="Notes" description="Plain text." rows={3} error="Required." />);
   const area = screen.getByRole('textbox', { name: 'Notes' });
   expect(area.tagName).toBe('TEXTAREA');
   expect(area).toHaveAttribute('rows', '3');
@@ -79,9 +96,9 @@ test('axe finds no violations in any state', async () => {
   render(
     <>
       <TextField label="A" description="d" />
-      <TextField label="B" isRequired isInvalid errorMessage="bad" />
+      <TextField label="B" isRequired error="bad" />
       <TextField label="C" isDisabled />
-      <TextArea label="D" isInvalid errorMessage="bad" />
+      <TextArea label="D" error="bad" />
     </>,
   );
   expect(await a11yViolations()).toEqual([]);

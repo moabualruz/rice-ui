@@ -34,12 +34,12 @@ export function MoneyField(props: MoneyFieldProps) {
         isDisabled={props.isDisabled}
         isReadOnly={props.isReadOnly}
         readOnlyReason={props.readOnlyReason}
-        keyboardType="decimal-pad"
+        inputMode="decimal"
         autoCorrect={false}
         value={text}
         onFocusChange={props.onFocusChange}
         focusId={props.focusId}
-        onChangeText={(next) => props.onChange({ text: next, currency })}
+        onChange={(next) => props.onChange({ text: next, currency })}
         labels={{ required: field.required, errorPrefix: field.errorPrefix }}
         normalize={(raw) => {
           const result = parseMoneyInput(raw, currency, options);

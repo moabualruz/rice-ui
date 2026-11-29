@@ -656,10 +656,10 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     partial: () => <RatioBar label="Checks passed" ratio={{ numerator: 5, denominator: 10, unknown: 3 }} />,
   },
   SecretField: {
-    reference: () => <Stateful initial="openbao://kv/example/forge#token">{(value, set) => <SecretField label="Token reference" value={value} onChangeText={set} />}</Stateful>,
+    reference: () => <Stateful initial="openbao://kv/example/forge#token">{(value, set) => <SecretField label="Token reference" value={value} onChange={set} />}</Stateful>,
     raw: () => (
       <Stateful initial="a-credential-pasted-by-mistake">
-        {(value, set) => <SecretField label="Token reference" value={value} onChangeText={set} error="A secret field takes a reference, never the secret itself." />}
+        {(value, set) => <SecretField label="Token reference" value={value} onChange={set} error="A secret field takes a reference, never the secret itself." />}
       </Stateful>
     ),
   },

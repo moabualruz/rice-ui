@@ -92,7 +92,7 @@ describe('TextField', () => {
     const change = jest.fn();
     await render(
       <>
-        <TextField label="A" onChangeText={change} />
+        <TextField label="A" onChange={change} />
         <TextField label="B" isDisabled />
         <TextField label="C" multiline />
       </>,
@@ -103,10 +103,10 @@ describe('TextField', () => {
     expect(screen.getByLabelText('C').props.multiline).toBe(true);
   });
 
-  test('focus and blur are forwarded and a product replaces the words', async () => {
+  test('focus changes are reported and a product replaces the words', async () => {
     const focus = jest.fn();
     const blur = jest.fn();
-    await render(<TextField label="Nom" isRequired error="Faux." labels={{ required: 'obligatoire', errorPrefix: 'Erreur' }} onFocus={focus} onBlur={blur} />);
+    await render(<TextField label="Nom" isRequired error="Faux." labels={{ required: 'obligatoire', errorPrefix: 'Erreur' }} onFocusChange={(on) => (on ? focus() : blur())} />);
     const input = screen.getByLabelText('Nom, obligatoire');
     await fireEvent(input, 'focus');
     await fireEvent(input, 'blur');

@@ -21,8 +21,8 @@ test('a single-line field turns pasted line breaks into spaces; a multi-line fie
   const onChangeText = jest.fn();
   await render(
     <>
-      <TextField label="Plate" onChangeText={onChangeText} />
-      <TextField label="Notes" multiline onChangeText={onChangeText} />
+      <TextField label="Plate" onChange={onChangeText} />
+      <TextField label="Notes" multiline onChange={onChangeText} />
     </>,
   );
   await fireEvent.changeText(screen.getByLabelText('Plate'), 'RJ\r\n612');

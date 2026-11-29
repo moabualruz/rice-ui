@@ -1,4 +1,4 @@
-import type { DateTimeFieldProps, MoneyFieldProps } from '@moabualruz/rice-ui-core/contracts';
+import type { DateTimeFieldProps, MoneyFieldProps, TextFieldProps } from '@moabualruz/rice-ui-core/contracts';
 import type { DateTimeDraft } from '@moabualruz/rice-ui-core/fields';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -14,6 +14,7 @@ import { TextArea, TextField } from './TextField';
 test('the renderers take exactly the shared contract props', () => {
   expectTypeOf<ComponentProps<typeof DateTimeField>>().toEqualTypeOf<DateTimeFieldProps>();
   expectTypeOf<ComponentProps<typeof MoneyField>>().toEqualTypeOf<MoneyFieldProps>();
+  expectTypeOf<ComponentProps<typeof TextField>>().toEqualTypeOf<TextFieldProps>();
 });
 
 test('TextField commits the normalized value on Enter and on blur, not while typing', async () => {
