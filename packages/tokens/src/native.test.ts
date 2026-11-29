@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-import { OUT_CSS, OUT_TS, SOURCE } from '../scripts/gen-tokens.mjs';
-import { nativeTheme, oklchToRgba, toNative } from './native';
-import { scales, type ThemeMode, type ThemeName, themes } from './values';
+import { OUT_CSS, OUT_TS, RESOLVER } from '../scripts/gen-tokens.ts';
+import { type BrandValues, nativeTheme, oklchToRgba, toNative } from './native.ts';
+import { densities, scales, type ThemeMode, type ThemeName, themes } from './values.ts';
 
 const camel = (name: string) => name.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 const THEMES = Object.keys(themes) as ThemeName[];
@@ -25,7 +25,7 @@ const px = (v: string) => (/^-?\d+(\.\d+)?(px|ms)?$/.test(v) ? Number.parseFloat
 
 describe('web and native token outputs come from the same values', () => {
   test('every StyleX variable name is a key of the native style object, and the reverse', () => {
-    const stylexNames = [...stylexTs.matchAll(/^ {2}(\w+): 'var\(--/gm)].map((m) => m[1]).sort();
+    const stylexNames = [...stylexTs.split('export const scale')[0].matchAll(/^ {2}(\w+): 'var\(--/gm)].map((m) => m[1]).sort();
     const native = Object.keys(nativeTheme('observatory', 'dark')).sort();
     expect(stylexNames.length).toBeGreaterThan(70);
     expect(native).toEqual(stylexNames);
@@ -69,7 +69,34 @@ describe('oklch conversion for React Native', () => {
     for (const theme of THEMES) for (const mode of MODES) expect(JSON.stringify(nativeTheme(theme, mode))).not.toContain('oklch');
   });
 
-  test('the design source file exists next to the outputs', () => {
-    expect(readFileSync(SOURCE, 'utf8')).toContain('--bg');
+  test('the resolver exists next to the outputs', () => {
+    expect(JSON.parse(readFileSync(RESOLVER, 'utf8')).version).toBe('2025.10');
+  });
+});
+
+describe('density and brand on native', () => {
+  test('the density option swaps the control sizes and target floor; comfortable is the default', () => {
+    expect(nativeTheme('observatory', 'dark').controlMd).toBe(44);
+    const compact = nativeTheme('observatory', 'dark', { density: 'compact' });
+    expect(compact.controlMd).toBe(densities.compact.controlMd);
+    expect(compact.targetMin).toBe(24);
+    const css = cssBlock(themesCss, /^\[data-density="compact"\]$/);
+    for (const [k, v] of Object.entries(css)) expect(compact[k as keyof typeof compact], k).toEqual(px(v));
+  });
+
+  test('a brand overlays scales, the role map of the active theme and mode, and the density, in resolver order', () => {
+    const brand: BrandValues = {
+      name: 'probe',
+      scales: { rAction: 8, controlMd: 99 },
+      themes: { terminal: { light: { accent: '#4255ff', bg: 'oklch(1 0 0)' } } },
+      densities: { comfortable: { controlMd: 58 } },
+    };
+    const branded = nativeTheme('terminal', 'light', { brand });
+    expect(branded.rAction).toBe(8);
+    expect(branded.accent).toBe('#4255ff');
+    expect(branded.bg).toBe('rgba(255, 255, 255, 1)');
+    expect(branded.controlMd).toBe(58);
+    expect(nativeTheme('terminal', 'dark', { brand }).accent).toBe(toNative(themes.terminal.dark.accent));
+    expect(nativeTheme('terminal', 'light', { brand, density: 'compact' }).controlMd).toBe(34);
   });
 });

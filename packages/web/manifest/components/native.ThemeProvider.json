@@ -7,11 +7,11 @@
     "useReduceMotion",
     "useTheme"
   ],
-  "summary": "Provides the native token object for a theme and mode, follows the system reduce-motion setting and exposes it.",
+  "summary": "Provides the native token object for a theme, mode and density, with an optional product brand overlay, follows the system reduce-motion setting and exposes it.",
   "platforms": {
     "web": {
       "status": "unavailable",
-      "reason": "Web themes switch with the data-theme and data-mode attributes."
+      "reason": "Web themes switch with the data-theme, data-mode and data-density attributes; ThemeRoot re-themes a subtree."
     },
     "native": {
       "status": "available"

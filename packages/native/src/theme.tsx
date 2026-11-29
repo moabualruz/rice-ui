@@ -1,10 +1,12 @@
-import { type NativeTheme, nativeTheme } from '@moabualruz/rice-ui-tokens/native';
-import type { ThemeMode, ThemeName } from '@moabualruz/rice-ui-tokens/values';
+import { type BrandValues, type NativeTheme, nativeTheme } from '@moabualruz/rice-ui-tokens/native';
+import type { DensityName, ThemeMode, ThemeName } from '@moabualruz/rice-ui-tokens/values';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 // The native theme is the plain style object generated from the same token source as the web StyleX
-// variables (packages/tokens). Components read it with useTheme(); a ThemeProvider picks the theme and mode.
+// variables (packages/tokens). Components read it with useTheme(); a ThemeProvider picks the theme, mode and density,
+// and may take a product brand (the values `rice-tokens brand` writes in <brand>.brand.values.ts), layered in the
+// resolver order: base, theme, brand, mode, density. Changing any prop re-themes the tree at runtime.
 //
 // Reduced motion: the web zeroes the --dur-* tokens under prefers-reduced-motion; here the provider reads
 // AccessibilityInfo (the system "reduce motion" setting, kept live through its change event) and the theme's
@@ -19,11 +21,15 @@ const MotionContext = createContext(false);
 export function ThemeProvider({
   theme = 'observatory',
   mode = 'dark',
+  density = 'comfortable',
+  brand,
   reduceMotion,
   children,
 }: {
   theme?: ThemeName;
   mode?: ThemeMode;
+  density?: DensityName;
+  brand?: BrandValues;
   // reduceMotion overrides the system setting (tests, or an in-app preference).
   reduceMotion?: boolean;
   children: ReactNode;
@@ -42,9 +48,9 @@ export function ThemeProvider({
   }, []);
   const reduce = reduceMotion ?? system;
   const value = useMemo(() => {
-    const base = nativeTheme(theme, mode);
+    const base = nativeTheme(theme, mode, { density, brand });
     return reduce ? { ...base, ...Object.fromEntries(DURATIONS.map((k) => [k, 0])) } : base;
-  }, [theme, mode, reduce]);
+  }, [theme, mode, density, brand, reduce]);
   return (
     <MotionContext.Provider value={reduce}>
       <Context.Provider value={value}>{children}</Context.Provider>
@@ -57,4 +63,4 @@ export const useTheme = (): NativeTheme => useContext(Context);
 // useReduceMotion is true while the system (or the provider's override) asks for reduced motion.
 export const useReduceMotion = (): boolean => useContext(MotionContext);
 
-export type { ThemeMode, ThemeName };
+export type { BrandValues, DensityName, ThemeMode, ThemeName };

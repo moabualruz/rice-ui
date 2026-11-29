@@ -1,50 +1,152 @@
 # @moabualruz/rice-ui-tokens
 
-One token source, three outputs.
+One token source in the W3C Design Tokens Format Module 2025.10 (DTCG), several outputs.
 
-- `design/tokens.css` is the source. `npm run gen:tokens` (from the repository root) generates
-  `src/themes.css` (the web CSS, in the lowest cascade layer), `src/tokens.stylex.ts` (StyleX variable
-  names for web) and `src/values.ts` (plain values for React Native). `src/tokens.test.ts` and
-  `src/native.test.ts` fail while the outputs drift or web and native disagree.
-- Three themes (observatory, atelier, terminal) times dark and light, selected by `data-theme` and
-  `data-mode` on web and by `ThemeProvider` on native. All colors are OKLCH; the native build converts them
-  once to rgba.
+- `design/rice.resolver.json` (DTCG Resolver Module 2025.10) names the token files under `design/tokens/` and
+  layers them: **base, then theme palette, then brand overlay, then mode (light, dark, forced colors), then
+  density**. `npm run gen:tokens` (from the repository root) runs `scripts/gen-tokens.ts` and writes:
+  - `src/themes.css`: the web CSS, in the lowest cascade layer `ro-base` (every StyleX rule wins over it):
+    `:root` scales, a dark and a light block per theme (`data-theme`, `data-mode`), `data-density` blocks,
+    then `design/base.css` (font faces, element rules, the shell, which DTCG cannot express), then the reduced
+    motion and forced colors overrides of the variables (`!important`);
+  - `src/tokens.stylex.ts`: `t` (every token as `var(--name)`, StyleX `defineConsts`) and three StyleX
+    `defineVars` groups with the same literal names, `scale`, `palette` and `density`, for `stylex.createTheme`.
+    They have no default values (`{ default: null }`), so StyleX emits no rule that could compete with the
+    data attributes;
+  - `src/stylex-themes.ts`: complete `createTheme` objects, `paletteThemes[theme][mode]` and
+    `densityThemes[density]`;
+  - `src/values.ts`: plain values for React Native: `scales`, `themes[theme][mode]`, `densities[density]`.
+  `src/tokens.test.ts` and `src/native.test.ts` fail while the outputs drift or web and native disagree.
+- Three themes (observatory, atelier, terminal) times dark and light, two densities (comfortable, compact).
+  The rice palettes are OKLCH; the native build converts them once to rgba. A brand may use sRGB.
+
+## The source files
+
+| File | What it holds |
+| --- | --- |
+| `design/tokens/base.tokens.json` | Scales (type, space, radius, motion, shell geometry), the radius roles, z-index roles, the Arabic font fallback, and the density columns (a source group) |
+| `design/tokens/theme/<theme>.tokens.json` | `palette.dark` and `palette.light` (a source group: values only, never emitted) and the theme's own scale overrides (the display font) |
+| `design/tokens/mode/dark.tokens.json`, `light.tokens.json` | Every role as an alias of `{palette.dark.x}` or `{palette.light.x}` |
+| `design/tokens/mode/forced-colors.tokens.json` | The system color each role takes under forced colors (`$extensions["dev.rice-ui"].system`) |
+| `design/tokens/density/<density>.tokens.json` | The control sizes and target floor as aliases of the density columns |
+| `design/contrast.json` | The pair list the contrast gate measures |
+| `design/base.css` | CSS rules that are not tokens |
+
+Modes and densities only select values through aliases; sets and the brand define them. So a brand that changes
+`palette.light.accent` or `density.comfortable.control-md` reaches every mode and density without knowing them.
+
+rice-ui extensions live under `$extensions["dev.rice-ui"]`: `source: true` on a group (values for aliases,
+never emitted), `unit: "em" | "ch"` on a number (CSS units DTCG has no dimension unit for) and `system` on a
+forced-colors color. Everything else is plain DTCG; unsupported features (`$extends`, color spaces other than
+`srgb` and `oklch`, gradients, typography composites) fail the generator with the token path.
+
+Pipeline choice (2026-11-28): an owned TypeScript reader (`src/dtcg.ts`, no dependencies) instead of Style
+Dictionary 5, whose documentation says 2025.10 "does not have full support yet". It reads exactly the subset
+above and is the same code products run through `rice-tokens`.
+
+## Roles
+
+- Radius roles: `r-action` (buttons), `r-field` (inputs), `r-surface` (cards, dialogs, sheets), `r-bar` (floating
+  bars). Each aliases the radius scale (7, 7, 11 and 15 px); a brand sets its own (AirFVR: 8, 12, 20, 40).
+- Z-index roles: `z-base` 0, `z-raised` 10, `z-sticky` 20, `z-drawer` 30, `z-overlay` 50, `z-toast` 70, `z-inspect` 100.
+- Density roles: `control-sm`, `control-md`, `control-lg` and `target-min`. Comfortable (default, touch first):
+  36, 44, 52 and a 44 px target. Compact (pointer first, the Rice Observe look): 28, 34, 40 and the WCAG 2.2 AA
+  24 px target. Web: `data-density` on `<html>`; native: `ThemeProvider density`.
+- Fonts: `font-body`, `font-display`, `font-mono` and `font-arabic`. The bundled fonts are latin only, so the
+  body stack and `font-arabic` end in Arabic-capable system faces (Noto Sans Arabic, Geeza Pro, Segoe UI, Tahoma).
+- Per theme and mode, with text, tint and border: `stale-*`, `unknown-*`, `partial-*` (`fg`, `bg`, `border`).
+  Single roles: `focus-ring`, `selection`, `overlay-scrim`, `diff-add`, `diff-remove`, `diff-context`,
+  `log-stderr`, and the five syntax roles of the code viewers (`syntax-keyword`, `syntax-string`, `syntax-number`,
+  `syntax-name`, `syntax-comment`; ticket 21). Diff tints are translucent and are meant to be drawn over a
+  surface; a diff line also carries a `+` or `-` marker, never color alone.
+
+None of the new roles changes an existing component in this release: components adopt them as they are ported.
+
+## Brand overlays
+
+rice-ui ships no brand. A product supplies one DTCG 2025.10 file that changes existing rice tokens only:
+
+```json
+{
+  "font-body": {"$type": "fontFamily", "$value": ["Poppins", "Inter Variable", "system-ui", "Noto Sans Arabic", "sans-serif"]},
+  "font-display": {"$type": "fontFamily", "$value": ["Unbounded", "system-ui", "sans-serif"]},
+  "r-field": {"$type": "dimension", "$value": {"value": 12, "unit": "px"}},
+  "palette": {
+    "$type": "color",
+    "light": {"accent": {"$value": {"colorSpace": "srgb", "components": [0.259, 0.333, 1], "hex": "#4255ff"}}},
+    "dark": {"bg": {"$value": {"colorSpace": "srgb", "components": [0.133, 0.176, 0.255], "hex": "#222d41"}}}
+  },
+  "density": {"comfortable": {"control-md": {"$value": {"value": 58, "unit": "px"}}}}
+}
+```
+
+- Brand fonts override `font-body` and `font-display`. Keep an Arabic-capable face in the stack (yours first,
+  then the rice fallback) and bundle your own font files; rice-ui bundles only Inter and JetBrains Mono.
+- Untouched roles keep the active rice theme, so a brand may define only light, or only a few dark roles.
+- Build it: `npx rice-tokens brand brand.tokens.json --name <brand> --out src/theme` writes:
+  - `<brand>.brand.css`: `[data-brand="<brand>"]` blocks; load after `themes.css` and set `data-brand` on `<html>`;
+  - `<brand>.brand.stylex.ts`: complete `createTheme` objects for the web `ThemeRoot` `brand` prop;
+  - `<brand>.brand.values.ts`: the changed plain values for the native `ThemeProvider` `brand` prop.
+  It prints every contrast pair the brand misses with the pair list of `design/contrast.json` (`--strict`
+  exits 1). `fixtures/brands/airfvr.tokens.json` is the AirFVR product mapped as a test fixture; its contrast
+  misses (bright Figma status colors used as text, light borders) are recorded in
+  `src/__snapshots__/brand.test.ts.snap` as findings, not tuned.
+- Library use: `buildBrand` from `@moabualruz/rice-ui-tokens/brand`, the reader from `/dtcg`.
+
+## Runtime theming
+
+- Web page: set `data-theme`, `data-mode`, `data-density` (and `data-brand`) on `<html>`; nothing else changes.
+- Web subtree: `<ThemeRoot theme mode density brand paint>` from `@moabualruz/rice-ui-web` applies the
+  `createTheme` objects with `stylex.props` and sets `data-rice-theme`, which the forced colors and reduced
+  motion overrides also target. Storybook has toolbar switches for theme, mode, density, direction and brand
+  (the brand switch shows the AirFVR fixture through `ThemeRoot`; `npm run gen:story-brand` in `packages/web`
+  regenerates it).
+- Native: `<ThemeProvider theme mode density brand>`; `nativeTheme(theme, mode, { density, brand })` applies the
+  layers in resolver order.
+
+## Designs drive themes: Figma and Tokens Studio
+
+- `npx rice-tokens figma variables.json --out brand.tokens.json --map mapping.json` converts a saved Figma REST
+  response of `GET /v1/files/:key/variables/local` (Enterprise plans, scope `file_variables:read`). The mapping
+  places collections and modes: `{"modes": {"Color": {"Light": ["palette", "light"], "Dark": ["palette",
+  "dark"]}}, "sources": ["Primitives"]}`; a source collection lands in a never emitted group the aliases resolve
+  through. COLOR, FLOAT (dimension by scope, font weight, number) and STRING with the FONT_FAMILY scope import;
+  anything else throws with the variable name.
+- `npx rice-tokens tokens-studio tokens.json --out dir` converts a Tokens Studio file (legacy or DTCG format):
+  each set becomes a DTCG file and `$themes` becomes `tokens.resolver.json` (sets marked source form the base
+  set, each theme group a modifier). Math expressions and composite types throw.
+- The importer runs offline on a saved file. Its fixtures (`fixtures/figma`, `fixtures/tokens-studio`) are written
+  from the documented schemas, not from a live export.
 
 ## Ownership
 
-Today the design owner is still Rice Observe `docs/design/od/unified/tokens.css`; this file was copied from
-it (see `docs/ORIGIN.md`) and edits made there are copied here by hand. `scripts/diff-observe-tokens.sh
-<observe-checkout>` prints the drift between the two files (read-only, manual, it never edits either; add
+Today the design owner is still Rice Observe `docs/design/od/unified/tokens.css`; the DTCG files were converted
+from rice-ui's copy of it (see `docs/ORIGIN.md`) and edits made there are copied here by hand.
+`scripts/diff-observe-tokens.sh <observe-checkout>` prints the drift between Observe's file and the generated
+`src/themes.css` (read-only, manual, it never edits either; numbers compare without trailing zeros; add
 `--strict` to exit 1 on drift in Observe-owned roles). Once Observe adopts these packages
-(rice-observe-family-v1 issue 12) `design/tokens.css` is the sole source and Observe's copy is deleted.
-Until then any rice-ui-only edit to an Observe-owned value must be reported to Observe; the two so far are:
+(rice-observe-family-v1 issue 12) the DTCG files are the sole source and Observe's copy is deleted.
+Until then any rice-ui-only edit to an Observe-owned value must be reported to Observe; the three so far are:
 
 - `--cat-4` in observatory light, `oklch(0.680 0.150 132)` to `oklch(0.640 0.150 132)`;
-- `--cat-3` in atelier light, `oklch(0.700 0.140 85)` to `oklch(0.650 0.140 85)`.
+- `--cat-3` in atelier light, `oklch(0.700 0.140 85)` to `oklch(0.650 0.140 85)`;
+- `--font-body` gains `"Noto Sans Arabic", "Geeza Pro", Tahoma` before `sans-serif` (Arabic fallback, 2026-11-28).
 
 Both chart series were under 3:1 against the surface (2.68 and 2.62) and failed the contrast gate below.
 Every other new role is additive.
 
-## Roles added by the token contract
-
-Per theme and mode, with text, tint and border: `stale-*`, `unknown-*`, `partial-*` (`fg`, `bg`, `border`).
-Single roles: `focus-ring`, `selection`, `overlay-scrim`, `diff-add`, `diff-remove`, `diff-context`,
-`log-stderr`, and the five syntax roles of the code viewers (`syntax-keyword`, `syntax-string`, `syntax-number`, `syntax-name`,
-`syntax-comment`; ticket 21), each measured over the sunk surface and the three diff tints in the contrast gate. The log viewer's
-ANSI colors read the status roles over the sunk surface, which the gate also measures. Diff tints are translucent and are meant to be drawn over a surface; a diff line also carries
-a `+` or `-` marker, never color alone.
-
 ## Gates
 
-- Contrast: the pair list lives in the `@contrast` block at the end of `design/tokens.css` (one
-  `kind foreground background [over backdrop]` line per pair). `src/contrast.test.ts` measures every pair
-  in all six combinations: text 4.5:1, large text and non-text marks (borders, focus ring, status marks,
-  chart series) 3:1, translucent colors composited over their backdrop first. A failure names the theme,
-  mode and pair; a negative control with a lowered value proves the gate can fail. Add a pair for every new
-  foreground and background combination a component ships.
+- Contrast: the pair list lives in `design/contrast.json` (groups of `kind foreground background [over
+  backdrop]` strings). `src/contrast.test.ts` measures every pair in all six combinations: text 4.5:1, large
+  text and non-text marks (borders, focus ring, status marks, chart series) 3:1, translucent colors composited
+  over their backdrop first. A failure names the theme, mode and pair; a negative control with a lowered value
+  proves the gate can fail. Add a pair for every new foreground and background combination a component ships.
+  `rice-tokens brand` runs the same list on a brand.
 - Forced colors: `@media (forced-colors: active)` maps the focus ring, borders and status marks to system
-  colors and gives controls a real border (the UA drops box-shadow). Playwright emulation in
-  `packages/web/e2e/forced-colors.spec.ts` shows a visible focus ring on Button, Dialog and DataTable.
+  colors (from `design/tokens/mode/forced-colors.tokens.json`) and `design/base.css` gives controls a real border
+  (the UA drops box-shadow). Playwright emulation in `packages/web/e2e/forced-colors.spec.ts` shows a visible
+  focus ring on Button, Dialog and DataTable.
 - Reduced motion: under `prefers-reduced-motion` the `--dur-*` tokens resolve to `0ms` and transitions and
   animations are zeroed. React Native: `ThemeProvider` reads `AccessibilityInfo` and exposes
   `useReduceMotion()`; the theme's durations are `0` while it is on.

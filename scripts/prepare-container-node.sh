@@ -1,19 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${NVM_DIR:?the preprovisioned NVM directory must be mounted read-only}"
 : "${GITHUB_PATH:?GitHub PATH output is required}"
-test -s "$NVM_DIR/nvm.sh"
-# shellcheck source=/dev/null
-source "$NVM_DIR/nvm.sh" --no-use
-nvm use 24.18.0
-export PATH="$NVM_BIN:$PATH"
+version=$(cat .node-version)
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+case "${1:-}" in
+  --container)
+    : "${RICE_UI_MISE_NODE_ROOT:?the preprovisioned mise Node directory must be mounted read-only}"
+    installation="$RICE_UI_MISE_NODE_ROOT/$version"
+    ;;
+  ''|--install) installation=$(mise where "node@$version") ;;
+  *) exit 2 ;;
+esac
+[[ "$installation" = /* ]]
+bin="$installation/bin"
+test -x "$bin/node"
+test -x "$bin/npm"
+export PATH="$bin:$PATH"
 hash -r
 
-test "$NVM_BIN" = "$NVM_DIR/versions/node/v24.18.0/bin"
-test "$(command -v node)" = "$NVM_BIN/node"
-test "$(command -v npm)" = "$NVM_BIN/npm"
-node --input-type=module -e 'import { realpathSync } from "node:fs"; import assert from "node:assert/strict"; assert.equal(realpathSync(process.execPath), realpathSync(process.env.NVM_BIN + "/node")); assert.equal(process.version, "v24.18.0"); console.log("NVM node: " + process.execPath + " " + process.version);'
-test "$(npm --version)" = "$(node -p 'require("./package.json").packageManager.replace(/^npm@/, "")')"
-printf 'NVM npm: %s %s\n' "$(command -v npm)" "$(npm --version)"
-printf '%s\n' "$NVM_BIN" >> "$GITHUB_PATH"
+unset npm_config_prefix NPM_CONFIG_PREFIX
+test "$(command -v node)" = "$bin/node"
+test "$(command -v npm)" = "$bin/npm"
+node --input-type=module -e 'import { realpathSync } from "node:fs"; import assert from "node:assert/strict"; const [, path, version] = process.argv; assert.equal(realpathSync(process.execPath), realpathSync(path)); assert.equal(process.version, "v" + version);' "$bin/node" "$version"
+npm_version=$(npm --version)
+test "$npm_version" = "$(node -p 'require("./package.json").packageManager.replace(/^npm@/, "")')"
+printf 'mise Node v%s and npm %s verified\n' "$version" "$npm_version"
+printf '%s\n' "$bin" >> "$GITHUB_PATH"
+if [ "${1:-}" = --install ]; then
+  npm ci
+fi
