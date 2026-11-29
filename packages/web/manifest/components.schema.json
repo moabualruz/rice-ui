@@ -73,6 +73,42 @@
       },
       "description": "The shared props contract (docs/STANDARD.md). A component offered by both packages declares the same file and props on both entries, or is listed in contract-baseline.json until it is converted."
     },
+    "origin": {
+      "description": "Where a contributed component came from (docs/ORIGIN.md, Contributed components). written: built here from nothing. adapted: the design, interaction or logic follows code at a pinned revision of another repository; the license is the one that source states and is recorded for the owner's license reassessment, not checked against the base library allow-list.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "contributor", "note"],
+          "properties": {
+            "kind": { "const": "written" },
+            "contributor": { "type": "string", "minLength": 3, "description": "the product or ticket the work was done for" },
+            "note": { "type": "string", "minLength": 12 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "contributor", "repository", "revision", "paths", "license", "adapted", "note"],
+          "properties": {
+            "kind": { "const": "adapted" },
+            "contributor": { "type": "string", "minLength": 3, "description": "the product or ticket the work was done for" },
+            "repository": { "type": "string", "pattern": "^https://[A-Za-z0-9.-]+/[A-Za-z0-9._/-]+$" },
+            "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "the full commit of the source that was read" },
+            "paths": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$" } },
+            "license": { "type": "string", "minLength": 2, "description": "the SPDX expression the source files state" },
+            "adapted": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "enum": ["visual design", "interaction", "logic"] },
+              "description": "what follows the source; the code itself is written for the kit stack unless logic is listed"
+            },
+            "note": { "type": "string", "minLength": 12 }
+          }
+        }
+      ]
+    },
     "storyConventions": {
       "type": "object",
       "additionalProperties": false,
@@ -139,6 +175,7 @@
         "stories": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$" } },
         "tests": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$" } },
         "contract": { "$ref": "#/$defs/contract" },
+        "origin": { "$ref": "#/$defs/origin" },
         "storyConventions": { "$ref": "#/$defs/storyConventions" }
       }
     }
