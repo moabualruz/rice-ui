@@ -2,7 +2,7 @@ import type { ButtonProps } from '@moabualruz/rice-ui-core/contracts';
 import { type DOMAttributes, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { Button as AriaButton, Focusable, Pressable } from 'react-aria-components';
 
-import { ariaFromState, Button, buttonStyle } from '../ui/Button';
+import { ariaFromState, Button, buttonStyle, buttonType } from '../ui/Button';
 
 // TriggerButton is internal and not exported from the package. React Aria overlay triggers (DialogTrigger, MenuTrigger,
 // TooltipTrigger, a Popover trigger) need a React Aria pressable: they attach open state, focus return and ARIA through
@@ -20,7 +20,8 @@ export function TriggerButton({
   isPending,
   onFocus,
   onBlur,
-  type = 'button',
+  type,
+  title,
   autoFocus,
   id,
   'aria-label': ariaLabel,
@@ -31,12 +32,14 @@ export function TriggerButton({
   'aria-describedby': describedBy,
   'aria-controls': controls,
   testID,
+  ref,
 }: ButtonProps<HTMLButtonElement>) {
   const press = onPress ?? onClick;
   const aria = ariaFromState({ accessibilityState, 'aria-pressed': ariaPressed, 'aria-expanded': ariaExpanded, isPending });
   return (
     <AriaButton
-      type={type}
+      type={buttonType(type, isPending)}
+      ref={ref}
       id={id}
       autoFocus={autoFocus}
       isDisabled={isDisabled ?? disabled}
@@ -51,6 +54,7 @@ export function TriggerButton({
       onFocus={onFocus && (() => onFocus())}
       onBlur={onBlur && (() => onBlur())}
       className={buttonStyle(variant, small, isPending).className ?? ''}
+      render={(props) => <button type="button" {...props} title={title} aria-busy={aria['aria-busy']} />}
     >
       {children}
     </AriaButton>

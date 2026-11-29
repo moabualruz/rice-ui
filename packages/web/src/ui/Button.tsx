@@ -60,6 +60,10 @@ export function buttonStyle(variant: ButtonVariant = 'default', small?: boolean,
   return stylex.props(b.btn, variant === 'primary' && b.primary, variant === 'ghost' && b.ghost, variant === 'danger' && b.danger, small && b.small, isPending && b.pending);
 }
 
+export function buttonType(type: ButtonProps['type'] = 'button', isPending?: boolean) {
+  return isPending ? 'button' : type;
+}
+
 /** ariaFromState maps the native accessibility state a product passes to the ARIA attributes web understands. */
 export function ariaFromState(props: Pick<ButtonProps, 'accessibilityState' | 'aria-pressed' | 'aria-expanded' | 'isPending'>) {
   const state = props.accessibilityState ?? {};
@@ -81,7 +85,7 @@ export function Button({
   isPending,
   onFocus,
   onBlur,
-  type = 'button',
+  type,
   title,
   autoFocus,
   id,
@@ -99,7 +103,7 @@ export function Button({
   return (
     <button
       ref={ref}
-      type={type}
+      type={buttonType(type, isPending)}
       id={id}
       title={title}
       // biome-ignore lint/a11y/noAutofocus: the caller decides, as with a native button

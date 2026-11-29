@@ -102,15 +102,60 @@ test('a pending button is focusable, busy and ignores presses; a button without 
   await user.click(screen.getByRole('button', { name: 'Idle' }));
 });
 
+test.each([Button, TriggerButton])('pending form buttons suppress submission and reset in %p', async (FormButton) => {
+  const user = userEvent.setup();
+  const submit = vi.fn((event: React.SubmitEvent<HTMLFormElement>) => event.preventDefault());
+  const reset = vi.fn();
+  const { rerender } = render(
+    <form onSubmit={submit} onReset={reset}>
+      <FormButton isPending type="submit">
+        Save
+      </FormButton>
+      <FormButton isPending type="reset">
+        Clear
+      </FormButton>
+    </form>,
+  );
+  await user.tab();
+  expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
+  await user.keyboard('{Enter}');
+  await user.click(screen.getByRole('button', { name: 'Clear' }));
+  expect(submit).not.toHaveBeenCalled();
+  expect(reset).not.toHaveBeenCalled();
+
+  rerender(
+    <form onSubmit={submit} onReset={reset}>
+      <FormButton type="submit">Save</FormButton>
+      <FormButton type="reset">Clear</FormButton>
+    </form>,
+  );
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await user.click(screen.getByRole('button', { name: 'Clear' }));
+  expect(submit).toHaveBeenCalledTimes(1);
+  expect(reset).toHaveBeenCalledTimes(1);
+});
+
 test('an overlay renders a Button trigger as the internal React Aria button, which opens it', async () => {
   const user = userEvent.setup();
   const press = vi.fn();
+  const ref = createRef<HTMLButtonElement>();
   render(
-    <Dialog title="Details" trigger={<Button onPress={press}>Open details</Button>}>
+    <Dialog
+      title="Details"
+      trigger={
+        <Button ref={ref} title="Open the details dialog" accessibilityState={{ busy: true }} onPress={press}>
+          Open details
+        </Button>
+      }
+    >
       <p>Body</p>
     </Dialog>,
   );
-  await user.click(screen.getByRole('button', { name: 'Open details' }));
+  const trigger = screen.getByRole('button', { name: 'Open details' });
+  expect(ref.current).toBe(trigger);
+  expect(trigger).toHaveAttribute('title', 'Open the details dialog');
+  expect(trigger).toHaveAttribute('aria-busy', 'true');
+  await user.click(trigger);
   expect(await screen.findByRole('dialog', { name: 'Details' })).toBeInTheDocument();
   expect(press).toHaveBeenCalledTimes(1);
 });
