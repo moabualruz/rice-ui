@@ -9,16 +9,16 @@
   "platforms": {
     "web": {
       "status": "fallback",
-      "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web.",
-      "counterpart": "@moabualruz/rice-ui-web:ActionButton"
+      "reason": "Use Button from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Button"
     },
     "native": {
       "status": "available"
     },
     "tauri": {
       "status": "fallback",
-      "reason": "The web and Tauri equivalent is ActionButton from @moabualruz/rice-ui-web.",
-      "counterpart": "@moabualruz/rice-ui-web:ActionButton"
+      "reason": "Use Button from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Button"
     }
   },
   "base": [

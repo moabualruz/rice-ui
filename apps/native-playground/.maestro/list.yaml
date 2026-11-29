@@ -1,6 +1,6 @@
 appId: com.moabualruz.riceuiplayground
 # The list flow of ticket rice-ui-v1/18. The app must be a build with EXPO_PUBLIC_RICE_SCREEN=list (ListScreen.tsx): one
-# full-screen DataList. It drives sorting, selection with the select-all box, load more by its button, and pull to refresh.
+# full-screen DataTable. It drives sorting, selection with the select-all box, load more by its button, and pull to refresh.
 # Same flow on iOS and Android. The loading, error, partial and search result states are in the catalog flow.
 ---
 - launchApp:

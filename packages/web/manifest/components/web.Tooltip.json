@@ -32,8 +32,8 @@
     },
     "native": {
       "status": "fallback",
-      "reason": "Touch has no hover or focus hint; native offers the long-press Hint, and a screen reader reads the text as the accessibility hint.",
-      "counterpart": "@moabualruz/rice-ui-native:Hint"
+      "reason": "Touch has no hover or focus hint; native offers the long-press Tooltip, and a screen reader reads the text as the accessibility hint.",
+      "counterpart": "@moabualruz/rice-ui-native:Tooltip"
     },
     "tauri": {
       "status": "available",

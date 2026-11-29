@@ -1,4 +1,4 @@
-import { Button, DataList, Dialog, LineChart, listColumnHelper, type ThemeMode, type ThemeName, ThemeProvider, useTheme } from '@moabualruz/rice-ui-native';
+import { Button, columnHelper, DataTable, Dialog, LineChart, type ThemeMode, type ThemeName, ThemeProvider, useTheme } from '@moabualruz/rice-ui-native';
 import { StatusBar } from 'expo-status-bar';
 import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -49,7 +49,7 @@ const runs: Run[] = [
     }),
   ),
 ];
-const h = listColumnHelper<Run>();
+const h = columnHelper<Run>();
 const columns = h.columns([h.accessor('name', { header: 'Name', sortFn: 'text' }), h.accessor('status', { header: 'Status', sortFn: 'text' }), h.accessor('ms', { header: 'ms' })]);
 const THEMES: ThemeName[] = ['observatory', 'atelier', 'terminal'];
 
@@ -75,7 +75,7 @@ function Screen({ mode, onTheme, onMode }: { mode: ThemeMode; onTheme: () => voi
         </View>
         <LineChart accessibilityLabel="Build time fell from 9 to 3 minutes over 5 days" values={[9, 7, 6, 4, 3]} labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} width={340} />
         <View style={{ height: 320 }}>
-          <DataList accessibilityLabel="Pipeline runs" data={runs} columns={columns} getRowId={(r) => r.id} />
+          <DataTable accessibilityLabel="Pipeline runs" data={runs} columns={columns} getRowId={(r) => r.id} />
         </View>
       </ScrollView>
       <Dialog

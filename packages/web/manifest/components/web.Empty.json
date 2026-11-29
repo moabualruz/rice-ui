@@ -11,9 +11,8 @@
       "status": "available"
     },
     "native": {
-      "status": "fallback",
-      "reason": "Use EmptyState from @moabualruz/rice-ui-native.",
-      "counterpart": "@moabualruz/rice-ui-native:EmptyState"
+      "status": "unavailable",
+      "reason": "Use EmptyState from @moabualruz/rice-ui-native; Empty is the older web empty block."
     },
     "tauri": {
       "status": "available",

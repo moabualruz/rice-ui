@@ -1,0 +1,53 @@
+{
+  "name": "AppShell",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "AppShell"
+  ],
+  "summary": "Fills the screen in the theme background and applies the safe area insets the app reads from react-native-safe-area-context.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:AppShell"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is AppShell from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:AppShell"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Not an accessibility element.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/shell/shell.test.tsx",
+      "apps/native-playground/.maestro/navigation.yaml",
+      "docs/shell.md"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/shell/shell.test.tsx"
+  ]
+}

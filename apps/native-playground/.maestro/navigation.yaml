@@ -1,6 +1,6 @@
 appId: com.moabualruz.riceuiplayground
 # The navigation flow of ticket rice-ui-v1/17. The app must be a build with EXPO_PUBLIC_RICE_SCREEN=nav (NavScreen.tsx): a
-# header, three tabs and a search route built with ScreenContainer, useNavigationOptions and SearchScreen. Same flow on iOS
+# header, three tabs and a search route built with AppShell, useNavigationOptions and CommandPalette. Same flow on iOS
 # and Android.
 ---
 - launchApp:

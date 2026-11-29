@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { AccessibilityInfo, findNodeHandle, Pressable, Text, View } from 'react-native';
-import { Sheet } from '../overlays/Sheet.tsx';
+import { Drawer } from '../overlays/Drawer.tsx';
 import { useTheme } from '../theme.tsx';
 import { useAnnounceError } from './announce.ts';
 import { FieldDescription, FieldErrorText, FieldLabel, hintOf } from './Chrome.tsx';
@@ -77,7 +77,7 @@ export function Select({ label, items, selectedKey, onSelectionChange, descripti
       </Pressable>
       <FieldDescription>{description}</FieldDescription>
       <FieldErrorText>{error}</FieldErrorText>
-      <Sheet visible={open} title={label} closeLabel={l.close} onClose={close}>
+      <Drawer visible={open} title={label} closeLabel={l.close} onClose={close}>
         <View role="radiogroup" accessibilityLabel={label} style={{ gap: t.sp1 }} testID="select-options">
           {items.map((item) => {
             const on = item.id === selectedKey;
@@ -114,7 +114,7 @@ export function Select({ label, items, selectedKey, onSelectionChange, descripti
             );
           })}
         </View>
-      </Sheet>
+      </Drawer>
     </View>
   );
 }

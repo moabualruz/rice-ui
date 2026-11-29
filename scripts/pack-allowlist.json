@@ -9,9 +9,13 @@
       "THIRD-PARTY-LICENSES.txt",
       "src/themes.css",
       "src/tokens.stylex.ts",
+      "src/stylex-themes.ts",
+      "design/rice.resolver.json",
+      "design/contrast.json",
       "dist/values.js",
       "dist/native.js",
-      "dist/tones.js"
+      "dist/tones.js",
+      "dist/cli.js"
     ],
     "allowed": [
       "package.json",
@@ -21,15 +25,40 @@
       "THIRD-PARTY-LICENSES.txt",
       "src/themes.css",
       "src/tokens.stylex.ts",
+      "src/stylex-themes.ts",
       "dist/*.js",
       "dist/*.d.ts",
+      "design/base.css",
+      "design/*.json",
+      "design/tokens/*.json",
+      "design/tokens/*/*.json",
       "design/fonts/*.woff2",
       "design/fonts/LICENSE-*.txt"
     ]
   },
   "@moabualruz/rice-ui-core": {
-    "required": ["package.json", "README.md", "LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.txt", "dist/index.js", "dist/index.d.ts"],
-    "allowed": ["package.json", "README.md", "LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.txt", "dist/*.js", "dist/*.d.ts"]
+    "required": [
+      "package.json",
+      "README.md",
+      "LICENSE",
+      "NOTICE",
+      "THIRD-PARTY-LICENSES.txt",
+      "dist/index.js",
+      "dist/index.d.ts",
+      "dist/contractsEntry.js",
+      "dist/contractsEntry.d.ts"
+    ],
+    "allowed": [
+      "package.json",
+      "README.md",
+      "LICENSE",
+      "NOTICE",
+      "THIRD-PARTY-LICENSES.txt",
+      "dist/*.js",
+      "dist/*.d.ts",
+      "dist/contracts/*.contract.js",
+      "dist/contracts/*.contract.d.ts"
+    ]
   },
   "@moabualruz/rice-ui-web": {
     "required": [

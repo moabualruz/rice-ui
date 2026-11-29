@@ -23,7 +23,11 @@
           "description": "available: implemented here. fallback: no component of this name, an alternative exists (see counterpart or reason). unavailable: not offered on this platform."
         },
         "reason": { "type": "string", "minLength": 8 },
-        "counterpart": { "type": "string", "pattern": "^@moabualruz/rice-ui-(web|native):[A-Za-z][A-Za-z0-9]*$", "description": "package:Name of the component to use instead" }
+        "counterpart": {
+          "type": "string",
+          "pattern": "^@moabualruz/rice-ui-(web|native):[A-Za-z][A-Za-z0-9]*$",
+          "description": "package:Name of the same-named component in the other package (one public name per component, docs/STANDARD.md); an alternative with another name is stated in reason with status unavailable"
+        }
       },
       "if": { "properties": { "status": { "enum": ["fallback", "unavailable"] } } },
       "then": { "required": ["reason"], "properties": { "reason": { "type": "string" } } }
@@ -49,6 +53,25 @@
           "properties": { "na": { "type": "string", "minLength": 12, "description": "why the case does not apply to this component" } }
         }
       ]
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "props", "implementation"],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^packages/core/src/contracts/[A-Z][A-Za-z0-9]*\\.contract\\.ts$",
+          "description": "the shared contract file in core, exported through @moabualruz/rice-ui-core/contracts"
+        },
+        "props": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*Props$", "description": "the props type the contract file exports" },
+        "implementation": {
+          "type": "string",
+          "pattern": "^packages/(web|native)/src/[A-Za-z0-9_./-]+\\.tsx$",
+          "description": "this package's renderer file; its exported component takes exactly the contract props type"
+        }
+      },
+      "description": "The shared props contract (docs/STANDARD.md). A component offered by both packages declares the same file and props on both entries, or is listed in contract-baseline.json until it is converted."
     },
     "storyConventions": {
       "type": "object",
@@ -115,6 +138,7 @@
         },
         "stories": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$" } },
         "tests": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$" } },
+        "contract": { "$ref": "#/$defs/contract" },
         "storyConventions": { "$ref": "#/$defs/storyConventions" }
       }
     }

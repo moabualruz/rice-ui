@@ -49,7 +49,7 @@ rows_pass() {
   # first row whose top edge is below the header row (y >= 470 pt), from the hierarchy captured before VoiceOver was on
   first_visible=$(awk -F'\t' '{ split($1, a, /[][,]+/); if (a[3] + 0 >= 470 && $2 ~ /^job-[0-9]+$/) { print $2; exit } }' "$tree")
   first_vo=$(sed -n '11p' "$tsv" | cut -f2)
-  # DataList keeps one margin row on each side of the viewable range exposed so VoiceOver can move on and scroll the
+  # DataTable keeps one margin row on each side of the viewable range exposed so VoiceOver can move on and scroll the
   # list, so the first stop is the first visible row or the single row above it (before the fix it was up to 4 rows above).
   margin_above="job-$(( ${first_visible#job-} - 1 ))"
   if [ "$first_vo" = "$first_visible" ] || [ "$first_vo" = "$margin_above" ]; then ok=0; else ok=1; fi

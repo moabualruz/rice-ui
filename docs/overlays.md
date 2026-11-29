@@ -1,17 +1,17 @@
 # Overlays
 
-Ticket rice-ui-v1/16. Popover, Menu, Tooltip, Drawer, ConfirmDialog, Toast and Notice on the web; Sheet, ActionMenu,
-ConfirmDialog, Toast, Notice and Hint on native. This page is the decision record; the evidence section is filled from
+Ticket rice-ui-v1/16. Popover, Menu, Tooltip, Drawer, ConfirmDialog, Toast and Notice on the web; Drawer, Menu,
+ConfirmDialog, Toast, Notice and Tooltip on native. This page is the decision record; the evidence section is filled from
 the runs named in the ticket.
 
 ## Components
 
 | Web (`@moabualruz/rice-ui-web`) | Native (`@moabualruz/rice-ui-native`) | Notes |
 | --- | --- | --- |
-| `Popover` (non-modal panel) | `Sheet` | The web panel is anchored to its trigger; the native content opens in a bottom sheet. |
-| `Menu` | `ActionMenu` | The web menu is named by its trigger; the native menu is a sheet of 48 point rows. |
-| `Tooltip` | `Hint` | A tooltip needs hover or focus; touch has neither, so `Hint` is the accessibility hint plus a long press bubble. |
-| `Drawer` | `Sheet` | A modal detail panel (inline start or end on the web, bottom on native). |
+| `Popover` (non-modal panel) | `Drawer` | The web panel is anchored to its trigger; the native content opens in a bottom sheet. |
+| `Menu` | `Menu` | The web menu is named by its trigger; the native menu is a sheet of 48 point rows. |
+| `Tooltip` | `Tooltip` | A tooltip needs hover or focus; touch has neither, so `Tooltip` is the accessibility hint plus a long press bubble. |
+| `Drawer` | `Drawer` | A modal detail panel (inline start or end on the web, bottom on native). |
 | `ConfirmDialog` | `ConfirmDialog` | An alertdialog with an impact preview slot, destructive styling and an optional typed confirmation. |
 | `createToastQueue`, `ToastRegion` | `createToastQueue`, `ToastRegion` | One policy, `@moabualruz/rice-ui-core/toast`. |
 | `Notice` | `Notice` | The inline counterpart of a toast. |
@@ -41,8 +41,8 @@ changes. The recorded fallback is `sonner` 2.0.8 (MIT) behind the same two names
 | --- | --- | --- |
 | React Aria Components 1.22.1 `Popover`, `Menu`, `Tooltip`, `Modal`, toast | Apache-2.0 | Web base for every web overlay. |
 | `sonner` 2.0.8 | MIT | Recorded web fallback for the toast module; not installed. |
-| `@gorhom/bottom-sheet` 5.2.14 | MIT | Not adopted: peers `react-native-reanimated` and `react-native-gesture-handler` (native modules and a gesture root). Owned `Sheet` on `Modal`. |
-| `@react-native-menu/menu` 2.0.0 | MIT | Not adopted: a native module drawing the platform menu; the app cannot control the accessibility name, order or tokens, and the last release is 2025-09. Owned `ActionMenu` sheet. |
+| `@gorhom/bottom-sheet` 5.2.14 | MIT | Not adopted: peers `react-native-reanimated` and `react-native-gesture-handler` (native modules and a gesture root). Owned `Drawer` on `Modal`. |
+| `@react-native-menu/menu` 2.0.0 | MIT | Not adopted: a native module drawing the platform menu; the app cannot control the accessibility name, order or tokens, and the last release is 2025-09. Owned `Menu` sheet. |
 | `sonner-native` 0.27.0 | MIT | Not adopted: peers reanimated, gesture-handler, safe-area-context, screens, svg and worklets (six native modules). Owned toast on the shared store and core `Animated`. |
 | `react-native-reanimated` 4.5.1 (Expo SDK 57 version) | MIT | Not adopted for the toast: needs the worklets runtime for an opacity and translate animation that the native driver of core `Animated` already does. |
 

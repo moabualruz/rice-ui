@@ -32,8 +32,8 @@
     },
     "native": {
       "status": "fallback",
-      "reason": "Native shows the commands in an ActionMenu sheet.",
-      "counterpart": "@moabualruz/rice-ui-native:ActionMenu"
+      "reason": "Native shows the commands in an Menu sheet.",
+      "counterpart": "@moabualruz/rice-ui-native:Menu"
     },
     "tauri": {
       "status": "available",

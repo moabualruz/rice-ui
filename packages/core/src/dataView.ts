@@ -1,6 +1,6 @@
 // The state of a data view (ticket rice-ui-v1/18), headless and platform free: what a person chose on a table or a list
 // (filters, sort, columns, density), how it is saved and restored, how a selection and a page range are described, and how
-// a count is shown. The web DataTable and the native DataList both read this, so a saved view means the same thing on
+// a count is shown. The web DataTable and the native DataTable both read this, so a saved view means the same thing on
 // every client (carrier for CB-13), and the rule of doc 50 holds everywhere: zero is shown only for an observed zero, and
 // an unavailable source shows as unknown.
 //

@@ -3,8 +3,8 @@
 # What is captured is the element VoiceOver proposes as current (label and frame), see ios-voiceover.sh; role and hint
 # wording are not, and the iOS escape gesture (a two finger Z) cannot be synthesized, so closing by gesture is covered by
 # the unit test of onAccessibilityEscape and the Maestro flow, not here.
-#   S8  Sheet: VoiceOver reaches the sheet heading, content and Close and never the page behind it.
-#   S9  ActionMenu: every command and the section title is a stop; the page behind is not reached.
+#   S8  Drawer: VoiceOver reaches the sheet heading, content and Close and never the page behind it.
+#   S9  Menu: every command and the section title is a stop; the page behind is not reached.
 #   S11 ConfirmDialog: the title, the preview, Cancel and Confirm are stops; the page behind is not reached.
 #   IOS_UDID  required     OUT_DIR  default docs/prototype-evidence/overlays
 set -euo pipefail
@@ -19,7 +19,7 @@ check() { if [ "$2" = 0 ]; then echo "PASS	$1"; else echo "FAIL	$1"; fails=$((fa
 names() { cut -f2 "$1" | paste -sd'|' - | sed 's/|/ | /g'; }
 behind='^(Rice UI native catalog|Theme: .*|Mode: .*|case default|Open filters|Delete generation|Last action: .*|Generation 42 exists)$'
 
-"$vo" overlay Sheet "Open filters" 6 "$OUT_DIR/ios-s8-sheet.tsv"
+"$vo" overlay Drawer "Open filters" 6 "$OUT_DIR/ios-s8-sheet.tsv"
 echo "S8: $(names "$OUT_DIR/ios-s8-sheet.tsv")"
 for want in "Filters" "Show only runs that failed in the last 24 hours." "Close"; do
   cut -f2 "$OUT_DIR/ios-s8-sheet.tsv" | grep -q -F -x "$want" && r=0 || r=1
@@ -28,7 +28,7 @@ done
 if cut -f2 "$OUT_DIR/ios-s8-sheet.tsv" | grep -q -E "$behind"; then r=1; else r=0; fi
 check "the page behind the sheet is not reached while it is open" "$r"
 
-"$vo" overlay ActionMenu "Run actions" 8 "$OUT_DIR/ios-s9-menu.tsv"
+"$vo" overlay Menu "Run actions" 8 "$OUT_DIR/ios-s9-menu.tsv"
 echo "S9: $(names "$OUT_DIR/ios-s9-menu.tsv")"
 for want in "Open run" "Copy link" "Danger zone" "Delete run" "Close"; do
   cut -f2 "$OUT_DIR/ios-s9-menu.tsv" | grep -q -F -x "$want" && r=0 || r=1

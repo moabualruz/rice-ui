@@ -281,9 +281,11 @@ if (!flags.has('--skip-lint')) {
     const lint = run('npx', ['--yes', 'publint@0.3.25', tarball, '--strict']);
     info.publint = { exit: lint.status, output: `${lint.stdout}${lint.stderr}`.trim().split('\n').slice(-8).join('\n') };
     if (lint.status !== 0) fail(`${info.name}: publint 0.3.25 reported problems:\n${info.publint.output}`);
+    // ./stylex-themes is StyleX source a consumer's bundler compiles (bundler resolution, extensionless import of
+    // ./tokens.stylex); node16 resolution does not apply to it.
     // All four packages are ESM only and are consumed by bundlers (Vite, Metro, Storybook), never by Node's CommonJS
     // resolver, hence the esm-only profile. Non-code entry points (CSS, fonts, JSON) have no types to check.
-    const assets = { tokens: ['./themes.css', './fonts/*'], web: ['./stylex.css', './components.json'] }[info.name.split('-').pop()];
+    const assets = { tokens: ['./themes.css', './fonts/*', './design/*', './stylex-themes'], web: ['./stylex.css', './components.json'] }[info.name.split('-').pop()];
     const attwArgs = ['--yes', '@arethetypeswrong/cli@0.18.5', tarball, '--format', 'ascii', '--profile', 'esm-only'];
     if (assets) attwArgs.push('--exclude-entrypoints', ...assets);
     const attw = run('npx', attwArgs);

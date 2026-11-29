@@ -33,7 +33,7 @@
           { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "LogViewer", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
-          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
           { "component": "LogViewer", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
         ]
       }
@@ -84,7 +84,7 @@
           { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "ImpactPreview", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "MetricTile", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
-          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
           { "component": "ImpactPreview", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
         ]
       }
@@ -166,7 +166,7 @@
           { "component": "RedactedValue", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "DownloadAction", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
-          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
           { "component": "RedactedValue", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
           { "component": "DownloadAction", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
           { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
@@ -202,7 +202,7 @@
           { "component": "SavedViewMenu", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "Toast", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
-          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
           { "component": "Toast", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
         ]
       }
@@ -217,7 +217,7 @@
         "carriers": [
           { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
-          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
           { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
         ]
       }
@@ -248,7 +248,7 @@
           { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "Form", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "ErrorState", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
-          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
           { "component": "ConfigForm", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
           { "component": "ErrorState", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
         ]
@@ -282,7 +282,7 @@
           { "component": "Diff", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "Diff", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
-          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
         ]
       }
     },
@@ -408,7 +408,7 @@
           { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "ConfigForm", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
           { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
-          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
         ]
       }
     },
@@ -425,7 +425,7 @@
           { "component": "DataTable", "package": "@moabualruz/rice-ui-web", "platforms": ["web", "tauri"] },
           { "component": "ConfirmDialog", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
           { "component": "StatusMatrix", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] },
-          { "component": "DataList", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
+          { "component": "DataTable", "package": "@moabualruz/rice-ui-native", "platforms": ["native"] }
         ]
       }
     }

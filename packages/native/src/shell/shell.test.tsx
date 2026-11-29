@@ -3,8 +3,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { ThemeProvider, useTheme } from '../theme';
-import { navigationOptions, ScreenContainer, useNavigationOptions } from './navigation';
-import { SearchScreen } from './SearchScreen';
+import { CommandPalette } from './CommandPalette';
+import { AppShell, navigationOptions, useNavigationOptions } from './navigation';
 
 function Probe() {
   const t = useTheme();
@@ -39,32 +39,32 @@ describe('navigation options', () => {
   });
 });
 
-describe('ScreenContainer', () => {
+describe('AppShell', () => {
   const flat = (style: unknown): Record<string, unknown> => (Array.isArray(style) ? Object.assign({}, ...style.map(flat)) : ((style as Record<string, unknown>) ?? {}));
 
   test('it applies the safe area insets, leaves the top to a router header when asked, and defaults to none', async () => {
     const { rerender } = await render(
-      <ScreenContainer insets={{ top: 47, bottom: 34, left: 0, right: 0 }}>
+      <AppShell insets={{ top: 47, bottom: 34, left: 0, right: 0 }}>
         <Text>x</Text>
-      </ScreenContainer>,
+      </AppShell>,
     );
     expect(flat(screen.getByTestId('screen').props.style)).toMatchObject({ paddingTop: 47, paddingBottom: 34, flex: 1 });
     await rerender(
-      <ScreenContainer insets={{ top: 47, bottom: 34 }} withTopInset={false} testID="s2">
+      <AppShell insets={{ top: 47, bottom: 34 }} withTopInset={false} testID="s2">
         <Text>x</Text>
-      </ScreenContainer>,
+      </AppShell>,
     );
     expect(flat(screen.getByTestId('s2').props.style)).toMatchObject({ paddingTop: 0, paddingBottom: 34 });
     await rerender(
-      <ScreenContainer>
+      <AppShell>
         <Text>x</Text>
-      </ScreenContainer>,
+      </AppShell>,
     );
     expect(flat(screen.getByTestId('screen').props.style)).toMatchObject({ paddingTop: 0, paddingBottom: 0 });
   });
 });
 
-describe('SearchScreen', () => {
+describe('CommandPalette', () => {
   const sections: PaletteSection[] = [
     {
       id: 'go',
@@ -79,7 +79,7 @@ describe('SearchScreen', () => {
 
   test('with no query it lists recent first and the sections; typing filters and says how many; choosing a row calls onSelect', async () => {
     const onSelect = jest.fn();
-    await render(<SearchScreen sections={sections} recent={[{ id: 'i1', label: 'Fix the build', section: 'items', description: 'Issue in repo-a' }]} onSelect={onSelect} />);
+    await render(<CommandPalette sections={sections} recent={[{ id: 'i1', label: 'Fix the build', section: 'items', description: 'Issue in repo-a' }]} onSelect={onSelect} />);
     expect(screen.getByRole('header', { name: 'Recent' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Fix the build, Issue in repo-a' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Go to' })).toBeOnTheScreen();
@@ -91,7 +91,7 @@ describe('SearchScreen', () => {
   });
 
   test('a query with no match says so', async () => {
-    await render(<SearchScreen sections={sections} onSelect={() => {}} labels={{ empty: 'Keine Treffer' }} />);
+    await render(<CommandPalette sections={sections} onSelect={() => {}} labels={{ empty: 'Keine Treffer' }} />);
     await fireEvent.changeText(screen.getByLabelText('Command palette'), 'zzzz');
     expect(screen.getByText('Keine Treffer')).toBeOnTheScreen();
   });
@@ -102,7 +102,7 @@ describe('SearchScreen', () => {
       if (q === 'boom') throw new Error('offline');
       return [{ id: 'items', title: 'Items', items: [{ id: `i-${q}`, label: `Item about ${q}`, section: 'items' }] }];
     });
-    await render(<SearchScreen sections={sections} search={search} debounceMs={50} onSelect={() => {}} />);
+    await render(<CommandPalette sections={sections} search={search} debounceMs={50} onSelect={() => {}} />);
     await fireEvent.changeText(screen.getByLabelText('Command palette'), 'fron');
     expect(screen.getByText('Searching')).toBeOnTheScreen();
     await act(async () => {

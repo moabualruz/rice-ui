@@ -14,22 +14,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ActionMenu$"
+    element: "^Menu$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ActionMenu$"
+- tapOn: "^Menu$"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ActionMenu"
+- assertVisible: "Component: Menu"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -38,7 +38,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Run actions.*"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -46,7 +46,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Last action: none.*"
-- takeScreenshot: all-observatory-dark-ActionMenu-default
+- takeScreenshot: all-observatory-dark-Menu-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -526,22 +526,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^DataList$"
+    element: "^DataTable$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^DataList$"
+- tapOn: "^DataTable$"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -550,7 +550,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -559,7 +559,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*build.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -567,24 +567,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*deploy.*"
-- takeScreenshot: key-observatory-DataList
+- takeScreenshot: key-observatory-DataTable
 - scrollUntilVisible:
     element: "case sorted"
     direction: UP
     timeout: 20000
 - tapOn: "case sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: sorted"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -593,7 +593,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -602,7 +602,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*MS.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -610,24 +610,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*test.*"
-- takeScreenshot: all-observatory-dark-DataList-sorted
+- takeScreenshot: all-observatory-dark-DataTable-sorted
 - scrollUntilVisible:
     element: "case empty"
     direction: UP
     timeout: 20000
 - tapOn: "case empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: empty"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -635,24 +635,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*No runs yet.*"
-- takeScreenshot: all-observatory-dark-DataList-empty
+- takeScreenshot: all-observatory-dark-DataTable-empty
 - scrollUntilVisible:
     element: "case selectable"
     direction: UP
     timeout: 20000
 - tapOn: "case selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: selectable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -661,7 +661,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*None selected.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -670,7 +670,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -679,7 +679,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Select all.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -687,24 +687,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Select build.*"
-- takeScreenshot: all-observatory-dark-DataList-selectable
+- takeScreenshot: all-observatory-dark-DataTable-selectable
 - scrollUntilVisible:
     element: "case paged"
     direction: UP
     timeout: 20000
 - tapOn: "case paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: paged"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -713,7 +713,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 3 of 9.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -721,24 +721,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
-- takeScreenshot: all-observatory-dark-DataList-paged
+- takeScreenshot: all-observatory-dark-DataTable-paged
 - scrollUntilVisible:
     element: "case refreshable"
     direction: UP
     timeout: 20000
 - tapOn: "case refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: refreshable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -747,7 +747,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Refreshed 0 times.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -755,24 +755,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*build.*"
-- takeScreenshot: all-observatory-dark-DataList-refreshable
+- takeScreenshot: all-observatory-dark-DataTable-refreshable
 - scrollUntilVisible:
     element: "case loading"
     direction: UP
     timeout: 20000
 - tapOn: "case loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: loading"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -780,24 +780,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Loading.*"
-- takeScreenshot: all-observatory-dark-DataList-loading
+- takeScreenshot: all-observatory-dark-DataTable-loading
 - scrollUntilVisible:
     element: "case failed"
     direction: UP
     timeout: 20000
 - tapOn: "case failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: failed"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -806,7 +806,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*The index did not answer\\..*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -815,7 +815,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Code: index-offline.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -823,7 +823,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Request id: req-7f3a.*"
-- takeScreenshot: all-observatory-dark-DataList-failed
+- takeScreenshot: all-observatory-dark-DataTable-failed
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -1140,22 +1140,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Hint$"
+    element: "^Tooltip$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Hint$"
+- tapOn: "^Tooltip$"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Hint"
+- assertVisible: "Component: Tooltip"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -1163,7 +1163,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Retry.*"
-- takeScreenshot: all-observatory-dark-Hint-default
+- takeScreenshot: all-observatory-dark-Tooltip-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -1584,22 +1584,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^PagedList$"
+    element: "^VirtualList$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^PagedList$"
+- tapOn: "^VirtualList$"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: PagedList"
+- assertVisible: "Component: VirtualList"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -1608,7 +1608,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 2 of 9.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -1617,7 +1617,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -1625,7 +1625,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Load more.*"
-- takeScreenshot: all-observatory-dark-PagedList-default
+- takeScreenshot: all-observatory-dark-VirtualList-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -1792,22 +1792,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ScreenContainer$"
+    element: "^AppShell$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ScreenContainer$"
+- tapOn: "^AppShell$"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Component: AppShell"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -1815,7 +1815,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Content inside the safe area.*"
-- takeScreenshot: all-observatory-dark-ScreenContainer-default
+- takeScreenshot: all-observatory-dark-AppShell-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -1911,22 +1911,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^SearchScreen$"
+    element: "^CommandPalette$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^SearchScreen$"
+- tapOn: "^CommandPalette$"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: SearchScreen"
+- assertVisible: "Component: CommandPalette"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -1935,7 +1935,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Recent.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -1944,7 +1944,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Fix the flaky build.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -1952,7 +1952,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Go to.*"
-- takeScreenshot: all-observatory-dark-SearchScreen-default
+- takeScreenshot: all-observatory-dark-CommandPalette-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -2066,22 +2066,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Sheet$"
+    element: "^Drawer$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Sheet$"
+- tapOn: "^Drawer$"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Sheet"
+- assertVisible: "Component: Drawer"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -2089,7 +2089,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Open filters.*"
-- takeScreenshot: all-observatory-dark-Sheet-default
+- takeScreenshot: all-observatory-dark-Drawer-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -2470,6 +2470,53 @@ appId: com.moabualruz.riceuiplayground
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
+- scrollUntilVisible:
+    element: "^I18nProvider$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^I18nProvider$"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: I18nProvider"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة التالية.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة التالية.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة السابقة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة السابقة.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*التنقل بين الصفحات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*التنقل بين الصفحات.*"
+- takeScreenshot: all-observatory-dark-I18nProvider-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: observatory"
 - assertVisible: "Mode: light"
@@ -2478,22 +2525,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ActionMenu$"
+    element: "^Menu$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ActionMenu$"
+- tapOn: "^Menu$"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ActionMenu"
+- assertVisible: "Component: Menu"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -2502,7 +2549,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Run actions.*"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -2510,7 +2557,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Last action: none.*"
-- takeScreenshot: all-observatory-light-ActionMenu-default
+- takeScreenshot: all-observatory-light-Menu-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -2990,22 +3037,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^DataList$"
+    element: "^DataTable$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^DataList$"
+- tapOn: "^DataTable$"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3014,7 +3061,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3023,7 +3070,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*build.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3031,24 +3078,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*deploy.*"
-- takeScreenshot: all-observatory-light-DataList-default
+- takeScreenshot: all-observatory-light-DataTable-default
 - scrollUntilVisible:
     element: "case sorted"
     direction: UP
     timeout: 20000
 - tapOn: "case sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: sorted"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3057,7 +3104,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3066,7 +3113,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*MS.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3074,24 +3121,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*test.*"
-- takeScreenshot: all-observatory-light-DataList-sorted
+- takeScreenshot: all-observatory-light-DataTable-sorted
 - scrollUntilVisible:
     element: "case empty"
     direction: UP
     timeout: 20000
 - tapOn: "case empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: empty"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3099,24 +3146,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*No runs yet.*"
-- takeScreenshot: all-observatory-light-DataList-empty
+- takeScreenshot: all-observatory-light-DataTable-empty
 - scrollUntilVisible:
     element: "case selectable"
     direction: UP
     timeout: 20000
 - tapOn: "case selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: selectable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3125,7 +3172,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*None selected.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3134,7 +3181,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3143,7 +3190,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Select all.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3151,24 +3198,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Select build.*"
-- takeScreenshot: all-observatory-light-DataList-selectable
+- takeScreenshot: all-observatory-light-DataTable-selectable
 - scrollUntilVisible:
     element: "case paged"
     direction: UP
     timeout: 20000
 - tapOn: "case paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: paged"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3177,7 +3224,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 3 of 9.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3185,24 +3232,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
-- takeScreenshot: all-observatory-light-DataList-paged
+- takeScreenshot: all-observatory-light-DataTable-paged
 - scrollUntilVisible:
     element: "case refreshable"
     direction: UP
     timeout: 20000
 - tapOn: "case refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: refreshable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3211,7 +3258,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Refreshed 0 times.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3219,24 +3266,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*build.*"
-- takeScreenshot: all-observatory-light-DataList-refreshable
+- takeScreenshot: all-observatory-light-DataTable-refreshable
 - scrollUntilVisible:
     element: "case loading"
     direction: UP
     timeout: 20000
 - tapOn: "case loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: loading"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3244,24 +3291,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Loading.*"
-- takeScreenshot: all-observatory-light-DataList-loading
+- takeScreenshot: all-observatory-light-DataTable-loading
 - scrollUntilVisible:
     element: "case failed"
     direction: UP
     timeout: 20000
 - tapOn: "case failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: failed"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3270,7 +3317,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*The index did not answer\\..*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3279,7 +3326,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Code: index-offline.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3287,7 +3334,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Request id: req-7f3a.*"
-- takeScreenshot: all-observatory-light-DataList-failed
+- takeScreenshot: all-observatory-light-DataTable-failed
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -3604,22 +3651,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Hint$"
+    element: "^Tooltip$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Hint$"
+- tapOn: "^Tooltip$"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Hint"
+- assertVisible: "Component: Tooltip"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -3627,7 +3674,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Retry.*"
-- takeScreenshot: all-observatory-light-Hint-default
+- takeScreenshot: all-observatory-light-Tooltip-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -4048,22 +4095,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^PagedList$"
+    element: "^VirtualList$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^PagedList$"
+- tapOn: "^VirtualList$"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: PagedList"
+- assertVisible: "Component: VirtualList"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -4072,7 +4119,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 2 of 9.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -4081,7 +4128,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -4089,7 +4136,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Load more.*"
-- takeScreenshot: all-observatory-light-PagedList-default
+- takeScreenshot: all-observatory-light-VirtualList-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -4256,22 +4303,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ScreenContainer$"
+    element: "^AppShell$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ScreenContainer$"
+- tapOn: "^AppShell$"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Component: AppShell"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -4279,7 +4326,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Content inside the safe area.*"
-- takeScreenshot: all-observatory-light-ScreenContainer-default
+- takeScreenshot: all-observatory-light-AppShell-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -4375,22 +4422,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^SearchScreen$"
+    element: "^CommandPalette$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^SearchScreen$"
+- tapOn: "^CommandPalette$"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: SearchScreen"
+- assertVisible: "Component: CommandPalette"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -4399,7 +4446,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Recent.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -4408,7 +4455,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Fix the flaky build.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -4416,7 +4463,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Go to.*"
-- takeScreenshot: all-observatory-light-SearchScreen-default
+- takeScreenshot: all-observatory-light-CommandPalette-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -4530,22 +4577,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Sheet$"
+    element: "^Drawer$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Sheet$"
+- tapOn: "^Drawer$"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Sheet"
+- assertVisible: "Component: Drawer"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -4553,7 +4600,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Open filters.*"
-- takeScreenshot: all-observatory-light-Sheet-default
+- takeScreenshot: all-observatory-light-Drawer-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -4934,6 +4981,53 @@ appId: com.moabualruz.riceuiplayground
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
+- scrollUntilVisible:
+    element: "^I18nProvider$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^I18nProvider$"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: I18nProvider"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة التالية.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة التالية.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة السابقة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة السابقة.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*التنقل بين الصفحات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*التنقل بين الصفحات.*"
+- takeScreenshot: all-observatory-light-I18nProvider-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
 - tapOn: "Theme: .*"
 - assertVisible: "Theme: atelier"
 - assertVisible: "Mode: light"
@@ -4942,22 +5036,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ActionMenu$"
+    element: "^Menu$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ActionMenu$"
+- tapOn: "^Menu$"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ActionMenu"
+- assertVisible: "Component: Menu"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -4966,7 +5060,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Run actions.*"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -4974,7 +5068,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Last action: none.*"
-- takeScreenshot: all-atelier-light-ActionMenu-default
+- takeScreenshot: all-atelier-light-Menu-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -5454,22 +5548,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^DataList$"
+    element: "^DataTable$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^DataList$"
+- tapOn: "^DataTable$"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5478,7 +5572,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5487,7 +5581,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*build.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5495,24 +5589,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*deploy.*"
-- takeScreenshot: all-atelier-light-DataList-default
+- takeScreenshot: all-atelier-light-DataTable-default
 - scrollUntilVisible:
     element: "case sorted"
     direction: UP
     timeout: 20000
 - tapOn: "case sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: sorted"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5521,7 +5615,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5530,7 +5624,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*MS.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5538,24 +5632,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*test.*"
-- takeScreenshot: all-atelier-light-DataList-sorted
+- takeScreenshot: all-atelier-light-DataTable-sorted
 - scrollUntilVisible:
     element: "case empty"
     direction: UP
     timeout: 20000
 - tapOn: "case empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: empty"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5563,24 +5657,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*No runs yet.*"
-- takeScreenshot: all-atelier-light-DataList-empty
+- takeScreenshot: all-atelier-light-DataTable-empty
 - scrollUntilVisible:
     element: "case selectable"
     direction: UP
     timeout: 20000
 - tapOn: "case selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: selectable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5589,7 +5683,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*None selected.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5598,7 +5692,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5607,7 +5701,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Select all.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5615,24 +5709,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Select build.*"
-- takeScreenshot: all-atelier-light-DataList-selectable
+- takeScreenshot: all-atelier-light-DataTable-selectable
 - scrollUntilVisible:
     element: "case paged"
     direction: UP
     timeout: 20000
 - tapOn: "case paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: paged"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5641,7 +5735,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 3 of 9.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5649,24 +5743,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
-- takeScreenshot: all-atelier-light-DataList-paged
+- takeScreenshot: all-atelier-light-DataTable-paged
 - scrollUntilVisible:
     element: "case refreshable"
     direction: UP
     timeout: 20000
 - tapOn: "case refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: refreshable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5675,7 +5769,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Refreshed 0 times.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5683,24 +5777,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*build.*"
-- takeScreenshot: all-atelier-light-DataList-refreshable
+- takeScreenshot: all-atelier-light-DataTable-refreshable
 - scrollUntilVisible:
     element: "case loading"
     direction: UP
     timeout: 20000
 - tapOn: "case loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: loading"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5708,24 +5802,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Loading.*"
-- takeScreenshot: all-atelier-light-DataList-loading
+- takeScreenshot: all-atelier-light-DataTable-loading
 - scrollUntilVisible:
     element: "case failed"
     direction: UP
     timeout: 20000
 - tapOn: "case failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: failed"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5734,7 +5828,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*The index did not answer\\..*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5743,7 +5837,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Code: index-offline.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -5751,7 +5845,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Request id: req-7f3a.*"
-- takeScreenshot: all-atelier-light-DataList-failed
+- takeScreenshot: all-atelier-light-DataTable-failed
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -6068,22 +6162,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Hint$"
+    element: "^Tooltip$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Hint$"
+- tapOn: "^Tooltip$"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Hint"
+- assertVisible: "Component: Tooltip"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -6091,7 +6185,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Retry.*"
-- takeScreenshot: all-atelier-light-Hint-default
+- takeScreenshot: all-atelier-light-Tooltip-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -6512,22 +6606,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^PagedList$"
+    element: "^VirtualList$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^PagedList$"
+- tapOn: "^VirtualList$"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: PagedList"
+- assertVisible: "Component: VirtualList"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -6536,7 +6630,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 2 of 9.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -6545,7 +6639,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -6553,7 +6647,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Load more.*"
-- takeScreenshot: all-atelier-light-PagedList-default
+- takeScreenshot: all-atelier-light-VirtualList-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -6720,22 +6814,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ScreenContainer$"
+    element: "^AppShell$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ScreenContainer$"
+- tapOn: "^AppShell$"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Component: AppShell"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -6743,7 +6837,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Content inside the safe area.*"
-- takeScreenshot: all-atelier-light-ScreenContainer-default
+- takeScreenshot: all-atelier-light-AppShell-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -6839,22 +6933,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^SearchScreen$"
+    element: "^CommandPalette$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^SearchScreen$"
+- tapOn: "^CommandPalette$"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: SearchScreen"
+- assertVisible: "Component: CommandPalette"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -6863,7 +6957,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Recent.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -6872,7 +6966,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Fix the flaky build.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -6880,7 +6974,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Go to.*"
-- takeScreenshot: all-atelier-light-SearchScreen-default
+- takeScreenshot: all-atelier-light-CommandPalette-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -6994,22 +7088,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Sheet$"
+    element: "^Drawer$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Sheet$"
+- tapOn: "^Drawer$"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Sheet"
+- assertVisible: "Component: Drawer"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -7017,7 +7111,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Open filters.*"
-- takeScreenshot: all-atelier-light-Sheet-default
+- takeScreenshot: all-atelier-light-Drawer-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -7398,6 +7492,53 @@ appId: com.moabualruz.riceuiplayground
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
+- scrollUntilVisible:
+    element: "^I18nProvider$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^I18nProvider$"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: I18nProvider"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة التالية.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة التالية.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة السابقة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة السابقة.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*التنقل بين الصفحات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*التنقل بين الصفحات.*"
+- takeScreenshot: all-atelier-light-I18nProvider-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: atelier"
 - assertVisible: "Mode: dark"
@@ -7406,22 +7547,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ActionMenu$"
+    element: "^Menu$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ActionMenu$"
+- tapOn: "^Menu$"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ActionMenu"
+- assertVisible: "Component: Menu"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -7430,7 +7571,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Run actions.*"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -7438,7 +7579,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Last action: none.*"
-- takeScreenshot: all-atelier-dark-ActionMenu-default
+- takeScreenshot: all-atelier-dark-Menu-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -7918,22 +8059,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^DataList$"
+    element: "^DataTable$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^DataList$"
+- tapOn: "^DataTable$"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -7942,7 +8083,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -7951,7 +8092,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*build.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -7959,24 +8100,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*deploy.*"
-- takeScreenshot: key-atelier-DataList
+- takeScreenshot: key-atelier-DataTable
 - scrollUntilVisible:
     element: "case sorted"
     direction: UP
     timeout: 20000
 - tapOn: "case sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: sorted"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -7985,7 +8126,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -7994,7 +8135,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*MS.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8002,24 +8143,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*test.*"
-- takeScreenshot: all-atelier-dark-DataList-sorted
+- takeScreenshot: all-atelier-dark-DataTable-sorted
 - scrollUntilVisible:
     element: "case empty"
     direction: UP
     timeout: 20000
 - tapOn: "case empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: empty"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8027,24 +8168,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*No runs yet.*"
-- takeScreenshot: all-atelier-dark-DataList-empty
+- takeScreenshot: all-atelier-dark-DataTable-empty
 - scrollUntilVisible:
     element: "case selectable"
     direction: UP
     timeout: 20000
 - tapOn: "case selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: selectable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8053,7 +8194,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*None selected.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8062,7 +8203,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8071,7 +8212,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Select all.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8079,24 +8220,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Select build.*"
-- takeScreenshot: all-atelier-dark-DataList-selectable
+- takeScreenshot: all-atelier-dark-DataTable-selectable
 - scrollUntilVisible:
     element: "case paged"
     direction: UP
     timeout: 20000
 - tapOn: "case paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: paged"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8105,7 +8246,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 3 of 9.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8113,24 +8254,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
-- takeScreenshot: all-atelier-dark-DataList-paged
+- takeScreenshot: all-atelier-dark-DataTable-paged
 - scrollUntilVisible:
     element: "case refreshable"
     direction: UP
     timeout: 20000
 - tapOn: "case refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: refreshable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8139,7 +8280,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Refreshed 0 times.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8147,24 +8288,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*build.*"
-- takeScreenshot: all-atelier-dark-DataList-refreshable
+- takeScreenshot: all-atelier-dark-DataTable-refreshable
 - scrollUntilVisible:
     element: "case loading"
     direction: UP
     timeout: 20000
 - tapOn: "case loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: loading"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8172,24 +8313,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Loading.*"
-- takeScreenshot: all-atelier-dark-DataList-loading
+- takeScreenshot: all-atelier-dark-DataTable-loading
 - scrollUntilVisible:
     element: "case failed"
     direction: UP
     timeout: 20000
 - tapOn: "case failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: failed"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8198,7 +8339,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*The index did not answer\\..*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8207,7 +8348,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Code: index-offline.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8215,7 +8356,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Request id: req-7f3a.*"
-- takeScreenshot: all-atelier-dark-DataList-failed
+- takeScreenshot: all-atelier-dark-DataTable-failed
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -8532,22 +8673,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Hint$"
+    element: "^Tooltip$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Hint$"
+- tapOn: "^Tooltip$"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Hint"
+- assertVisible: "Component: Tooltip"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -8555,7 +8696,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Retry.*"
-- takeScreenshot: all-atelier-dark-Hint-default
+- takeScreenshot: all-atelier-dark-Tooltip-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -8976,22 +9117,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^PagedList$"
+    element: "^VirtualList$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^PagedList$"
+- tapOn: "^VirtualList$"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: PagedList"
+- assertVisible: "Component: VirtualList"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -9000,7 +9141,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 2 of 9.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -9009,7 +9150,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -9017,7 +9158,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Load more.*"
-- takeScreenshot: all-atelier-dark-PagedList-default
+- takeScreenshot: all-atelier-dark-VirtualList-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -9184,22 +9325,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ScreenContainer$"
+    element: "^AppShell$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ScreenContainer$"
+- tapOn: "^AppShell$"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Component: AppShell"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -9207,7 +9348,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Content inside the safe area.*"
-- takeScreenshot: all-atelier-dark-ScreenContainer-default
+- takeScreenshot: all-atelier-dark-AppShell-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -9303,22 +9444,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^SearchScreen$"
+    element: "^CommandPalette$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^SearchScreen$"
+- tapOn: "^CommandPalette$"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: SearchScreen"
+- assertVisible: "Component: CommandPalette"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -9327,7 +9468,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Recent.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -9336,7 +9477,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Fix the flaky build.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -9344,7 +9485,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Go to.*"
-- takeScreenshot: all-atelier-dark-SearchScreen-default
+- takeScreenshot: all-atelier-dark-CommandPalette-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -9458,22 +9599,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Sheet$"
+    element: "^Drawer$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Sheet$"
+- tapOn: "^Drawer$"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Sheet"
+- assertVisible: "Component: Drawer"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -9481,7 +9622,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Open filters.*"
-- takeScreenshot: all-atelier-dark-Sheet-default
+- takeScreenshot: all-atelier-dark-Drawer-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -9862,6 +10003,53 @@ appId: com.moabualruz.riceuiplayground
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
+- scrollUntilVisible:
+    element: "^I18nProvider$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^I18nProvider$"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: I18nProvider"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة التالية.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة التالية.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة السابقة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة السابقة.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*التنقل بين الصفحات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*التنقل بين الصفحات.*"
+- takeScreenshot: all-atelier-dark-I18nProvider-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
 - tapOn: "Theme: .*"
 - assertVisible: "Theme: terminal"
 - assertVisible: "Mode: dark"
@@ -9870,22 +10058,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ActionMenu$"
+    element: "^Menu$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ActionMenu$"
+- tapOn: "^Menu$"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ActionMenu"
+- assertVisible: "Component: Menu"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -9894,7 +10082,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Run actions.*"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -9902,7 +10090,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Last action: none.*"
-- takeScreenshot: all-terminal-dark-ActionMenu-default
+- takeScreenshot: all-terminal-dark-Menu-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -10382,22 +10570,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^DataList$"
+    element: "^DataTable$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^DataList$"
+- tapOn: "^DataTable$"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10406,7 +10594,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10415,7 +10603,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*build.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10423,24 +10611,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*deploy.*"
-- takeScreenshot: key-terminal-DataList
+- takeScreenshot: key-terminal-DataTable
 - scrollUntilVisible:
     element: "case sorted"
     direction: UP
     timeout: 20000
 - tapOn: "case sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: sorted"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10449,7 +10637,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10458,7 +10646,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*MS.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10466,24 +10654,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*test.*"
-- takeScreenshot: all-terminal-dark-DataList-sorted
+- takeScreenshot: all-terminal-dark-DataTable-sorted
 - scrollUntilVisible:
     element: "case empty"
     direction: UP
     timeout: 20000
 - tapOn: "case empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: empty"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10491,24 +10679,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*No runs yet.*"
-- takeScreenshot: all-terminal-dark-DataList-empty
+- takeScreenshot: all-terminal-dark-DataTable-empty
 - scrollUntilVisible:
     element: "case selectable"
     direction: UP
     timeout: 20000
 - tapOn: "case selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: selectable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10517,7 +10705,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*None selected.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10526,7 +10714,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10535,7 +10723,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Select all.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10543,24 +10731,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Select build.*"
-- takeScreenshot: all-terminal-dark-DataList-selectable
+- takeScreenshot: all-terminal-dark-DataTable-selectable
 - scrollUntilVisible:
     element: "case paged"
     direction: UP
     timeout: 20000
 - tapOn: "case paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: paged"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10569,7 +10757,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 3 of 9.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10577,24 +10765,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
-- takeScreenshot: all-terminal-dark-DataList-paged
+- takeScreenshot: all-terminal-dark-DataTable-paged
 - scrollUntilVisible:
     element: "case refreshable"
     direction: UP
     timeout: 20000
 - tapOn: "case refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: refreshable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10603,7 +10791,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Refreshed 0 times.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10611,24 +10799,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*build.*"
-- takeScreenshot: all-terminal-dark-DataList-refreshable
+- takeScreenshot: all-terminal-dark-DataTable-refreshable
 - scrollUntilVisible:
     element: "case loading"
     direction: UP
     timeout: 20000
 - tapOn: "case loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: loading"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10636,24 +10824,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Loading.*"
-- takeScreenshot: all-terminal-dark-DataList-loading
+- takeScreenshot: all-terminal-dark-DataTable-loading
 - scrollUntilVisible:
     element: "case failed"
     direction: UP
     timeout: 20000
 - tapOn: "case failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: failed"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10662,7 +10850,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*The index did not answer\\..*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10671,7 +10859,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Code: index-offline.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -10679,7 +10867,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Request id: req-7f3a.*"
-- takeScreenshot: all-terminal-dark-DataList-failed
+- takeScreenshot: all-terminal-dark-DataTable-failed
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -10996,22 +11184,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Hint$"
+    element: "^Tooltip$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Hint$"
+- tapOn: "^Tooltip$"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Hint"
+- assertVisible: "Component: Tooltip"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -11019,7 +11207,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Retry.*"
-- takeScreenshot: all-terminal-dark-Hint-default
+- takeScreenshot: all-terminal-dark-Tooltip-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -11440,22 +11628,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^PagedList$"
+    element: "^VirtualList$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^PagedList$"
+- tapOn: "^VirtualList$"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: PagedList"
+- assertVisible: "Component: VirtualList"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -11464,7 +11652,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 2 of 9.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -11473,7 +11661,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -11481,7 +11669,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Load more.*"
-- takeScreenshot: all-terminal-dark-PagedList-default
+- takeScreenshot: all-terminal-dark-VirtualList-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -11648,22 +11836,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ScreenContainer$"
+    element: "^AppShell$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ScreenContainer$"
+- tapOn: "^AppShell$"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Component: AppShell"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -11671,7 +11859,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Content inside the safe area.*"
-- takeScreenshot: all-terminal-dark-ScreenContainer-default
+- takeScreenshot: all-terminal-dark-AppShell-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -11767,22 +11955,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^SearchScreen$"
+    element: "^CommandPalette$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^SearchScreen$"
+- tapOn: "^CommandPalette$"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: SearchScreen"
+- assertVisible: "Component: CommandPalette"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -11791,7 +11979,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Recent.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -11800,7 +11988,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Fix the flaky build.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -11808,7 +11996,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Go to.*"
-- takeScreenshot: all-terminal-dark-SearchScreen-default
+- takeScreenshot: all-terminal-dark-CommandPalette-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -11922,22 +12110,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Sheet$"
+    element: "^Drawer$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Sheet$"
+- tapOn: "^Drawer$"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Sheet"
+- assertVisible: "Component: Drawer"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -11945,7 +12133,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Open filters.*"
-- takeScreenshot: all-terminal-dark-Sheet-default
+- takeScreenshot: all-terminal-dark-Drawer-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -12326,6 +12514,53 @@ appId: com.moabualruz.riceuiplayground
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
+- scrollUntilVisible:
+    element: "^I18nProvider$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^I18nProvider$"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: I18nProvider"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة التالية.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة التالية.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة السابقة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة السابقة.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*التنقل بين الصفحات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*التنقل بين الصفحات.*"
+- takeScreenshot: all-terminal-dark-I18nProvider-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: terminal"
 - assertVisible: "Mode: light"
@@ -12334,22 +12569,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ActionMenu$"
+    element: "^Menu$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ActionMenu$"
+- tapOn: "^Menu$"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ActionMenu"
+- assertVisible: "Component: Menu"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12358,7 +12593,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Run actions.*"
 - scrollUntilVisible:
-    element: "Component: ActionMenu"
+    element: "Component: Menu"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12366,7 +12601,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Last action: none.*"
-- takeScreenshot: all-terminal-light-ActionMenu-default
+- takeScreenshot: all-terminal-light-Menu-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -12846,22 +13081,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^DataList$"
+    element: "^DataTable$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^DataList$"
+- tapOn: "^DataTable$"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12870,7 +13105,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12879,7 +13114,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*build.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12887,24 +13122,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*deploy.*"
-- takeScreenshot: all-terminal-light-DataList-default
+- takeScreenshot: all-terminal-light-DataTable-default
 - scrollUntilVisible:
     element: "case sorted"
     direction: UP
     timeout: 20000
 - tapOn: "case sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: sorted"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: sorted"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12913,7 +13148,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12922,7 +13157,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*MS.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12930,24 +13165,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*test.*"
-- takeScreenshot: all-terminal-light-DataList-sorted
+- takeScreenshot: all-terminal-light-DataTable-sorted
 - scrollUntilVisible:
     element: "case empty"
     direction: UP
     timeout: 20000
 - tapOn: "case empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: empty"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: empty"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12955,24 +13190,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*No runs yet.*"
-- takeScreenshot: all-terminal-light-DataList-empty
+- takeScreenshot: all-terminal-light-DataTable-empty
 - scrollUntilVisible:
     element: "case selectable"
     direction: UP
     timeout: 20000
 - tapOn: "case selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: selectable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: selectable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12981,7 +13216,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*None selected.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12990,7 +13225,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*NAME.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -12999,7 +13234,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Select all.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13007,24 +13242,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Select build.*"
-- takeScreenshot: all-terminal-light-DataList-selectable
+- takeScreenshot: all-terminal-light-DataTable-selectable
 - scrollUntilVisible:
     element: "case paged"
     direction: UP
     timeout: 20000
 - tapOn: "case paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: paged"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: paged"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13033,7 +13268,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 3 of 9.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13041,24 +13276,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
-- takeScreenshot: all-terminal-light-DataList-paged
+- takeScreenshot: all-terminal-light-DataTable-paged
 - scrollUntilVisible:
     element: "case refreshable"
     direction: UP
     timeout: 20000
 - tapOn: "case refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: refreshable"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: refreshable"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13067,7 +13302,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Refreshed 0 times.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13075,24 +13310,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*build.*"
-- takeScreenshot: all-terminal-light-DataList-refreshable
+- takeScreenshot: all-terminal-light-DataTable-refreshable
 - scrollUntilVisible:
     element: "case loading"
     direction: UP
     timeout: 20000
 - tapOn: "case loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: loading"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: loading"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13100,24 +13335,24 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: ".*Loading.*"
-- takeScreenshot: all-terminal-light-DataList-loading
+- takeScreenshot: all-terminal-light-DataTable-loading
 - scrollUntilVisible:
     element: "case failed"
     direction: UP
     timeout: 20000
 - tapOn: "case failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: DataList"
+- assertVisible: "Component: DataTable"
 - scrollUntilVisible:
     element: "Case: failed"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: failed"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13126,7 +13361,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*The index did not answer\\..*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13135,7 +13370,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Code: index-offline.*"
 - scrollUntilVisible:
-    element: "Component: DataList"
+    element: "Component: DataTable"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13143,7 +13378,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Request id: req-7f3a.*"
-- takeScreenshot: all-terminal-light-DataList-failed
+- takeScreenshot: all-terminal-light-DataTable-failed
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -13460,22 +13695,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Hint$"
+    element: "^Tooltip$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Hint$"
+- tapOn: "^Tooltip$"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Hint"
+- assertVisible: "Component: Tooltip"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Hint"
+    element: "Component: Tooltip"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13483,7 +13718,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Retry.*"
-- takeScreenshot: all-terminal-light-Hint-default
+- takeScreenshot: all-terminal-light-Tooltip-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -13904,22 +14139,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^PagedList$"
+    element: "^VirtualList$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^PagedList$"
+- tapOn: "^VirtualList$"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: PagedList"
+- assertVisible: "Component: VirtualList"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13928,7 +14163,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Loaded 2 of 9.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13937,7 +14172,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*job-1.*"
 - scrollUntilVisible:
-    element: "Component: PagedList"
+    element: "Component: VirtualList"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -13945,7 +14180,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Load more.*"
-- takeScreenshot: all-terminal-light-PagedList-default
+- takeScreenshot: all-terminal-light-VirtualList-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -14112,22 +14347,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^ScreenContainer$"
+    element: "^AppShell$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^ScreenContainer$"
+- tapOn: "^AppShell$"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: ScreenContainer"
+- assertVisible: "Component: AppShell"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: ScreenContainer"
+    element: "Component: AppShell"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -14135,7 +14370,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Content inside the safe area.*"
-- takeScreenshot: all-terminal-light-ScreenContainer-default
+- takeScreenshot: all-terminal-light-AppShell-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -14231,22 +14466,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^SearchScreen$"
+    element: "^CommandPalette$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^SearchScreen$"
+- tapOn: "^CommandPalette$"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: SearchScreen"
+- assertVisible: "Component: CommandPalette"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -14255,7 +14490,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Recent.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -14264,7 +14499,7 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Fix the flaky build.*"
 - scrollUntilVisible:
-    element: "Component: SearchScreen"
+    element: "Component: CommandPalette"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -14272,7 +14507,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Go to.*"
-- takeScreenshot: all-terminal-light-SearchScreen-default
+- takeScreenshot: all-terminal-light-CommandPalette-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -14386,22 +14621,22 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "^Sheet$"
+    element: "^Drawer$"
     direction: DOWN
     timeout: 20000
-- tapOn: "^Sheet$"
+- tapOn: "^Drawer$"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Component: Sheet"
+- assertVisible: "Component: Drawer"
 - scrollUntilVisible:
     element: "Case: default"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Case: default"
 - scrollUntilVisible:
-    element: "Component: Sheet"
+    element: "Component: Drawer"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
@@ -14409,7 +14644,7 @@ appId: com.moabualruz.riceuiplayground
     direction: DOWN
     timeout: 20000
 - assertVisible: "(?i).*Open filters.*"
-- takeScreenshot: all-terminal-light-Sheet-default
+- takeScreenshot: all-terminal-light-Drawer-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -14786,3 +15021,50 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Retention, Upcoming.*"
 - takeScreenshot: all-terminal-light-Wizard-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^I18nProvider$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^I18nProvider$"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: I18nProvider"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة التالية.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة التالية.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*الصفحة السابقة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*الصفحة السابقة.*"
+- scrollUntilVisible:
+    element: "Component: I18nProvider"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*التنقل بين الصفحات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*التنقل بين الصفحات.*"
+- takeScreenshot: all-terminal-light-I18nProvider-arabicRtl

@@ -33,8 +33,9 @@
       "status": "available"
     },
     "native": {
-      "status": "unavailable",
-      "reason": "The native app keeps its own router (expo-router); rice-ui gives it useNavigationOptions, ScreenContainer and SearchScreen."
+      "status": "fallback",
+      "reason": "Use AppShell from @moabualruz/rice-ui-native (the screen container); the app keeps its own router (expo-router), styled by useNavigationOptions.",
+      "counterpart": "@moabualruz/rice-ui-native:AppShell"
     },
     "tauri": {
       "status": "available",

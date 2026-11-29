@@ -1,3 +1,4 @@
+export type { I18nProviderProps } from '@moabualruz/rice-ui-core/contracts';
 export type { PaletteItem, PaletteSection } from '@moabualruz/rice-ui-core/shell';
 export type { ActionButtonProps } from './aria/ActionButton';
 export { ActionButton } from './aria/ActionButton';
@@ -76,6 +77,7 @@ export type {
 export { Checkbox, CheckboxGroup, ComboBox, defaultFormLabels, FieldError, Form, Radio, RadioGroup, SearchField, Select, Slider, Switch, TextArea, TextField } from './forms';
 export type { ExplainTreeProps, GraphCanvasProps, GraphOutlineProps, ImpactPreviewProps } from './graph';
 export { ExplainTree, GraphCanvas, GraphOutline, ImpactPreview } from './graph';
+export { I18nProvider } from './i18n';
 export type {
   ConfirmDialogProps,
   ConfirmLabels,
@@ -140,6 +142,8 @@ export {
   RatioBar,
   StatusMatrix,
 } from './status';
+export type { BrandThemes, ThemeRootProps } from './theme/ThemeRoot';
+export { ThemeRoot } from './theme/ThemeRoot';
 export type { Level, LevelWords, Series, Thresholds } from './ui/charts';
 export { DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, level, Meter, nice, Spark } from './ui/charts';
 export type { IconSymbols } from './ui/Icon';

@@ -1,0 +1,55 @@
+{
+  "name": "CommandPalette",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "CommandPalette"
+  ],
+  "summary": "The native counterpart of the command palette: a full screen search over the same model, with recent items, sections, a debounced server search and its states.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:CommandPalette"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:CommandPalette"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "searchbox, section headers and button rows",
+    "name": "The field takes labels.title.",
+    "keyboard": [
+      "Touch: type, tap a row"
+    ],
+    "evidence": [
+      "packages/native/src/shell/shell.test.tsx",
+      "apps/native-playground/.maestro/navigation.yaml",
+      "docs/shell.md"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/shell/shell.test.tsx"
+  ]
+}

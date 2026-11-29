@@ -16,7 +16,8 @@
 //     declared one or is outside the allow-list (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, OFL-1.1;
 //     MPL-2.0 only for a dev-scope library such as axe-core);
 //   - platform claims contradict the package (a web entry must be available on web and tauri and not on
-//     native, a native entry the reverse) or a counterpart does not resolve;
+//     native, a native entry the reverse) or a counterpart does not resolve or carries another name;
+//   - the shared contract rules of docs/STANDARD.md fail (see contractProblems below);
 //   - the committed components.json is not what the generator produces.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -104,12 +105,117 @@ function installedPackage(root, name) {
   return undefined;
 }
 
+// The shared contract drift guard (docs/STANDARD.md). A component offered by both packages has one name and one props
+// type: both entries declare the same `contract` (a core file and its props type), and each renderer file imports that
+// type from @moabualruz/rice-ui-core/contracts and annotates its exported component's props with it, so tsc rejects a
+// renderer that adds, drops or retypes a prop. Components not converted yet are listed in contract-baseline.json, which
+// may only shrink: a listed name that gained a contract or is no longer offered by both packages fails.
+export const CONTRACT_BASELINE_PATH = 'packages/web/manifest/contract-baseline.json';
+export const CONTRACTS_ENTRY = 'packages/core/src/contractsEntry.ts';
+export const CONTRACTS_SPECIFIER = '@moabualruz/rice-ui-core/contracts';
+
+const exported = (node) => node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+const parse = (file) => ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+
+// exportedNames lists every name a module exports, type or value, read syntactically.
+export function exportedNames(file) {
+  const names = [];
+  for (const node of parse(file).statements) {
+    if (ts.isExportDeclaration(node) && node.exportClause && ts.isNamedExports(node.exportClause)) {
+      for (const element of node.exportClause.elements) names.push(element.name.text);
+    } else if (ts.isVariableStatement(node) && exported(node)) {
+      for (const declaration of node.declarationList.declarations) if (ts.isIdentifier(declaration.name)) names.push(declaration.name.text);
+    } else if (
+      (ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) &&
+      node.name &&
+      exported(node)
+    ) {
+      names.push(node.name.text);
+    }
+  }
+  return names.sort();
+}
+
+// rendererProblems checks one renderer file: it imports the props type from the contracts subpath, and the exported
+// component `name` (a function declaration or an exported const arrow or function) annotates its first parameter with it.
+export function rendererProblems(file, name, props) {
+  const source = parse(file);
+  const problems = [];
+  const imported = source.statements.some(
+    (node) =>
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      node.moduleSpecifier.text === CONTRACTS_SPECIFIER &&
+      node.importClause?.namedBindings &&
+      ts.isNamedImports(node.importClause.namedBindings) &&
+      node.importClause.namedBindings.elements.some((element) => element.name.text === props && !element.propertyName),
+  );
+  if (!imported) problems.push(`does not import ${props} from ${CONTRACTS_SPECIFIER}`);
+  let parameters;
+  for (const node of source.statements) {
+    if (ts.isFunctionDeclaration(node) && exported(node) && node.name?.text === name) parameters = node.parameters;
+    if (ts.isVariableStatement(node) && exported(node))
+      for (const declaration of node.declarationList.declarations) {
+        const init = declaration.initializer;
+        if (ts.isIdentifier(declaration.name) && declaration.name.text === name && init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init)))
+          parameters = init.parameters;
+      }
+  }
+  if (!parameters) problems.push(`does not export a function component ${name}`);
+  else {
+    const type = parameters[0]?.type;
+    if (!type || !ts.isTypeReferenceNode(type) || !ts.isIdentifier(type.typeName) || type.typeName.text !== props)
+      problems.push(`${name} must take exactly ${props} as its props type, with no platform additions`);
+  }
+  return problems;
+}
+
+export function contractProblems(root, entries, baseline) {
+  const problems = [];
+  const fail = (file, message) => problems.push(`${file}: ${message}`);
+  const byName = new Map();
+  for (const item of entries) {
+    const side = item.entry.package === '@moabualruz/rice-ui-web' ? 'web' : 'native';
+    byName.set(item.entry.name, { ...byName.get(item.entry.name), [side]: item });
+  }
+  const paired = [...byName].filter(([, sides]) => sides.web && sides.native);
+  const pending = new Set(baseline);
+  if (pending.size !== baseline.length) fail(CONTRACT_BASELINE_PATH, 'lists a name twice');
+  if (baseline.join('\n') !== [...baseline].sort().join('\n')) fail(CONTRACT_BASELINE_PATH, 'pending names must be sorted');
+
+  for (const [name, { web, native }] of paired) {
+    const [a, b] = [web.entry.contract, native.entry.contract];
+    if (!a && !b) {
+      if (!pending.has(name)) fail(web.file, `${name} is offered by both packages, so both entries declare a shared contract (docs/STANDARD.md); the baseline may not grow`);
+    } else if (!a || !b) fail((a ? native : web).file, `${name} is offered by both packages; declare the same contract on both entries`);
+    else if (a.file !== b.file || a.props !== b.props) fail(native.file, `${name} contract differs between packages (${a.file}#${a.props} on web, ${b.file}#${b.props} on native)`);
+  }
+  for (const name of pending) {
+    const sides = byName.get(name);
+    if (!sides?.web || !sides?.native) fail(CONTRACT_BASELINE_PATH, `${name} is not offered by both packages; remove it from the baseline`);
+    else if (sides.web.entry.contract || sides.native.entry.contract) fail(CONTRACT_BASELINE_PATH, `${name} has a contract now; remove it from the baseline`);
+  }
+
+  const entryNames = existsSync(join(root, CONTRACTS_ENTRY)) ? exportedNames(join(root, CONTRACTS_ENTRY)) : [];
+  for (const { file, entry } of entries) {
+    const contract = entry.contract;
+    if (!contract) continue;
+    if (!existsSync(join(root, contract.file))) fail(file, `contract file does not exist: ${contract.file}`);
+    else if (!exportedNames(join(root, contract.file)).includes(contract.props)) fail(file, `${contract.file} does not export ${contract.props}`);
+    if (!entryNames.includes(contract.props)) fail(file, `${contract.props} is not exported through ${CONTRACTS_SPECIFIER} (${CONTRACTS_ENTRY})`);
+    if (!contract.implementation.startsWith(`${PACKAGE_DIR[entry.package]}/src/`)) fail(file, `contract implementation ${contract.implementation} is outside ${entry.package}`);
+    else if (!existsSync(join(root, contract.implementation))) fail(file, `contract implementation does not exist: ${contract.implementation}`);
+    else for (const problem of rendererProblems(join(root, contract.implementation), entry.name, contract.props)) fail(contract.implementation, problem);
+  }
+  return problems;
+}
+
 /**
  * checkManifest returns the list of problems (empty when the manifest is sound). exports maps a package
  * name to its exported value symbols, entries replaces the files on disk and lookup replaces the installed
  * package.json reader; all three exist so tests can seed a fault without touching the repository.
  */
-export function checkManifest(root, { exports = {}, committed, entries: given, lookup = (name) => installedPackage(root, name), stories = storyExports } = {}) {
+export function checkManifest(root, { exports = {}, committed, entries: given, lookup = (name) => installedPackage(root, name), stories = storyExports, baseline } = {}) {
   const problems = [];
   const fail = (file, message) => problems.push(`${file}: ${message}`);
   const ajv = new Ajv2020({ allErrors: true, strict: true });
@@ -186,6 +292,11 @@ export function checkManifest(root, { exports = {}, committed, entries: given, l
     for (const [platform, a] of Object.entries(entry.platforms)) {
       if (a.counterpart && !byKey.has(a.counterpart)) fail(file, `${platform} counterpart ${a.counterpart} is not in the manifest`);
       if (a.status === 'available' && a.counterpart) fail(file, `${platform} is available, so it needs no counterpart`);
+      if (a.counterpart && a.counterpart.split(':')[1] !== entry.name)
+        fail(
+          file,
+          `${platform} counterpart ${a.counterpart} has another name; one public name per component (docs/STANDARD.md): rename one side, or mark ${platform} unavailable and name the alternative in its reason`,
+        );
     }
 
     for (const lib of entry.base) {
@@ -202,6 +313,8 @@ export function checkManifest(root, { exports = {}, committed, entries: given, l
         fail(file, `base library ${lib.name} has license ${license}, outside the allow-list (${ALLOWED_LICENSES.join(', ')}; ${DEV_ONLY_LICENSES.join(', ')} for dev-scope only)`);
     }
   }
+
+  problems.push(...contractProblems(root, entries, baseline ?? readJson(join(root, CONTRACT_BASELINE_PATH)).pending));
 
   const expected = render(buildManifest(entries));
   const actual = committed ?? (existsSync(join(root, OUTPUT_PATH)) ? readFileSync(join(root, OUTPUT_PATH), 'utf8') : undefined);

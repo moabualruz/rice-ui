@@ -1,22 +1,25 @@
 import { pageWindow } from '@moabualruz/rice-ui-core/data';
 import { type FederationState, federationRows, readPanelRecord } from '@moabualruz/rice-ui-core/federation';
 import {
-  ActionMenu,
   type ApiError,
+  AppShell,
   Attribution,
   Badge,
   BarChart,
   Button,
   Checkbox,
+  CommandPalette,
   ConfigForm,
   ConfirmDialog,
   CountText,
-  PagedList as CursorPagedList,
+  VirtualList as CursorPagedList,
+  columnHelper,
   createToastQueue,
-  DataList,
+  DataTable,
   Dialog,
   Diff,
   DownloadAction,
+  Drawer,
   EmptyState,
   ErrorState,
   EvidencePanel,
@@ -24,14 +27,14 @@ import {
   FederationPanel,
   FreshnessBadge,
   GraphOutline,
-  Hint,
   Histogram,
+  I18nProvider,
   ImpactPreview,
   IntegrationTile,
   LineChart,
   LoadMore,
   LogViewer,
-  listColumnHelper,
+  Menu,
   MetricTile,
   Notice,
   Pagination,
@@ -40,12 +43,9 @@ import {
   RadioGroup,
   RatioBar,
   RedactedValue,
-  ScreenContainer,
   SearchResults,
-  SearchScreen,
   SecretField,
   Select,
-  Sheet,
   Skeleton,
   Slider,
   StackedRatioBar,
@@ -54,6 +54,7 @@ import {
   TextField,
   Timeline,
   ToastRegion,
+  Tooltip,
   useNavigationOptions,
   useTheme,
   Wizard,
@@ -63,6 +64,9 @@ import { Text, View } from 'react-native';
 import federationFixture from '../../../packages/core/test/fixtures/federation-v1/panel-review-with-pending.json';
 import { EVENTS, EXPLAIN_NODES, effective, GRAPH_EDGES, GRAPH_NODES, HOSTILE_LINES, IMPACT_CATEGORIES, LOG_LINES, PATCH, schema, steps, values } from './fixtures';
 import meta from './meta.json';
+
+// convention-ok: catalog fixture copy, the product side of the i18n contract
+const ARABIC_PAGINATION = { 'pagination.name': 'التنقل بين الصفحات', 'pagination.previous': 'الصفحة السابقة', 'pagination.next': 'الصفحة التالية' };
 
 const federationPanel = readPanelRecord(federationFixture, federationFixture.project);
 const federationStates: FederationState[] = ['ok', 'stale', 'pending', 'unavailable', 'denied', 'unsupported-version'];
@@ -84,7 +88,7 @@ const rows: Run[] = [
   { id: 'c', name: 'deploy', ms: 1300 },
   { id: 'd', name: 'test', ms: 2210 },
 ];
-const h = listColumnHelper<Run>();
+const h = columnHelper<Run>();
 const columns = h.columns([h.accessor('name', { header: 'Name', sortFn: 'text' }), h.accessor('ms', { header: 'ms' })]);
 
 const manyRuns: Run[] = Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, name: `job-${i + 1}`, ms: 100 + i * 7 }));
@@ -92,18 +96,18 @@ const manyRuns: Run[] = Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, name
 function SelectableList() {
   return (
     <View style={{ height: 320 }}>
-      <DataList accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} selectionMode="multiple" getRowLabel={(r) => r.name} />
+      <DataTable accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} selectionMode="multiple" getRowLabel={(r) => r.name} />
     </View>
   );
 }
 
-function PagedList() {
+function VirtualList() {
   const [count, setCount] = useState(3);
   const [busy, setBusy] = useState(false);
   return (
     <View style={{ height: 420, gap: 8 }}>
       <Text style={{ color: '#888' }}>{`Loaded ${count} of ${manyRuns.length}`}</Text>
-      <DataList
+      <DataTable
         accessibilityLabel="Pipeline runs"
         data={manyRuns.slice(0, count)}
         columns={columns}
@@ -123,7 +127,7 @@ function PagedList() {
   );
 }
 
-function PagedListDemo() {
+function VirtualListDemo() {
   const [count, setCount] = useState(2);
   const items = manyRuns.slice(0, count);
   return (
@@ -148,7 +152,7 @@ function RefreshableList() {
   return (
     <View style={{ height: 320, gap: 8 }}>
       <Text style={{ color: '#888' }}>{`Refreshed ${times} times`}</Text>
-      <DataList
+      <DataTable
         accessibilityLabel="Pipeline runs"
         data={rows}
         columns={columns}
@@ -215,9 +219,9 @@ function SheetDemo() {
       <Button ref={trigger} onPress={() => setOpen(true)}>
         Open filters
       </Button>
-      <Sheet visible={open} title="Filters" onClose={() => setOpen(false)} returnFocusRef={trigger}>
+      <Drawer visible={open} title="Filters" onClose={() => setOpen(false)} returnFocusRef={trigger}>
         <Text style={{ color: '#888' }}>Show only runs that failed in the last 24 hours.</Text>
-      </Sheet>
+      </Drawer>
     </View>
   );
 }
@@ -243,7 +247,7 @@ function MenuDemo() {
         Run actions
       </Button>
       <Text style={{ color: '#888' }}>{`Last action: ${last}`}</Text>
-      <ActionMenu visible={open} title="Run actions" sections={MENU} returnFocusRef={trigger} onRequestClose={() => setOpen(false)} onAction={setLast} />
+      <Menu visible={open} title="Run actions" sections={MENU} returnFocusRef={trigger} onRequestClose={() => setOpen(false)} onAction={setLast} />
     </View>
   );
 }
@@ -367,33 +371,33 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
       </View>
     ),
   },
-  DataList: {
+  DataTable: {
     default: () => (
       <View style={{ height: 240 }}>
-        <DataList accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} />
+        <DataTable accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} />
       </View>
     ),
     sorted: () => (
       <View style={{ height: 240 }}>
-        <DataList accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} initialSorting={[{ id: 'ms', desc: true }]} />
+        <DataTable accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} initialSorting={[{ id: 'ms', desc: true }]} />
       </View>
     ),
     empty: () => (
       <View style={{ height: 240 }}>
-        <DataList accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} emptyLabel="No runs yet" />
+        <DataTable accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} emptyLabel="No runs yet" />
       </View>
     ),
     selectable: () => <SelectableList />,
-    paged: () => <PagedList />,
+    paged: () => <VirtualList />,
     refreshable: () => <RefreshableList />,
     loading: () => (
       <View style={{ height: 200 }}>
-        <DataList accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} isLoading />
+        <DataTable accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} isLoading />
       </View>
     ),
     failed: () => (
       <View style={{ height: 320 }}>
-        <DataList accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} error={API_ERROR} onRetry={() => undefined} />
+        <DataTable accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} error={API_ERROR} onRetry={() => undefined} />
       </View>
     ),
   },
@@ -411,7 +415,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   ErrorState: {
     default: () => <ErrorState error={API_ERROR} onRetry={() => undefined} />,
   },
-  ActionMenu: {
+  Menu: {
     default: () => <MenuDemo />,
   },
   CountText: {
@@ -427,8 +431,8 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     default: () => <ConfirmDemo />,
     typed: () => <ConfirmDemo typed="gen-42" />,
   },
-  PagedList: {
-    default: () => <PagedListDemo />,
+  VirtualList: {
+    default: () => <VirtualListDemo />,
   },
   Dialog: {
     open: () => <Confirm role="dialog" title="Delete the item" body="This removes the item and its history." />,
@@ -452,11 +456,11 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     fresh: () => <FreshnessBadge {...freshAt(2 * MIN)} />,
     stale: () => <FreshnessBadge {...freshAt(3 * 3_600_000)} />,
   },
-  Hint: {
+  Tooltip: {
     default: () => (
-      <Hint label="Re-run the failed jobs">
+      <Tooltip label="Re-run the failed jobs">
         <Button>Retry</Button>
-      </Hint>
+      </Tooltip>
     ),
   },
   IntegrationTile: {
@@ -522,6 +526,14 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   Pagination: {
     default: () => <PagedWindow />,
   },
+  // The kit i18n and RTL contract (docs/i18n.md): a product's Arabic catalog through I18nProvider, laid out right to left.
+  I18nProvider: {
+    arabicRtl: () => (
+      <I18nProvider locale="ar" messages={ARABIC_PAGINATION}>
+        <Pagination window={pageWindow({ page: 2, pageSize: 50, total: { state: 'observed', value: 120 }, loaded: 50 })} onPrevious={() => undefined} onNext={() => undefined} />
+      </I18nProvider>
+    ),
+  },
   PartialBanner: {
     default: () => <PartialBanner coverage={{ answered: 3, total: 5, missing: ['gateway', 'billing'], reason: 'Two sources timed out.' }} />,
   },
@@ -562,19 +574,19 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   NavigationOptions: {
     default: () => <NavOptionsProbe />,
   },
-  ScreenContainer: {
+  AppShell: {
     default: () => (
       <View style={{ height: 120 }}>
-        <ScreenContainer insets={{ top: 24, bottom: 16 }}>
+        <AppShell insets={{ top: 24, bottom: 16 }}>
           <Text style={{ color: '#888' }}>Content inside the safe area</Text>
-        </ScreenContainer>
+        </AppShell>
       </View>
     ),
   },
-  SearchScreen: {
+  CommandPalette: {
     default: () => (
       <View style={{ height: 360 }}>
-        <SearchScreen
+        <CommandPalette
           autoFocus={false}
           sections={[
             {
@@ -634,7 +646,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     default: () => <Select label="Report format" items={FORMATS} selectedKey={null} onSelectionChange={() => undefined} />,
     chosen: () => <Select label="Report format" items={FORMATS} selectedKey="html" onSelectionChange={() => undefined} />,
   },
-  Sheet: {
+  Drawer: {
     default: () => <SheetDemo />,
   },
   Slider: {

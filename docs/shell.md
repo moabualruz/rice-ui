@@ -1,7 +1,7 @@
 # Navigation shell and command palette
 
 Ticket rice-ui-v1/17. The web `AppShell`, `RailNav`, `TopBar`, `StatusLine` and `CommandPalette` with its shortcut registry; the
-native `useNavigationOptions`, `ScreenContainer` and `SearchScreen`. The headless parts are in `@moabualruz/rice-ui-core/shell`:
+native `useNavigationOptions`, `AppShell` and `CommandPalette`. The headless parts are in `@moabualruz/rice-ui-core/shell`:
 `createShortcutRegistry`, `parseShortcut`, `formatShortcut`, `arrangePalette`, `createPaletteSearch`. The router, the words and the
 product's identity stay in the product: they arrive as props and slots (no `Whoami` and no `shortId` in the shell).
 
@@ -37,8 +37,8 @@ Escape and closes at once (as cmdk's dialog does), and an empty `ListBox` render
 ## Native
 
 `useNavigationOptions` returns the `stack` and `tabs` option objects in the token colors for expo-router 57.0.25 or React Navigation; the
-router is not a rice-ui dependency (it stays in the app). `ScreenContainer` applies the safe-area insets the app reads from
-`react-native-safe-area-context`. `SearchScreen` is the native command palette equivalent, over the same headless model; the manifest marks
+router is not a rice-ui dependency (it stays in the app). `AppShell` applies the safe-area insets the app reads from
+`react-native-safe-area-context`. `CommandPalette` is the native command palette equivalent, over the same headless model; the manifest marks
 the web palette `unavailable` on native and names it. The playground screen `NavScreen` (`EXPO_PUBLIC_RICE_SCREEN=nav`) shows the shape of
 an app: a header, three tabs and the search route.
 
