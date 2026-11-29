@@ -11,7 +11,7 @@ export const Default: Story = {};
 export const NoName: Story = { args: { name: null, label: 'Signed-in user' } };
 export const Sizes: Story = {
   render: (args) => (
-    <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
       {[24, 32, 40, 64, 120].map((size) => (
         <Avatar key={size} {...args} size={size} />
       ))}
