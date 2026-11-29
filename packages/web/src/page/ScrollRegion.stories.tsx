@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { PageDiagnostics } from './PageDiagnostics';
 import { ScrollRegion } from './ScrollRegion';
 
-const rows = Array.from({ length: 30 }, (_, i) => `Run  finished in 42 seconds.`).map((row) => <p key={row}>{row}</p>);
+const rows = Array.from({ length: 30 }, (_, index) => `Run ${index + 1} finished in 42 seconds.`).map((row) => <p key={row}>{row}</p>);
 
 const meta = { title: 'Page/ScrollRegion', component: ScrollRegion, args: { label: 'Recent runs', maxHeight: 160, children: rows } } satisfies Meta<typeof ScrollRegion>;
 export default meta;

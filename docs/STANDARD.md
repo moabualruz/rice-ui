@@ -87,3 +87,12 @@ Migration notes per affected product (checked on 2026-11-28 against the main che
 | Rice Observe mobile, Rice Catalog mobile, Rice Index mobile, Rice Edit mobile | native `PagedList` | None required: the alias stays; move to `VirtualList` when convenient. |
 | Competitive carriers CB-02 (review), CB-05 (index), CB-11 and CB-13 (observe, review), CB-14, CB-16, CB-18, CB-26, CB-27 | native `DataList` as the carrier | The carrier is now native `DataTable` (same component, renamed atomically in `packages/web/manifest/competitive.json`). A product that imports `DataList` or `listColumnHelper` renames them to `DataTable` and `columnHelper`; no product main checkout imports them today. |
 | Any product | native `ActionMenu`, `Hint`, `Sheet`, `SearchScreen`, `ScreenContainer` | Rename to `Menu`, `Tooltip`, `Drawer`, `CommandPalette`, `AppShell`; no product main checkout imports them today. |
+
+## Look-alike components that stay separate
+
+One name per job (rule 1). Two components that draw a row of toggle buttons stay separate when their jobs and
+semantics differ; this table records the decision so a later change does not fold them by appearance.
+
+| Components | Job | Semantics | Decision |
+| --- | --- | --- | --- |
+| `Seg` (web) and `PageNavigation` (web and native) | `Seg` filters the content of one view (a status filter with counts); `PageNavigation` switches between the named views of a page | `Seg` is a `group` of independent `aria-pressed` buttons, each its own tab stop, inside the content; `PageNavigation` is a `nav` landmark holding a `toolbar` with one tab stop and arrow-key focus | Separate, checked on 2026-11-29. A filter inside a `nav` landmark would announce navigation that is not there, and a view switch without the landmark would hide page navigation from landmark lists. `Tabs` is the third relative: it owns its panels. |

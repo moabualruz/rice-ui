@@ -56,3 +56,33 @@ Versions and licenses read from the npm registry on 2026-11-28.
 | Iconify (@iconify/react 6.0.4) | MIT (framework), per set licenses | web, native through adapters | Not adopted: runtime fetching or large per-set data, and mixed set licenses to audit per glyph. |
 
 The owned part is the glyph table, the direction rule and two thin renderers.
+
+## Product sets from a design file
+
+A product brings its own glyphs, single color or multi-color, through `registerIcons`; the kit ships no product colors.
+The glyph format carries what a design file export needs:
+
+| Field | Meaning |
+| --- | --- |
+| `fill`, `stroke` | `true` paints with the current color (the icon tone); a string is a fixed color; `{ gradient: id }` names a glyph gradient. |
+| `gradients` | Linear (`x1`, `y1`, `x2`, `y2`) or radial (`cx`, `cy`, `r`, `fx`, `fy`) gradients with stops, `units` and `transform`. |
+| `clips`, `clip` | Clip shapes by id; a path names the one it is clipped by. |
+| `transform`, `opacity`, `fillRule` | Per path; an exporter flattens nested groups into the path transform list. |
+
+`planGlyph` (in `@moabualruz/rice-ui-core/icons`) resolves a glyph into gradient and clip definitions with ids unique to
+each rendered icon, plus the painted paths, and both renderers draw that plan, so a set looks the same on the web and on
+native. A multi-color glyph keeps its own paints; an explicit `tone` repaints the whole glyph in that token role (a
+selected or muted state). `packages/core/test/fixtures/multicolor-icons.json` is a small fixture set in this format (a
+gradient badge with a clipped shine and a two-color flag), used by the core, web and native tests and the `Kit/Icon`
+`ProductSet` story.
+
+Steps for a product:
+
+1. Export the set from the design file into this JSON shape (one entry per glyph), in the product repository.
+2. Call `registerIcons(set)` once at start-up, before the first render.
+3. Declare the names for the type checker:
+   `declare module '@moabualruz/rice-ui-core/icons' { interface IconRegistry { 'brand-home': true } }`.
+4. Draw them with `Icon` or `IconButton` like kit names.
+
+Larger raster-replacing drawings (empty states, onboarding art) are not icons: pass them as an `IllustrationDrawing` to
+the `Illustration` slot (`docs/navigation.md`), which takes the same path data with fixed colors.

@@ -1,8 +1,17 @@
-import { iconTones, kitGlyphs } from '@moabualruz/rice-ui-core/icons';
+import { type IconGlyph, iconTones, kitGlyphs, registerIcons } from '@moabualruz/rice-ui-core/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import multicolor from '../../../core/test/fixtures/multicolor-icons.json';
 import { I18nProvider } from '../i18n';
 import { Icon } from './Icon';
+
+// A product registers its own design-file set once at start-up (docs/icons.md); the fixture stands in for one.
+registerIcons(multicolor.glyphs as unknown as Record<string, IconGlyph>);
+declare module '@moabualruz/rice-ui-core/icons' {
+  interface IconRegistry {
+    'fixture-badge': true;
+    'fixture-flag': true;
+  }
+}
 
 const meta = { title: 'Kit/Icon', component: Icon, args: { name: 'i-check' } } satisfies Meta<typeof Icon>;
 export default meta;
@@ -49,5 +58,15 @@ export const ArabicRtl: Story = {
         ))}
       </div>
     </I18nProvider>
+  ),
+};
+// A multi-color product set (fixed colors, gradients, a clip) as it renders, and repainted by a tone.
+export const ProductSet: Story = {
+  render: () => (
+    <div style={row}>
+      <Icon name="fixture-badge" size={32} />
+      <Icon name="fixture-flag" size={32} />
+      <Icon name="fixture-badge" size={32} tone="muted" />
+    </div>
   ),
 };

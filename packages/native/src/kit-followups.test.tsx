@@ -1,12 +1,15 @@
 import type { IconButtonProps, PageDiagnosticsProps, PageNavigationProps, ScrollRegionProps } from '@moabualruz/rice-ui-core/contracts';
+import { type IconGlyph, registerIcons } from '@moabualruz/rice-ui-core/icons';
 import { requestBack } from '@moabualruz/rice-ui-core/navigation';
 import { nativeTheme } from '@moabualruz/rice-ui-tokens/native';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
 import { Keyboard, StyleSheet, Text } from 'react-native';
 
+import multicolor from '../../core/test/fixtures/multicolor-icons.json';
 import { I18nProvider } from './I18nProvider';
 import { IconButton } from './IconButton';
+import { Icon } from './icons/Icon';
 import { ConfirmDialog } from './overlays/ConfirmDialog';
 import { Drawer } from './overlays/Drawer';
 import { Menu } from './overlays/Menu';
@@ -204,4 +207,30 @@ test('ConfirmDialog: a revision change while open asks for a review before Confi
   expect(confirm).toHaveBeenCalledTimes(1);
   const { result } = await renderHook(() => useTheme());
   expect(result.current.controlMd).toBe(comfortable.controlMd);
+});
+
+test('Icon draws a multi-color product set with gradients and a clip; an explicit tone repaints it', async () => {
+  const release = registerIcons(multicolor.glyphs as unknown as Record<string, IconGlyph>);
+  type Host = { type: unknown; props: Record<string, unknown>; children: (Host | string)[] };
+  const all = (testID: string): Host[] => {
+    const out: Host[] = [];
+    const walk = (node: Host) => {
+      out.push(node);
+      for (const child of node.children) if (typeof child !== 'string') walk(child);
+    };
+    walk(screen.getByTestId(testID, hidden) as unknown as Host);
+    return out;
+  };
+  await render(
+    <>
+      {/* @ts-expect-error fixture names are registered at run time only in this test */}
+      <Icon name="fixture-badge" testID="badge" />
+      {/* @ts-expect-error fixture names are registered at run time only in this test */}
+      <Icon name="fixture-badge" tone="muted" testID="muted" />
+    </>,
+  );
+  const types = (id: string) => all(id).map((node) => String(node.type));
+  expect(types('badge')).toEqual(expect.arrayContaining(['RNSVGLinearGradient', 'RNSVGRadialGradient', 'RNSVGClipPath']));
+  expect(types('muted')).not.toContain('RNSVGLinearGradient');
+  release();
 });
