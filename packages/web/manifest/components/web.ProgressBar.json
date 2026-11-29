@@ -1,0 +1,87 @@
+{
+  "name": "ProgressBar",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "ProgressBar"
+  ],
+  "summary": "A named progressbar, determinate with a value text or indeterminate, drawn as a bar or as a ring (the spinner); motion stops under reduced motion.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet; a native screen uses ActivityIndicator from React Native until a native ProgressBar is added."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "progressbar",
+    "name": "Required: label, visible or kept for assistive technology with showLabel false (the ring hides it by default).",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/status/ProgressBar.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/status/ProgressBar.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/status/ProgressBar.test.tsx"
+  ],
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/ui/progress.tsx",
+      "web/src/components/ui/spinner.tsx",
+      "web/src/components/navigation-progress.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design"
+    ],
+    "note": "The bar and the spinner of the copied console become one component with a variant prop; behavior is React Aria ProgressBar and the code is written for the kit."
+  },
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "Progress is not interactive, so it has no disabled state."
+    },
+    "loading": "Indeterminate",
+    "empty": "Empty",
+    "error": {
+      "na": "Progress has no error state; a failed job shows ErrorState or Notice."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}
