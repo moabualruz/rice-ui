@@ -1069,7 +1069,12 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/explain.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/ExplainTree.contract.ts",
+        "props": "ExplainTreeProps",
+        "implementation": "packages/native/src/graph/ExplainTree.tsx"
+      }
     },
     {
       "name": "FederationPanel",
@@ -1224,7 +1229,12 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/graph.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/GraphOutline.contract.ts",
+        "props": "GraphOutlineProps",
+        "implementation": "packages/native/src/graph/GraphOutline.tsx"
+      }
     },
     {
       "name": "Histogram",
@@ -1392,7 +1402,12 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/explain.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/ImpactPreview.contract.ts",
+        "props": "ImpactPreviewProps",
+        "implementation": "packages/native/src/graph/ImpactPreview.tsx"
+      }
     },
     {
       "name": "IntegrationTile",
@@ -4712,6 +4727,11 @@
         "error": "UnknownSources",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/ExplainTree.contract.ts",
+        "props": "ExplainTreeProps",
+        "implementation": "packages/web/src/graph/ExplainTree.tsx"
       }
     },
     {
@@ -5365,6 +5385,11 @@
         "error": "DanglingEdges",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/GraphOutline.contract.ts",
+        "props": "GraphOutlineProps",
+        "implementation": "packages/web/src/graph/GraphOutline.tsx"
       }
     },
     {
@@ -5782,6 +5807,11 @@
         "error": "AllUnknown",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/ImpactPreview.contract.ts",
+        "props": "ImpactPreviewProps",
+        "implementation": "packages/web/src/graph/ImpactPreview.tsx"
       }
     },
     {

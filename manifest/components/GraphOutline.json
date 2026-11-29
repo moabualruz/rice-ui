@@ -1,6 +1,10 @@
 {
   "$schema": "../component.schema.json",
   "name": "GraphOutline",
+  "contract": {
+    "file": "packages/core/src/contracts/GraphOutline.contract.ts",
+    "props": "GraphOutlineProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
@@ -61,7 +65,8 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/graph.test.ts"
-      ]
+      ],
+      "implementation": "packages/native/src/graph/GraphOutline.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -137,7 +142,8 @@
         "error": "DanglingEdges",
         "longText": "LongText",
         "dense": "Dense"
-      }
+      },
+      "implementation": "packages/web/src/graph/GraphOutline.tsx"
     }
   }
 }
