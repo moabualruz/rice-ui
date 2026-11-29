@@ -7,7 +7,7 @@ refuses a changed file; `SHA256SUMS` beside it is checked with `shasum -a 256 -c
 
 | Version | Source | Made with |
 | --- | --- | --- |
-| 0.2.0 | rice-flow branch `feat/authoring-artifact` at `aa99dc0` (pull request 1) | `node scripts/publish.mjs pack model <dir>` after `npm run build` |
+| 0.2.0 | rice-flow `main` at `8e52540` (pull request 1 merged) | `node scripts/publish.mjs pack model <dir>` after `npm run build` |
 
 `@moabualruz/rice-ui-editors` declares the model as an exact peer dependency, so a product installs the same version
 from the private npm registry or from this tarball. To move to a new model version: pack it in rice-flow, add a new
