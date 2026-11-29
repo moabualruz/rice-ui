@@ -46,3 +46,23 @@ The copied `tokens.css` was converted on 2026-11-28 into W3C DTCG 2025.10 files 
 Removed, not replaced (the prototype or the product apps bring their own): the Observe shell, views,
 App, `lib/api.ts` and its generated `schema.d.ts`, the live-event bus, item-kind icons, the Pri and Who
 parts and the fleet utilisation words. See the commit message of the restructure for the exact list.
+
+## Contributed components
+
+Components added to the kit for a product carry an `origin` record in their manifest entry
+(`packages/web/manifest/components/*.json`, shipped in `components.json`), so a later license review of the kit has
+the facts per component:
+
+- `written`: built here from nothing, with the product or ticket it was done for;
+- `adapted`: the visual design, the interaction or the logic follows code at a pinned revision of another repository.
+  The record names the repository, the full commit, the source paths, the license those files state and which of the
+  three was adapted. The kit code itself is written for the kit stack (React Aria and StyleX) unless `logic` is listed.
+
+The license in an `adapted` record is the source's, recorded as stated. It is not part of the base library allow-list,
+which covers the dependencies the kit installs. A contribution is not held back by its source license; the owner
+reassesses the kit license when the contributing work is done.
+
+The table below lists every contribution with its source; the manifest entry is authoritative.
+
+| Component | Contributed for | Origin |
+| --- | --- | --- |
