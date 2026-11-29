@@ -44,6 +44,7 @@ export function Banner(props: BannerProps) {
     const { errors, onNavigate } = props;
     if (errors.length === 0) return null;
     const shown = errors.slice(0, BANNER_ERROR_LIMIT);
+    const more = errors.length > shown.length ? formatMessage(l.errorsMore, { count: errors.length - shown.length }) : null;
     return (
       <View testID="banner-errors" style={{ direction }}>
         <Notice tone={tone} title={errors.length === 1 ? l.errorsOne : formatMessage(l.errorsMany, { count: errors.length })}>
@@ -58,7 +59,7 @@ export function Banner(props: BannerProps) {
                 </Button>
               </View>
             ))}
-            {errors.length > shown.length ? <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{formatMessage(l.errorsMore, { count: errors.length - shown.length })}</Text> : null}
+            {more ? <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{more}</Text> : null}
           </View>
         </Notice>
       </View>
