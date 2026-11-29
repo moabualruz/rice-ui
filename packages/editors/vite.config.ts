@@ -39,6 +39,8 @@ export default defineConfig({
         /^@moabualruz\/rice-ui-core/,
         /^@moabualruz\/rice-ui-web/,
         /^@moabualruz\/rice-flow-model/,
+        // The headless root is the package's own entry: the web renderers import it instead of bundling a second copy.
+        /^@moabualruz\/rice-ui-editors$/,
       ],
     },
   },
@@ -49,6 +51,8 @@ export default defineConfig({
     include: ['test/**/*.test.{ts,tsx,mjs}', 'src/**/*.test.{ts,tsx}'],
     exclude: ['src/native/**', 'node_modules/**', 'dist/**'],
     setupFiles: './test/setup.ts',
+    // Tests run the renderers against the headless source, not the built root.
+    alias: [{ find: /^@moabualruz\/rice-ui-editors$/, replacement: new URL('./src/index.ts', import.meta.url).pathname }],
     maxWorkers: process.env.CI ? 4 : undefined,
     coverage: {
       provider: 'v8',

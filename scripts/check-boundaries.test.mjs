@@ -221,8 +221,11 @@ test('negative control: editors source follows the role of its directory', (t) =
   });
   write('packages/editors/tsconfig.json', { compilerOptions: { moduleResolution: 'bundler', module: 'esnext', target: 'es2022', jsx: 'react-jsx' } });
   write('packages/editors/src/index.ts', "import '../src/web/view';\nexport {};\n");
-  write('packages/editors/src/web/view.tsx', "import 'react-dom';\nimport type { P } from '@moabualruz/rice-ui-editors/contracts';\nexport const View = (_p: P) => <div />;\n");
-  // A renderer may name its contract through the package's own contracts subpath; no other self import is an edge.
+  write(
+    'packages/editors/src/web/view.tsx',
+    "import 'react-dom';\nimport '@moabualruz/rice-ui-editors';\nimport type { P } from '@moabualruz/rice-ui-editors/contracts';\nexport const View = (_p: P) => <div />;\n",
+  );
+  // A renderer may name its contract through the package's own contracts subpath and take the headless root; no other self import is an edge.
   write('packages/editors/src/native/other.tsx', "import '@moabualruz/rice-ui-editors/web';\nexport {};\n");
   write('packages/editors/src/workflow/contract.ts', "import type { P } from '@moabualruz/rice-ui-editors/contracts';\nexport type Q = P;\n");
   write('packages/editors/src/native/view.tsx', "import '../web/view';\nexport {};\n");

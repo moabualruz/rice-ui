@@ -1,21 +1,13 @@
 import type { DecisionAuthoringLabels } from '@moabualruz/rice-ui-core/i18n';
 import { formatMessage } from '@moabualruz/rice-ui-core/i18n';
+import { decision } from '@moabualruz/rice-ui-editors';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import { ActionButton, Select, TextArea, TextField } from '@moabualruz/rice-ui-web';
 import * as stylex from '@stylexjs/stylex';
+import type { Catalogue } from '../decision/index.js';
 
-import {
-  type Catalogue,
-  decisionArrayEntry,
-  decisionDiscriminator,
-  decisionScalar,
-  describeFields,
-  fieldLabel,
-  inputColumnAt,
-  moveEntry,
-  rowKey,
-  setField,
-} from '../decision/index.js';
+// The headless helpers come from the package root, which the web bundle keeps external (one copy for every renderer).
+const { decisionArrayEntry, decisionDiscriminator, decisionScalar, describeFields, fieldLabel, inputColumnAt, moveEntry, rowKey, setField } = decision;
 
 // DecisionFields: the typed form of one proposal, recursive over the canonical model. Objects show each field (a finite
 // choice as a Select, anything else nested), lists show each entry with explicit move and remove buttons and an add

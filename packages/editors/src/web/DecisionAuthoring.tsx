@@ -1,30 +1,30 @@
 import { formatMessage, useLabels } from '@moabualruz/rice-ui-core/i18n';
+import { decision } from '@moabualruz/rice-ui-editors';
 import type { DecisionAuthoringLabels, DecisionAuthoringProps } from '@moabualruz/rice-ui-editors/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import { ActionButton, columnHelper, DataTable, Select, TextArea, TextField } from '@moabualruz/rice-ui-web';
 import * as stylex from '@stylexjs/stylex';
-import { type KeyboardEvent, type ReactNode, useSyncExternalStore } from 'react';
+import { type KeyboardEvent, type ReactNode, useRef, useSyncExternalStore } from 'react';
+import type { DecisionEditorApi, DecisionRule, DecisionSectionId, DecisionTable } from '../decision/index.js';
+import { CompactSectionNav } from './CompactSectionNav.js';
+import { DecisionFields } from './DecisionFields.js';
 
-import {
+// The headless helpers come from the package root, which the web bundle keeps external (one copy for every renderer).
+const {
   changeText,
-  type DecisionEditorApi,
-  type DecisionRule,
-  type DecisionSectionId,
-  type DecisionTable,
   decisionArrayEntry,
   decisionDiffChanges,
   decisionRuleActions,
   displayedTables,
   governanceActions,
-  governanceRequest as governanceRequestOf,
+  governanceRequest: governanceRequestOf,
   moveTable,
   prepareImport,
   proposalPath,
   ruleCells,
   runSimulation,
   traceLines,
-} from '../decision/index.js';
-import { DecisionFields } from './DecisionFields.js';
+} = decision;
 
 // DecisionAuthoring on the web: the decision editor's six sections (order, inspector, recovery, simulation, governance,
 // inspection) over one DecisionEditor, with the rules of the selected table in the kit DataTable. Every action is a
@@ -50,6 +50,7 @@ type Labels = DecisionAuthoringLabels;
 export function DecisionAuthoring({ editor, density = 'comfortable', onExport, labels }: DecisionAuthoringProps) {
   const l = useLabels('decisionAuthoring', labels);
   const state = useSyncExternalStore(editor.subscribe, editor.snapshot, editor.snapshot);
+  const scope = useRef<HTMLDivElement>(null);
   const model = state.model;
   if (!model) {
     return (
@@ -86,7 +87,8 @@ export function DecisionAuthoring({ editor, density = 'comfortable', onExport, l
   );
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: the editor scope owns undo and redo keys for its controls; every action is also a button
-    <div onKeyDown={keys} {...stylex.props(s.root, density === 'compact' && s.compact)}>
+    <div ref={scope} onKeyDown={keys} {...stylex.props(s.root, density === 'compact' && s.compact)}>
+      <CompactSectionNav scope={scope} label={l.sections} />
       <h1 {...stylex.props(s.title)}>{l.title}</h1>
       <p {...stylex.props(s.text)}>
         {formatMessage(l.modelLine, {

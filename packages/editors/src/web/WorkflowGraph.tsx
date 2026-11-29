@@ -1,5 +1,6 @@
 import type { WorkflowAuthoringLabels } from '@moabualruz/rice-ui-core/contracts';
 import { formatMessage } from '@moabualruz/rice-ui-core/i18n';
+import { constructName, routeKey } from '@moabualruz/rice-ui-editors';
 import { ActionButton } from '@moabualruz/rice-ui-web';
 import * as stylex from '@stylexjs/stylex';
 import {
@@ -21,11 +22,9 @@ import {
 } from '@xyflow/react';
 import baseCss from '@xyflow/react/dist/base.css?inline';
 import { type KeyboardEvent, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
-
 import type { WorkflowEditor } from '../workflow/controller.js';
-import { constructName, type NameMap } from '../workflow/names.js';
+import type { NameMap } from '../workflow/names.js';
 import type { Presentation, WorkflowNode } from '../workflow/types.js';
-import { routeKey } from '../workflow/validation.js';
 import { a } from './styles.js';
 
 // The editable workflow canvas (@xyflow/react 12.12.0, MIT). Pointer and keyboard selection, dragging and connecting all

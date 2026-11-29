@@ -5,6 +5,7 @@
 
 export const defaultDecisionAuthoringLabels = {
   title: 'Decision authoring',
+  sections: 'Decision sections',
   unavailable: 'Current authorized decision content is unavailable.',
   modelLine: '{model} / model revision {revision} / configuration revision {configuration} / {status} / draft {storage}',
   undo: 'Undo edit',

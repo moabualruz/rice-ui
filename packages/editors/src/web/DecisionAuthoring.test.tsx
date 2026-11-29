@@ -2,7 +2,7 @@
 import { I18nProvider } from '@moabualruz/rice-ui-web';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, test, vi } from 'vitest';
+import { beforeAll, describe, expect, test, vi } from 'vitest';
 
 import { arabicDecisionMessages, decisionContext, decisionEditor, newIds } from '../../test/decisionFixture.ts';
 import { DecisionEditor } from '../decision/controller.ts';
@@ -72,7 +72,32 @@ function ports() {
   };
 }
 
+// jsdom has no matchMedia; the compact section list reads it. A test turns the phone width on.
+let phone = false;
+beforeAll(() => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: phone && query.includes('max-width'), media: query, addEventListener() {}, removeEventListener() {} }));
+});
+
 describe('DecisionAuthoring (web)', () => {
+  test('on a phone the section list moves to a section without changing selection or the model', async () => {
+    phone = true;
+    const scroll = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = () => {};
+    try {
+      const editor = decisionEditor();
+      const hash = editor.snapshot().semanticHash;
+      render(<DecisionAuthoring editor={editor} />);
+      const nav = screen.getByRole('navigation', { name: 'Decision sections' });
+      act(() => within(nav).getByRole('button', { name: 'Independent review and authorized version' }).click());
+      expect(document.activeElement?.getAttribute('data-section')).toBe('governance');
+      expect(editor.snapshot().semanticHash).toBe(hash);
+      expect(editor.snapshot().selectedTable).toBeNull();
+    } finally {
+      phone = false;
+      HTMLElement.prototype.scrollIntoView = scroll;
+    }
+  });
+
   test('without a model it says the content is unavailable', () => {
     render(<DecisionAuthoring editor={new DecisionEditor(null, newIds())} />);
     expect(screen.getByRole('status')).toHaveTextContent('Current authorized decision content is unavailable.');
