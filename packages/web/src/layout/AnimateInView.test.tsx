@@ -118,4 +118,11 @@ test('the first render is already visible without motion: no observer, reduced m
   vi.unstubAllGlobals();
   withObserver();
   expect(renderToStaticMarkup(<AnimateInView>Moving</AnimateInView>)).toContain('data-state="waiting"');
+  // A server render: no window at all, even with an observer and no reduced motion.
+  vi.stubGlobal('window', undefined);
+  expect(typeof window).toBe('undefined');
+  const server = renderToStaticMarkup(<AnimateInView delay={900}>Server</AnimateInView>);
+  vi.unstubAllGlobals();
+  expect(server).toContain('data-state="shown"');
+  expect(server).toContain('data-motion="none"');
 });
