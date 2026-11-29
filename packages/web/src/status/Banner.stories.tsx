@@ -29,7 +29,7 @@ export const Conflict: Story = { render: () => <Banner kind="conflict" items={it
 export const Recovery: Story = { render: () => <Banner kind="recovery" subject="trip" savedAt="28 Nov 2026, 10:00" onRestore={noop} onDiscard={noop} /> };
 export const RecoveryReview: Story = {
   render: () => (
-    <Banner kind="recovery" subject="trip" serverRevision={12} onRestore={noop} onDiscard={noop} review={{ items, serverRevision: 12, onKeepMine: noop, onUseCurrent: noop }} />
+    <Banner kind="recovery" subject="trip" serverRevision={12} onRestore={noop} onDiscard={noop} resolution={{ items, serverRevision: 12, onKeepMine: noop, onUseCurrent: noop }} />
   ),
 };
 export const ManyErrors: Story = {

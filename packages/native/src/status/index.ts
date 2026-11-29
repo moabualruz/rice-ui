@@ -1,6 +1,6 @@
 export { Attribution, type AttributionProps } from './Attribution.tsx';
 export { Badge, type BadgeProps } from './Badge.tsx';
-export { Banner, type BannerConflictItem, type BannerConflictReview, type BannerError, type BannerLabels, type BannerProps, defaultBannerLabels } from './Banner.tsx';
+export { Banner, type BannerConflictItem, type BannerConflictResolution, type BannerError, type BannerLabels, type BannerProps, defaultBannerLabels } from './Banner.tsx';
 export { DeviceFeedback, type DeviceFeedbackLabels, type DeviceFeedbackProps, defaultDeviceFeedbackLabels, vibrationHaptics } from './DeviceFeedback.tsx';
 export { defaultEditHistoryControlsLabels, EditHistoryControls, type EditHistoryControlsLabels, type EditHistoryControlsProps } from './EditHistoryControls.tsx';
 export { EvidencePanel, type EvidencePanelProps } from './EvidencePanel.tsx';

@@ -161,7 +161,7 @@ describe('Banner', () => {
     expect(onDiscard).toHaveBeenCalled();
     await render(<Banner kind="recovery" subject="trip" serverRevision={9} onRestore={noop} onDiscard={noop} />);
     expect(screen.getByRole('button', { name: 'Review my changes' })).toBeOnTheScreen();
-    await render(<Banner kind="recovery" subject="trip" serverRevision={9} onRestore={noop} onDiscard={noop} review={{ items, onKeepMine: noop, onUseCurrent: noop }} />);
+    await render(<Banner kind="recovery" subject="trip" serverRevision={9} onRestore={noop} onDiscard={noop} resolution={{ items, onKeepMine: noop, onUseCurrent: noop }} />);
     expect(screen.queryByRole('button', { name: 'Review my changes' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Keep my Name' })).toBeOnTheScreen();
   });

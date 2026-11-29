@@ -1,7 +1,7 @@
 // Shared component contracts (docs/STANDARD.md): one props type and its English copy defaults per component,
 // taken by both the web and the native renderer. Headless: no platform import and no JSX.
 
-export type { BannerConflictItem, BannerConflictReview, BannerError, BannerLabels, BannerProps } from './contracts/Banner.contract.js';
+export type { BannerConflictItem, BannerConflictResolution, BannerError, BannerLabels, BannerProps } from './contracts/Banner.contract.js';
 export { BANNER_ERROR_LIMIT, bannerTone, defaultBannerLabels } from './contracts/Banner.contract.js';
 export type { DeviceFeedbackLabels, DeviceFeedbackProps } from './contracts/DeviceFeedback.contract.js';
 export { defaultDeviceFeedbackLabels } from './contracts/DeviceFeedback.contract.js';

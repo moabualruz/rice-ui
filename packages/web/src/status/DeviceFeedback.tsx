@@ -1,6 +1,6 @@
-import { deviceTone, isDeviceFailure } from '@moabualruz/rice-ui-core';
 import { type DeviceFeedbackProps, defaultDeviceFeedbackLabels } from '@moabualruz/rice-ui-core/contracts';
 import { formatMessage, useLabels } from '@moabualruz/rice-ui-core/i18n';
+import { deviceTone, isDeviceFailure } from '@moabualruz/rice-ui-core/status';
 
 import { ActionButton } from '../aria/ActionButton';
 import { Notice } from '../overlays/Notice';

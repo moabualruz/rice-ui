@@ -120,7 +120,7 @@ export type {
   AttributionLabels,
   AttributionProps,
   BannerConflictItem,
-  BannerConflictReview,
+  BannerConflictResolution,
   BannerError,
   BannerLabels,
   BannerProps,
