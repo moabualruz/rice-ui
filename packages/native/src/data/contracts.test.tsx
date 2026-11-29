@@ -56,3 +56,15 @@ test('SearchResults takes the web aria-label spelling and a node snippet', async
   expect(screen.getByLabelText('Search results')).toBeTruthy();
   expect(screen.getByTestId('custom-snippet')).toBeTruthy();
 });
+
+test('a numeric SearchResults snippet is drawn as text', async () => {
+  await render(
+    <SearchResults
+      accessibilityLabel="Search results"
+      results={[{ id: 'a', title: 'Alpha', source: 'Index', snippet: 42 }]}
+      scope="Project Alpha"
+      total={{ state: 'observed', value: 1 }}
+    />,
+  );
+  expect(screen.getByText('42')).toBeTruthy();
+});

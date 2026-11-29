@@ -42,7 +42,13 @@ export function SearchResults(props: SearchResultsProps) {
             ) : (
               <Text style={{ color: t.fg, fontSize: t.fs2, fontWeight: '600' }}>{r.title}</Text>
             )}
-            {typeof r.snippet === 'string' ? r.snippet ? <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{r.snippet}</Text> : null : (r.snippet ?? null)}
+            {typeof r.snippet === 'string' || typeof r.snippet === 'number' ? (
+              r.snippet === '' ? null : (
+                <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{r.snippet}</Text>
+              )
+            ) : (
+              (r.snippet ?? null)
+            )}
             <Text style={{ color: t.fg3, fontSize: t.fs1 }}>{[`${l.source}: ${r.source}`, r.scope].filter(Boolean).join(', ')}</Text>
           </View>
         ))
