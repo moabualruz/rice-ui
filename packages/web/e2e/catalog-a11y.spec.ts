@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { CHUNKS, inChunk, loadIndex, MODES, openStory, stories, switchMode, THEMES, WIDTHS, withAxeRetry } from './catalog';
-import { catalogBudgets } from './timeouts';
+import { chunkTestTimeout } from './timeouts';
 
 // Every story of the built Storybook catalog, in a real Chromium, in 3 themes x 2 modes at 320, 768 and 1280 px,
 // checked by axe-core including color contrast (which jsdom cannot measure). The story list is the catalog's
@@ -22,11 +22,12 @@ for (const width of WIDTHS) {
   for (const theme of THEMES) {
     for (let chunk = 0; chunk < CHUNKS; chunk++) {
       test(`axe finds no violations in any story: ${theme}, both modes, ${width}px [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
-        test.setTimeout(catalogBudgets.test);
+        const chunkStories = inChunk(await stories(request), chunk);
+        test.setTimeout(chunkTestTimeout(chunkStories.length));
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.setViewportSize({ width, height: 800 });
         const failures: string[] = [];
-        for (const s of inChunk(await stories(request), chunk)) {
+        for (const s of chunkStories) {
           for (const mode of MODES) {
             await test.step(`${s.id} ${theme} ${mode} ${width}px`, async () => {
               if (mode === MODES[0]) await openStory(page, s.id, theme, mode);

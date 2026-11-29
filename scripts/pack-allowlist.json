@@ -9,9 +9,13 @@
       "THIRD-PARTY-LICENSES.txt",
       "src/themes.css",
       "src/tokens.stylex.ts",
+      "src/stylex-themes.ts",
+      "design/rice.resolver.json",
+      "design/contrast.json",
       "dist/values.js",
       "dist/native.js",
-      "dist/tones.js"
+      "dist/tones.js",
+      "dist/cli.js"
     ],
     "allowed": [
       "package.json",
@@ -21,8 +25,13 @@
       "THIRD-PARTY-LICENSES.txt",
       "src/themes.css",
       "src/tokens.stylex.ts",
+      "src/stylex-themes.ts",
       "dist/*.js",
       "dist/*.d.ts",
+      "design/base.css",
+      "design/*.json",
+      "design/tokens/*.json",
+      "design/tokens/*/*.json",
       "design/fonts/*.woff2",
       "design/fonts/LICENSE-*.txt"
     ]

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "Test fixture, not a rice-ui default: the AirFVR product tokens (packages/ui/src/tokens.css.ts at AirFVR 614596717, Figma values) expressed as a rice brand overlay, to prove a real product brand fits the overlay contract. Not mapped: AirFVR's type ramp (20/16/14/12/10 px) and its 10 px spacing step have no rice role, and its Figma-only paints (taskTitleInk, consumerConfirmationInk, avatarFill, ground/raised/navigation chrome) stay product tokens.",
+  "$extensions": { "dev.rice-ui": { "fixture": true } },
+  "font-body": {
+    "$type": "fontFamily",
+    "$description": "AirFVR admin face (Poppins), then the rice body stack with the Arabic fallback. The product bundles Poppins; rice-ui does not.",
+    "$value": ["Poppins", "Inter Variable", "system-ui", "-apple-system", "Segoe UI", "Noto Sans", "Noto Sans Arabic", "Geeza Pro", "Tahoma", "sans-serif"]
+  },
+  "font-display": {
+    "$type": "fontFamily",
+    "$description": "AirFVR consumer face (Unbounded).",
+    "$value": ["Unbounded", "Poppins", "system-ui", "Noto Sans Arabic", "Geeza Pro", "sans-serif"]
+  },
+  "r-action": { "$type": "dimension", "$value": { "value": 8, "unit": "px" } },
+  "r-field": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } },
+  "r-surface": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
+  "r-bar": { "$type": "dimension", "$value": { "value": 40, "unit": "px" } },
+  "z": {
+    "$type": "number",
+    "$description": "AirFVR layers: page 0, floatingControl 10, navigation 20, overlay 50, inspection 100 (equal to the rice roles).",
+    "base": { "$value": 0 },
+    "raised": { "$value": 10 },
+    "sticky": { "$value": 20 },
+    "overlay": { "$value": 50 },
+    "inspect": { "$value": 100 }
+  },
+  "density": {
+    "$type": "dimension",
+    "comfortable": {
+      "$description": "AirFVR consumer density: 58 px actions and fields, 44 px target.",
+      "control-md": { "$value": { "value": 58, "unit": "px" } },
+      "control-lg": { "$value": { "value": 58, "unit": "px" } },
+      "target-min": { "$value": { "value": 44, "unit": "px" } }
+    },
+    "compact": {
+      "$description": "AirFVR staff density: 48 px controls, 44 px target.",
+      "control-md": { "$value": { "value": 48, "unit": "px" } },
+      "target-min": { "$value": { "value": 44, "unit": "px" } }
+    }
+  },
+  "palette": {
+    "$type": "color",
+    "light": {
+      "bg": { "$description": "AirFVR color.page", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } },
+      "surface": { "$description": "AirFVR color.surface", "$value": { "colorSpace": "srgb", "components": [0.9608, 0.9647, 0.9725], "hex": "#f5f6f8" } },
+      "surface-2": { "$description": "AirFVR color.inset", "$value": { "colorSpace": "srgb", "components": [0.9608, 0.9647, 0.9725], "hex": "#f5f6f8" } },
+      "surface-sunk": { "$description": "AirFVR color.admin (staff field fill)", "$value": { "colorSpace": "srgb", "components": [0.9569, 0.9569, 0.9569], "hex": "#f4f4f4" } },
+      "border": { "$description": "AirFVR color.muted", "$value": { "colorSpace": "srgb", "components": [0.851, 0.8824, 0.9373], "hex": "#d9e1ef" } },
+      "border-strong": { "$description": "AirFVR color.boundary", "$value": { "colorSpace": "srgb", "components": [0.6588, 0.7216, 0.8275], "hex": "#a8b8d3" } },
+      "fg": { "$description": "AirFVR color.text and color.ink", "$value": { "colorSpace": "srgb", "components": [0.0784, 0.0784, 0.0784], "hex": "#141414" } },
+      "fg-2": { "$description": "AirFVR color.subtext", "$value": { "colorSpace": "srgb", "components": [0.2392, 0.3216, 0.4627], "hex": "#3d5276" } },
+      "accent": { "$description": "AirFVR color.primary", "$value": { "colorSpace": "srgb", "components": [0.2588, 0.3333, 1], "hex": "#4255ff" } },
+      "accent-text": { "$description": "AirFVR color.primary", "$value": { "colorSpace": "srgb", "components": [0.2588, 0.3333, 1], "hex": "#4255ff" } },
+      "accent-fg": { "$description": "AirFVR literal white on primary", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } },
+      "accent-soft": { "$description": "AirFVR color.primarySoft", "$value": { "colorSpace": "srgb", "components": [0.7451, 0.7725, 1], "hex": "#bec5ff" } },
+      "focus": { "$description": "AirFVR kit.focusRing (primary)", "$value": { "colorSpace": "srgb", "components": [0.2588, 0.3333, 1], "hex": "#4255ff" } },
+      "focus-ring": { "$description": "AirFVR kit.focusRing (primary)", "$value": { "colorSpace": "srgb", "components": [0.2588, 0.3333, 1], "hex": "#4255ff" } },
+      "danger": { "$description": "AirFVR color.danger", "$value": { "colorSpace": "srgb", "components": [1, 0.2314, 0.1882], "hex": "#ff3b30" } },
+      "danger-soft": { "$description": "AirFVR color.errorSoft", "$value": { "colorSpace": "srgb", "components": [1, 0.9216, 0.9176], "hex": "#ffebea" } },
+      "success": { "$description": "AirFVR color.success", "$value": { "colorSpace": "srgb", "components": [0.0902, 0.7922, 0.2667], "hex": "#17ca44" } },
+      "success-soft": { "$description": "AirFVR color.successSoft", "$value": { "colorSpace": "srgb", "components": [0.9098, 0.9804, 0.9255], "hex": "#e8faec" } },
+      "warn": { "$description": "AirFVR color.warning", "$value": { "colorSpace": "srgb", "components": [1, 0.5843, 0], "hex": "#ff9500" } },
+      "warn-soft": { "$description": "AirFVR color.warningSoft", "$value": { "colorSpace": "srgb", "components": [1, 0.9569, 0.902], "hex": "#fff4e6" } },
+      "info": { "$description": "AirFVR color.information", "$value": { "colorSpace": "srgb", "components": [0, 0.4784, 1], "hex": "#007aff" } },
+      "info-soft": { "$description": "AirFVR color.informationSoft", "$value": { "colorSpace": "srgb", "components": [0.902, 0.949, 1], "hex": "#e6f2ff" } },
+      "scrim": { "$description": "AirFVR sheet veil rgba(20,27,39,0.6)", "$value": { "colorSpace": "srgb", "components": [0.0784, 0.1059, 0.1529], "alpha": 0.6 } },
+      "overlay-scrim": { "$description": "AirFVR sheet veil rgba(20,27,39,0.6)", "$value": { "colorSpace": "srgb", "components": [0.0784, 0.1059, 0.1529], "alpha": 0.6 } },
+      "shadow-1": {
+        "$type": "shadow",
+        "$description": "AirFVR elevation.control",
+        "$value": {
+          "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.15 },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 2, "unit": "px" },
+          "blur": { "value": 4, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      },
+      "shadow-3": {
+        "$type": "shadow",
+        "$description": "AirFVR elevation.overlay",
+        "$value": {
+          "color": { "colorSpace": "srgb", "components": [0.0784, 0.1059, 0.1529], "alpha": 0.18 },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 12, "unit": "px" },
+          "blur": { "value": 32, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      }
+    },
+    "dark": {
+      "$description": "AirFVR darkProposal: only the five roles it overrides; every other dark role keeps the active rice theme.",
+      "bg": { "$description": "darkProposal page", "$value": { "colorSpace": "srgb", "components": [0.1333, 0.1765, 0.2549], "hex": "#222d41" } },
+      "surface": { "$description": "darkProposal surface", "$value": { "colorSpace": "srgb", "components": [0.1843, 0.251, 0.3608], "hex": "#2f405c" } },
+      "surface-sunk": { "$description": "darkProposal admin", "$value": { "colorSpace": "srgb", "components": [0.0784, 0.1059, 0.1529], "hex": "#141b27" } },
+      "fg": { "$description": "darkProposal text", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } },
+      "fg-2": { "$description": "darkProposal subtext", "$value": { "colorSpace": "srgb", "components": [0.851, 0.8824, 0.9373], "hex": "#d9e1ef" } }
+    }
+  }
+}

@@ -13,6 +13,8 @@
       "!packages/tokens/src/values.ts",
       "!packages/tokens/src/themes.css",
       "!packages/tokens/src/tokens.stylex.ts",
+      "!packages/tokens/src/stylex-themes.ts",
+      "!packages/web/.storybook/brands",
       "!packages/tokens/design",
       "!packages/core/test/fixtures/items.paths.ts",
       "!fixtures/adoption/shared/paths.ts",

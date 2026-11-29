@@ -1,0 +1,170 @@
+{
+  "status": 200,
+  "error": false,
+  "meta": {
+    "variableCollections": {
+      "VariableCollectionId:1:0": {
+        "id": "VariableCollectionId:1:0",
+        "name": "Primitives",
+        "key": "k-primitives",
+        "modes": [{ "modeId": "1:0", "name": "Value" }],
+        "defaultModeId": "1:0",
+        "remote": false,
+        "hiddenFromPublishing": false,
+        "variableIds": ["VariableID:1:1", "VariableID:1:2", "VariableID:1:3", "VariableID:1:4"]
+      },
+      "VariableCollectionId:2:0": {
+        "id": "VariableCollectionId:2:0",
+        "name": "Color",
+        "key": "k-color",
+        "modes": [{ "modeId": "2:0", "name": "Light" }, { "modeId": "2:1", "name": "Dark" }],
+        "defaultModeId": "2:0",
+        "remote": false,
+        "hiddenFromPublishing": false,
+        "variableIds": ["VariableID:2:1", "VariableID:2:2"]
+      },
+      "VariableCollectionId:3:0": {
+        "id": "VariableCollectionId:3:0",
+        "name": "Shape",
+        "key": "k-shape",
+        "modes": [{ "modeId": "3:0", "name": "Default" }],
+        "defaultModeId": "3:0",
+        "remote": false,
+        "hiddenFromPublishing": false,
+        "variableIds": ["VariableID:3:1", "VariableID:3:2", "VariableID:3:3", "VariableID:3:4"]
+      }
+    },
+    "variables": {
+      "VariableID:1:1": {
+        "id": "VariableID:1:1",
+        "name": "Blue/500",
+        "key": "v1",
+        "variableCollectionId": "VariableCollectionId:1:0",
+        "resolvedType": "COLOR",
+        "valuesByMode": { "1:0": { "r": 0.2588, "g": 0.3333, "b": 1, "a": 1 } },
+        "remote": false,
+        "description": "Brand blue",
+        "hiddenFromPublishing": false,
+        "scopes": ["ALL_SCOPES"],
+        "codeSyntax": {}
+      },
+      "VariableID:1:2": {
+        "id": "VariableID:1:2",
+        "name": "Gray/0",
+        "key": "v2",
+        "variableCollectionId": "VariableCollectionId:1:0",
+        "resolvedType": "COLOR",
+        "valuesByMode": { "1:0": { "r": 1, "g": 1, "b": 1, "a": 1 } },
+        "remote": false,
+        "description": "",
+        "hiddenFromPublishing": false,
+        "scopes": ["ALL_SCOPES"],
+        "codeSyntax": {}
+      },
+      "VariableID:1:3": {
+        "id": "VariableID:1:3",
+        "name": "Gray/900",
+        "key": "v3",
+        "variableCollectionId": "VariableCollectionId:1:0",
+        "resolvedType": "COLOR",
+        "valuesByMode": { "1:0": { "r": 0.1333, "g": 0.1765, "b": 0.2549, "a": 1 } },
+        "remote": false,
+        "description": "",
+        "hiddenFromPublishing": false,
+        "scopes": ["ALL_SCOPES"],
+        "codeSyntax": {}
+      },
+      "VariableID:1:4": {
+        "id": "VariableID:1:4",
+        "name": "Veil",
+        "key": "v4",
+        "variableCollectionId": "VariableCollectionId:1:0",
+        "resolvedType": "COLOR",
+        "valuesByMode": { "1:0": { "r": 0.0784, "g": 0.1059, "b": 0.1529, "a": 0.6 } },
+        "remote": false,
+        "description": "",
+        "hiddenFromPublishing": false,
+        "scopes": ["ALL_SCOPES"],
+        "codeSyntax": {}
+      },
+      "VariableID:2:1": {
+        "id": "VariableID:2:1",
+        "name": "Accent",
+        "key": "v5",
+        "variableCollectionId": "VariableCollectionId:2:0",
+        "resolvedType": "COLOR",
+        "valuesByMode": { "2:0": { "type": "VARIABLE_ALIAS", "id": "VariableID:1:1" }, "2:1": { "type": "VARIABLE_ALIAS", "id": "VariableID:1:1" } },
+        "remote": false,
+        "description": "",
+        "hiddenFromPublishing": false,
+        "scopes": ["ALL_FILLS"],
+        "codeSyntax": { "WEB": "var(--accent)" }
+      },
+      "VariableID:2:2": {
+        "id": "VariableID:2:2",
+        "name": "Bg",
+        "key": "v6",
+        "variableCollectionId": "VariableCollectionId:2:0",
+        "resolvedType": "COLOR",
+        "valuesByMode": { "2:0": { "type": "VARIABLE_ALIAS", "id": "VariableID:1:2" }, "2:1": { "type": "VARIABLE_ALIAS", "id": "VariableID:1:3" } },
+        "remote": false,
+        "description": "",
+        "hiddenFromPublishing": false,
+        "scopes": ["FRAME_FILL"],
+        "codeSyntax": {}
+      },
+      "VariableID:3:1": {
+        "id": "VariableID:3:1",
+        "name": "rActionRadius",
+        "key": "v7",
+        "variableCollectionId": "VariableCollectionId:3:0",
+        "resolvedType": "FLOAT",
+        "valuesByMode": { "3:0": 8 },
+        "remote": false,
+        "description": "",
+        "hiddenFromPublishing": false,
+        "scopes": ["CORNER_RADIUS"],
+        "codeSyntax": {}
+      },
+      "VariableID:3:2": {
+        "id": "VariableID:3:2",
+        "name": "Font/Display",
+        "key": "v8",
+        "variableCollectionId": "VariableCollectionId:3:0",
+        "resolvedType": "STRING",
+        "valuesByMode": { "3:0": "Unbounded" },
+        "remote": false,
+        "description": "",
+        "hiddenFromPublishing": false,
+        "scopes": ["FONT_FAMILY"],
+        "codeSyntax": {}
+      },
+      "VariableID:3:3": {
+        "id": "VariableID:3:3",
+        "name": "Weight/Strong",
+        "key": "v9",
+        "variableCollectionId": "VariableCollectionId:3:0",
+        "resolvedType": "FLOAT",
+        "valuesByMode": { "3:0": 600 },
+        "remote": false,
+        "description": "",
+        "hiddenFromPublishing": false,
+        "scopes": ["FONT_WEIGHT"],
+        "codeSyntax": {}
+      },
+      "VariableID:3:4": {
+        "id": "VariableID:3:4",
+        "name": "Ratio",
+        "key": "v10",
+        "variableCollectionId": "VariableCollectionId:3:0",
+        "resolvedType": "FLOAT",
+        "valuesByMode": { "3:0": 1.5 },
+        "remote": false,
+        "description": "",
+        "hiddenFromPublishing": false,
+        "scopes": ["ALL_SCOPES"],
+        "codeSyntax": {}
+      }
+    }
+  }
+}
