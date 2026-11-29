@@ -1,0 +1,58 @@
+{
+  "name": "ScrollRegion",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "ScrollRegion"
+  ],
+  "summary": "A capped, labelled region that scrolls past maxHeight and takes keyboard focus when it scrolls; a listbox or radiogroup role stays on the scrolling box.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is ScrollRegion from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:ScrollRegion"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is ScrollRegion from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:ScrollRegion"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "labelled view, or list or radiogroup",
+    "name": "The label prop.",
+    "keyboard": [
+      "Touch: scroll"
+    ],
+    "evidence": [
+      "packages/native/src/kit-followups.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-followups.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "ScrollRegionProps",
+    "implementation": "packages/native/src/page/ScrollRegion.tsx"
+  }
+}

@@ -32,13 +32,14 @@ never flip: use `back`, not `chevron-left`, for a control that goes back.
 
 ## Accessibility
 
-An icon is decoration. The control or the text beside it carries the name: `IconButton` on the web requires `label` by
-type. A native icon-only button is the product's `Pressable` with `accessibilityLabel` until a shared `IconButton`
-contract lands (the web `IconButton` spreads DOM button attributes, so converting it changes its props).
+An icon is decoration. The control or the text beside it carries the name. `IconButton` (web and native, one contract:
+`IconButtonProps`) requires `label` by type; it takes `onPress` and `isDisabled` like `Button`, keeps the former web
+`onClick` and `disabled` as deprecated aliases, reports `isPressed` as a toggle and `isExpanded` for a disclosure, and is
+sized by the density tokens (`controlMd`, never below `targetMin`).
 
 ## Kit-internal names
 
-The kit's own web components (`Badge`, `Empty`, `Status`, `IconButton`, the rail) take any string through the internal
+The kit's own web components (`Badge`, `Empty`, `Status`, the rail) take any string through the internal
 `IconGlyph`: a kit or registered name draws inline, and a name in no registry is drawn from the `IconSprite` symbol with
 `<use href>`, so a product that only added sprite symbols keeps working. `IconSprite` now renders every kit glyph plus
 the product's `symbols`.

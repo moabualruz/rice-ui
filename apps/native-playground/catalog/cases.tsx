@@ -31,6 +31,7 @@ import {
   Histogram,
   I18nProvider,
   Icon,
+  IconButton,
   Illustration,
   ImpactPreview,
   IntegrationTile,
@@ -40,7 +41,9 @@ import {
   Menu,
   MetricTile,
   Notice,
+  PageDiagnostics,
   PageHeading,
+  PageNavigation,
   PageSection,
   PageStatus,
   PageText,
@@ -50,6 +53,7 @@ import {
   RadioGroup,
   RatioBar,
   RedactedValue,
+  ScrollRegion,
   SearchResults,
   SecretField,
   Select,
@@ -114,6 +118,21 @@ function RunTabs() {
         { id: 'runs', label: 'Runs', content: <Text>Forty finished in the last hour</Text> },
         { id: 'logs', label: 'Logs', content: <Text>Log lines of the selected run</Text> },
         { id: 'old', label: 'Archived', disabled: true, content: <Text>Old runs</Text> },
+      ]}
+    />
+  );
+}
+
+function RunViews() {
+  const [value, setValue] = useState('runs');
+  return (
+    <PageNavigation
+      label="Run views"
+      value={value}
+      onChange={setValue}
+      views={[
+        { id: 'runs', label: 'Runs' },
+        { id: 'logs', label: 'Logs' },
       ]}
     />
   );
@@ -894,6 +913,34 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   PlatformHooks: {
     textScale: () => <TextScale />,
+  },
+  IconButton: {
+    default: () => (
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <IconButton icon="i-x" label="Close packet" onPress={() => undefined} />
+        <IconButton icon="eye" label="Show hidden runs" isPressed onPress={() => undefined} />
+        <IconButton icon="more" label="More actions" isDisabled />
+      </View>
+    ),
+  },
+  PageNavigation: {
+    default: () => <RunViews />,
+  },
+  ScrollRegion: {
+    default: () => (
+      <ScrollRegion label="Recent runs" maxHeight={120}>
+        {['Run 1 passed', 'Run 2 passed', 'Run 3 failed', 'Run 4 passed', 'Run 5 passed', 'Run 6 passed'].map((row) => (
+          <Text key={row}>{row}</Text>
+        ))}
+      </ScrollRegion>
+    ),
+  },
+  PageDiagnostics: {
+    default: () => (
+      <PageDiagnostics label="Fixture controls">
+        <IconButton icon="undo" label="Reset fixture" onPress={() => undefined} />
+      </PageDiagnostics>
+    ),
   },
 };
 

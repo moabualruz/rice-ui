@@ -37,8 +37,8 @@ export function Tabs({ label, value, onChange, items, isDisabled, readOnlyReason
               accessibilityHint={readOnlyReason}
               testID={`${testID}-tab-${item.id}`}
               style={{
-                minHeight: 48,
-                minWidth: 48,
+                minHeight: Math.max(t.controlMd, t.targetMin),
+                minWidth: Math.max(t.controlMd, t.targetMin),
                 justifyContent: 'center',
                 paddingHorizontal: t.sp5,
                 borderBottomWidth: 2,

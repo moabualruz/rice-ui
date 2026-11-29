@@ -1,0 +1,58 @@
+{
+  "name": "PageNavigation",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "PageNavigation"
+  ],
+  "summary": "A toolbar of toggle buttons that selects one of a page's named views without owning panels; one tab stop, arrow keys mirrored in right-to-left.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageNavigation from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageNavigation"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageNavigation from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageNavigation"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "toolbar of buttons with the selected state",
+    "name": "The label prop; each view by its label.",
+    "keyboard": [
+      "Touch: tap a view"
+    ],
+    "evidence": [
+      "packages/native/src/kit-followups.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-followups.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "PageNavigationProps",
+    "implementation": "packages/native/src/page/PageNavigation.tsx"
+  }
+}

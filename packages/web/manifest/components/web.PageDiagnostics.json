@@ -1,0 +1,77 @@
+{
+  "name": "PageDiagnostics",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "PageDiagnostics"
+  ],
+  "summary": "A named section for fixture or debug controls under a page, rendered in the compact density whatever the page density is.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use PageDiagnostics from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:PageDiagnostics"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "region",
+    "name": "The label prop.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/page/PageNavigation.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/page/ScrollRegion.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/page/PageNavigation.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Diagnostics",
+    "disabled": {
+      "na": "The component has no disabled state."
+    },
+    "loading": {
+      "na": "The component has no loading state."
+    },
+    "empty": {
+      "na": "The component always has content."
+    },
+    "error": {
+      "na": "The component has no error state."
+    },
+    "longText": {
+      "na": "The label is one short line."
+    },
+    "dense": "Diagnostics"
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "PageDiagnosticsProps",
+    "implementation": "packages/web/src/page/PageDiagnostics.tsx"
+  }
+}
