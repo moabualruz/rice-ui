@@ -1,6 +1,6 @@
 {
   "name": "@moabualruz/rice-ui-editors",
-  "version": "1.0.3",
+  "version": "2.0.6",
   "description": "Rice authoring editors: headless workflow and decision editor controllers over the rice-flow canonical model.",
   "license": "Apache-2.0",
   "repository": {
