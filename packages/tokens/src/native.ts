@@ -43,14 +43,26 @@ export type BrandValues = {
   readonly densities: Readonly<Record<string, Readonly<Record<string, string | number>>>>;
 };
 
-export type NativeThemeOptions = { density?: DensityName; brand?: BrandValues };
+// NATIVE_TARGET_MIN is the touch target floor of each native platform: 44 pt in the iOS Human Interface Guidelines and
+// 48 dp in Android Material guidance. The web keeps its density floors (24 px compact, the WCAG 2.2 minimum); on native no
+// density or brand may go below the platform floor, so targetMin is raised to it last.
+export const NATIVE_TARGET_MIN = { ios: 44, android: 48 } as const;
+export type NativePlatform = keyof typeof NATIVE_TARGET_MIN;
+
+export type NativeThemeOptions = {
+  density?: DensityName;
+  brand?: BrandValues;
+  /** The platform whose target floor applies; android (the larger floor) when not given. */
+  platform?: NativePlatform;
+};
 
 // nativeTheme is the plain React Native style object for one theme and mode: the shared scales (numbers for px
 // and ms), the density's control sizes, then the role map, each overlaid by the brand's changes, colors converted
 // for React Native. The order is the resolver's: base, theme, brand, mode, density.
-export function nativeTheme(theme: ThemeName, mode: ThemeMode, { density = 'comfortable', brand }: NativeThemeOptions = {}): NativeTheme {
+export function nativeTheme(theme: ThemeName, mode: ThemeMode, { density = 'comfortable', brand, platform = 'android' }: NativeThemeOptions = {}): NativeTheme {
   const out: Record<string, string | number> = {};
   const layers = [scales, brand?.scales, themes[theme][mode], brand?.themes[theme]?.[mode], densities[density], brand?.densities[density]];
   for (const layer of layers) for (const [k, v] of Object.entries(layer ?? {})) out[k] = toNative(v as string | number);
+  out.targetMin = Math.max(Number(out.targetMin ?? 0), NATIVE_TARGET_MIN[platform]);
   return out as NativeTheme;
 }

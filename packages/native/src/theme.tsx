@@ -1,7 +1,7 @@
 import { type BrandValues, type NativeTheme, nativeTheme } from '@moabualruz/rice-ui-tokens/native';
 import type { DensityName, ThemeMode, ThemeName } from '@moabualruz/rice-ui-tokens/values';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 
 // The native theme is the plain style object generated from the same token source as the web StyleX
 // variables (packages/tokens). Components read it with useTheme(); a ThemeProvider picks the theme, mode and density,
@@ -48,7 +48,8 @@ export function ThemeProvider({
   }, []);
   const reduce = reduceMotion ?? system;
   const value = useMemo(() => {
-    const base = nativeTheme(theme, mode, { density, brand });
+    // The native touch floor follows the platform: 44 pt on iOS, 48 dp on Android (NATIVE_TARGET_MIN in the tokens).
+    const base = nativeTheme(theme, mode, { density, brand, platform: Platform.OS === 'ios' ? 'ios' : 'android' });
     return reduce ? { ...base, ...Object.fromEntries(DURATIONS.map((k) => [k, 0])) } : base;
   }, [theme, mode, density, brand, reduce]);
   return (
