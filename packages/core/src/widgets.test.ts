@@ -77,3 +77,11 @@ test('safeUrl keeps relative and allowed URLs and drops script, data, protocol-r
     expect(safeUrl(bad as string), String(bad)).toBeNull();
   expect(safeUrl('ftp://example.com/f', ['ftp:'])).toBe('ftp://example.com/f');
 });
+
+test('formatJson keeps every number literal and string exactly as written', () => {
+  expect(formatJson('{"id":9007199254740993,"big":1e400,"neg":-0.10}')).toBe('{\n  "id": 9007199254740993,\n  "big": 1e400,\n  "neg": -0.10\n}');
+  expect(formatJson('["a\\"b\\\\c\\u00e9\\n", "é 🔑", "x:y,{z}"]')).toBe('[\n  "a\\"b\\\\c\\u00e9\\n",\n  "é 🔑",\n  "x:y,{z}"\n]');
+  expect(formatJson(' { "e" : { } , "a" : [ ] , "n" : [ null , true , false ] } ')).toBe('{\n  "e": {},\n  "a": [],\n  "n": [\n    null,\n    true,\n    false\n  ]\n}');
+  expect(formatJson('"plain"')).toBe('"plain"');
+  expect(formatJson('12345678901234567890', 4)).toBe('12345678901234567890');
+});

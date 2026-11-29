@@ -73,3 +73,10 @@ test('axe finds no violations, valid and invalid', async () => {
   );
   expect(await a11yViolations()).toEqual([]);
 });
+
+test('Format keeps large and out of range numbers and escaped strings exactly as typed', async () => {
+  const user = userEvent.setup();
+  render(<CodeEditor label="Payload" defaultValue={'{"id":9007199254740993,"big":1e400,"s":"\\u00e9\\n"}'} />);
+  await user.click(screen.getByRole('button', { name: 'Format' }));
+  expect(screen.getByRole('textbox', { name: 'Payload' })).toHaveValue('{\n  "id": 9007199254740993,\n  "big": 1e400,\n  "s": "\\u00e9\\n"\n}');
+});

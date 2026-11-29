@@ -85,10 +85,43 @@ export function checkJson(text: string): JsonCheck {
   }
 }
 
-/** formatJson pretty-prints valid JSON with the given indent and returns null for invalid text. */
+/**
+ * formatJson pretty-prints valid JSON with the given indent (0 for compact) and returns null for invalid text. It re-indents
+ * the token stream instead of parsing to values, so every number literal (9007199254740993, 1e400, -0.10) and every
+ * string (escapes included) stays exactly as written.
+ */
 export function formatJson(text: string, indent = 2): string | null {
-  const checked = checkJson(text);
-  return checked.ok ? JSON.stringify(checked.value, null, indent) : null;
+  if (!checkJson(text).ok) return null;
+  const unit = indent > 0 ? ' '.repeat(indent) : '';
+  const line = (depth: number) => (unit ? `\n${unit.repeat(depth)}` : '');
+  let out = '';
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      let j = i + 1;
+      while (text[j] !== '"') j += text[j] === '\\' ? 2 : 1;
+      out += text.slice(i, j + 1);
+      i = j;
+    } else if (c === '{' || c === '[') {
+      const close = c === '{' ? '}' : ']';
+      let k = i + 1;
+      while (/\s/.test(text[k])) k++;
+      if (text[k] === close) {
+        out += c + close;
+        i = k;
+      } else {
+        depth++;
+        out += c + line(depth);
+      }
+    } else if (c === '}' || c === ']') {
+      depth--;
+      out += line(depth) + c;
+    } else if (c === ',') out += c + line(depth);
+    else if (c === ':') out += unit ? ': ' : ':';
+    else if (!/\s/.test(c)) out += c;
+  }
+  return out;
 }
 
 /** Protocols a rendered link or image may carry; anything else (javascript:, data:, vbscript:, file:) is dropped. */
