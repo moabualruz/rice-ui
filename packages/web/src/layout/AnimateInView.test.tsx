@@ -73,3 +73,33 @@ test('axe finds no violations', async () => {
   );
   expect(await a11yViolations()).toEqual([]);
 });
+
+test('without motion (reduced motion or no observer) the content is visible at once: no entrance and no stagger delay', () => {
+  vi.stubGlobal('IntersectionObserver', undefined);
+  const { unmount } = render(<AnimateInView delay={300}>Static</AnimateInView>);
+  const element = screen.getByText('Static');
+  expect(element).toHaveAttribute('data-state', 'shown');
+  expect(element).toHaveAttribute('data-motion', 'none');
+  expect(element.style.animationDelay).toBe('');
+  expect(getComputedStyle(element).opacity).not.toBe('0');
+  unmount();
+  withObserver();
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') }));
+  render(
+    <AnimateInView delay={300} animation="fade-up">
+      Calm
+    </AnimateInView>,
+  );
+  const calm = screen.getByText('Calm');
+  expect(calm).toHaveAttribute('data-motion', 'none');
+  expect(calm.style.animationDelay).toBe('');
+});
+
+test('with motion the entrance and the delay apply once revealed', () => {
+  withObserver();
+  render(<AnimateInView delay={300}>Moving</AnimateInView>);
+  const element = screen.getByText('Moving');
+  expect(element).toHaveAttribute('data-motion', 'entrance');
+  act(() => callback([{ isIntersecting: true }]));
+  expect(element.style.animationDelay).toBe('300ms');
+});

@@ -44,9 +44,13 @@ const reducedMotion = () => typeof window !== 'undefined' && typeof window.match
 export function AnimateInView({ children, animation = 'fade-up', delay = 0, threshold = 0.15, once = true, as: Tag = 'div' }: AnimateInViewProps) {
   const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
+  // Without motion (reduced motion, or no IntersectionObserver to time an entrance) the content is shown as it is: no
+  // keyframes and no stagger delay, so nothing starts at opacity 0.
+  const [motion, setMotion] = useState(true);
   useEffect(() => {
     const element = ref.current;
     if (!element || typeof IntersectionObserver === 'undefined' || reducedMotion()) {
+      setMotion(false);
       setShown(true);
       return;
     }
@@ -66,8 +70,9 @@ export function AnimateInView({ children, animation = 'fade-up', delay = 0, thre
     <Tag
       ref={ref as never}
       data-state={shown ? 'shown' : 'waiting'}
-      style={shown && delay > 0 ? { animationDelay: `${delay}ms` } : undefined}
-      {...stylex.props(s.base, shown ? [s.shown, s[animation]] : s.waiting)}
+      data-motion={motion ? 'entrance' : 'none'}
+      style={motion && shown && delay > 0 ? { animationDelay: `${delay}ms` } : undefined}
+      {...stylex.props(s.base, !shown ? s.waiting : motion ? [s.shown, s[animation]] : null)}
     >
       {children}
     </Tag>
