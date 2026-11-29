@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { ActionButton } from '../aria/ActionButton';
 import { PageDiagnostics } from './PageDiagnostics';
 import { ScrollRegion } from './ScrollRegion';
 
@@ -20,7 +21,7 @@ export const Diagnostics: Story = {
     <>
       <ScrollRegion {...args} />
       <PageDiagnostics label="Fixture controls">
-        <button type="button">Reset fixture</button>
+        <ActionButton>Reset fixture</ActionButton>
       </PageDiagnostics>
     </>
   ),
