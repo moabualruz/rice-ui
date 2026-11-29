@@ -75,18 +75,16 @@ describe('LineChart with series', () => {
 });
 
 describe('LineChart with the deprecated values input', () => {
-  test('it is normalized to the framed chart: one image element named by the takeaway alone, no summary, one "Value" series', async () => {
+  test('it is normalized to the one series chart and drawn bare: the image element named by the takeaway alone is its only stop', async () => {
     await render(<LineChart accessibilityLabel="Build time fell from 9 to 3 minutes" values={[9, 7, 3]} labels={['Mon', 'Tue']} width={300} />);
     const image = screen.getByLabelText('Build time fell from 9 to 3 minutes');
     expect(image.props.role).toBe('img');
-    expect(screen.getByTestId('chart-frame')).toBeOnTheScreen();
+    expect(screen.queryByTestId('chart-frame')).toBeNull();
     expect(screen.queryByText('Build time fell from 9 to 3 minutes', { includeHiddenElements: true })).toBeNull();
-    expect(screen.getByText('Value')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'View as table' }));
-    // A missing x step name is its 1-based position.
-    expect(screen.getByLabelText('Tue: Value 7')).toBeOnTheScreen();
-    expect(screen.getByLabelText('3: Value 3')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Step, Value')).toBeOnTheScreen();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByText('Value')).toBeNull();
+    // The drawing is still the one series, one point per value.
+    expect(screen.getAllByTestId('line-point', { includeHiddenElements: true })).toHaveLength(3);
   });
 });
 

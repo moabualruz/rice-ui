@@ -41,7 +41,8 @@ export function SeriesLineChart({
   height = CH,
   maxPoints = 300,
   words,
-}: LineChartSeriesProps) {
+  bare = false,
+}: LineChartSeriesProps & { bare?: boolean }) {
   const t = useTheme();
   const id = useChartId();
   const colorOf = useSeriesColors();
@@ -52,7 +53,10 @@ export function SeriesLineChart({
   const ih = height - PAD.t - PAD.b;
   const all = series.flatMap((q) => q.values.filter((v): v is number => v !== null));
   const top = niceTop(Math.max(1, ...all) * 1.1);
-  const y = (v: number) => PAD.t + ih - (v / top) * ih;
+  // A negative reading extends the scale below zero by its own nice step, so it is drawn inside the plot, never clipped.
+  const low = Math.min(0, ...all);
+  const bottom = low < 0 ? -niceTop(-low * 1.1) : 0;
+  const y = (v: number) => PAD.t + ih - ((v - bottom) / (top - bottom)) * ih;
   const xOf = (i: number) => PAD.l + (n > 1 ? (i * iw) / (n - 1) : iw / 2);
   const kept = n > maxPoints ? [...new Set(series.flatMap((q) => downsample(q.values, maxPoints)))].sort((a, b) => a - b) : labels.map((_, i) => i);
   const pos = new Map(kept.map((v, i) => [v, i]));
@@ -63,7 +67,7 @@ export function SeriesLineChart({
   const table = chartTable({ title: label, xTitle: xTitle || 'x', labels, series, format, words });
   const tone = (b: Band) => (b.tone === 'danger' ? t.danger : b.tone === 'warn' ? t.warn : b.tone === 'success' ? t.success : b.tone === 'info' ? t.info : t.fg3);
   return (
-    <ChartFrame label={label} summary={text} table={table} legend={legendOf(series, colors, bands, format, 'line', t.fg3)} idPrefix={id} words={words}>
+    <ChartFrame label={label} summary={text} table={table} legend={legendOf(series, colors, bands, format, 'line', t.fg3)} idPrefix={id} words={words} bare={bare}>
       <Svg width={width} height={height} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Patterns id={id} colors={colors} />
         {bands.map((b) => {
@@ -80,11 +84,11 @@ export function SeriesLineChart({
             {yTitle}
           </SvgText>
         ) : null}
-        {[0, 0.5, 1].map((f) => (
-          <G key={f}>
-            <Line x1={PAD.l} x2={PAD.l + iw} y1={y(top * f)} y2={y(top * f)} stroke={f ? t.border : t.borderStrong} strokeWidth={1} />
-            <SvgText x={PAD.l - 4} y={y(top * f) + 4} fill={t.fg3} fontSize={t.fs0} textAnchor="end">
-              {format(Math.round(top * f))}
+        {(bottom < 0 ? [bottom, 0, top] : [0, top / 2, top]).map((v) => (
+          <G key={v}>
+            <Line x1={PAD.l} x2={PAD.l + iw} y1={y(v)} y2={y(v)} stroke={v === 0 ? t.borderStrong : t.border} strokeWidth={1} />
+            <SvgText testID="line-tick" x={PAD.l - 4} y={y(v) + 4} fill={t.fg3} fontSize={t.fs0} textAnchor="end">
+              {format(Math.round(v))}
             </SvgText>
           </G>
         ))}
@@ -124,7 +128,7 @@ export function SeriesLineChart({
               {area ? <Path d={area} fill={k === 0 ? color : `url(#${id}-p${k})`} opacity={k === 0 ? 0.16 : 1} /> : null}
               <Path d={d} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeDasharray={q.dash ? '5 4' : undefined} />
               {markers
-                ? pts.map((i) => <Marker key={i} shape={markerOf(k)} x={xOf(i)} y={y(q.values[i] as number)} color={color} ring={t.surface} />)
+                ? pts.map((i) => <Marker key={i} testID="line-point" shape={markerOf(k)} x={xOf(i)} y={y(q.values[i] as number)} color={color} ring={t.surface} />)
                 : pts.length > 0
                   ? [
                       <Marker

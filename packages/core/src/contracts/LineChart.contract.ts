@@ -34,7 +34,8 @@ export type LineChartSeriesProps = {
 /**
  * @deprecated The single-series input of the first native LineChart: pass `label`, `labels` and one `series` instead. Both
  * renderers draw it as the shared chart with one series named "Value" (`value`) over "Step" (`step`), the label as its name and no
- * summary, so the image element is still named by the takeaway alone.
+ * summary, so the image element is still named by the takeaway alone. The native renderer draws it bare (the image element with no
+ * table toggle or legend), so it stays one screen reader stop.
  */
 export type LineChartValuesProps = {
   /** Names the chart and states its takeaway for screen readers. */
