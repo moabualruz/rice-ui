@@ -20,6 +20,7 @@ export type BannerLabels = {
   errorsMany: string;
   errorsMore: string;
   goToField: string;
+  /** Include {action}, the visible label, when adding the field name. */
   goToFieldNamed: string;
   conflictGroup: string;
   conflictChanged: string;
@@ -29,7 +30,9 @@ export type BannerLabels = {
   conflictEmpty: string;
   keepMine: string;
   useCurrent: string;
+  /** Include {action}, the visible label, when adding the field name. */
   keepMineFor: string;
+  /** Include {action}, the visible label, when adding the field name. */
   useCurrentFor: string;
   draftUnsent: string;
   draftKept: string;
@@ -38,6 +41,7 @@ export type BannerLabels = {
   draftRestore: string;
   draftReview: string;
   draftDiscard: string;
+  /** Include {action}, the visible label, when adding the draft subject. */
   draftDiscardFor: string;
 };
 
@@ -46,7 +50,7 @@ export const defaultBannerLabels: BannerLabels = {
   errorsMany: '{count} fields need correction',
   errorsMore: '{count} more are marked in the form.',
   goToField: 'Go to field',
-  goToFieldNamed: 'Go to {field}',
+  goToFieldNamed: '{action}: {field}',
   conflictGroup: 'Conflicting changes',
   conflictChanged: 'This record changed while you were editing.',
   conflictChangedAt: 'This record changed to revision {revision} while you were editing.',
@@ -55,8 +59,8 @@ export const defaultBannerLabels: BannerLabels = {
   conflictEmpty: '(empty)',
   keepMine: 'Keep mine',
   useCurrent: 'Use current',
-  keepMineFor: 'Keep my {field}',
-  useCurrentFor: 'Use current {field}',
+  keepMineFor: '{action}: {field}',
+  useCurrentFor: '{action}: {field}',
   draftUnsent: 'Unsent {subject} changes',
   draftKept: 'Unsent {subject} changes were kept on this device ({when}). They have not been submitted.',
   draftConflict: 'Unsent {subject} changes from this device ({when}) were based on an older version. The record is now at revision {revision}; review before applying.',
@@ -64,7 +68,7 @@ export const defaultBannerLabels: BannerLabels = {
   draftRestore: 'Restore changes',
   draftReview: 'Review my changes',
   draftDiscard: 'Discard',
-  draftDiscardFor: 'Discard unsent {subject} changes',
+  draftDiscardFor: '{action} unsent {subject} changes',
 };
 
 /** The most errors a summary lists; the rest are counted. */

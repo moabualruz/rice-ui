@@ -22,10 +22,10 @@ function ConflictRows({ resolution, l }: { resolution: BannerConflictResolution;
           <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{formatMessage(l.conflictYours, { value: item.mine || l.conflictEmpty })}</Text>
           <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{formatMessage(l.conflictCurrent, { value: item.current || l.conflictEmpty })}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.sp3 }}>
-            <Button accessibilityLabel={formatMessage(l.keepMineFor, { field: item.label })} onPress={() => resolution.onKeepMine(item.field)}>
+            <Button accessibilityLabel={formatMessage(l.keepMineFor, { action: l.keepMine, field: item.label })} onPress={() => resolution.onKeepMine(item.field)}>
               {l.keepMine}
             </Button>
-            <Button accessibilityLabel={formatMessage(l.useCurrentFor, { field: item.label })} onPress={() => resolution.onUseCurrent(item.field)}>
+            <Button accessibilityLabel={formatMessage(l.useCurrentFor, { action: l.useCurrent, field: item.label })} onPress={() => resolution.onUseCurrent(item.field)}>
               {l.useCurrent}
             </Button>
           </View>
@@ -54,7 +54,7 @@ export function Banner(props: BannerProps) {
                 <Text style={{ color: t.fg2, fontSize: t.fs1 }}>
                   {error.label}: {error.message}
                 </Text>
-                <Button variant="ghost" accessibilityLabel={formatMessage(l.goToFieldNamed, { field: error.label })} onPress={() => onNavigate(error.id)}>
+                <Button variant="ghost" accessibilityLabel={formatMessage(l.goToFieldNamed, { action: l.goToField, field: error.label })} onPress={() => onNavigate(error.id)}>
                   {l.goToField}
                 </Button>
               </View>
@@ -91,7 +91,7 @@ export function Banner(props: BannerProps) {
                 {serverRevision === undefined ? l.draftRestore : l.draftReview}
               </Button>
             )}
-            <Button accessibilityLabel={formatMessage(l.draftDiscardFor, { subject })} onPress={onDiscard}>
+            <Button accessibilityLabel={formatMessage(l.draftDiscardFor, { action: l.draftDiscard, subject })} onPress={onDiscard}>
               {l.draftDiscard}
             </Button>
           </>

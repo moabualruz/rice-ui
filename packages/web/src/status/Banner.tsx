@@ -32,10 +32,10 @@ function ConflictRows({ resolution, l }: { resolution: BannerConflictResolution;
           <p {...stylex.props(s.text)}>{formatMessage(l.conflictYours, { value: item.mine || l.conflictEmpty })}</p>
           <p {...stylex.props(s.text)}>{formatMessage(l.conflictCurrent, { value: item.current || l.conflictEmpty })}</p>
           <span {...stylex.props(s.actions)}>
-            <ActionButton small aria-label={formatMessage(l.keepMineFor, { field: item.label })} onPress={() => resolution.onKeepMine(item.field)}>
+            <ActionButton small aria-label={formatMessage(l.keepMineFor, { action: l.keepMine, field: item.label })} onPress={() => resolution.onKeepMine(item.field)}>
               {l.keepMine}
             </ActionButton>
-            <ActionButton small aria-label={formatMessage(l.useCurrentFor, { field: item.label })} onPress={() => resolution.onUseCurrent(item.field)}>
+            <ActionButton small aria-label={formatMessage(l.useCurrentFor, { action: l.useCurrent, field: item.label })} onPress={() => resolution.onUseCurrent(item.field)}>
               {l.useCurrent}
             </ActionButton>
           </span>
@@ -63,7 +63,7 @@ export function Banner(props: BannerProps) {
               <span {...stylex.props(s.text)}>
                 {error.label}: {error.message}
               </span>
-              <ActionButton small aria-label={formatMessage(l.goToFieldNamed, { field: error.label })} onPress={() => onNavigate(error.id)}>
+              <ActionButton small aria-label={formatMessage(l.goToFieldNamed, { action: l.goToField, field: error.label })} onPress={() => onNavigate(error.id)}>
                 {l.goToField}
               </ActionButton>
             </li>
@@ -99,7 +99,7 @@ export function Banner(props: BannerProps) {
                 {serverRevision === undefined ? l.draftRestore : l.draftReview}
               </ActionButton>
             )}
-            <ActionButton small aria-label={formatMessage(l.draftDiscardFor, { subject })} onPress={onDiscard}>
+            <ActionButton small aria-label={formatMessage(l.draftDiscardFor, { action: l.draftDiscard, subject })} onPress={onDiscard}>
               {l.draftDiscard}
             </ActionButton>
           </>
