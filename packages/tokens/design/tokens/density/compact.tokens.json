@@ -1,0 +1,8 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "Compact density: pointer first, dense sizes.",
+  "control-sm": {"$value": "{density.compact.control-sm}"},
+  "control-md": {"$value": "{density.compact.control-md}"},
+  "control-lg": {"$value": "{density.compact.control-lg}"},
+  "target-min": {"$value": "{density.compact.target-min}"}
+}

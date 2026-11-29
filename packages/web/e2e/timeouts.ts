@@ -11,4 +11,31 @@ export function catalogTimeouts(env: NodeJS.ProcessEnv = process.env) {
   return { wait, test, global, diagnostic };
 }
 
+// One catalog-a11y chunk runs every story in the chunk across dark and light. A single heavy story (for example a dense
+// graph on WebKit) can consume a full test budget, so the chunk timeout scales with the story count and caps at the test
+// budget maximum.
+export function chunkTestTimeout(storyCount: number, env: NodeJS.ProcessEnv = process.env): number {
+  const { test: testBudget, wait } = catalogTimeouts(env);
+  const modes = 2;
+  const slots = Math.max(1, storyCount) * modes;
+  return Math.min(1_800_000, Math.max(testBudget, testBudget + wait * slots));
+}
+
 export const catalogBudgets = catalogTimeouts();
+
+// Chromium aborts in-flight loads with ERR_NETWORK_CHANGED when the host's network interfaces change, which a shared CI
+// runner does whenever another job starts or stops a container; the story's module scripts then never run and the
+// render wait used to sit out its whole budget. A story setup that lost requests to a network change is reloaded, a
+// bounded number of times after a growing pause; any other failure is reported as before.
+export const NETWORK_CHANGED = 'ERR_NETWORK_CHANGED';
+export const STORY_SETUP_ATTEMPTS = 6;
+
+// Network changes come in bursts (a container start adds and renames several interfaces), so a reload waits first:
+// 1, 2, 4, 8 and 16 seconds, 31 seconds in all, still far inside one render wait.
+export function storySetupDelay(attempt: number): number {
+  return 1_000 * 2 ** Math.max(0, attempt - 1);
+}
+
+export function retryStorySetup(failures: readonly { code: string }[], attempt: number, attempts = STORY_SETUP_ATTEMPTS): boolean {
+  return attempt < attempts && failures.some((failure) => failure.code === NETWORK_CHANGED);
+}

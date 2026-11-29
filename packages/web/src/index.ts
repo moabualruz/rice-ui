@@ -168,6 +168,8 @@ export {
   StatusMatrix,
   TaskCard,
 } from './status';
+export type { BrandThemes, ThemeRootProps } from './theme/ThemeRoot';
+export { ThemeRoot } from './theme/ThemeRoot';
 export type { Level, LevelWords, Series, Thresholds } from './ui/charts';
 export { DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, level, Meter, nice, Spark } from './ui/charts';
 export type { IconSymbols } from './ui/Icon';

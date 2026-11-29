@@ -1,0 +1,8 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "Comfortable density: touch first sizes.",
+  "control-sm": {"$value": "{density.comfortable.control-sm}"},
+  "control-md": {"$value": "{density.comfortable.control-md}"},
+  "control-lg": {"$value": "{density.comfortable.control-lg}"},
+  "target-min": {"$value": "{density.comfortable.target-min}"}
+}

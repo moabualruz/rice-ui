@@ -76,22 +76,24 @@ export function checkReadiness(directory, env = process.env) {
   need(prePushExecutable, 'project pre-push hook is not executable', 'chmod +x .githooks/pre-push');
 
   let nodeOwned = false;
-  let requestedNode;
   try {
-    const nvm = realpathSync(join(env.NVM_DIR ?? join(homedir(), '.nvm'), 'versions/node'));
-    nodeOwned = realpathSync(process.execPath).startsWith(`${nvm}${sep}`) && executable('node', env) === realpathSync(process.execPath);
-    requestedNode = readFileSync(join(root, '.nvmrc'), 'utf8')
-      .trim()
-      .match(/^(?:v)?(\d+)(?:\.|$)/)?.[1];
+    const requestedNode = readFileSync(join(root, '.node-version'), 'utf8').trim();
+    if (/^\d+\.\d+\.\d+$/.test(requestedNode) && requestedNode === process.versions.node && executable('mise', env)) {
+      const installation = native('mise', ['where', `node@${requestedNode}`]);
+      if (installation.status === 0 && isAbsolute(installation.stdout.trim())) {
+        const active = realpathSync(process.execPath);
+        nodeOwned = realpathSync(join(installation.stdout.trim(), 'bin/node')) === active && executable('node', env) === active;
+      }
+    }
   } catch {}
-  need(nodeOwned && requestedNode === process.versions.node.split('.')[0], 'NVM Node does not match .nvmrc and PATH', 'nvm install && nvm use');
+  need(nodeOwned, 'mise Node does not match .node-version and PATH', 'mise exec "node@$(cat .node-version)" -- npm run check:ready');
 
   const npmPin = pkg?.packageManager?.match(/^npm@(\d+\.\d+\.\d+)$/)?.[1];
   const npm = executable('npm', env) ? native('npm', ['--version']) : undefined;
   need(
     npmPin && npm?.status === 0 && npm.stdout.trim() === npmPin,
     'approved native npm unavailable',
-    npmPin ? `nvm use && npm install --global npm@${npmPin}` : 'restore the exact packageManager in package.json',
+    npmPin ? `restore npm@${npmPin} in the mise Node installation` : 'restore the exact packageManager in package.json',
   );
   for (const command of ['git', 'bash', 'cargo', 'rustc'])
     need(

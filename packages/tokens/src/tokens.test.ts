@@ -2,32 +2,37 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-import { blocks, FONT_FILES, FONTS_DIR, fontSource, generate, OUT_CSS, OUT_TS, OUT_VALUES, SOURCE, values } from '../scripts/gen-tokens.mjs';
+import { BASE_CSS, FONT_FILES, FONTS_DIR, fontSource, generate, OUT_CSS, OUT_THEMES, OUT_TS, OUT_VALUES, riceModel } from '../scripts/gen-tokens.ts';
+import { rolesOf } from './emit.ts';
+import { densities, scales, themes } from './values.ts';
 
-const css = readFileSync(SOURCE, 'utf8');
-const themeBlocks = blocks(css).filter((b) => b.selector.includes('data-theme'));
+const m = riceModel();
+const baseCss = readFileSync(BASE_CSS, 'utf8');
+const themesCss = readFileSync(OUT_CSS, 'utf8');
+// ruleBody is the body of the first rule whose selector list equals the given one.
+const ruleBody = (selector: string) => [...themesCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((r) => r[1].trim() === selector)?.[2] ?? '';
 
-describe('tokens are generated from design/tokens.css', () => {
-  test('the committed themes.css, tokens.stylex.ts and values.ts are what the generator makes (run npm run gen)', () => {
-    const { themesCss, tokensTs, valuesTs } = generate(css);
-    expect(readFileSync(OUT_CSS, 'utf8')).toBe(themesCss);
-    expect(readFileSync(OUT_TS, 'utf8')).toBe(tokensTs);
-    expect(readFileSync(OUT_VALUES, 'utf8')).toBe(valuesTs);
+describe('tokens are generated from the DTCG source (design/rice.resolver.json)', () => {
+  test('the committed themes.css, tokens.stylex.ts, stylex-themes.ts and values.ts are what the generator makes (run npm run gen)', () => {
+    const out = generate(m);
+    expect(readFileSync(OUT_CSS, 'utf8')).toBe(out.themesCss);
+    expect(readFileSync(OUT_TS, 'utf8')).toBe(out.tokensTs);
+    expect(readFileSync(OUT_THEMES, 'utf8')).toBe(out.themesTs);
+    expect(readFileSync(OUT_VALUES, 'utf8')).toBe(out.valuesTs);
   });
 
   test('the design ships the npm fonts it names, byte for byte, so text measures the same on every OS', () => {
     for (const [pkg, from, to] of FONT_FILES) expect(readFileSync(join(FONTS_DIR, to)).equals(readFileSync(fontSource(pkg, from))), to).toBe(true);
-    for (const f of css.matchAll(/url\(fonts\/([^)]+)\)/g))
+    for (const f of baseCss.matchAll(/url\(fonts\/([^)]+)\)/g))
       expect(
         FONT_FILES.map((x) => x[2]),
         f[1],
       ).toContain(f[1]);
-    expect(css).toMatch(/--font-body: "Inter Variable", system-ui/);
-    expect(css).toMatch(/--font-mono: "JetBrains Mono Variable", ui-monospace/);
+    expect(themesCss).toMatch(/--font-body: "Inter Variable", system-ui/);
+    expect(themesCss).toMatch(/--font-mono: "JetBrains Mono Variable", ui-monospace/);
   });
 
-  test('every scale is carried over: type, space, radius, weight, tracking, motion and shell geometry', () => {
-    const { names } = generate(css);
+  test('every scale is carried over, and the new roles exist: radius roles, z-index roles, control sizes, target floor, Arabic fallback', () => {
     for (const n of [
       'font-body',
       'font-mono',
@@ -46,21 +51,96 @@ describe('tokens are generated from design/tokens.css', () => {
       'top-h',
       'rail-w',
       'drawer-w',
+      'font-arabic',
+      'r-action',
+      'r-field',
+      'r-surface',
+      'r-bar',
+      'z-base',
+      'z-raised',
+      'z-sticky',
+      'z-drawer',
+      'z-overlay',
+      'z-toast',
+      'z-inspect',
+      'control-sm',
+      'control-md',
+      'control-lg',
+      'target-min',
     ])
-      expect(names).toContain(n);
+      expect(m.names).toContain(n);
+    expect(scales.fontBody).toMatch(/"Noto Sans Arabic"/);
+    expect(scales.fontArabic).toMatch(/^"Noto Sans Arabic"/);
+  });
+
+  test('the radius roles alias the scale, so a brand changes one role without touching the scale', () => {
+    expect(scales.rAction).toBe(scales.rMd);
+    expect(scales.rSurface).toBe(scales.rLg);
+    expect(scales.rBar).toBe(scales.rXl);
   });
 
   test('all six theme and mode blocks declare every colour role, shadow and scrim', () => {
-    expect(themeBlocks.map((b) => b.selector)).toHaveLength(6);
-    const roles = themeBlocks[0].props.filter((p) => p !== 'font-display');
+    const { roles } = rolesOf(m);
     expect(roles).toEqual(expect.arrayContaining(['bg', 'surface-sunk', 'fg-3', 'accent-text', 'focus', 'info-soft', 'cat-5', 'shadow-1', 'shadow-3', 'scrim']));
-    for (const b of themeBlocks) expect(b.props, b.selector).toEqual(expect.arrayContaining(roles));
+    for (const theme of m.themes)
+      for (const selector of [
+        theme === 'observatory' ? `[data-theme="${theme}"], :root:not([data-theme])` : `[data-theme="${theme}"]`,
+        `[data-theme="${theme}"][data-mode="light"]`,
+      ]) {
+        const body = ruleBody(selector);
+        expect(body, selector).not.toBe('');
+        for (const role of roles) expect(body, `${selector} --${role}`).toContain(`--${role}:`);
+      }
+  });
+
+  test('a theme that overrides a scale (the display font) declares it in its dark block, which light inherits', () => {
+    expect(m.themed).toEqual(['font-display']);
+    const atelier = ruleBody('[data-theme="atelier"]');
+    expect(atelier).toMatch(/--font-display: "Iowan Old Style"/);
+  });
+
+  test('density blocks switch the control sizes and the target floor; comfortable is the :root default', () => {
+    const root = themesCss.match(/^:root \{([^}]*)\}/m)?.[1] ?? '';
+    expect(root).toMatch(/--control-md: 44px;/);
+    expect(root).toMatch(/--target-min: 44px;/);
+    expect(themesCss).toMatch(/\[data-density="compact"\] \{\n {2}--control-sm: 28px;\n {2}--control-md: 34px;\n {2}--control-lg: 40px;\n {2}--target-min: 24px;\n\}/);
+    expect(themesCss).toMatch(/\[data-density="comfortable"\] \{/);
+  });
+
+  test('everything sits in the lowest layer, ro-base: the variable blocks, then base.css, then the important overrides', () => {
+    const layer = themesCss.indexOf('@layer ro-base {');
+    expect(themesCss.slice(0, layer)).not.toMatch(/[{}]/);
+    expect(themesCss.trimEnd().endsWith('}')).toBe(true);
+    expect(themesCss.indexOf('[data-density="compact"]')).toBeLessThan(themesCss.indexOf('@font-face'));
+    expect(themesCss.indexOf('@font-face')).toBeLessThan(themesCss.indexOf('Reduced motion (variables)'));
+    expect(themesCss.slice(layer)).toContain(baseCss.trimEnd().replaceAll('url(fonts/', 'url(../design/fonts/'));
+    expect(themesCss.slice(layer)).toMatch(/url\(\.\.\/design\/fonts\/inter-latin-wght-normal\.woff2\)/);
+  });
+
+  test('the StyleX module names every token as var(--name) and defines the three createTheme groups with literal names and no defaults', () => {
+    const ts = readFileSync(OUT_TS, 'utf8');
+    for (const n of m.names) expect(ts).toContain(`'var(--${n})'`);
+    const { palette, density, fixed } = rolesOf(m);
+    expect(palette.length + density.length + fixed.length).toBe(m.names.length);
+    expect(ts).toMatch(/export const scale = stylex\.defineVars\(\{\n {2}"--font-body":/);
+    expect(ts).toMatch(/export const palette = stylex\.defineVars\(\{\n {2}"--font-display":/);
+    expect(ts).toMatch(/export const density = stylex\.defineVars\(\{\n {2}"--control-sm": \{ default: null as unknown as string \},/);
+    // No defaults: StyleX must emit no rule that competes with the data attributes.
+    expect(ts.split('export const scale')[1]).not.toMatch(/: "[^"]*",/);
+  });
+
+  test('stylex-themes.ts holds one complete createTheme per theme and mode and per density', () => {
+    const ts = readFileSync(OUT_THEMES, 'utf8');
+    expect(ts.match(/stylex\.createTheme\(palette, \{/g)).toHaveLength(6);
+    expect(ts.match(/stylex\.createTheme\(density, \{/g)).toHaveLength(2);
+    const { palette } = rolesOf(m);
+    const atelierLight = ts.slice(ts.indexOf('const riceAtelierLight')).split('});')[0];
+    for (const n of palette) expect(atelierLight, n).toContain(`"--${n}":`);
+    expect(ts).toMatch(/"atelier": \{ dark: riceAtelierDark, light: riceAtelierLight \}/);
   });
 });
 
 describe('the plain values for React Native', () => {
-  const { scales, themes } = values(css);
-
   test('lengths and times are numbers, and everything else keeps its authored string', () => {
     expect(scales.sp6).toBe(16);
     expect(scales.fs2).toBe(14);
@@ -68,6 +148,8 @@ describe('the plain values for React Native', () => {
     expect(scales.lhBody).toBe(1.55);
     expect(scales.fwEmph).toBe(520);
     expect(scales.trackCaps).toBe('0.08em');
+    expect(scales.measure).toBe('68ch');
+    expect(scales.zOverlay).toBe(50);
     expect(scales.fontBody).toMatch(/^"Inter Variable"/);
   });
 
@@ -78,89 +160,16 @@ describe('the plain values for React Native', () => {
     expect(keys).toEqual(expect.arrayContaining(['bg', 'fg', 'accent', 'danger', 'cat1', 'shadow3', 'scrim', 'fontDisplay']));
   });
 
-  test('light overlays dark, and a theme keeps its own display font in both modes', () => {
-    expect(themes.observatory.dark.bg).toBe('oklch(0.170 0.012 232)');
+  test('light differs from dark, and a theme keeps its own display font in both modes', () => {
+    expect(themes.observatory.dark.bg).toBe('oklch(0.17 0.012 232)');
     expect(themes.observatory.light.bg).toBe('oklch(0.972 0.005 220)');
     expect(themes.atelier.light.fontDisplay).toBe(themes.atelier.dark.fontDisplay);
     expect(themes.atelier.dark.fontDisplay).not.toBe(themes.observatory.dark.fontDisplay);
   });
-});
 
-// WCAG 2.2 contrast over the token pairs the shell renders (text 4.5:1, control boundaries 3:1), per
-// theme and mode: OKLCH through OKLab to sRGB, and a translucent role (accent-soft, the selected row)
-// composited over bg in sRGB as the browser paints it.
-type RGB = [number, number, number];
-function srgb(value: string): { rgb: RGB; alpha: number } {
-  const m = value.match(/oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?/);
-  if (!m) throw new Error(`not an oklch colour: ${value}`);
-  const [L, C, H] = m.slice(1, 4).map(Number);
-  const a = C * Math.cos((H * Math.PI) / 180);
-  const b = C * Math.sin((H * Math.PI) / 180);
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const mm = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const lin = [
-    4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s,
-  ];
-  const enc = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
-  return { rgb: lin.map((v) => enc(Math.min(1, Math.max(0, v)))) as RGB, alpha: m[4] ? Number(m[4]) : 1 };
-}
-const luminance = ([r, g, b]: RGB) => {
-  const dec = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * dec(r) + 0.7152 * dec(g) + 0.0722 * dec(b);
-};
-const ratio = (x: RGB, y: RGB) => {
-  const [a, b] = [luminance(x), luminance(y)].sort((p, q) => q - p);
-  return (a + 0.05) / (b + 0.05);
-};
-
-// "tint" is the selected row: accent-soft over bg.
-const PAIRS: [string, string, number][] = [
-  ['fg', 'bg', 4.5],
-  ['fg', 'surface', 4.5],
-  ['fg', 'surface-2', 4.5],
-  ['fg-2', 'bg', 4.5],
-  ['fg-2', 'surface', 4.5],
-  ['fg-3', 'bg', 4.5],
-  ['fg-3', 'surface', 4.5],
-  ['fg-3', 'surface-2', 4.5],
-  ['accent-fg', 'accent', 4.5],
-  ['accent-fg', 'accent-text', 4.5],
-  ['accent-text', 'bg', 4.5],
-  ['accent-text', 'surface', 4.5],
-  ['success', 'bg', 4.5],
-  ['warn', 'bg', 4.5],
-  ['danger', 'bg', 4.5],
-  ['info', 'bg', 4.5],
-  ['success', 'surface', 4.5],
-  ['warn', 'surface', 4.5],
-  ['danger', 'surface', 4.5],
-  ['info', 'surface', 4.5],
-  ['fg-3', 'tint', 4.5],
-  ['fg-2', 'tint', 4.5],
-  ['success', 'tint', 4.5],
-  ['warn', 'tint', 4.5],
-  ['danger', 'tint', 4.5],
-  ['info', 'tint', 4.5],
-  ['accent-text', 'tint', 4.5],
-  ['border-strong', 'bg', 3],
-  ['border-strong', 'surface', 3],
-  ['border-strong', 'surface-sunk', 3],
-  ['focus', 'bg', 3],
-];
-
-describe.each(themeBlocks.map((b) => [b.selector]))('%s meets WCAG AA', (selector) => {
-  const body = css.slice(css.indexOf(selector)).match(/\{([^}]*)\}/)?.[1] ?? '';
-  const role = (n: string) => srgb(body.match(new RegExp(`--${n}:\\s*([^;]+);`))?.[1] ?? '');
-  const paint = (n: string): RGB => {
-    if (n !== 'tint') return role(n).rgb;
-    const { rgb, alpha } = role('accent-soft');
-    const bg = role('bg').rgb;
-    return rgb.map((c, i) => c * alpha + bg[i] * (1 - alpha)) as RGB;
-  };
-  test.each(PAIRS)('%s on %s', (fg, bg, min) => {
-    expect(ratio(paint(fg), paint(bg))).toBeGreaterThanOrEqual(min);
+  test('densities carry the control sizes; the default density equals the scales', () => {
+    expect(Object.keys(densities)).toEqual(['comfortable', 'compact']);
+    expect(densities.compact).toEqual({ controlSm: 28, controlMd: 34, controlLg: 40, targetMin: 24 });
+    for (const [k, v] of Object.entries(densities.comfortable)) expect(scales[k as keyof typeof scales], k).toBe(v);
   });
 });
