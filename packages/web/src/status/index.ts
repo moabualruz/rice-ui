@@ -10,8 +10,6 @@ export type { IntegrationTileProps } from './IntegrationTile';
 export { IntegrationTile } from './IntegrationTile';
 export type { MetricTileProps } from './MetricTile';
 export { MetricTile } from './MetricTile';
-export type { ProgressBarProps } from './ProgressBar';
-export { ProgressBar } from './ProgressBar';
 export type { RatioBarProps } from './RatioBar';
 export { RatioBar } from './RatioBar';
 export type { StatusMatrixItem, StatusMatrixProps } from './StatusMatrix';

@@ -44,16 +44,16 @@
     "name": "Required: label, visible or kept for assistive technology with showLabel false (the ring hides it by default).",
     "keyboard": [],
     "evidence": [
-      "packages/web/src/status/ProgressBar.test.tsx",
+      "packages/web/src/ui/ProgressBar.test.tsx",
       "packages/web/e2e/catalog-a11y.spec.ts"
     ],
     "screenReader": "none"
   },
   "stories": [
-    "packages/web/src/status/ProgressBar.stories.tsx"
+    "packages/web/src/ui/ProgressBar.stories.tsx"
   ],
   "tests": [
-    "packages/web/src/status/ProgressBar.test.tsx"
+    "packages/web/src/ui/ProgressBar.test.tsx"
   ],
   "origin": {
     "kind": "adapted",

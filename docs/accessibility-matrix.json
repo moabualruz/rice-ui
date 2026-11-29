@@ -17632,7 +17632,7 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/web/src/status/ProgressBar.test.tsx",
+            "packages/web/src/ui/ProgressBar.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts"
           ],
           "records": [],
@@ -17642,7 +17642,7 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/web/src/status/ProgressBar.test.tsx",
+            "packages/web/src/ui/ProgressBar.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts"
           ],
           "records": [],
@@ -17652,7 +17652,7 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/web/src/status/ProgressBar.test.tsx",
+            "packages/web/src/ui/ProgressBar.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts"
           ],
           "records": [],
@@ -17678,7 +17678,7 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/web/src/status/ProgressBar.test.tsx",
+            "packages/web/src/ui/ProgressBar.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts"
           ],
           "records": [],
@@ -17689,7 +17689,7 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/web/src/status/ProgressBar.test.tsx",
+            "packages/web/src/ui/ProgressBar.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts"
           ],
           "records": [],
@@ -17700,7 +17700,7 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/web/src/status/ProgressBar.test.tsx",
+            "packages/web/src/ui/ProgressBar.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts"
           ],
           "records": [],
@@ -17711,7 +17711,7 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/web/src/status/ProgressBar.test.tsx",
+            "packages/web/src/ui/ProgressBar.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts"
           ],
           "records": [],
@@ -17722,7 +17722,7 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/web/src/status/ProgressBar.test.tsx",
+            "packages/web/src/ui/ProgressBar.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts"
           ],
           "records": [],
@@ -17733,7 +17733,7 @@
           "status": "evidence",
           "availability": "available",
           "sourceReferences": [
-            "packages/web/src/status/ProgressBar.test.tsx",
+            "packages/web/src/ui/ProgressBar.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts"
           ],
           "records": [],
