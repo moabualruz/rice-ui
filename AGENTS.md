@@ -71,7 +71,8 @@ Every exported component has one package-neutral metadata file `manifest/compone
 `packages/web/manifest/components/` are still read while the component lanes move them, but one component may not be
 split across both). Each package entry holds its exported symbols, per-platform availability `available | fallback | unavailable` with a reason, base
 library with version and license, role, accessible name, keyboard behavior, stories, tests and evidence
-paths). `npm run gen:manifest` builds `packages/web/src/manifest/components.json` (shipped in the web
+paths, and for a component contributed by a product its `origin`: written here, or adapted from which repository,
+revision, paths and stated license; see `docs/ORIGIN.md`). `npm run gen:manifest` builds `packages/web/src/manifest/components.json` (shipped in the web
 tarball, rendered by the catalog page "Docs/Platform availability"). `npm run check:manifest` (CI, `ci`
 job) fails when an exported value symbol of the web or native index has no entry, a referenced file is
 missing, a base library's installed version or license differs from the entry or falls outside the

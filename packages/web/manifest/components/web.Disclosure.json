@@ -1,0 +1,93 @@
+{
+  "name": "Disclosure",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Disclosure",
+    "DisclosureGroup"
+  ],
+  "summary": "A heading with a button that shows or hides its panel; DisclosureGroup stacks several as an accordion, one open or several.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet; a native screen shows the content directly or behind a Drawer until a native Disclosure is added."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "button",
+    "name": "Required: title names the trigger button inside its heading; the button controls the panel.",
+    "keyboard": [
+      "Enter or Space expands or collapses the panel",
+      "Tab moves between triggers and into an open panel"
+    ],
+    "evidence": [
+      "packages/web/src/layout/Disclosure.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/layout/Disclosure.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/layout/Disclosure.test.tsx"
+  ],
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/ui/collapsible.tsx",
+      "web/src/components/ui/accordion.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design",
+      "interaction"
+    ],
+    "note": "The bordered accordion rows with a turning chevron and the one-open behavior follow the copied console; behavior is React Aria Disclosure and DisclosureGroup and the code is written for the kit."
+  },
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "A disclosure has no loading state; its panel shows Skeleton while content loads."
+    },
+    "empty": {
+      "na": "A disclosure always has a title and a panel; an empty panel uses EmptyState."
+    },
+    "error": {
+      "na": "Expanding cannot fail; a panel shows ErrorState for its own failure."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}
