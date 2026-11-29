@@ -62,13 +62,18 @@ export function TextField({
   const control = useTextCommit({ value, defaultValue, onChange: onChangeText, onCommit, normalize, onFocusChange, isLocked: isReadOnly || isDisabled });
   const input = useRef<TextInput>(null);
   useFocusTarget(focusId, () => input.current?.focus());
-  // Enlarged system text: a single-line field wraps its value (presentation only; Return still ends editing), so the
+  // Enlarged system text: a single-line field wraps its value (presentation only; Return keeps single-line behavior), so the
   // largest sizes are not clipped. The switch remounts the input, so it waits until editing ends and never drops the
   // keyboard of a focused field.
   const { fontScale } = useWindowDimensions();
   const [expanded, setExpanded] = useState(fontScale > 1);
   if (!control.focused && expanded !== fontScale > 1) setExpanded(fontScale > 1);
   const wraps = !!multiline || expanded;
+  let submitBehavior = rest.submitBehavior;
+  if (expanded && !multiline) {
+    if (submitBehavior === 'newline') submitBehavior = 'blurAndSubmit';
+    submitBehavior ??= rest.blurOnSubmit === false ? 'submit' : 'blurAndSubmit';
+  }
   const shown = error || control.commitError;
   useAnnounceError(shown, l.errorPrefix);
   const editable = !isDisabled && !isReadOnly;
@@ -88,7 +93,7 @@ export function TextField({
         // A pasted line break in a single-line field becomes a space as it arrives (the web input strips it too).
         onChangeText={(text) => control.change(multiline ? text : pastedLine(text))}
         multiline={wraps}
-        submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
+        submitBehavior={submitBehavior}
         editable={editable}
         // Read-only stays focusable for a screen reader but never raises a keyboard (Android otherwise does).
         showSoftInputOnFocus={!isReadOnly}

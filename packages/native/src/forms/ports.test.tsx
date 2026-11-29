@@ -46,7 +46,16 @@ test('enlarged text wraps a single-line field, but only after editing ends', asy
   expect(wrapped.props.multiline).toBe(true);
   expect(wrapped.props.submitBehavior).toBe('blurAndSubmit');
   expect(wrapped.props.value).toBe('RJ');
+  await rerender(<TextField label="Plate" defaultValue="RJ" submitBehavior="submit" />);
+  expect(screen.getByLabelText('Plate').props.submitBehavior).toBe('submit');
+  await rerender(<TextField label="Plate" defaultValue="RJ" blurOnSubmit={false} />);
+  expect(screen.getByLabelText('Plate').props.submitBehavior).toBe('submit');
   await act(() => RN.Dimensions.set(window(1)));
+});
+
+test('a multiline field retains its explicit submit behavior', async () => {
+  await render(<TextField label="Notes" multiline submitBehavior="blurAndSubmit" />);
+  expect(screen.getByLabelText('Notes').props.submitBehavior).toBe('blurAndSubmit');
 });
 
 test('a FocusRegistryProvider focuses native fields by their focusId', async () => {
