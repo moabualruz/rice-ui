@@ -1,5 +1,7 @@
 // Shared component contracts (docs/STANDARD.md): one props type and its English copy defaults per component,
 // taken by both the web and the native renderer. Headless: no platform import and no JSX.
+export type { ChartSeriesInput } from './charts.js';
+export type { BarChartProps } from './contracts/BarChart.contract.js';
 export type { CountTextProps } from './contracts/CountText.contract.js';
 export type { DiffHunkContext, DiffProps, Highlighter, HighlightToken, SyntaxKind } from './contracts/Diff.contract.js';
 export type { DownloadActionProps, DownloadLabels } from './contracts/DownloadAction.contract.js';
@@ -9,8 +11,11 @@ export { defaultEmptyLabels } from './contracts/EmptyState.contract.js';
 export type { ErrorStateProps } from './contracts/ErrorState.contract.js';
 export type { ExplainTreeProps } from './contracts/ExplainTree.contract.js';
 export type { GraphOutlineProps } from './contracts/GraphOutline.contract.js';
+export type { HistogramLabels, HistogramProps } from './contracts/Histogram.contract.js';
 export type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
 export type { ImpactPreviewProps } from './contracts/ImpactPreview.contract.js';
+export type { LineChartProps, LineChartSeriesProps, LineChartValuesProps } from './contracts/LineChart.contract.js';
+export { lineChartSeriesProps } from './contracts/LineChart.contract.js';
 export type { LoadMoreLabels, LoadMoreProps } from './contracts/LoadMore.contract.js';
 export { defaultLoadMoreLabels } from './contracts/LoadMore.contract.js';
 export type { LogViewerLabels, LogViewerProps } from './contracts/LogViewer.contract.js';
@@ -21,4 +26,5 @@ export { defaultPartialLabels } from './contracts/PartialBanner.contract.js';
 export type { RedactedValueProps } from './contracts/RedactedValue.contract.js';
 export type { SearchResult, SearchResultsLabels, SearchResultsName, SearchResultsProps } from './contracts/SearchResults.contract.js';
 export { defaultSearchResultsLabels } from './contracts/SearchResults.contract.js';
+export type { RatioSegment, StackedRatioBarLabels, StackedRatioBarProps } from './contracts/StackedRatioBar.contract.js';
 export type { TimelineProps } from './contracts/Timeline.contract.js';

@@ -20,13 +20,13 @@ describe('LineChart with series', () => {
   });
 
   test('a product summary replaces the generated one, and the visible summary is hidden from assistive technology', async () => {
-    await render(<LineChart label="Work" labels={labels} series={series} summary="Blocked work is rising." />);
+    await render(<LineChart label="Work" labels={labels} series={series} yTitle="items" xTitle="day" summary="Blocked work is rising." />);
     expect(screen.getByLabelText('Work. Blocked work is rising.')).toBeOnTheScreen();
     expect(screen.getByText('Blocked work is rising.', { includeHiddenElements: true }).props.accessibilityElementsHidden).toBe(true);
   });
 
   test('the toggle swaps the drawing for a table whose rows are reachable text, and back', async () => {
-    await render(<LineChart label="Open vs blocked" labels={labels} series={series} xTitle="day" />);
+    await render(<LineChart label="Open vs blocked" labels={labels} series={series} yTitle="" xTitle="day" />);
     expect(screen.queryByTestId('chart-table')).toBeNull();
     const toggle = screen.getByRole('button', { name: 'View as table' });
     expect(toggle.props.accessibilityState.expanded).toBe(false);
@@ -40,7 +40,7 @@ describe('LineChart with series', () => {
   });
 
   test('an unknown reading is Unknown in the table and counted in the summary, never zero', async () => {
-    await render(<LineChart label="Latency" labels={['a', 'b', 'c']} series={[{ name: 'p50', values: [1, null, 3] }]} />);
+    await render(<LineChart label="Latency" labels={['a', 'b', 'c']} series={[{ name: 'p50', values: [1, null, 3] }]} yTitle="ms" xTitle="step" />);
     expect(screen.getByLabelText(/p50 has 1 unknown reading\./)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'View as table' }));
     expect(screen.getByLabelText('b: p50 Unknown')).toBeOnTheScreen();
@@ -54,6 +54,8 @@ describe('LineChart with series', () => {
         labels={Array.from({ length: n }, (_, i) => `t${i}`)}
         series={[{ name: 'sig', values: Array.from({ length: n }, (_, i) => 50 + Math.round(Math.sin(i / 40) * 30)) }]}
         bands={[{ id: 'w', name: 'Watch', from: 70, to: 85, tone: 'warn' }]}
+        yTitle="level"
+        xTitle="time"
         maxPoints={200}
       />,
     );
@@ -64,17 +66,26 @@ describe('LineChart with series', () => {
 
   test('a series that does not match its labels, or a reversed band, is refused', async () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    await expect(render(<LineChart label="x" labels={labels} series={[{ name: 'a', values: [1] }]} />)).rejects.toThrow(/1 values for 3 labels/);
-    await expect(render(<LineChart label="x" labels={labels} series={series} bands={[{ id: 'b', name: 'bad', from: 5, to: 1 }]} />)).rejects.toThrow(/from below to/);
+    await expect(render(<LineChart label="x" labels={labels} series={[{ name: 'a', values: [1] }]} yTitle="" xTitle="" />)).rejects.toThrow(/1 values for 3 labels/);
+    await expect(render(<LineChart label="x" labels={labels} series={series} bands={[{ id: 'b', name: 'bad', from: 5, to: 1 }]} yTitle="" xTitle="" />)).rejects.toThrow(
+      /from below to/,
+    );
     spy.mockRestore();
   });
 });
 
-describe('legacy LineChart', () => {
-  test('values and an accessibility label are one image element named by the takeaway, with no frame', async () => {
-    await render(<LineChart accessibilityLabel="Build time fell from 9 to 3 minutes" values={[9, 7, 3]} />);
-    expect(screen.getByLabelText('Build time fell from 9 to 3 minutes').props.role).toBe('img');
-    expect(screen.queryByTestId('chart-frame')).toBeNull();
+describe('LineChart with the deprecated values input', () => {
+  test('it is normalized to the framed chart: one image element named by the takeaway alone, no summary, one "Value" series', async () => {
+    await render(<LineChart accessibilityLabel="Build time fell from 9 to 3 minutes" values={[9, 7, 3]} labels={['Mon', 'Tue']} width={300} />);
+    const image = screen.getByLabelText('Build time fell from 9 to 3 minutes');
+    expect(image.props.role).toBe('img');
+    expect(screen.getByTestId('chart-frame')).toBeOnTheScreen();
+    expect(screen.queryByText('Build time fell from 9 to 3 minutes', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByText('Value')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'View as table' }));
+    // A missing x step name is its 1-based position.
+    expect(screen.getByLabelText('Tue: Value 7')).toBeOnTheScreen();
+    expect(screen.getByLabelText('3: Value 3')).toBeOnTheScreen();
   });
 });
 
@@ -88,6 +99,7 @@ describe('BarChart', () => {
           { name: 'pass', values: [8, null] },
           { name: 'fail', values: [1, 3] },
         ]}
+        yTitle="runs"
         xTitle="day"
       />,
     );
@@ -102,11 +114,64 @@ describe('BarChart', () => {
           { name: 'pass', values: [8, 6] },
           { name: 'fail', values: [1, 3] },
         ]}
+        yTitle="runs"
         xTitle="day"
       />,
     );
     await fireEvent.press(screen.getByRole('button', { name: 'View as table' }));
     expect(screen.getByLabelText('Mon: pass 8, fail 1')).toBeOnTheScreen();
+  });
+
+  test('diverge draws the first series above zero and the second below it, reads both sides as amounts, and keeps bands in the legend only', async () => {
+    const diverging = [
+      { name: 'pass', values: [8, 6] },
+      { name: 'fail', values: [2, null] },
+    ];
+    const { rerender } = await render(
+      <BarChart
+        label="Runs"
+        labels={['Mon', 'Tue']}
+        mode="diverge"
+        series={diverging}
+        yTitle="runs"
+        xTitle="day"
+        bands={[{ id: 'slo', name: 'Over the target', from: 6, to: 10, tone: 'danger' }]}
+      />,
+    );
+    const hidden = { includeHiddenElements: true };
+    const bars = screen.getAllByTestId('bar', hidden).map((r) => r.props as { x: number; y: number; height: number });
+    const [pass, fail, tuePass] = bars;
+    expect(bars).toHaveLength(3);
+    // The zero line is where the first series ends and the second starts; both bars share the step's full width.
+    const zero = (pass?.y ?? 0) + (pass?.height ?? 0);
+    expect(fail?.y).toBeCloseTo(zero, 5);
+    expect(fail?.height).toBeGreaterThan(0);
+    expect(fail?.x).toBe(pass?.x);
+    expect((tuePass?.y ?? 0) + (tuePass?.height ?? 0)).toBeCloseTo(zero, 5);
+    // The axis reads the side below zero as a positive amount, the unknown reading is a "?" and the band is not drawn.
+    const text = (n: { props: { content?: string | null }; children: unknown[] }) => n.props.content ?? (n.children[0] as { props: { content: string } }).props.content;
+    expect(screen.getAllByTestId('tick', hidden).map(text)).toEqual(['10', '5', '5']);
+    expect(screen.getAllByTestId('bar-unknown', hidden)).toHaveLength(1);
+    expect(screen.queryAllByTestId('band', hidden)).toHaveLength(0);
+    expect(screen.getByText('Over the target (6 to 10)')).toBeOnTheScreen();
+    // The image element and the table read the same values as the other modes, as on web.
+    expect(screen.getByLabelText(/^Runs\. Runs: 2 series, 2 points\./).props.role).toBe('img');
+    await fireEvent.press(screen.getByRole('button', { name: 'View as table' }));
+    expect(screen.getByLabelText('Mon: pass 8, fail 2')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Tue: pass 6, fail Unknown')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'View as chart' }));
+    // The same bands are drawn behind the bars in the other modes.
+    await rerender(
+      <BarChart
+        label="Runs"
+        labels={['Mon', 'Tue']}
+        series={diverging}
+        yTitle="runs"
+        xTitle="day"
+        bands={[{ id: 'slo', name: 'Over the target', from: 6, to: 10, tone: 'danger' }]}
+      />,
+    );
+    expect(screen.getAllByTestId('band', hidden)).toHaveLength(1);
   });
 });
 
@@ -120,7 +185,7 @@ describe('Histogram', () => {
   });
 
   test('no data says so', async () => {
-    await render(<Histogram label="Build time" values={[]} />);
+    await render(<Histogram label="Build time" xTitle="Seconds" values={[]} />);
     expect(screen.getByLabelText(/No data\./)).toBeOnTheScreen();
   });
 });

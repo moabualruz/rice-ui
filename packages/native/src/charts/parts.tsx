@@ -22,7 +22,7 @@ export type MarkerShape = 'circle' | 'square' | 'diamond' | 'triangle';
 export const MARKERS: MarkerShape[] = ['circle', 'square', 'diamond', 'triangle'];
 export const markerOf = (i: number): MarkerShape => MARKERS[i % MARKERS.length] as MarkerShape;
 
-export type ChartSeriesInput = { name: string; values: readonly (number | null)[]; color?: string; area?: boolean; dash?: boolean };
+export type { ChartSeriesInput } from '@moabualruz/rice-ui-core/contracts';
 
 export function useSeriesColors() {
   const t = useTheme();
@@ -114,9 +114,11 @@ export function ChartFrame({ label, summary, table, legend, idPrefix, words, chi
   return (
     <View testID="chart-frame" style={{ gap: t.sp4 }}>
       {/* The visible summary is the same words the image element speaks, so a screen reader does not hear it twice. */}
-      <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: t.fg2, fontSize: t.fs1 }}>
-        {summary}
-      </Text>
+      {summary ? (
+        <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: t.fg2, fontSize: t.fs1 }}>
+          {summary}
+        </Text>
+      ) : null}
       <Button variant="ghost" accessibilityState={{ expanded: asTable }} onPress={() => setAsTable((v) => !v)}>
         {asTable ? l.viewChart : l.viewTable}
       </Button>
@@ -159,7 +161,7 @@ export function ChartFrame({ label, summary, table, legend, idPrefix, words, chi
           {more ? <Text style={{ color: t.fg3, fontSize: t.fs1 }}>{more}</Text> : null}
         </View>
       ) : (
-        <View role="img" accessible accessibilityLabel={`${label}. ${summary}`}>
+        <View role="img" accessible accessibilityLabel={summary ? `${label}. ${summary}` : label}>
           {children}
         </View>
       )}

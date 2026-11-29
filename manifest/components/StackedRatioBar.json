@@ -1,6 +1,10 @@
 {
   "$schema": "../component.schema.json",
   "name": "StackedRatioBar",
+  "contract": {
+    "file": "packages/core/src/contracts/StackedRatioBar.contract.ts",
+    "props": "StackedRatioBarProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
@@ -59,7 +63,8 @@
       "stories": [],
       "tests": [
         "packages/native/src/charts/charts.test.tsx"
-      ]
+      ],
+      "implementation": "packages/native/src/charts/StackedRatioBar.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -132,7 +137,8 @@
         "error": "WithUnknown",
         "longText": "LongText",
         "dense": "Dense"
-      }
+      },
+      "implementation": "packages/web/src/charts/StackedRatioBar.tsx"
     }
   }
 }

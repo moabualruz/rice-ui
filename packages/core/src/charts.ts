@@ -18,6 +18,16 @@ export type ChartSeries = {
   color?: string;
 };
 
+/** A series as the web and native charts draw it: the model series and its drawing options. */
+export type ChartSeriesInput = ChartSeries & {
+  /** A color (a token reference such as var(--cat-1) on web, a theme value on native); defaults to the categorical token of its position. */
+  color?: string;
+  /** Fills the area under the line (LineChart). */
+  area?: boolean;
+  /** Draws the line dashed (LineChart). */
+  dash?: boolean;
+};
+
 export type ChartErrorCode = 'invalid-chart-data';
 export class ChartError extends Error {
   readonly code: ChartErrorCode;
@@ -85,6 +95,8 @@ export type ChartLabels = {
   total: string;
   histogramBin: (from: string, to: string) => string;
   band: (name: string, from: string, to: string) => string;
+  /** The series name of a chart given as bare values (the deprecated single-series LineChart). */
+  value: string;
 };
 
 export const defaultChartLabels: ChartLabels = {
@@ -99,6 +111,7 @@ export const defaultChartLabels: ChartLabels = {
   total: 'Total',
   histogramBin: (from, to) => `${from} to ${to}`,
   band: (name, from, to) => `${name}: ${from} to ${to}`,
+  value: 'Value',
 };
 
 export type SummaryInput = {

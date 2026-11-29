@@ -1,13 +1,17 @@
 {
   "$schema": "../component.schema.json",
   "name": "LineChart",
+  "contract": {
+    "file": "packages/core/src/contracts/LineChart.contract.ts",
+    "props": "LineChartProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
       "symbols": [
         "LineChart"
       ],
-      "summary": "A react-native-svg line chart: with series it is the framed chart (markers, bands, unknown readings, LTTB thinning, summary, legend, view as table); with values it is the bare single series chart of ticket 11.",
+      "summary": "A react-native-svg line chart: with series it is the framed chart (markers, bands, unknown readings, LTTB thinning, summary, legend, view as table); the deprecated values input of ticket 11 is normalized to the same framed chart with one series.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -61,7 +65,8 @@
       "tests": [
         "packages/native/src/LineChart.test.tsx",
         "packages/native/src/charts/charts.test.tsx"
-      ]
+      ],
+      "implementation": "packages/native/src/LineChart.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -139,7 +144,8 @@
         "error": "UnknownReadings",
         "longText": "LongLabels",
         "dense": "Dense"
-      }
+      },
+      "implementation": "packages/web/src/charts/LineChart.tsx"
     }
   }
 }

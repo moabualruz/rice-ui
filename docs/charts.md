@@ -27,6 +27,22 @@ The headless parts are in `@moabualruz/rice-ui-core/charts`: `checkSeries`, `sum
   range is reversed.
 - An area closes down to zero inside each run of known readings and never across a gap.
 
+## One contract per chart
+
+`LineChart`, `BarChart`, `Histogram` and `StackedRatioBar` each take one props type from `@moabualruz/rice-ui-core/contracts`
+on web and native (`docs/STANDARD.md`); `ChartSeriesInput` is in `@moabualruz/rice-ui-core/charts`. `yTitle` and `xTitle` are
+required on `LineChart` and `BarChart`, and `xTitle` on `Histogram`, on both platforms. `width` and `height` (and `width` on
+`StackedRatioBar`) are native only layout props in points; web ignores them and sizes by its container.
+
+- `BarChart` `mode="diverge"` works on native as on web: the first series above zero and the second below it, each side with its
+  own nice top (the lower side with more headroom), the axis reading both sides as positive amounts, bands named in the legend
+  but not drawn, and the same image element, summary and table as the other modes.
+- The native `LineChart` input of ticket 11 (`accessibilityLabel`, `values`, optional positional `labels`) is deprecated and
+  accepted by both renderers. `lineChartSeriesProps` normalizes it at the renderer boundary to the shared chart with one series
+  named `words.value` ("Value"), the label as its name and an empty summary, so the image element is still named by the
+  takeaway alone; a missing x step name is its 1-based position. It now draws the framed chart (table toggle and legend), not
+  the bare drawing. Move to `label`, `labels`, `series`, `yTitle` and `xTitle`.
+
 ## Strict local CSP
 
 For consumers serving exactly `Content-Security-Policy: default-src 'self'`, the qualified surface is the plain web

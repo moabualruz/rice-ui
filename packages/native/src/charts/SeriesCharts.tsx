@@ -1,46 +1,38 @@
-import { type Band, type ChartLabels, chartTable, checkBands, checkSeries, downsample, niceTop, stackTotals, summarize } from '@moabualruz/rice-ui-core/charts';
+import { type Band, chartTable, checkBands, checkSeries, downsample, niceTop, stackTotals, summarize } from '@moabualruz/rice-ui-core/charts';
+import type { BarChartProps, ChartSeriesInput, LineChartSeriesProps } from '@moabualruz/rice-ui-core/contracts';
 import Svg, { G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import { useTheme } from '../theme.tsx';
-import { CH, ChartFrame, type ChartSeriesInput, CW, fillOf, type LegendEntry, Marker, markerOf, PAD, Patterns, patternOf, useChartId, useSeriesColors } from './parts.tsx';
+import { CH, ChartFrame, CW, fillOf, type LegendEntry, Marker, markerOf, PAD, Patterns, patternOf, useChartId, useSeriesColors } from './parts.tsx';
 
-// The native line and bar charts (ticket rice-ui-v1/20), react-native-svg 15.15 on the shared tokens, with the props of the web
-// charts. The drawing is one image element named by the label and the summary; the table toggle is the other reading. Series
-// differ by marker shape or fill pattern and are named in the legend; an unknown reading (null) is a gap or a "?" and is
-// "Unknown" in the table, never zero; bands come from the product.
+// The native line and bar charts (ticket rice-ui-v1/20), react-native-svg 15.15 on the shared tokens, with the shared contracts
+// of @moabualruz/rice-ui-core/contracts (docs/STANDARD.md). The drawing is one image element named by the label and the summary;
+// the table toggle is the other reading. Series differ by marker shape or fill pattern and are named in the legend; an unknown
+// reading (null) is a gap or a "?" and is "Unknown" in the table, never zero; bands come from the product.
 
-type Common = {
-  /** Names the chart. */
-  label: string;
-  labels: string[];
-  series: ChartSeriesInput[];
-  yTitle?: string;
-  xTitle?: string;
-  summary?: string;
-  unit?: string;
-  format?: (n: number) => string;
-  bands?: Band[];
-  width?: number;
-  height?: number;
-  words?: Partial<ChartLabels>;
-};
+export type { BarChartProps } from '@moabualruz/rice-ui-core/contracts';
 
-export type SeriesLineChartProps = Common & { maxPoints?: number };
-export type SeriesBarChartProps = Common & { mode?: 'group' | 'stack' };
-
-function legendOf(series: ChartSeriesInput[], colors: string[], bands: Band[], format: (n: number) => string, kind: 'line' | 'bar', bandColor: string): LegendEntry[] {
+function legendOf(
+  series: readonly ChartSeriesInput[],
+  colors: string[],
+  bands: readonly Band[],
+  format: (n: number) => string,
+  kind: 'line' | 'bar',
+  bandColor: string,
+): LegendEntry[] {
   return [
     ...series.map((q, k) => ({ id: `s${k}`, name: q.name, color: colors[k] as string, index: k, kind })),
     ...bands.map((b, k) => ({ id: `b${b.id}`, name: b.name, color: bandColor, index: k, kind: 'band' as const, detail: `${format(b.from)} to ${format(b.to)}` })),
   ];
 }
 
+// SeriesLineChart draws the normalized LineChart input (LineChart in ../LineChart.tsx is the public renderer).
 export function SeriesLineChart({
   label,
   labels,
   series,
-  yTitle = '',
-  xTitle = '',
+  yTitle,
+  xTitle,
   summary,
   unit = '',
   format = String,
@@ -49,7 +41,7 @@ export function SeriesLineChart({
   height = CH,
   maxPoints = 300,
   words,
-}: SeriesLineChartProps) {
+}: LineChartSeriesProps) {
   const t = useTheme();
   const id = useChartId();
   const colorOf = useSeriesColors();
@@ -153,12 +145,16 @@ export function SeriesLineChart({
   );
 }
 
-export function SeriesBarChart({
+// BarChart draws grouped bars, stacked bars or, in `diverge`, the first series above zero and the others below it, with the
+// scale of the web BarChart: each side gets its own nice top (the lower side with more headroom for its labels), the axis
+// reads both sides as positive amounts, and bands stay in the legend but are not drawn. The image element, summary and table
+// read the same values in every mode.
+export function BarChart({
   label,
   labels,
   series,
-  yTitle = '',
-  xTitle = '',
+  yTitle,
+  xTitle,
   mode = 'group',
   summary,
   unit = '',
@@ -167,7 +163,7 @@ export function SeriesBarChart({
   width = CW,
   height = CH,
   words,
-}: SeriesBarChartProps) {
+}: BarChartProps) {
   const t = useTheme();
   const id = useChartId();
   const colorOf = useSeriesColors();
@@ -180,11 +176,24 @@ export function SeriesBarChart({
   const gap = Math.max(3, bw * 0.3);
   const inner = bw - gap;
   const num = (v: number | null | undefined) => (typeof v === 'number' ? v : 0);
-  const { totals } = stackTotals(labels, series);
-  const per = labels.map((_, i) => (mode === 'stack' ? (totals[i] ?? 0) : Math.max(0, ...series.map((q) => num(q.values[i])))));
-  const top = niceTop(Math.max(1, ...per) * 1.1);
-  const y = (v: number) => PAD.t + ih - (v / top) * ih;
-  const z = y(0);
+  let y: (v: number) => number;
+  let z: number;
+  let ticks: number[];
+  if (mode === 'diverge') {
+    const pm = niceTop(Math.max(1, ...(series[0]?.values.map(num) ?? [0])) * 1.1);
+    const nm = niceTop(Math.max(1, ...(series[1]?.values.map(num) ?? [0])) * 1.4);
+    const sc = ih / (pm + nm);
+    z = PAD.t + pm * sc;
+    y = (v) => z - v * sc;
+    ticks = [pm, pm / 2, -nm];
+  } else {
+    const { totals } = stackTotals(labels, series);
+    const per = labels.map((_, i) => (mode === 'stack' ? (totals[i] ?? 0) : Math.max(0, ...series.map((q) => num(q.values[i])))));
+    const top = niceTop(Math.max(1, ...per) * 1.1);
+    y = (v) => PAD.t + ih - (v / top) * ih;
+    z = y(0);
+    ticks = [0, 0.5, 1].map((f) => top * f);
+  }
   const colors = series.map((q, k) => colorOf(q, k));
   const text = summary ?? summarize({ title: label, labels, series, unit, format, words });
   const table = chartTable({ title: label, xTitle: xTitle || 'x', labels, series, format, words });
@@ -194,25 +203,27 @@ export function SeriesBarChart({
     <ChartFrame label={label} summary={text} table={table} legend={legendOf(series, colors, bands, format, 'bar', t.fg3)} idPrefix={id} words={words}>
       <Svg width={width} height={height} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Patterns id={id} colors={colors} />
-        {bands.map((b) => {
-          const y1 = Math.max(PAD.t, y(b.to));
-          return (
-            <G key={b.id}>
-              <Rect x={PAD.l} y={y1} width={iw} height={Math.max(0, y(b.from) - y1)} fill={tone(b)} opacity={0.1} />
-              <Line x1={PAD.l} x2={PAD.l + iw} y1={y1} y2={y1} stroke={tone(b)} strokeDasharray="4 3" strokeWidth={1} />
-            </G>
-          );
-        })}
+        {mode === 'diverge'
+          ? null
+          : bands.map((b) => {
+              const y1 = Math.max(PAD.t, y(b.to));
+              return (
+                <G key={b.id}>
+                  <Rect testID="band" x={PAD.l} y={y1} width={iw} height={Math.max(0, y(b.from) - y1)} fill={tone(b)} opacity={0.1} />
+                  <Line x1={PAD.l} x2={PAD.l + iw} y1={y1} y2={y1} stroke={tone(b)} strokeDasharray="4 3" strokeWidth={1} />
+                </G>
+              );
+            })}
         {yTitle ? (
           <SvgText x={PAD.l} y={9} fill={t.fg2} fontSize={t.fs0} fontWeight="600">
             {yTitle}
           </SvgText>
         ) : null}
-        {[0, 0.5, 1].map((f) => (
-          <G key={f}>
-            <Line x1={PAD.l} x2={PAD.l + iw} y1={y(top * f)} y2={y(top * f)} stroke={f ? t.border : t.borderStrong} strokeWidth={1} />
-            <SvgText x={PAD.l - 4} y={y(top * f) + 4} fill={t.fg3} fontSize={t.fs0} textAnchor="end">
-              {format(Math.round(top * f))}
+        {ticks.map((v) => (
+          <G key={v}>
+            <Line x1={PAD.l} x2={PAD.l + iw} y1={y(v)} y2={y(v)} stroke={v ? t.border : t.borderStrong} strokeWidth={1} />
+            <SvgText testID="tick" x={PAD.l - 4} y={y(v) + 4} fill={t.fg3} fontSize={t.fs0} textAnchor="end">
+              {format(Math.abs(Math.round(v)))}
             </SvgText>
           </G>
         ))}
@@ -232,13 +243,14 @@ export function SeriesBarChart({
                 }
                 if (raw === null || raw === undefined)
                   return (
-                    <SvgText key={q.name} x={x + w / 2} y={z - 4} fill={t.unknownFg} fontSize={t.fs1} fontWeight="700" textAnchor="middle">
+                    <SvgText key={q.name} testID="bar-unknown" x={x + w / 2} y={z - 4} fill={t.unknownFg} fontSize={t.fs1} fontWeight="700" textAnchor="middle">
                       ?
                     </SvgText>
                   );
                 let y0: number;
                 let h: number;
-                if (mode === 'stack') {
+                if (mode === 'diverge') [y0, h] = j === 0 ? [y(raw), z - y(raw)] : [z, y(-raw) - z];
+                else if (mode === 'stack') {
                   [y0, h] = [y(acc + raw), y(acc) - y(acc + raw)];
                   acc += raw;
                 } else [y0, h] = [y(raw), z - y(raw)];
@@ -246,6 +258,7 @@ export function SeriesBarChart({
                 return (
                   <Rect
                     key={q.name}
+                    testID="bar"
                     x={x}
                     y={y0}
                     width={Math.max(0, w)}

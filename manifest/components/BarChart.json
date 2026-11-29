@@ -1,13 +1,17 @@
 {
   "$schema": "../component.schema.json",
   "name": "BarChart",
+  "contract": {
+    "file": "packages/core/src/contracts/BarChart.contract.ts",
+    "props": "BarChartProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
       "symbols": [
         "BarChart"
       ],
-      "summary": "Grouped and stacked react-native-svg bars: a pattern per series, unknown readings as a question mark, bands, summary, legend and view as table.",
+      "summary": "Grouped, stacked and diverging react-native-svg bars: a pattern per series, unknown readings as a question mark, bands, summary, legend and view as table.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -59,7 +63,8 @@
       "stories": [],
       "tests": [
         "packages/native/src/charts/charts.test.tsx"
-      ]
+      ],
+      "implementation": "packages/native/src/charts/SeriesCharts.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -136,7 +141,8 @@
         "error": "UnknownReadings",
         "longText": "LongLabels",
         "dense": "Dense"
-      }
+      },
+      "implementation": "packages/web/src/charts/BarChart.tsx"
     }
   }
 }

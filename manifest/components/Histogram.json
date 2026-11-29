@@ -1,6 +1,10 @@
 {
   "$schema": "../component.schema.json",
   "name": "Histogram",
+  "contract": {
+    "file": "packages/core/src/contracts/Histogram.contract.ts",
+    "props": "HistogramProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
@@ -59,7 +63,8 @@
       "stories": [],
       "tests": [
         "packages/native/src/charts/charts.test.tsx"
-      ]
+      ],
+      "implementation": "packages/native/src/charts/Histogram.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -135,7 +140,8 @@
         "error": "WithUnknownAndOutside",
         "longText": "LongText",
         "dense": "Dense"
-      }
+      },
+      "implementation": "packages/web/src/charts/Histogram.tsx"
     }
   }
 }

@@ -1,3 +1,4 @@
+import type { LineChartSeriesProps } from '@moabualruz/rice-ui-core/contracts';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
@@ -13,9 +14,7 @@ const series = [
   { name: 'open', values: [10, 12, 9], color: 'var(--info)', area: true },
   { name: 'blocked', values: [3, 4, 5], color: 'var(--danger)', dash: true },
 ];
-const line = (props: Partial<React.ComponentProps<typeof LineChart>> = {}) => (
-  <LineChart label="Open vs blocked" labels={labels} yTitle="items" xTitle="day" series={series} {...props} />
-);
+const line = (props: Partial<LineChartSeriesProps> = {}) => <LineChart label="Open vs blocked" labels={labels} yTitle="items" xTitle="day" series={series} {...props} />;
 
 test('a line chart is a named figure with a text summary, a plot named by its axes and a legend with a marker shape per series', () => {
   const { container } = render(line());
@@ -29,6 +28,18 @@ test('a line chart is a named figure with a text summary, a plot named by its ax
   expect(container.querySelector('path[style*="stroke-dasharray"]')).not.toBeNull();
   expect(figure).toHaveTextContent('9 open');
   expect(figure).toHaveTextContent('5 blocked');
+});
+
+test('the deprecated values input draws the shared chart: one "Value" series, named by the takeaway, with no summary', async () => {
+  const user = userEvent.setup();
+  const { container } = render(<LineChart accessibilityLabel="Build time fell from 9 to 3 minutes" values={[9, 7, 3]} labels={['Mon']} width={300} />);
+  const figure = screen.getByRole('figure', { name: 'Build time fell from 9 to 3 minutes' });
+  expect(within(figure).getByRole('group', { name: 'Build time fell from 9 to 3 minutes' })).toBeInTheDocument();
+  expect(container.querySelector('figcaption p')).toBeNull();
+  expect([...container.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Value']);
+  await user.click(screen.getByRole('button', { name: 'View as table' }));
+  expect(screen.getByRole('row', { name: 'Mon 9' })).toBeInTheDocument();
+  expect(screen.getByRole('row', { name: '3 3' })).toBeInTheDocument();
 });
 
 test('a product summary replaces the generated one', () => {

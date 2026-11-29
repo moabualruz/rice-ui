@@ -156,7 +156,7 @@
       "symbols": [
         "BarChart"
       ],
-      "summary": "Grouped and stacked react-native-svg bars: a pattern per series, unknown readings as a question mark, bands, summary, legend and view as table.",
+      "summary": "Grouped, stacked and diverging react-native-svg bars: a pattern per series, unknown readings as a question mark, bands, summary, legend and view as table.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -208,7 +208,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/charts/charts.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/BarChart.contract.ts",
+        "props": "BarChartProps",
+        "implementation": "packages/native/src/charts/SeriesCharts.tsx"
+      }
     },
     {
       "name": "Button",
@@ -1295,7 +1300,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/charts/charts.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Histogram.contract.ts",
+        "props": "HistogramProps",
+        "implementation": "packages/native/src/charts/Histogram.tsx"
+      }
     },
     {
       "name": "I18nProvider",
@@ -1463,7 +1473,7 @@
       "symbols": [
         "LineChart"
       ],
-      "summary": "A react-native-svg line chart: with series it is the framed chart (markers, bands, unknown readings, LTTB thinning, summary, legend, view as table); with values it is the bare single series chart of ticket 11.",
+      "summary": "A react-native-svg line chart: with series it is the framed chart (markers, bands, unknown readings, LTTB thinning, summary, legend, view as table); the deprecated values input of ticket 11 is normalized to the same framed chart with one series.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -1517,7 +1527,12 @@
       "tests": [
         "packages/native/src/LineChart.test.tsx",
         "packages/native/src/charts/charts.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/LineChart.contract.ts",
+        "props": "LineChartProps",
+        "implementation": "packages/native/src/LineChart.tsx"
+      }
     },
     {
       "name": "LoadMore",
@@ -2457,7 +2472,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/charts/charts.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/StackedRatioBar.contract.ts",
+        "props": "StackedRatioBarProps",
+        "implementation": "packages/native/src/charts/StackedRatioBar.tsx"
+      }
     },
     {
       "name": "StatusMatrix",
@@ -3295,6 +3315,11 @@
         "error": "UnknownReadings",
         "longText": "LongLabels",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/BarChart.contract.ts",
+        "props": "BarChartProps",
+        "implementation": "packages/web/src/charts/BarChart.tsx"
       }
     },
     {
@@ -5530,6 +5555,11 @@
         "error": "WithUnknownAndOutside",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Histogram.contract.ts",
+        "props": "HistogramProps",
+        "implementation": "packages/web/src/charts/Histogram.tsx"
       }
     },
     {
@@ -6135,6 +6165,11 @@
         "error": "UnknownReadings",
         "longText": "LongLabels",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/LineChart.contract.ts",
+        "props": "LineChartProps",
+        "implementation": "packages/web/src/charts/LineChart.tsx"
       }
     },
     {
@@ -7865,6 +7900,11 @@
         "error": "WithUnknown",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/StackedRatioBar.contract.ts",
+        "props": "StackedRatioBarProps",
+        "implementation": "packages/web/src/charts/StackedRatioBar.tsx"
       }
     },
     {

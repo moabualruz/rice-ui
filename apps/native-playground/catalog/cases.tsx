@@ -506,6 +506,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
         labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']}
         series={[{ name: 'Disk used', values: [52, 58, null, 81, 88], area: true }]}
         yTitle="Percent"
+        xTitle="Day"
         unit="%"
         bands={[{ id: 'watch', name: 'Watch', from: 70, to: 85, tone: 'warn' }]}
         width={300}
