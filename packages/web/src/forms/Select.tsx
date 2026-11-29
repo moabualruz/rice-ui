@@ -66,7 +66,11 @@ function Options({ items, empty }: { items: Iterable<Option>; empty?: string }) 
   );
 }
 
-export type SelectProps = Omit<AriaSelectProps<Option>, 'className' | 'style' | 'children'> & {
+export type SelectionMode = 'single' | 'multiple';
+
+// selectionMode="multiple" keeps the listbox open while options are toggled; the trigger lists the chosen labels and the
+// value is an array of option ids (React Aria Select with multiple selection).
+export type SelectProps<M extends SelectionMode = 'single'> = Omit<AriaSelectProps<Option, M>, 'className' | 'style' | 'children'> & {
   label: string;
   items: Option[];
   description?: ReactNode;
@@ -74,10 +78,15 @@ export type SelectProps = Omit<AriaSelectProps<Option>, 'className' | 'style' | 
   labels?: Partial<FormLabels>;
 };
 
-export function Select({ label, items, description, errorMessage, labels, validationBehavior = 'aria', ...rest }: SelectProps) {
+export function Select<M extends SelectionMode = 'single'>({ label, items, description, errorMessage, labels, validationBehavior = 'aria', ...rest }: SelectProps<M>) {
   const l = { ...defaultFormLabels, ...labels };
   return (
-    <AriaSelect {...rest} placeholder={rest.placeholder ?? l.selectPlaceholder} validationBehavior={validationBehavior} className={stylex.props(f.field).className ?? ''}>
+    <AriaSelect<Option, M>
+      {...rest}
+      placeholder={rest.placeholder ?? l.selectPlaceholder}
+      validationBehavior={validationBehavior}
+      className={stylex.props(f.field).className ?? ''}
+    >
       {({ isInvalid }) => (
         <>
           <Label required={rest.isRequired} requiredLabel={l.required}>

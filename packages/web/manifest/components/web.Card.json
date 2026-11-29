@@ -1,0 +1,82 @@
+{
+  "name": "Card",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Card"
+  ],
+  "summary": "A framed surface for related content: an optional titled region with description, actions, body and footer.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet; a native screen groups content in a View on the native tokens until a native Card is added."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "region",
+    "name": "When titled, the heading names the region (aria-labelledby); an untitled card is plain layout with no role.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/layout/Card.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/layout/Card.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/layout/Card.test.tsx"
+  ],
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/ui/card.tsx",
+      "web/src/components/ui/titled-card.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design"
+    ],
+    "note": "The framed card with a title row, description, actions and footer follows the copied console; the code is written for the kit on its tokens."
+  },
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "A card is not interactive, so it has no disabled state."
+    },
+    "loading": {
+      "na": "A card has no loading state; its body shows Skeleton while content loads."
+    },
+    "empty": "Empty",
+    "error": {
+      "na": "A card has no error state of its own; its body shows ErrorState."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}
