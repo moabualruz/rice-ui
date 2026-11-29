@@ -76,3 +76,28 @@ test('axe finds no violations, with and without tags', async () => {
   );
   expect(await a11yViolations()).toEqual([]);
 });
+
+test('commit keys do nothing while an input method is composing', () => {
+  render(<TagField label="Models" />);
+  fireEvent.change(input(), { target: { value: 'にほん' } });
+  fireEvent.keyDown(input(), { key: 'Enter', isComposing: true });
+  fireEvent.keyDown(input(), { key: 'Enter', keyCode: 229 });
+  fireEvent.keyDown(input(), { key: ',', isComposing: true });
+  expect(screen.queryAllByRole('row')).toHaveLength(0);
+  expect(input()).toHaveValue('にほん');
+  fireEvent.keyDown(input(), { key: 'Enter' });
+  expect(tagNames()).toEqual(['にほん']);
+});
+
+test('a pasted list replaces the selected draft text instead of being appended to it', async () => {
+  const user = userEvent.setup();
+  render(<TagField label="Models" />);
+  await user.type(input(), 'abc');
+  (input() as HTMLInputElement).setSelectionRange(0, 3);
+  await user.paste('x,y');
+  expect(tagNames()).toEqual(['x', 'y']);
+  await user.type(input(), 'keep-');
+  (input() as HTMLInputElement).setSelectionRange(5, 5);
+  await user.paste('me,too');
+  expect(tagNames()).toEqual(['x', 'y', 'keep-me', 'too']);
+});

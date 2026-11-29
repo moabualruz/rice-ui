@@ -142,6 +142,8 @@ export function TagField({
     setText('');
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // While an input method composes (Japanese, Chinese, Korean and others), Enter confirms the composition, not a tag.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === 'Enter' || separators.includes(event.key)) {
       if (event.key === 'Enter' && !text.trim()) return;
       event.preventDefault();
@@ -154,7 +156,10 @@ export function TagField({
     const pasted = event.clipboardData.getData('text');
     if (!separators.some((separator) => pasted.includes(separator))) return;
     event.preventDefault();
-    commit(text + pasted);
+    // The paste replaces the selection of the draft, as typing would.
+    const { selectionStart, selectionEnd } = event.currentTarget;
+    const start = selectionStart ?? text.length;
+    commit(text.slice(0, start) + pasted + text.slice(selectionEnd ?? start));
   };
   const describedBy = [description ? `${id}-description` : '', invalid && errorMessage ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
 
