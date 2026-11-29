@@ -35,7 +35,7 @@
   ],
   "accessibility": {
     "role": "img",
-    "name": "Required: name is the image alt, or the aria-label of the initials form.",
+    "name": "Required: name is the image alt, or the aria-label of the initials form; an empty name renders a decorative, hidden avatar.",
     "keyboard": [],
     "evidence": [
       "packages/web/src/ui/Avatar.test.tsx",

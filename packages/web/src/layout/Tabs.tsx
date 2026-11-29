@@ -15,14 +15,15 @@ const s = stylex.create({
     display: 'flex',
     gap: t.sp2,
     minWidth: 0,
-    overflowX: 'auto',
+    // Tabs wrap to a second row instead of scrolling, so a narrow screen has no scroll region to name and reach.
+    flexWrap: 'wrap',
     borderBlockEndWidth: '1px',
     borderBlockEndStyle: 'solid',
     borderBlockEndColor: t.border,
   },
   listVertical: {
     flexDirection: 'column',
-    overflowX: 'visible',
+    flexWrap: 'nowrap',
     borderBlockEndWidth: 0,
     borderInlineEndWidth: '1px',
     borderInlineEndStyle: 'solid',
@@ -39,19 +40,22 @@ const s = stylex.create({
     borderRadius: t.rSm,
     color: t.fg2,
     fontWeight: t.fwEmph,
-    whiteSpace: 'nowrap',
+    // A long label wraps inside its tab, so a narrow screen never scrolls sideways.
+    maxWidth: '100%',
+    overflowWrap: 'anywhere',
     cursor: 'pointer',
     outlineStyle: 'none',
     position: 'relative',
     boxShadow: 'inset 0 -2px 0 0 transparent',
   },
-  tabVertical: { whiteSpace: 'normal', boxShadow: 'none', borderInlineEndWidth: '2px', borderInlineEndStyle: 'solid', borderInlineEndColor: 'transparent' },
+  tabVertical: { boxShadow: 'none', borderInlineEndWidth: '2px', borderInlineEndStyle: 'solid', borderInlineEndColor: 'transparent' },
   hovered: { color: t.fg, backgroundColor: t.surface2 },
   selected: { color: t.fg, boxShadow: `inset 0 -2px 0 0 ${t.accent}` },
   selectedVertical: { boxShadow: 'none', borderInlineEndColor: t.accent },
   focused: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '-2px', outlineColor: t.focus },
   disabled: { opacity: 0.55, cursor: 'not-allowed' },
-  panel: { minWidth: 0, flex: 1, outlineStyle: 'none', borderRadius: t.rSm },
+  // The panel is a focus stop, so it is at least a 24 px target even when its content is one short line.
+  panel: { minWidth: 0, minHeight: t.targetMin, flex: 1, outlineStyle: 'none', borderRadius: t.rSm },
   panelFocused: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px', outlineColor: t.focus },
 });
 

@@ -43,6 +43,8 @@ export function Avatar({ name, src, size = 'md' }: AvatarProps) {
       </span>
     );
   }
+  // With no name there is nothing to say: the avatar is decorative and hidden from assistive technology.
+  if (!name.trim()) return <span aria-hidden="true" {...stylex.props(s.root, s[size])} />;
   return (
     <span role="img" aria-label={name} {...stylex.props(s.root, s[size])}>
       <span aria-hidden="true">{initials(name)}</span>

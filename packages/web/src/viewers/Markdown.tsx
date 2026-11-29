@@ -27,7 +27,8 @@ const s = stylex.create({
   quote: { margin: 0, paddingInlineStart: t.sp5, borderInlineStartWidth: '3px', borderInlineStartStyle: 'solid', borderInlineStartColor: t.borderStrong, color: t.fg2 },
   pre: { margin: 0, padding: t.sp5, borderRadius: t.rMd, backgroundColor: t.surfaceSunk, overflowX: 'auto', fontFamily: t.fontMono, fontSize: t.fs1, lineHeight: t.lhSnug },
   code: { fontFamily: t.fontMono, fontSize: '0.93em', paddingInline: t.sp1, borderRadius: t.rXs, backgroundColor: t.surfaceSunk },
-  link: { color: t.accentText, textDecorationLine: 'underline', textUnderlineOffset: '2px' },
+  // Block padding makes an inline link a 24 px tall pointer target without moving the lines around it.
+  link: { color: t.accentText, textDecorationLine: 'underline', textUnderlineOffset: '2px', paddingBlock: '4px' },
   img: { maxWidth: '100%', height: 'auto', borderRadius: t.rSm },
   hr: { width: '100%', borderWidth: 0, borderBlockStartWidth: '1px', borderBlockStartStyle: 'solid', borderBlockStartColor: t.border, margin: 0 },
   tableWrap: { overflowX: 'auto', minWidth: 0 },

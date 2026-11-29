@@ -30,7 +30,9 @@ import { f } from './styles';
 const s = stylex.create({
   group: { display: 'flex', alignItems: 'center', gap: t.sp2, paddingInlineEnd: t.sp1 },
   input: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', flex: 1, minWidth: 0 },
+  // Each editable segment is a pointer target of at least 24 by 24 px (WCAG 2.5.8); literals stay narrow.
   segment: { paddingInline: '1px', borderRadius: t.rXs, outlineStyle: 'none', fontVariantNumeric: 'tabular-nums' },
+  editable: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: t.targetMin, minHeight: t.targetMin, boxSizing: 'border-box' },
   segmentPlaceholder: { color: t.fg3 },
   segmentFocused: { backgroundColor: t.accent, color: t.accentFg },
   literal: { color: t.fg3 },
@@ -107,7 +109,8 @@ export function DatePicker({ label, granularity = 'day', description, errorMessa
                 <DateSegment
                   segment={segment}
                   className={({ isPlaceholder, isFocused }) =>
-                    stylex.props(s.segment, segment.type === 'literal' && s.literal, isPlaceholder && s.segmentPlaceholder, isFocused && s.segmentFocused).className ?? ''
+                    stylex.props(s.segment, segment.type === 'literal' ? s.literal : s.editable, isPlaceholder && s.segmentPlaceholder, isFocused && s.segmentFocused).className ??
+                    ''
                   }
                 />
               )}

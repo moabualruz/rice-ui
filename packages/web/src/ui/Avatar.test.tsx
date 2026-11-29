@@ -31,3 +31,10 @@ test('axe finds no violations', async () => {
   );
   expect(await a11yViolations()).toEqual([]);
 });
+
+test('an empty name renders a decorative avatar hidden from assistive technology', async () => {
+  const { container } = render(<Avatar name="  " />);
+  expect(screen.queryByRole('img')).toBeNull();
+  expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+  expect(await a11yViolations()).toEqual([]);
+});
