@@ -1,0 +1,153 @@
+{
+  "$description": "The pair list the contrast gate (src/contrast.test.ts) measures in every theme and mode.",
+  "groups": [
+    {
+      "note": "The pair list the contrast gate (src/contrast.test.ts) checks in all six theme and mode combinations. One pair per line: <kind> <foreground role> <background role> [over <backdrop role>] kind: text (4.5:1), large (3:1) or non-text (3:1: borders, focus ring, chart series, status marks). A translucent role is composited over its backdrop (default: surface) before measuring. body, secondary and tertiary text on every surface",
+      "pairs": [
+        "text fg bg",
+        "text fg surface",
+        "text fg surface-2",
+        "text fg-2 bg",
+        "text fg-2 surface",
+        "text fg-2 surface-2",
+        "text fg-3 bg",
+        "text fg-3 surface",
+        "text fg-3 surface-2"
+      ]
+    },
+    {
+      "note": "accent text, the accent button and its hover",
+      "pairs": [
+        "text accent-text bg",
+        "text accent-text surface",
+        "text accent-text accent-soft",
+        "text accent-fg accent",
+        "text accent-fg accent-text"
+      ]
+    },
+    {
+      "note": "status words as text",
+      "pairs": [
+        "text success surface",
+        "text warn surface",
+        "text danger surface",
+        "text info surface",
+        "text success bg",
+        "text warn bg",
+        "text danger bg",
+        "text info bg",
+        "text success success-soft",
+        "text warn warn-soft",
+        "text danger danger-soft",
+        "text info info-soft"
+      ]
+    },
+    {
+      "note": "the status colors as button text: the default button face (surface-2) and its hover face (border)",
+      "pairs": [
+        "text success surface-2",
+        "text warn surface-2",
+        "text danger surface-2",
+        "text info surface-2",
+        "text success border",
+        "text warn border",
+        "text danger border",
+        "text info border",
+        "text success success-soft over bg",
+        "text warn warn-soft over bg",
+        "text danger danger-soft over bg",
+        "text info info-soft over bg",
+        "text success success-soft over surface-2",
+        "text warn warn-soft over surface-2",
+        "text danger danger-soft over surface-2",
+        "text info info-soft over surface-2"
+      ]
+    },
+    {
+      "note": "the stale, unknown and partial vocabulary",
+      "pairs": [
+        "text stale-fg stale-bg",
+        "text unknown-fg unknown-bg",
+        "text partial-fg partial-bg",
+        "text stale-fg surface",
+        "text unknown-fg surface",
+        "text partial-fg surface"
+      ]
+    },
+    {
+      "note": "viewers: selection, diff rows and log lines",
+      "pairs": [
+        "text fg selection",
+        "text fg diff-add over surface-sunk",
+        "text fg diff-remove over surface-sunk",
+        "text fg diff-context over surface-sunk",
+        "text log-stderr surface-sunk",
+        "text syntax-keyword surface-sunk",
+        "text syntax-keyword diff-add over surface-sunk",
+        "text syntax-keyword diff-remove over surface-sunk",
+        "text syntax-keyword diff-context over surface-sunk",
+        "text syntax-string surface-sunk",
+        "text syntax-string diff-add over surface-sunk",
+        "text syntax-string diff-remove over surface-sunk",
+        "text syntax-string diff-context over surface-sunk",
+        "text syntax-number surface-sunk",
+        "text syntax-number diff-add over surface-sunk",
+        "text syntax-number diff-remove over surface-sunk",
+        "text syntax-number diff-context over surface-sunk",
+        "text syntax-name surface-sunk",
+        "text syntax-name diff-add over surface-sunk",
+        "text syntax-name diff-remove over surface-sunk",
+        "text syntax-name diff-context over surface-sunk",
+        "text syntax-comment surface-sunk",
+        "text syntax-comment diff-add over surface-sunk",
+        "text syntax-comment diff-remove over surface-sunk",
+        "text syntax-comment diff-context over surface-sunk",
+        "text log-stderr surface"
+      ]
+    },
+    {
+      "note": "log text on the sunk surface of the log viewer: body, line numbers, the dim style and the four status hues",
+      "pairs": [
+        "text fg surface-sunk",
+        "text fg-2 surface-sunk",
+        "text fg-3 surface-sunk",
+        "text success surface-sunk",
+        "text warn surface-sunk",
+        "text danger surface-sunk",
+        "text info surface-sunk"
+      ]
+    },
+    {
+      "note": "control edges, focus and status marks against the surfaces they sit on",
+      "pairs": [
+        "non-text border-strong surface",
+        "non-text border-strong bg",
+        "non-text border-strong surface-sunk",
+        "non-text focus bg",
+        "non-text focus surface",
+        "non-text focus surface-2",
+        "non-text focus-ring bg",
+        "non-text focus-ring surface",
+        "non-text focus-ring surface-2",
+        "non-text success surface",
+        "non-text warn surface",
+        "non-text danger surface",
+        "non-text info surface",
+        "non-text accent surface",
+        "non-text stale-border surface",
+        "non-text unknown-border surface",
+        "non-text partial-border surface"
+      ]
+    },
+    {
+      "note": "chart series against the surface",
+      "pairs": [
+        "non-text cat-1 surface",
+        "non-text cat-2 surface",
+        "non-text cat-3 surface",
+        "non-text cat-4 surface",
+        "non-text cat-5 surface"
+      ]
+    }
+  ]
+}
