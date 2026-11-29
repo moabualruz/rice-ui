@@ -85,3 +85,11 @@ test('formatJson keeps every number literal and string exactly as written', () =
   expect(formatJson('"plain"')).toBe('"plain"');
   expect(formatJson('12345678901234567890', 4)).toBe('12345678901234567890');
 });
+
+test('formatJson indents like JSON.stringify: a number is clamped to 0..10 and a string is cut to 10 characters', () => {
+  const text = '{"a":[1,{"b":null}],"c":"x"}';
+  for (const indent of [0, 1, 2, 10, 11, 1e9, Number.POSITIVE_INFINITY, -1, Number.NEGATIVE_INFINITY, Number.NaN, 2.7, '\t', '--', '', 'abcdefghijkl'])
+    expect(formatJson(text, indent), String(indent)).toBe(JSON.stringify(JSON.parse(text), null, indent));
+  expect(formatJson(text, 11)).toContain('\n          "a"');
+  expect(formatJson(text, 'abcdefghijkl')).toContain('\nabcdefghij"a"');
+});

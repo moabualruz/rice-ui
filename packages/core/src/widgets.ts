@@ -90,9 +90,11 @@ export function checkJson(text: string): JsonCheck {
  * the token stream instead of parsing to values, so every number literal (9007199254740993, 1e400, -0.10) and every
  * string (escapes included) stays exactly as written.
  */
-export function formatJson(text: string, indent = 2): string | null {
+export function formatJson(text: string, indent: number | string = 2): string | null {
   if (!checkJson(text).ok) return null;
-  const unit = indent > 0 ? ' '.repeat(indent) : '';
+  // The indent follows JSON.stringify: a number is truncated and clamped to 0..10 spaces (NaN is 0), a string is cut to
+  // its first 10 characters.
+  const unit = typeof indent === 'string' ? indent.slice(0, 10) : ' '.repeat(Math.min(10, Math.max(0, Math.trunc(indent) || 0)));
   const line = (depth: number) => (unit ? `\n${unit.repeat(depth)}` : '');
   let out = '';
   let depth = 0;
