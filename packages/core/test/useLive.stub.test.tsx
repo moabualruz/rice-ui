@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 
 import { createProductClient, unwrap } from '../src/client';
@@ -14,6 +14,7 @@ beforeAll(async () => {
 afterAll(() => stub.stop());
 beforeEach(() => stub.reset());
 afterEach(async () => {
+  cleanup();
   await vi.waitFor(() => expect(stub.sseClientCount).toBe(0), { timeout: 2000, interval: 5 });
 });
 
@@ -88,18 +89,26 @@ test('isRelevant filters events', async () => {
 });
 
 test('stale: true while the stream is down or after a failed refetch, false again when it recovers; data stays on screen', async () => {
-  const { result, unmount } = renderHook(() => useLive(load, [], { url: watch(), stream, firstRetryDelayMs: 10 }));
-  await until(() => result.current.state === 'open' && result.current.data !== null);
+  const { result, unmount } = renderHook(() => useLive(load, [], { url: watch(), stream, isRetryable: () => false }));
+  await until(() => result.current.state === 'open' && result.current.data !== null && stub.count('/api/v1/items') >= 2);
   expect(result.current.stale).toBe(false);
-  stub.dropSse();
-  await until(() => result.current.stale);
-  expect(result.current.data?.items).toHaveLength(1);
+  const port = Number(new URL(stub.url).port);
+  await stub.stop();
+  try {
+    await until(() => result.current.stale);
+    expect(result.current.data?.items).toHaveLength(1);
+  } finally {
+    await stub.start(port);
+  }
   await until(() => result.current.state === 'open' && !result.current.stale);
 
   stub.failNext('/api/v1/items', 500);
   stub.publish('tick', '1');
-  await until(() => result.current.stale || stub.count('/api/v1/items') >= 3);
-  await until(() => !result.current.stale);
+  await until(() => result.current.loadError?.status === 500);
+  expect(result.current.stale).toBe(true);
+  expect(result.current.data?.items).toHaveLength(1);
+  act(() => result.current.refresh());
+  await until(() => result.current.loadError === null && !result.current.stale);
   unmount();
 });
 
