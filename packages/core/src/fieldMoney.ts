@@ -12,7 +12,7 @@ export type MoneyErrorCode = 'negative' | 'characters' | 'separators' | 'ambiguo
 
 export type MoneyParse = { readonly kind: 'empty' } | { readonly kind: 'ok'; readonly money: ExactMoney } | { readonly kind: 'error'; readonly code: MoneyErrorCode };
 
-/** Per-currency minor units that override the runtime's ISO 4217 data, for example { JOD: 3 }. */
+/** Per-currency minor units that override the owned ISO 4217 data, for example { JOD: 3 }. */
 export type MinorUnitTable = Readonly<Record<string, number>>;
 
 export type MoneyOptions = {
@@ -59,7 +59,9 @@ export const ISO_4217_MINOR_UNITS: MinorUnitTable = Object.freeze({
 
 /** minorUnitsOf returns the decimal places of a currency: the caller's table, else the ISO 4217 table, else 2. */
 export function minorUnitsOf(currency: string, table?: MinorUnitTable): number {
-  return table?.[currency] ?? ISO_4217_MINOR_UNITS[currency] ?? 2;
+  const override = table && Object.hasOwn(table, currency) ? table[currency] : undefined;
+  const iso = Object.hasOwn(ISO_4217_MINOR_UNITS, currency) ? ISO_4217_MINOR_UNITS[currency] : undefined;
+  return override ?? iso ?? 2;
 }
 
 const amountPattern = (scale: number) => new RegExp(`^(?:0|[1-9][0-9]*)${scale === 0 ? '' : `\\.[0-9]{${scale}}`}$`);
