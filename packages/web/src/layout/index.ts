@@ -1,3 +1,5 @@
+export type { AnimateInViewProps } from './AnimateInView';
+export { AnimateInView } from './AnimateInView';
 export type { CardProps } from './Card';
 export { Card } from './Card';
 export type { DisclosureGroupProps, DisclosureProps } from './Disclosure';

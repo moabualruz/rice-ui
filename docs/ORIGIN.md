@@ -66,6 +66,7 @@ The table below lists every contribution with its source; the manifest entry is 
 
 | Component | Contributed for | Origin |
 | --- | --- | --- |
+| AnimateInView | rice-ai-gateway S00-07 | adapted (visual design, interaction) from new-api@04dfcbb `web/src/components/animate-in-view.tsx` (AGPL-3.0-or-later) |
 | Avatar | rice-ai-gateway S00-07 | adapted (visual design, interaction) from new-api@04dfcbb `web/src/components/ui/avatar.tsx` (AGPL-3.0-or-later); initials in core `initials` |
 | Card | rice-ai-gateway S00-07 | adapted (visual design) from new-api@04dfcbb `web/src/components/ui/card.tsx`, `ui/titled-card.tsx` (AGPL-3.0-or-later) |
 | CodeEditor | rice-ai-gateway S00-07 | adapted (visual design, interaction) from new-api@04dfcbb `web/src/components/json-code-editor.tsx`, `json-code-editor/json-code-editor-utils.ts`, `json-editor.tsx` (AGPL-3.0-or-later); JSON checks in core `checkJson`, `formatJson` |
@@ -93,3 +94,4 @@ the rice-ai-gateway copy of its console (the same paths under `web/`). No upstre
 | Markdown | marked 18.1.2 (MIT, no dependencies, the copied console's parser), react-markdown with remark-gfm (MIT, a unified and micromark dependency tree) | marked's lexer only, rendered by the kit as elements, so no HTML string is set and no sanitizer is needed; react-markdown was not taken for its dependency tree. |
 | CodeEditor | CodeMirror 6 (MIT), yace (MIT, the copied console's editor) | Not taken: a text area with JSON checking covers the copied uses (settings JSON); a full editor is a product choice and can wrap CodeMirror later. |
 | Password strength | zxcvbn-ts (MIT, ships large word dictionaries) | Not taken: the copied rules (length first, ASVS 5.0 6.2.1) are small and headless in core. |
+| AnimateInView | motion (formerly framer-motion, MIT), react-intersection-observer (MIT) | Not taken: one IntersectionObserver and StyleX keyframes on the motion tokens cover the copied use, with reduced motion handled by the tokens. |

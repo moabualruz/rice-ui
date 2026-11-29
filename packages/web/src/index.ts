@@ -114,8 +114,8 @@ export {
 export type { ExplainTreeProps, GraphCanvasProps, GraphOutlineProps, ImpactPreviewProps } from './graph';
 export { ExplainTree, GraphCanvas, GraphOutline, ImpactPreview } from './graph';
 export { I18nProvider } from './i18n';
-export type { CardProps, DisclosureGroupProps, DisclosureProps, SeparatorProps, TabItem, TabsProps } from './layout';
-export { Card, Disclosure, DisclosureGroup, Separator, Tabs } from './layout';
+export type { AnimateInViewProps, CardProps, DisclosureGroupProps, DisclosureProps, SeparatorProps, TabItem, TabsProps } from './layout';
+export { AnimateInView, Card, Disclosure, DisclosureGroup, Separator, Tabs } from './layout';
 export type {
   ConfirmDialogProps,
   ConfirmLabels,

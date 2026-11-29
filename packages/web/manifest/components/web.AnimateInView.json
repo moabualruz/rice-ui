@@ -1,0 +1,85 @@
+{
+  "name": "AnimateInView",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "AnimateInView"
+  ],
+  "summary": "Reveals its content with a short entrance (fade up, fade, scale, from the inline start or end) when it scrolls into view; durations from the motion tokens, shown at once under reduced motion.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet; a native screen shows the content without an entrance animation."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Not interactive; the content keeps its own roles and names and is in the document before it is revealed.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/layout/AnimateInView.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/modes-all-stories.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/layout/AnimateInView.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/layout/AnimateInView.test.tsx"
+  ],
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/animate-in-view.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design",
+      "interaction"
+    ],
+    "note": "The entrance on scroll into view follows the copied landing sections; the code is written for the kit on StyleX keyframes and the motion tokens, with logical directions."
+  },
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "Not interactive, so it has no disabled state."
+    },
+    "loading": {
+      "na": "The content is given; a loading view is the Skeleton component."
+    },
+    "empty": {
+      "na": "A wrapper always has the content it reveals."
+    },
+    "error": {
+      "na": "Revealing content cannot fail; without an observer it is shown at once."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

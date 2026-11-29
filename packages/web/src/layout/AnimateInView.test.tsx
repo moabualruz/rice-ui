@@ -1,0 +1,75 @@
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+
+import { a11yViolations } from '../test/axe';
+import { AnimateInView } from './AnimateInView';
+
+type Callback = (entries: { isIntersecting: boolean }[]) => void;
+let callback: Callback = () => undefined;
+const disconnect = vi.fn();
+
+function withObserver() {
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(cb: Callback) {
+        callback = cb;
+      }
+      observe() {}
+      disconnect = disconnect;
+    },
+  );
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  disconnect.mockClear();
+});
+
+test('the content waits until it is in view, is in the document all along, and is revealed once', () => {
+  withObserver();
+  render(<AnimateInView>Hello</AnimateInView>);
+  const text = screen.getByText('Hello');
+  expect(text).toHaveAttribute('data-state', 'waiting');
+  act(() => callback([{ isIntersecting: false }]));
+  expect(text).toHaveAttribute('data-state', 'waiting');
+  act(() => callback([{ isIntersecting: true }]));
+  expect(text).toHaveAttribute('data-state', 'shown');
+  expect(disconnect).toHaveBeenCalled();
+});
+
+test('with once off it hides again when the content leaves the view; the element and the delay are honored', () => {
+  withObserver();
+  render(
+    <AnimateInView once={false} as="section" delay={120} animation="fade-start">
+      Lane
+    </AnimateInView>,
+  );
+  const section = screen.getByText('Lane');
+  expect(section.tagName).toBe('SECTION');
+  act(() => callback([{ isIntersecting: true }]));
+  expect(section).toHaveAttribute('data-state', 'shown');
+  expect(section.style.animationDelay).toBe('120ms');
+  act(() => callback([{ isIntersecting: false }]));
+  expect(section).toHaveAttribute('data-state', 'waiting');
+});
+
+test('reduced motion or no IntersectionObserver shows the content at once', () => {
+  vi.stubGlobal('IntersectionObserver', undefined);
+  const { unmount } = render(<AnimateInView>Plain</AnimateInView>);
+  expect(screen.getByText('Plain')).toHaveAttribute('data-state', 'shown');
+  unmount();
+  withObserver();
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') }));
+  render(<AnimateInView animation="scale-in">Calm</AnimateInView>);
+  expect(screen.getByText('Calm')).toHaveAttribute('data-state', 'shown');
+});
+
+test('axe finds no violations', async () => {
+  render(
+    <AnimateInView as="section">
+      <h2>Title</h2>
+    </AnimateInView>,
+  );
+  expect(await a11yViolations()).toEqual([]);
+});
