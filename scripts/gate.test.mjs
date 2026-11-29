@@ -73,10 +73,42 @@ test('engine cache wiring retains every native install, audit and browser shard'
   assert.match(engines, /actions\/cache\/save@0057852bfaa89a56745cba8c7296529d2fc39830/);
   assert.ok(engines.indexOf('Validate restored npm download content') < engines.indexOf('npm ci'));
   assert.ok(engines.indexOf('Validate npm download content for export') < engines.indexOf('actions/cache/save@'));
-  assert.ok(engines.indexOf('actions/cache/save@') < engines.indexOf('npm run build-storybook'));
+  assert.ok(engines.indexOf('actions/cache/save@') < engines.indexOf('Download the catalog build'));
+  assert.ok(engines.indexOf('Download the catalog build') < engines.indexOf('npx playwright test'));
+  assert.match(engines, /\n {4}if: github\.event_name != 'pull_request' && needs\.changes\.outputs\.web == 'true'\n/);
   assert.match(engines, /PW_ENGINES=\$\{\{ matrix\.engine \}\}/);
   assert.match(engines, /--shard=\$\{\{ matrix\.shard \}\}\/\$\{\{ matrix\.total \}\}/);
   assert.doesNotMatch(engines, /--no-audit|--ignore-scripts|--offline|restore-keys:|node_modules\/|\.npmrc|_logs/);
+});
+
+test('the catalog is built once per run and every catalog consumer downloads it', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const block = (name) => {
+    const start = workflow.indexOf(`\n  ${name}:\n`);
+    assert.notEqual(start, -1, `job ${name} not found`);
+    const rest = workflow.slice(start + 1);
+    const next = rest.slice(1).search(/\n {2}[a-z][a-z0-9-]*:\n/);
+    return next === -1 ? rest : rest.slice(0, next + 1);
+  };
+  assert.equal((workflow.match(/npm run build-storybook/g) ?? []).length, 1);
+  const build = block('catalog-build');
+  assert.match(build, /run: npm run build-storybook -w @moabualruz\/rice-ui-web/);
+  assert.match(build, /if-no-files-found: error/);
+  assert.ok(build.indexOf('npm run build-storybook') < build.indexOf('actions/upload-artifact@'));
+  for (const name of ['catalog', 'catalog-negative', 'engines', 'desktop-linux', 'desktop-linux-launch']) {
+    const job = block(name);
+    assert.match(job, /needs: \[changes, catalog-build\]/, name);
+    assert.match(job, /actions\/download-artifact@[0-9a-f]{40}\n {8}with:\n {10}name: storybook-static\n {10}path: packages\/web\/storybook-static\n/, name);
+  }
+  const launch = block('desktop-linux-launch');
+  assert.ok(launch.indexOf('actions/download-artifact@') < launch.indexOf('npm run probe'));
+  assert.ok(launch.indexOf('npm run probe') < launch.indexOf('npm run bundle'));
+});
+
+test('concurrency cancels superseded pull request runs and never a main push', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /\nconcurrency:\n {2}group: .*format\('pr-\{0\}', github\.event\.pull_request\.number\).*github\.run_id/);
+  assert.match(workflow, /\n {2}cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}\n/);
 });
 
 test('native child failure preserves its exit code and never starts dependent steps', () => {

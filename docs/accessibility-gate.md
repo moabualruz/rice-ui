@@ -176,6 +176,13 @@ from `git diff --name-only <before> <sha>` (a new ref or an unreachable base run
 `packages/web`, `packages/tokens`, the desktop and virtual display scripts; `pack` for `packages`, `fixtures` and `scripts`. The fast `ci`
 job (lint, types, unit tests, manifest and pin checks) runs on every push. A change to `ci.yml` runs the pack job only; a heavy job is exercised when its own paths change.
 
+Update 2026-11-29 (one self-hosted runner, runs queued for hours): the concurrency group is per pull request, and
+`cancel-in-progress` applies to pull request runs only; a main push has a group unique per run, so it is never cancelled,
+in progress or pending. The `catalog-build` job builds the Storybook catalog once per run and uploads it as the
+`storybook-static` artifact (one day retention); `catalog`, `catalog-negative`, `engines`, `desktop-linux` and
+`desktop-linux-launch` download it instead of rebuilding it, and keep their own `npm ci`. The Firefox and WebKit `engines`
+shards run on pushes to main only; a pull request runs the four Chromium catalog shards and the negative control.
+
 ## Narrowing a local run
 
 Set `STORY_FILTER` (a regular expression on the story id) to run the all-stories specs over the stories being worked on, for example `STORY_FILTER='^overlays-' CATALOG_PORT=6107 npx playwright test e2e`. CI never sets it. The catalog size assertion in `catalog-a11y.spec.ts` then fails by design; every other spec runs over the filtered list.
