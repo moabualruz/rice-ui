@@ -375,6 +375,47 @@ test('cancelling a dispatched decision governance commit preserves its lookup ta
   assert.equal(lookedUp, original.operationId);
   assert.equal(editor.snapshot().operation.status, 'completed');
 });
+test('an invalid governance readback retains the dispatched operation for lookup', async () => {
+  const request = { action: 'request-review', verdict: null, releaseRef: null, reviewRef: null, impactRef: null, effectivity: null, reason: 'Synthetic exact target' };
+  let submitted;
+  const editor = new DecisionEditor(context(), newIds(), {
+    storage: storage().port,
+    prepareGovernance: async (input) => prepared(input),
+    commitGovernance: async (input) => {
+      submitted = input;
+      return {
+        status: 'completed',
+        operationId: input.operationId,
+        binding: input.preparation.binding,
+        outcome: 'publish',
+        reference: 'synthetic.unexpected-readback',
+        readback: 'confirmed',
+      };
+    },
+    lookup: async (_scope, id) => {
+      assert.equal(id, submitted.operationId);
+      return {
+        status: 'completed',
+        operationId: id,
+        binding: submitted.preparation.binding,
+        outcome: request.action,
+        reference: 'synthetic.confirmed-readback',
+        readback: 'confirmed',
+      };
+    },
+  });
+
+  await editor.prepareGovernance(request);
+  await editor.commitGovernance();
+  assert.equal(editor.snapshot().operation.status, 'unknown');
+  assert.equal(editor.snapshot().operation.operationId, submitted.operationId);
+  assert.equal(editor.snapshot().error, 'decision.operation-unknown');
+
+  await editor.lookup();
+  assert.equal(editor.snapshot().operation.status, 'completed');
+  assert.equal(editor.snapshot().operation.outcome, request.action);
+  assert.equal(editor.snapshot().error, null);
+});
 test('superseded current review preparation refuses dispatch and UNKNOWN reconciliation uses the same original operation', async () => {
   const saved = storage();
   let reference = 'prepared.synthetic.1',
