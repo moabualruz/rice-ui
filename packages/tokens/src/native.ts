@@ -1,4 +1,4 @@
-import { type DensityName, densities, scales, type ThemeMode, type ThemeName, themes } from './values.ts';
+import { type DensityName, densities, type PlatformName, platforms, scales, type ThemeMode, type ThemeName, themes } from './values.ts';
 
 // The React Native view of the one token source. React Native's color parser does not take oklch(), so
 // every oklch() in the generated plain values (including those inside shadow strings) becomes an
@@ -43,11 +43,15 @@ export type BrandValues = {
   readonly densities: Readonly<Record<string, Readonly<Record<string, string | number>>>>;
 };
 
-// NATIVE_TARGET_MIN is the touch target floor of each native platform: 44 pt in the iOS Human Interface Guidelines and
-// 48 dp in Android Material guidance. The web keeps its density floors (24 px compact, the WCAG 2.2 minimum); on native no
-// density or brand may go below the platform floor, so targetMin is raised to it last.
-export const NATIVE_TARGET_MIN = { ios: 44, android: 48 } as const;
-export type NativePlatform = keyof typeof NATIVE_TARGET_MIN;
+// The native platform values come from the token source: the platforms extension of the density tokens
+// (design/tokens/density/*.tokens.json, values.ts platforms[density][platform]), 44 pt for iOS (Human Interface
+// Guidelines) and 48 dp for Android (Material). The web keeps its density values (24 px compact, the WCAG 2.2 minimum).
+// NATIVE_TARGET_MIN is the smallest platform targetMin over the densities: no density or brand may go below it, so
+// targetMin is raised to it last.
+export type NativePlatform = PlatformName;
+export const NATIVE_TARGET_MIN = Object.fromEntries(
+  (Object.keys(platforms.comfortable) as NativePlatform[]).map((p) => [p, Math.min(...Object.values(platforms).map((d) => d[p].targetMin))]),
+) as Record<NativePlatform, number>;
 
 export type NativeThemeOptions = {
   density?: DensityName;
@@ -61,7 +65,7 @@ export type NativeThemeOptions = {
 // for React Native. The order is the resolver's: base, theme, brand, mode, density.
 export function nativeTheme(theme: ThemeName, mode: ThemeMode, { density = 'comfortable', brand, platform = 'android' }: NativeThemeOptions = {}): NativeTheme {
   const out: Record<string, string | number> = {};
-  const layers = [scales, brand?.scales, themes[theme][mode], brand?.themes[theme]?.[mode], densities[density], brand?.densities[density]];
+  const layers = [scales, brand?.scales, themes[theme][mode], brand?.themes[theme]?.[mode], densities[density], platforms[density][platform], brand?.densities[density]];
   for (const layer of layers) for (const [k, v] of Object.entries(layer ?? {})) out[k] = toNative(v as string | number);
   out.targetMin = Math.max(Number(out.targetMin ?? 0), NATIVE_TARGET_MIN[platform]);
   return out as NativeTheme;

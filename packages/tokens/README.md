@@ -53,8 +53,10 @@ above and is the same code products run through `rice-tokens`.
   36, 44, 52 and a 44 px target. Compact (pointer first, the Rice Observe look): 28, 34, 40 and the WCAG 2.2 AA
   24 px target (web only). Web: `data-density` on `<html>`; native: `ThemeProvider density`. Native never goes below
   its platform floor in any density or brand: `targetMin` is raised to 44 pt on iOS (Human Interface Guidelines) and
-  48 dp on Android (Material), `NATIVE_TARGET_MIN` in `src/native.ts`; `nativeTheme` takes `platform` (android, the
-  larger floor, when not given) and the native `ThemeProvider` passes `Platform.OS`.
+  48 dp on Android (Material). The values are in the token source: the `dev.rice-ui` `platforms` extension of each
+  density `target-min` (design/tokens/density/*.tokens.json), emitted as `platforms[density][platform]` in values.ts;
+  `nativeTheme` takes `platform` (android, the larger floor, when not given) and raises `targetMin` to that floor last,
+  and the native `ThemeProvider` passes `Platform.OS`.
 - Fonts: `font-body`, `font-display`, `font-mono` and `font-arabic`. The bundled fonts are latin only, so the
   body stack and `font-arabic` end in Arabic-capable system faces (Noto Sans Arabic, Geeza Pro, Segoe UI, Tahoma).
 - Per theme and mode, with text, tint and border: `stale-*`, `unknown-*`, `partial-*` (`fg`, `bg`, `border`).
