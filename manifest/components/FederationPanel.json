@@ -1,6 +1,10 @@
 {
   "$schema": "../component.schema.json",
   "name": "FederationPanel",
+  "contract": {
+    "file": "packages/core/src/contracts/FederationPanel.contract.ts",
+    "props": "FederationPanelProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
@@ -43,7 +47,8 @@
       "stories": [],
       "tests": [
         "packages/native/src/FederationPanel.test.tsx"
-      ]
+      ],
+      "implementation": "packages/native/src/FederationPanel.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -107,7 +112,8 @@
         "error": "Unavailable",
         "longText": "LongText",
         "dense": "Dense"
-      }
+      },
+      "implementation": "packages/web/src/FederationPanel.tsx"
     }
   }
 }

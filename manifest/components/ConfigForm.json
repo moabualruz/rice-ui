@@ -1,6 +1,10 @@
 {
   "$schema": "../component.schema.json",
   "name": "ConfigForm",
+  "contract": {
+    "file": "packages/core/src/contracts/ConfigForm.contract.ts",
+    "props": "ConfigFormProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
@@ -33,7 +37,7 @@
       ],
       "accessibility": {
         "role": "scroll view of controls",
-        "name": "Required: accessibilityLabel or label.",
+        "name": "Required: accessibilityLabel or aria-label.",
         "keyboard": [],
         "evidence": [
           "packages/native/src/config/config.test.tsx",
@@ -44,7 +48,8 @@
       "stories": [],
       "tests": [
         "packages/native/src/config/config.test.tsx"
-      ]
+      ],
+      "implementation": "packages/native/src/config/ConfigForm.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -88,7 +93,7 @@
       ],
       "accessibility": {
         "role": "form",
-        "name": "Required: aria-label or label.",
+        "name": "Required: aria-label or accessibilityLabel.",
         "keyboard": [
           "Tab moves between fields",
           "Enter in a field does not submit"
@@ -116,7 +121,8 @@
         "error": "WithErrors",
         "longText": "LongText",
         "dense": "Dense"
-      }
+      },
+      "implementation": "packages/web/src/config/ConfigForm.tsx"
     }
   }
 }

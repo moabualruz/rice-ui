@@ -1,7 +1,10 @@
 // Shared component contracts (docs/STANDARD.md): one props type and its English copy defaults per component,
 // taken by both the web and the native renderer. Headless: no platform import and no JSX.
 export type { ChartSeriesInput } from './charts.js';
+export type { AccessibleName } from './contracts/accessibleName.js';
+export { accessibleName } from './contracts/accessibleName.js';
 export type { BarChartProps } from './contracts/BarChart.contract.js';
+export type { ConfigFormProps, ConfigPreviewContext } from './contracts/ConfigForm.contract.js';
 export type { CountTextProps } from './contracts/CountText.contract.js';
 export type { DiffHunkContext, DiffProps, Highlighter, HighlightToken, SyntaxKind } from './contracts/Diff.contract.js';
 export type { DownloadActionProps, DownloadLabels } from './contracts/DownloadAction.contract.js';
@@ -10,6 +13,7 @@ export type { EmptyLabels, EmptyStateProps } from './contracts/EmptyState.contra
 export { defaultEmptyLabels } from './contracts/EmptyState.contract.js';
 export type { ErrorStateProps } from './contracts/ErrorState.contract.js';
 export type { ExplainTreeProps } from './contracts/ExplainTree.contract.js';
+export type { FederationPanelProps } from './contracts/FederationPanel.contract.js';
 export type { GraphOutlineProps } from './contracts/GraphOutline.contract.js';
 export type { HistogramLabels, HistogramProps } from './contracts/Histogram.contract.js';
 export type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
@@ -28,3 +32,4 @@ export type { SearchResult, SearchResultsLabels, SearchResultsName, SearchResult
 export { defaultSearchResultsLabels } from './contracts/SearchResults.contract.js';
 export type { RatioSegment, StackedRatioBarLabels, StackedRatioBarProps } from './contracts/StackedRatioBar.contract.js';
 export type { TimelineProps } from './contracts/Timeline.contract.js';
+export type { WizardProps } from './contracts/Wizard.contract.js';

@@ -1,12 +1,5 @@
-import {
-  defaultFederationLabels,
-  type FederationLabels,
-  type FederationView,
-  federationRowText,
-  neutralize,
-  type OwnerLinkDescriptor,
-  ownerLink,
-} from '@moabualruz/rice-ui-core/federation';
+import type { FederationPanelProps } from '@moabualruz/rice-ui-core/contracts';
+import { defaultFederationLabels, federationRowText, neutralize, ownerLink } from '@moabualruz/rice-ui-core/federation';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
@@ -19,12 +12,9 @@ const s = stylex.create({
   note: { margin: 0, color: t.fg2, fontSize: t.fs1 },
   link: { color: t.fg, textDecorationLine: 'underline', minHeight: 44, display: 'inline-flex', alignItems: 'center' },
 });
-export type FederationPanelProps = {
-  view: FederationView;
-  label?: string;
-  labels?: FederationLabels;
-  onOpenOwner?: (link: OwnerLinkDescriptor) => void;
-};
+
+// FederationPanel takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { FederationPanelProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function FederationPanel({ view, label, labels = defaultFederationLabels, onOpenOwner }: FederationPanelProps) {
   return (

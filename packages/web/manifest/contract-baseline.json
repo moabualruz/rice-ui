@@ -7,13 +7,11 @@
     "Button",
     "Checkbox",
     "CommandPalette",
-    "ConfigForm",
     "ConfirmDialog",
     "DataTable",
     "Dialog",
     "Drawer",
     "EvidencePanel",
-    "FederationPanel",
     "FreshnessBadge",
     "IntegrationTile",
     "Menu",
@@ -30,7 +28,6 @@
     "TextField",
     "Toast",
     "Tooltip",
-    "VirtualList",
-    "Wizard"
+    "VirtualList"
   ]
 }

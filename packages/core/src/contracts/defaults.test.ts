@@ -1,6 +1,14 @@
 import { expect, test } from 'vitest';
 
-import { defaultDownloadLabels, defaultEmptyLabels, defaultLoadMoreLabels, defaultPartialLabels, defaultSearchResultsLabels, lineChartSeriesProps } from '../contractsEntry.js';
+import {
+  accessibleName,
+  defaultDownloadLabels,
+  defaultEmptyLabels,
+  defaultLoadMoreLabels,
+  defaultPartialLabels,
+  defaultSearchResultsLabels,
+  lineChartSeriesProps,
+} from '../contractsEntry.js';
 
 // The English copy defaults the contracts carry for both renderers (docs/STANDARD.md, docs/i18n.md).
 test('the data state contracts carry their English words', () => {
@@ -27,4 +35,11 @@ test('lineChartSeriesProps keeps the series input and normalizes the deprecated 
     width: 300,
     height: undefined,
   });
+});
+
+test('accessibleName reads either spelling and prefers the platform one', () => {
+  expect(accessibleName({ 'aria-label': 'Setup' }, 'native')).toBe('Setup');
+  expect(accessibleName({ accessibilityLabel: 'Setup' }, 'web')).toBe('Setup');
+  expect(accessibleName({ 'aria-label': 'web', accessibilityLabel: 'native' }, 'web')).toBe('web');
+  expect(accessibleName({ 'aria-label': 'web', accessibilityLabel: 'native' }, 'native')).toBe('native');
 });

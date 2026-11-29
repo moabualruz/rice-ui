@@ -400,7 +400,7 @@
       ],
       "accessibility": {
         "role": "scroll view of controls",
-        "name": "Required: accessibilityLabel or label.",
+        "name": "Required: accessibilityLabel or aria-label.",
         "keyboard": [],
         "evidence": [
           "packages/native/src/config/config.test.tsx",
@@ -411,7 +411,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/config/config.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/ConfigForm.contract.ts",
+        "props": "ConfigFormProps",
+        "implementation": "packages/native/src/config/ConfigForm.tsx"
+      }
     },
     {
       "name": "ConfirmDialog",
@@ -1124,7 +1129,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/FederationPanel.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/FederationPanel.contract.ts",
+        "props": "FederationPanelProps",
+        "implementation": "packages/native/src/FederationPanel.tsx"
+      }
     },
     {
       "name": "FreshnessBadge",
@@ -2934,7 +2944,7 @@
       ],
       "accessibility": {
         "role": "scroll view of controls",
-        "name": "Required: accessibilityLabel or label.",
+        "name": "Required: accessibilityLabel or aria-label.",
         "keyboard": [],
         "evidence": [
           "packages/native/src/config/config.test.tsx",
@@ -2945,7 +2955,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/config/config.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Wizard.contract.ts",
+        "props": "WizardProps",
+        "implementation": "packages/native/src/config/Wizard.tsx"
+      }
     },
     {
       "name": "ActionButton",
@@ -3703,7 +3718,7 @@
       ],
       "accessibility": {
         "role": "form",
-        "name": "Required: aria-label or label.",
+        "name": "Required: aria-label or accessibilityLabel.",
         "keyboard": [
           "Tab moves between fields",
           "Enter in a field does not submit"
@@ -3731,6 +3746,11 @@
         "error": "WithErrors",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/ConfigForm.contract.ts",
+        "props": "ConfigFormProps",
+        "implementation": "packages/web/src/config/ConfigForm.tsx"
       }
     },
     {
@@ -4887,6 +4907,11 @@
         "error": "Unavailable",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/FederationPanel.contract.ts",
+        "props": "FederationPanelProps",
+        "implementation": "packages/web/src/FederationPanel.tsx"
       }
     },
     {
@@ -8988,7 +9013,7 @@
       ],
       "accessibility": {
         "role": "group (ordered step list and a step region)",
-        "name": "Required: aria-label or label.",
+        "name": "Required: aria-label or accessibilityLabel.",
         "keyboard": [
           "Tab moves between steps and fields",
           "Escape closes the leave dialog"
@@ -9020,6 +9045,11 @@
         "error": "DraftNotSaved",
         "longText": "LongText",
         "dense": "OneStep"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Wizard.contract.ts",
+        "props": "WizardProps",
+        "implementation": "packages/web/src/config/Wizard.tsx"
       }
     }
   ]
