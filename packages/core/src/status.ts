@@ -321,5 +321,7 @@ export type {
   DeniedReason,
 } from './controlStatus.js';
 export { defaultControlStatusLabels, presentControlStatus } from './controlStatus.js';
+export type { DeviceDisposition, DeviceFailure, HapticKind } from './feedback.js';
+export { deviceTone, isDeviceFailure } from './feedback.js';
 export type { Actor, AttributionLabels, EvidenceItem, EvidenceLabels, IntegrationLabels, StatusMatrixItem } from './status-views.js';
 export { defaultAttributionLabels, defaultEvidenceLabels, defaultIntegrationLabels, unreadReliance } from './status-views.js';

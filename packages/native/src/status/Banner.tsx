@@ -1,4 +1,4 @@
-import { BANNER_ERROR_LIMIT, type BannerConflictReview, type BannerLabels, type BannerProps, bannerTone, defaultBannerLabels } from '@moabualruz/rice-ui-core/contracts';
+import { BANNER_ERROR_LIMIT, type BannerConflictResolution, type BannerLabels, type BannerProps, bannerTone, defaultBannerLabels } from '@moabualruz/rice-ui-core/contracts';
 import { formatMessage, useI18n, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { Text, View } from 'react-native';
 
@@ -9,23 +9,23 @@ import { useTheme } from '../theme.tsx';
 // Banner is the structured recovery message, drawn through Notice as on the web: a form error summary that moves to
 // each field, a revision conflict resolved field by field, or unsent changes kept on this device.
 
-export type { BannerConflictItem, BannerConflictReview, BannerError, BannerLabels, BannerProps } from '@moabualruz/rice-ui-core/contracts';
+export type { BannerConflictItem, BannerConflictResolution, BannerError, BannerLabels, BannerProps } from '@moabualruz/rice-ui-core/contracts';
 export { defaultBannerLabels };
 
-function ConflictRows({ review, l }: { review: BannerConflictReview; l: BannerLabels }) {
+function ConflictRows({ resolution, l }: { resolution: BannerConflictResolution; l: BannerLabels }) {
   const t = useTheme();
   return (
     <View style={{ gap: t.sp3 }}>
-      {review.items.map((item) => (
+      {resolution.items.map((item) => (
         <View key={item.field} testID={`banner-conflict-${item.field}`} style={{ gap: t.sp2, paddingTop: t.sp3, borderTopWidth: 1, borderTopColor: t.border }}>
           <Text style={{ color: t.fg, fontSize: t.fs1, fontWeight: '600' }}>{item.label}</Text>
           <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{formatMessage(l.conflictYours, { value: item.mine || l.conflictEmpty })}</Text>
           <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{formatMessage(l.conflictCurrent, { value: item.current || l.conflictEmpty })}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.sp3 }}>
-            <Button accessibilityLabel={formatMessage(l.keepMineFor, { field: item.label })} onPress={() => review.onKeepMine(item.field)}>
+            <Button accessibilityLabel={formatMessage(l.keepMineFor, { field: item.label })} onPress={() => resolution.onKeepMine(item.field)}>
               {l.keepMine}
             </Button>
-            <Button accessibilityLabel={formatMessage(l.useCurrentFor, { field: item.label })} onPress={() => review.onUseCurrent(item.field)}>
+            <Button accessibilityLabel={formatMessage(l.useCurrentFor, { field: item.label })} onPress={() => resolution.onUseCurrent(item.field)}>
               {l.useCurrent}
             </Button>
           </View>
@@ -70,12 +70,12 @@ export function Banner(props: BannerProps) {
     return (
       <View testID="banner-conflict" accessibilityLabel={l.conflictGroup} style={{ direction }}>
         <Notice tone={tone} title={props.serverRevision === undefined ? l.conflictChanged : formatMessage(l.conflictChangedAt, { revision: props.serverRevision })}>
-          <ConflictRows review={props} l={l} />
+          <ConflictRows resolution={props} l={l} />
         </Notice>
       </View>
     );
   }
-  const { subject, savedAt, serverRevision, onRestore, onDiscard, review } = props;
+  const { subject, savedAt, serverRevision, onRestore, onDiscard, resolution } = props;
   const when = savedAt ?? l.draftEarlier;
   const message = serverRevision === undefined ? formatMessage(l.draftKept, { subject, when }) : formatMessage(l.draftConflict, { subject, when, revision: serverRevision });
   return (
@@ -86,7 +86,7 @@ export function Banner(props: BannerProps) {
         title={message}
         actions={
           <>
-            {review ? null : (
+            {resolution ? null : (
               <Button variant="primary" onPress={onRestore}>
                 {serverRevision === undefined ? l.draftRestore : l.draftReview}
               </Button>
@@ -97,7 +97,7 @@ export function Banner(props: BannerProps) {
           </>
         }
       >
-        {review && review.items.length > 0 ? <ConflictRows review={review} l={l} /> : null}
+        {resolution && resolution.items.length > 0 ? <ConflictRows resolution={resolution} l={l} /> : null}
       </Notice>
     </View>
   );

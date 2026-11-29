@@ -2,7 +2,7 @@ export type { Actor, AttributionLabels, EvidenceItem, EvidenceLabels, Integratio
 export { defaultAttributionLabels, defaultEvidenceLabels, defaultIntegrationLabels } from '@moabualruz/rice-ui-core/status';
 export type { AttributionProps } from './Attribution';
 export { Attribution } from './Attribution';
-export type { BannerConflictItem, BannerConflictReview, BannerError, BannerLabels, BannerProps } from './Banner';
+export type { BannerConflictItem, BannerConflictResolution, BannerError, BannerLabels, BannerProps } from './Banner';
 export { Banner, defaultBannerLabels } from './Banner';
 export type { DeviceFeedbackLabels, DeviceFeedbackProps } from './DeviceFeedback';
 export { DeviceFeedback, defaultDeviceFeedbackLabels } from './DeviceFeedback';

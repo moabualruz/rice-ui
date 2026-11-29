@@ -70,7 +70,7 @@ export const defaultBannerLabels: BannerLabels = {
 /** The most errors a summary lists; the rest are counted. */
 export const BANNER_ERROR_LIMIT = 10;
 
-export type BannerConflictReview = {
+export type BannerConflictResolution = {
   items: readonly BannerConflictItem[];
   serverRevision?: number;
   onKeepMine: (field: string) => void;
@@ -91,7 +91,7 @@ export type BannerProps = BannerCommon &
         /** Moves focus to the field with this id (scrolling a virtual list first when needed). */
         onNavigate: (id: string) => void;
       }
-    | ({ kind: 'conflict' } & BannerConflictReview)
+    | ({ kind: 'conflict' } & BannerConflictResolution)
     | {
         kind: 'recovery';
         /** What the draft is about, in the product's words ("trip"). */
@@ -103,7 +103,7 @@ export type BannerProps = BannerCommon &
         onRestore: () => void;
         onDiscard: () => void;
         /** The field review of a conflicting draft; while it is open the Restore button is hidden. */
-        review?: BannerConflictReview;
+        resolution?: BannerConflictResolution;
       }
   );
 

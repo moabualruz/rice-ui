@@ -74,13 +74,13 @@ test('a kept draft offers restore and discard without submitting anything', asyn
   expect(await a11yViolations(container)).toEqual([]);
 });
 
-test('a conflicting draft asks for a review, then shows the field review in place of restore', () => {
+test('a conflicting draft asks for a resolution, then shows the field review in place of restore', () => {
   const props = { kind: 'recovery', subject: 'trip', serverRevision: 9, onRestore: () => {}, onDiscard: () => {} } as const;
   const { rerender } = render(<Banner {...props} />);
   expect(screen.getByRole('region')).toHaveTextContent('earlier');
   expect(screen.getByRole('region')).toHaveTextContent('revision 9');
   expect(screen.getByRole('button', { name: 'Review my changes' })).toBeInTheDocument();
-  rerender(<Banner {...props} tone="warn" review={{ items, serverRevision: 9, onKeepMine: () => {}, onUseCurrent: () => {} }} />);
+  rerender(<Banner {...props} tone="warn" resolution={{ items, serverRevision: 9, onKeepMine: () => {}, onUseCurrent: () => {} }} />);
   expect(screen.queryByRole('button', { name: 'Review my changes' })).toBeNull();
   expect(screen.getByRole('group', { name: 'Conflicting changes' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Keep my Name' })).toBeInTheDocument();

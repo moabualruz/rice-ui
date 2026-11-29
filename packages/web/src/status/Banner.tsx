@@ -1,4 +1,4 @@
-import { BANNER_ERROR_LIMIT, type BannerConflictReview, type BannerLabels, type BannerProps, bannerTone, defaultBannerLabels } from '@moabualruz/rice-ui-core/contracts';
+import { BANNER_ERROR_LIMIT, type BannerConflictResolution, type BannerLabels, type BannerProps, bannerTone, defaultBannerLabels } from '@moabualruz/rice-ui-core/contracts';
 import { formatMessage, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -10,7 +10,7 @@ import { Notice } from '../overlays/Notice';
 // a form error summary that moves to each field, a revision conflict resolved field by field, or unsent changes kept
 // on this device. A plain message is a Notice.
 
-export type { BannerConflictItem, BannerConflictReview, BannerError, BannerLabels, BannerProps } from '@moabualruz/rice-ui-core/contracts';
+export type { BannerConflictItem, BannerConflictResolution, BannerError, BannerLabels, BannerProps } from '@moabualruz/rice-ui-core/contracts';
 export { defaultBannerLabels };
 
 const s = stylex.create({
@@ -23,19 +23,19 @@ const s = stylex.create({
   group: { margin: 0, padding: 0, borderWidth: 0, minWidth: 0 },
 });
 
-function ConflictRows({ review, l }: { review: BannerConflictReview; l: BannerLabels }) {
+function ConflictRows({ resolution, l }: { resolution: BannerConflictResolution; l: BannerLabels }) {
   return (
     <ul {...stylex.props(s.list)}>
-      {review.items.map((item) => (
+      {resolution.items.map((item) => (
         <li key={item.field} {...stylex.props(s.row)}>
           <span {...stylex.props(s.field)}>{item.label}</span>
           <p {...stylex.props(s.text)}>{formatMessage(l.conflictYours, { value: item.mine || l.conflictEmpty })}</p>
           <p {...stylex.props(s.text)}>{formatMessage(l.conflictCurrent, { value: item.current || l.conflictEmpty })}</p>
           <span {...stylex.props(s.actions)}>
-            <ActionButton small aria-label={formatMessage(l.keepMineFor, { field: item.label })} onPress={() => review.onKeepMine(item.field)}>
+            <ActionButton small aria-label={formatMessage(l.keepMineFor, { field: item.label })} onPress={() => resolution.onKeepMine(item.field)}>
               {l.keepMine}
             </ActionButton>
-            <ActionButton small aria-label={formatMessage(l.useCurrentFor, { field: item.label })} onPress={() => review.onUseCurrent(item.field)}>
+            <ActionButton small aria-label={formatMessage(l.useCurrentFor, { field: item.label })} onPress={() => resolution.onUseCurrent(item.field)}>
               {l.useCurrent}
             </ActionButton>
           </span>
@@ -78,12 +78,12 @@ export function Banner(props: BannerProps) {
     return (
       <fieldset aria-label={l.conflictGroup} {...stylex.props(s.group)}>
         <Notice tone={tone} title={conflictTitle(l, props.serverRevision)}>
-          <ConflictRows review={props} l={l} />
+          <ConflictRows resolution={props} l={l} />
         </Notice>
       </fieldset>
     );
   }
-  const { subject, savedAt, serverRevision, onRestore, onDiscard, review } = props;
+  const { subject, savedAt, serverRevision, onRestore, onDiscard, resolution } = props;
   const when = savedAt ?? l.draftEarlier;
   const message = serverRevision === undefined ? formatMessage(l.draftKept, { subject, when }) : formatMessage(l.draftConflict, { subject, when, revision: serverRevision });
   return (
@@ -94,7 +94,7 @@ export function Banner(props: BannerProps) {
         title={message}
         actions={
           <>
-            {review ? null : (
+            {resolution ? null : (
               <ActionButton small variant="primary" onPress={onRestore}>
                 {serverRevision === undefined ? l.draftRestore : l.draftReview}
               </ActionButton>
@@ -105,9 +105,9 @@ export function Banner(props: BannerProps) {
           </>
         }
       >
-        {review && review.items.length > 0 ? (
+        {resolution && resolution.items.length > 0 ? (
           <fieldset aria-label={l.conflictGroup} {...stylex.props(s.group)}>
-            <ConflictRows review={review} l={l} />
+            <ConflictRows resolution={resolution} l={l} />
           </fieldset>
         ) : null}
       </Notice>

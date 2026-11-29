@@ -126,7 +126,7 @@ export {
   type BadgeProps,
   Banner,
   type BannerConflictItem,
-  type BannerConflictReview,
+  type BannerConflictResolution,
   type BannerError,
   type BannerLabels,
   type BannerProps,

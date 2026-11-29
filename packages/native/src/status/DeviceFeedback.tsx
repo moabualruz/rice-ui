@@ -1,6 +1,6 @@
-import { deviceTone, type HapticKind, isDeviceFailure } from '@moabualruz/rice-ui-core';
 import { type DeviceFeedbackProps, defaultDeviceFeedbackLabels } from '@moabualruz/rice-ui-core/contracts';
 import { formatMessage, useI18n, useLabels } from '@moabualruz/rice-ui-core/i18n';
+import { deviceTone, type HapticKind, isDeviceFailure } from '@moabualruz/rice-ui-core/status';
 import { Vibration, View } from 'react-native';
 
 import { Button } from '../Button.tsx';
