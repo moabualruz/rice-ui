@@ -2,7 +2,7 @@ import { safeUrl } from '@moabualruz/rice-ui-core';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Lexer, type Token, type Tokens } from 'marked';
-import { type ReactNode, useMemo } from 'react';
+import { Fragment, type ReactNode, useMemo } from 'react';
 
 // Markdown renders GitHub-flavored Markdown as React elements: the marked lexer (MIT) turns the text into tokens and
 // this file turns each token into an element on the kit tokens. Nothing is set as HTML: raw HTML in the source is shown
@@ -165,13 +165,25 @@ function blocks(tokens: Token[], c: Context): ReactNode[] {
         const items = list.items.map((item, n) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: tokens are positional and never reordered
           <li key={`item-${n}`} {...stylex.props(item.task && s.task)}>
-            {item.task ? <input type="checkbox" checked={Boolean(item.checked)} readOnly disabled aria-label={plainText(item.tokens)} {...stylex.props(s.box)} /> : null}
+            {item.task ? (
+              <input
+                type="checkbox"
+                checked={Boolean(item.checked)}
+                readOnly
+                disabled
+                aria-label={plainText(item.tokens.filter((part) => part.type !== 'list'))}
+                {...stylex.props(s.box)}
+              />
+            ) : null}
             {item.loose
               ? blocks(item.tokens, c)
-              : inline(
-                  item.tokens.flatMap((part) => (part.type === 'text' && 'tokens' in part && part.tokens ? part.tokens : [part])),
-                  c,
-                )}
+              : // A tight item holds inline text and may hold block children (a nested list): text inline, blocks as blocks.
+                item.tokens.map((part, p) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: tokens are positional and never reordered
+                  <Fragment key={`part-${p}`}>
+                    {part.type === 'text' || part.type === 'checkbox' ? inline('tokens' in part && part.tokens ? part.tokens : [part], c) : blocks([part], c)}
+                  </Fragment>
+                ))}
           </li>
         ));
         return list.ordered ? (

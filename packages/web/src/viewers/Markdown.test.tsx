@@ -94,3 +94,16 @@ test('axe finds no violations', async () => {
   render(<Markdown label="Notes">{'# T\n\nText with [a link](https://example.com).\n\n| a | b |\n|-|-|\n| 1 | 2 |\n\n- [x] done'}</Markdown>);
   expect(await a11yViolations()).toEqual([]);
 });
+
+test('a tight list keeps its nested lists, their structure and their text', () => {
+  const { container } = render(<Markdown>{'- fruit\n  - apple\n  - pear\n- veg\n  1. leek\n- [x] done\n  - sub'}</Markdown>);
+  const outer = container.querySelector('ul') as HTMLElement;
+  const items = [...outer.children];
+  expect(items).toHaveLength(3);
+  expect(items[0].querySelector('ul')?.textContent).toBe('applepear');
+  expect([...(items[0].querySelector('ul')?.children ?? [])].map((li) => li.textContent)).toEqual(['apple', 'pear']);
+  expect(items[1].querySelector('ol li')?.textContent).toBe('leek');
+  expect(items[0].firstChild?.textContent).toBe('fruit');
+  expect(screen.getByRole('checkbox', { name: 'done' })).toBeChecked();
+  expect(items[2].querySelector('ul li')?.textContent).toBe('sub');
+});
