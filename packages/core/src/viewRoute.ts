@@ -42,23 +42,12 @@ function ids(raw: string | undefined): string[] {
   return Array.isArray(value) && value.every((x) => typeof x === 'string' && x.length > 0) ? [...new Set(value as string[])] : [];
 }
 
-/** The sort as `name,-ms`: a leading minus is descending. */
-function sortText(sort: SortEntry[]): string {
-  return sort.map(({ id, desc }) => `${desc ? '-' : ''}${id}`).join(',');
-}
-
 function readSort(raw: string | undefined): SortEntry[] {
-  if (!raw) return [];
-  const seen = new Set<string>();
-  const sort: SortEntry[] = [];
-  for (const part of raw.split(',')) {
-    const desc = part.startsWith('-');
-    const id = desc ? part.slice(1) : part;
-    if (!id || seen.has(id)) continue;
-    seen.add(id);
-    sort.push({ id, desc });
+  const value = json(raw);
+  if (!Array.isArray(value) || !value.every((entry): entry is SortEntry => isRecord(entry) && typeof entry.id === 'string' && typeof entry.desc === 'boolean')) {
+    return [];
   }
-  return sort;
+  return value.map(({ id, desc }) => ({ id, desc }));
 }
 
 /**
@@ -71,7 +60,7 @@ export function viewRouteParams(view: ViewState, selected: Iterable<string> = []
   const filterKeys = Object.keys(view.filters).sort();
   return {
     [n.search]: view.search,
-    [n.sort]: sortText(view.sort),
+    [n.sort]: view.sort.length ? JSON.stringify(view.sort.map(({ id, desc }) => ({ id, desc }))) : '',
     [n.filters]: filterKeys.length ? JSON.stringify(Object.fromEntries(filterKeys.map((k) => [k, view.filters[k]]))) : '',
     [n.order]: list(view.columns.order),
     [n.hidden]: list(view.columns.hidden),
