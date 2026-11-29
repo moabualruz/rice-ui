@@ -1,9 +1,9 @@
 {
-  "name": "ActionMenu",
+  "name": "Menu",
   "package": "@moabualruz/rice-ui-native",
   "kind": "component",
   "symbols": [
-    "ActionMenu"
+    "Menu"
   ],
   "summary": "The commands of a product in a sheet, one 48 point row each: button for VoiceOver, menu item for TalkBack; disabled and danger rows.",
   "platforms": {

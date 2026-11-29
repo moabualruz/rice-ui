@@ -6,7 +6,18 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { buildManifest, checkManifest, exportedValues, loadEntries, OUTPUT_PATH, render, storyExports } from './manifest.mjs';
+import {
+  buildManifest,
+  CONTRACT_BASELINE_PATH,
+  checkManifest,
+  exportedNames,
+  exportedValues,
+  loadEntries,
+  OUTPUT_PATH,
+  render,
+  rendererProblems,
+  storyExports,
+} from './manifest.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const script = fileURLToPath(new URL('./manifest.mjs', import.meta.url));
@@ -21,7 +32,7 @@ const clone = (value) => structuredClone(value);
 function check(mutate, options = {}) {
   const entries = clone(real);
   mutate(entries);
-  return checkManifest(root, { exports: options.exports ?? exportsOf, entries, committed: render(buildManifest(entries)), lookup: options.lookup });
+  return checkManifest(root, { exports: options.exports ?? exportsOf, entries, committed: render(buildManifest(entries)), lookup: options.lookup, baseline: options.baseline });
 }
 const named = (entries, name, pkg = '@moabualruz/rice-ui-web') => entries.find((e) => e.entry.name === name && e.entry.package === pkg).entry;
 
@@ -34,7 +45,7 @@ test('entries exist for every current export named by the ticket', () => {
   const native = exportedValues(join(root, 'packages/native/src/index.ts'));
   for (const name of ['ActionButton', 'Dialog', 'DataTable', 'Button', 'IconButton', 'Status', 'Badge', 'Gauge', 'LineChart', 'BarChart', 'Spark', 'Icon'])
     assert.ok(web.includes(name), name);
-  for (const name of ['Button', 'Dialog', 'DataList', 'LineChart', 'ThemeProvider']) assert.ok(native.includes(name), name);
+  for (const name of ['Button', 'Dialog', 'DataTable', 'LineChart', 'ThemeProvider']) assert.ok(native.includes(name), name);
   assert.ok(!web.includes('ActionButtonProps'), 'type-only exports are not value symbols');
   const manifest = JSON.parse(readFileSync(join(root, OUTPUT_PATH), 'utf8'));
   const covered = (pkg) => new Set(manifest.components.filter((c) => c.package === pkg).flatMap((c) => c.symbols));
@@ -269,6 +280,102 @@ test('storyExports reads exported stories and ignores the default meta export', 
       'const meta = {};\nexport default meta;\nexport const A = {};\nexport const B = {}, C = {};\nconst D = {};\nexport { D };\nexport function notAStory() {}\n',
     );
     assert.deepEqual(storyExports(file), ['A', 'B', 'C', 'D']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// One public name and one props contract per component (docs/STANDARD.md).
+const pending = JSON.parse(readFileSync(join(root, CONTRACT_BASELINE_PATH), 'utf8')).pending;
+const nativeNamed = (entries, name) => named(entries, name, '@moabualruz/rice-ui-native');
+
+test('a counterpart with another name fails: one public name per component', () => {
+  const drift = check((entries) => (nativeNamed(entries, 'Button').platforms.web.counterpart = '@moabualruz/rice-ui-web:ActionButton'));
+  assert.ok(
+    drift.some((p) => p.includes('has another name; one public name per component')),
+    drift.join('\n'),
+  );
+});
+
+test('a component offered by both packages needs the same shared contract on both entries, unless the baseline lists it', () => {
+  const grown = check(() => {}, { baseline: pending.filter((name) => name !== 'Badge') });
+  assert.ok(
+    grown.some((p) => p.includes('Badge is offered by both packages') && p.includes('the baseline may not grow')),
+    grown.join('\n'),
+  );
+  const oneSided = check((entries) => delete nativeNamed(entries, 'Pagination').contract);
+  assert.ok(
+    oneSided.some((p) => p.includes('declare the same contract on both entries')),
+    oneSided.join('\n'),
+  );
+  const differs = check((entries) => (nativeNamed(entries, 'Pagination').contract.props = 'LoadMoreProps'));
+  assert.ok(
+    differs.some((p) => p.includes('Pagination contract differs between packages')),
+    differs.join('\n'),
+  );
+});
+
+test('the contract baseline only shrinks: a converted, unpaired, repeated or unsorted name fails', () => {
+  const converted = check(() => {}, { baseline: [...pending, 'Pagination'].sort() });
+  assert.ok(
+    converted.some((p) => p.includes('Pagination has a contract now; remove it from the baseline')),
+    converted.join('\n'),
+  );
+  const unpaired = check(() => {}, { baseline: [...pending, 'Kbd'].sort() });
+  assert.ok(
+    unpaired.some((p) => p.includes('Kbd is not offered by both packages')),
+    unpaired.join('\n'),
+  );
+  const twice = check(() => {}, { baseline: [...pending, pending[0]].sort() });
+  assert.ok(
+    twice.some((p) => p.includes('lists a name twice')),
+    twice.join('\n'),
+  );
+  const unsorted = check(() => {}, { baseline: [...pending].reverse() });
+  assert.ok(
+    unsorted.some((p) => p.includes('must be sorted')),
+    unsorted.join('\n'),
+  );
+});
+
+test('a contract must exist, export its props type through the contracts subpath, and be taken by the renderer', () => {
+  const missing = check((entries) => {
+    named(entries, 'Pagination').contract.file = 'packages/core/src/contracts/Nothing.contract.ts';
+    nativeNamed(entries, 'Pagination').contract.file = 'packages/core/src/contracts/Nothing.contract.ts';
+  });
+  assert.ok(
+    missing.some((p) => p.includes('contract file does not exist')),
+    missing.join('\n'),
+  );
+  const wrongRenderer = check((entries) => (named(entries, 'Pagination').contract.implementation = 'packages/web/src/data/SearchResults.tsx'));
+  assert.ok(
+    wrongRenderer.some((p) => p.includes('does not import PaginationProps')),
+    wrongRenderer.join('\n'),
+  );
+  const crossed = check((entries) => (named(entries, 'Pagination').contract.implementation = 'packages/native/src/data/Pagination.tsx'));
+  assert.ok(
+    crossed.some((p) => p.includes('is outside @moabualruz/rice-ui-web')),
+    crossed.join('\n'),
+  );
+});
+
+test('rendererProblems refuses a renderer that widens, renames or omits the contract props type', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'renderer-'));
+  try {
+    const file = join(dir, 'X.tsx');
+    const head = "import type { XProps } from '@moabualruz/rice-ui-core/contracts';\n";
+    writeFileSync(file, `${head}export function X(props: XProps) { return null; }\n`);
+    assert.deepEqual(rendererProblems(file, 'X', 'XProps'), []);
+    writeFileSync(file, `${head}export const X = ({ a }: XProps) => null;\n`);
+    assert.deepEqual(rendererProblems(file, 'X', 'XProps'), []);
+    writeFileSync(file, `${head}export function X(props: XProps & { style?: object }) { return null; }\n`);
+    assert.match(rendererProblems(file, 'X', 'XProps').join('\n'), /must take exactly XProps/);
+    writeFileSync(file, 'type XProps = { a: string };\nexport function X(props: XProps) { return null; }\n');
+    assert.match(rendererProblems(file, 'X', 'XProps').join('\n'), /does not import XProps/);
+    writeFileSync(file, `${head}function X(props: XProps) { return null; }\n`);
+    assert.match(rendererProblems(file, 'X', 'XProps').join('\n'), /does not export a function component X/);
+    writeFileSync(file, "export type { A } from './a';\nexport type B = 1;\nexport interface C {}\nexport const d = 1;\n");
+    assert.deepEqual(exportedNames(file), ['A', 'B', 'C', 'd']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

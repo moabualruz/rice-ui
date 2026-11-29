@@ -52,5 +52,10 @@
   "stories": [],
   "tests": [
     "packages/native/src/data/data.test.tsx"
-  ]
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Pagination.contract.ts",
+    "props": "PaginationProps",
+    "implementation": "packages/native/src/data/Pagination.tsx"
+  }
 }

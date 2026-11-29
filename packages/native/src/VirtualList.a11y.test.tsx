@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native';
 import { Text, View } from 'react-native';
 
-import { PagedList } from './PagedList';
+import { VirtualList } from './VirtualList';
 
 type Reported = { onViewableItemsChanged?: (info: { viewableItems: { index: number | null }[] }) => void };
 const mockReported: Reported = {};
@@ -38,7 +38,7 @@ beforeEach(() => {
 test('bounds a large variable-height window and hides recycled rows outside the viewable range', async () => {
   const items = Array.from({ length: 10_000 }, (_, index) => ({ id: `asset-${index}`, height: index % 2 === 0 ? 36 : 80 }));
   const view = await render(
-    <PagedList
+    <VirtualList
       items={items}
       accessibilityLabel="Inventory"
       getItemId={(item) => item.id}
@@ -65,7 +65,7 @@ test('bounds a large variable-height window and hides recycled rows outside the 
 
   mockWindowStart = 1_000;
   await view.rerender(
-    <PagedList
+    <VirtualList
       items={items}
       accessibilityLabel="Inventory"
       getItemId={(item) => item.id}

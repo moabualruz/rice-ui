@@ -109,7 +109,7 @@ test('setVersion also moves the base library version recorded in every manifest 
     assert.deepEqual(checkLockstep(dir), []);
     assert.deepEqual(setVersion(dir, '9.9.9'), [], 'a second run changes nothing');
     // Only the version moved: every other base record and the formatting are as they were.
-    const entry = JSON.parse(readFileSync(join(dir, 'packages/web/manifest/components/native.ActionMenu.json'), 'utf8'));
+    const entry = JSON.parse(readFileSync(join(dir, 'packages/web/manifest/components/native.Menu.json'), 'utf8'));
     assert.equal(entry.base[0].name, 'react-native');
     assert.equal(entry.base[0].version, '0.86.3');
   } finally {

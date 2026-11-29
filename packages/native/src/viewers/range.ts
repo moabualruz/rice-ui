@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Platform, type ViewToken } from 'react-native';
 
 // FlashList keeps recycled and pre-rendered rows mounted, and a screen reader reaches them before the visible ones (found in
-// the DataList work, ticket 01). The viewers hide the rows outside the viewable range, with one row of margin on each side so
+// the DataTable work, ticket 01). The viewers hide the rows outside the viewable range, with one row of margin on each side so
 // the reader can still move on and scroll the list; before FlashList reports, nothing is hidden.
 export type ViewableRange = { first: number; last: number } | null;
 

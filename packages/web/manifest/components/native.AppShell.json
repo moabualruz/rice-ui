@@ -1,9 +1,9 @@
 {
-  "name": "ScreenContainer",
+  "name": "AppShell",
   "package": "@moabualruz/rice-ui-native",
   "kind": "component",
   "symbols": [
-    "ScreenContainer"
+    "AppShell"
   ],
   "summary": "Fills the screen in the theme background and applies the safe area insets the app reads from react-native-safe-area-context.",
   "platforms": {

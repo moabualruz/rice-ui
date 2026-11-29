@@ -1,5 +1,5 @@
 import { clearPagedQueries, createMemoryTokenStore, createSession, invalidatePagedQueries, type PageRequest, usePagedQuery } from '@moabualruz/rice-ui-core';
-import { Button, PagedList, useTheme } from '@moabualruz/rice-ui-native';
+import { Button, useTheme, VirtualList } from '@moabualruz/rice-ui-native';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -145,7 +145,7 @@ function PagedQueryContent() {
         </View>
       </View>
       <View style={{ flex: 1, paddingHorizontal: theme.sp6 }}>
-        <PagedList
+        <VirtualList
           accessibilityLabel="Synthetic inventory"
           autoLoadNextPage={false}
           items={query.items}

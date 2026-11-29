@@ -11,9 +11,8 @@
       "status": "available"
     },
     "native": {
-      "status": "fallback",
-      "reason": "There is no combo box on native; use Select from @moabualruz/rice-ui-native.",
-      "counterpart": "@moabualruz/rice-ui-native:Select"
+      "status": "unavailable",
+      "reason": "Use Select from @moabualruz/rice-ui-native; native has no free-text combo box."
     },
     "tauri": {
       "status": "available",

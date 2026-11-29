@@ -1,9 +1,9 @@
 {
-  "name": "SearchScreen",
+  "name": "CommandPalette",
   "package": "@moabualruz/rice-ui-native",
   "kind": "component",
   "symbols": [
-    "SearchScreen"
+    "CommandPalette"
   ],
   "summary": "The native counterpart of the command palette: a full screen search over the same model, with recent items, sections, a debounced server search and its states.",
   "platforms": {

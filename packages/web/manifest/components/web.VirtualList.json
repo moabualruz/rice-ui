@@ -6,7 +6,7 @@
   "summary": "Windowed semantic list with measured rows, stable caller keys and adjustable overscan for large collections.",
   "platforms": {
     "web": { "status": "available" },
-    "native": { "status": "fallback", "reason": "Use PagedList from @moabualruz/rice-ui-native.", "counterpart": "@moabualruz/rice-ui-native:PagedList" },
+    "native": { "status": "fallback", "reason": "Use VirtualList from @moabualruz/rice-ui-native.", "counterpart": "@moabualruz/rice-ui-native:VirtualList" },
     "tauri": { "status": "available", "reason": "Uses the same browser windowing implementation in the Tauri webview." }
   },
   "base": [

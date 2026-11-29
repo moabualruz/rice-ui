@@ -6,7 +6,7 @@
     "LoadMore",
     "defaultLoadMoreLabels"
   ],
-  "summary": "Appends the next page: a button, a busy state, an error with retry and the end state; the footer of DataList.",
+  "summary": "Appends the next page: a button, a busy state, an error with retry and the end state; the footer of DataTable.",
   "platforms": {
     "web": {
       "status": "fallback",

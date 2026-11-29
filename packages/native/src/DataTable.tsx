@@ -41,20 +41,20 @@ import { useTheme } from './theme.tsx';
 //   margin on each side so the screen reader can still move on and scroll the list, are hidden from
 //   assistive technology; otherwise VoiceOver reaches off-screen rows before the visible ones.
 
-// DataList is the native table: the same TanStack Table v9 model the web DataTable uses (columns, sorting)
+// DataTable is the native table: the same TanStack Table v9 model the web DataTable uses (columns, sorting)
 // rendered as a FlashList. Rows use the ARIA table roles React Native maps to the platform accessibility
 // APIs; header cells are buttons that sort and announce the sort direction through accessibilityState.
 
-export const dataListFeatures = tableFeatures({
+export const dataTableFeatures = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
   sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
 });
 
-export const listColumnHelper = <T extends object>() => createColumnHelper<typeof dataListFeatures, T>();
-export type DataListColumns<T extends object> = ColumnDef<typeof dataListFeatures, T>[];
+export const columnHelper = <T extends object>() => createColumnHelper<typeof dataTableFeatures, T>();
+export type DataTableColumns<T extends object> = ColumnDef<typeof dataTableFeatures, T>[];
 
-export type DataListLabels = {
+export type DataTableLabels = {
   sortHint: string;
   ascending: string;
   descending: string;
@@ -66,7 +66,7 @@ export type DataListLabels = {
   column: (n: number) => string;
 };
 
-export const defaultDataListLabels: DataListLabels = {
+export const defaultDataTableLabels: DataTableLabels = {
   sortHint: 'Sorts the table by this column',
   ascending: 'sorted ascending',
   descending: 'sorted descending',
@@ -76,16 +76,16 @@ export const defaultDataListLabels: DataListLabels = {
   column: (n) => `column ${n}`,
 };
 
-export type DataListProps<T extends object> = {
+export type DataTableProps<T extends object> = {
   accessibilityLabel: string;
   // emptyLabel is shown when there are no rows; the English default is replaced by the product's own words.
   emptyLabel?: string;
   data: T[];
-  columns: DataListColumns<T>;
+  columns: DataTableColumns<T>;
   getRowId: (row: T) => string;
   initialSorting?: SortingState;
   // labels replaces the English words spoken for the sort state; products pass their own translations.
-  labels?: Partial<DataListLabels>;
+  labels?: Partial<DataTableLabels>;
   testID?: string;
   /** The state a person set (sort, hidden and ordered columns, density), controlled; it serializes to JSON like the web table's. */
   view?: ViewState;
@@ -121,16 +121,16 @@ const viewability = { itemVisiblePercentThreshold: 1 };
 const headingItem = (columnIndex: number) => ({ accessibilityCollectionItem: { rowIndex: 0, rowSpan: 1, columnIndex, columnSpan: 1, heading: true } }) as Record<string, unknown>;
 
 // cellLabel: the text of a cell with its position, in the words of the labels prop.
-export const cellLabel = (text: string, row: number, column: number, words: Pick<DataListLabels, 'row' | 'column'>) =>
+export const cellLabel = (text: string, row: number, column: number, words: Pick<DataTableLabels, 'row' | 'column'>) =>
   column === 0 ? `${text}, ${words.row(row)}, ${words.column(1)}` : `${text}, ${words.column(column + 1)}`;
 
 // On Android the cell is the focus stop and carries its position; elsewhere it stays a plain container around its text.
-const cellProps = (text: string, row: number, column: number, words: DataListLabels) =>
+const cellProps = (text: string, row: number, column: number, words: DataTableLabels) =>
   Platform.OS === 'android' ? { accessible: true, accessibilityLabel: cellLabel(text, row, column, words) } : {};
 
 const defaultSelectWords = { selectAll: 'Select all', selectRow: (label: string) => `Select ${label}` };
 
-export function DataList<T extends object>({
+export function DataTable<T extends object>({
   data,
   columns,
   getRowId,
@@ -158,9 +158,9 @@ export function DataList<T extends object>({
   isLoading,
   error,
   onRetry,
-}: DataListProps<T>) {
+}: DataTableProps<T>) {
   const t = useTheme();
-  const words: DataListLabels = { ...defaultDataListLabels, ...labels };
+  const words: DataTableLabels = { ...defaultDataTableLabels, ...labels };
   const [own, setOwn] = useState<ViewState>(() => defaultView ?? { ...emptyView(), sort: initialSorting.map(({ id, desc }) => ({ id, desc })) });
   const view = controlled ?? own;
   const commit = (next: ViewState) => {
@@ -169,7 +169,7 @@ export function DataList<T extends object>({
   };
   const sorting: SortingState = useMemo(() => view.sort.map(({ id, desc }) => ({ id, desc })), [view.sort]);
   const table = useTable({
-    features: dataListFeatures,
+    features: dataTableFeatures,
     columns,
     data,
     getRowId,

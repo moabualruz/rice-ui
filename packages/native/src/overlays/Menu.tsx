@@ -1,27 +1,27 @@
 import { Platform, Pressable, type PressableProps, Text, View } from 'react-native';
 
 import { useTheme } from '../theme.tsx';
-import { Sheet, type SheetProps } from './Sheet.tsx';
+import { Drawer, type DrawerProps } from './Drawer.tsx';
 
-// ActionMenu is the native counterpart of the web Menu: the commands of a product in a sheet, one full-width 44 point
+// Menu is the native counterpart of the web Menu: the commands of a product in a sheet, one full-width 44 point
 // row each. Owned on purpose: @react-native-menu/menu 2.0.0 (MIT, last release 2025-09) draws the platform popup menu
 // from a native module, which gives the app no control over the accessibility name, order or token styling and has to
 // be linked into every build; a sheet of buttons is the same on iOS and Android and is covered by the screen reader runs.
 // A row is a button for VoiceOver and a menu item for TalkBack; a disabled row says so; a danger row is drawn in the
 // danger color and the product's own wording carries the warning, as on the web.
 
-export type ActionMenuItem = {
+export type MenuItem = {
   id: string;
   label: string;
   isDisabled?: boolean;
   tone?: 'danger';
 };
-export type ActionMenuSection = { id: string; title?: string; items: ActionMenuItem[] };
+export type MenuSection = { id: string; title?: string; items: MenuItem[] };
 
-export type ActionMenuProps = Pick<SheetProps, 'visible' | 'closeLabel' | 'returnFocusRef'> & {
+export type MenuProps = Pick<DrawerProps, 'visible' | 'closeLabel' | 'returnFocusRef'> & {
   /** Names the menu (the sheet heading). */
   title: string;
-  sections: ActionMenuSection[];
+  sections: MenuSection[];
   /** Runs the command; the menu closes first. */
   onAction: (id: string) => void;
   onRequestClose: () => void;
@@ -29,10 +29,10 @@ export type ActionMenuProps = Pick<SheetProps, 'visible' | 'closeLabel' | 'retur
 
 const itemRole: PressableProps['role'] = Platform.OS === 'android' ? 'menuitem' : 'button';
 
-export function ActionMenu({ visible, title, sections, onAction, onRequestClose, closeLabel, returnFocusRef }: ActionMenuProps) {
+export function Menu({ visible, title, sections, onAction, onRequestClose, closeLabel, returnFocusRef }: MenuProps) {
   const t = useTheme();
   return (
-    <Sheet visible={visible} title={title} closeLabel={closeLabel} onClose={onRequestClose} returnFocusRef={returnFocusRef}>
+    <Drawer visible={visible} title={title} closeLabel={closeLabel} onClose={onRequestClose} returnFocusRef={returnFocusRef}>
       <View testID="action-menu">
         {sections.map((section, index) => (
           <View key={section.id} style={index > 0 ? { borderTopWidth: 1, borderTopColor: t.border, marginTop: t.sp3, paddingTop: t.sp3 } : undefined}>
@@ -67,6 +67,6 @@ export function ActionMenu({ visible, title, sections, onAction, onRequestClose,
           </View>
         ))}
       </View>
-    </Sheet>
+    </Drawer>
   );
 }

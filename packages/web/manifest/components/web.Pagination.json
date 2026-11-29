@@ -74,5 +74,10 @@
     "dense": {
       "na": "The component has one fixed size and no repeated form."
     }
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Pagination.contract.ts",
+    "props": "PaginationProps",
+    "implementation": "packages/web/src/data/Pagination.tsx"
   }
 }

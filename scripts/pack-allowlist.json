@@ -37,8 +37,28 @@
     ]
   },
   "@moabualruz/rice-ui-core": {
-    "required": ["package.json", "README.md", "LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.txt", "dist/index.js", "dist/index.d.ts"],
-    "allowed": ["package.json", "README.md", "LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.txt", "dist/*.js", "dist/*.d.ts"]
+    "required": [
+      "package.json",
+      "README.md",
+      "LICENSE",
+      "NOTICE",
+      "THIRD-PARTY-LICENSES.txt",
+      "dist/index.js",
+      "dist/index.d.ts",
+      "dist/contractsEntry.js",
+      "dist/contractsEntry.d.ts"
+    ],
+    "allowed": [
+      "package.json",
+      "README.md",
+      "LICENSE",
+      "NOTICE",
+      "THIRD-PARTY-LICENSES.txt",
+      "dist/*.js",
+      "dist/*.d.ts",
+      "dist/contracts/*.contract.js",
+      "dist/contracts/*.contract.d.ts"
+    ]
   },
   "@moabualruz/rice-ui-web": {
     "required": [

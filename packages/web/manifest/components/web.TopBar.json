@@ -33,7 +33,7 @@
     },
     "native": {
       "status": "unavailable",
-      "reason": "The native header is drawn by the app router and styled by useNavigationOptions; the search is the SearchScreen route."
+      "reason": "The native header is drawn by the app router and styled by useNavigationOptions; the search is the CommandPalette route."
     },
     "tauri": {
       "status": "available",

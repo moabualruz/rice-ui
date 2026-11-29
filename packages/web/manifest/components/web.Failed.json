@@ -11,9 +11,8 @@
       "status": "available"
     },
     "native": {
-      "status": "fallback",
-      "reason": "Use ErrorState from @moabualruz/rice-ui-native.",
-      "counterpart": "@moabualruz/rice-ui-native:ErrorState"
+      "status": "unavailable",
+      "reason": "Use ErrorState from @moabualruz/rice-ui-native; Failed is the older web error block."
     },
     "tauri": {
       "status": "available",

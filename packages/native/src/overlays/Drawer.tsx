@@ -4,7 +4,7 @@ import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useTheme } from '../theme.tsx';
 import { useRestoreFocusOnClose } from './focus.ts';
 
-// Sheet is a bottom sheet in a Modal: a dimmed backdrop that closes it when pressed, a surface with a title that is a
+// Drawer is a bottom sheet in a Modal: a dimmed backdrop that closes it when pressed, a surface with a title that is a
 // header for assistive technology, scrollable content and a close button. The Android Back button and the iOS
 // accessibility escape gesture (a two-finger Z) both call onClose; accessibilityViewIsModal keeps VoiceOver inside the
 // sheet. When returnFocusRef is given, screen reader focus goes back to that control after the sheet closes.
@@ -12,7 +12,7 @@ import { useRestoreFocusOnClose } from './focus.ts';
 // Owned on purpose (ticket rice-ui-v1/16): @gorhom/bottom-sheet 5.2.14 (MIT) needs react-native-reanimated and
 // react-native-gesture-handler as native modules and a gesture root, and its drag gestures are not reachable by a
 // screen reader. A Modal needs neither and gives Back and the escape gesture for free.
-export type SheetProps = {
+export type DrawerProps = {
   visible: boolean;
   title: string;
   /** The name of the close button; English by default. */
@@ -23,7 +23,7 @@ export type SheetProps = {
   returnFocusRef?: RefObject<View | null>;
 };
 
-export function Sheet({ visible, title, closeLabel = 'Close', onClose, children, returnFocusRef }: SheetProps) {
+export function Drawer({ visible, title, closeLabel = 'Close', onClose, children, returnFocusRef }: DrawerProps) {
   const t = useTheme();
   useRestoreFocusOnClose(visible, returnFocusRef);
   return (

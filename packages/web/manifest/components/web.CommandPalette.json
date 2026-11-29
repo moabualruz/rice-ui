@@ -34,8 +34,9 @@
       "status": "available"
     },
     "native": {
-      "status": "unavailable",
-      "reason": "Touch has no palette key; the native counterpart is SearchScreen, a full screen search over the same headless model."
+      "status": "fallback",
+      "reason": "Use CommandPalette from @moabualruz/rice-ui-native: touch has no palette key, so it is a full screen search over the same headless model.",
+      "counterpart": "@moabualruz/rice-ui-native:CommandPalette"
     },
     "tauri": {
       "status": "available",

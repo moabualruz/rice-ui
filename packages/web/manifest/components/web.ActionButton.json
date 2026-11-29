@@ -11,9 +11,8 @@
       "status": "available"
     },
     "native": {
-      "status": "fallback",
-      "reason": "Use Button from @moabualruz/rice-ui-native.",
-      "counterpart": "@moabualruz/rice-ui-native:Button"
+      "status": "unavailable",
+      "reason": "Use Button from @moabualruz/rice-ui-native; ActionButton is the React Aria web button that folds into Button."
     },
     "tauri": {
       "status": "available",

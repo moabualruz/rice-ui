@@ -58,7 +58,7 @@ export function useNavigationOptions() {
 // convention-ok: safe area insets are the device's physical edges, as react-native-safe-area-context reports them
 export type Insets = { top: number; right: number; bottom: number; left: number };
 
-export type ScreenContainerProps = {
+export type AppShellProps = {
   /** From useSafeAreaInsets (react-native-safe-area-context), which stays in the app. */
   insets?: Partial<Insets>;
   /** False leaves the top inset to a header the router draws. */
@@ -67,8 +67,8 @@ export type ScreenContainerProps = {
   testID?: string;
 };
 
-/** ScreenContainer fills the screen in the theme background and keeps the content out of the notch, the home indicator and the system bars. */
-export function ScreenContainer({ insets, withTopInset = true, children, testID }: ScreenContainerProps) {
+/** AppShell fills the screen in the theme background and keeps the content out of the notch, the home indicator and the system bars. */
+export function AppShell({ insets, withTopInset = true, children, testID }: AppShellProps) {
   const t = useTheme();
   return (
     <View

@@ -1,14 +1,14 @@
 appId: com.moabualruz.riceuiplayground
 # The overlay flow of ticket rice-ui-v1/16. The app must be a build with EXPO_PUBLIC_RICE_SCREEN=catalog. It opens, uses
-# and closes every native overlay of the catalog: Sheet, ActionMenu, ConfirmDialog, Toast, Notice and Hint. Same flow on
+# and closes every native overlay of the catalog: Drawer, Menu, ConfirmDialog, Toast, Notice and Tooltip. Same flow on
 # iOS and Android; Back is Android only, so a backdrop press (the top of the screen) closes the sheets on both.
 ---
 - launchApp:
     clearState: true
 - assertVisible: "Rice UI native catalog"
 
-# Sheet: opens, shows its content, closes by the Close button and by a backdrop press (and Back on Android).
-- tapOn: "^Sheet$"
+# Drawer: opens, shows its content, closes by the Close button and by a backdrop press (and Back on Android).
+- tapOn: "^Drawer$"
 - assertVisible: "Open filters"
 - tapOn: "Open filters"
 - assertVisible: "Filters"
@@ -35,8 +35,8 @@ appId: com.moabualruz.riceuiplayground
       - tapOn: "Close"
 - assertVisible: "Open filters"
 
-# ActionMenu: a row runs its command and closes the menu; a disabled row does nothing; Back or the backdrop closes it.
-- tapOn: "^ActionMenu$"
+# Menu: a row runs its command and closes the menu; a disabled row does nothing; Back or the backdrop closes it.
+- tapOn: "^Menu$"
 - assertVisible: "Last action: none"
 - tapOn: "Run actions"
 - assertVisible: "Open run"
@@ -112,8 +112,8 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "Two of five sources answered."
 - takeScreenshot: overlay-notice
 
-# Hint: a long press shows the text for five seconds.
-- tapOn: "^Hint$"
+# Tooltip: a long press shows the text for five seconds.
+- tapOn: "^Tooltip$"
 - assertNotVisible: "Re-run the failed jobs"
 - longPressOn: "Retry"
 - assertVisible: "Re-run the failed jobs"

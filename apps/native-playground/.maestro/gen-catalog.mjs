@@ -22,7 +22,7 @@ const COMBOS = [
   { theme: 'terminal', mode: 'dark', tap: ['Theme'] },
   { theme: 'terminal', mode: 'light', tap: ['Mode'] },
 ];
-const VISUAL = ['Button', 'DataList', 'Dialog', 'LineChart'];
+const VISUAL = ['Button', 'DataTable', 'Dialog', 'LineChart'];
 const q = (s) => JSON.stringify(s);
 const rx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
