@@ -76,7 +76,10 @@ jobs:
           name: storybook-static
           path: packages/web/storybook-static
           if-no-files-found: error
-          retention-days: 1
+          # Longer than the runner queue, so a late shard or a re-run of failed jobs still finds the catalog; a full
+          # re-run rebuilds and replaces it.
+          retention-days: 7
+          overwrite: true
 
   ci:
     # Fork code never reaches the persistent self-hosted runner.

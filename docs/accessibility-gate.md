@@ -179,7 +179,7 @@ job (lint, types, unit tests, manifest and pin checks) runs on every push. A cha
 Update 2026-11-29 (one self-hosted runner, runs queued for hours): the concurrency group is per pull request, and
 `cancel-in-progress` applies to pull request runs only; a main push has a group unique per run, so it is never cancelled,
 in progress or pending. The `catalog-build` job builds the Storybook catalog once per run and uploads it as the
-`storybook-static` artifact (one day retention); `catalog`, `catalog-negative`, `engines`, `desktop-linux` and
+`storybook-static` artifact (seven day retention, longer than the runner queue); `catalog`, `catalog-negative`, `engines`, `desktop-linux` and
 `desktop-linux-launch` download it instead of rebuilding it, and keep their own `npm ci`. The Firefox and WebKit `engines`
 shards run on pushes to main only; a pull request runs the four Chromium catalog shards and the negative control.
 
