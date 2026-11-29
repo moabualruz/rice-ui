@@ -5434,7 +5434,7 @@
       "symbols": [
         "I18nProvider"
       ],
-      "summary": "The kit i18n and RTL contract on the web: the product catalog over English defaults, the React Aria locale, and dir and lang on a display contents element so the logical styles mirror.",
+      "summary": "The kit i18n and RTL contract on the web: the product catalog over English defaults, the React Aria locale (with the forced direction), dir and lang on a display contents element so the logical styles mirror, and a portal container so overlays mirror too.",
       "platforms": {
         "web": {
           "status": "available"
@@ -5453,6 +5453,12 @@
         {
           "name": "react-aria-components",
           "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-aria",
+          "version": "3.53.1",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
