@@ -9,8 +9,6 @@ module.exports = {
   moduleNameMapper: {
     // Sources import siblings with the .js extension TypeScript resolves to .ts; jest resolves the source the same way.
     '^(\\.{1,2}/.*)\\.js$': '$1',
-    // The rice-flow model exports an `import` condition only, which jest's require resolver does not take.
-    '^@moabualruz/rice-flow-model$': '<rootDir>/../../node_modules/@moabualruz/rice-flow-model/dist/index.js',
   },
   watchman: false,
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'mjs', 'json'],
