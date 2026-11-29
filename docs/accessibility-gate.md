@@ -17,7 +17,7 @@ list, so a new story is covered with no spec edit.
 | `negative-control.spec.ts` | the unnamed control FAILS under `AXE_NEGATIVE=1` (CI job `catalog-negative`) | the `negative` story |
 | `keyboard.spec.ts` | Button, Dialog and DataTable keyboard behavior at 1280 px and at 640 px with a device scale factor of 2 (200 percent zoom) | Sequence, Closed, Confirm, Default (DataTable) |
 | `reflow.spec.ts` | no horizontal page scroll at 320 px and at 200 percent zoom; any scroll region is named and keyboard reachable | all |
-| `target-size.spec.ts` | every focus stop is at least 24 by 24 CSS px (WCAG 2.5.8) at 360 px | all |
+| `target-size.spec.ts` | every focus stop is at least 24 by 24 CSS px (WCAG 2.5.8) at 360 px, in the comfortable and the compact density, and the density token `--target-min` resolves (44 comfortable, 24 compact) | all |
 | `forced-colors.spec.ts` | focus ring, border and token mapping under `forced-colors: active`, Button, Dialog, DataTable | three components |
 | `modes-all-stories.spec.ts` | reduced motion: no transition, animation or running animation in any story; forced colors: every focus stop has a solid outline of at least 2 px in `Highlight` | all |
 
@@ -128,7 +128,7 @@ and wrote how.
 | Criterion | What to check | Method |
 | --- | --- | --- |
 | 1.4.10 Reflow | at 320 px and 200 percent zoom there is no two-direction scroll; wide content sits in a named scroll region with a keyboard stop | auto: `reflow.spec.ts` |
-| 2.5.8 Target size (minimum) | every pointer target is at least 24 by 24 CSS px | auto: `target-size.spec.ts` |
+| 2.5.8 Target size (minimum) | every pointer target is at least 24 by 24 CSS px, in both densities | auto: `target-size.spec.ts` |
 | 3.2.6 Consistent help | a help mechanism, if any, is in the same relative place on every page | manual |
 | 2.5.7 Dragging movements | every drag has a single-pointer alternative (a press, a menu, a keyboard path) | manual |
 | 4.1.3 Status messages | a change the user needs to know about is exposed without moving focus (live region or a state attribute a screen reader announces) | manual, then screen reader run |
