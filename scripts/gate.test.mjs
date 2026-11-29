@@ -61,6 +61,7 @@ test('engine cache wiring retains every native install, audit and browser shard'
   assert.equal((engines.match(/engine: webkit/g) ?? []).length, 5);
   assert.equal((engines.match(/\bnpm ci\b/g) ?? []).length, 1);
   assert.match(engines, /\/opt\/mise\/installs\/node:\/opt\/runner-node:ro/);
+  assert.match(engines, /\n {6}options: --init --shm-size=1g --memory=5g --memory-swap=5g --oom-score-adj=1000\n/);
   assert.match(engines, /RICE_UI_MISE_NODE_ROOT: \/opt\/runner-node/);
   assert.ok(engines.indexOf('bash scripts/prepare-container-node.sh') < engines.indexOf('node scripts/npm-download-cache.mjs prepare'));
   assert.match(engines, /max-parallel: 2/);

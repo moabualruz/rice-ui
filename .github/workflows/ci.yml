@@ -213,9 +213,11 @@ jobs:
     needs: [changes, catalog-build]
     if: github.event_name != 'pull_request' && needs.changes.outputs.web == 'true'
     runs-on: [self-hosted, linux, x64, generic]
+    # The container runs outside the runner service's memory cap, so it carries its own: a runaway shard is OOM-killed
+    # inside its container (first in line, no swap headroom) instead of pressuring the shared host.
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
-      options: --init --shm-size=1g
+      options: --init --shm-size=1g --memory=5g --memory-swap=5g --oom-score-adj=1000
       volumes:
         - /opt/mise/installs/node:/opt/runner-node:ro
     env:
