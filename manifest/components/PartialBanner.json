@@ -1,6 +1,10 @@
 {
   "$schema": "../component.schema.json",
   "name": "PartialBanner",
+  "contract": {
+    "file": "packages/core/src/contracts/PartialBanner.contract.ts",
+    "props": "PartialBannerProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
@@ -52,7 +56,8 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "implementation": "packages/native/src/data/states.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -128,7 +133,8 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
-      }
+      },
+      "implementation": "packages/web/src/data/states.tsx"
     }
   }
 }
