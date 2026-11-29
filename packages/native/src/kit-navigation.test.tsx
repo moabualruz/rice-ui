@@ -195,17 +195,26 @@ describe('Tabs', () => {
 });
 
 describe('Avatar', () => {
-  test('initials from the name; a label names it as an image, without one it is hidden', async () => {
+  test('initials from the name; an explicit null label makes the avatar decorative', async () => {
     await render(
       <>
         <Avatar name="Ada Lovelace" label="Ada Lovelace" testID="named" />
-        <Avatar name="Ada Lovelace" testID="decor" />
+        <Avatar name="Ada Lovelace" label={null} testID="decor" />
       </>,
     );
     expect(screen.getByTestId('named-initials', hidden)).toHaveTextContent('AL');
     expect(screen.getByLabelText('Ada Lovelace').props.role).toBe('img');
     expect(screen.getByTestId('decor', hidden).props.accessibilityElementsHidden).toBe(true);
     expect(screen.getByTestId('named-initials', hidden).props.allowFontScaling).toBe(false);
+  });
+
+  test('a picture keeps the avatar name and falls back to initials when it fails', async () => {
+    await render(<Avatar name="Grace Hopper" src="https://example.com/avatar.png" size="sm" />);
+    const picture = screen.getByTestId('avatar-picture', hidden);
+    expect(screen.getByLabelText('Grace Hopper')).toBeOnTheScreen();
+    expect(style('avatar')).toMatchObject({ width: 24, height: 24 });
+    await fireEvent(picture, 'error');
+    expect(screen.getByTestId('avatar-initials', hidden)).toHaveTextContent('GH');
   });
 
   test('Arabic initials stay two letters, and no letter shows the person glyph at half the size', async () => {

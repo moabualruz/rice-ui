@@ -1,0 +1,90 @@
+{
+  "name": "CopyButton",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "CopyButton",
+    "defaultCopyButtonLabels"
+  ],
+  "summary": "A named button that copies a value to the clipboard, shows a check for a moment and says Copied or Copy failed in a polite live region.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet; copyText in @moabualruz/rice-ui-core takes any clipboard writer, so a native renderer passes the platform clipboard."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "button",
+    "name": "The label prop (default Copy) when the button shows only the glyph; the visible text otherwise. It reads Copied after a copy.",
+    "keyboard": [
+      "Enter or Space copies"
+    ],
+    "evidence": [
+      "packages/web/src/ui/CopyButton.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/ui/CopyButton.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/ui/CopyButton.test.tsx"
+  ],
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/copy-button.tsx",
+      "web/src/lib/copy-to-clipboard.ts"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design",
+      "interaction"
+    ],
+    "note": "The icon button with a copied state follows the copied console; the copy is copyText in core with an injected clipboard, and the result is announced."
+  },
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "A copy finishes at once; there is no pending state to show."
+    },
+    "empty": {
+      "na": "A copy button always has a value and a name to show."
+    },
+    "error": "Failing",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

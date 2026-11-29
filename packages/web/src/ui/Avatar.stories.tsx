@@ -3,6 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { I18nProvider } from '../i18n';
 import { Avatar } from './Avatar';
 
+// A generated picture, so the catalog loads no external asset.
+const picture = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#5b7"/></svg>')}`;
+
 const meta = { title: 'Kit/Avatar', component: Avatar, args: { name: 'Ada Lovelace', label: 'Ada Lovelace' } } satisfies Meta<typeof Avatar>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -29,3 +32,7 @@ export const ArabicRtl: Story = {
     ),
   ],
 };
+
+export const Picture: Story = { args: { src: picture } };
+export const BrokenPicture: Story = { args: { src: 'data:image/png;base64,broken' } };
+export const Empty: Story = { args: { name: '' } };

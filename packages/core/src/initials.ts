@@ -1,3 +1,5 @@
+import type { AvatarProps } from './contracts/Avatar.contract.js';
+
 // Initials for Avatar. Pure and locale neutral: the display name decides the script.
 
 const invisible = /[\p{Cc}\p{Cf}\u0640]/gu;
@@ -38,4 +40,11 @@ export function avatarInitials(name: string | undefined | null): string | undefi
 export function avatarMetrics(size: number): { fontSize: number; lineHeight: number; glyph: number } {
   const fontSize = Math.round(size * 0.36);
   return { fontSize, lineHeight: Math.round(fontSize * 1.25), glyph: Math.round(size * 0.5) };
+}
+
+const avatarSizes = { sm: 24, md: 32, lg: 40 };
+
+export function avatarDiameter(size: AvatarProps['size']): number {
+  if (typeof size === 'number') return Number.isFinite(size) && size > 0 ? size : avatarSizes.lg;
+  return avatarSizes[size ?? 'md'];
 }

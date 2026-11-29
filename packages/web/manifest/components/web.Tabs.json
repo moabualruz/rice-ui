@@ -80,5 +80,19 @@
     "file": "packages/core/src/contracts/Tabs.contract.ts",
     "props": "TabsProps",
     "implementation": "packages/web/src/navigation/Tabs.tsx"
+  },
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/ui/tabs.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design"
+    ],
+    "note": "The underlined tab list follows the copied console; behavior is React Aria Tabs and the code is written for the kit."
   }
 }

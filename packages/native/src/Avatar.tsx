@@ -1,6 +1,7 @@
-import { avatarInitials, avatarMetrics } from '@moabualruz/rice-ui-core';
+import { avatarDiameter, avatarInitials, avatarMetrics } from '@moabualruz/rice-ui-core';
 import type { AvatarProps } from '@moabualruz/rice-ui-core/contracts';
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Text, View } from 'react-native';
 
 import { Icon } from './icons/Icon.tsx';
 import { useTheme } from './theme.tsx';
@@ -11,9 +12,10 @@ import { useTheme } from './theme.tsx';
 // Avatar takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
 export type { AvatarProps } from '@moabualruz/rice-ui-core/contracts';
 
-export function Avatar({ name, size = 40, label, testID = 'avatar' }: AvatarProps) {
+export function Avatar({ name, src, size, label = name?.trim(), testID = 'avatar' }: AvatarProps) {
   const t = useTheme();
-  const px = Number.isFinite(size) && size > 0 ? size : 40;
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const px = avatarDiameter(size);
   const initials = avatarInitials(name);
   const { fontSize, lineHeight, glyph } = avatarMetrics(px);
   return (
@@ -21,7 +23,7 @@ export function Avatar({ name, size = 40, label, testID = 'avatar' }: AvatarProp
       testID={testID}
       role={label ? 'img' : undefined}
       accessible={!!label}
-      accessibilityLabel={label}
+      accessibilityLabel={label ?? undefined}
       importantForAccessibility={label ? 'yes' : 'no-hide-descendants'}
       accessibilityElementsHidden={!label}
       style={{
@@ -36,7 +38,9 @@ export function Avatar({ name, size = 40, label, testID = 'avatar' }: AvatarProp
         borderColor: t.border,
       }}
     >
-      {initials ? (
+      {src && failedSrc !== src ? (
+        <Image testID={`${testID}-picture`} source={{ uri: src }} accessible={false} onError={() => setFailedSrc(src)} style={{ width: px, height: px }} />
+      ) : initials ? (
         <Text
           testID={`${testID}-initials`}
           accessible={false}

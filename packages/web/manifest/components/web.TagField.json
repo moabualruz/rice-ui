@@ -1,0 +1,90 @@
+{
+  "name": "TagField",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "TagField",
+    "defaultTagFieldLabels"
+  ],
+  "summary": "A labelled field of removable tags with a text input: Enter or a separator adds, pasted lists add many, Backspace removes the last, refused values are announced.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet; addTags in @moabualruz/rice-ui-core holds the splitting and the refusals, so a native renderer only draws the tags."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "grid",
+    "name": "Required: label names the tag group and the input (label plus labels.add); each remove button is named Remove and the tag text.",
+    "keyboard": [
+      "Enter or a separator key adds the typed tag",
+      "Backspace in the empty input removes the last tag",
+      "Arrow keys move between tags",
+      "Delete or Backspace on a focused tag removes it"
+    ],
+    "evidence": [
+      "packages/web/src/forms/TagField.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/forms/TagField.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/forms/TagField.test.tsx"
+  ],
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/tag-input.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design",
+      "interaction"
+    ],
+    "note": "The chips inside an input and the Enter, comma and Backspace keys follow the copied console; tags are a React Aria TagGroup and the splitting is addTags in core."
+  },
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "The field holds typed values; nothing loads."
+    },
+    "empty": "Empty",
+    "error": "Invalid",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}
