@@ -285,7 +285,9 @@ if (!flags.has('--skip-lint')) {
     // ./tokens.stylex); node16 resolution does not apply to it.
     // All published packages are ESM only and are consumed by bundlers (Vite, Metro, Storybook), never by Node's CommonJS
     // resolver, hence the esm-only profile. Non-code entry points (CSS, fonts, JSON) have no types to check.
-    const assets = { tokens: ['./themes.css', './fonts/*', './design/*', './stylex-themes'], web: ['./stylex.css', './components.json'], editors: ['./web/stylex.css'] }[info.name.split('-').pop()];
+    const assets = { tokens: ['./themes.css', './fonts/*', './design/*', './stylex-themes'], web: ['./stylex.css', './components.json'], editors: ['./web/stylex.css'] }[
+      info.name.split('-').pop()
+    ];
     const attwArgs = ['--yes', '@arethetypeswrong/cli@0.18.5', tarball, '--format', 'ascii', '--profile', 'esm-only'];
     if (assets) attwArgs.push('--exclude-entrypoints', ...assets);
     const attw = run('npx', attwArgs);
