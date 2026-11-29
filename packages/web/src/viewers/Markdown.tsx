@@ -19,6 +19,9 @@ const s = stylex.create({
   h4: { fontSize: t.fs2 },
   p: { margin: 0 },
   list: { margin: 0, paddingInlineStart: t.sp8, display: 'grid', gap: t.sp2 },
+  // Set explicitly: a host stylesheet with a reset (Tailwind preflight) removes the browser's list markers.
+  bullets: { listStyleType: 'disc' },
+  numbers: { listStyleType: 'decimal' },
   task: { listStyleType: 'none', marginInlineStart: `calc(-1 * ${t.sp6})` },
   box: { marginInlineEnd: t.sp3, accentColor: t.accent },
   quote: { margin: 0, paddingInlineStart: t.sp5, borderInlineStartWidth: '3px', borderInlineStartStyle: 'solid', borderInlineStartColor: t.borderStrong, color: t.fg2 },
@@ -171,11 +174,11 @@ function blocks(tokens: Token[], c: Context): ReactNode[] {
           </li>
         ));
         return list.ordered ? (
-          <ol key={key} start={typeof list.start === 'number' && list.start !== 1 ? list.start : undefined} {...stylex.props(s.list)}>
+          <ol key={key} start={typeof list.start === 'number' && list.start !== 1 ? list.start : undefined} {...stylex.props(s.list, s.numbers)}>
             {items}
           </ol>
         ) : (
-          <ul key={key} {...stylex.props(s.list)}>
+          <ul key={key} {...stylex.props(s.list, s.bullets)}>
             {items}
           </ul>
         );
