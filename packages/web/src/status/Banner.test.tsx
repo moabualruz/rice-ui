@@ -25,7 +25,7 @@ test('an error summary is an alert that moves to each field by id and counts wha
   expect(alert).toHaveTextContent('12 fields need correction');
   expect(within(alert).getAllByRole('listitem')).toHaveLength(10);
   expect(alert).toHaveTextContent('2 more are marked in the form.');
-  await userEvent.click(screen.getByRole('button', { name: 'Go to Field 3' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Go to field: Field 3' }));
   expect(onNavigate).toHaveBeenCalledWith('f3');
   expect(await a11yViolations(container)).toEqual([]);
 });
@@ -48,8 +48,8 @@ test('a conflict keeps both versions visible and resolves per field', async () =
   expect(group).toHaveTextContent('Yours: North route');
   expect(group).toHaveTextContent('Current: South route');
   expect(group).toHaveTextContent('Yours: (empty)');
-  await userEvent.click(screen.getByRole('button', { name: 'Keep my Name' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Use current Note' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Keep mine: Name' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Use current: Note' }));
   expect(onKeepMine).toHaveBeenCalledWith('name');
   expect(onUseCurrent).toHaveBeenCalledWith('note');
   expect(await a11yViolations(container)).toEqual([]);
@@ -83,16 +83,16 @@ test('a conflicting draft asks for a resolution, then shows the field review in 
   rerender(<Banner {...props} tone="warn" resolution={{ items, serverRevision: 9, onKeepMine: () => {}, onUseCurrent: () => {} }} />);
   expect(screen.queryByRole('button', { name: 'Review my changes' })).toBeNull();
   expect(screen.getByRole('group', { name: 'Conflicting changes' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Keep my Name' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Keep mine: Name' })).toBeInTheDocument();
 });
 
 test('inside an Arabic provider the banner speaks the catalog and is right to left', () => {
   render(
-    <I18nProvider locale="ar" messages={{ 'banner.keepMine': 'الإبقاء على قيمتي', 'banner.keepMineFor': 'الإبقاء على {field} الخاص بي' }}>
+    <I18nProvider locale="ar" messages={{ 'banner.keepMine': 'الإبقاء على قيمتي', 'banner.keepMineFor': '{action} ({field})' }}>
       <Banner kind="conflict" items={items} onKeepMine={() => {}} onUseCurrent={() => {}} labels={{ useCurrent: 'القيمة الحالية' }} />
     </I18nProvider>,
   );
-  expect(screen.getByRole('button', { name: 'الإبقاء على Name الخاص بي' })).toHaveTextContent('الإبقاء على قيمتي');
-  expect(screen.getAllByRole('button', { name: /Use current/ })[0]).toHaveTextContent('القيمة الحالية');
+  expect(screen.getByRole('button', { name: 'الإبقاء على قيمتي (Name)' })).toHaveTextContent('الإبقاء على قيمتي');
+  expect(screen.getByRole('button', { name: 'القيمة الحالية: Name' })).toHaveTextContent('القيمة الحالية');
   expect(screen.getByRole('group').closest('[dir]')).toHaveAttribute('dir', 'rtl');
 });

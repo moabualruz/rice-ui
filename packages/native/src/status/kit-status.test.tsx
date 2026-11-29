@@ -124,7 +124,7 @@ describe('Banner', () => {
     expect(screen.getByText('11 fields need correction')).toBeOnTheScreen();
     expect(screen.getByText('1 more are marked in the form.')).toBeOnTheScreen();
     expect(screen.getByTestId('notice-danger').props.role).toBe('alert');
-    await fireEvent.press(screen.getByRole('button', { name: 'Go to Field 2' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Go to field: Field 2' }));
     expect(onNavigate).toHaveBeenCalledWith('f2');
     await render(<Banner kind="errors" errors={[{ id: 'a', label: 'Name', message: 'Required' }]} onNavigate={noop} />);
     expect(screen.getByText('1 field needs correction')).toBeOnTheScreen();
@@ -139,8 +139,8 @@ describe('Banner', () => {
     expect(screen.getByLabelText('Conflicting changes')).toBeOnTheScreen();
     expect(screen.getByText('This record changed to revision 5 while you were editing.')).toBeOnTheScreen();
     expect(screen.getByText('Yours: (empty)')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Keep my Name' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Use current Note' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Keep mine: Name' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Use current: Note' }));
     expect(onKeepMine).toHaveBeenCalledWith('name');
     expect(onUseCurrent).toHaveBeenCalledWith('note');
     await render(<Banner kind="conflict" items={items} onKeepMine={noop} onUseCurrent={noop} />);
@@ -163,17 +163,17 @@ describe('Banner', () => {
     expect(screen.getByRole('button', { name: 'Review my changes' })).toBeOnTheScreen();
     await render(<Banner kind="recovery" subject="trip" serverRevision={9} onRestore={noop} onDiscard={noop} resolution={{ items, onKeepMine: noop, onUseCurrent: noop }} />);
     expect(screen.queryByRole('button', { name: 'Review my changes' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Keep my Name' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Keep mine: Name' })).toBeOnTheScreen();
   });
 
   test('inside an Arabic provider the banner speaks the catalog and is right to left', async () => {
     await render(
-      <I18nProvider locale="ar" messages={{ 'banner.keepMine': 'الإبقاء على قيمتي', 'banner.keepMineFor': 'الإبقاء على {field} الخاص بي' }}>
+      <I18nProvider locale="ar" messages={{ 'banner.keepMine': 'الإبقاء على قيمتي', 'banner.keepMineFor': '{action} ({field})' }}>
         <Banner kind="conflict" items={items} onKeepMine={noop} onUseCurrent={noop} labels={{ useCurrent: 'القيمة الحالية' }} />
       </I18nProvider>,
     );
-    expect(screen.getByRole('button', { name: 'الإبقاء على Name الخاص بي' })).toBeOnTheScreen();
-    expect(screen.getAllByText('القيمة الحالية').length).toBe(2);
+    expect(screen.getByRole('button', { name: 'الإبقاء على قيمتي (Name)' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'القيمة الحالية: Name' })).toBeOnTheScreen();
     expect(directionOf('banner-conflict')).toBe('rtl');
   });
 });
