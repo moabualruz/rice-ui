@@ -1,5 +1,5 @@
 import type { ButtonProps } from '@moabualruz/rice-ui-core/contracts';
-import { type DOMAttributes, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { type DOMAttributes, isValidElement, type ReactElement, type ReactNode, type Ref } from 'react';
 import { Button as AriaButton, Focusable, Pressable } from 'react-aria-components';
 
 import { ariaFromState, Button, buttonStyle, buttonType } from '../ui/Button';
@@ -54,7 +54,8 @@ export function TriggerButton({
       onFocus={onFocus && (() => onFocus())}
       onBlur={onBlur && (() => onBlur())}
       className={buttonStyle(variant, small, isPending).className ?? ''}
-      render={(props) => <button type="button" {...props} title={title} aria-busy={aria['aria-busy']} />}
+      // React Aria resolves a separate React type package with its own ref cleanup symbol.
+      render={({ ref: elementRef, ...props }) => <button type="button" {...props} ref={elementRef as Ref<HTMLButtonElement>} title={title} aria-busy={aria['aria-busy']} />}
     >
       {children}
     </AriaButton>
