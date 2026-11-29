@@ -57,6 +57,31 @@ test('negative readings extend the scale below zero and are drawn inside the plo
   }
 });
 
+test('bands on a negative scale are clamped to the plot: below zero they keep their height, past the bottom they stop at it', () => {
+  const { container } = render(
+    <LineChart
+      label="Balance"
+      labels={['a', 'b', 'c']}
+      series={[{ name: 'balance', values: [4, -6, 2] }]}
+      yTitle=""
+      xTitle=""
+      bands={[
+        { id: 'low', name: 'Overdrawn', from: -8, to: -2 },
+        { id: 'deep', name: 'Deep', from: -50, to: -9 },
+      ]}
+    />,
+  );
+  const rect = (id: string) => container.querySelector(`[data-band="${id}"] rect`) as SVGRectElement;
+  expect(Number(rect('low').getAttribute('height'))).toBeGreaterThan(0);
+  const deep = rect('deep');
+  expect(Number(deep.getAttribute('y')) + Number(deep.getAttribute('height'))).toBeLessThanOrEqual(260 - 40 + 1e-6);
+});
+
+test('the histogram y title defaults to the count word', () => {
+  const { container } = render(<Histogram label="Build time" xTitle="Seconds" values={[1, 2, 3]} words={{ count: 'Anzahl' }} />);
+  expect([...container.querySelectorAll('text')].some((t) => t.textContent === 'Anzahl')).toBe(true);
+});
+
 test('a product summary replaces the generated one', () => {
   render(line({ summary: 'Blocked work is rising while open work is flat.' }));
   const figure = screen.getByRole('figure');

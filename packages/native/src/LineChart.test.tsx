@@ -50,3 +50,24 @@ test('a tick too close to zero to read apart is dropped, and the deprecated draw
   expect(image.props.style).toEqual({ alignSelf: 'flex-start' });
   expect(screen.queryByText('Value', hidden)).toBeNull();
 });
+
+test('bands on a negative scale are clamped to the plot', async () => {
+  const height = 180;
+  await render(
+    <LineChart
+      label="Balance"
+      labels={['a', 'b', 'c']}
+      series={[{ name: 'balance', values: [4, -6, 2] }]}
+      yTitle=""
+      xTitle=""
+      height={height}
+      bands={[
+        { id: 'low', name: 'Overdrawn', from: -8, to: -2 },
+        { id: 'deep', name: 'Deep', from: -50, to: -9 },
+      ]}
+    />,
+  );
+  const [low, deep] = screen.getAllByTestId('line-band', { includeHiddenElements: true }).map((r) => r.props as { y: number; height: number });
+  expect(low?.height).toBeGreaterThan(0);
+  expect((deep?.y ?? 0) + (deep?.height ?? 0)).toBeLessThanOrEqual(height - 26 + 1e-6);
+});

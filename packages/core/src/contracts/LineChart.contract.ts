@@ -48,6 +48,8 @@ export type LineChartValuesProps = {
   width?: number;
   /** Native only, as on the series input. */
   height?: number;
+  /** The chart words, as on the series input; `value` and `step` name the one series and the x title (docs/i18n.md). */
+  words?: Partial<ChartLabels>;
   series?: never;
 };
 
@@ -56,13 +58,15 @@ export type LineChartProps = LineChartSeriesProps | LineChartValuesProps;
 /** lineChartSeriesProps normalizes either input to the shared multi-series shape at the renderer boundary. */
 export function lineChartSeriesProps(props: LineChartProps): LineChartSeriesProps {
   if (props.series !== undefined) return props;
-  const { accessibilityLabel, values, labels, width, height } = props;
+  const { accessibilityLabel, values, labels, width, height, words } = props;
+  const value = words?.value ?? defaultChartLabels.value;
   return {
     label: accessibilityLabel,
     labels: values.map((_, i) => labels?.[i] ?? String(i + 1)),
-    series: [{ name: defaultChartLabels.value, values }],
-    yTitle: defaultChartLabels.value,
-    xTitle: defaultChartLabels.step,
+    series: [{ name: value, values }],
+    yTitle: value,
+    xTitle: words?.step ?? defaultChartLabels.step,
+    words,
     summary: '',
     width,
     height,

@@ -35,6 +35,9 @@ test('lineChartSeriesProps keeps the series input and normalizes the deprecated 
     width: 300,
     height: undefined,
   });
+  const words = { value: 'Wert', step: 'Schritt' };
+  const localized = lineChartSeriesProps({ accessibilityLabel: 'x', values: [1], words });
+  expect([localized.series[0]?.name, localized.yTitle, localized.xTitle, localized.words]).toEqual(['Wert', 'Wert', 'Schritt', words]);
 });
 
 test('accessibleName reads either spelling and prefers the platform one', () => {

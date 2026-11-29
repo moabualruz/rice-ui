@@ -12,7 +12,7 @@ export function Histogram({
   values,
   label,
   xTitle,
-  yTitle = 'Count',
+  yTitle,
   bins,
   min,
   max,
@@ -41,7 +41,7 @@ export function Histogram({
       labels={labels}
       series={[{ name: l.count, values: counts }]}
       xTitle={xTitle}
-      yTitle={yTitle}
+      yTitle={yTitle ?? l.count}
       summary={extra ? `${base} ${extra}` : base}
       width={width}
       height={height}

@@ -12,19 +12,7 @@ import { BarChart } from './BarChart';
 // height are ignored: the chart sizes by its container.
 export type { HistogramProps } from '@moabualruz/rice-ui-core/contracts';
 
-export function Histogram({
-  values,
-  label,
-  xTitle,
-  yTitle = 'Count',
-  bins,
-  min,
-  max,
-  unit = '',
-  format = (n) => String(Math.round(n * 100) / 100),
-  summary,
-  words,
-}: HistogramProps) {
+export function Histogram({ values, label, xTitle, yTitle, bins, min, max, unit = '', format = (n) => String(Math.round(n * 100) / 100), summary, words }: HistogramProps) {
   const l = { ...defaultChartLabels, outside: (c: number) => `${c} outside the range.`, unknownValues: (c: number) => `${c} unknown.`, count: 'Count', ...words };
   const h = histogram(values, { bins, min, max });
   const labels = h.bins.map((b) => l.histogramBin(`${format(b.from)}${unit}`, `${format(b.to)}${unit}`));
@@ -42,7 +30,7 @@ export function Histogram({
       label={label}
       labels={labels}
       series={[{ name: l.count, values: counts }]}
-      yTitle={yTitle}
+      yTitle={yTitle ?? l.count}
       xTitle={xTitle}
       summary={extra ? `${base} ${extra}` : base}
       words={words}

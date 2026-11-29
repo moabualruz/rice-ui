@@ -68,7 +68,7 @@ export function LineChart(props: LineChartProps) {
       {/* biome-ignore lint/a11y/useSemanticElements: an svg cannot be a fieldset; the group names the plot and holds the focusable points */}
       <svg viewBox={`0 0 ${CW} ${CH}`} role="group" aria-label={`${label}, ${yTitle} by ${xTitle}`} {...stylex.props(ax.svg)}>
         <Patterns id={id} colors={colors} />
-        {n === 0 ? null : <BandsLayer bands={bands} y={y} plotTop={M.t} x0={M.l} x1={CW - M.r} />}
+        {n === 0 ? null : <BandsLayer bands={bands} y={y} plotTop={M.t} plotBottom={y(bottom)} x0={M.l} x1={CW - M.r} />}
         {ticks.map((v) => (
           <g key={v}>
             <line x1={M.l} x2={CW - M.r} y1={y(v)} y2={y(v)} {...stylex.props(v ? ax.grid : ax.base)} />

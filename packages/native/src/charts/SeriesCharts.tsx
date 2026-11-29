@@ -69,10 +69,12 @@ export function SeriesLineChart({
       <Svg width={width} height={height} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Patterns id={id} colors={colors} />
         {bands.map((b) => {
+          // Both edges are clamped to the plot, so a band reaching past the scale stops at its edge.
           const y1 = Math.max(PAD.t, y(b.to));
+          const y0 = Math.min(y(b.from), y(bottom));
           return (
             <G key={b.id}>
-              <Rect x={PAD.l} y={y1} width={iw} height={Math.max(0, y(b.from) - y1)} fill={tone(b)} opacity={0.1} />
+              <Rect testID="line-band" x={PAD.l} y={y1} width={iw} height={Math.max(0, y0 - y1)} fill={tone(b)} opacity={0.1} />
               <Line x1={PAD.l} x2={PAD.l + iw} y1={y1} y2={y1} stroke={tone(b)} strokeDasharray="4 3" strokeWidth={1} />
             </G>
           );

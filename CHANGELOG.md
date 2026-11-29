@@ -10,6 +10,8 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 - native: `LineChart` and `BarChart` now require `yTitle` and `xTitle`, and `Histogram` requires `xTitle`, as on web.
 - native: the `LineChart` `values` and `accessibilityLabel` input is deprecated; it is normalized to the shared chart with one "Value" series over "Step" with the same accessible name. Native draws it bare, as before: the image element alone (no table toggle, legend or y title, 160 points high by default), so it stays one screen reader stop. Web accepts it too and draws the framed chart.
 - charts: a negative reading extends the `LineChart` value axis below zero on web and native (`lineScale` in `@moabualruz/rice-ui-core/charts`), so it is drawn inside the plot instead of clipped; an end tick too close to zero to read apart is dropped.
+- charts: threshold bands are clamped to the plot on both edges, so on a negative `LineChart` scale a band below zero keeps its height and a band past the scale stops at its edge (web and native).
+- charts: the deprecated `LineChart` `values` input accepts `words`; `words.value` and `words.step` name its one series and x title. `Histogram` defaults its y title to `words.count`.
 - core: `ChartLabels` gains `value` ("Value") and `step` ("Step"), the series name and x title of the deprecated LineChart input.
 - config: `ConfigForm` and `Wizard` take one contract on web and native; both accept the name as `aria-label` or `accessibilityLabel` (`AccessibleName`, also behind `SearchResultsName`). `Wizard` `onDirtyChange` is documented as native only and ignored on web. `ConfigPreviewContext` moved to `/contracts`; both packages re-export it.
 - federation: `FederationPanel` takes one contract on web and native; props are unchanged.
