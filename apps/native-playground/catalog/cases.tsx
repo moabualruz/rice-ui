@@ -480,6 +480,20 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
         width={300}
       />
     ),
+    diverge: () => (
+      <BarChart
+        label="Passed and failed runs"
+        labels={['Mon', 'Tue', 'Wed', 'Thu']}
+        mode="diverge"
+        series={[
+          { name: 'Passed', values: [12, 18, null, 22] },
+          { name: 'Failed', values: [2, 1, 4, 3] },
+        ]}
+        yTitle="Runs"
+        xTitle="Day"
+        width={300}
+      />
+    ),
   },
   Histogram: {
     default: () => (
