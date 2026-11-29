@@ -1,7 +1,7 @@
 {
   "name": "@moabualruz/rice-ui-tokens",
   "version": "1.0.3",
-  "description": "Rice design tokens: three themes in CSS, StyleX constants and plain TypeScript values for React Native.",
+  "description": "Rice design tokens from one W3C DTCG 2025.10 source: three themes, light, dark and forced colors, two densities and product brand overlays, as CSS, StyleX variables and themes, and plain values for React Native.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -18,14 +18,19 @@
   "sideEffects": [
     "./src/themes.css"
   ],
+  "bin": {
+    "rice-tokens": "./dist/cli.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/values.d.ts",
       "default": "./dist/values.js"
     },
     "./tokens.stylex": "./src/tokens.stylex.ts",
+    "./stylex-themes": "./src/stylex-themes.ts",
     "./themes.css": "./src/themes.css",
     "./fonts/*": "./design/fonts/*",
+    "./design/*": "./design/*",
     "./native": {
       "types": "./dist/native.d.ts",
       "default": "./dist/native.js"
@@ -37,19 +42,32 @@
     "./tones": {
       "types": "./dist/tones.d.ts",
       "default": "./dist/tones.js"
+    },
+    "./dtcg": {
+      "types": "./dist/dtcg.d.ts",
+      "default": "./dist/dtcg.js"
+    },
+    "./brand": {
+      "types": "./dist/brand.d.ts",
+      "default": "./dist/brand.js"
+    },
+    "./import": {
+      "types": "./dist/import.d.ts",
+      "default": "./dist/import.js"
     }
   },
   "files": [
     "dist",
     "src/themes.css",
     "src/tokens.stylex.ts",
-    "design/fonts",
+    "src/stylex-themes.ts",
+    "design",
     "LICENSE",
     "NOTICE",
     "THIRD-PARTY-LICENSES.txt"
   ],
   "scripts": {
-    "gen": "node scripts/gen-tokens.mjs",
+    "gen": "node scripts/gen-tokens.ts",
     "build": "tsc -p tsconfig.build.json && node ../../scripts/fix-dts-extensions.mjs dist",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

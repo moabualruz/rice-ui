@@ -1,0 +1,4 @@
+{
+  "modes": { "Color": { "Light": ["palette", "light"], "Dark": ["palette", "dark"] } },
+  "sources": ["Primitives"]
+}

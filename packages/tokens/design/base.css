@@ -1,12 +1,13 @@
-/* rice-observe unified tokens + shell primitives.
-   ONE structure. Themes only swap the role tokens below:
-   [data-theme] = observatory (default) | atelier | terminal
-   [data-mode]  = dark (default) | light
-   All colors are OKLCH. No #000, no #fff. */
+/* rice base rules: font faces, element rules and the rice-observe shell primitives. The design tokens are not here:
+   they are the DTCG 2025.10 files under tokens/ (rice.resolver.json), and scripts/gen-tokens.ts writes them as
+   custom properties ahead of this file in src/themes.css, which wraps this file in the ro-base cascade layer.
+   [data-theme] = observatory (default) | atelier | terminal; [data-mode] = dark (default) | light;
+   [data-density] = comfortable (default) | compact. */
 
-/* Fonts ship with the design so text measures the same on every OS (latin subset only). The woff2 files in
-   fonts/ are copied from the @fontsource-variable/inter and @fontsource-variable/jetbrains-mono npm
-   packages (OFL-1.1) by web/scripts/gen-tokens.mjs (npm run gen:tokens); the app build embeds the same files. */
+/* Fonts ship with the design so text measures the same on every OS (latin subset only; Arabic falls back to the
+   system faces of --font-arabic). The woff2 files in fonts/ are copied from the @fontsource-variable/inter and
+   @fontsource-variable/jetbrains-mono npm packages (OFL-1.1) by scripts/gen-tokens.ts (npm run gen:tokens); the
+   app build embeds the same files. */
 @font-face {
   font-family: "Inter Variable"; font-style: normal; font-display: swap; font-weight: 100 900;
   src: url(fonts/inter-latin-wght-normal.woff2) format("woff2-variations");
@@ -16,180 +17,6 @@
   font-family: "JetBrains Mono Variable"; font-style: normal; font-display: swap; font-weight: 100 800;
   src: url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2-variations");
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
-:root {
-  /* ---------- Type ---------- */
-  --font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", "Noto Sans", sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-  --font-display: "Avenir Next", "Segoe UI Variable Display", "Helvetica Neue", system-ui, sans-serif;
-  /* 1.25 scale from 14px body */
-  --fs-0: 11px;    /* axis ticks, captions */
-  --fs-1: 12px;    /* caps labels, meta */
-  --fs-2: 14px;    /* body, rows */
-  --fs-3: 17.5px;  /* panel titles */
-  --fs-4: 22px;    /* drawer title */
-  --fs-5: 27.5px;  /* page title, stat values */
-  --fs-6: 34px;    /* gauge value on dashboards */
-  --lh-tight: 1.15; --lh-snug: 1.35; --lh-body: 1.55;
-  --fw-read: 400; --fw-emph: 520; --fw-announce: 620;
-  --track-caps: 0.08em; --track-display: -0.015em; --track-ui: 0.01em;
-  --measure: 68ch;
-
-  /* ---------- Space (4px base, uneven steps for rhythm) ---------- */
-  --sp-1: 2px; --sp-2: 4px; --sp-3: 6px; --sp-4: 8px; --sp-5: 12px; --sp-6: 16px;
-  --sp-7: 20px; --sp-8: 24px; --sp-9: 32px; --sp-10: 40px; --sp-11: 56px;
-
-  /* ---------- Radius (concentric: outer = inner + padding) ---------- */
-  --r-xs: 3px; --r-sm: 5px; --r-md: 7px; --r-lg: 11px; --r-xl: 15px; --r-pill: 999px;
-
-  /* ---------- Motion ---------- */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --dur-fast: 150ms; --dur-base: 200ms; --dur-drawer: 260ms;
-
-  /* ---------- Shell geometry ---------- */
-  --top-h: 52px; --rail-w: 236px; --drawer-w: 368px;
-}
-
-/* ================= THEMES ================= */
-/* Observatory: cool cyan instrument. Default. */
-[data-theme="observatory"], :root:not([data-theme]) {
-  --bg: oklch(0.170 0.012 232);  --surface: oklch(0.205 0.013 232); --surface-2: oklch(0.250 0.014 232); --surface-sunk: oklch(0.150 0.011 232);
-  --border: oklch(0.300 0.013 232); --border-strong: oklch(0.505 0.015 232);
-  --fg: oklch(0.945 0.008 220); --fg-2: oklch(0.790 0.012 225); --fg-3: oklch(0.680 0.013 228);
-  --accent: oklch(0.815 0.125 205); --accent-text: oklch(0.845 0.115 205); --accent-fg: oklch(0.185 0.030 215);
-  --accent-soft: oklch(0.815 0.125 205 / 0.14); --focus: oklch(0.845 0.115 205);
-  --success: oklch(0.790 0.150 155); --warn: oklch(0.830 0.140 82); --danger: oklch(0.720 0.170 25); --info: oklch(0.760 0.120 252);
-  --success-soft: oklch(0.790 0.150 155 / 0.14); --warn-soft: oklch(0.830 0.140 82 / 0.14); --danger-soft: oklch(0.720 0.170 25 / 0.15); --info-soft: oklch(0.760 0.120 252 / 0.15);
-  --cat-1: oklch(0.815 0.125 205); --cat-2: oklch(0.780 0.140 62); --cat-3: oklch(0.680 0.150 305); --cat-4: oklch(0.880 0.130 128); --cat-5: oklch(0.640 0.110 252);
-  --shadow-1: 0 1px 2px oklch(0.08 0.01 232 / 0.5);
-  --shadow-3: 0 18px 48px oklch(0.06 0.01 232 / 0.6), 0 2px 6px oklch(0.06 0.01 232 / 0.5);
-  --scrim: oklch(0.10 0.01 232 / 0.6);
-  /* Status vocabulary beyond the tones (ticket 08): stale, unknown and partial, each with text, tint and border. */
-  --stale-fg: oklch(0.83 0.11 82); --stale-bg: oklch(0.29 0.045 82); --stale-border: oklch(0.6 0.1 82);
-  --unknown-fg: oklch(0.8 0.025 285); --unknown-bg: oklch(0.27 0.02 285); --unknown-border: oklch(0.6 0.04 285);
-  --partial-fg: oklch(0.82 0.1 190); --partial-bg: oklch(0.275 0.045 190); --partial-border: oklch(0.6 0.1 190);
-  /* Interaction and viewer roles. */
-  --focus-ring: oklch(0.845 0.115 205); --selection: oklch(0.42 0.09 205); --overlay-scrim: oklch(0.1 0.01 232 / 0.62);
-  --diff-add: oklch(0.79 0.15 155 / 0.18); --diff-remove: oklch(0.72 0.17 25 / 0.2); --diff-context: oklch(0.8 0.02 232 / 0.07); --log-stderr: oklch(0.78 0.13 25);
-  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
-  --syntax-keyword: oklch(0.760 0.120 252); --syntax-string: oklch(0.790 0.150 155); --syntax-number: oklch(0.830 0.140 82); --syntax-name: oklch(0.845 0.115 205); --syntax-comment: oklch(0.680 0.013 228);
-}
-[data-theme="observatory"][data-mode="light"] {
-  --bg: oklch(0.972 0.005 220); --surface: oklch(0.992 0.003 220); --surface-2: oklch(0.950 0.007 220); --surface-sunk: oklch(0.940 0.008 220);
-  --border: oklch(0.900 0.009 222); --border-strong: oklch(0.620 0.012 225);
-  --fg: oklch(0.225 0.018 232); --fg-2: oklch(0.420 0.018 232); --fg-3: oklch(0.505 0.016 232);
-  --accent: oklch(0.540 0.105 212); --accent-text: oklch(0.495 0.100 214); --accent-fg: oklch(0.985 0.005 210);
-  --accent-soft: oklch(0.540 0.105 212 / 0.12); --focus: oklch(0.500 0.110 214);
-  --success: oklch(0.470 0.130 155); --warn: oklch(0.485 0.120 70); --danger: oklch(0.505 0.190 27); --info: oklch(0.500 0.140 256);
-  --success-soft: oklch(0.470 0.130 155 / 0.12); --warn-soft: oklch(0.485 0.120 70 / 0.14); --danger-soft: oklch(0.505 0.190 27 / 0.11); --info-soft: oklch(0.500 0.140 256 / 0.11);
-  --cat-1: oklch(0.560 0.105 212); --cat-2: oklch(0.640 0.150 55); --cat-3: oklch(0.480 0.160 305); --cat-4: oklch(0.640 0.150 132); --cat-5: oklch(0.400 0.100 256);
-  --shadow-1: 0 1px 2px oklch(0.30 0.02 232 / 0.10);
-  --shadow-3: 0 18px 48px oklch(0.30 0.02 232 / 0.18), 0 2px 6px oklch(0.30 0.02 232 / 0.10);
-  --scrim: oklch(0.25 0.02 232 / 0.35);
-  /* Status vocabulary beyond the tones (ticket 08): stale, unknown and partial, each with text, tint and border. */
-  --stale-fg: oklch(0.42 0.1 70); --stale-bg: oklch(0.94 0.04 85); --stale-border: oklch(0.56 0.11 75);
-  --unknown-fg: oklch(0.44 0.03 285); --unknown-bg: oklch(0.94 0.012 285); --unknown-border: oklch(0.56 0.04 285);
-  --partial-fg: oklch(0.42 0.09 200); --partial-bg: oklch(0.94 0.03 195); --partial-border: oklch(0.55 0.1 200);
-  /* Interaction and viewer roles. */
-  --focus-ring: oklch(0.500 0.110 214); --selection: oklch(0.88 0.06 205); --overlay-scrim: oklch(0.25 0.02 232 / 0.38);
-  --diff-add: oklch(0.49 0.13 155 / 0.14); --diff-remove: oklch(0.53 0.19 27 / 0.13); --diff-context: oklch(0.4 0.02 232 / 0.07); --log-stderr: oklch(0.45 0.17 27);
-  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
-  --syntax-keyword: oklch(0.450 0.140 256); --syntax-string: oklch(0.420 0.130 155); --syntax-number: oklch(0.435 0.120 70); --syntax-name: oklch(0.445 0.100 214); --syntax-comment: oklch(0.435 0.016 232);
-}
-
-/* Atelier: warm clay and amber, serif display. */
-[data-theme="atelier"] {
-  --font-display: "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, serif;
-  --bg: oklch(0.180 0.010 55); --surface: oklch(0.215 0.011 55); --surface-2: oklch(0.260 0.012 55); --surface-sunk: oklch(0.160 0.009 55);
-  --border: oklch(0.310 0.012 55); --border-strong: oklch(0.510 0.014 55);
-  --fg: oklch(0.945 0.010 75); --fg-2: oklch(0.790 0.014 70); --fg-3: oklch(0.680 0.015 65);
-  --accent: oklch(0.760 0.125 48); --accent-text: oklch(0.800 0.115 52); --accent-fg: oklch(0.200 0.030 45);
-  --accent-soft: oklch(0.760 0.125 48 / 0.15); --focus: oklch(0.800 0.115 52);
-  --success: oklch(0.780 0.130 150); --warn: oklch(0.840 0.140 88); --danger: oklch(0.730 0.170 25); --info: oklch(0.760 0.100 245);
-  --success-soft: oklch(0.780 0.130 150 / 0.14); --warn-soft: oklch(0.840 0.140 88 / 0.14); --danger-soft: oklch(0.730 0.170 25 / 0.15); --info-soft: oklch(0.760 0.100 245 / 0.15);
-  --cat-1: oklch(0.760 0.125 48); --cat-2: oklch(0.720 0.090 190); --cat-3: oklch(0.860 0.130 90); --cat-4: oklch(0.620 0.120 340); --cat-5: oklch(0.560 0.060 140);
-  --shadow-1: 0 1px 2px oklch(0.08 0.01 55 / 0.5);
-  --shadow-3: 0 18px 48px oklch(0.06 0.01 55 / 0.6), 0 2px 6px oklch(0.06 0.01 55 / 0.5);
-  --scrim: oklch(0.10 0.01 55 / 0.6);
-  /* Status vocabulary beyond the tones (ticket 08): stale, unknown and partial, each with text, tint and border. */
-  --stale-fg: oklch(0.83 0.11 82); --stale-bg: oklch(0.29 0.045 82); --stale-border: oklch(0.6 0.1 82);
-  --unknown-fg: oklch(0.8 0.025 285); --unknown-bg: oklch(0.27 0.02 285); --unknown-border: oklch(0.6 0.04 285);
-  --partial-fg: oklch(0.82 0.1 190); --partial-bg: oklch(0.275 0.045 190); --partial-border: oklch(0.6 0.1 190);
-  /* Interaction and viewer roles. */
-  --focus-ring: oklch(0.800 0.115 52); --selection: oklch(0.42 0.09 48); --overlay-scrim: oklch(0.1 0.01 55 / 0.62);
-  --diff-add: oklch(0.79 0.15 155 / 0.18); --diff-remove: oklch(0.72 0.17 25 / 0.2); --diff-context: oklch(0.8 0.02 55 / 0.07); --log-stderr: oklch(0.78 0.13 25);
-  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
-  --syntax-keyword: oklch(0.760 0.100 245); --syntax-string: oklch(0.780 0.130 150); --syntax-number: oklch(0.840 0.140 88); --syntax-name: oklch(0.800 0.115 52); --syntax-comment: oklch(0.680 0.015 65);
-}
-[data-theme="atelier"][data-mode="light"] {
-  --bg: oklch(0.970 0.006 75); --surface: oklch(0.990 0.004 75); --surface-2: oklch(0.945 0.009 72); --surface-sunk: oklch(0.935 0.010 70);
-  --border: oklch(0.895 0.012 68); --border-strong: oklch(0.620 0.015 62);
-  --fg: oklch(0.235 0.018 50); --fg-2: oklch(0.430 0.020 52); --fg-3: oklch(0.505 0.020 55);
-  --accent: oklch(0.560 0.140 42); --accent-text: oklch(0.510 0.135 40); --accent-fg: oklch(0.985 0.006 70);
-  --accent-soft: oklch(0.560 0.140 42 / 0.12); --focus: oklch(0.510 0.135 40);
-  --success: oklch(0.470 0.120 150); --warn: oklch(0.480 0.120 72); --danger: oklch(0.500 0.180 27); --info: oklch(0.490 0.120 250);
-  --success-soft: oklch(0.470 0.120 150 / 0.12); --warn-soft: oklch(0.480 0.120 72 / 0.14); --danger-soft: oklch(0.500 0.180 27 / 0.11); --info-soft: oklch(0.490 0.120 250 / 0.11);
-  --cat-1: oklch(0.560 0.140 42); --cat-2: oklch(0.520 0.080 195); --cat-3: oklch(0.650 0.140 85); --cat-4: oklch(0.460 0.130 340); --cat-5: oklch(0.380 0.060 140);
-  --shadow-1: 0 1px 2px oklch(0.30 0.03 55 / 0.10);
-  --shadow-3: 0 18px 48px oklch(0.30 0.03 55 / 0.18), 0 2px 6px oklch(0.30 0.03 55 / 0.10);
-  --scrim: oklch(0.25 0.02 55 / 0.35);
-  /* Status vocabulary beyond the tones (ticket 08): stale, unknown and partial, each with text, tint and border. */
-  --stale-fg: oklch(0.42 0.1 70); --stale-bg: oklch(0.94 0.04 85); --stale-border: oklch(0.56 0.11 75);
-  --unknown-fg: oklch(0.44 0.03 285); --unknown-bg: oklch(0.94 0.012 285); --unknown-border: oklch(0.56 0.04 285);
-  --partial-fg: oklch(0.42 0.09 200); --partial-bg: oklch(0.94 0.03 195); --partial-border: oklch(0.55 0.1 200);
-  /* Interaction and viewer roles. */
-  --focus-ring: oklch(0.510 0.135 40); --selection: oklch(0.88 0.06 48); --overlay-scrim: oklch(0.25 0.02 55 / 0.38);
-  --diff-add: oklch(0.49 0.13 155 / 0.14); --diff-remove: oklch(0.53 0.19 27 / 0.13); --diff-context: oklch(0.4 0.02 55 / 0.07); --log-stderr: oklch(0.45 0.17 27);
-  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
-  --syntax-keyword: oklch(0.440 0.120 250); --syntax-string: oklch(0.420 0.120 150); --syntax-number: oklch(0.430 0.120 72); --syntax-name: oklch(0.460 0.135 40); --syntax-comment: oklch(0.435 0.020 55);
-}
-
-/* Terminal: high-contrast phosphor, mono display. */
-[data-theme="terminal"] {
-  --font-display: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-  --bg: oklch(0.140 0.010 150); --surface: oklch(0.170 0.012 150); --surface-2: oklch(0.220 0.016 150); --surface-sunk: oklch(0.120 0.009 150);
-  --border: oklch(0.320 0.030 150); --border-strong: oklch(0.485 0.050 150);
-  --fg: oklch(0.950 0.035 145); --fg-2: oklch(0.840 0.060 145); --fg-3: oklch(0.730 0.060 148);
-  --accent: oklch(0.880 0.190 138); --accent-text: oklch(0.900 0.180 138); --accent-fg: oklch(0.160 0.030 150);
-  --accent-soft: oklch(0.880 0.190 138 / 0.14); --focus: oklch(0.900 0.180 138);
-  --success: oklch(0.820 0.150 170); --warn: oklch(0.860 0.150 85); --danger: oklch(0.730 0.190 25); --info: oklch(0.790 0.120 225);
-  --success-soft: oklch(0.820 0.150 170 / 0.14); --warn-soft: oklch(0.860 0.150 85 / 0.14); --danger-soft: oklch(0.730 0.190 25 / 0.16); --info-soft: oklch(0.790 0.120 225 / 0.15);
-  --cat-1: oklch(0.880 0.190 138); --cat-2: oklch(0.840 0.150 80); --cat-3: oklch(0.790 0.120 220); --cat-4: oklch(0.700 0.180 340); --cat-5: oklch(0.600 0.080 150);
-  --shadow-1: 0 1px 2px oklch(0.05 0.01 150 / 0.6);
-  --shadow-3: 0 18px 48px oklch(0.04 0.01 150 / 0.7), 0 0 0 1px oklch(0.48 0.05 150);
-  --scrim: oklch(0.08 0.01 150 / 0.7);
-  /* Status vocabulary beyond the tones (ticket 08): stale, unknown and partial, each with text, tint and border. */
-  --stale-fg: oklch(0.83 0.11 82); --stale-bg: oklch(0.29 0.045 82); --stale-border: oklch(0.6 0.1 82);
-  --unknown-fg: oklch(0.8 0.025 285); --unknown-bg: oklch(0.27 0.02 285); --unknown-border: oklch(0.6 0.04 285);
-  --partial-fg: oklch(0.82 0.1 190); --partial-bg: oklch(0.275 0.045 190); --partial-border: oklch(0.6 0.1 190);
-  /* Interaction and viewer roles. */
-  --focus-ring: oklch(0.900 0.180 138); --selection: oklch(0.42 0.09 138); --overlay-scrim: oklch(0.1 0.01 150 / 0.62);
-  --diff-add: oklch(0.79 0.15 155 / 0.18); --diff-remove: oklch(0.72 0.17 25 / 0.2); --diff-context: oklch(0.8 0.02 150 / 0.07); --log-stderr: oklch(0.78 0.13 25);
-  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
-  --syntax-keyword: oklch(0.790 0.120 225); --syntax-string: oklch(0.820 0.150 170); --syntax-number: oklch(0.860 0.150 85); --syntax-name: oklch(0.900 0.180 138); --syntax-comment: oklch(0.730 0.060 148);
-}
-[data-theme="terminal"][data-mode="light"] {
-  --bg: oklch(0.975 0.010 140); --surface: oklch(0.993 0.005 140); --surface-2: oklch(0.945 0.016 140); --surface-sunk: oklch(0.935 0.018 140);
-  --border: oklch(0.890 0.030 145); --border-strong: oklch(0.615 0.050 148);
-  --fg: oklch(0.180 0.030 150); --fg-2: oklch(0.360 0.040 150); --fg-3: oklch(0.450 0.040 150);
-  --accent: oklch(0.470 0.140 145); --accent-text: oklch(0.440 0.130 145); --accent-fg: oklch(0.985 0.010 140);
-  --accent-soft: oklch(0.470 0.140 145 / 0.12); --focus: oklch(0.440 0.130 145);
-  --success: oklch(0.460 0.110 170); --warn: oklch(0.480 0.120 70); --danger: oklch(0.500 0.200 27); --info: oklch(0.470 0.130 250);
-  --success-soft: oklch(0.460 0.110 170 / 0.12); --warn-soft: oklch(0.480 0.120 70 / 0.14); --danger-soft: oklch(0.500 0.200 27 / 0.11); --info-soft: oklch(0.470 0.130 250 / 0.11);
-  --cat-1: oklch(0.470 0.140 145); --cat-2: oklch(0.620 0.140 70); --cat-3: oklch(0.450 0.130 245); --cat-4: oklch(0.560 0.190 340); --cat-5: oklch(0.300 0.050 150);
-  --shadow-1: 0 1px 2px oklch(0.25 0.03 150 / 0.12);
-  --shadow-3: 0 18px 48px oklch(0.25 0.03 150 / 0.2), 0 0 0 1px oklch(0.65 0.05 148);
-  --scrim: oklch(0.25 0.03 150 / 0.35);
-  /* Status vocabulary beyond the tones (ticket 08): stale, unknown and partial, each with text, tint and border. */
-  --stale-fg: oklch(0.42 0.1 70); --stale-bg: oklch(0.94 0.04 85); --stale-border: oklch(0.56 0.11 75);
-  --unknown-fg: oklch(0.44 0.03 285); --unknown-bg: oklch(0.94 0.012 285); --unknown-border: oklch(0.56 0.04 285);
-  --partial-fg: oklch(0.42 0.09 200); --partial-bg: oklch(0.94 0.03 195); --partial-border: oklch(0.55 0.1 200);
-  /* Interaction and viewer roles. */
-  --focus-ring: oklch(0.440 0.130 145); --selection: oklch(0.88 0.06 138); --overlay-scrim: oklch(0.25 0.02 150 / 0.38);
-  --diff-add: oklch(0.49 0.13 155 / 0.14); --diff-remove: oklch(0.53 0.19 27 / 0.13); --diff-context: oklch(0.4 0.02 150 / 0.07); --log-stderr: oklch(0.45 0.17 27);
-  /* Syntax roles for code in the viewers (ticket 21): the status hues, kept apart so the diff tints can be met. */
-  --syntax-keyword: oklch(0.420 0.130 250); --syntax-string: oklch(0.410 0.110 170); --syntax-number: oklch(0.430 0.120 70); --syntax-name: oklch(0.390 0.130 145); --syntax-comment: oklch(0.380 0.040 150);
 }
 
 /* ================= BASE ================= */
@@ -501,7 +328,6 @@ dialog.pal::backdrop { background: var(--scrim); }
 @media (prefers-reduced-motion: reduce) {
   /* Motion tokens resolve to zero, so a component that reads --dur-* does not animate; the rule below also
      stops any transition or animation that sets its own duration. React Native reads AccessibilityInfo. */
-  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-drawer: 0ms; }
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
 }
 
@@ -510,138 +336,8 @@ dialog.pal::backdrop { background: var(--scrim); }
    box-shadow is dropped by the UA in this mode, so controls that draw their edge with an inset shadow get a
    real border and every focused element a real outline. !important wins over component layers. */
 @media (forced-colors: active) {
-  :root {
-    --focus: Highlight; --focus-ring: Highlight; --border: CanvasText; --border-strong: CanvasText;
-    --accent: Highlight; --accent-text: LinkText; --accent-fg: HighlightText; --selection: Highlight;
-    --success: CanvasText; --warn: CanvasText; --danger: CanvasText; --info: CanvasText;
-    --stale-fg: CanvasText; --unknown-fg: GrayText; --partial-fg: CanvasText;
-    --stale-border: CanvasText; --unknown-border: GrayText; --partial-border: CanvasText;
-    --log-stderr: CanvasText;
-    --syntax-keyword: CanvasText; --syntax-string: CanvasText; --syntax-number: CanvasText; --syntax-name: CanvasText; --syntax-comment: GrayText;
-  }
   :focus-visible, [data-focus-visible="true"] { outline: 2px solid Highlight !important; }
   button, input, select, textarea, [role="dialog"], [role="alertdialog"], [role="grid"], [role="tooltip"] { border: 1px solid CanvasText !important; }
   [data-tone] { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; }
   [data-tone="unknown"] { color: GrayText; border-style: dashed; }
 }
-
-/* @contrast
-   # The pair list the contrast gate (src/contrast.test.ts) checks in all six theme and mode combinations.
-   # One pair per line: <kind> <foreground role> <background role> [over <backdrop role>]
-   # kind: text (4.5:1), large (3:1) or non-text (3:1: borders, focus ring, chart series, status marks).
-   # A translucent role is composited over its backdrop (default: surface) before measuring.
-
-   # body, secondary and tertiary text on every surface
-   text fg bg
-   text fg surface
-   text fg surface-2
-   text fg-2 bg
-   text fg-2 surface
-   text fg-2 surface-2
-   text fg-3 bg
-   text fg-3 surface
-   text fg-3 surface-2
-   # accent text, the accent button and its hover
-   text accent-text bg
-   text accent-text surface
-   text accent-text accent-soft
-   text accent-fg accent
-   text accent-fg accent-text
-   # status words as text
-   text success surface
-   text warn surface
-   text danger surface
-   text info surface
-   text success bg
-   text warn bg
-   text danger bg
-   text info bg
-   text success success-soft
-   text warn warn-soft
-   text danger danger-soft
-   text info info-soft
-   # the status colors as button text: the default button face (surface-2) and its hover face (border)
-   text success surface-2
-   text warn surface-2
-   text danger surface-2
-   text info surface-2
-   text success border
-   text warn border
-   text danger border
-   text info border
-   text success success-soft over bg
-   text warn warn-soft over bg
-   text danger danger-soft over bg
-   text info info-soft over bg
-   text success success-soft over surface-2
-   text warn warn-soft over surface-2
-   text danger danger-soft over surface-2
-   text info info-soft over surface-2
-   # the stale, unknown and partial vocabulary
-   text stale-fg stale-bg
-   text unknown-fg unknown-bg
-   text partial-fg partial-bg
-   text stale-fg surface
-   text unknown-fg surface
-   text partial-fg surface
-   # viewers: selection, diff rows and log lines
-   text fg selection
-   text fg diff-add over surface-sunk
-   text fg diff-remove over surface-sunk
-   text fg diff-context over surface-sunk
-   text log-stderr surface-sunk
-   text syntax-keyword surface-sunk
-   text syntax-keyword diff-add over surface-sunk
-   text syntax-keyword diff-remove over surface-sunk
-   text syntax-keyword diff-context over surface-sunk
-   text syntax-string surface-sunk
-   text syntax-string diff-add over surface-sunk
-   text syntax-string diff-remove over surface-sunk
-   text syntax-string diff-context over surface-sunk
-   text syntax-number surface-sunk
-   text syntax-number diff-add over surface-sunk
-   text syntax-number diff-remove over surface-sunk
-   text syntax-number diff-context over surface-sunk
-   text syntax-name surface-sunk
-   text syntax-name diff-add over surface-sunk
-   text syntax-name diff-remove over surface-sunk
-   text syntax-name diff-context over surface-sunk
-   text syntax-comment surface-sunk
-   text syntax-comment diff-add over surface-sunk
-   text syntax-comment diff-remove over surface-sunk
-   text syntax-comment diff-context over surface-sunk
-   text log-stderr surface
-   # log text on the sunk surface of the log viewer: body, line numbers, the dim style and the four status hues
-   text fg surface-sunk
-   text fg-2 surface-sunk
-   text fg-3 surface-sunk
-   text success surface-sunk
-   text warn surface-sunk
-   text danger surface-sunk
-   text info surface-sunk
-   # control edges, focus and status marks against the surfaces they sit on
-   non-text border-strong surface
-   non-text border-strong bg
-   non-text border-strong surface-sunk
-   non-text focus bg
-   non-text focus surface
-   non-text focus surface-2
-   non-text focus-ring bg
-   non-text focus-ring surface
-   non-text focus-ring surface-2
-   non-text success surface
-   non-text warn surface
-   non-text danger surface
-   non-text info surface
-   non-text accent surface
-   non-text stale-border surface
-   non-text unknown-border surface
-   non-text partial-border surface
-   # chart series against the surface
-   non-text cat-1 surface
-   non-text cat-2 surface
-   non-text cat-3 surface
-   non-text cat-4 surface
-   non-text cat-5 surface
-*/
-

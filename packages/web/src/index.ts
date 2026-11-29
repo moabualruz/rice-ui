@@ -146,6 +146,8 @@ export {
   RatioBar,
   StatusMatrix,
 } from './status';
+export type { BrandThemes, ThemeRootProps } from './theme/ThemeRoot';
+export { ThemeRoot } from './theme/ThemeRoot';
 export type { AvatarProps } from './ui/Avatar';
 export { Avatar } from './ui/Avatar';
 export type { Level, LevelWords, Series, Thresholds } from './ui/charts';
