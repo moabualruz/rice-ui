@@ -1,0 +1,87 @@
+{
+  "name": "Markdown",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Markdown"
+  ],
+  "summary": "GitHub-flavored Markdown rendered as elements on the tokens: headings offset below the page title, lists, task boxes, tables, code, quotes; raw HTML shown as text and only safe link and image URLs kept.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet; a native screen shows plain text, and the URL rule is core safeUrl."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "marked",
+      "version": "18.1.2",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "region when label is set, otherwise none; the content keeps its own roles (heading, list, table with column headers, link, img, checkbox)",
+    "name": "Optional: label names the region; links, images and headings are named by their Markdown text.",
+    "keyboard": [
+      "Tab reaches each link; task checkboxes are read-only and disabled"
+    ],
+    "evidence": [
+      "packages/web/src/viewers/Markdown.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/viewers/Markdown.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/viewers/Markdown.test.tsx"
+  ],
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/ui/markdown.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design"
+    ],
+    "note": "The typography follows the copied console. The copied file renders HTML through marked and DOMPurify; the kit renders the marked tokens as elements, with no HTML string and no math rendering."
+  },
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "Rendered content is not interactive apart from its links."
+    },
+    "loading": {
+      "na": "The text is given; a loading view is the Skeleton component."
+    },
+    "empty": "Empty",
+    "error": "UnsafeContent",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}
