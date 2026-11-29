@@ -1521,7 +1521,7 @@
       ],
       "accessibility": {
         "role": "img",
-        "name": "Required: accessibilityLabel.",
+        "name": "Required: label (the deprecated values input: accessibilityLabel).",
         "keyboard": [],
         "evidence": [
           "packages/native/src/LineChart.test.tsx",

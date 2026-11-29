@@ -33,7 +33,7 @@ export type LineChartSeriesProps = {
 
 /**
  * @deprecated The single-series input of the first native LineChart: pass `label`, `labels` and one `series` instead. Both
- * renderers draw it as the shared chart with one series named by `words.value` ("Value"), the label as its name and no
+ * renderers draw it as the shared chart with one series named "Value" (`value`) over "Step" (`step`), the label as its name and no
  * summary, so the image element is still named by the takeaway alone.
  */
 export type LineChartValuesProps = {
@@ -60,8 +60,8 @@ export function lineChartSeriesProps(props: LineChartProps): LineChartSeriesProp
     label: accessibilityLabel,
     labels: values.map((_, i) => labels?.[i] ?? String(i + 1)),
     series: [{ name: defaultChartLabels.value, values }],
-    yTitle: '',
-    xTitle: '',
+    yTitle: defaultChartLabels.value,
+    xTitle: defaultChartLabels.step,
     summary: '',
     width,
     height,

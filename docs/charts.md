@@ -39,7 +39,8 @@ required on `LineChart` and `BarChart`, and `xTitle` on `Histogram`, on both pla
   but not drawn, and the same image element, summary and table as the other modes.
 - The native `LineChart` input of ticket 11 (`accessibilityLabel`, `values`, optional positional `labels`) is deprecated and
   accepted by both renderers. `lineChartSeriesProps` normalizes it at the renderer boundary to the shared chart with one series
-  named `words.value` ("Value"), the label as its name and an empty summary, so the image element is still named by the
+  named "Value" over the x title "Step" (`value` and `step` in `defaultChartLabels`), the label as its name and an empty
+  summary, so the image element is still named by the
   takeaway alone; a missing x step name is its 1-based position. It now draws the framed chart (table toggle and legend), not
   the bare drawing. Move to `label`, `labels`, `series`, `yTitle` and `xTitle`.
 

@@ -86,6 +86,7 @@ describe('LineChart with the deprecated values input', () => {
     // A missing x step name is its 1-based position.
     expect(screen.getByLabelText('Tue: Value 7')).toBeOnTheScreen();
     expect(screen.getByLabelText('3: Value 3')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Step, Value')).toBeOnTheScreen();
   });
 });
 

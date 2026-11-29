@@ -34,12 +34,13 @@ test('the deprecated values input draws the shared chart: one "Value" series, na
   const user = userEvent.setup();
   const { container } = render(<LineChart accessibilityLabel="Build time fell from 9 to 3 minutes" values={[9, 7, 3]} labels={['Mon']} width={300} />);
   const figure = screen.getByRole('figure', { name: 'Build time fell from 9 to 3 minutes' });
-  expect(within(figure).getByRole('group', { name: 'Build time fell from 9 to 3 minutes' })).toBeInTheDocument();
+  expect(within(figure).getByRole('group', { name: 'Build time fell from 9 to 3 minutes, Value by Step' })).toBeInTheDocument();
   expect(container.querySelector('figcaption p')).toBeNull();
   expect([...container.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Value']);
   await user.click(screen.getByRole('button', { name: 'View as table' }));
   expect(screen.getByRole('row', { name: 'Mon 9' })).toBeInTheDocument();
   expect(screen.getByRole('row', { name: '3 3' })).toBeInTheDocument();
+  expect(await a11yViolations()).toEqual([]);
 });
 
 test('a product summary replaces the generated one', () => {

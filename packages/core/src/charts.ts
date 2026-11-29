@@ -95,8 +95,10 @@ export type ChartLabels = {
   total: string;
   histogramBin: (from: string, to: string) => string;
   band: (name: string, from: string, to: string) => string;
-  /** The series name of a chart given as bare values (the deprecated single-series LineChart). */
+  /** The series name and y axis title of a chart given as bare values (the deprecated single-series LineChart). */
   value: string;
+  /** The x axis title and first table column of a chart given as bare values. */
+  step: string;
 };
 
 export const defaultChartLabels: ChartLabels = {
@@ -112,6 +114,7 @@ export const defaultChartLabels: ChartLabels = {
   histogramBin: (from, to) => `${from} to ${to}`,
   band: (name, from, to) => `${name}: ${from} to ${to}`,
   value: 'Value',
+  step: 'Step',
 };
 
 export type SummaryInput = {

@@ -65,7 +65,7 @@ export function LineChart(props: LineChartProps) {
   return (
     <ChartFrame label={label} summary={text} table={table} legend={legend} idPrefix={id} words={words}>
       {/* biome-ignore lint/a11y/useSemanticElements: an svg cannot be a fieldset; the group names the plot and holds the focusable points */}
-      <svg viewBox={`0 0 ${CW} ${CH}`} role="group" aria-label={yTitle || xTitle ? `${label}, ${yTitle} by ${xTitle}` : label} {...stylex.props(ax.svg)}>
+      <svg viewBox={`0 0 ${CW} ${CH}`} role="group" aria-label={`${label}, ${yTitle} by ${xTitle}`} {...stylex.props(ax.svg)}>
         <Patterns id={id} colors={colors} />
         {n === 0 ? null : <BandsLayer bands={bands} y={y} plotTop={M.t} x0={M.l} x1={CW - M.r} />}
         {[0, 0.25, 0.5, 0.75, 1].map((f) => (
