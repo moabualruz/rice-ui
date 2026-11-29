@@ -1,0 +1,84 @@
+appId: com.moabualruz.riceuiplayground
+# The authoring editors flow. The app must be a build with EXPO_PUBLIC_RICE_SCREEN=editors (the catalog over
+# WorkflowAuthoring and DecisionAuthoring from @moabualruz/rice-ui-editors/native). It reads each editor on the synthetic
+# models, switches to the read-only, compact and empty cases, and reads the Arabic case (catalog words, English fallback).
+# Same flow on iOS and Android. The editors are taller than the screen under the pickers, so each assertion scrolls to its
+# text and the page goes back to the top before the next tap.
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Rice UI native editors"
+
+# WorkflowAuthoring
+- tapOn: "^WorkflowAuthoring$"
+- assertVisible: "Component: WorkflowAuthoring"
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "recovery.missed-flight"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Undo semantic edit"
+    direction: DOWN
+- takeScreenshot: editors-workflow-default
+- scrollUntilVisible:
+    element: "case readOnly"
+    direction: UP
+- tapOn: "case readOnly"
+- scrollUntilVisible:
+    element: "Save draft"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "case empty"
+    direction: UP
+- tapOn: "case empty"
+- scrollUntilVisible:
+    element: "The authorized workflow draft is unavailable."
+    direction: DOWN
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "حفظ المسودة"
+    direction: DOWN
+- assertVisible: "Redo semantic edit"
+- takeScreenshot: editors-workflow-arabic
+
+# DecisionAuthoring
+- scrollUntilVisible:
+    element: "Rice UI native editors"
+    direction: UP
+- tapOn: "^DecisionAuthoring$"
+- assertVisible: "Component: DecisionAuthoring"
+- scrollUntilVisible:
+    element: "Decision authoring"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Undo edit"
+    direction: DOWN
+- takeScreenshot: editors-decision-default
+- scrollUntilVisible:
+    element: "case compact"
+    direction: UP
+- tapOn: "case compact"
+- scrollUntilVisible:
+    element: "Save draft"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "case empty"
+    direction: UP
+- tapOn: "case empty"
+- scrollUntilVisible:
+    element: "Current authorized decision content is unavailable."
+    direction: DOWN
+- scrollUntilVisible:
+    element: "case arabic"
+    direction: UP
+- tapOn: "case arabic"
+- scrollUntilVisible:
+    element: "تأليف القرارات"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Redo edit"
+    direction: DOWN
+- takeScreenshot: editors-decision-arabic

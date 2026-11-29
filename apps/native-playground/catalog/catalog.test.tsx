@@ -42,6 +42,7 @@ test('every native component of the manifest has catalog cases with renderers an
     'ConfirmDialog',
     'CountText',
     'DataTable',
+    'DecisionAuthoring',
     'Dialog',
     'Diff',
     'DownloadAction',
@@ -84,6 +85,7 @@ test('every native component of the manifest has catalog cases with renderers an
     'Tooltip',
     'VirtualList',
     'Wizard',
+    'WorkflowAuthoring',
   ]);
 });
 

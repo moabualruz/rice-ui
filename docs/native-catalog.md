@@ -78,6 +78,13 @@ matching the generated Maestro contract even when renderer declaration order dif
 scrolls to picker, component, case and expected content individually, including nested ConfigForm
 field-before-pending-change order; it retains every expected visibility assertion.
 
+The authoring editors (`WorkflowAuthoring` and `DecisionAuthoring` from `@moabualruz/rice-ui-editors/native`) have
+their own screen, `EXPO_PUBLIC_RICE_SCREEN=editors` (`catalog/editors.tsx`, listed under `editors` in
+`catalog/screens.json`), and the hand-written flow `.maestro/editors.yaml`. The cases run the editors on the synthetic
+models of the editors tests with no host ports (default, read-only or compact, empty, Arabic). The jest catalog test
+renders every case in the six theme and mode pairs; an iOS and Android Metro export of that screen bundles. No device
+run of `editors.yaml` is recorded yet.
+
 The opt-in native VoiceOver traversal records the service's typed `NoSpeech` event and advances
 within its existing 240 movement attempts. An empty speech event satisfies no target; every complete
 native name and per-case service disable remain required. Other service errors still stop the case.

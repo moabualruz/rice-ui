@@ -375,5 +375,17 @@
       "expect": ["الصفحة التالية", "الصفحة السابقة"],
       "labels": ["التنقل بين الصفحات"]
     }
+  },
+  "WorkflowAuthoring": {
+    "default": { "expect": ["recovery.missed-flight", "Undo semantic edit", "Canvas"] },
+    "readOnly": { "expect": ["recovery.missed-flight", "Save draft"] },
+    "empty": { "expect": ["The authorized workflow draft is unavailable."] },
+    "arabic": { "expect": ["حفظ المسودة", "Redo semantic edit"] }
+  },
+  "DecisionAuthoring": {
+    "default": { "expect": ["Decision authoring", "Decisions and semantic priority", "Undo edit"] },
+    "compact": { "expect": ["Decision authoring", "Save draft"] },
+    "empty": { "expect": ["Current authorized decision content is unavailable."] },
+    "arabic": { "expect": ["تأليف القرارات", "Redo edit"] }
   }
 }

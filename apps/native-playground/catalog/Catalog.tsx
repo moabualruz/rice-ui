@@ -109,3 +109,5 @@ export const ViewersCatalog = () => <CatalogScreen screen="viewers" />;
 // The catalog over the graph components (GraphOutline, ExplainTree, ImpactPreview), selected with EXPO_PUBLIC_RICE_SCREEN=graph.
 export const GraphCatalog = () => <CatalogScreen screen="graph" />;
 export const FederationCatalog = () => <CatalogScreen screen="federation" />;
+// The catalog over the authoring editors (WorkflowAuthoring, DecisionAuthoring), selected with EXPO_PUBLIC_RICE_SCREEN=editors.
+export const EditorsCatalog = () => <CatalogScreen screen="editors" />;

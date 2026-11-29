@@ -16,6 +16,7 @@
   "dependencies": {
     "@hookform/resolvers": "5.9.1",
     "@moabualruz/rice-ui-core": "1.0.3",
+    "@moabualruz/rice-ui-editors": "1.0.3",
     "@moabualruz/rice-ui-native": "1.0.3",
     "@moabualruz/rice-ui-tokens": "1.0.3",
     "@react-native-community/slider": "5.2.0",
