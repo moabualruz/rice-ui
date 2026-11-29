@@ -1,6 +1,10 @@
 {
   "$schema": "../component.schema.json",
   "name": "Timeline",
+  "contract": {
+    "file": "packages/core/src/contracts/Timeline.contract.ts",
+    "props": "TimelineProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
@@ -61,7 +65,8 @@
       "tests": [
         "packages/native/src/viewers/viewers.test.tsx",
         "packages/core/src/timeline.test.ts"
-      ]
+      ],
+      "implementation": "packages/native/src/viewers/Timeline.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -145,7 +150,8 @@
         },
         "longText": "LongText",
         "dense": "Dense"
-      }
+      },
+      "implementation": "packages/web/src/viewers/Timeline.tsx"
     }
   }
 }

@@ -1,15 +1,5 @@
-import {
-  clockTime,
-  defaultTimelineLabels,
-  describeEntry,
-  groupTimeline,
-  neutralize,
-  type TimelineEntry,
-  type TimelineEvent,
-  type TimelineLabels,
-  type TimelineLink,
-  type TimelineOptions,
-} from '@moabualruz/rice-ui-core/viewers';
+import type { TimelineProps } from '@moabualruz/rice-ui-core/contracts';
+import { clockTime, defaultTimelineLabels, describeEntry, groupTimeline, neutralize, type TimelineEntry, type TimelineLabels } from '@moabualruz/rice-ui-core/viewers';
 import { FlashList } from '@shopify/flash-list';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -27,14 +17,8 @@ import { isHiddenRow, useViewableRange } from './range.ts';
 
 type Item = { type: 'day'; key: string; title: string; count: number } | { type: 'event'; key: string; entry: TimelineEntry };
 
-export type TimelineProps = TimelineOptions & {
-  label: string;
-  events: readonly TimelineEvent[];
-  /** Called when a link is pressed. A link carries an href and/or an opaque target; the product decides what opening means. */
-  onOpen?: (link: TimelineLink, event: TimelineEvent) => void;
-  limit?: number;
-  labels?: Partial<TimelineLabels>;
-};
+// Timeline takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { TimelineProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function Timeline({ label, events, timeZone, order, onOpen, limit = 100, labels }: TimelineProps) {
   const t = useTheme();

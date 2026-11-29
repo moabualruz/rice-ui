@@ -718,7 +718,12 @@
         "packages/native/src/viewers/viewers.test.tsx",
         "packages/core/src/diff.test.ts",
         "packages/core/src/viewerText.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Diff.contract.ts",
+        "props": "DiffProps",
+        "implementation": "packages/native/src/viewers/Diff.tsx"
+      }
     },
     {
       "name": "DownloadAction",
@@ -1629,7 +1634,12 @@
         "packages/native/src/viewers/viewers.test.tsx",
         "packages/core/src/logs.test.ts",
         "packages/core/src/viewerText.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/LogViewer.contract.ts",
+        "props": "LogViewerProps",
+        "implementation": "packages/native/src/viewers/LogViewer.tsx"
+      }
     },
     {
       "name": "Menu",
@@ -2681,7 +2691,12 @@
       "tests": [
         "packages/native/src/viewers/viewers.test.tsx",
         "packages/core/src/timeline.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Timeline.contract.ts",
+        "props": "TimelineProps",
+        "implementation": "packages/native/src/viewers/Timeline.tsx"
+      }
     },
     {
       "name": "Toast",
@@ -4147,6 +4162,11 @@
         "error": "InvalidPatch",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Diff.contract.ts",
+        "props": "DiffProps",
+        "implementation": "packages/web/src/viewers/Diff.tsx"
       }
     },
     {
@@ -6257,6 +6277,11 @@
         "error": "ErrorLines",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/LogViewer.contract.ts",
+        "props": "LogViewerProps",
+        "implementation": "packages/web/src/viewers/LogViewer.tsx"
       }
     },
     {
@@ -8437,6 +8462,11 @@
         },
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Timeline.contract.ts",
+        "props": "TimelineProps",
+        "implementation": "packages/web/src/viewers/Timeline.tsx"
       }
     },
     {
