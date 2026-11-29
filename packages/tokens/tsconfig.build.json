@@ -6,8 +6,8 @@
     "allowImportingTsExtensions": true,
     "outDir": "dist",
     "rootDir": "src",
-    "types": [],
+    "types": ["node"],
     "rewriteRelativeImportExtensions": true
   },
-  "include": ["src/values.ts", "src/native.ts", "src/tones.ts"]
+  "include": ["src/values.ts", "src/native.ts", "src/tones.ts", "src/contrast.ts", "src/dtcg.ts", "src/emit.ts", "src/brand.ts", "src/import.ts", "src/cli.ts"]
 }

@@ -1,4 +1,4 @@
-import { scales, type ThemeMode, type ThemeName, themes } from './values.ts';
+import { type DensityName, densities, scales, type ThemeMode, type ThemeName, themes } from './values.ts';
 
 // The React Native view of the one token source. React Native's color parser does not take oklch(), so
 // every oklch() in the generated plain values (including those inside shadow strings) becomes an
@@ -27,16 +27,30 @@ export function oklchToRgba(value: string): string {
   return `rgba(${r}, ${g}, ${bl}, ${m[4] === undefined ? 1 : Number(m[4])})`;
 }
 
-// toNative rewrites every oklch() inside a token value; other values are returned as they are.
+// toNative rewrites every oklch() inside a token value; other values (sRGB hex and rgba() from a brand overlay,
+// numbers) are returned as they are, since React Native reads them directly.
 export const toNative = <T extends string | number>(value: T): T => (typeof value === 'string' ? (value.replace(OKLCH, (c) => oklchToRgba(c)) as T) : value);
 
 type Widen<T> = { -readonly [K in keyof T]: T[K] extends number ? number : string };
 export type NativeTheme = Widen<typeof scales & (typeof themes)[ThemeName][ThemeMode]>;
 
-// nativeTheme is the plain React Native style object for one theme and mode: the shared scales (numbers for
-// px and ms) overlaid by the role map, colors converted for React Native.
-export function nativeTheme(theme: ThemeName, mode: ThemeMode): NativeTheme {
+// BrandValues is what a product brand overlay changes, per category; `rice-tokens brand` generates it from the
+// product's DTCG overlay file (see packages/tokens/README.md). Only the changed tokens are present.
+export type BrandValues = {
+  readonly name: string;
+  readonly scales: Readonly<Record<string, string | number>>;
+  readonly themes: Readonly<Record<string, Readonly<Partial<Record<ThemeMode, Readonly<Record<string, string | number>>>>>>>;
+  readonly densities: Readonly<Record<string, Readonly<Record<string, string | number>>>>;
+};
+
+export type NativeThemeOptions = { density?: DensityName; brand?: BrandValues };
+
+// nativeTheme is the plain React Native style object for one theme and mode: the shared scales (numbers for px
+// and ms), the density's control sizes, then the role map, each overlaid by the brand's changes, colors converted
+// for React Native. The order is the resolver's: base, theme, brand, mode, density.
+export function nativeTheme(theme: ThemeName, mode: ThemeMode, { density = 'comfortable', brand }: NativeThemeOptions = {}): NativeTheme {
   const out: Record<string, string | number> = {};
-  for (const [k, v] of Object.entries({ ...scales, ...themes[theme][mode] })) out[k] = toNative(v as string | number);
+  const layers = [scales, brand?.scales, themes[theme][mode], brand?.themes[theme]?.[mode], densities[density], brand?.densities[density]];
+  for (const layer of layers) for (const [k, v] of Object.entries(layer ?? {})) out[k] = toNative(v as string | number);
   return out as NativeTheme;
 }
