@@ -5,10 +5,7 @@
   "description": "One file per component (docs/STANDARD.md): the one public name, the shared contract and each package's entry. scripts/manifest.mjs expands it into one entry per package, validated against packages/web/manifest/components.schema.json, and writes packages/web/src/manifest/components.json.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "name",
-    "implementations"
-  ],
+  "required": ["name", "implementations"],
   "properties": {
     "$schema": {
       "type": "string"
@@ -20,10 +17,7 @@
     "contract": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "file",
-        "props"
-      ],
+      "required": ["file", "props"],
       "properties": {
         "file": {
           "type": "string"
