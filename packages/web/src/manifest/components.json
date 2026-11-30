@@ -40,7 +40,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-native",
-          "version": "1.0.3",
+          "version": "2.0.6",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -119,7 +119,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-web",
-          "version": "1.0.3",
+          "version": "2.0.6",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -316,6 +316,66 @@
       "tests": [
         "packages/native/src/status/status.test.tsx"
       ]
+    },
+    {
+      "name": "Banner",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Banner",
+        "defaultBannerLabels"
+      ],
+      "summary": "Structured recovery message drawn through Notice: an error summary, a field by field conflict, or a kept draft to restore or discard.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Banner"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Banner"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alert (errors), group with a status (conflict), region (recovery)",
+        "name": "Conflict: labels.conflictGroup; recovery: labels.draftUnsent with the subject.",
+        "keyboard": [
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/status/kit-status.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/kit-status.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Banner.contract.ts",
+        "props": "BannerProps",
+        "implementation": "packages/native/src/status/Banner.tsx"
+      }
     },
     {
       "name": "BarChart",
@@ -762,6 +822,66 @@
       ]
     },
     {
+      "name": "DeviceFeedback",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "DeviceFeedback",
+        "defaultDeviceFeedbackLabels"
+      ],
+      "summary": "Why a device capability did not deliver, through Notice, with try again, open settings and enter manually.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DeviceFeedback"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DeviceFeedback"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alert (denied, error) or status",
+        "name": "Its message: the deviceFeedback message scope, or detail.",
+        "keyboard": [
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/status/kit-status.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/kit-status.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/DeviceFeedback.contract.ts",
+        "props": "DeviceFeedbackProps",
+        "implementation": "packages/native/src/status/DeviceFeedback.tsx"
+      }
+    },
+    {
       "name": "Dialog",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -992,6 +1112,66 @@
       "tests": [
         "packages/native/src/overlays/overlays.test.tsx"
       ]
+    },
+    {
+      "name": "EditHistoryControls",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "EditHistoryControls",
+        "defaultEditHistoryControlsLabels"
+      ],
+      "summary": "Undo and Redo buttons over useEditHistory, named by the step and disabled when there is none.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:EditHistoryControls"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:EditHistoryControls"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "toolbar of two buttons",
+        "name": "The toolbar name is replaceable through labels.name.",
+        "keyboard": [
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/status/kit-status.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/kit-status.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/EditHistoryControls.contract.ts",
+        "props": "EditHistoryControlsProps",
+        "implementation": "packages/native/src/status/EditHistoryControls.tsx"
+      }
     },
     {
       "name": "EmptyState",
@@ -1536,6 +1716,63 @@
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/explain.test.ts"
       ]
+    },
+    {
+      "name": "InlineStatus",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "InlineStatus"
+      ],
+      "summary": "The outcome of the last command of a control or form as words and a tone glyph; a live region on Android and announceForAccessibility on iOS.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:InlineStatus"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:InlineStatus"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alert (errors and conflicts) or status",
+        "name": "Its text: the outcome words from the controlStatus message scope.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/kit-status.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/kit-status.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/InlineStatus.contract.ts",
+        "props": "InlineStatusProps",
+        "implementation": "packages/native/src/status/InlineStatus.tsx"
+      }
     },
     {
       "name": "IntegrationTile",
@@ -2094,6 +2331,69 @@
       "tests": [
         "packages/native/src/data/data.test.tsx"
       ]
+    },
+    {
+      "name": "ProgressIndicator",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "ProgressIndicator"
+      ],
+      "summary": "Truthful task progress: the platform spinner for work of unknown length (a still ring under reduced motion) or a react-native-svg ring with the known fraction.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ProgressIndicator"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ProgressIndicator"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "progressbar (indeterminate work adds a status region that announces the name once)",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/kit-status.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/kit-status.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/ProgressIndicator.contract.ts",
+        "props": "ProgressIndicatorProps",
+        "implementation": "packages/native/src/status/ProgressIndicator.tsx"
+      }
     },
     {
       "name": "RadioGroup",
@@ -2656,6 +2956,66 @@
       ]
     },
     {
+      "name": "TaskCard",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "TaskCard",
+        "defaultTaskCardLabels"
+      ],
+      "summary": "A unit of work with its status in words, owner, due date and actions disabled with their reason when blocked.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:TaskCard"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:TaskCard"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "article named by its heading (web); a labelled view with a heading (native)",
+        "name": "Required: title.",
+        "keyboard": [
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/status/kit-status.test.tsx",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/kit-status.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/TaskCard.contract.ts",
+        "props": "TaskCardProps",
+        "implementation": "packages/native/src/status/TaskCard.tsx"
+      }
+    },
+    {
       "name": "TextField",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -2923,6 +3283,49 @@
       "stories": [],
       "tests": [
         "packages/native/src/overlays/overlays.test.tsx"
+      ]
+    },
+    {
+      "name": "vibrationHaptics",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "utility",
+      "symbols": [
+        "vibrationHaptics"
+      ],
+      "summary": "A FeedbackAdapter haptic on React Native Vibration (no extra native module): a distinct pattern for selection, success, warning and error. Pass it to FeedbackProvider from @moabualruz/rice-ui-core; a product with expo-haptics passes its own.",
+      "platforms": {
+        "web": {
+          "status": "unavailable",
+          "reason": "Web and Tauri have no reliable haptics; FeedbackProvider without a haptic adapter keeps only the toast."
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "unavailable",
+          "reason": "Web and Tauri have no reliable haptics; FeedbackProvider without a haptic adapter keeps only the toast."
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not rendered.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/kit-status.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/kit-status.test.tsx"
       ]
     },
     {
@@ -3480,6 +3883,90 @@
         "error": "Danger",
         "longText": "LongText",
         "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "Banner",
+      "symbols": [
+        "Banner",
+        "defaultBannerLabels"
+      ],
+      "summary": "Structured recovery message drawn through Notice: a form error summary that moves to each field, a revision conflict resolved field by field, or unsent changes kept on this device (restore, review, discard). A plain message is a Notice.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Banner from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Banner"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "alert (errors), group with a status (conflict), region (recovery)",
+        "name": "Conflict: labels.conflictGroup; recovery: labels.draftUnsent with the subject.",
+        "keyboard": [
+          "Tab to each action",
+          "Enter or Space on an action"
+        ],
+        "evidence": [
+          "packages/web/src/status/Banner.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/Banner.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/Banner.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The actions are always available; a banner leaves when its problem is gone."
+        },
+        "loading": {
+          "na": "A banner reports a known state."
+        },
+        "empty": {
+          "na": "No errors or no conflicting fields render nothing."
+        },
+        "error": "Conflict",
+        "longText": "LongText",
+        "dense": "ManyErrors"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Banner.contract.ts",
+        "props": "BannerProps",
+        "implementation": "packages/web/src/status/Banner.tsx"
       }
     },
     {
@@ -4620,6 +5107,88 @@
       }
     },
     {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "DeviceFeedback",
+      "symbols": [
+        "DeviceFeedback",
+        "defaultDeviceFeedbackLabels"
+      ],
+      "summary": "Why a device capability (camera, microphone, location) did not deliver, through Notice, with the ways on the product offers: try again, open settings, enter details manually.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use DeviceFeedback from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:DeviceFeedback"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "alert (denied, error) or status",
+        "name": "Its message: the deviceFeedback message scope, or detail.",
+        "keyboard": [
+          "Tab to each action",
+          "Enter or Space on an action"
+        ],
+        "evidence": [
+          "packages/web/src/status/DeviceFeedback.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/DeviceFeedback.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/DeviceFeedback.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Busy",
+        "loading": "Busy",
+        "empty": {
+          "na": "States that need no message render nothing."
+        },
+        "error": "Default",
+        "longText": "LongText",
+        "dense": {
+          "na": "One message with up to three actions."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/DeviceFeedback.contract.ts",
+        "props": "DeviceFeedbackProps",
+        "implementation": "packages/web/src/status/DeviceFeedback.tsx"
+      }
+    },
+    {
       "name": "Dialog",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -5039,6 +5608,91 @@
         },
         "longText": "LongText",
         "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "EditHistoryControls",
+      "symbols": [
+        "EditHistoryControls",
+        "defaultEditHistoryControlsLabels"
+      ],
+      "summary": "Undo and Redo buttons over a semantic edit history (useEditHistory in @moabualruz/rice-ui-core); each names the step it reverts or reapplies and is disabled when there is none.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use EditHistoryControls from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:EditHistoryControls"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "toolbar of two buttons",
+        "name": "The toolbar name is replaceable through labels.name.",
+        "keyboard": [
+          "Tab into the toolbar",
+          "Left and Right arrows between the buttons (mirrored in right to left)",
+          "Enter or Space on a button"
+        ],
+        "evidence": [
+          "packages/web/src/status/EditHistoryControls.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/EditHistoryControls.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/EditHistoryControls.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "NothingToUndo",
+        "loading": {
+          "na": "Undo and redo are local and instant."
+        },
+        "empty": "NothingToUndo",
+        "error": {
+          "na": "An edit history has no failure state."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "Two buttons of one size."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/EditHistoryControls.contract.ts",
+        "props": "EditHistoryControlsProps",
+        "implementation": "packages/web/src/status/EditHistoryControls.tsx"
       }
     },
     {
@@ -6480,6 +7134,78 @@
       }
     },
     {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "InlineStatus",
+      "symbols": [
+        "InlineStatus"
+      ],
+      "summary": "The outcome of the last command of a control or form (saving, pending, conflict, denied, offline, stale) as words and a tone glyph, announced by severity; renamed from the AirFVR StatusLine because StatusLine is the shell footer.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use InlineStatus from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:InlineStatus"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "alert (errors and conflicts) or status",
+        "name": "Its text: the outcome words from the controlStatus message scope.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/status/InlineStatus.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/InlineStatus.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/InlineStatus.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "ReadOnly",
+        "loading": "Pending",
+        "empty": {
+          "na": "Idle renders nothing."
+        },
+        "error": "Denied",
+        "longText": "LongText",
+        "dense": {
+          "na": "One text line with an optional detail line; no size variants."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/InlineStatus.contract.ts",
+        "props": "InlineStatusProps",
+        "implementation": "packages/web/src/status/InlineStatus.tsx"
+      }
+    },
+    {
       "name": "IntegrationTile",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -7840,6 +8566,84 @@
         },
         "longText": "LongText",
         "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "ProgressIndicator",
+      "symbols": [
+        "ProgressIndicator"
+      ],
+      "summary": "Truthful task progress: a ring with the known completed fraction, or indeterminate (busy, no invented fraction) for work of unknown length; not Meter, which is a level against thresholds.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use ProgressIndicator from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:ProgressIndicator"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "progressbar (indeterminate work adds a status region that announces the name once)",
+        "name": "Required: label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/status/ProgressIndicator.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/ProgressIndicator.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/ProgressIndicator.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": "Indeterminate",
+        "empty": "Started",
+        "error": {
+          "na": "A failed task is reported by InlineStatus or Notice, not by the progress ring."
+        },
+        "longText": "LongText",
+        "dense": "Small"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/ProgressIndicator.contract.ts",
+        "props": "ProgressIndicatorProps",
+        "implementation": "packages/web/src/status/ProgressIndicator.tsx"
       }
     },
     {
@@ -9468,6 +10272,84 @@
         "error": "Invalid",
         "longText": "LongText",
         "dense": "Dense"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "name": "TaskCard",
+      "symbols": [
+        "TaskCard",
+        "defaultTaskCardLabels"
+      ],
+      "summary": "A unit of work: reference, title, status in words (InlineStatus) with a tone glyph, owner, due date and actions; an action blocked by permission or by a pending status is disabled with its reason as text.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use TaskCard from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:TaskCard"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "article named by its heading (web); a labelled view with a heading (native)",
+        "name": "Required: title.",
+        "keyboard": [
+          "Tab to each action",
+          "Enter or Space on an action"
+        ],
+        "evidence": [
+          "packages/web/src/status/TaskCard.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/TaskCard.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/TaskCard.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "NoPermission",
+        "loading": "Pending",
+        "empty": "Empty",
+        "error": "Failed",
+        "longText": "LongText",
+        "dense": "Compact"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/TaskCard.contract.ts",
+        "props": "TaskCardProps",
+        "implementation": "packages/web/src/status/TaskCard.tsx"
       }
     },
     {

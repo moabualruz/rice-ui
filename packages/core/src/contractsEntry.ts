@@ -1,7 +1,19 @@
 // Shared component contracts (docs/STANDARD.md): one props type and its English copy defaults per component,
 // taken by both the web and the native renderer. Headless: no platform import and no JSX.
+
+export type { BannerConflictItem, BannerConflictResolution, BannerError, BannerLabels, BannerProps } from './contracts/Banner.contract.js';
+export { BANNER_ERROR_LIMIT, bannerTone, defaultBannerLabels } from './contracts/Banner.contract.js';
+export type { DeviceFeedbackLabels, DeviceFeedbackProps } from './contracts/DeviceFeedback.contract.js';
+export { defaultDeviceFeedbackLabels } from './contracts/DeviceFeedback.contract.js';
+export type { EditHistoryControlsLabels, EditHistoryControlsProps } from './contracts/EditHistoryControls.contract.js';
+export { defaultEditHistoryControlsLabels } from './contracts/EditHistoryControls.contract.js';
 export type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
+export type { InlineStatusProps } from './contracts/InlineStatus.contract.js';
 export type { PaginationLabels, PaginationProps } from './contracts/Pagination.contract.js';
 export { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 export type { WorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';
 export { defaultWorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';
+export type { ProgressIndicatorProps, ProgressIndicatorSize } from './contracts/ProgressIndicator.contract.js';
+export { checkProgress, ProgressIndicatorError, progressIndicatorSizes } from './contracts/ProgressIndicator.contract.js';
+export type { TaskAction, TaskActionPermission, TaskCardLabels, TaskCardProps } from './contracts/TaskCard.contract.js';
+export { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
