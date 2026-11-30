@@ -1,0 +1,69 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Seg",
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "symbols": [
+        "Seg"
+      ],
+      "summary": "A segmented filter: a labelled group of toggle buttons with an optional count each.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 18)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "group of buttons with aria-pressed",
+        "name": "Required: the label prop names the group.",
+        "keyboard": [
+          "Tab to each option",
+          "Enter or Space selects"
+        ],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/ui/Seg.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Seg offers no disabled option; a product omits an option it cannot offer."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": {
+          "na": "The component has no error state of its own; a failure is shown by the Failed component."
+        },
+        "longText": "LongLabels",
+        "dense": "Dense"
+      }
+    }
+  }
+}

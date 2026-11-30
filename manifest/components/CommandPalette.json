@@ -1,0 +1,141 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "CommandPalette",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "CommandPalette"
+      ],
+      "summary": "The native counterpart of the command palette: a full screen search over the same model, with recent items, sections, a debounced server search and its states.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:CommandPalette"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is CommandPalette from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:CommandPalette"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "searchbox, section headers and button rows",
+        "name": "The field takes labels.title.",
+        "keyboard": [
+          "Touch: type, tap a row"
+        ],
+        "evidence": [
+          "packages/native/src/shell/shell.test.tsx",
+          "apps/native-playground/.maestro/navigation.yaml",
+          "docs/shell.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/shell/shell.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "CommandPalette",
+        "useCommandPalette",
+        "useShortcut",
+        "useShortcutRegistry"
+      ],
+      "summary": "The quick finder and command runner on React Aria Autocomplete: sections, async server results with loading, empty and error states, recent items, Mod+K through a conflict checked shortcut registry, product keyboard hints on the rows.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use CommandPalette from @moabualruz/rice-ui-native: touch has no palette key, so it is a full screen search over the same headless model.",
+          "counterpart": "@moabualruz/rice-ui-native:CommandPalette"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "dialog with a searchbox and a listbox (virtual focus)",
+        "name": "The dialog, the field and the list take labels.title.",
+        "keyboard": [
+          "Mod+K opens and closes",
+          "Type to filter",
+          "ArrowUp and ArrowDown mark a row without leaving the field",
+          "Enter runs the marked row",
+          "Escape closes at once and returns focus"
+        ],
+        "evidence": [
+          "packages/web/src/shell/palette.test.tsx",
+          "packages/web/e2e/shell.spec.ts",
+          "docs/shell.md",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/shell/CommandPalette.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/shell/palette.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Open",
+        "disabled": {
+          "na": "A palette has no disabled state."
+        },
+        "loading": "Searching",
+        "empty": "Open",
+        "error": {
+          "na": "A failing server search is the alert row; the story needs a rejecting search (covered by palette.test.tsx)."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

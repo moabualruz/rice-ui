@@ -196,6 +196,15 @@ async function exercise(page, touch) {
   ]) {
     await activate(page.getByRole('button', { name, exact: true }));
   }
+  // The shared Button contract on the same strict page: onPress and the deprecated ActionButton alias activate, a pending
+  // button stays focusable, says aria-disabled and does not activate (docs/CSP.md).
+  for (const name of ['Press action', 'Alias action']) await activate(page.getByRole('button', { name, exact: true }));
+  const pending = page.getByRole('button', { name: 'Pending action', exact: true });
+  assert.equal(await pending.getAttribute('aria-disabled'), 'true', 'pending button is not aria-disabled');
+  // aria-disabled makes Playwright wait for an enabled element; force the press to prove it is ignored.
+  if (touch) await pending.tap({ force: true });
+  else await pending.click({ force: true });
+  assert.equal(await status.textContent(), `Activated ${count} times`, 'pending button activated');
   assert.equal(await page.getByRole('button', { name: 'Disabled action', exact: true }).isDisabled(), true);
   await page.evaluate(() => document.querySelector('button[disabled]').click());
   assert.equal(await status.textContent(), `Activated ${count} times`, 'disabled button activated');

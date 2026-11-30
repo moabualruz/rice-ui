@@ -12,7 +12,9 @@
 // rice-ui extensions live under `$extensions["dev.rice-ui"]`:
 //   source: true   on a group: its tokens are values for aliases (palettes, density columns), never emitted;
 //   unit: "em"     on a number token: a CSS unit the format has no dimension unit for (em, ch);
-//   system: "..."  on a color token: the CSS system color (Highlight, CanvasText) forced colors substitutes.
+//   system: "..."  on a color token: the CSS system color (Highlight, CanvasText) forced colors substitutes;
+//   platforms: { ios: <dimension>, android: <dimension> }  on a density dimension token: the native value per platform,
+//                  which the plain values (values.ts) carry for React Native; the CSS keeps $value.
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 export type JsonObject = { [key: string]: Json };

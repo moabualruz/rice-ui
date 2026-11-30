@@ -3,6 +3,10 @@
 All four packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## Unreleased
+
+- web and native: `Button` and `ActionButton` folded into one `Button` on the shared `ButtonProps` contract (`@moabualruz/rice-ui-core/contracts`). Web `Button` stays a plain, strict-CSP-safe button and gains `onPress`, `isDisabled` and `isPending` (it still accepts `onClick`, `disabled`, `type` and `title`); `xstyle` and arbitrary HTML attributes are gone. Overlays render a `Button` trigger as an internal React Aria button, so triggers keep working. `ActionButton` and `ActionButtonProps` are deprecated aliases. Native `Button` takes the same props (`disabled`, `onLongPress`, `accessibilityHint`, `accessibilityState`, `testID` and `ref` included). Per-product notes in `docs/STANDARD.md`; the strict-CSP contract in `docs/CSP.md` now covers the shared props.
+
 ## 2.0.6
 
 - web: `AnimateInView` decides during its first render whether it can move, so under reduced motion, without

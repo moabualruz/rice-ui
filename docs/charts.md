@@ -31,18 +31,19 @@ The headless parts are in `@moabualruz/rice-ui-core/charts`: `checkSeries`, `sum
 
 For consumers serving exactly `Content-Security-Policy: default-src 'self'`, the qualified surface is the plain web
 `Button`, `LineChart` (area and dashed series) and `BarChart` in `group`, `stack` and `diverge` modes, including their
-keyboard and touch-operated table alternatives. Chart toggles use the plain `Button`, not React Aria `ActionButton`.
+keyboard and touch-operated table alternatives. Chart toggles use the plain `Button` (`ActionButton` is now its deprecated alias), not a React Aria pressable.
 Serve the compiled `stylex.css`, token CSS, fonts and JavaScript as same-origin external assets; do not add
 `unsafe-inline` or `unsafe-eval`. SVG series styling uses CSSOM properties; the packed Go embed consumer verifies the
 actual browser behavior rather than assuming inline style markup is allowed.
 
 `fixtures/embed/check.mjs` enforces the exact header in Chromium over three themes and two modes, verifies rendered
 series and table values, runs axe in chart and table states, and activates every toggle with Enter, Space and touch.
-A separate `?unsupported-pressable` route renders `ActionButton` and must produce an inline `style-src-elem` violation
+A separate `?unsupported-pressable` route renders a `Menu` whose `Button` trigger becomes the internal React Aria
+pressable, and must produce an inline `style-src-elem` violation
 from React Aria's transient `#react-aria-pressable-style`. That negative control is expected, not a positive-surface pass.
 The generated `embed-report.json` binds package versions, chart names, toggle count, policy and negative-control result.
 
-This is a bounded subset, not a universal strict-CSP claim. `ActionButton` and other React Aria pressable controls are
+This is a bounded subset, not a universal strict-CSP claim. Overlay triggers and other React Aria pressable controls are
 not supported by this exact policy without separately qualified style integration. React Aria-based overlays, including
 `Dialog`, popovers, menus and tooltips, are outside this qualification: triggers can use the same pressable style producer
 and overlays can introduce transient positioning or animation styles. Histogram, ratio and other chart components are

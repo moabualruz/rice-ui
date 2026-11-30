@@ -214,7 +214,7 @@ Go embed, Storybook axe check or ordinary Tauri launch proves none of those case
 
 [The strict-CSP contract](CSP.md) defines the bounded component/composition allowlist and the packed
 consumer's browser tests under `default-src 'self'`. Do not use an unqualified Dialog, Popover,
-ActionButton, icon-dependent composition or dynamic style prop just because it is exported. Preserve
+overlay trigger, icon-dependent composition or dynamic style prop just because it is exported. Preserve
 its injection/overlay negative controls: the gate must observe the blocked style and expected policy
 violation, while approved positive compositions have no violations. Extending the allowlist requires
 an actual exact-policy browser proof with the selected package bytes, not relaxing the policy.

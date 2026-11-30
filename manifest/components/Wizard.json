@@ -1,0 +1,126 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Wizard",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "Wizard"
+      ],
+      "summary": "The configuration wizard on React Native: step statuses in words, resumable draft, Android Back guard and a leave dialog.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Wizard from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Wizard"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Wizard from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Wizard"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "scroll view of controls",
+        "name": "Required: accessibilityLabel or label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/config/config.test.tsx",
+          "packages/core/src/validators.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/config/config.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "symbols": [
+        "Wizard"
+      ],
+      "summary": "A step-by-step configuration wizard: step statuses in words, Back and Next that refuse to pass an error, a resumable draft and an unsaved-changes guard.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Wizard from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Wizard"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "group (ordered step list and a step region)",
+        "name": "Required: aria-label or label.",
+        "keyboard": [
+          "Tab moves between steps and fields",
+          "Escape closes the leave dialog"
+        ],
+        "evidence": [
+          "packages/web/src/config/Wizard.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/validators.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/config/Wizard.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/config/Wizard.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A wizard is as enabled as its steps; unreachable steps are disabled in the step list."
+        },
+        "loading": {
+          "na": "The component has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "A wizard needs at least one step."
+        },
+        "error": "DraftNotSaved",
+        "longText": "LongText",
+        "dense": "OneStep"
+      }
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "ImpactPreview",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "ImpactPreview"
+      ],
+      "summary": "Counts per category, blockers, relevance advice and the confirm gate with the same rules as the web: unknown is never zero, blockers close the gate, the button stays disabled with its reason beside it.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ImpactPreview from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ImpactPreview"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ImpactPreview from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ImpactPreview"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "scroll view with headings, counted rows, a switch and buttons",
+        "name": "Title or default \"Impact\".",
+        "keyboard": [
+          "Touch: the switch, the phrase field and the buttons"
+        ],
+        "evidence": [
+          "packages/native/src/graph/graph.test.tsx",
+          "apps/native-playground/.maestro/graph.yaml",
+          "docs/graph.md",
+          "packages/core/src/explain.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/graph/graph.test.tsx",
+        "packages/core/src/explain.test.ts"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "ImpactPreview"
+      ],
+      "summary": "Counts per category before a change, with unknown never shown as zero, a blocked-by list, relevance advice that takes unknown denominators, and a confirm gate (no blockers, an acknowledgement, an optional typed phrase).",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use ImpactPreview from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:ImpactPreview"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "region with a definition list, lists and a confirm gate",
+        "name": "Title or default \"Impact\"; the confirm button names its reason through aria-describedby while blocked.",
+        "keyboard": [
+          "Tab moves through the acknowledgement, the phrase field and the buttons"
+        ],
+        "evidence": [
+          "packages/core/src/explain.test.ts",
+          "docs/graph.md",
+          "packages/web/e2e/graph.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/graph/ImpactPreview.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/graph/graph.test.tsx",
+        "packages/core/src/explain.test.ts"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Blocked",
+        "loading": {
+          "na": "The component shows what it is given; a loading view is the Skeleton component."
+        },
+        "empty": "NothingAffected",
+        "error": "AllUnknown",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

@@ -4,9 +4,15 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const packages = ['tokens', 'core', 'web', 'native'];
+const packages = ['tokens', 'core', 'web', 'native', 'editors'];
 const names = Object.fromEntries(packages.map((name) => [`@moabualruz/rice-ui-${name}`, name]));
-const allowed = { tokens: [], core: [], web: ['tokens', 'core'], native: ['tokens', 'core'] };
+const allowed = { tokens: [], core: [], web: ['tokens', 'core'], native: ['tokens', 'core'], editors: ['core'] };
+// The headless packages: no platform module, no DOM reference, no JSX.
+const optionalPackages = new Set(['editors']);
+const headless = new Set(['tokens', 'core', 'editors']);
+// The one shared Rice library a package may use that is not a rice-ui package: the editors run on the rice-flow canonical model.
+const sharedLibraries = { editors: ['@moabualruz/rice-flow-model'] };
+const foreign = (name, specifier) => isProduct(specifier) && !(sharedLibraries[name] ?? []).includes(bareName(specifier));
 const sourceExtension = /\.(?:[cm]?[jt]sx?)$/;
 const headlessGlobals = new Set([
   'AbortController',
@@ -201,6 +207,8 @@ export function checkBoundaries(repository = root) {
   for (const name of packages) {
     const directory = join(repository, 'packages', name);
     const manifest = join(directory, 'package.json');
+    // The four foundation packages are required; the editors package is checked when the tree has it.
+    if (optionalPackages.has(name) && !existsSync(manifest)) continue;
     const pkg = json(manifest);
     if (pkg.name !== `@moabualruz/rice-ui-${name}`) report(manifest, undefined, 'package-name', 'unexpected package identity');
     const options = compilerOptions(directory, report);
@@ -209,12 +217,12 @@ export function checkBoundaries(repository = root) {
       for (const [dependency, version] of Object.entries(pkg[section] ?? {})) {
         dependencies.add(dependency);
         const alias = aliasTarget(version);
-        if (isProduct(dependency) || (alias && isProduct(alias))) report(manifest, undefined, 'product', `${section}: product or generated API dependency ${dependency}`);
+        if (foreign(name, dependency) || (alias && foreign(name, alias))) report(manifest, undefined, 'product', `${section}: product or generated API dependency ${dependency}`);
         const target = names[alias ?? dependency];
         if (target && !allowed[name].includes(target)) report(manifest, undefined, 'package-edge', `${section}: ${name} cannot depend on ${target}`);
         if (typeof version === 'string' && /^(?:file:|link:|workspace:)/.test(version))
           report(manifest, undefined, 'source-link', `${section}: ${dependency} must not link checkout source`);
-        if (section !== 'devDependencies' && (name === 'core' || name === 'tokens') && forbiddenPlatform(name, alias ?? dependency))
+        if (section !== 'devDependencies' && headless.has(name) && forbiddenPlatform(name, alias ?? dependency))
           report(manifest, undefined, 'platform', `${section}: ${name} cannot depend on ${dependency}`);
       }
     }
@@ -236,8 +244,9 @@ export function checkBoundaries(repository = root) {
   const publicFiles = new Set([...metadata.values()].flatMap((item) => [...item.publicFiles]));
   const testOnly = (file) => auxiliary(file) && !publicFiles.has(file);
   const core = metadata.get('core');
+  // One checker for every package whose sources get the DOM reference check.
   const program = ts.createProgram(
-    core.files.filter((file) => !testOnly(file)),
+    [...core.files, ...(metadata.get('editors')?.files ?? [])].filter((file) => !testOnly(file)),
     { ...core.options, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'] },
   );
   const checker = program.getTypeChecker();
@@ -253,11 +262,10 @@ export function checkBoundaries(repository = root) {
           ts.flattenDiagnosticMessageText(error.messageText, ' '),
         );
       const edge = (specifier, node) => {
-        if (isProduct(specifier)) return report(file, node, 'product', `product or generated API import ${specifier}`);
+        if (foreign(name, specifier)) return report(file, node, 'product', `product or generated API import ${specifier}`);
         if (specifier.startsWith('node:')) return;
         if (/^(?:https?:|data:|file:)/.test(specifier)) return report(file, node, 'source-link', `nonpackage import ${specifier}`);
-        if ((name === 'core' || name === 'tokens') && !testOnly(file) && forbiddenPlatform(name, specifier))
-          return report(file, node, 'platform', `${name} cannot import ${specifier}`);
+        if (headless.has(name) && !testOnly(file) && forbiddenPlatform(name, specifier)) return report(file, node, 'platform', `${name} cannot import ${specifier}`);
         const resolved = ts.resolveModuleName(specifier, file, options, ts.sys).resolvedModule;
         const target = names[bareName(specifier)];
         if (target) {
@@ -286,17 +294,16 @@ export function checkBoundaries(repository = root) {
           const destination = realpathSync(resolvedFile);
           if (destination.split(sep).includes('node_modules')) {
             const identity = resolvedIdentity(destination);
-            if (identity && isProduct(identity)) report(file, node, 'product', `resolved product or generated API dependency: ${specifier}`);
+            if (identity && foreign(name, identity)) report(file, node, 'product', `resolved product or generated API dependency: ${specifier}`);
             if (identity && names[identity]) report(file, node, 'source-link', `Rice UI dependencies must use their published name: ${specifier}`);
-            if ((name === 'core' || name === 'tokens') && !testOnly(file) && identity && forbiddenPlatform(name, identity))
-              report(file, node, 'platform', `${name} cannot import ${identity}`);
+            if (headless.has(name) && !testOnly(file) && identity && forbiddenPlatform(name, identity)) report(file, node, 'platform', `${name} cannot import ${identity}`);
             if ((!resolved || specifier.startsWith('.')) && !testOnly(file))
               report(file, node, 'source-link', `production source must use a declared package import: ${specifier}`);
             if (!specifier.startsWith('.') && !isAbsolute(specifier) && !dependencies.has(bareName(specifier)))
               report(file, node, 'undeclared', `undeclared or alias package import ${specifier}`);
             return;
           }
-          const targetPackage = packages.find((candidate) => isInside(metadata.get(candidate).directory, destination));
+          const targetPackage = packages.find((candidate) => metadata.has(candidate) && isInside(metadata.get(candidate).directory, destination));
           if (targetPackage && targetPackage !== name) {
             if (testOnly(file) && targetPackage === 'core' && destination.endsWith('.json') && isInside(join(core.directory, 'test', 'fixtures'), destination)) return;
             return report(file, node, 'source-link', `cross-package source import ${specifier}; use an allowed published package`);
@@ -313,7 +320,7 @@ export function checkBoundaries(repository = root) {
         if (!dependencies.has(bareName(specifier))) report(file, node, 'undeclared', `undeclared or unresolved alias import ${specifier}`);
       };
       for (const reference of [...source.referencedFiles, ...source.typeReferenceDirectives]) edge(reference.fileName, source);
-      if ((name === 'core' || name === 'tokens') && !testOnly(file)) {
+      if (headless.has(name) && !testOnly(file)) {
         for (const reference of source.libReferenceDirectives) if (/^dom(?:\.|$)/.test(reference.fileName)) report(file, source, 'dom', 'DOM lib reference in headless source');
       }
       const visit = (node) => {
@@ -336,11 +343,11 @@ export function checkBoundaries(repository = root) {
             // Test-only JSON fixture enumeration has no runtime dependency edge. Production cannot import these loaders.
           } else report(file, node, 'computed-import', 'computed import/require cannot be checked; use a literal package specifier');
         }
-        if (name === 'core' && !testOnly(file)) {
+        if ((name === 'core' || name === 'editors') && !testOnly(file)) {
           const reference = domReference(node, checker);
-          if (reference) report(file, node, 'dom', `DOM-only reference ${reference} in headless core`);
+          if (reference) report(file, node, 'dom', `DOM-only reference ${reference} in headless ${name}`);
         }
-        if ((name === 'core' || name === 'tokens') && !testOnly(file) && (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)))
+        if (headless.has(name) && !testOnly(file) && (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)))
           report(file, node, 'platform', 'headless source cannot render JSX');
         ts.forEachChild(node, visit);
       };
