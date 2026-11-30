@@ -4306,6 +4306,7 @@
       }
     },
     {
+      "name": "CommandPalette",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -4328,7 +4329,6 @@
           "scope": "dev"
         }
       ],
-      "name": "CommandPalette",
       "symbols": [
         "CommandPalette",
         "useCommandPalette",
@@ -4464,6 +4464,7 @@
       }
     },
     {
+      "name": "ConfirmDialog",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -4486,7 +4487,6 @@
           "scope": "dev"
         }
       ],
-      "name": "ConfirmDialog",
       "symbols": [
         "ConfirmDialog",
         "defaultConfirmLabels"
@@ -4636,6 +4636,7 @@
       }
     },
     {
+      "name": "CountText",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -4658,7 +4659,6 @@
           "scope": "dev"
         }
       ],
-      "name": "CountText",
       "symbols": [
         "CountText"
       ],
@@ -5100,6 +5100,7 @@
       }
     },
     {
+      "name": "Diff",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -5134,7 +5135,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Diff",
       "symbols": [
         "Diff"
       ],
@@ -5287,6 +5287,7 @@
       }
     },
     {
+      "name": "DownloadAction",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -5309,7 +5310,6 @@
           "scope": "dev"
         }
       ],
-      "name": "DownloadAction",
       "symbols": [
         "DownloadAction",
         "defaultDownloadLabels"
@@ -5363,6 +5363,7 @@
       }
     },
     {
+      "name": "Drawer",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -5385,7 +5386,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Drawer",
       "symbols": [
         "Drawer"
       ],
@@ -5588,6 +5588,7 @@
       }
     },
     {
+      "name": "EmptyState",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -5610,7 +5611,6 @@
           "scope": "dev"
         }
       ],
-      "name": "EmptyState",
       "symbols": [
         "EmptyState",
         "defaultEmptyLabels"
@@ -5668,6 +5668,7 @@
       }
     },
     {
+      "name": "ErrorState",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -5690,7 +5691,6 @@
           "scope": "dev"
         }
       ],
-      "name": "ErrorState",
       "symbols": [
         "ErrorState"
       ],
@@ -5815,6 +5815,7 @@
       }
     },
     {
+      "name": "ExplainTree",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -5843,7 +5844,6 @@
           "scope": "dev"
         }
       ],
-      "name": "ExplainTree",
       "symbols": [
         "ExplainTree"
       ],
@@ -6104,6 +6104,7 @@
       }
     },
     {
+      "name": "FilterBar",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -6126,7 +6127,6 @@
           "scope": "dev"
         }
       ],
-      "name": "FilterBar",
       "symbols": [
         "FilterBar",
         "defaultFilterBarLabels"
@@ -6383,6 +6383,7 @@
       }
     },
     {
+      "name": "GraphCanvas",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -6417,7 +6418,6 @@
           "scope": "dev"
         }
       ],
-      "name": "GraphCanvas",
       "symbols": [
         "GraphCanvas"
       ],
@@ -6477,6 +6477,7 @@
       }
     },
     {
+      "name": "GraphOutline",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -6499,7 +6500,6 @@
           "scope": "dev"
         }
       ],
-      "name": "GraphOutline",
       "symbols": [
         "GraphOutline"
       ],
@@ -6617,6 +6617,7 @@
       }
     },
     {
+      "name": "Histogram",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -6639,7 +6640,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Histogram",
       "symbols": [
         "Histogram"
       ],
@@ -6701,7 +6701,7 @@
       "symbols": [
         "I18nProvider"
       ],
-      "summary": "The kit i18n and RTL contract on the web: the product catalog over English defaults, the React Aria locale, and dir and lang on a display contents element so the logical styles mirror.",
+      "summary": "The kit i18n and RTL contract on the web: the product catalog over English defaults, the React Aria locale (with the forced direction), dir and lang on a display contents element so the logical styles mirror, and a portal container so overlays mirror too.",
       "platforms": {
         "web": {
           "status": "available"
@@ -6720,6 +6720,12 @@
         {
           "name": "react-aria-components",
           "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-aria",
+          "version": "3.53.1",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -6884,6 +6890,7 @@
       }
     },
     {
+      "name": "ImpactPreview",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -6912,7 +6919,6 @@
           "scope": "dev"
         }
       ],
-      "name": "ImpactPreview",
       "symbols": [
         "ImpactPreview"
       ],
@@ -7361,6 +7367,7 @@
       }
     },
     {
+      "name": "LoadMore",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -7383,7 +7390,6 @@
           "scope": "dev"
         }
       ],
-      "name": "LoadMore",
       "symbols": [
         "LoadMore",
         "defaultLoadMoreLabels"
@@ -7435,6 +7441,7 @@
       }
     },
     {
+      "name": "LogViewer",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -7469,7 +7476,6 @@
           "scope": "dev"
         }
       ],
-      "name": "LogViewer",
       "symbols": [
         "LogViewer"
       ],
@@ -7615,6 +7621,7 @@
       }
     },
     {
+      "name": "Menu",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -7637,7 +7644,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Menu",
       "symbols": [
         "Menu"
       ],
@@ -7819,6 +7825,7 @@
       }
     },
     {
+      "name": "Notice",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -7841,7 +7848,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Notice",
       "symbols": [
         "Notice"
       ],
@@ -7896,6 +7902,7 @@
       }
     },
     {
+      "name": "Pagination",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -7918,7 +7925,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Pagination",
       "symbols": [
         "Pagination",
         "defaultPaginationLabels"
@@ -7979,6 +7985,7 @@
       }
     },
     {
+      "name": "PartialBanner",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8001,7 +8008,6 @@
           "scope": "dev"
         }
       ],
-      "name": "PartialBanner",
       "symbols": [
         "PartialBanner",
         "defaultPartialLabels"
@@ -8235,6 +8241,7 @@
       }
     },
     {
+      "name": "Popover",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8257,7 +8264,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Popover",
       "symbols": [
         "Popover"
       ],
@@ -8555,6 +8561,7 @@
       }
     },
     {
+      "name": "RailNav",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8577,7 +8584,6 @@
           "scope": "dev"
         }
       ],
-      "name": "RailNav",
       "symbols": [
         "RailNav"
       ],
@@ -8704,6 +8710,7 @@
       }
     },
     {
+      "name": "RedactedValue",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8726,7 +8733,6 @@
           "scope": "dev"
         }
       ],
-      "name": "RedactedValue",
       "symbols": [
         "RedactedValue"
       ],
@@ -8781,6 +8787,7 @@
       }
     },
     {
+      "name": "SavedViewMenu",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8803,7 +8810,6 @@
           "scope": "dev"
         }
       ],
-      "name": "SavedViewMenu",
       "symbols": [
         "SavedViewMenu",
         "defaultSavedViewLabels"
@@ -8929,6 +8935,7 @@
       }
     },
     {
+      "name": "SearchResults",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8951,7 +8958,6 @@
           "scope": "dev"
         }
       ],
-      "name": "SearchResults",
       "symbols": [
         "SearchResults",
         "defaultSearchResultsLabels"
@@ -9207,11 +9213,6 @@
       "tests": [
         "packages/web/src/forms/Select.test.tsx"
       ],
-      "origin": {
-        "kind": "written",
-        "contributor": "rice-ai-gateway S00-07",
-        "note": "Select came with the Rice Observe seed (docs/ORIGIN.md). Multiple selection (selectionMode multiple, the copied console multi-select.tsx of new-api@04dfcbb) was added for rice-ai-gateway S00-07, written on React Aria Select."
-      },
       "storyConventions": {
         "default": "Default",
         "disabled": "Disabled",
@@ -9222,6 +9223,11 @@
         "error": "Invalid",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "origin": {
+        "kind": "written",
+        "contributor": "rice-ai-gateway S00-07",
+        "note": "Select came with the Rice Observe seed (docs/ORIGIN.md). Multiple selection (selectionMode multiple, the copied console multi-select.tsx of new-api@04dfcbb) was added for rice-ai-gateway S00-07, written on React Aria Select."
       }
     },
     {
@@ -9518,6 +9524,7 @@
       }
     },
     {
+      "name": "StackedRatioBar",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -9540,7 +9547,6 @@
           "scope": "dev"
         }
       ],
-      "name": "StackedRatioBar",
       "symbols": [
         "StackedRatioBar"
       ],
@@ -9653,6 +9659,7 @@
       }
     },
     {
+      "name": "StatusLine",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -9675,7 +9682,6 @@
           "scope": "dev"
         }
       ],
-      "name": "StatusLine",
       "symbols": [
         "StatusLine"
       ],
@@ -10394,6 +10400,7 @@
       }
     },
     {
+      "name": "Timeline",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -10422,7 +10429,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Timeline",
       "symbols": [
         "Timeline"
       ],
@@ -10480,6 +10486,7 @@
       }
     },
     {
+      "name": "Toast",
       "package": "@moabualruz/rice-ui-web",
       "kind": "utility",
       "base": [
@@ -10502,7 +10509,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Toast",
       "symbols": [
         "createToastQueue",
         "ToastRegion",
@@ -10566,6 +10572,7 @@
       }
     },
     {
+      "name": "Tooltip",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -10588,7 +10595,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Tooltip",
       "symbols": [
         "Tooltip"
       ],
@@ -10647,6 +10653,7 @@
       }
     },
     {
+      "name": "TopBar",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -10669,7 +10676,6 @@
           "scope": "dev"
         }
       ],
-      "name": "TopBar",
       "symbols": [
         "TopBar",
         "SearchButton"

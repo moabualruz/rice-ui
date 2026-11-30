@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 import { OUT_CSS, OUT_TS, RESOLVER } from '../scripts/gen-tokens.ts';
-import { type BrandValues, nativeTheme, oklchToRgba, toNative } from './native.ts';
+import { type BrandValues, NATIVE_TARGET_MIN, type NativePlatform, nativeTheme, oklchToRgba, toNative } from './native.ts';
 import { densities, scales, type ThemeMode, type ThemeName, themes } from './values.ts';
 
 const camel = (name: string) => name.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
@@ -79,9 +79,10 @@ describe('density and brand on native', () => {
     expect(nativeTheme('observatory', 'dark').controlMd).toBe(44);
     const compact = nativeTheme('observatory', 'dark', { density: 'compact' });
     expect(compact.controlMd).toBe(densities.compact.controlMd);
-    expect(compact.targetMin).toBe(24);
+    // The web compact floor (24 px) never reaches native: the platform floor wins.
+    expect(compact.targetMin).toBe(NATIVE_TARGET_MIN.android);
     const css = cssBlock(themesCss, /^\[data-density="compact"\]$/);
-    for (const [k, v] of Object.entries(css)) expect(compact[k as keyof typeof compact], k).toEqual(px(v));
+    for (const [k, v] of Object.entries(css)) if (k !== 'targetMin') expect(compact[k as keyof typeof compact], k).toEqual(px(v));
   });
 
   test('a brand overlays scales, the role map of the active theme and mode, and the density, in resolver order', () => {
@@ -98,5 +99,35 @@ describe('density and brand on native', () => {
     expect(branded.controlMd).toBe(58);
     expect(nativeTheme('terminal', 'dark', { brand }).accent).toBe(toNative(themes.terminal.dark.accent));
     expect(nativeTheme('terminal', 'light', { brand, density: 'compact' }).controlMd).toBe(34);
+  });
+});
+
+describe('native touch target floor', () => {
+  // iOS Human Interface Guidelines: 44 pt; Android Material: 48 dp. The web compact density (24 px, WCAG 2.2 minimum) and a
+  // brand must never lower a native target below them.
+  const platforms = Object.keys(NATIVE_TARGET_MIN) as NativePlatform[];
+  const lowering: BrandValues = { name: 'tiny', scales: { targetMin: 10 }, themes: {}, densities: { comfortable: { targetMin: 12 }, compact: { targetMin: 16 } } };
+
+  test('the floors are the platform guidance values', () => {
+    expect(NATIVE_TARGET_MIN).toEqual({ ios: 44, android: 48 });
+  });
+
+  test('no native density, theme, mode or brand goes below the platform floor; android is the default', () => {
+    for (const platform of platforms)
+      for (const density of Object.keys(densities) as (keyof typeof densities)[])
+        for (const theme of THEMES)
+          for (const mode of MODES)
+            for (const brand of [undefined, lowering]) {
+              const value = nativeTheme(theme, mode, { density, brand, platform }).targetMin;
+              expect(value, `${platform} ${density} ${theme} ${mode} ${brand?.name ?? 'rice'}`).toBeGreaterThanOrEqual(NATIVE_TARGET_MIN[platform]);
+            }
+    expect(nativeTheme('observatory', 'dark', { density: 'compact' }).targetMin).toBe(48);
+    expect(nativeTheme('observatory', 'dark', { density: 'compact', platform: 'ios' }).targetMin).toBe(44);
+  });
+
+  test('a floor above the platform value is kept, and the web compact value stays 24', () => {
+    const large: BrandValues = { name: 'large', scales: {}, themes: {}, densities: { comfortable: { targetMin: 58 } } };
+    expect(nativeTheme('observatory', 'dark', { brand: large, platform: 'ios' }).targetMin).toBe(58);
+    expect(densities.compact.targetMin).toBe(24);
   });
 });

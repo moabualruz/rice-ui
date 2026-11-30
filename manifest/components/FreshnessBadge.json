@@ -1,0 +1,116 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "FreshnessBadge",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "FreshnessBadge"
+      ],
+      "summary": "The age of a reading against its freshness budget; one accessible element whose label carries the state, relative and absolute time and budget.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is FreshnessBadge from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:FreshnessBadge"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is FreshnessBadge from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:FreshnessBadge"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text (one element with a label)",
+        "name": "The state and values are the accessibility label.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/status/status.test.tsx",
+          "packages/core/src/status.property.test.ts",
+          "apps/native-playground/.maestro/catalog.yaml"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/status/status.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "symbols": [
+        "FreshnessBadge"
+      ],
+      "summary": "The age of a reading against its freshness budget: the state word with a tone glyph and relative time, and the absolute time and budget in the accessible text.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use FreshnessBadge from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:FreshnessBadge"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "time (with a text label)",
+        "name": "The state, relative and absolute time and budget are text read by a screen reader.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/status/FreshnessBadge.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/core/src/status.property.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/status/FreshnessBadge.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/status/FreshnessBadge.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The component is read-only status; it has no disabled state."
+        },
+        "loading": {
+          "na": "A reading not yet observed is Unknown; a loading view is the Skeleton component."
+        },
+        "empty": "Unknown",
+        "error": "Unavailable",
+        "longText": "LongWords",
+        "dense": "Dense"
+      }
+    }
+  }
+}

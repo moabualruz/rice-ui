@@ -145,11 +145,31 @@ export function plainValues(m: Model) {
   const themes: Record<string, Record<'dark' | 'light', Record<string, string | number>>> = {};
   for (const t of m.themes) themes[t] = { dark: plainMap(m.modes[t].dark, palette), light: plainMap(m.modes[t].light, palette) };
   const densities = Object.fromEntries(m.densities.map((d) => [d, plainMap(m.density[d], density)]));
-  return { scales: plainMap(m.root, scales), themes, densities };
+  return { scales: plainMap(m.root, scales), themes, densities, platforms: platformValues(m, density) };
+}
+
+// platformValues reads the platforms extension of the density tokens: platforms[density][platform][role] in px,
+// the native values that replace the web value (the touch target floors of iOS and Android).
+function platformValues(m: Model, names: string[]) {
+  const out: Record<string, Record<string, Record<string, number>>> = {};
+  for (const d of m.densities)
+    for (const n of names) {
+      const platforms = m.density[d][n]?.extensions.platforms;
+      if (platforms === undefined) continue;
+      if (typeof platforms !== 'object' || platforms === null || Array.isArray(platforms)) throw new Error(`tokens: density.${d}.${n} platforms must be an object`);
+      for (const [platform, v] of Object.entries(platforms)) {
+        const dim = v as { value?: unknown; unit?: unknown };
+        if (typeof dim?.value !== 'number' || dim.unit !== 'px') throw new Error(`tokens: density.${d}.${n} platforms.${platform} must be a px dimension`);
+        out[d] ??= {};
+        out[d][platform] ??= {};
+        out[d][platform][camel(n)] = dim.value;
+      }
+    }
+  return out;
 }
 
 export function valuesTs(m: Model): string {
-  const { scales, themes, densities } = plainValues(m);
+  const { scales, themes, densities, platforms } = plainValues(m);
   return [
     `// ${GENERATED}`,
     '// The design tokens as plain values for React Native and other consumers without CSS custom properties.',
@@ -163,11 +183,15 @@ export function valuesTs(m: Model): string {
     '',
     `export const densities = ${JSON.stringify(densities, null, 2)} as const;`,
     '',
+    '// platforms[density][platform]: the native values that replace a density value on that platform (touch target floors).',
+    `export const platforms = ${JSON.stringify(platforms, null, 2)} as const;`,
+    '',
     'export type ThemeName = keyof typeof themes;',
     "export type ThemeMode = 'dark' | 'light';",
     'export type ThemeRoles = (typeof themes)[ThemeName][ThemeMode];',
     'export type DensityName = keyof typeof densities;',
     'export type DensityRoles = (typeof densities)[DensityName];',
+    'export type PlatformName = keyof (typeof platforms)[DensityName];',
     '',
   ].join('\n');
 }

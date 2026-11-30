@@ -415,8 +415,29 @@ export const densities = {
   }
 } as const;
 
+// platforms[density][platform]: the native values that replace a density value on that platform (touch target floors).
+export const platforms = {
+  "comfortable": {
+    "ios": {
+      "targetMin": 44
+    },
+    "android": {
+      "targetMin": 48
+    }
+  },
+  "compact": {
+    "ios": {
+      "targetMin": 44
+    },
+    "android": {
+      "targetMin": 48
+    }
+  }
+} as const;
+
 export type ThemeName = keyof typeof themes;
 export type ThemeMode = 'dark' | 'light';
 export type ThemeRoles = (typeof themes)[ThemeName][ThemeMode];
 export type DensityName = keyof typeof densities;
 export type DensityRoles = (typeof densities)[DensityName];
+export type PlatformName = keyof (typeof platforms)[DensityName];

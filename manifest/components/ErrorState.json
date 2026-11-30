@@ -1,0 +1,136 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "ErrorState",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "ErrorState"
+      ],
+      "summary": "The API error shown as returned: message verbatim, class, code, request id and a retry unless the API forbids it.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ErrorState from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ErrorState"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ErrorState from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ErrorState"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alert",
+        "name": "The heading is replaceable through labels.title.",
+        "keyboard": [
+          "Touch: tap Try again"
+        ],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "ErrorState"
+      ],
+      "summary": "The API error object shown as returned: the message verbatim, class, code and request id, the scopes and fields it names, and a retry unless the API said retrying will not help.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use ErrorState from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:ErrorState"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "alert",
+        "name": "The heading is replaceable through labels.title.",
+        "keyboard": [
+          "Try again is a button"
+        ],
+        "evidence": [
+          "packages/web/src/data/states.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/ErrorState.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/states.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive until the person retries; the retry is absent when the API forbids it (NotRetryable)."
+        },
+        "loading": {
+          "na": "A retry in progress is the product's loading state."
+        },
+        "empty": {
+          "na": "An error always has a message."
+        },
+        "error": "Default",
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Menu",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "Menu"
+      ],
+      "summary": "The commands of a product in a sheet, one 48 point row each: button for VoiceOver, menu item for TalkBack; disabled and danger rows.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Menu"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Menu from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Menu"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button (iOS) or menuitem (Android) rows in a sheet",
+        "name": "Required: title.",
+        "keyboard": [
+          "Back or Escape dismisses",
+          "Touch: tap a row"
+        ],
+        "evidence": [
+          "packages/native/src/overlays/overlays.test.tsx",
+          "apps/native-playground/.maestro/overlays.yaml",
+          "docs/overlays.md",
+          "apps/native-playground/a11y/android-overlays-scenarios.sh",
+          "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+          "docs/prototype-evidence/overlays/android-s9-menu.tsv",
+          "docs/prototype-evidence/overlays/ios-s9-menu.tsv"
+        ],
+        "screenReader": "run"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/overlays/overlays.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "Menu"
+      ],
+      "summary": "The action menu: a trigger button opens role menu with items and sections, arrow keys, type-ahead, disabled and destructive items.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Native shows the commands in an Menu sheet.",
+          "counterpart": "@moabualruz/rice-ui-native:Menu"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "menu with menuitem children",
+        "name": "The trigger button names the menu; an icon-only trigger needs its own label.",
+        "keyboard": [
+          "Enter, Space or ArrowDown on the trigger opens",
+          "ArrowUp and ArrowDown move, Home and End jump",
+          "Typing letters jumps to a matching item",
+          "Enter runs, Escape closes and returns focus"
+        ],
+        "evidence": [
+          "packages/web/src/overlays/Menu.test.tsx",
+          "packages/web/e2e/overlays.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/Menu.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/Menu.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Open",
+        "disabled": "DisabledTrigger",
+        "loading": {
+          "na": "A menu lists its commands at once; a slow command is a pending ActionButton elsewhere."
+        },
+        "empty": {
+          "na": "A menu with no commands is not rendered by its product."
+        },
+        "error": {
+          "na": "A failed command reports through a Toast or Notice."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}
