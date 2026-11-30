@@ -445,7 +445,7 @@
       "symbols": [
         "Button"
       ],
-      "summary": "The Pressable button with default, primary, ghost and danger variants on the native token object.",
+      "summary": "The native renderer of the one Button contract: Pressable with default, primary, ghost and danger variants, pending and disabled states, on the native token object.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -486,7 +486,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/Button.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Button.contract.ts",
+        "props": "ButtonProps",
+        "implementation": "packages/native/src/Button.tsx"
+      }
     },
     {
       "name": "Checkbox",
@@ -3429,81 +3434,6 @@
       ]
     },
     {
-      "name": "ActionButton",
-      "package": "@moabualruz/rice-ui-web",
-      "kind": "component",
-      "symbols": [
-        "ActionButton"
-      ],
-      "summary": "The accessible button: React Aria Components behavior on StyleX tokens, with default, primary, ghost and danger variants.",
-      "platforms": {
-        "web": {
-          "status": "available"
-        },
-        "native": {
-          "status": "unavailable",
-          "reason": "Use Button from @moabualruz/rice-ui-native; ActionButton is the React Aria web button that folds into Button."
-        },
-        "tauri": {
-          "status": "available",
-          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
-        }
-      },
-      "base": [
-        {
-          "name": "react-aria-components",
-          "version": "1.22.1",
-          "license": "Apache-2.0",
-          "scope": "runtime"
-        },
-        {
-          "name": "@stylexjs/stylex",
-          "version": "0.19.1",
-          "license": "MIT",
-          "scope": "runtime"
-        },
-        {
-          "name": "axe-core",
-          "version": "4.14.0",
-          "license": "MPL-2.0",
-          "scope": "dev"
-        }
-      ],
-      "accessibility": {
-        "role": "button",
-        "name": "Required: visible text children or aria-label.",
-        "keyboard": [
-          "Enter or Space activates",
-          "Tab moves focus"
-        ],
-        "evidence": [
-          "packages/web/src/aria/ActionButton.test.tsx",
-          "packages/web/e2e/catalog-a11y.spec.ts",
-          "packages/web/e2e/forced-colors.spec.ts"
-        ],
-        "screenReader": "none"
-      },
-      "stories": [
-        "packages/web/src/aria/ActionButton.stories.tsx"
-      ],
-      "tests": [
-        "packages/web/src/aria/ActionButton.test.tsx"
-      ],
-      "storyConventions": {
-        "default": "Default",
-        "disabled": "Disabled",
-        "loading": "Pending",
-        "empty": {
-          "na": "A button always has a label; there is no empty state."
-        },
-        "error": {
-          "na": "A button has no error state; the destructive look is the Danger variant."
-        },
-        "longText": "LongLabel",
-        "dense": "Small"
-      }
-    },
-    {
       "name": "AnimateInView",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -4053,9 +3983,10 @@
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "symbols": [
+        "ActionButton",
         "Button"
       ],
-      "summary": "The kit button (.btn): default, primary, ghost and danger variants, small size, on the generated tokens.",
+      "summary": "The one Button (docs/STANDARD.md): a plain HTML button on static StyleX classes with default, primary, ghost and danger variants, small and pending, inside the strict-CSP subset. It takes onPress, isDisabled and isPending and still accepts onClick and disabled. Overlays render a Button trigger as an internal React Aria button. ActionButton is its deprecated alias.",
       "platforms": {
         "web": {
           "status": "available"
@@ -4086,28 +4017,38 @@
           "Tab moves focus"
         ],
         "evidence": [
-          "packages/web/src/ui/kit.test.tsx"
+          "packages/web/src/ui/kit.test.tsx",
+          "packages/web/src/ui/Button.test.tsx",
+          "packages/web/src/aria/ActionButton.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
         ],
         "screenReader": "none"
       },
       "stories": [
-        "packages/web/src/ui/Button.stories.tsx"
+        "packages/web/src/ui/Button.stories.tsx",
+        "packages/web/src/aria/ActionButton.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/ui/kit.test.tsx"
+        "packages/web/src/ui/kit.test.tsx",
+        "packages/web/src/ui/Button.test.tsx",
+        "packages/web/src/aria/ActionButton.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
         "disabled": "Disabled",
-        "loading": {
-          "na": "Button has no pending state; use ActionButton for a pending action."
-        },
+        "loading": "Pending",
         "empty": {
           "na": "A button always has a label; there is no empty state."
         },
         "error": "Danger",
         "longText": "LongLabel",
         "dense": "Small"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Button.contract.ts",
+        "props": "ButtonProps",
+        "implementation": "packages/web/src/ui/Button.tsx"
       }
     },
     {
@@ -4474,6 +4415,7 @@
       }
     },
     {
+      "name": "CommandPalette",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -4496,7 +4438,6 @@
           "scope": "dev"
         }
       ],
-      "name": "CommandPalette",
       "symbols": [
         "CommandPalette",
         "useCommandPalette",
@@ -4632,6 +4573,7 @@
       }
     },
     {
+      "name": "ConfirmDialog",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -4654,7 +4596,6 @@
           "scope": "dev"
         }
       ],
-      "name": "ConfirmDialog",
       "symbols": [
         "ConfirmDialog",
         "defaultConfirmLabels"
@@ -4804,6 +4745,7 @@
       }
     },
     {
+      "name": "CountText",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -4826,7 +4768,6 @@
           "scope": "dev"
         }
       ],
-      "name": "CountText",
       "symbols": [
         "CountText"
       ],
@@ -5268,6 +5209,7 @@
       }
     },
     {
+      "name": "Diff",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -5302,7 +5244,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Diff",
       "symbols": [
         "Diff"
       ],
@@ -5455,6 +5396,7 @@
       }
     },
     {
+      "name": "DownloadAction",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -5477,7 +5419,6 @@
           "scope": "dev"
         }
       ],
-      "name": "DownloadAction",
       "symbols": [
         "DownloadAction",
         "defaultDownloadLabels"
@@ -5531,6 +5472,7 @@
       }
     },
     {
+      "name": "Drawer",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -5553,7 +5495,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Drawer",
       "symbols": [
         "Drawer"
       ],
@@ -5756,6 +5697,7 @@
       }
     },
     {
+      "name": "EmptyState",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -5778,7 +5720,6 @@
           "scope": "dev"
         }
       ],
-      "name": "EmptyState",
       "symbols": [
         "EmptyState",
         "defaultEmptyLabels"
@@ -5836,6 +5777,7 @@
       }
     },
     {
+      "name": "ErrorState",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -5858,7 +5800,6 @@
           "scope": "dev"
         }
       ],
-      "name": "ErrorState",
       "symbols": [
         "ErrorState"
       ],
@@ -5983,6 +5924,7 @@
       }
     },
     {
+      "name": "ExplainTree",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -6011,7 +5953,6 @@
           "scope": "dev"
         }
       ],
-      "name": "ExplainTree",
       "symbols": [
         "ExplainTree"
       ],
@@ -6272,6 +6213,7 @@
       }
     },
     {
+      "name": "FilterBar",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -6294,7 +6236,6 @@
           "scope": "dev"
         }
       ],
-      "name": "FilterBar",
       "symbols": [
         "FilterBar",
         "defaultFilterBarLabels"
@@ -6551,6 +6492,7 @@
       }
     },
     {
+      "name": "GraphCanvas",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -6585,7 +6527,6 @@
           "scope": "dev"
         }
       ],
-      "name": "GraphCanvas",
       "symbols": [
         "GraphCanvas"
       ],
@@ -6645,6 +6586,7 @@
       }
     },
     {
+      "name": "GraphOutline",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -6667,7 +6609,6 @@
           "scope": "dev"
         }
       ],
-      "name": "GraphOutline",
       "symbols": [
         "GraphOutline"
       ],
@@ -6785,6 +6726,7 @@
       }
     },
     {
+      "name": "Histogram",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -6807,7 +6749,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Histogram",
       "symbols": [
         "Histogram"
       ],
@@ -6869,7 +6810,7 @@
       "symbols": [
         "I18nProvider"
       ],
-      "summary": "The kit i18n and RTL contract on the web: the product catalog over English defaults, the React Aria locale, and dir and lang on a display contents element so the logical styles mirror.",
+      "summary": "The kit i18n and RTL contract on the web: the product catalog over English defaults, the React Aria locale (with the forced direction), dir and lang on a display contents element so the logical styles mirror, and a portal container so overlays mirror too.",
       "platforms": {
         "web": {
           "status": "available"
@@ -6888,6 +6829,12 @@
         {
           "name": "react-aria-components",
           "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-aria",
+          "version": "3.53.1",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -7052,6 +6999,7 @@
       }
     },
     {
+      "name": "ImpactPreview",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -7080,7 +7028,6 @@
           "scope": "dev"
         }
       ],
-      "name": "ImpactPreview",
       "symbols": [
         "ImpactPreview"
       ],
@@ -7529,6 +7476,7 @@
       }
     },
     {
+      "name": "LoadMore",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -7551,7 +7499,6 @@
           "scope": "dev"
         }
       ],
-      "name": "LoadMore",
       "symbols": [
         "LoadMore",
         "defaultLoadMoreLabels"
@@ -7603,6 +7550,7 @@
       }
     },
     {
+      "name": "LogViewer",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -7637,7 +7585,6 @@
           "scope": "dev"
         }
       ],
-      "name": "LogViewer",
       "symbols": [
         "LogViewer"
       ],
@@ -7783,6 +7730,7 @@
       }
     },
     {
+      "name": "Menu",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -7805,7 +7753,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Menu",
       "symbols": [
         "Menu"
       ],
@@ -7987,6 +7934,7 @@
       }
     },
     {
+      "name": "Notice",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8009,7 +7957,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Notice",
       "symbols": [
         "Notice"
       ],
@@ -8064,6 +8011,7 @@
       }
     },
     {
+      "name": "Pagination",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8086,7 +8034,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Pagination",
       "symbols": [
         "Pagination",
         "defaultPaginationLabels"
@@ -8147,6 +8094,7 @@
       }
     },
     {
+      "name": "PartialBanner",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8169,7 +8117,6 @@
           "scope": "dev"
         }
       ],
-      "name": "PartialBanner",
       "symbols": [
         "PartialBanner",
         "defaultPartialLabels"
@@ -8403,6 +8350,7 @@
       }
     },
     {
+      "name": "Popover",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8425,7 +8373,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Popover",
       "symbols": [
         "Popover"
       ],
@@ -8723,6 +8670,7 @@
       }
     },
     {
+      "name": "RailNav",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8745,7 +8693,6 @@
           "scope": "dev"
         }
       ],
-      "name": "RailNav",
       "symbols": [
         "RailNav"
       ],
@@ -8872,6 +8819,7 @@
       }
     },
     {
+      "name": "RedactedValue",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8894,7 +8842,6 @@
           "scope": "dev"
         }
       ],
-      "name": "RedactedValue",
       "symbols": [
         "RedactedValue"
       ],
@@ -8949,6 +8896,7 @@
       }
     },
     {
+      "name": "SavedViewMenu",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -8971,7 +8919,6 @@
           "scope": "dev"
         }
       ],
-      "name": "SavedViewMenu",
       "symbols": [
         "SavedViewMenu",
         "defaultSavedViewLabels"
@@ -9097,6 +9044,7 @@
       }
     },
     {
+      "name": "SearchResults",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -9119,7 +9067,6 @@
           "scope": "dev"
         }
       ],
-      "name": "SearchResults",
       "symbols": [
         "SearchResults",
         "defaultSearchResultsLabels"
@@ -9375,11 +9322,6 @@
       "tests": [
         "packages/web/src/forms/Select.test.tsx"
       ],
-      "origin": {
-        "kind": "written",
-        "contributor": "rice-ai-gateway S00-07",
-        "note": "Select came with the Rice Observe seed (docs/ORIGIN.md). Multiple selection (selectionMode multiple, the copied console multi-select.tsx of new-api@04dfcbb) was added for rice-ai-gateway S00-07, written on React Aria Select."
-      },
       "storyConventions": {
         "default": "Default",
         "disabled": "Disabled",
@@ -9390,6 +9332,11 @@
         "error": "Invalid",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "origin": {
+        "kind": "written",
+        "contributor": "rice-ai-gateway S00-07",
+        "note": "Select came with the Rice Observe seed (docs/ORIGIN.md). Multiple selection (selectionMode multiple, the copied console multi-select.tsx of new-api@04dfcbb) was added for rice-ai-gateway S00-07, written on React Aria Select."
       }
     },
     {
@@ -9686,6 +9633,7 @@
       }
     },
     {
+      "name": "StackedRatioBar",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -9708,7 +9656,6 @@
           "scope": "dev"
         }
       ],
-      "name": "StackedRatioBar",
       "symbols": [
         "StackedRatioBar"
       ],
@@ -9821,6 +9768,7 @@
       }
     },
     {
+      "name": "StatusLine",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -9843,7 +9791,6 @@
           "scope": "dev"
         }
       ],
-      "name": "StatusLine",
       "symbols": [
         "StatusLine"
       ],
@@ -10562,6 +10509,7 @@
       }
     },
     {
+      "name": "Timeline",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -10590,7 +10538,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Timeline",
       "symbols": [
         "Timeline"
       ],
@@ -10648,6 +10595,7 @@
       }
     },
     {
+      "name": "Toast",
       "package": "@moabualruz/rice-ui-web",
       "kind": "utility",
       "base": [
@@ -10670,7 +10618,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Toast",
       "symbols": [
         "createToastQueue",
         "ToastRegion",
@@ -10734,6 +10681,7 @@
       }
     },
     {
+      "name": "Tooltip",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -10756,7 +10704,6 @@
           "scope": "dev"
         }
       ],
-      "name": "Tooltip",
       "symbols": [
         "Tooltip"
       ],
@@ -10815,6 +10762,7 @@
       }
     },
     {
+      "name": "TopBar",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "base": [
@@ -10837,7 +10785,6 @@
           "scope": "dev"
         }
       ],
-      "name": "TopBar",
       "symbols": [
         "TopBar",
         "SearchButton"

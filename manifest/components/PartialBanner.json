@@ -1,0 +1,134 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "PartialBanner",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "PartialBanner",
+        "defaultPartialLabels"
+      ],
+      "summary": "Says which part of an answer is missing and why; full coverage renders nothing.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PartialBanner from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PartialBanner"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PartialBanner from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PartialBanner"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "status",
+        "name": "The title is replaceable through labels.title.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/data/data.test.tsx",
+          "apps/native-playground/.maestro/list.yaml",
+          "docs/data-display.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/data/data.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "PartialBanner",
+        "defaultPartialLabels"
+      ],
+      "summary": "Says which part of an answer is missing and why (3 of 5 sources, which ones, the reason); full coverage renders nothing.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use PartialBanner from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:PartialBanner"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "status",
+        "name": "The title is replaceable through labels.title.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/data/states.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/PartialBanner.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/states.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "A banner states a known coverage; loading is the Skeleton component."
+        },
+        "empty": "FullCoverage",
+        "error": {
+          "na": "A failure is the ErrorState component."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    }
+  }
+}

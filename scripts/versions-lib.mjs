@@ -12,6 +12,7 @@ const DEP_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies'];
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 const MANIFEST_DIR = join('packages', 'web', 'manifest', 'components');
+const COMPONENTS_DIR = 'manifest/components';
 const MANIFEST_BUNDLE = join('packages', 'web', 'src', 'manifest', 'components.json');
 
 // manifestFiles lists the component manifest files with the entries each holds: one entry per file, and the generated
@@ -27,6 +28,16 @@ function manifestFiles(root) {
     const file = join(root, MANIFEST_DIR, n);
     const json = JSON.parse(readFileSync(file, 'utf8'));
     out.push({ file, json, entries: [json] });
+  }
+  // The package-neutral files (manifest/components/<Name>.json) hold one entry per package under implementations. Each view shares its base array with the file, so setVersion edits it in place.
+  let neutral = [];
+  try {
+    neutral = readdirSync(join(root, COMPONENTS_DIR)).filter((n) => n.endsWith('.json'));
+  } catch {}
+  for (const n of neutral) {
+    const file = join(root, COMPONENTS_DIR, n);
+    const json = JSON.parse(readFileSync(file, 'utf8'));
+    out.push({ file, json, entries: Object.values(json.implementations ?? {}).map((entry) => ({ name: json.name, base: entry.base })) });
   }
   try {
     const file = join(root, MANIFEST_BUNDLE);

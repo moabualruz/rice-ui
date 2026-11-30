@@ -1,7 +1,7 @@
 import { createProductClient } from '@moabualruz/rice-ui-core';
 import { scales, themes } from '@moabualruz/rice-ui-tokens';
 import '@moabualruz/rice-ui-tokens/themes.css';
-import { ActionButton, BarChart, Button, LineChart } from '@moabualruz/rice-ui-web';
+import { BarChart, Button, LineChart, Menu } from '@moabualruz/rice-ui-web';
 import '@moabualruz/rice-ui-web/stylex.css';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -15,7 +15,8 @@ function Fixture() {
     return (
       <main>
         <h1>Unsupported strict-CSP control</h1>
-        <ActionButton>Unsupported pressable</ActionButton>
+        {/* Button is strict-CSP safe; an overlay trigger is the internal React Aria pressable (docs/CSP.md). */}
+        <Menu trigger={<Button>Unsupported pressable</Button>} sections={[{ id: 'main', items: [{ id: 'run', label: 'Run' }] }]} onAction={() => undefined} />
       </main>
     );
   }

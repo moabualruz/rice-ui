@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 import { BASE_CSS, FONT_FILES, FONTS_DIR, fontSource, generate, OUT_CSS, OUT_THEMES, OUT_TS, OUT_VALUES, riceModel } from '../scripts/gen-tokens.ts';
-import { rolesOf } from './emit.ts';
+import { plainValues, rolesOf } from './emit.ts';
 import { densities, scales, themes } from './values.ts';
 
 const m = riceModel();
@@ -171,5 +171,27 @@ describe('the plain values for React Native', () => {
     expect(Object.keys(densities)).toEqual(['comfortable', 'compact']);
     expect(densities.compact).toEqual({ controlSm: 28, controlMd: 34, controlLg: 40, targetMin: 24 });
     for (const [k, v] of Object.entries(densities.comfortable)) expect(scales[k as keyof typeof scales], k).toBe(v);
+  });
+});
+
+describe('platform-scoped native values', () => {
+  test('the density tokens carry the native touch floors in the platforms extension, and values.ts emits them', () => {
+    const m = riceModel();
+    for (const d of ['comfortable', 'compact']) {
+      expect(m.density[d]['target-min'].extensions.platforms).toEqual({ ios: { value: 44, unit: 'px' }, android: { value: 48, unit: 'px' } });
+      expect(plainValues(m).platforms[d]).toEqual({ ios: { targetMin: 44 }, android: { targetMin: 48 } });
+    }
+    expect(readFileSync(OUT_VALUES, 'utf8')).toContain('export const platforms = {');
+    // The web CSS keeps the density value: 24 px compact.
+    expect(readFileSync(OUT_CSS, 'utf8')).toMatch(/\[data-density="compact"\] \{[^}]*--target-min: 24px;/);
+  });
+
+  test('a malformed platforms extension fails loudly', () => {
+    const m = riceModel();
+    const token = m.density.compact['target-min'];
+    const at = (platforms: unknown) => ({ ...m, density: { ...m.density, compact: { ...m.density.compact, 'target-min': { ...token, extensions: { platforms } } } } }) as typeof m;
+    expect(() => plainValues(at([1]))).toThrow(/platforms must be an object/);
+    expect(() => plainValues(at({ ios: { value: 44, unit: 'rem' } }))).toThrow(/platforms.ios must be a px dimension/);
+    expect(() => plainValues(at({ ios: 44 }))).toThrow(/platforms.ios must be a px dimension/);
   });
 });
