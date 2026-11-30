@@ -5,14 +5,15 @@
   "symbols": [
     "Tabs"
   ],
-  "summary": "A named tab list over one panel: arrows move and select, Home and End jump, disabled tabs are skipped, horizontal or vertical.",
+  "summary": "A controlled tab list that owns its panels: one tab stop, arrow keys that move focus in the reading direction, manual activation, disabled and read-only states.",
   "platforms": {
     "web": {
       "status": "available"
     },
     "native": {
-      "status": "unavailable",
-      "reason": "Not built for native yet; a native screen uses Seg-style segmented options or separate screens until a native Tabs is added."
+      "status": "fallback",
+      "reason": "Use Tabs from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:Tabs"
     },
     "tauri": {
       "status": "available",
@@ -40,26 +41,46 @@
     }
   ],
   "accessibility": {
-    "role": "tablist",
-    "name": "Required: label names the tab list; each tab is named by its label and addon text.",
+    "role": "tablist, tab, tabpanel",
+    "name": "The label prop names the tablist; each tab is named by its label.",
     "keyboard": [
-      "Arrow keys move to the next or previous tab (up and down when vertical, mirrored in right-to-left)",
-      "Home and End move to the first and last tab",
-      "Enter or Space selects the focused tab under manual activation",
-      "Tab moves from the selected tab into its panel"
+      "Tab into the list, then Arrow Left and Arrow Right (mirrored in right-to-left), Home and End",
+      "Enter or Space selects the focused tab"
     ],
     "evidence": [
-      "packages/web/src/layout/Tabs.test.tsx",
+      "packages/web/src/navigation/Tabs.test.tsx",
       "packages/web/e2e/catalog-a11y.spec.ts"
     ],
     "screenReader": "none"
   },
   "stories": [
-    "packages/web/src/layout/Tabs.stories.tsx"
+    "packages/web/src/navigation/Tabs.stories.tsx"
   ],
   "tests": [
-    "packages/web/src/layout/Tabs.test.tsx"
+    "packages/web/src/navigation/Tabs.test.tsx"
   ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "Tabs has no loading state; a panel shows its own."
+    },
+    "empty": {
+      "na": "Tabs always has at least one tab."
+    },
+    "error": {
+      "na": "Tabs has no error state; a panel shows its own."
+    },
+    "longText": "LongText",
+    "dense": {
+      "na": "Tabs has one size."
+    }
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Tabs.contract.ts",
+    "props": "TabsProps",
+    "implementation": "packages/web/src/navigation/Tabs.tsx"
+  },
   "origin": {
     "kind": "adapted",
     "contributor": "rice-ai-gateway S00-07",
@@ -73,20 +94,5 @@
       "visual design"
     ],
     "note": "The underlined tab list follows the copied console; behavior is React Aria Tabs and the code is written for the kit."
-  },
-  "storyConventions": {
-    "default": "Default",
-    "disabled": "Disabled",
-    "loading": {
-      "na": "Tabs have no loading state; a panel shows Skeleton while its content loads."
-    },
-    "empty": {
-      "na": "A tab list always has at least one tab; an empty panel uses EmptyState."
-    },
-    "error": {
-      "na": "Selecting a tab cannot fail; a panel shows ErrorState for its own failure."
-    },
-    "longText": "LongText",
-    "dense": "Dense"
   }
 }

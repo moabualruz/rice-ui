@@ -80,6 +80,14 @@
     "./fields": {
       "types": "./dist/fieldsEntry.d.ts",
       "default": "./dist/fieldsEntry.js"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "default": "./dist/icons.js"
+    },
+    "./navigation": {
+      "types": "./dist/navigation.d.ts",
+      "default": "./dist/navigation.js"
     }
   },
   "files": [

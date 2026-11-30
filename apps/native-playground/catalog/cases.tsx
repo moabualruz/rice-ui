@@ -5,6 +5,7 @@ import {
   type ApiError,
   AppShell,
   Attribution,
+  Avatar,
   Badge,
   Banner,
   BarChart,
@@ -35,6 +36,8 @@ import {
   GraphOutline,
   Histogram,
   I18nProvider,
+  Icon,
+  Illustration,
   ImpactPreview,
   InlineStatus,
   IntegrationTile,
@@ -45,6 +48,10 @@ import {
   MetricTile,
   MoneyField,
   Notice,
+  PageHeading,
+  PageSection,
+  PageStatus,
+  PageText,
   Pagination,
   PartialBanner,
   ProgressIndicator,
@@ -60,6 +67,7 @@ import {
   StackedRatioBar,
   StatusMatrix,
   Switch,
+  Tabs,
   TaskCard,
   TextField,
   Timeline,
@@ -67,6 +75,7 @@ import {
   Tooltip,
   useKeyboardInsetScroll,
   useNavigationOptions,
+  useTextScale,
   useTheme,
   vibrationHaptics,
   Wizard,
@@ -80,7 +89,53 @@ import meta from './meta.json';
 // convention-ok: catalog fixture copy, the product side of the i18n contract
 const ARABIC_PAGINATION = { 'pagination.name': 'التنقل بين الصفحات', 'pagination.previous': 'الصفحة السابقة', 'pagination.next': 'الصفحة التالية' };
 // convention-ok: catalog fixture copy, the product side of the i18n contract
+const ARABIC_PAGE_STATUS = { 'pageStatus.name': 'الحالة' };
+// convention-ok: catalog fixture copy, the product side of the i18n contract
 const ARABIC_DATA_TABLE = { 'dataTable.selectAll': 'تحديد الكل', 'dataTable.selectRow': 'تحديد {label}' };
+
+// A sample product drawing for the Illustration slot, in a theme-neutral gray.
+const HOUSE = {
+  size: [160, 120],
+  viewBox: [0, 0, 160, 120],
+  shapes: [
+    { d: 'M20 100h120', fill: 'none', stroke: 'gray', strokeWidth: 2, strokeLinecap: 'round' },
+    { d: 'M40 100V60l40-30 40 30v40', fill: 'none', stroke: 'gray', strokeWidth: 2, strokeLinejoin: 'round' },
+  ],
+} as const;
+
+// The logical icons beside their names: in an Arabic provider back and previous point right, next and forward left.
+function LogicalIcons() {
+  return (
+    <View style={{ gap: 8 }}>
+      {(['back', 'previous', 'next', 'disclosure', 'forward'] as const).map((name) => (
+        <View key={name} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <Icon name={name} size={24} />
+          <Text>{name}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function RunTabs() {
+  const [value, setValue] = useState('runs');
+  return (
+    <Tabs
+      label="Run views"
+      value={value}
+      onChange={setValue}
+      items={[
+        { id: 'runs', label: 'Runs', content: <Text>Forty finished in the last hour</Text> },
+        { id: 'logs', label: 'Logs', content: <Text>Log lines of the selected run</Text> },
+        { id: 'old', label: 'Archived', disabled: true, content: <Text>Old runs</Text> },
+      ]}
+    />
+  );
+}
+
+function TextScale() {
+  return <Text>Text scale: {useTextScale()}</Text>;
+}
 
 const federationPanel = readPanelRecord(federationFixture, federationFixture.project);
 const federationStates: FederationState[] = ['ok', 'stale', 'pending', 'unavailable', 'denied', 'unsupported-version'];
@@ -931,6 +986,83 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   ThemeProvider: {
     tokens: () => <Tokens />,
+  },
+  // Icons, page roles, Tabs, Avatar and the Illustration slot (docs/icons.md, docs/navigation.md).
+  Icon: {
+    logical: () => <LogicalIcons />,
+    arabicRtl: () => (
+      <I18nProvider locale="ar">
+        <LogicalIcons />
+      </I18nProvider>
+    ),
+  },
+  PageHeading: {
+    default: () => (
+      <View>
+        <PageHeading>Runs</PageHeading>
+        <PageHeading level={2}>Failing</PageHeading>
+        <PageHeading level={3}>Today</PageHeading>
+      </View>
+    ),
+  },
+  PageText: {
+    default: () => (
+      <View>
+        <PageText>Forty runs finished in the last hour.</PageText>
+        <PageText variant="support">Updated every minute.</PageText>
+      </View>
+    ),
+  },
+  PageSection: {
+    default: () => (
+      <PageSection label="Recent runs">
+        <PageText>Three runs failed and wait for a retry.</PageText>
+      </PageSection>
+    ),
+  },
+  PageStatus: {
+    default: () => <PageStatus>Last refreshed 12:04</PageStatus>,
+    arabicRtl: () => (
+      <I18nProvider locale="ar" messages={ARABIC_PAGE_STATUS}>
+        <PageStatus>آخر تحديث</PageStatus>
+      </I18nProvider>
+    ),
+  },
+  Tabs: {
+    default: () => <RunTabs />,
+    arabicRtl: () => (
+      <I18nProvider locale="ar">
+        <Tabs
+          label="عروض التشغيل"
+          value="runs"
+          onChange={() => undefined}
+          items={[
+            { id: 'runs', label: 'التشغيلات', content: <Text>أربعون تشغيلا</Text> },
+            { id: 'logs', label: 'السجلات', content: <Text>السجل</Text> },
+          ]}
+        />
+      </I18nProvider>
+    ),
+  },
+  Avatar: {
+    default: () => (
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <Avatar name="Ada Lovelace" label="Ada Lovelace" />
+        <Avatar name="محمد علي" label="محمد علي" size={56} />
+        <Avatar name={null} label="Signed-in user" size={56} />
+      </View>
+    ),
+  },
+  Illustration: {
+    default: () => (
+      <View>
+        <Illustration drawing={HOUSE} />
+        <Text>A product drawing in the slot</Text>
+      </View>
+    ),
+  },
+  PlatformHooks: {
+    textScale: () => <TextScale />,
   },
 };
 

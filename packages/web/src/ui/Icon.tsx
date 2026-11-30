@@ -1,138 +1,91 @@
+import type { IconProps } from '@moabualruz/rice-ui-core/contracts';
+import { useI18n } from '@moabualruz/rice-ui-core/i18n';
+import { type IconGlyph as Glyph, type IconTone, iconSize, kitGlyphs, mirrorTransform, pathPaint, resolveIcon } from '@moabualruz/rice-ui-core/icons';
+import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 
-// The design's SVG symbol sprite, rendered once by the shell, and Icon, which draws one symbol by id.
-// Status marks are s-<tone> (success, info, warn, danger, neutral: five distinct shapes, so colour is never
-// the only cue) and controls are i-<name>. A product adds its own symbols (item kinds, navigation entries)
-// through the symbols prop of IconSprite, in the same grammar: a 16px box, currentColor strokes of 1.6,
-// round caps.
-const G = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+// Icon draws one glyph of the typed registry (@moabualruz/rice-ui-core/icons, docs/icons.md) as inline SVG. The same
+// names draw the same glyphs on native. It is decoration (aria-hidden): the control or text beside it names it.
+// Logical names (back, previous, next, disclosure, forward) mirror in right-to-left: inside an I18nProvider its direction
+// decides, otherwise the document `dir`.
+//
+// The SVG sprite stays for products that drew their own symbols: IconSprite renders the kit glyphs and the product's
+// `symbols` as <symbol> elements, and a name that is in no registry is drawn from the sprite with <use>.
 
 export type IconSymbols = Record<string, { viewBox: string; body: ReactNode }>;
 
-const SYMBOLS: IconSymbols = {
-  's-success': { viewBox: '0 0 10 10', body: <circle cx="5" cy="5" r="4" fill="currentColor" /> },
-  's-info': {
-    viewBox: '0 0 10 10',
-    body: (
-      <>
-        <circle cx="5" cy="5" r="3.9" fill="none" stroke="currentColor" strokeWidth="1.4" />
-        <path d="M5 1.1a3.9 3.9 0 0 1 0 7.8z" fill="currentColor" />
-      </>
-    ),
-  },
-  's-warn': { viewBox: '0 0 10 10', body: <path d="M5 .8 9.2 5 5 9.2.8 5z" fill="currentColor" /> },
-  's-danger': { viewBox: '0 0 10 10', body: <rect x="1" y="1" width="8" height="8" rx="1" fill="currentColor" /> },
-  's-neutral': { viewBox: '0 0 10 10', body: <circle cx="5" cy="5" r="3.9" fill="none" stroke="currentColor" strokeWidth="1.4" /> },
-  'i-chev': { viewBox: '0 0 16 16', body: <path d="m6 3.5 4.5 4.5L6 12.5" {...G} strokeWidth={1.8} /> },
-  'i-check': { viewBox: '0 0 16 16', body: <path d="m3.5 8.5 3 3 6-7" {...G} strokeWidth={1.8} /> },
-  'i-open': { viewBox: '0 0 16 16', body: <circle cx="8" cy="8" r="5.5" {...G} strokeDasharray="2.5 2" /> },
-  'i-search': {
-    viewBox: '0 0 16 16',
-    body: (
-      <g {...G}>
-        <circle cx="7" cy="7" r="4.5" />
-        <path d="m10.5 10.5 3 3" />
-      </g>
-    ),
-  },
-  'i-sun': {
-    viewBox: '0 0 16 16',
-    body: (
-      <g {...G}>
-        <circle cx="8" cy="8" r="3" />
-        <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" />
-      </g>
-    ),
-  },
-  'i-moon': { viewBox: '0 0 16 16', body: <path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z" {...G} /> },
-  'i-x': { viewBox: '0 0 16 16', body: <path d="m4 4 8 8M12 4l-8 8" {...G} strokeWidth={1.8} /> },
-  'i-menu': { viewBox: '0 0 16 16', body: <path d="M2.5 4h11M2.5 8h11M2.5 12h11" {...G} /> },
-  'i-empty': {
-    viewBox: '0 0 28 28',
-    body: (
-      <g {...G} strokeWidth={1.8}>
-        <circle cx="12" cy="12" r="8" />
-        <path d="m18 18 7 7M8.5 12h7" />
-      </g>
-    ),
-  },
-  'i-graph': {
-    viewBox: '0 0 16 16',
-    body: (
-      <g {...G}>
-        <circle cx="4" cy="4" r="1.8" />
-        <circle cx="12" cy="4.5" r="1.8" />
-        <circle cx="8" cy="12" r="1.8" />
-        <path d="M5.6 4.1h4.6M4.9 5.6l2.2 4.8M11.1 6.1l-2.2 4.3" />
-      </g>
-    ),
-  },
-  'i-order': {
-    viewBox: '0 0 16 16',
-    body: (
-      <g {...G}>
-        <path d="M7 4h7M7 8h7M7 12h7" />
-        <path d="M2.5 3 3.5 2.5v3M2.3 7.3a1 1 0 0 1 1.7.7c0 .8-1.7 1.5-1.7 2H4" strokeWidth={1.2} />
-      </g>
-    ),
-  },
-  'i-activity': { viewBox: '0 0 16 16', body: <path d="M1.5 8.5h3l2-5 3 9 2-4h3" {...G} /> },
-  'i-config': {
-    viewBox: '0 0 16 16',
-    body: (
-      <g {...G}>
-        <path d="M3 3v10M8 3v10M13 3v10" />
-        <circle cx="3" cy="10" r="1.6" fill="currentColor" />
-        <circle cx="8" cy="5.5" r="1.6" fill="currentColor" />
-        <circle cx="13" cy="9" r="1.6" fill="currentColor" />
-      </g>
-    ),
-  },
-  'i-plus': { viewBox: '0 0 16 16', body: <path d="M8 3v10M3 8h10" {...G} strokeWidth={1.8} /> },
-  'i-copy': {
-    viewBox: '0 0 16 16',
-    body: (
-      <g {...G}>
-        <rect x="5" y="5" width="8.5" height="8.5" rx="1.5" />
-        <path d="M11 5V3.5A1 1 0 0 0 10 2.5H3.5a1 1 0 0 0-1 1V10a1 1 0 0 0 1 1H5" />
-      </g>
-    ),
-  },
-  'i-alert': {
-    viewBox: '0 0 16 16',
-    body: (
-      <g {...G}>
-        <circle cx="8" cy="8" r="6" />
-        <path d="M8 4.8v3.6M8 11v.1" />
-      </g>
-    ),
-  },
-  'i-link': {
-    viewBox: '0 0 16 16',
-    body: (
-      <g {...G}>
-        <path d="M6.5 9.5 9.5 6.5" />
-        <path d="M7 4.5 8.3 3.2a2.7 2.7 0 0 1 3.8 3.8L10.8 8.3M9 11.5 7.7 12.8a2.7 2.7 0 0 1-3.8-3.8L5.2 7.7" />
-      </g>
-    ),
-  },
-  'i-external': {
-    viewBox: '0 0 16 16',
-    body: (
-      <g {...G}>
-        <path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5" />
-        <path d="M12 10v2.5a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1H6" />
-      </g>
-    ),
-  },
-};
+// Icon takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { IconProps } from '@moabualruz/rice-ui-core/contracts';
 
-// The sprite: every symbol once, hidden, at the top of the shell. symbols adds (or overrides) a product's own.
+const s = stylex.create({ icon: { flexShrink: 0 } });
+const tones = stylex.create({
+  current: {},
+  fg: { color: t.fg },
+  muted: { color: t.fg3 },
+  accent: { color: t.accent },
+  success: { color: t.success },
+  warn: { color: t.warn },
+  danger: { color: t.danger },
+  info: { color: t.info },
+}) satisfies Record<IconTone, unknown>;
+
+function documentDirection() {
+  return typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+}
+
+function GlyphPaths({ glyph }: { glyph: Glyph }) {
+  return (
+    <>
+      {glyph.paths.map((path, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a glyph's paths are a fixed list that never reorders.
+        <path key={index} d={path.d} {...pathPaint(glyph, path, 'currentColor')} />
+      ))}
+    </>
+  );
+}
+
+/**
+ * IconGlyph is the kit-internal renderer: it takes any string (a kit, registered or sprite name) and a StyleX override, so
+ * the kit's own components (Badge, Empty, the rail) keep their string names. Products use Icon.
+ */
+export function IconGlyph({ name, size, tone = 'current', testID, xstyle }: { name: string; size?: number; tone?: IconTone; testID?: string; xstyle?: stylex.StyleXStyles }) {
+  const direction = useI18n().direction ?? documentDirection();
+  const px = iconSize(size);
+  const resolved = resolveIcon(name, direction);
+  const props = { width: px, height: px, focusable: false, 'data-icon': name, 'data-testid': testID, ...stylex.props(s.icon, tones[tone], xstyle) } as const;
+  if (!resolved) {
+    return (
+      <svg aria-hidden="true" {...props}>
+        <use href={`#${name}`} />
+      </svg>
+    );
+  }
+  const { glyph, mirrored } = resolved;
+  return (
+    <svg aria-hidden="true" {...props} viewBox={glyph.viewBox.join(' ')} data-mirrored={mirrored || undefined}>
+      {mirrored ? (
+        <g transform={mirrorTransform(glyph)}>
+          <GlyphPaths glyph={glyph} />
+        </g>
+      ) : (
+        <GlyphPaths glyph={glyph} />
+      )}
+    </svg>
+  );
+}
+
+export function Icon({ name, size, tone, testID }: IconProps) {
+  return <IconGlyph name={name} size={size} tone={tone} testID={testID} />;
+}
+
+// The sprite: every kit glyph once, hidden, plus (or overriding) a product's own symbols, for markup that draws with
+// <use href="#name">.
 export function IconSprite({ symbols }: { symbols?: IconSymbols }) {
+  const kit: IconSymbols = Object.fromEntries(Object.entries(kitGlyphs).map(([id, glyph]) => [id, { viewBox: glyph.viewBox.join(' '), body: <GlyphPaths glyph={glyph} /> }]));
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-      {Object.entries({ ...SYMBOLS, ...symbols }).map(([id, { viewBox, body }]) => (
+      {Object.entries({ ...kit, ...symbols }).map(([id, { viewBox, body }]) => (
         <symbol key={id} id={id} viewBox={viewBox}>
           {body}
         </symbol>
@@ -140,14 +93,3 @@ export function IconSprite({ symbols }: { symbols?: IconSymbols }) {
     </svg>
   );
 }
-
-// Icon draws one sprite symbol. It is decorative (aria-hidden): the control or text beside it names it.
-export function Icon({ name, size = 16, xstyle }: { name: string; size?: number; xstyle?: stylex.StyleXStyles }) {
-  return (
-    <svg width={size} height={size} aria-hidden="true" data-icon={name} {...stylex.props(s.icon, xstyle)}>
-      <use href={`#${name}`} />
-    </svg>
-  );
-}
-
-const s = stylex.create({ icon: { flexShrink: 0 } });

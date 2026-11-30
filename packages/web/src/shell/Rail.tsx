@@ -2,7 +2,7 @@ import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { KeyboardEvent, ReactNode } from 'react';
 
-import { Icon } from '../ui/Icon';
+import { IconGlyph } from '../ui/Icon';
 import { x } from '../ui/kit';
 import { bp } from '../ui/media.stylex';
 
@@ -84,7 +84,7 @@ export function RailNav({ groups, currentId, onNavigate, header }: RailNavProps)
                   }}
                   {...stylex.props(s.link, currentId === item.id && s.on)}
                 >
-                  {item.icon ? <Icon name={item.icon} size={15} xstyle={s.icon} /> : null}
+                  {item.icon ? <IconGlyph name={item.icon} size={15} xstyle={s.icon} /> : null}
                   <span {...stylex.props(s.name)}>{item.label}</span>
                   {item.count !== undefined ? <span {...stylex.props(x.n)}>{item.count}</span> : null}
                 </a>
