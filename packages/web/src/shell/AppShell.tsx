@@ -123,16 +123,6 @@ const s = stylex.create({
   },
   detail: { gridColumn: 3, gridRow: '2 / 4', minWidth: 0, minHeight: 0, overflow: 'auto', backgroundColor: t.bg, padding: t.sp6 },
   status: { gridColumn: { default: 2, [bp.narrow]: 1 }, gridRow: 3, minWidth: 0 },
-  pageHeading: {
-    margin: 0,
-    fontFamily: t.fontDisplay,
-    fontSize: t.fs5,
-    lineHeight: t.lhTight,
-    fontWeight: t.fwAnnounce,
-    letterSpacing: t.trackDisplay,
-    overflowWrap: 'anywhere',
-    outlineStyle: 'none',
-  },
 });
 
 export type AppShellLabels = {
@@ -179,15 +169,6 @@ export type AppShellProps = {
   updateDocumentTitle?: boolean;
   labels?: Partial<AppShellLabels>;
 };
-
-/** PageHeading is the h1 of a page; the shell moves focus to it after a navigation. */
-export function PageHeading({ children }: { children: ReactNode }) {
-  return (
-    <h1 data-page-heading="" tabIndex={-1} {...stylex.props(s.pageHeading)}>
-      {children}
-    </h1>
-  );
-}
 
 export function AppShell({
   appName,

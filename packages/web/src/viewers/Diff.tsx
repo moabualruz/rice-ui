@@ -1,10 +1,10 @@
 // biome-ignore-all lint/a11y/useSemanticElements: a read only grid of lines with a name per row and row groups per change; a table element cannot name a row or hold a heading row
 // biome-ignore-all lint/a11y/useFocusableInteractive: the rows are the roving tab stops; the cells inside a row are not stops of their own
 // biome-ignore-all lint/a11y/useKeyWithClickEvents: a click on a line number is a pointer shortcut; the row it belongs to takes Enter
+import type { DiffProps } from '@moabualruz/rice-ui-core/contracts';
 import {
   buildDiff,
   DEFAULT_MAX_LINE_CHARS,
-  type DiffFile,
   type DiffHunk,
   type DiffInput,
   type DiffLabels,
@@ -20,11 +20,11 @@ import {
 } from '@moabualruz/rice-ui-core/viewers';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
-import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ActionButton } from '../aria/ActionButton';
 import { Seg } from '../ui/kit';
-import { focusItem, type Highlighter, type HighlightToken, navItems, Tokens, v } from './parts';
+import { focusItem, type HighlightToken, navItems, Tokens, v } from './parts';
 
 // Diff is a read-only view of a change (ticket rice-ui-v1/21): a unified patch, or a before and an after text, as files,
 // hunks and lines in a unified or a split layout. It never applies anything. What a product does with a hunk (freeze,
@@ -101,35 +101,6 @@ const s = stylex.create({
 });
 
 const MARK = { add: '+', remove: '-', context: ' ', note: '\\' } as const;
-
-export type DiffHunkContext = { file: DiffFile; hunk: DiffHunk };
-
-type DiffCommon = {
-  /** The accessible name of the diff ("Changes to config.yaml"). */
-  label: string;
-  mode?: 'unified' | 'split';
-  defaultMode?: 'unified' | 'split';
-  onModeChange?: (mode: 'unified' | 'split') => void;
-  /** The language of the code ("typescript"); with `highlight` it colors tokens. Without either the code is plain. */
-  language?: string;
-  highlight?: Highlighter;
-  /** The anchor id of the selected line (see lineAnchor in core): it is marked, and scrolled to when it changes. */
-  anchor?: string;
-  /** Called with a line's anchor when a person selects it (a click on its number, or Enter on the row). */
-  onAnchor?: (anchor: string) => void;
-  /** A slot in each hunk header, for the product's own buttons. */
-  renderHunkControls?: (context: DiffHunkContext) => ReactNode;
-  /** The most characters one line shows; the rest is counted. Default 2000. */
-  maxLineChars?: number;
-  /** The most lines drawn before "Show more". Default 10000. */
-  maxLines?: number;
-  /** The level of the file and change headings. Default 3. */
-  headingLevel?: 2 | 3 | 4 | 5;
-  hideToolbar?: boolean;
-  labels?: Partial<DiffLabels & { showMore: (count: number) => string; invalid: (code: string, message: string) => string }>;
-};
-
-export type DiffProps = DiffInput & DiffCommon;
 
 type Words = DiffLabels & { showMore: (count: number) => string; invalid: (code: string, message: string) => string };
 const defaultWords: Words = {
@@ -273,6 +244,9 @@ function SplitRow({
     </div>
   );
 }
+
+// Diff takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { DiffHunkContext, DiffProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function Diff(props: DiffProps) {
   const {

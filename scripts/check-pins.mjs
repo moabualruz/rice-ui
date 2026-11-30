@@ -8,7 +8,7 @@
 //      (expo/bundledNativeModules.json) or violates the react-native package's own react peer range;
 //   4. a workspace package's react, react-dom or react-native peer range is unconstrained or excludes the
 //      pinned version;
-//   5. an SDK-bound pin (FlashList, react-native-svg, the community slider) differs from the SDK data, in the lockfile or in an
+//   5. an SDK-bound pin (FlashList, react-native-svg, the community slider and date picker) differs from the SDK data, in the lockfile or in an
 //      exact workspace dependency.
 // Node only, no dependencies. `node scripts/check-pins.mjs [--root <dir>]` checks a checkout; the exported
 // checkPins() is the pure core that scripts/check-pins.test.mjs exercises with fixture lockfiles.
@@ -18,7 +18,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const REACT_PACKAGES = ['react', 'react-dom', 'react-native'];
-export const SDK_BOUND = ['@shopify/flash-list', 'react-native-svg', '@react-native-community/slider'];
+export const SDK_BOUND = ['@shopify/flash-list', 'react-native-svg', '@react-native-community/slider', '@react-native-community/datetimepicker'];
 
 const EXACT = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 

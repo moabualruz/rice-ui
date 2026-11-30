@@ -12,9 +12,9 @@ module.exports = {
   },
   watchman: false,
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'mjs', 'json'],
-  // jest-expo transforms React Native packages; TanStack Table, eventsource-parser and the rice-flow model ship ESM only.
+  // jest-expo transforms React Native packages; TanStack Table, the @rn-primitives JSX builds, eventsource-parser and the rice-flow model are transformed too.
   transformIgnorePatterns: [
-    '/node_modules/(?!(.pnpm/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@tanstack/.*|@moabualruz/.*|eventsource-parser))',
+    '/node_modules/(?!(.pnpm/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@tanstack/.*|@rn-primitives/.*|@moabualruz/.*|eventsource-parser))',
   ],
   testTimeout: 30000,
   testMatch: ['<rootDir>/src/native/**/*.test.{ts,tsx}'],

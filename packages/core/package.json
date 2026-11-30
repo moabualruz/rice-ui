@@ -76,6 +76,18 @@
     "./i18n": {
       "types": "./dist/i18n.d.ts",
       "default": "./dist/i18n.js"
+    },
+    "./fields": {
+      "types": "./dist/fieldsEntry.d.ts",
+      "default": "./dist/fieldsEntry.js"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "default": "./dist/icons.js"
+    },
+    "./navigation": {
+      "types": "./dist/navigation.d.ts",
+      "default": "./dist/navigation.js"
     }
   },
   "files": [
@@ -95,6 +107,7 @@
     "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
   },
   "dependencies": {
+    "@internationalized/date": "3.12.4",
     "anser": "2.3.5",
     "diff": "9.0.0",
     "eventsource-parser": "4.1.1",
@@ -104,12 +117,14 @@
   "peerDependencies": {
     "@cfworker/json-schema": "4.1.1",
     "@tanstack/react-query": "5.104.5",
+    "@tanstack/react-table": "^9.2.8",
     "ajv": "8.20.0",
     "react": "^19.2.0"
   },
   "devDependencies": {
     "@cfworker/json-schema": "4.1.1",
     "@tanstack/react-query": "5.104.5",
+    "@tanstack/react-table": "9.2.8",
     "@testing-library/react": "16.3.3",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
@@ -128,6 +143,9 @@
       "optional": true
     },
     "@cfworker/json-schema": {
+      "optional": true
+    },
+    "@tanstack/react-table": {
       "optional": true
     }
   }

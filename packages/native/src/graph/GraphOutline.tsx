@@ -1,4 +1,5 @@
-import { buildGraph, defaultGraphLabels, type GraphEdge, type GraphLabels, type GraphNode, neutralize, type OutlineRow, outline } from '@moabualruz/rice-ui-core/graph';
+import type { GraphOutlineProps } from '@moabualruz/rice-ui-core/contracts';
+import { buildGraph, defaultGraphLabels, type GraphLabels, neutralize, type OutlineRow, outline } from '@moabualruz/rice-ui-core/graph';
 import { FlashList } from '@shopify/flash-list';
 import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -12,15 +13,6 @@ import { isHiddenRow, useViewableRange } from '../viewers/range.ts';
 // ("blocks"), its kind and its status as a word and a glyph; a node reached a second time is listed again, marked "already listed
 // above", and not expanded. Each row is one accessibility element read as "blocks, Build the packages, task, blocked, level 2".
 
-export type GraphOutlineProps = {
-  label: string;
-  nodes: readonly GraphNode[];
-  edges: readonly GraphEdge[];
-  labels?: Partial<GraphLabels & { level: (depth: number) => string }>;
-  onSelect?: (id: string) => void;
-  selectedId?: string;
-};
-
 function rowLabel(row: OutlineRow, labels: GraphLabels & { level: (depth: number) => string }): string {
   const parts = [row.via ? `${neutralize(row.via)}` : '', neutralize(row.label)];
   if (row.node.kind) parts.push(neutralize(row.node.kind));
@@ -29,6 +21,9 @@ function rowLabel(row: OutlineRow, labels: GraphLabels & { level: (depth: number
   parts.push(labels.level(row.depth + 1));
   return parts.filter(Boolean).join(', ');
 }
+
+// GraphOutline takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { GraphOutlineProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function GraphOutline({ label, nodes, edges, labels, onSelect, selectedId }: GraphOutlineProps) {
   const t = useTheme();

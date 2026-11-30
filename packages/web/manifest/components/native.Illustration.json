@@ -1,0 +1,56 @@
+{
+  "name": "Illustration",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "Illustration"
+  ],
+  "summary": "The slot for a product drawing given as path data, drawn as decoration at its own or a given size; the kit ships no drawings.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Illustration from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Illustration"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Illustration from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Illustration"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "react-native-svg",
+      "version": "15.15.4",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Hidden from VoiceOver and TalkBack; text beside it carries the meaning.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/kit-navigation.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-navigation.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Illustration.contract.ts",
+    "props": "IllustrationProps",
+    "implementation": "packages/native/src/Illustration.tsx"
+  }
+}

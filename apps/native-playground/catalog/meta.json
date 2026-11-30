@@ -98,7 +98,15 @@
       "expect": ["Refreshed 0 times", "build"]
     },
     "loading": {
-      "labels": ["Loading"]
+      "labels": ["Loading rows"]
+    },
+    "cards": {
+      "expect": ["build", "1300"],
+      "labels": ["Select all", "Select lint"]
+    },
+    "arabicRtl": {
+      "expect": ["deploy"],
+      "labels": ["تحديد الكل"]
     },
     "failed": {
       "expect": ["The index did not answer.", "Code: index-offline", "Request id: req-7f3a"]
@@ -342,6 +350,43 @@
     "invalid": {
       "expect": ["Use at least 2 characters."],
       "labels": ["Display name"]
+    },
+    "commit": {
+      "expect": ["Spaces are trimmed when you leave the field."],
+      "labels": ["Reference"]
+    },
+    "readOnly": {
+      "expect": ["Set by the carrier."],
+      "labels": ["Plate, read only"]
+    }
+  },
+  "DateField": {
+    "default": {
+      "expect": ["2026-03-08", "The day you leave."],
+      "labels": ["Departure, Year"]
+    },
+    "arabic": {
+      "labels": ["المغادرة, السنة"]
+    }
+  },
+  "DateTimeField": {
+    "default": {
+      "expect": ["10:30", "Toronto"],
+      "labels": ["Pickup time zone"]
+    },
+    "repeated": {
+      "expect": ["This time happens twice"],
+      "labels": ["Pickup at the clock change"]
+    }
+  },
+  "MoneyField": {
+    "default": {
+      "expect": ["Exact amount: 1,250.50 USD"],
+      "labels": ["Amount currency"]
+    },
+    "arabic": {
+      "expect": ["المبلغ الدقيق"],
+      "labels": ["عملة المبلغ"]
     }
   },
   "ThemeProvider": {
@@ -387,6 +432,36 @@
     "compact": { "expect": ["Decision authoring", "Save draft"] },
     "empty": { "expect": ["Current authorized decision content is unavailable."] },
     "arabic": { "expect": ["تأليف القرارات", "Redo edit"] }
+  },
+  "Icon": {
+    "logical": { "expect": ["back", "previous", "next", "disclosure", "forward"] },
+    "arabicRtl": { "expect": ["back", "forward"] }
+  },
+  "PageHeading": {
+    "default": { "expect": ["Runs", "Failing", "Today"] }
+  },
+  "PageText": {
+    "default": { "expect": ["Forty runs finished in the last hour.", "Updated every minute."] }
+  },
+  "PageSection": {
+    "default": { "expect": ["Three runs failed"], "labels": ["Recent runs"] }
+  },
+  "PageStatus": {
+    "default": { "expect": ["Last refreshed 12:04"], "labels": ["Status"] },
+    "arabicRtl": { "expect": ["آخر تحديث"], "labels": ["الحالة"] }
+  },
+  "Tabs": {
+    "default": { "expect": ["Runs", "Logs", "Archived", "Forty finished in the last hour"], "labels": ["Run views"] },
+    "arabicRtl": { "expect": ["التشغيلات", "السجلات", "أربعون تشغيلا"], "labels": ["عروض التشغيل"] }
+  },
+  "Avatar": {
+    "default": { "expect": ["AL"], "labels": ["Ada Lovelace", "محمد علي", "Signed-in user"] }
+  },
+  "Illustration": {
+    "default": { "expect": ["A product drawing in the slot"] }
+  },
+  "PlatformHooks": {
+    "textScale": { "expect": ["Text scale"] }
   },
   "ProgressIndicator": {
     "known": {

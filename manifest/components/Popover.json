@@ -1,0 +1,83 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Popover",
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "Popover"
+      ],
+      "summary": "A non-modal floating panel anchored to a trigger: positioned by React Aria, dismissed by Escape or an outside press, focus returned to the trigger.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Use Drawer from @moabualruz/rice-ui-native (a bottom sheet) for the same content."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "dialog",
+        "name": "Required: the aria-label prop names the panel.",
+        "keyboard": [
+          "Enter or Space on the trigger opens",
+          "Tab moves through the panel",
+          "Escape closes and returns focus"
+        ],
+        "evidence": [
+          "packages/web/src/overlays/Popover.test.tsx",
+          "packages/web/e2e/overlays.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/Popover.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/Popover.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Open",
+        "disabled": "DisabledTrigger",
+        "loading": {
+          "na": "A popover opens with its content; a busy action inside it is the Pending state of ActionButton."
+        },
+        "empty": {
+          "na": "A popover always carries content from its product."
+        },
+        "error": {
+          "na": "A failure inside a popover uses the Notice or Failed component in its body."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}
