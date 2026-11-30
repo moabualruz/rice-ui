@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { iconGlyph, iconSize, isIconName, kitGlyphs, mirrorTransform, pathPaint, registerIcons, resolveIcon } from './icons';
+import { iconGlyph, iconIdPrefix, iconSize, isIconName, kitGlyphs, mirrorTransform, pathPaint, planGlyph, registerIcons, resolveIcon } from './icons';
 
 test('the kit set keeps every rice-ui sprite name and adds the general set and the logical names', () => {
   for (const name of ['s-success', 's-info', 's-warn', 's-danger', 's-neutral', 'i-chev', 'i-check', 'i-open', 'i-search', 'i-x', 'i-external', 'i-config'])
@@ -64,4 +64,35 @@ test('iconSize keeps a positive finite size and otherwise falls back', () => {
   expect(iconSize(-1)).toBe(16);
   expect(iconSize(Number.NaN)).toBe(16);
   expect(iconSize(Number.POSITIVE_INFINITY)).toBe(16);
+});
+
+test('a multi-color product set: fixed colors and gradients stay, ids are unique per icon, and a tone repaints the whole glyph', async () => {
+  const { glyphs } = (await import('../test/fixtures/multicolor-icons.json')).default as unknown as { glyphs: Record<string, import('./icons').IconGlyph> };
+  const release = registerIcons(glyphs);
+  const badge = iconGlyph('fixture-badge');
+  if (!badge) throw new Error('fixture-badge is not registered');
+  const plan = planGlyph(badge, 'currentColor', { idPrefix: iconIdPrefix(':r1:') });
+  expect(plan.gradients.map((g) => [g.id, g.type])).toEqual([
+    ['rir1-g-face', 'linear'],
+    ['rir1-g-shine', 'radial'],
+  ]);
+  expect(plan.gradients[0]?.attributes).toEqual({ x1: 0, y1: 0, x2: 1, y2: 1, gradientUnits: 'objectBoundingBox' });
+  expect(plan.gradients[1]?.stops[1]).toEqual({ offset: 1, stopColor: '#ffffff', stopOpacity: 0 });
+  expect(plan.clips).toEqual([{ id: 'rir1-c-disc', d: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0Z', transform: undefined }]);
+  expect(plan.paths.map((p) => [p.fill, p.stroke, p.clipPath])).toEqual([
+    ['url(#rir1-g-face)', 'none', undefined],
+    ['url(#rir1-g-shine)', 'none', 'url(#rir1-c-disc)'],
+    ['none', '#ffffff', undefined],
+  ]);
+  const repainted = planGlyph(badge, 'red', { idPrefix: 'x-', repaint: true });
+  expect(repainted.gradients).toEqual([]);
+  expect(repainted.paths.map((p) => [p.fill, p.stroke])).toEqual([
+    ['red', 'none'],
+    ['red', 'none'],
+    ['none', 'red'],
+  ]);
+  const flag = planGlyph(iconGlyph('fixture-flag') ?? kitGlyphs.edit, 'c');
+  expect(flag.paths[2]).toMatchObject({ fill: 'none', stroke: 'c', transform: 'translate(4 4)', opacity: 0.5, strokeLinecap: undefined });
+  expect(pathPaint(badge, { d: 'M0 0', fill: { gradient: 'missing' }, clip: 'missing' }, 'c')).toMatchObject({ fill: 'c', clipPath: undefined });
+  release();
 });

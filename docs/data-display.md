@@ -50,7 +50,7 @@ it too) and is not a component.
 
 | Web | Native | Notes |
 | --- | --- | --- |
-| `DataTable` | `DataTable` | One contract (`DataTableProps` in `@moabualruz/rice-ui-core/contracts`). Sort, single or multiple selection with select-all, a row action, an opt-in search (`enableGlobalFilter: true` on a column) with a matching status, `processing="remote"` for rows the owner already sorted and filtered, reveal by row id, a card layout for phones (`layout`), view state; web adds resize, column visibility and order, sticky header, density, windowing; native adds pull to refresh and the footer. |
+| `DataTable` | `DataTable` | One contract (`DataTableProps` in `@moabualruz/rice-ui-core/contracts`). Sort, single or multiple selection with select-all, a row action, an opt-in search (`enableGlobalFilter: true` on a column) with a matching status, `processing="remote"` for rows the owner already sorted and filtered, reveal by row id, a card layout for phones (`layout`), restricted and partial states, a freshness line, row actions with denial reasons, pages and column toggles, view state; web adds resize, column visibility and order, sticky header, density, windowing; native adds pull to refresh and the footer. |
 | `FilterBar`, `SavedViewMenu` | none | Native shares the view state and the saved view store; its filters live in a Drawer of the product's own screen. |
 | `Pagination`, `LoadMore` | `Pagination`, `LoadMore` | `LoadMore` is the footer of `DataTable`, so a screen reader user reaches more rows with a button. |
 | `EmptyState`, `ErrorState`, `PartialBanner`, `Skeleton` | same names | Empty is an observed zero; an unavailable source is unknown or an error, never empty. |

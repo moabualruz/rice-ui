@@ -31,14 +31,13 @@ export function MoneyField(props: MoneyFieldProps) {
         isDisabled={props.isDisabled}
         isReadOnly={props.isReadOnly}
         readOnlyReason={props.readOnlyReason}
-        isInvalid={props.error ? true : undefined}
-        errorMessage={props.error}
+        error={props.error}
         inputMode="decimal"
         autoComplete="off"
         value={text}
         onFocusChange={props.onFocusChange}
+        focusId={props.focusId}
         onChange={(next) => props.onChange({ text: next, currency })}
-        labels={props.labels}
         normalize={(raw) => {
           const result = parseMoneyInput(raw, currency, options);
           if (result.kind === 'error') return { kind: 'error', code: result.code, message: reason(result.code) };

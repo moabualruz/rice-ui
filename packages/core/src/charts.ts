@@ -18,6 +18,16 @@ export type ChartSeries = {
   color?: string;
 };
 
+/** A series as the web and native charts draw it: the model series and its drawing options. */
+export type ChartSeriesInput = ChartSeries & {
+  /** A color (a token reference such as var(--cat-1) on web, a theme value on native); defaults to the categorical token of its position. */
+  color?: string;
+  /** Fills the area under the line (LineChart). */
+  area?: boolean;
+  /** Draws the line dashed (LineChart). */
+  dash?: boolean;
+};
+
 export type ChartErrorCode = 'invalid-chart-data';
 export class ChartError extends Error {
   readonly code: ChartErrorCode;
@@ -85,6 +95,10 @@ export type ChartLabels = {
   total: string;
   histogramBin: (from: string, to: string) => string;
   band: (name: string, from: string, to: string) => string;
+  /** The series name and y axis title of a chart given as bare values (the deprecated single-series LineChart). */
+  value: string;
+  /** The x axis title and first table column of a chart given as bare values. */
+  step: string;
 };
 
 export const defaultChartLabels: ChartLabels = {
@@ -99,6 +113,8 @@ export const defaultChartLabels: ChartLabels = {
   total: 'Total',
   histogramBin: (from, to) => `${from} to ${to}`,
   band: (name, from, to) => `${name}: ${from} to ${to}`,
+  value: 'Value',
+  step: 'Step',
 };
 
 export type SummaryInput = {
@@ -186,6 +202,20 @@ export function niceTop(m: number): number {
   const p = 10 ** Math.floor(Math.log10(m || 1));
   const f = m / p;
   return Math.max(4, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p);
+}
+
+/**
+ * lineScale is the value axis of a line chart: a nice top over the readings and, when a reading is negative, a nice bottom below
+ * zero, so every reading is drawn inside the plot. Without a negative reading the ticks are `steps` even parts of zero to top;
+ * with one they are bottom, zero and top, and an end tick too close to zero to read apart (under a tenth of the span) is dropped.
+ */
+export function lineScale(values: readonly number[], steps: number): { bottom: number; top: number; ticks: number[] } {
+  const top = niceTop(Math.max(1, ...values) * 1.1);
+  const low = Math.min(0, ...values);
+  const bottom = low < 0 ? -niceTop(-low * 1.1) : 0;
+  if (bottom === 0) return { bottom, top, ticks: Array.from({ length: steps + 1 }, (_, i) => (top * i) / steps) };
+  const legible = (v: number) => Math.abs(v) / (top - bottom) >= 0.1;
+  return { bottom, top, ticks: [bottom, 0, top].filter((v) => v === 0 || legible(v)) };
 }
 
 export type Band = { id: string; name: string; from: number; to: number; tone?: 'success' | 'warn' | 'danger' | 'info' | 'neutral' };

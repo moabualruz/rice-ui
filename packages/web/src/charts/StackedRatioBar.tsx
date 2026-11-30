@@ -1,3 +1,4 @@
+import type { RatioSegment, StackedRatioBarProps } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
@@ -17,18 +18,9 @@ const s = stylex.create({
   total: { margin: 0, color: t.fg3, fontSize: t.fs1 },
 });
 
-export type RatioSegment = { id: string; label: string; count: number; color?: string };
-
-export type StackedRatioBarProps = {
-  /** Names the whole ("Checks of the last run"). */
-  label: string;
-  segments: RatioSegment[];
-  /** Items whose state could not be observed; they are inside the total. */
-  unknown?: number;
-  /** The denominator when it is larger than the segments and the unknown together (items not yet reported). */
-  total?: number;
-  words?: { unknown?: string; of?: (total: number) => string; percent?: (value: number) => string };
-};
+// StackedRatioBar takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md). The native only width is
+// ignored: the bar sizes by its container.
+export type { RatioSegment, StackedRatioBarProps } from '@moabualruz/rice-ui-core/contracts';
 
 const pct = (v: number) => (v > 0 && v < 1 ? '<1%' : v < 100 && v > 99 ? '>99%' : `${Math.round(v)}%`);
 

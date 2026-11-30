@@ -1,100 +1,91 @@
-import type { TextCommitProps } from '@moabualruz/rice-ui-core/contracts';
-import { useTextCommit } from '@moabualruz/rice-ui-core/fields';
+import type { TextFieldProps } from '@moabualruz/rice-ui-core/contracts';
+import { useFocusTarget, useTextCommit } from '@moabualruz/rice-ui-core/fields';
+import { useLabels } from '@moabualruz/rice-ui-core/i18n';
 import * as stylex from '@stylexjs/stylex';
-import { type KeyboardEvent, type ReactNode, useId } from 'react';
-import { TextArea as AriaTextArea, TextField as AriaTextField, type TextFieldProps as AriaTextFieldProps, Input } from 'react-aria-components';
+import { type KeyboardEvent, useId, useRef } from 'react';
+import { TextArea as AriaTextArea, TextField as AriaTextField, Input } from 'react-aria-components';
 
-import { type ErrorMessage, FieldError, Label, Words } from './Chrome';
-import { defaultFormLabels, type FormLabels } from './labels';
+import { FieldError, Label, Words } from './Chrome';
 import { f } from './styles';
 
-// TextField and TextArea are React Aria text fields on the tokens: the label names the control, the description and
-// the error are tied to it with aria-describedby and aria-errormessage, and an invalid field is marked by aria-invalid,
-// its message and a glyph. validate and isInvalid come from React Aria; validationBehavior defaults to aria so the error
-// is announced as the value changes instead of waiting for a native form submit.
+// TextField and TextArea are React Aria text fields on the tokens, taking the shared TextFieldProps contract (the
+// native renderer takes the same type). The label names the control, the description and the error are tied to it with
+// aria-describedby, and an invalid field is marked by aria-invalid, its message and a glyph. `validate` runs as the
+// value changes (validationBehavior aria), so the error is announced without waiting for a native form submit; inside a
+// Form, server errors reach the field by its `name`.
 //
-// The commit boundary (TextCommitProps, shared with native): the text is passed through untouched while the person
-// types, pastes or composes; `normalize` and `onCommit` run once, on blur or on Enter outside an IME composition (Enter
-// that picks an IME candidate is not a commit). A rejected commit keeps the text and shows its message as the error. A
-// read-only field stays focusable and is announced as read only; `readOnlyReason` says why, with the description.
+// The commit boundary: the text is passed through untouched while the person types, pastes or composes; `normalize`
+// and `onCommit` run once, on blur or on Enter outside an IME composition (Enter that picks an IME candidate is not a
+// commit; a multi-line field commits on blur only). A rejected commit keeps the text and shows its reason as the error.
+// A read-only field stays focusable and is announced as read only; `readOnlyReason` says why, with the description. The
+// control height and corner are the density tokens (`control-md`, `r-field`).
 
-export type TextFieldProps = Omit<AriaTextFieldProps, 'className' | 'style' | 'children'> &
-  TextCommitProps & {
-    label: string;
-    description?: ReactNode;
-    errorMessage?: ErrorMessage;
-    placeholder?: string;
-    labels?: Partial<FormLabels>;
-  };
+export type { TextFieldProps };
 
-type Field = Omit<TextFieldProps, 'label' | 'description' | 'errorMessage' | 'placeholder' | 'labels'>;
-
-// useCommitField wires the shared commit hook into the React Aria field props, and names the description words in
-// aria-describedby itself (see Words), so words that appear after mount are read too.
-function useCommitField({ value, defaultValue, onChange, onCommit, normalize, readOnlyReason, onFocusChange, isInvalid, ...rest }: Field, description: ReactNode) {
-  const control = useTextCommit({ value, defaultValue, onChange, onCommit, normalize, onFocusChange, isLocked: rest.isReadOnly || rest.isDisabled });
-  const wordsId = useId();
-  const reason = rest.isReadOnly ? readOnlyReason : undefined;
-  const described = [description || reason ? wordsId : undefined, rest['aria-describedby']].filter(Boolean).join(' ') || undefined;
-  return {
-    control,
-    words: { id: wordsId, description, reason },
-    field: {
-      ...rest,
-      'aria-describedby': described,
-      value: control.value,
-      onChange: control.change,
-      onFocusChange: control.focus,
-      isInvalid: control.commitError !== undefined ? true : isInvalid,
-    },
-  };
-}
-
-export function TextField({ label, description, errorMessage, placeholder, labels, validationBehavior = 'aria', ...props }: TextFieldProps) {
-  const l = { ...defaultFormLabels, ...labels };
-  const { control, field, words } = useCommitField(props, description);
+export function TextField(props: TextFieldProps) {
+  const field = useLabels('field', props.labels);
+  const input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  useFocusTarget(props.focusId, () => input.current?.focus());
+  const locked = props.isReadOnly || props.isDisabled;
+  const control = useTextCommit({
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onChange: props.onChange,
+    onCommit: props.onCommit,
+    normalize: props.normalize,
+    onFocusChange: props.onFocusChange,
+    isLocked: locked,
+  });
+  // The description words are named in aria-describedby by id (see Words), so words that appear after mount are read.
+  const words = { id: useId(), description: props.description, reason: props.isReadOnly ? props.readOnlyReason : undefined };
+  const error = control.commitError ?? props.error;
   const onKeyDown = (event: KeyboardEvent) => {
-    // Enter inside an IME composition picks a candidate; it is not a commit.
-    if (event.key === 'Enter' && !event.nativeEvent.isComposing) control.commit();
+    if (event.key === 'Enter' && !props.multiline && !event.nativeEvent.isComposing) control.commit();
+  };
+  const look = ({ isFocusVisible, isInvalid, isDisabled }: { isFocusVisible: boolean; isInvalid: boolean; isDisabled: boolean }) =>
+    stylex.props(f.input, props.multiline && f.textarea, isFocusVisible && f.focused, isInvalid && f.invalid, props.isReadOnly && f.readOnly, isDisabled && f.disabled).className ??
+    '';
+  const shared = {
+    ref: input,
+    placeholder: props.placeholder,
+    autoCapitalize: props.autoCapitalize,
+    autoCorrect: props.autoCorrect === false ? 'off' : undefined,
+    spellCheck: props.autoCorrect === false ? false : undefined,
+    'data-testid': props.testID,
+    className: look,
   };
   return (
-    <AriaTextField {...field} validationBehavior={validationBehavior} className={stylex.props(f.field).className ?? ''}>
-      <Label required={props.isRequired} requiredLabel={l.required}>
-        {label}
+    <AriaTextField
+      name={props.name}
+      value={control.value}
+      onChange={control.change}
+      onFocusChange={control.focus}
+      isRequired={props.isRequired}
+      isDisabled={props.isDisabled}
+      isReadOnly={props.isReadOnly}
+      isInvalid={error || props.isInvalid ? true : undefined}
+      validate={props.validate ? (value) => props.validate?.(value) ?? null : undefined}
+      validationBehavior="aria"
+      type={props.isMasked ? 'password' : 'text'}
+      inputMode={props.inputMode}
+      autoComplete={props.autoComplete}
+      maxLength={props.maxLength}
+      aria-describedby={words.description || words.reason ? words.id : undefined}
+      className={stylex.props(f.field).className ?? ''}
+    >
+      <Label required={props.isRequired} requiredLabel={field.required}>
+        {props.label}
       </Label>
-      <Input
-        placeholder={placeholder}
-        onKeyDown={onKeyDown}
-        className={({ isFocusVisible, isInvalid, isDisabled }) =>
-          stylex.props(f.input, isFocusVisible && f.focused, isInvalid && f.invalid, props.isReadOnly && f.readOnly, isDisabled && f.disabled).className ?? ''
-        }
-      />
+      {props.multiline ? <AriaTextArea {...shared} rows={props.rows ?? 4} /> : <Input {...shared} onKeyDown={onKeyDown} />}
       <Words {...words} />
-      <FieldError>{control.commitError ?? errorMessage}</FieldError>
+      <FieldError>{error}</FieldError>
     </AriaTextField>
   );
 }
 
-export type TextAreaProps = TextFieldProps & { rows?: number };
+export type TextAreaProps = Omit<TextFieldProps, 'multiline'>;
 
-/** TextArea commits on blur only: Enter is a new line. */
-export function TextArea({ label, description, errorMessage, placeholder, labels, rows = 4, validationBehavior = 'aria', ...props }: TextAreaProps) {
-  const l = { ...defaultFormLabels, ...labels };
-  const { control, field, words } = useCommitField(props, description);
-  return (
-    <AriaTextField {...field} validationBehavior={validationBehavior} className={stylex.props(f.field).className ?? ''}>
-      <Label required={props.isRequired} requiredLabel={l.required}>
-        {label}
-      </Label>
-      <AriaTextArea
-        rows={rows}
-        placeholder={placeholder}
-        className={({ isFocusVisible, isInvalid, isDisabled }) =>
-          stylex.props(f.input, f.textarea, isFocusVisible && f.focused, isInvalid && f.invalid, props.isReadOnly && f.readOnly, isDisabled && f.disabled).className ?? ''
-        }
-      />
-      <Words {...words} />
-      <FieldError>{control.commitError ?? errorMessage}</FieldError>
-    </AriaTextField>
-  );
+/** TextArea is the web name for a multi-line TextField: Enter is a new line and it commits on blur only. */
+export function TextArea(props: TextAreaProps) {
+  return <TextField {...props} multiline />;
 }

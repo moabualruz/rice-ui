@@ -125,5 +125,5 @@ export function PropertyFields(props: NativePropertyFieldsProps) {
         onSelectionChange={(next) => onChange(next === 'true')}
       />
     );
-  return <TextField label={label} value={value === null ? 'null' : String(value ?? '')} isDisabled={readonly} onChangeText={(next) => onChange(workflowScalar(next, numeric))} />;
+  return <TextField label={label} value={value === null ? 'null' : String(value ?? '')} isDisabled={readonly} onChange={(next) => onChange(workflowScalar(next, numeric))} />;
 }

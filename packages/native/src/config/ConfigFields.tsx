@@ -79,7 +79,7 @@ function FieldControl({ field, api, labels, error }: { field: ConfigField; api: 
   const value = api.values[field.key];
   const text = typeof value === 'string' ? value : value === undefined || value === null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
   const common = { label: field.label, description: field.description, error, isDisabled: field.locked, testID: `input-${field.key}` };
-  if (field.secret) return <SecretField {...common} description={field.description ?? labels.secretHint} value={text} onChangeText={(v) => api.set(field.key, v)} />;
+  if (field.secret) return <SecretField {...common} description={field.description ?? labels.secretHint} value={text} onChange={(v) => api.set(field.key, v)} />;
   if (field.type === 'boolean')
     return <Switch label={field.label} value={value === true || value === 'true'} onValueChange={(on) => api.set(field.key, on)} isDisabled={field.locked} />;
   if (field.enum && field.enum.length > 0) {
@@ -93,13 +93,13 @@ function FieldControl({ field, api, labels, error }: { field: ConfigField; api: 
     );
   }
   if (field.type === 'array' || field.type === 'object')
-    return <TextField {...common} multiline value={text} onChangeText={(v) => api.set(field.key, v)} autoCapitalize="none" autoCorrect={false} />;
+    return <TextField {...common} multiline value={text} onChange={(v) => api.set(field.key, v)} autoCapitalize="none" autoCorrect={false} />;
   return (
     <TextField
       {...common}
       value={text}
-      onChangeText={(v) => api.set(field.key, v)}
-      keyboardType={field.type === 'integer' || field.type === 'number' ? 'numeric' : 'default'}
+      onChange={(v) => api.set(field.key, v)}
+      inputMode={field.type === 'integer' || field.type === 'number' ? 'numeric' : 'text'}
       autoCapitalize="none"
       autoCorrect={false}
     />

@@ -13,17 +13,43 @@ import type { Direction } from './i18n.js';
 //   declare module '@moabualruz/rice-ui-core/icons' { interface IconRegistry { 'ship': true } }
 //   registerIcons({ ship: { viewBox: [0, 0, 24, 24], paths: [{ d: '...' }] } });
 
+/**
+ * A paint: `true` is the current color (the icon tone), a string is a fixed color of a product set (a design file export),
+ * and `{ gradient }` names one of the glyph's gradients.
+ */
+export type IconPaint = true | string | { gradient: string };
+
 export type IconPath = {
   d: string;
-  /** Fill the shape with the current color. Default false. */
-  fill?: boolean;
-  /** Stroke the outline with the current color. Default true when the path is not filled. */
-  stroke?: boolean;
+  /** Fill the shape. `true` fills with the current color. Default: no fill. */
+  fill?: boolean | IconPaint;
+  /** Stroke the outline. `true` strokes with the current color. Default: stroked with the current color when not filled. */
+  stroke?: boolean | IconPaint;
   /** Overrides the glyph stroke width for this path. */
   strokeWidth?: number;
   /** SVG stroke dash pattern ("2.5 2"). */
   dash?: string;
+  fillRule?: 'nonzero' | 'evenodd';
+  /** An SVG transform list; a product export flattens its groups into it. */
+  transform?: string;
+  opacity?: number;
+  /** Names one of the glyph's clips. */
+  clip?: string;
 };
+
+export type IconGradientStop = { offset: number; color: string; opacity?: number };
+
+export type IconGradient = (
+  | { type: 'linear'; x1: number; y1: number; x2: number; y2: number }
+  | { type: 'radial'; cx: number; cy: number; r: number; fx?: number; fy?: number }
+) & {
+  stops: readonly IconGradientStop[];
+  /** Default `objectBoundingBox` (coordinates from 0 to 1 over the shape). */
+  units?: 'objectBoundingBox' | 'userSpaceOnUse';
+  transform?: string;
+};
+
+export type IconClip = { d: string; transform?: string };
 
 export type IconGlyph = {
   viewBox: readonly [number, number, number, number];
@@ -34,6 +60,10 @@ export type IconGlyph = {
   strokeWidth?: number;
   /** Round line caps and joins. Default true. */
   round?: boolean;
+  /** Gradients the paths name with `{ gradient: id }`. */
+  gradients?: Readonly<Record<string, IconGradient>>;
+  /** Clip shapes the paths name with `clip: id`. */
+  clips?: Readonly<Record<string, IconClip>>;
 };
 
 /** The colors an icon may take, each a token role; `current` inherits the surrounding text color. */
@@ -244,18 +274,87 @@ export function mirrorTransform(glyph: IconGlyph): string {
   return `translate(${2 * x + width} 0) scale(-1 1)`;
 }
 
-/** The SVG paint attributes of one path: fill, stroke and stroke geometry, painted with `color`. */
-export function pathPaint(glyph: IconGlyph, path: IconPath, color: string) {
-  const stroked = path.stroke ?? !path.fill;
+export type PlanOptions = {
+  /** Prefix of the gradient and clip ids, unique per rendered icon (a sanitized React useId). */
+  idPrefix?: string;
+  /** Repaint fixed colors and gradients with `color` too (an explicit tone on a multi-color glyph). Default false. */
+  repaint?: boolean;
+};
+
+const idPart = (value: string) => value.replace(/[^A-Za-z0-9_-]/g, '');
+
+function paintOf(paint: boolean | IconPaint | undefined, color: string, glyph: IconGlyph, prefix: string, repaint: boolean): string {
+  if (paint === undefined || paint === false) return 'none';
+  if (paint === true || repaint) return color;
+  if (typeof paint === 'string') return paint;
+  return glyph.gradients && Object.hasOwn(glyph.gradients, paint.gradient) ? `url(#${prefix}g-${idPart(paint.gradient)})` : color;
+}
+
+/** The SVG attributes of one path: paints, stroke geometry, fill rule, transform, opacity and clip. */
+export function pathPaint(glyph: IconGlyph, path: IconPath, color: string, options: PlanOptions = {}) {
+  const prefix = options.idPrefix ?? '';
+  const repaint = options.repaint ?? false;
+  const strokePaint = path.stroke ?? (path.fill ? undefined : true);
+  const stroked = strokePaint !== undefined && strokePaint !== false;
   const round = glyph.round ?? true;
   return {
-    fill: path.fill ? color : 'none',
-    stroke: stroked ? color : 'none',
+    fill: paintOf(path.fill, color, glyph, prefix, repaint),
+    stroke: paintOf(strokePaint, color, glyph, prefix, repaint),
     strokeWidth: stroked ? (path.strokeWidth ?? glyph.strokeWidth ?? 1.6) : undefined,
     strokeLinecap: stroked && round ? ('round' as const) : undefined,
     strokeLinejoin: stroked && round ? ('round' as const) : undefined,
     strokeDasharray: path.dash,
+    fillRule: path.fillRule,
+    transform: path.transform,
+    opacity: path.opacity,
+    clipPath: path.clip && glyph.clips && Object.hasOwn(glyph.clips, path.clip) ? `url(#${prefix}c-${idPart(path.clip)})` : undefined,
   };
+}
+
+export type PlannedGradient = {
+  id: string;
+  type: 'linear' | 'radial';
+  /** SVG gradient attributes (x1, y1, x2, y2 or cx, cy, r, fx, fy, gradientUnits, gradientTransform). */
+  attributes: Record<string, string | number>;
+  stops: readonly { offset: number; stopColor: string; stopOpacity: number }[];
+};
+
+export type GlyphPlan = {
+  gradients: PlannedGradient[];
+  clips: { id: string; d: string; transform?: string }[];
+  paths: (ReturnType<typeof pathPaint> & { d: string })[];
+};
+
+/**
+ * planGlyph turns a glyph into what an SVG renderer draws: the gradient and clip definitions with ids unique to the
+ * rendered icon, and every path with its resolved paints. Both renderers draw exactly this plan, so a product set looks
+ * the same on the web and on native. With `repaint` (an explicit tone) every paint, fixed or gradient, becomes `color`.
+ */
+export function planGlyph(glyph: IconGlyph, color: string, options: PlanOptions = {}): GlyphPlan {
+  const prefix = options.idPrefix ?? '';
+  const repaint = options.repaint ?? false;
+  const gradients = repaint
+    ? []
+    : Object.entries(glyph.gradients ?? {}).map(([name, g]): PlannedGradient => {
+        const shape: Record<string, number> =
+          g.type === 'linear'
+            ? { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2 }
+            : { cx: g.cx, cy: g.cy, r: g.r, ...(g.fx === undefined ? {} : { fx: g.fx }), ...(g.fy === undefined ? {} : { fy: g.fy }) };
+        return {
+          id: `${prefix}g-${idPart(name)}`,
+          type: g.type,
+          attributes: { ...shape, gradientUnits: g.units ?? 'objectBoundingBox', ...(g.transform ? { gradientTransform: g.transform } : {}) },
+          stops: g.stops.map((stop) => ({ offset: stop.offset, stopColor: stop.color, stopOpacity: stop.opacity ?? 1 })),
+        };
+      });
+  const clips = Object.entries(glyph.clips ?? {}).map(([name, clip]) => ({ id: `${prefix}c-${idPart(name)}`, d: clip.d, transform: clip.transform }));
+  const paths = glyph.paths.map((path) => ({ d: path.d, ...pathPaint(glyph, path, color, options) }));
+  return { gradients, clips, paths };
+}
+
+/** iconIdPrefix makes a React useId value safe as an SVG id prefix. */
+export function iconIdPrefix(id: string): string {
+  return `ri${idPart(id)}-`;
 }
 
 /** iconSize returns a usable size: a positive finite number, otherwise the default. */

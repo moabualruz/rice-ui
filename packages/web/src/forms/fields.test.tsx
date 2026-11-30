@@ -1,4 +1,4 @@
-import type { DateTimeFieldProps, MoneyFieldProps } from '@moabualruz/rice-ui-core/contracts';
+import type { DateTimeFieldProps, MoneyFieldProps, TextFieldProps } from '@moabualruz/rice-ui-core/contracts';
 import type { DateTimeDraft } from '@moabualruz/rice-ui-core/fields';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -14,6 +14,7 @@ import { TextArea, TextField } from './TextField';
 test('the renderers take exactly the shared contract props', () => {
   expectTypeOf<ComponentProps<typeof DateTimeField>>().toEqualTypeOf<DateTimeFieldProps>();
   expectTypeOf<ComponentProps<typeof MoneyField>>().toEqualTypeOf<MoneyFieldProps>();
+  expectTypeOf<ComponentProps<typeof TextField>>().toEqualTypeOf<TextFieldProps>();
 });
 
 test('TextField commits the normalized value on Enter and on blur, not while typing', async () => {
@@ -81,7 +82,7 @@ const zones = [
 
 function DateTimeHarness({ initial, onCommit }: { initial: DateTimeDraft; onCommit?: DateTimeFieldProps['onCommit'] }) {
   const [value, setValue] = useState(initial);
-  return <DateTimeField label="Pickup" value={value} zones={zones} onChange={setValue} onCommit={onCommit} testID="pickup" />;
+  return <DateTimeField label="Pickup" value={value} zones={zones} onChange={setValue} onCommit={onCommit} testID="pickup" focusId="pickup" />;
 }
 
 test('DateTimeField commits the instant when the wall clock is left complete, and again on a zone change', async () => {
@@ -203,4 +204,29 @@ test('a read-only reason that appears after mount is read with the field', async
   rerender(view(true));
   expect(screen.getByRole('textbox', { name: 'Plate' })).toHaveAccessibleDescription('Set by the carrier.');
   expect(screen.getByRole('spinbutton', { name: /month/i })).toHaveAccessibleDescription(/Locked by the invoice\./);
+});
+
+test('a FocusRegistryProvider focuses a field by its focusId, even one that mounts later', async () => {
+  const { createFocusRegistry, FocusRegistryProvider } = await import('@moabualruz/rice-ui-core/fields');
+  const { DateField } = await import('./DateField');
+  const registry = createFocusRegistry();
+  const view = (withMoney: boolean) => (
+    <FocusRegistryProvider registry={registry}>
+      <TextField label="Name" focusId="name" />
+      <TextArea label="Notes" focusId="notes" />
+      <DateField label="Due" value="" onChange={() => {}} focusId="due" />
+      <DateTimeHarness initial={{ localDate: '', localTime: '', zone: 'UTC' }} />
+      {withMoney ? <MoneyField label="Amount" value={{ text: '', currency: 'USD' }} currencies={['USD']} onChange={() => {}} focusId="amount" /> : null}
+    </FocusRegistryProvider>
+  );
+  const { rerender } = render(view(false));
+  registry.request('name');
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+  registry.request('notes');
+  expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveFocus();
+  registry.request('due');
+  expect(document.activeElement?.getAttribute('role')).toBe('spinbutton');
+  expect(registry.request('amount')).toBe(false);
+  rerender(view(true));
+  expect(screen.getByRole('textbox', { name: 'Amount' })).toHaveFocus();
 });

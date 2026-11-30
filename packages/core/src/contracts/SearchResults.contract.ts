@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { Count } from '../dataView.js';
 import type { Coverage, CoverageLabels } from '../listStates.js';
+import type { AccessibleName } from './accessibleName.js';
 import type { PartialLabels } from './PartialBanner.contract.js';
 
 // The SearchResults contract: the one props type the web (packages/web/src/data/SearchResults.tsx) and native
@@ -34,8 +35,8 @@ export const defaultSearchResultsLabels: SearchResultsLabels = {
   nonePartialBody: 'Some sources did not answer, so a result may exist there.',
 };
 
-/** Names the results region, for example "Search results": `aria-label` (the web spelling) or `accessibilityLabel` (the native spelling). */
-export type SearchResultsName = { 'aria-label': string; accessibilityLabel?: string } | { 'aria-label'?: string; accessibilityLabel: string };
+/** Names the results region, for example "Search results" (AccessibleName: `aria-label` or `accessibilityLabel`). */
+export type SearchResultsName = AccessibleName;
 
 export type SearchResultsProps = SearchResultsName & {
   results: SearchResult[];

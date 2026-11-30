@@ -62,8 +62,11 @@ Ported from the AirFVR kit (fields and draft store), on the shared contracts of 
   `description`, a string `error` from the product (server or form validation) that wins over the field's own parse error,
   `isRequired`, `isDisabled`, `isReadOnly` with `readOnlyReason` (read only is focusable and announced; disabled is not),
   `onFocusChange` and `testID`. Strings, not elements, because native puts the description and the error in the hint.
-- **TextField commit** (`TextCommitProps`, added to both existing TextField prop types; TextField itself stays in the contract
-  baseline): the text passes through untouched while the person types, pastes or composes; `normalize` and `onCommit` run
+- **TextField** is on one shared contract (`TextFieldProps` in `packages/core/src/contracts/TextField.contract.ts`, out of the
+  baseline): `value`, `defaultValue`, `onChange(value)`, `error`, `isInvalid`, `validate`, `inputMode`, `autoComplete`,
+  `autoCapitalize`, `autoCorrect`, `isMasked`, `maxLength`, `multiline`, `placeholder`, plus `rows` and `name` (web only, native
+  ignores them). Its height and corner are the density tokens (`control-md`, `r-field`, at least `target-min` on native), so
+  compact and comfortable come from the theme density. **Commit** (`TextCommitProps`): the text passes through untouched while the person types, pastes or composes; `normalize` and `onCommit` run
   once, on blur or on Enter outside an IME composition (web checks `isComposing`; native commits on blur only, and a
   single-line Return blurs). A rejected commit keeps the text and shows its reason as the error. Native read only never raises
   a keyboard and says "read only" in its name (React Native has no read-only state); an iPhone keypad or multi-line keyboard
@@ -81,6 +84,14 @@ Ported from the AirFVR kit (fields and draft store), on the shared contracts of 
   and an amount that cannot be represented is a coded rejection that keeps the text.
   The scale comes from `minorUnits` first, then the owned ISO 4217 table in core (`ISO_4217_MINOR_UNITS`, the List One codes
   whose minor unit is not 2), then 2. It does not read `Intl`, so it is the same on every engine, Hermes included.
+- **Focus by identity** (`createFocusRegistry`, `FocusRegistryProvider`, `useFocusTarget` in `/fields`): every field takes an
+  optional `focusId`; `registry.request(id)` focuses it, or waits until a field with that id mounts (a recycled list row), and
+  `restore(id, fallback)` returns focus after an overlay without a later focus steal. An error summary links to fields this way.
+- **Native text input hardening**: a pasted line break in a single-line field becomes a space as it arrives (`pastedLine`);
+  at an enlarged system text size a single-line field wraps its value (Return still ends editing), and the switch waits until
+  editing ends so a focused field keeps its keyboard. `useKeyboardInsetScroll` (spread on a ScrollView of fields) pads by the
+  Android keyboard and lifts the focused field and its message above it; on iOS it ends editing when the keyboard collapses
+  to its shortcuts bar (`useBlurOnSoftKeyboardHidden`). The model is headless in core (`keyboardInsetFor`, `revealOffset`).
 - Both composite fields reuse the kit `Select` on each platform (web React Aria, native sheet with its device evidence).
 - **Keyed draft store** (`createKeyedDraftStore`, `planRecovery`, `createDraftSession`, `useDraftRecovery` in core): drafts keyed
   by namespace, actor, subject and schema version, bound to the server revision they started from, sensitive fields never

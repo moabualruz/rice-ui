@@ -1,4 +1,5 @@
-import { type Band, type ChartLabels, type ChartSeries, type ChartTable, defaultChartLabels } from '@moabualruz/rice-ui-core/charts';
+import { type Band, type ChartLabels, type ChartTable, defaultChartLabels } from '@moabualruz/rice-ui-core/charts';
+import type { ChartSeriesInput } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react';
@@ -13,12 +14,7 @@ export const CW = 640;
 export const CH = 260;
 export const M = { l: 44, r: 92, t: 22, b: 40 };
 
-export type ChartSeriesInput = ChartSeries & {
-  /** A color (a token reference such as var(--cat-1)); defaults to the categorical token of its position. */
-  color?: string;
-  area?: boolean;
-  dash?: boolean;
-};
+export type { ChartSeriesInput };
 
 export const colorOf = (series: ChartSeriesInput, index: number) => series.color ?? `var(--cat-${(index % 5) + 1})`;
 
@@ -144,7 +140,7 @@ export function ChartFrame({ label, summary, table, legend, idPrefix, words, chi
   return (
     <figure aria-label={label} {...stylex.props(s.figure)}>
       <figcaption {...stylex.props(s.caption)}>
-        <p {...stylex.props(s.summary)}>{summary}</p>
+        {summary ? <p {...stylex.props(s.summary)}>{summary}</p> : null}
         <Button small aria-controls={tableId} aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}>
           {asTable ? l.viewChart : l.viewTable}
         </Button>
@@ -215,14 +211,29 @@ export function useSteps(count: number) {
 }
 
 /** The bands behind the plot: a translucent rectangle with a dashed edge and its name; the band is also in the legend and the summary. */
-export function BandsLayer({ bands, y, plotTop, x0, x1 }: { bands: Band[]; y: (v: number) => number; plotTop: number; x0: number; x1: number }) {
+/** `plotBottom` is the pixel row of the scale bottom; it defaults to zero, the bottom of a scale with no negative reading. */
+export function BandsLayer({
+  bands,
+  y,
+  plotTop,
+  plotBottom,
+  x0,
+  x1,
+}: {
+  bands: readonly Band[];
+  y: (v: number) => number;
+  plotTop: number;
+  plotBottom?: number;
+  x0: number;
+  x1: number;
+}) {
   const tone = (b: Band) =>
     b.tone === 'danger' ? 'var(--danger)' : b.tone === 'warn' ? 'var(--warn)' : b.tone === 'success' ? 'var(--success)' : b.tone === 'info' ? 'var(--info)' : 'var(--fg-3)';
   return (
     <g>
       {bands.map((b) => {
         const y1 = Math.max(plotTop, y(Math.min(b.to, Number.MAX_SAFE_INTEGER)));
-        const y0 = Math.min(y(b.from), y(0));
+        const y0 = Math.min(y(b.from), plotBottom ?? y(0));
         return (
           <g key={b.id} data-band={b.id}>
             <rect x={x0} y={y1} width={x1 - x0} height={Math.max(0, y0 - y1)} style={{ fill: tone(b), opacity: 0.1 }} />

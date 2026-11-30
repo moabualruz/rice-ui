@@ -1,18 +1,6 @@
-import {
-  buildFields,
-  type ConfigLabels,
-  type ConfigProblem,
-  type ConfigSchemaResult,
-  defaultConfigLabels,
-  type EffectiveEntry,
-  type JsonSchemaNode,
-  type LayerName,
-  type LayerResolution,
-  type PlannedChange,
-  type SchemaValidator,
-  useConfigForm,
-} from '@moabualruz/rice-ui-core/config';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { buildFields, type ConfigLabels, defaultConfigLabels, useConfigForm } from '@moabualruz/rice-ui-core/config';
+import { accessibleName, type ConfigFormProps, type ConfigPreviewContext } from '@moabualruz/rice-ui-core/contracts';
+import { useEffect, useMemo, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '../Button.tsx';
@@ -24,22 +12,8 @@ import { ConfigFields } from './ConfigFields.tsx';
 // JSON Schema plus the effective values with the layer each came from. The same core hook and rules as the web form:
 // winning layer, validation problems, a read-only explain panel, the pending changes, slots for the dry run and the
 // apply plan, and a secret key that takes a reference only and never shows, logs or stores a raw credential.
-export type ConfigPreviewContext = { changes: PlannedChange[]; typed: Record<string, unknown>; hasErrors: boolean };
-
-export type ConfigFormProps = {
-  schema: ConfigSchemaResult;
-  valuesSchema?: JsonSchemaNode;
-  effective: readonly EffectiveEntry[];
-  layers?: readonly LayerResolution[];
-  validator?: SchemaValidator;
-  serverProblems?: readonly ConfigProblem[];
-  editLayer?: LayerName;
-  renderDryRun?: (context: ConfigPreviewContext) => ReactNode;
-  renderApplyPlan?: (context: ConfigPreviewContext) => ReactNode;
-  onChange?: (state: { typed: Record<string, unknown>; changes: PlannedChange[]; hasErrors: boolean; dirty: boolean }) => void;
-  labels?: Partial<ConfigLabels>;
-  accessibilityLabel: string;
-};
+// It takes the shared contract of @moabualruz/rice-ui-core/contracts (docs/STANDARD.md); its name is `accessibilityLabel` or `aria-label`.
+export type { ConfigFormProps, ConfigPreviewContext } from '@moabualruz/rice-ui-core/contracts';
 
 export function ConfigForm({
   schema,
@@ -53,7 +27,7 @@ export function ConfigForm({
   renderApplyPlan,
   onChange,
   labels,
-  accessibilityLabel,
+  ...name
 }: ConfigFormProps) {
   const t = useTheme();
   const l = useMemo<ConfigLabels>(
@@ -75,7 +49,7 @@ export function ConfigForm({
   const errors = form.problems.filter((p) => p.severity === 'error');
   return (
     <ScrollView
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibleName(name, 'native')}
       nestedScrollEnabled
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"

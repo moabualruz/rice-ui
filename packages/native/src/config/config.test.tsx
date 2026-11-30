@@ -166,9 +166,9 @@ describe('ConfigForm', () => {
 
 describe('SecretField', () => {
   test('the field is plain text with every input aid off, whatever it holds', async () => {
-    const { rerender } = await render(<SecretField label="Token" value="" onChangeText={() => undefined} />);
+    const { rerender } = await render(<SecretField label="Token" value="" onChange={() => undefined} />);
     for (const value of ['', 'hunter2', 'env:RICE_TOKEN']) {
-      await rerender(<SecretField label="Token" value={value} onChangeText={() => undefined} />);
+      await rerender(<SecretField label="Token" value={value} onChange={() => undefined} />);
       const props = screen.getByLabelText('Token').props;
       expect(props).toMatchObject({ secureTextEntry: false, autoCorrect: false, autoCapitalize: 'none', autoComplete: 'off', spellCheck: false, textContentType: 'none' });
     }

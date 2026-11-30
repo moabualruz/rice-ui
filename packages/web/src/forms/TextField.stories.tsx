@@ -11,13 +11,13 @@ export const WithValue: Story = { args: { defaultValue: 'Mo', description: 'Show
 export const Required: Story = { args: { isRequired: true } };
 export const Disabled: Story = { args: { isDisabled: true, defaultValue: 'Mo' } };
 export const ReadOnly: Story = { args: { isReadOnly: true, defaultValue: 'Mo' } };
-export const Invalid: Story = { args: { isInvalid: true, defaultValue: 'x', errorMessage: 'Use at least 2 characters.' } };
+export const Invalid: Story = { args: { isInvalid: true, defaultValue: 'x', error: 'Use at least 2 characters.' } };
 export const LongText: Story = {
   args: {
     label: 'The name that appears next to every comment, review and claim you make in the workspace',
     description: 'This text is long on purpose so that it wraps instead of growing the page. '.repeat(3),
     isInvalid: true,
-    errorMessage: 'The name must be unique across every organization that this account belongs to, and this one is not. '.repeat(2),
+    error: 'The name must be unique across every organization that this account belongs to, and this one is not. '.repeat(2),
     defaultValue: 'A very long value that keeps going and going '.repeat(4),
   },
 };

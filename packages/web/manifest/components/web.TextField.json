@@ -72,5 +72,10 @@
     "error": "Invalid",
     "longText": "LongText",
     "dense": "Dense"
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/TextField.contract.ts",
+    "props": "TextFieldProps",
+    "implementation": "packages/web/src/forms/TextField.tsx"
   }
 }

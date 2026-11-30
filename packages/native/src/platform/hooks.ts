@@ -1,5 +1,6 @@
+import { keyboardInsetFor, revealOffset, subscribeKeyboardInset, subscribeSoftKeyboardHidden } from '@moabualruz/rice-ui-core/fields';
 import { backOwners } from '@moabualruz/rice-ui-core/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import {
   BackHandler,
   Dimensions,
@@ -12,8 +13,6 @@ import {
   TextInput,
   useWindowDimensions,
 } from 'react-native';
-
-import { keyboardInsetFor, revealOffset, subscribeKeyboardInset, subscribeSoftKeyboardHidden } from './keyboardInset.ts';
 
 // Native platform hooks (docs/navigation.md). The web has no counterpart: the browser scales text through zoom, owns
 // keyboard avoidance and has no hardware Back.
@@ -58,12 +57,20 @@ export function useBlurOnSoftKeyboardHidden(): void {
   );
 }
 
+/** The ScrollView props useKeyboardInsetScroll returns. */
+export type KeyboardInsetScroll = {
+  ref: RefObject<ScrollView | null>;
+  scrollEventThrottle: number;
+  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  contentContainerStyle: { paddingBottom: number } | undefined;
+};
+
 /**
  * useKeyboardInsetScroll returns ScrollView props that keep a focused field above the Android keyboard: bottom padding
  * the height of the keyboard and a scroll that reveals the field and room for its message. On iOS it only adds
  * useBlurOnSoftKeyboardHidden; iOS insets natively.
  */
-export function useKeyboardInsetScroll() {
+export function useKeyboardInsetScroll(): KeyboardInsetScroll {
   useBlurOnSoftKeyboardHidden();
   const ref = useRef<ScrollView>(null);
   const offset = useRef(0);

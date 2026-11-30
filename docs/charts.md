@@ -27,6 +27,26 @@ The headless parts are in `@moabualruz/rice-ui-core/charts`: `checkSeries`, `sum
   range is reversed.
 - An area closes down to zero inside each run of known readings and never across a gap.
 
+## One contract per chart
+
+`LineChart`, `BarChart`, `Histogram` and `StackedRatioBar` each take one props type from `@moabualruz/rice-ui-core/contracts`
+on web and native (`docs/STANDARD.md`); `ChartSeriesInput` is in `@moabualruz/rice-ui-core/charts`. `yTitle` and `xTitle` are
+required on `LineChart` and `BarChart`, and `xTitle` on `Histogram`, on both platforms. `width` and `height` (and `width` on
+`StackedRatioBar`) are native only layout props in points; web ignores them and sizes by its container.
+
+- `BarChart` `mode="diverge"` works on native as on web: the first series above zero and the second below it, each side with its
+  own nice top (the lower side with more headroom), the axis reading both sides as positive amounts, bands named in the legend
+  but not drawn, and the same image element, summary and table as the other modes.
+- The native `LineChart` input of ticket 11 (`accessibilityLabel`, `values`, optional positional `labels`) is deprecated and
+  accepted by both renderers. `lineChartSeriesProps` normalizes it at the renderer boundary to the shared chart with one series
+  named "Value" over the x title "Step" (`value` and `step` in `defaultChartLabels`), the label as its name and an empty
+  summary, so the image element is still named by the
+  takeaway alone; a missing x step name is its 1-based position. Native draws it bare: the image element alone, with no table
+  toggle, legend or y title and 160 points high by default, so it stays one screen reader stop. Web draws the framed chart. Move to `label`, `labels`, `series`, `yTitle` and `xTitle`.
+- A negative reading extends the `LineChart` value axis below zero by its own nice step (`lineScale` in
+  `@moabualruz/rice-ui-core/charts`, shared by both renderers), so it is drawn inside the plot. The ticks are then bottom, zero
+  and top, and an end tick within a tenth of the span of zero is dropped so its label does not overprint zero.
+
 ## Strict local CSP
 
 For consumers serving exactly `Content-Security-Policy: default-src 'self'`, the qualified surface is the plain web

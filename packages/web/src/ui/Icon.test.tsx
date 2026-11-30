@@ -1,9 +1,10 @@
 import type { IconProps } from '@moabualruz/rice-ui-core/contracts';
-import { registerIcons } from '@moabualruz/rice-ui-core/icons';
+import { type IconGlyph as Glyph, registerIcons } from '@moabualruz/rice-ui-core/icons';
 import { render } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, expect, test } from 'vitest';
 
+import multicolor from '../../../core/test/fixtures/multicolor-icons.json';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { Icon, IconGlyph } from './Icon';
 
@@ -80,5 +81,30 @@ test('a registered product glyph draws inline; a name in no registry falls back 
   );
   expect(container.querySelector('svg[data-icon="ship"]')).toHaveAttribute('viewBox', '0 0 20 20');
   expect(container.querySelector('svg[data-icon="k-product"] use')).toHaveAttribute('href', '#k-product');
+  release();
+});
+
+test('a multi-color product set draws its gradients, clip and fixed colors, with ids unique per icon; a tone repaints it', () => {
+  const release = registerIcons(multicolor.glyphs as unknown as Record<string, Glyph>);
+  const { container } = render(
+    <>
+      <IconGlyph name="fixture-badge" size={24} testID="a" />
+      <IconGlyph name="fixture-badge" size={24} testID="b" />
+      <IconGlyph name="fixture-badge" size={24} tone="muted" testID="muted" />
+    </>,
+  );
+  const a = container.querySelector('[data-testid="a"]');
+  const b = container.querySelector('[data-testid="b"]');
+  const aIds = [...(a?.querySelectorAll('linearGradient, radialGradient, clipPath') ?? [])].map((node) => node.id);
+  const bIds = [...(b?.querySelectorAll('linearGradient, radialGradient, clipPath') ?? [])].map((node) => node.id);
+  expect(aIds).toHaveLength(3);
+  expect(aIds.filter((id) => bIds.includes(id))).toEqual([]);
+  const paths = a?.querySelectorAll(':scope > path') ?? [];
+  expect(paths[0]).toHaveAttribute('fill', `url(#${aIds[0]})`);
+  expect(paths[1]).toHaveAttribute('clip-path', `url(#${aIds[2]})`);
+  expect(paths[2]).toHaveAttribute('stroke', '#ffffff');
+  const muted = container.querySelector('[data-testid="muted"]');
+  expect(muted?.querySelector('linearGradient')).toBeNull();
+  expect(muted?.querySelector(':scope > path')).toHaveAttribute('fill', 'currentColor');
   release();
 });

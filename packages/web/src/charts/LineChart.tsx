@@ -1,4 +1,5 @@
-import { type Band, type ChartLabels, chartTable, checkBands, checkSeries, downsample, niceTop, summarize } from '@moabualruz/rice-ui-core/charts';
+import { chartTable, checkBands, checkSeries, downsample, lineScale, summarize } from '@moabualruz/rice-ui-core/charts';
+import { type LineChartProps, lineChartSeriesProps } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
@@ -21,25 +22,12 @@ const ax = stylex.create({
   step: { fill: 'transparent', outlineStyle: 'none', stroke: { default: 'transparent', ':focus-visible': t.focus }, strokeWidth: 2 },
 });
 
-export type LineChartProps = {
-  labels: string[];
-  series: ChartSeriesInput[];
-  yTitle: string;
-  xTitle: string;
-  /** Names the chart (the figure). */
-  label: string;
-  /** The takeaway in words; defaults to a generated description of every series. */
-  summary?: string;
-  unit?: string;
-  format?: (n: number) => string;
-  /** Threshold bands behind the plot, from the product (the levels and their words are never rice-ui constants). */
-  bands?: Band[];
-  /** Draw at most this many points per series (LTTB); the table and the summary keep every point. */
-  maxPoints?: number;
-  words?: Partial<ChartLabels>;
-};
+// LineChart takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md); the deprecated
+// single-series input is normalized to it first. The native only width and height are ignored: the svg sizes by its container.
+export type { LineChartProps } from '@moabualruz/rice-ui-core/contracts';
 
-export function LineChart({ labels, series, yTitle, xTitle, label, summary, unit = '', format = String, bands = [], maxPoints = 500, words }: LineChartProps) {
+export function LineChart(props: LineChartProps) {
+  const { labels, series, yTitle, xTitle, label, summary, unit = '', format = String, bands = [], maxPoints = 500, words } = lineChartSeriesProps(props);
   const id = useChartId();
   checkSeries(labels, series);
   checkBands(bands);
@@ -47,8 +35,9 @@ export function LineChart({ labels, series, yTitle, xTitle, label, summary, unit
   const iw = CW - M.l - M.r;
   const ih = CH - M.t - M.b;
   const all = series.flatMap((q) => q.values.filter((v): v is number => v !== null));
-  const top = niceTop(Math.max(1, ...all) * 1.1);
-  const y = (v: number) => M.t + ih - (v / top) * ih;
+  // A negative reading extends the scale below zero (lineScale), so it is drawn inside the plot, as on native.
+  const { bottom, top, ticks } = lineScale(all, 4);
+  const y = (v: number) => M.t + ih - ((v - bottom) / (top - bottom)) * ih;
   const xOf = (i: number) => M.l + (n > 1 ? (i * iw) / (n - 1) : iw / 2);
   const kept = n > maxPoints ? [...new Set(series.flatMap((q) => downsample(q.values, maxPoints)))].sort((a, b) => a - b) : labels.map((_, i) => i);
   const steps = useSteps(kept.length);
@@ -79,12 +68,12 @@ export function LineChart({ labels, series, yTitle, xTitle, label, summary, unit
       {/* biome-ignore lint/a11y/useSemanticElements: an svg cannot be a fieldset; the group names the plot and holds the focusable points */}
       <svg viewBox={`0 0 ${CW} ${CH}`} role="group" aria-label={`${label}, ${yTitle} by ${xTitle}`} {...stylex.props(ax.svg)}>
         <Patterns id={id} colors={colors} />
-        {n === 0 ? null : <BandsLayer bands={bands} y={y} plotTop={M.t} x0={M.l} x1={CW - M.r} />}
-        {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-          <g key={f}>
-            <line x1={M.l} x2={CW - M.r} y1={y(top * f)} y2={y(top * f)} {...stylex.props(f ? ax.grid : ax.base)} />
-            <text data-axis-value x={M.l - 6} y={y(top * f) + 4} textAnchor="end" {...stylex.props(ax.tick)}>
-              {format(Math.round(top * f))}
+        {n === 0 ? null : <BandsLayer bands={bands} y={y} plotTop={M.t} plotBottom={y(bottom)} x0={M.l} x1={CW - M.r} />}
+        {ticks.map((v) => (
+          <g key={v}>
+            <line x1={M.l} x2={CW - M.r} y1={y(v)} y2={y(v)} {...stylex.props(v ? ax.grid : ax.base)} />
+            <text data-axis-value x={M.l - 6} y={y(v) + 4} textAnchor="end" {...stylex.props(ax.tick)}>
+              {format(Math.round(v))}
             </text>
           </g>
         ))}

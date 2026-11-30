@@ -146,7 +146,7 @@ export function DecisionFields(props: DecisionFieldsProps) {
           value={value === null ? 'null' : String(value ?? '')}
           multiline={typeof value === 'string' && value.includes('\n')}
           isDisabled={readonly}
-          onChangeText={(next) => onChange(decisionScalar(next, numeric))}
+          onChange={(next) => onChange(decisionScalar(next, numeric))}
         />
       )}
       {path.at(-1) === 'input' && variables.length > 0 ? (

@@ -2,7 +2,7 @@ export type { I18nProviderProps } from '@moabualruz/rice-ui-core/contracts';
 export type { PaletteItem, PaletteSection } from '@moabualruz/rice-ui-core/shell';
 export type { ActionButtonProps } from './aria/ActionButton';
 export { ActionButton } from './aria/ActionButton';
-export type { DataTableColumns, DataTableLabels, DataTableLayout, DataTableProps } from './aria/DataTable';
+export type { DataTableColumns, DataTableFreshness, DataTableLabels, DataTableLayout, DataTablePage, DataTableProps, DataTableRowAction } from './aria/DataTable';
 export { columnHelper, DataTable, dataTableFeatures, defaultDataTableLabels } from './aria/DataTable';
 export type { DialogProps } from './aria/Dialog';
 export { Dialog } from './aria/Dialog';
@@ -168,8 +168,18 @@ export {
   ToastRegion,
   Tooltip,
 } from './overlays';
-export type { PageHeadingProps, PageSectionProps, PageStatusLabels, PageStatusProps, PageTextProps } from './page';
-export { defaultPageStatusLabels, PageSection, PageStatus, PageText } from './page';
+export type {
+  PageDiagnosticsProps,
+  PageHeadingProps,
+  PageNavigationProps,
+  PageSectionProps,
+  PageStatusLabels,
+  PageStatusProps,
+  PageTextProps,
+  PageView,
+  ScrollRegionProps,
+} from './page';
+export { defaultPageStatusLabels, PageDiagnostics, PageNavigation, PageSection, PageStatus, PageText, ScrollRegion } from './page';
 export type { AppShellLabels, AppShellProps, CommandPaletteProps, RailGroup, RailItem, RailNavProps, SearchButtonProps, StatusLineProps, TopBarProps } from './shell';
 export { AppShell, CommandPalette, defaultShellLabels, PageHeading, RailNav, SearchButton, StatusLine, TopBar, useCommandPalette, useShortcut, useShortcutRegistry } from './shell';
 export type { LazyRouteProps } from './shell/LazyRoute';
@@ -237,10 +247,12 @@ export type { Level, LevelWords, Series, Thresholds } from './ui/charts';
 export { DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, level, Meter, nice, Spark } from './ui/charts';
 export type { IconProps, IconSymbols } from './ui/Icon';
 export { Icon, IconSprite } from './ui/Icon';
+export type { IconButtonProps } from './ui/IconButton';
+export { IconButton } from './ui/IconButton';
 export type { IllustrationDrawing, IllustrationProps, IllustrationShape } from './ui/Illustration';
 export { Illustration } from './ui/Illustration';
 export type { SegOption, Tone } from './ui/kit';
-export { Badge, Button, Empty, Failed, Hints, IconButton, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, tb, ViewHead, x } from './ui/kit';
+export { Badge, Button, Empty, Failed, Hints, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, tb, ViewHead, x } from './ui/kit';
 export { bp } from './ui/media.stylex';
 export type { ProgressBarProps } from './ui/ProgressBar';
 export { ProgressBar } from './ui/ProgressBar';

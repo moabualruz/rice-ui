@@ -55,6 +55,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
         readOnlyReason={props.readOnlyReason}
         onFocusChange={props.onFocusChange}
         labels={props.labels}
+        focusId={props.focusId}
         testID={props.testID ? `${props.testID}-date` : undefined}
         onChange={(localDate) => emit({ localDate, localTime: props.value.localTime, zone: props.value.zone })}
       />

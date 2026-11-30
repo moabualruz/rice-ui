@@ -1,0 +1,79 @@
+{
+  "name": "PageNavigation",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "PageNavigation"
+  ],
+  "summary": "A toolbar of toggle buttons that selects one of a page's named views without owning panels; one tab stop, arrow keys mirrored in right-to-left.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use PageNavigation from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:PageNavigation"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "navigation with a toolbar of toggle buttons",
+    "name": "The label prop names the navigation and the toolbar; each view by its label.",
+    "keyboard": [
+      "Tab reaches the selected view",
+      "Arrow Left and Arrow Right (mirrored in right-to-left), Home and End move focus",
+      "Enter or Space picks the focused view"
+    ],
+    "evidence": [
+      "packages/web/src/page/PageNavigation.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/page/PageNavigation.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/page/PageNavigation.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "The component has no disabled state."
+    },
+    "loading": {
+      "na": "The component has no loading state."
+    },
+    "empty": {
+      "na": "The component always has content."
+    },
+    "error": {
+      "na": "The component has no error state."
+    },
+    "longText": "LongText",
+    "dense": "Compact"
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "PageNavigationProps",
+    "implementation": "packages/web/src/page/PageNavigation.tsx"
+  }
+}
