@@ -413,7 +413,7 @@ function RuleTable({ table, l }: { table: DecisionTable; l: Labels }) {
     h.accessor('rule', { header: l.rulePriority }),
     ...[...headers.inputHeaders, ...headers.outputHeaders].map((header, index) => h.accessor((row) => row.cells[index] ?? '', { id: `cell-${index}`, header })),
   ]);
-  return <DataTable<RuleRow> accessibilityLabel={`${l.rules}: ${table.name}`} emptyLabel={l.noRules} data={rows} columns={columns} getRowId={(row) => row.id} />;
+  return <DataTable<RuleRow> aria-label={`${l.rules}: ${table.name}`} empty={l.noRules} data={rows} columns={columns} getRowId={(row) => row.id} />;
 }
 
 /** Each rule's explicit actions, named with the rule so a screen reader hears which rule they act on. */
