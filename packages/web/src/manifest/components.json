@@ -5102,9 +5102,8 @@
           "status": "available"
         },
         "native": {
-          "status": "fallback",
-          "reason": "Use AuthLayout from @moabualruz/rice-ui-native.",
-          "counterpart": "@moabualruz/rice-ui-native:AuthLayout"
+          "status": "unavailable",
+          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "tauri": {
           "status": "available",
@@ -5185,9 +5184,8 @@
           "status": "available"
         },
         "native": {
-          "status": "fallback",
-          "reason": "Use AuthNotice from @moabualruz/rice-ui-native.",
-          "counterpart": "@moabualruz/rice-ui-native:AuthNotice"
+          "status": "unavailable",
+          "reason": "The native renderer of AuthNotice lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "tauri": {
           "status": "available",
@@ -8869,9 +8867,8 @@
           "status": "available"
         },
         "native": {
-          "status": "fallback",
-          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native.",
-          "counterpart": "@moabualruz/rice-ui-native:IdentityProviderList"
+          "status": "unavailable",
+          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "tauri": {
           "status": "available",
@@ -9594,9 +9591,8 @@
           "status": "available"
         },
         "native": {
-          "status": "fallback",
-          "reason": "Use LocaleSwitcher from @moabualruz/rice-ui-native.",
-          "counterpart": "@moabualruz/rice-ui-native:LocaleSwitcher"
+          "status": "unavailable",
+          "reason": "The native renderer of LocaleSwitcher lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "tauri": {
           "status": "available",
@@ -9679,9 +9675,8 @@
           "status": "available"
         },
         "native": {
-          "status": "fallback",
-          "reason": "Use LoginForm from @moabualruz/rice-ui-native.",
-          "counterpart": "@moabualruz/rice-ui-native:LoginForm"
+          "status": "unavailable",
+          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "tauri": {
           "status": "available",
@@ -14008,9 +14003,8 @@
           "status": "available"
         },
         "native": {
-          "status": "fallback",
-          "reason": "Use UserProfileForm from @moabualruz/rice-ui-native.",
-          "counterpart": "@moabualruz/rice-ui-native:UserProfileForm"
+          "status": "unavailable",
+          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "tauri": {
           "status": "available",

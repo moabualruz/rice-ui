@@ -38,9 +38,8 @@
           "status": "available"
         },
         "native": {
-          "status": "fallback",
-          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native.",
-          "counterpart": "@moabualruz/rice-ui-native:IdentityProviderList"
+          "status": "unavailable",
+          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "tauri": {
           "status": "available",

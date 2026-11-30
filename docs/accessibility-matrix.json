@@ -13165,52 +13165,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/AuthLayout.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use AuthLayout from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/AuthLayout.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use AuthLayout from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/AuthLayout.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use AuthLayout from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/AuthLayout.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use AuthLayout from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -13324,52 +13292,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/AuthNotice.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use AuthNotice from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of AuthNotice lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/AuthNotice.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use AuthNotice from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of AuthNotice lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/AuthNotice.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use AuthNotice from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of AuthNotice lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/AuthNotice.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use AuthNotice from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of AuthNotice lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -20226,52 +20162,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/IdentityProviderList.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/IdentityProviderList.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/IdentityProviderList.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/IdentityProviderList.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -21742,52 +21646,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/LocaleSwitcher.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use LocaleSwitcher from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of LocaleSwitcher lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/LocaleSwitcher.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use LocaleSwitcher from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of LocaleSwitcher lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/LocaleSwitcher.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use LocaleSwitcher from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of LocaleSwitcher lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/LocaleSwitcher.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use LocaleSwitcher from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of LocaleSwitcher lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -21901,52 +21773,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/LoginForm.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use LoginForm from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/LoginForm.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use LoginForm from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/LoginForm.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use LoginForm from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/LoginForm.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use LoginForm from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -29694,52 +29534,20 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/UserProfileForm.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use UserProfileForm from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-ipados-sim": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/UserProfileForm.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use UserProfileForm from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/UserProfileForm.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use UserProfileForm from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "MOB-android-amd64-emu": {
-          "status": "evidence",
-          "availability": "fallback",
-          "sourceReferences": [
-            "packages/web/src/auth/UserProfileForm.test.tsx",
-            "packages/web/e2e/catalog-a11y.spec.ts",
-            "docs/auth.md"
-          ],
-          "records": [],
-          "qualification": "source-inspected-only",
-          "reason": "Use UserProfileForm from @moabualruz/rice-ui-native."
+          "status": "unsupported",
+          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "DSK-macos-arm64": {
           "status": "evidence",

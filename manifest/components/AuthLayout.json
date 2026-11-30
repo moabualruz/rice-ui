@@ -38,9 +38,8 @@
           "status": "available"
         },
         "native": {
-          "status": "fallback",
-          "reason": "Use AuthLayout from @moabualruz/rice-ui-native.",
-          "counterpart": "@moabualruz/rice-ui-native:AuthLayout"
+          "status": "unavailable",
+          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
         },
         "tauri": {
           "status": "available",
