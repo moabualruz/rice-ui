@@ -18,7 +18,8 @@ changing Rust dependencies. No npm lockfile is fabricated against an unpublished
 Replace these maintained placeholders:
 
 - `product.config.json`: product name, HTTPS server URL, OIDC issuer, exact authorization and token
-  endpoints, and the public desktop client ID. Server access and OIDC are disabled initially.
+  endpoints, the public desktop client ID and, optionally, `oidc.loginSettingsUrl` (see Sign-in screens).
+  Server access and OIDC are disabled initially.
 - `src-tauri/tauri.conf.json`: product name, window title, reverse-domain identifier and version.
   The identifier scopes the OS credential store; do not change it after deployment without migration.
 - `package.json`, `src-tauri/Cargo.toml` and `index.html`: product package names, versions and title.
@@ -39,7 +40,7 @@ download may need explicit operator approval in Gatekeeper. Windows has no certi
 ## Auth and network boundary
 
 Nothing connects or opens a browser at startup. To enable sign-in, replace all placeholders, set
-both enabled flags and add only the exact product/discovery/token origins to `connect-src` in the
+both enabled flags and add only the exact product/discovery/token (and login settings) origins to `connect-src` in the
 Tauri CSP. Never add a wildcard, `unsafe-inline`, `unsafe-eval` or a generic shell/opener permission.
 The shipped CSP permits local assets and Tauri IPC only. The capability grants just three session
 store commands and the owned OIDC command to the local main window, not remote pages.
@@ -52,6 +53,52 @@ browser. State, nonce, PKCE and callback validation use the core helpers. The na
 its 120-second total limit, 5-second request limits, 8192-byte request cap and sanitized errors.
 Discovery/exchange fetches use a 15-second deadline, configured origins only and reject redirects.
 Production HTTP issuers are not supported by this template.
+
+### Sign-in screens
+
+The app never collects a credential (rice-ui `docs/auth.md`). `src/App.tsx` embeds only what needs none and sends
+every step that does to Keycloak in the system browser through `signIn(intent, locale)` in `src/auth.ts`.
+
+| Part | Mode | How |
+| --- | --- | --- |
+| Sign-in entry | embedded | `useRealmSettings` then `signInEntryView`: realm name, language, Sign in, Create an account, Forgot password and provider buttons, each shown only when a source states it |
+| Sign in | redirect | `signIn()` |
+| Create an account | redirect | `signIn({ kind: 'register' })`, sent as `prompt=create` (Keycloak 26.1 and later) |
+| Forgot password | redirect | `signIn({ kind: 'reset-password' })` opens the realm's `forgot-credentials` endpoint |
+| Identity provider | redirect | `signIn({ kind: 'identity-provider', alias })`, sent as `kc_idp_hint` |
+| Language | embedded | The chosen tag goes out as `ui_locales` on every request |
+| Profile | embedded | Account REST API with the access token (`createAccountClient`) and `UserProfileForm`; Keycloak's field errors show at their fields as message keys |
+| Change password | redirect | `signIn({ kind: 'action', action: 'UPDATE_PASSWORD' })`, sent as `kc_action` |
+| Sign out | embedded | Clears the local credential; the Keycloak browser session stays until it ends there |
+
+`keycloakRequest` (core `/auth`) gives the endpoint and extra parameters of each intent; `buildAuthorizeUrl` refuses an
+extra parameter that would replace a protocol parameter. The reset endpoint must stay on the configured authorization
+origin, and the native command opens only the configured authorization endpoint or, when its path ends in
+`/protocol/openid-connect/auth`, the sibling `/protocol/openid-connect/forgot-credentials`. The realm settings loader
+and the Account client use the same bounded fetch as discovery, and the account URL from the realm info is used only
+on the issuer origin. When the realm cannot be read, the screen says so with the error code and Sign in still works:
+the hosted page offers every part the screen hides.
+
+Keycloak client settings for this app:
+
+1. A public client (client authentication off) with only the standard flow, PKCE method `S256`, the issuer
+   `https://<host>/realms/<realm>` and its exact `.../protocol/openid-connect/auth` and `.../token` endpoints in
+   `product.config.json`.
+2. The valid redirect URI `http://127.0.0.1/callback` (Keycloak accepts any loopback port for it).
+3. For the profile screen, the access token needs the `account` audience and the `manage-account` role. The realm's
+   default roles grant both through the `roles` client scope; a user created without the default roles gets
+   `account-unauthorized` or `account-forbidden`.
+4. Web origins: the webview calls the realm info and the Account API across origins, so add the webview origin
+   (`tauri://localhost` on macOS and Linux, `http://tauri.localhost` on Windows) to the client's web origins.
+5. Registration shows only when the realm allows it: the discovery document lists `create` in
+   `prompt_values_supported` (Keycloak 26.1 and later).
+
+Every other part (Forgot password, providers, languages, display name) stays hidden unless the product serves a
+projection of its realm settings. The product backend reads the admin API with a service account (view-realm,
+view-identity-providers), passes the realm and identity provider representations through `projectPublicLoginSettings`
+(core `/auth`, an allow-list with nothing secret in it) and serves the result anonymously as JSON. Set its HTTPS URL as
+the optional `oidc.loginSettingsUrl` in `product.config.json` (unset by default) and add its origin to `connect-src`
+when it differs from the others; the template test then expects it there.
 
 ID-token claims are trusted only as the response to the direct HTTPS token exchange with the
 configured issuer's token endpoint, bound to the authorization code, PKCE, state and nonce. The

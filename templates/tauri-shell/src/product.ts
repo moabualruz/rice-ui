@@ -7,6 +7,8 @@ export type ProductConfig = {
     authorizationEndpoint: string;
     tokenEndpoint: string;
     clientId: string;
+    /** Optional HTTPS URL of the product's public login settings (core `projectPublicLoginSettings`). */
+    loginSettingsUrl?: string;
   };
 };
 
@@ -16,6 +18,7 @@ export type Connection = {
   authorizationEndpoint: string;
   tokenEndpoint: string;
   clientId: string;
+  loginSettingsUrl?: string;
   origins: string[];
 };
 
@@ -39,6 +42,7 @@ export function requireConnection(product: ProductConfig): Connection {
   const issuer = configuredUrl(product.oidc.issuer);
   const authorization = configuredUrl(product.oidc.authorizationEndpoint);
   const token = configuredUrl(product.oidc.tokenEndpoint);
+  const loginSettings = product.oidc.loginSettingsUrl === undefined ? undefined : configuredUrl(product.oidc.loginSettingsUrl);
   if (!product.oidc.clientId || product.oidc.clientId.startsWith('REPLACE_ME')) {
     throw new Error('product-configuration');
   }
@@ -48,7 +52,8 @@ export function requireConnection(product: ProductConfig): Connection {
     authorizationEndpoint: authorization.href,
     tokenEndpoint: token.href,
     clientId: product.oidc.clientId,
-    origins: [...new Set([server.origin, issuer.origin, authorization.origin, token.origin])],
+    ...(loginSettings ? { loginSettingsUrl: loginSettings.href } : {}),
+    origins: [...new Set([server.origin, issuer.origin, authorization.origin, token.origin, ...(loginSettings ? [loginSettings.origin] : [])])],
   };
 }
 

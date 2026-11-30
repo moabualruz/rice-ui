@@ -46,10 +46,20 @@ fn authorize(config: &str, value: &str) -> Result<(), &'static str> {
     configured_url(&product.server.url)?;
     let endpoint = configured_url(&product.oidc.authorization_endpoint)?;
     let candidate = Url::parse(value).map_err(|_| "oidc-loopback-url")?;
-    if candidate.origin() != endpoint.origin() || candidate.path() != endpoint.path() {
+    if candidate.origin() != endpoint.origin()
+        || (candidate.path() != endpoint.path()
+            && Some(candidate.path()) != forgot_credentials_path(endpoint.path()).as_deref())
+    {
         return Err("oidc-loopback-url");
     }
     Ok(())
+}
+
+// A Keycloak password reset starts at the realm's forgot-credentials endpoint, the sibling of the configured
+// authorization endpoint (core keycloakRequest); no other path of the authorization origin is opened.
+fn forgot_credentials_path(path: &str) -> Option<String> {
+    path.strip_suffix("/protocol/openid-connect/auth")
+        .map(|realm| format!("{realm}/protocol/openid-connect/forgot-credentials"))
 }
 
 pub fn authorize_url(value: &str) -> Result<(), &'static str> {
@@ -85,6 +95,33 @@ mod tests {
                 "https://identity.example/authorize"
             ),
             Err("oidc-loopback-configuration")
+        );
+    }
+
+    #[test]
+    fn keycloak_reset_opens_only_the_sibling_forgot_credentials_endpoint() {
+        let config = r#"{"server":{"enabled":true,"url":"https://product.example"},"oidc":{"enabled":true,"authorizationEndpoint":"https://identity.example/realms/product/protocol/openid-connect/auth"}}"#;
+        assert!(authorize(
+            config,
+            "https://identity.example/realms/product/protocol/openid-connect/auth?state=public"
+        )
+        .is_ok());
+        assert!(authorize(
+            config,
+            "https://identity.example/realms/product/protocol/openid-connect/forgot-credentials?state=public"
+        )
+        .is_ok());
+        for value in [
+            "https://other.example/realms/product/protocol/openid-connect/forgot-credentials",
+            "https://identity.example/realms/other/protocol/openid-connect/forgot-credentials",
+            "https://identity.example/realms/product/protocol/openid-connect/token",
+        ] {
+            assert_eq!(authorize(config, value), Err("oidc-loopback-url"));
+        }
+        let plain = r#"{"server":{"enabled":true,"url":"https://product.example"},"oidc":{"enabled":true,"authorizationEndpoint":"https://identity.example/authorize"}}"#;
+        assert_eq!(
+            authorize(plain, "https://identity.example/forgot-credentials"),
+            Err("oidc-loopback-url")
         );
     }
 }

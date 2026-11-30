@@ -54,6 +54,18 @@ test('configured endpoints must be HTTPS without credentials, fragments or query
   assert.deepEqual(requireConnection(enabled).origins, ['https://product.example', 'https://identity.example']);
 });
 
+test('optional login settings URL is HTTPS-validated and adds its origin only when set', () => {
+  assert.equal(requireConnection(enabled).loginSettingsUrl, undefined);
+  const projected = requireConnection({ ...enabled, oidc: { ...enabled.oidc, loginSettingsUrl: 'https://product.example/public/login-settings' } });
+  assert.equal(projected.loginSettingsUrl, 'https://product.example/public/login-settings');
+  assert.deepEqual(projected.origins, ['https://product.example', 'https://identity.example']);
+  const separate = requireConnection({ ...enabled, oidc: { ...enabled.oidc, loginSettingsUrl: 'https://settings.example/login' } });
+  assert.deepEqual(separate.origins, ['https://product.example', 'https://identity.example', 'https://settings.example']);
+  for (const url of ['http://settings.example/login', 'https://user:private@settings.example', 'https://settings.example/?q', 'https://settings.example/#f', 'https://REPLACE_ME.invalid', '']) {
+    assert.throws(() => requireConnection({ ...enabled, oidc: { ...enabled.oidc, loginSettingsUrl: url } }), /product-configuration/);
+  }
+});
+
 test('transport refuses unconfigured origins and redirects before a credential can leave', async () => {
   const calls = [];
   const transport = boundedFetch(requireConnection(enabled), async (input, init) => {
