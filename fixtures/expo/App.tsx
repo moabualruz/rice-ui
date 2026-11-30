@@ -20,7 +20,7 @@ export default function App() {
         </Button>
         <LineChart accessibilityLabel="Build time fell from 9 to 3 minutes" values={[9, 7, 6, 4, 3]} labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} width={300} />
         <View style={{ height: 200 }}>
-          <DataTable accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />
+          <DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />
         </View>
         <Dialog visible={open} title="Delete the item" onRequestClose={() => setOpen(false)} actions={<Button onPress={() => setOpen(false)}>Cancel</Button>}>
           This removes the item and its history.

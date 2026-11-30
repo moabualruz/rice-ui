@@ -77,7 +77,9 @@ import { EVENTS, EXPLAIN_NODES, effective, GRAPH_EDGES, GRAPH_NODES, HOSTILE_LIN
 import meta from './meta.json';
 
 // convention-ok: catalog fixture copy, the product side of the i18n contract
-const ARABIC_PAGINATION = { 'pagination.name': 'التنقل بين الصفحات', 'pagination.previous': 'الصفحة السابقة', 'pagination.next': 'الصفحة التالية' };
+const ARABIC_PAGINATION = { 'pagination.name': 'Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª', 'pagination.previous': 'Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©', 'pagination.next': 'Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©' };
+// convention-ok: catalog fixture copy, the product side of the i18n contract
+const ARABIC_DATA_TABLE = { 'dataTable.selectAll': 'تحديد الكل', 'dataTable.selectRow': 'تحديد {label}' };
 
 const federationPanel = readPanelRecord(federationFixture, federationFixture.project);
 const federationStates: FederationState[] = ['ok', 'stale', 'pending', 'unavailable', 'denied', 'unsupported-version'];
@@ -107,7 +109,7 @@ const manyRuns: Run[] = Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, name
 function SelectableList() {
   return (
     <View style={{ height: 320 }}>
-      <DataTable accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} selectionMode="multiple" getRowLabel={(r) => r.name} />
+      <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} selectionMode="multiple" getRowLabel={(r) => r.name} />
     </View>
   );
 }
@@ -119,7 +121,7 @@ function VirtualList() {
     <View style={{ height: 420, gap: 8 }}>
       <Text style={{ color: '#888' }}>{`Loaded ${count} of ${manyRuns.length}`}</Text>
       <DataTable
-        accessibilityLabel="Pipeline runs"
+        aria-label="Pipeline runs"
         data={manyRuns.slice(0, count)}
         columns={columns}
         getRowId={(r) => r.id}
@@ -164,11 +166,11 @@ function RefreshableList() {
     <View style={{ height: 320, gap: 8 }}>
       <Text style={{ color: '#888' }}>{`Refreshed ${times} times`}</Text>
       <DataTable
-        accessibilityLabel="Pipeline runs"
+        aria-label="Pipeline runs"
         data={rows}
         columns={columns}
         getRowId={(r) => r.id}
-        refreshing={busy}
+        isRefreshing={busy}
         onRefresh={() => {
           setBusy(true);
           setTimeout(() => {
@@ -419,17 +421,17 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   DataTable: {
     default: () => (
       <View style={{ height: 240 }}>
-        <DataTable accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} />
+        <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} />
       </View>
     ),
     sorted: () => (
       <View style={{ height: 240 }}>
-        <DataTable accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} initialSorting={[{ id: 'ms', desc: true }]} />
+        <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} initialSorting={[{ id: 'ms', desc: true }]} />
       </View>
     ),
     empty: () => (
       <View style={{ height: 240 }}>
-        <DataTable accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} emptyLabel="No runs yet" />
+        <DataTable aria-label="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} empty="No runs yet" />
       </View>
     ),
     selectable: () => <SelectableList />,
@@ -437,12 +439,24 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     refreshable: () => <RefreshableList />,
     loading: () => (
       <View style={{ height: 200 }}>
-        <DataTable accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} isLoading />
+        <DataTable aria-label="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} isLoading />
+      </View>
+    ),
+    cards: () => (
+      <View style={{ height: 420 }}>
+        <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} layout="cards" selectionMode="multiple" getRowLabel={(r) => r.name} />
+      </View>
+    ),
+    arabicRtl: () => (
+      <View style={{ height: 320 }}>
+        <I18nProvider locale="ar" messages={ARABIC_DATA_TABLE}>
+          <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} selectionMode="multiple" getRowLabel={(r) => r.name} />
+        </I18nProvider>
       </View>
     ),
     failed: () => (
       <View style={{ height: 320 }}>
-        <DataTable accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} error={API_ERROR} onRetry={() => undefined} />
+        <DataTable aria-label="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} error={API_ERROR} onRetry={() => undefined} />
       </View>
     ),
   },
