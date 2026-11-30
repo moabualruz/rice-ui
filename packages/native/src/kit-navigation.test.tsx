@@ -1,11 +1,11 @@
 import type { AvatarProps, IconProps, IllustrationProps, PageHeadingProps, PageSectionProps, PageStatusProps, PageTextProps, TabsProps } from '@moabualruz/rice-ui-core/contracts';
+import { keyboardInsetFor, revealOffset, subscribeKeyboardInset, subscribeSoftKeyboardHidden } from '@moabualruz/rice-ui-core/fields';
 import { registerIcons } from '@moabualruz/rice-ui-core/icons';
 import { backOwners, requestBack } from '@moabualruz/rice-ui-core/navigation';
 import { nativeTheme } from '@moabualruz/rice-ui-tokens/native';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
 import { BackHandler, Dimensions, I18nManager, Keyboard, Platform, StyleSheet, Text, TextInput } from 'react-native';
-
 import { Avatar } from './Avatar';
 import { Dialog } from './Dialog';
 import { I18nProvider } from './I18nProvider';
@@ -15,7 +15,6 @@ import { Tabs } from './navigation/Tabs';
 import { KEYBOARD_BACK_GRACE_MS } from './overlays/dismissal';
 import { PageHeading, PageSection, PageStatus, PageText } from './page/Page';
 import { useBlurOnSoftKeyboardHidden, useHardwareBack, useKeyboardInsetScroll, useTextScale } from './platform/hooks';
-import { keyboardInsetFor, revealOffset, subscribeKeyboardInset, subscribeSoftKeyboardHidden } from './platform/keyboardInset';
 
 // Icon, page roles, Tabs, Avatar, Illustration, the platform hooks and the overlay Back order on native. Every shared
 // component is checked inside an Arabic I18nProvider as well (docs/i18n.md).

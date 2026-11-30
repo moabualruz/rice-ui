@@ -90,7 +90,6 @@ export {
   type FieldOption,
   type FieldProps,
   type FormLabels,
-  type KeyboardInsetScroll,
   type MoneyDraft,
   MoneyField,
   type MoneyFieldLabels,
@@ -109,8 +108,6 @@ export {
   type TextCommitProps,
   TextField,
   type TextFieldProps,
-  useBlurOnSoftKeyboardHidden,
-  useKeyboardInsetScroll,
 } from './forms/index.ts';
 export type { ExplainTreeProps, GraphOutlineProps, ImpactPreviewProps } from './graph/index.ts';
 export { ExplainTree, GraphOutline, ImpactPreview } from './graph/index.ts';
@@ -143,7 +140,7 @@ export {
 } from './overlays/index.ts';
 export type { PageHeadingProps, PageSectionProps, PageStatusLabels, PageStatusProps, PageTextProps } from './page/index.ts';
 export { defaultPageStatusLabels, PageHeading, PageSection, PageStatus, PageText } from './page/index.ts';
-export type { KeyboardEvents, KeyboardFrame, RevealInput } from './platform/index.ts';
+export type { KeyboardEvents, KeyboardFrame, KeyboardInsetScroll, RevealInput } from './platform/index.ts';
 export { useBlurOnSoftKeyboardHidden, useHardwareBack, useKeyboardInsetScroll, useTextScale } from './platform/index.ts';
 export {
   AppShell,
