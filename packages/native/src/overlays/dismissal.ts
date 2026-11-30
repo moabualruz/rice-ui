@@ -1,4 +1,4 @@
-import { useBackOwner } from '@moabualruz/rice-ui-core/navigation';
+import { type BackOwnerKind, useBackOwner } from '@moabualruz/rice-ui-core/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 import { Keyboard } from 'react-native';
 
@@ -10,7 +10,8 @@ import { Keyboard } from 'react-native';
 /** Window after a keyboard hide in which a second Back report is treated as the same press. */
 export const KEYBOARD_BACK_GRACE_MS = 500;
 
-export function useOverlayDismissal(open: boolean, onDismiss: () => void): () => void {
+/** kind is the Back owner the overlay registers as: `overlay` for a dialog or drawer, `menu` for a menu. */
+export function useOverlayDismissal(open: boolean, onDismiss: () => void, kind: Extract<BackOwnerKind, 'overlay' | 'menu'> = 'overlay'): () => void {
   const latest = useRef(onDismiss);
   latest.current = onDismiss;
   const hiddenAt = useRef(Number.NEGATIVE_INFINITY);
@@ -28,6 +29,6 @@ export function useOverlayDismissal(open: boolean, onDismiss: () => void): () =>
     if (Date.now() - hiddenAt.current < KEYBOARD_BACK_GRACE_MS) return;
     latest.current();
   }, []);
-  useBackOwner('overlay', open, dismiss);
+  useBackOwner(kind, open, dismiss);
   return dismiss;
 }

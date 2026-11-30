@@ -38,6 +38,7 @@ export { defaultFieldLabels } from './contracts/Field.contract.js';
 export type { GraphOutlineProps } from './contracts/GraphOutline.contract.js';
 export type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
 export type { IconProps } from './contracts/Icon.contract.js';
+export type { IconButtonProps } from './contracts/IconButton.contract.js';
 export type { IllustrationDrawing, IllustrationProps, IllustrationShape } from './contracts/Illustration.contract.js';
 export type { ImpactPreviewProps } from './contracts/ImpactPreview.contract.js';
 export type { InlineStatusProps } from './contracts/InlineStatus.contract.js';
@@ -46,7 +47,17 @@ export { defaultLoadMoreLabels } from './contracts/LoadMore.contract.js';
 export type { LogViewerLabels, LogViewerProps } from './contracts/LogViewer.contract.js';
 export type { MoneyDraft, MoneyFieldLabels, MoneyFieldProps } from './contracts/MoneyField.contract.js';
 export { defaultMoneyFieldLabels } from './contracts/MoneyField.contract.js';
-export type { PageHeadingProps, PageSectionProps, PageStatusLabels, PageStatusProps, PageTextProps } from './contracts/Page.contract.js';
+export type {
+  PageDiagnosticsProps,
+  PageHeadingProps,
+  PageNavigationProps,
+  PageSectionProps,
+  PageStatusLabels,
+  PageStatusProps,
+  PageTextProps,
+  PageView,
+  ScrollRegionProps,
+} from './contracts/Page.contract.js';
 export { defaultPageStatusLabels } from './contracts/Page.contract.js';
 export type { PaginationLabels, PaginationProps } from './contracts/Pagination.contract.js';
 export { defaultPaginationLabels } from './contracts/Pagination.contract.js';

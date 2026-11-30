@@ -2,7 +2,8 @@ import { TONES, toneGlyph } from '@moabualruz/rice-ui-tokens/tones';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { Icon, IconSprite } from './Icon';
-import { Badge, Button, Empty, Failed, Hints, IconButton, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, type Tone, ViewHead } from './kit';
+import { IconButton } from './IconButton';
+import { Badge, Button, Empty, Failed, Hints, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, type Tone, ViewHead } from './kit';
 
 test('the sprite carries every status and control symbol once and Icon draws the registry glyph inline', () => {
   const { container } = render(

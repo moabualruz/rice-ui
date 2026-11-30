@@ -36,3 +36,45 @@ export type PageStatusProps = {
   labels?: Partial<PageStatusLabels>;
   testID?: string;
 };
+
+export type PageView = {
+  id: string;
+  label: string;
+  testID?: string;
+};
+
+export type PageNavigationProps = {
+  /** Accessible name of the view toolbar (web nav and toolbar, native toolbar). */
+  label: string;
+  /** The selected view id. */
+  value: string;
+  views: ReadonlyArray<PageView>;
+  /**
+   * Called with the picked view. PageNavigation only selects: the caller keeps the one visible content owner, so there
+   * are no tab panels (use Tabs when the component should own the panels).
+   */
+  onChange: (id: string) => void;
+  /** Focus the selected view on mount, to restore focus after a view change replaced the toolbar's owner. */
+  focusOnMount?: boolean;
+};
+
+export type ScrollRegionProps = {
+  /** Accessible name of the region. */
+  label: string;
+  /** The height cap in px; past it the region scrolls. */
+  maxHeight: number;
+  /** The element on the web: section (default), article or div. Native uses a view either way. */
+  element?: 'section' | 'article' | 'div';
+  /** A floating list or radio group keeps its role on the outer box; the rows scroll inside it. */
+  role?: 'listbox' | 'radiogroup';
+  children: ReactNode;
+  testID?: string;
+};
+
+export type PageDiagnosticsProps = {
+  /** The name of the diagnostics section, also shown as its support text heading. */
+  label: string;
+  /** Fixture or debug controls; they render in the compact density whatever the page density is. */
+  children: ReactNode;
+  testID?: string;
+};

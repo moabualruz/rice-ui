@@ -1,6 +1,6 @@
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import { ActionButton } from '../aria/ActionButton';
 import { Dialog } from '../aria/Dialog';
@@ -12,6 +12,10 @@ import { useScrollFocus } from './useScrollFocus';
 // initial focus, so Enter never confirms by accident. A destructive confirm is drawn in the danger color and, with
 // confirmText, stays disabled until the person types that exact text. The wording is the product's; the labels
 // default to English.
+//
+// revision guards a stale confirmation (moved from AirFVR's Confirmation): when the identity of what is being confirmed
+// (a record version, or a key of the subject and its effect) changes while the dialog is open, Confirm becomes Review
+// changes and a status says why, so a confirmation never commits details the person did not see.
 
 export type ConfirmLabels = {
   confirm: string;
@@ -20,6 +24,10 @@ export type ConfirmLabels = {
   typeToConfirm: (text: string) => string;
   /** The name of the impact preview region. */
   impact: string;
+  /** Replaces Confirm after the revision changed while the dialog was open. */
+  reviewChanges: string;
+  /** The status shown after the revision changed. */
+  changed: string;
 };
 
 export const defaultConfirmLabels: ConfirmLabels = {
@@ -27,6 +35,8 @@ export const defaultConfirmLabels: ConfirmLabels = {
   cancel: 'Cancel',
   typeToConfirm: (text) => `Type ${text} to confirm`,
   impact: 'Impact',
+  reviewChanges: 'Review changes',
+  changed: 'This changed while the dialog was open. Review the details, then confirm.',
 };
 
 const s = stylex.create({
@@ -61,6 +71,8 @@ export type ConfirmDialogProps = {
   onConfirm: () => void;
   /** Runs when the person cancels. */
   onCancel?: () => void;
+  /** The identity of what is confirmed (a record version, or a key of the subject); see revision above. */
+  revision?: string | number;
   labels?: Partial<ConfirmLabels>;
   isOpen?: boolean;
   defaultOpen?: boolean;
@@ -76,15 +88,22 @@ function Preview({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export function ConfirmDialog({ preview, destructive, confirmText, onConfirm, onCancel, onOpenChange, labels, children, ...rest }: ConfirmDialogProps) {
+export function ConfirmDialog({ preview, destructive, confirmText, onConfirm, onCancel, onOpenChange, labels, revision, children, ...rest }: ConfirmDialogProps) {
   const l = { ...defaultConfirmLabels, ...labels };
   const [typed, setTyped] = useState('');
+  const [reviewed, setReviewed] = useState(revision);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a controlled open starts a new review of the current revision.
+  useEffect(() => {
+    if (rest.isOpen) setReviewed(revision);
+  }, [rest.isOpen]);
+  const changed = revision !== reviewed;
   const blocked = confirmText !== undefined && typed !== confirmText;
   return (
     <Dialog
       {...rest}
       onOpenChange={(open) => {
         setTyped('');
+        if (open) setReviewed(revision);
         onOpenChange?.(open);
       }}
       role="alertdialog"
@@ -99,22 +118,29 @@ export function ConfirmDialog({ preview, destructive, confirmText, onConfirm, on
           >
             {l.cancel}
           </ActionButton>
-          <ActionButton
-            variant={destructive ? 'danger' : 'primary'}
-            isDisabled={blocked}
-            onPress={() => {
-              onConfirm();
-              setTyped('');
-              close();
-            }}
-          >
-            {l.confirm}
-          </ActionButton>
+          {changed ? (
+            <ActionButton variant="primary" onPress={() => setReviewed(revision)}>
+              {l.reviewChanges}
+            </ActionButton>
+          ) : (
+            <ActionButton
+              variant={destructive ? 'danger' : 'primary'}
+              isDisabled={blocked}
+              onPress={() => {
+                onConfirm();
+                setTyped('');
+                close();
+              }}
+            >
+              {l.confirm}
+            </ActionButton>
+          )}
         </>
       )}
     >
       <div {...stylex.props(s.stack)}>
         <div>{children}</div>
+        {changed ? <p role="status">{l.changed}</p> : null}
         {preview ? <Preview label={l.impact}>{preview}</Preview> : null}
         {confirmText !== undefined ? <TextField label={l.typeToConfirm(confirmText)} value={typed} onChange={setTyped} autoComplete="off" /> : null}
       </div>

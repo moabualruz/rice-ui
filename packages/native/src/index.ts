@@ -112,6 +112,7 @@ export {
 export type { ExplainTreeProps, GraphOutlineProps, ImpactPreviewProps } from './graph/index.ts';
 export { ExplainTree, GraphOutline, ImpactPreview } from './graph/index.ts';
 export { I18nProvider } from './I18nProvider.tsx';
+export { IconButton, type IconButtonProps } from './IconButton.tsx';
 export { Illustration, type IllustrationDrawing, type IllustrationProps, type IllustrationShape } from './Illustration.tsx';
 export { Icon, type IconProps } from './icons/Icon.tsx';
 export { LineChart, type LineChartProps } from './LineChart.tsx';
@@ -138,8 +139,18 @@ export {
   Tooltip,
   type TooltipProps,
 } from './overlays/index.ts';
-export type { PageHeadingProps, PageSectionProps, PageStatusLabels, PageStatusProps, PageTextProps } from './page/index.ts';
-export { defaultPageStatusLabels, PageHeading, PageSection, PageStatus, PageText } from './page/index.ts';
+export type {
+  PageDiagnosticsProps,
+  PageHeadingProps,
+  PageNavigationProps,
+  PageSectionProps,
+  PageStatusLabels,
+  PageStatusProps,
+  PageTextProps,
+  PageView,
+  ScrollRegionProps,
+} from './page/index.ts';
+export { defaultPageStatusLabels, PageDiagnostics, PageHeading, PageNavigation, PageSection, PageStatus, PageText, ScrollRegion } from './page/index.ts';
 export type { KeyboardEvents, KeyboardFrame, KeyboardInsetScroll, RevealInput } from './platform/index.ts';
 export { useBlurOnSoftKeyboardHidden, useHardwareBack, useKeyboardInsetScroll, useTextScale } from './platform/index.ts';
 export {

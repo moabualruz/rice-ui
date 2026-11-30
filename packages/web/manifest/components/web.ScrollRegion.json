@@ -1,0 +1,77 @@
+{
+  "name": "ScrollRegion",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "ScrollRegion"
+  ],
+  "summary": "A capped, labelled region that scrolls past maxHeight and takes keyboard focus when it scrolls; a listbox or radiogroup role stays on the scrolling box.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use ScrollRegion from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:ScrollRegion"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "region, or the given listbox or radiogroup role",
+    "name": "The label prop.",
+    "keyboard": [
+      "Tab reaches the region when it scrolls; arrow keys scroll it"
+    ],
+    "evidence": [
+      "packages/web/src/page/PageNavigation.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/page/ScrollRegion.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/page/PageNavigation.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "The component has no disabled state."
+    },
+    "loading": {
+      "na": "The component has no loading state."
+    },
+    "empty": "Short",
+    "error": {
+      "na": "The component has no error state."
+    },
+    "longText": "LongText",
+    "dense": {
+      "na": "Density follows the theme tokens."
+    }
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "ScrollRegionProps",
+    "implementation": "packages/web/src/page/ScrollRegion.tsx"
+  }
+}
