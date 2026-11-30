@@ -7,7 +7,7 @@ import stylex from '@stylexjs/unplugin';
 // (`node scripts/check-toolchain.mjs --recipe <product main.ts>` prints any other difference).
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
-  stories: ['../src/**/*.stories.@(ts|tsx)'],
+  stories: ['../src/**/*.stories.@(ts|tsx)', '../../editors/src/web/**/*.stories.@(ts|tsx)'],
   addons: ['@storybook/addon-a11y'],
   core: { disableTelemetry: true },
   viteFinal: async (cfg, { configType }) => {

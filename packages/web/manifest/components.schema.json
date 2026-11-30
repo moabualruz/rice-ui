@@ -12,7 +12,7 @@
     "components": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
   },
   "$defs": {
-    "package": { "enum": ["@moabualruz/rice-ui-web", "@moabualruz/rice-ui-native"] },
+    "package": { "enum": ["@moabualruz/rice-ui-web", "@moabualruz/rice-ui-native", "@moabualruz/rice-ui-editors/web", "@moabualruz/rice-ui-editors/native"] },
     "availability": {
       "type": "object",
       "additionalProperties": false,
@@ -25,7 +25,7 @@
         "reason": { "type": "string", "minLength": 8 },
         "counterpart": {
           "type": "string",
-          "pattern": "^@moabualruz/rice-ui-(web|native):[A-Za-z][A-Za-z0-9]*$",
+          "pattern": "^@moabualruz/rice-ui-(web|native|editors/web|editors/native):[A-Za-z][A-Za-z0-9]*$",
           "description": "package:Name of the same-named component in the other package (one public name per component, docs/STANDARD.md); an alternative with another name is stated in reason with status unavailable"
         }
       },
@@ -61,13 +61,13 @@
       "properties": {
         "file": {
           "type": "string",
-          "pattern": "^packages/core/src/contracts/[A-Z][A-Za-z0-9]*\\.contract\\.ts$",
+          "pattern": "^packages/(core|editors)/src/contracts/[A-Z][A-Za-z0-9]*\\.contract\\.ts$",
           "description": "the shared contract file in core, exported through @moabualruz/rice-ui-core/contracts"
         },
         "props": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*Props$", "description": "the props type the contract file exports" },
         "implementation": {
           "type": "string",
-          "pattern": "^packages/(web|native)/src/[A-Za-z0-9_./-]+\\.tsx$",
+          "pattern": "^packages/(web|native|editors)/src/[A-Za-z0-9_./-]+\\.tsx$",
           "description": "this package's renderer file; its exported component takes exactly the contract props type"
         }
       },
