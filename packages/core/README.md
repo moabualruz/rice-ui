@@ -111,11 +111,14 @@ token stores, refresh responses or OIDC results.
 (GET/HEAD/OPTIONS are safe); the default header is `X-CSRF-Token`. A missing value or different origin
 fails before fetch. The server still owns cookie flags, session validation, CSRF verification and revocation.
 
+The realm-config-driven Keycloak model (realm settings, the declarative user profile and its validators, the redirect
+parameters per intent, the Account REST profile client) is the `@moabualruz/rice-ui-core/auth` subpath; see `docs/auth.md`.
+
 OIDC is an opt-in `@moabualruz/rice-ui-core/oidc` subpath, so the session/client root does not load its
 ESM-only dependency in a native Jest consumer. It uses `oauth4webapi` 3.8.8 (MIT, panva's maintained OAuth/OIDC implementation, Fetch/Web Crypto,
 Node and browsers) rather than a custom PKCE or protocol parser. `discoverOidc(issuer)` binds discovery to
 the configured issuer. `createPkce()` returns a memory-only verifier, S256 challenge, state and nonce.
-`buildAuthorizeUrl(provider, { clientId, redirectUri, pkce, scopes })` requests code flow only, never puts
+`buildAuthorizeUrl(provider, { clientId, redirectUri, pkce, scopes, extraParams })` requests code flow only (extra parameters such as `prompt`, `kc_idp_hint` or `ui_locales` may not replace a protocol parameter), never puts
 access/refresh tokens or the verifier in a URL. `exchangeCode(provider, { clientId, redirectUri, callbackUrl,
 pkce })` checks the callback scheme/authority/path/state (including native opaque-origin URLs), rejects
 fragments and reuse of the same transaction,

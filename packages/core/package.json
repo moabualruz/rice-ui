@@ -25,6 +25,10 @@
       "types": "./dist/oidc.d.ts",
       "default": "./dist/oidc.js"
     },
+    "./auth": {
+      "types": "./dist/authEntry.d.ts",
+      "default": "./dist/authEntry.js"
+    },
     "./status": {
       "types": "./dist/status.d.ts",
       "default": "./dist/status.js"
