@@ -1,7 +1,7 @@
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import { type ToneName, toneGlyph } from '@moabualruz/rice-ui-tokens/tones';
 import * as stylex from '@stylexjs/stylex';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Button } from './Button';
 import { IconGlyph } from './Icon';
 import { bp } from './media.stylex';
