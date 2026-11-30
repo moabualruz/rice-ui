@@ -102,7 +102,6 @@ test('every native component of the manifest has catalog cases with renderers an
     'Tooltip',
     'VirtualList',
     'Wizard',
-    'useKeyboardInsetScroll',
     'vibrationHaptics',
   ]);
 });

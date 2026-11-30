@@ -879,9 +879,6 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     ),
     readOnly: () => <TextField label="Plate" value="RJ 612" isReadOnly readOnlyReason="Set by the carrier." />,
   },
-  useKeyboardInsetScroll: {
-    default: () => <KeyboardInsetDemo />,
-  },
   DateField: {
     default: () => <Stateful initial="2026-03-08">{(value, set) => <DateField label="Departure" value={value} onChange={set} description="The day you leave." />}</Stateful>,
     arabic: () => (
@@ -1080,6 +1077,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   PlatformHooks: {
     textScale: () => <TextScale />,
+    keyboardInset: () => <KeyboardInsetDemo />,
   },
 };
 
