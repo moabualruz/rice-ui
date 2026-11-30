@@ -1,3 +1,4 @@
+import type { LogViewerProps } from '@moabualruz/rice-ui-core/contracts';
 import {
   type AnsiSpan,
   DEFAULT_MAX_LINE_CHARS,
@@ -159,29 +160,8 @@ const Row = memo(function Row({ index, raw, query, caseSensitive, maxChars, sele
   );
 });
 
-export type LogViewerProps = {
-  /** The accessible name of the log ("Build log, job 4471"). */
-  label: string;
-  /** The raw lines, with any terminal sequences. Pass a new array when lines are appended. */
-  lines: readonly string[];
-  /** The height of the viewer: a CSS length or pixels. Default 360. */
-  height?: number | string;
-  follow?: boolean;
-  defaultFollow?: boolean;
-  onFollowChange?: (following: boolean) => void;
-  announce?: boolean;
-  defaultAnnounce?: boolean;
-  onAnnounceChange?: (announce: boolean) => void;
-  defaultQuery?: string;
-  /** The selected line or range: "L120" or "L5-L9". It is marked, and scrolled to when it changes. */
-  anchor?: string;
-  /** Called with "L120" when a person picks a line number or uses the "Link to line" button. */
-  onAnchor?: (anchor: string) => void;
-  /** Lines that came from an error stream (stderr): drawn in the error role and read with an "error:" prefix. */
-  isError?: (index: number) => boolean;
-  maxLineChars?: number;
-  labels?: Partial<LogLabels>;
-};
+// LogViewer takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { LogViewerLabels, LogViewerProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function LogViewer({
   label,

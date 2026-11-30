@@ -5,6 +5,7 @@ export type { AvatarProps } from './contracts/Avatar.contract.js';
 export type { BannerConflictItem, BannerConflictResolution, BannerError, BannerLabels, BannerProps } from './contracts/Banner.contract.js';
 export { BANNER_ERROR_LIMIT, bannerTone, defaultBannerLabels } from './contracts/Banner.contract.js';
 export type { ButtonAccessibilityState, ButtonProps, ButtonVariant } from './contracts/Button.contract.js';
+export type { CountTextProps } from './contracts/CountText.contract.js';
 export type {
   DataTableColumns,
   DataTableFeatures,
@@ -20,15 +21,27 @@ export type { DateTimeFieldLabels, DateTimeFieldProps } from './contracts/DateTi
 export { defaultDateTimeFieldLabels } from './contracts/DateTimeField.contract.js';
 export type { DeviceFeedbackLabels, DeviceFeedbackProps } from './contracts/DeviceFeedback.contract.js';
 export { defaultDeviceFeedbackLabels } from './contracts/DeviceFeedback.contract.js';
+export type { DiffHunkContext, DiffProps, Highlighter, HighlightToken, SyntaxKind } from './contracts/Diff.contract.js';
+export type { DownloadActionProps, DownloadLabels } from './contracts/DownloadAction.contract.js';
+export { defaultDownloadLabels } from './contracts/DownloadAction.contract.js';
 export type { EditHistoryControlsLabels, EditHistoryControlsProps } from './contracts/EditHistoryControls.contract.js';
 export { defaultEditHistoryControlsLabels } from './contracts/EditHistoryControls.contract.js';
+export type { EmptyLabels, EmptyStateProps } from './contracts/EmptyState.contract.js';
+export { defaultEmptyLabels } from './contracts/EmptyState.contract.js';
+export type { ErrorStateProps } from './contracts/ErrorState.contract.js';
+export type { ExplainTreeProps } from './contracts/ExplainTree.contract.js';
 export type { FieldLabels, FieldOption, FieldProps, TextCommitProps } from './contracts/Field.contract.js';
 export { defaultFieldLabels } from './contracts/Field.contract.js';
+export type { GraphOutlineProps } from './contracts/GraphOutline.contract.js';
 export type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
 export type { IconProps } from './contracts/Icon.contract.js';
 export type { IconButtonProps } from './contracts/IconButton.contract.js';
 export type { IllustrationDrawing, IllustrationProps, IllustrationShape } from './contracts/Illustration.contract.js';
+export type { ImpactPreviewProps } from './contracts/ImpactPreview.contract.js';
 export type { InlineStatusProps } from './contracts/InlineStatus.contract.js';
+export type { LoadMoreLabels, LoadMoreProps } from './contracts/LoadMore.contract.js';
+export { defaultLoadMoreLabels } from './contracts/LoadMore.contract.js';
+export type { LogViewerLabels, LogViewerProps } from './contracts/LogViewer.contract.js';
 export type { MoneyDraft, MoneyFieldLabels, MoneyFieldProps } from './contracts/MoneyField.contract.js';
 export { defaultMoneyFieldLabels } from './contracts/MoneyField.contract.js';
 export type {
@@ -45,8 +58,14 @@ export type {
 export { defaultPageStatusLabels } from './contracts/Page.contract.js';
 export type { PaginationLabels, PaginationProps } from './contracts/Pagination.contract.js';
 export { defaultPaginationLabels } from './contracts/Pagination.contract.js';
+export type { PartialBannerProps, PartialLabels } from './contracts/PartialBanner.contract.js';
+export { defaultPartialLabels } from './contracts/PartialBanner.contract.js';
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from './contracts/ProgressIndicator.contract.js';
 export { checkProgress, ProgressIndicatorError, progressIndicatorSizes } from './contracts/ProgressIndicator.contract.js';
+export type { RedactedValueProps } from './contracts/RedactedValue.contract.js';
+export type { SearchResult, SearchResultsLabels, SearchResultsName, SearchResultsProps } from './contracts/SearchResults.contract.js';
+export { defaultSearchResultsLabels } from './contracts/SearchResults.contract.js';
 export type { TabItem, TabsProps } from './contracts/Tabs.contract.js';
 export type { TaskAction, TaskActionPermission, TaskCardLabels, TaskCardProps } from './contracts/TaskCard.contract.js';
 export { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
+export type { TimelineProps } from './contracts/Timeline.contract.js';

@@ -1,3 +1,4 @@
+import type { ExplainTreeProps } from '@moabualruz/rice-ui-core/contracts';
 import { allExplainIds, defaultExplainLabels, describeExplainNode, type ExplainLabels, type ExplainNode, explainFacts, neutralize } from '@moabualruz/rice-ui-core/graph';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -51,17 +52,6 @@ const s = stylex.create({
   empty: { padding: t.sp5, color: t.fg2 },
 });
 
-export type ExplainTreeProps = {
-  /** The accessible name of the tree ("Why listen.address is 127.0.0.1:8080"). */
-  label: string;
-  nodes: readonly ExplainNode[];
-  /** Start with every node open (default) or only the roots. */
-  defaultExpanded?: 'all' | 'roots';
-  expandedKeys?: Iterable<string>;
-  onExpandedChange?: (keys: Set<string>) => void;
-  labels?: Partial<ExplainLabels>;
-};
-
 type Words = ExplainLabels;
 
 function Node({ node, words }: { node: ExplainNode; words: Words }) {
@@ -102,6 +92,9 @@ function Node({ node, words }: { node: ExplainNode; words: Words }) {
     </TreeItem>
   );
 }
+
+// ExplainTree takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { ExplainTreeProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function ExplainTree({ label, nodes, defaultExpanded = 'all', expandedKeys, onExpandedChange, labels }: ExplainTreeProps) {
   const words = useMemo<Words>(() => ({ ...defaultExplainLabels, ...labels }), [labels]);

@@ -1,3 +1,4 @@
+import type { LogViewerLabels, LogViewerProps } from '@moabualruz/rice-ui-core/contracts';
 import {
   type AnsiColor,
   type AnsiSpan,
@@ -5,7 +6,6 @@ import {
   defaultLogLabels,
   highlightSpans,
   isAtEnd,
-  type LogLabels,
   logAnchor,
   parseLogAnchor,
   parseLogLine,
@@ -29,7 +29,6 @@ import { isHiddenRow, monoFamily, useViewableRange } from './range.ts';
 // AccessibilityInfo.announceForAccessibility ("12 new lines", at most one per 2 seconds) and only while following.
 
 type Theme = ReturnType<typeof UseTheme>;
-type NativeLogLabels = LogLabels & { newLines: (count: number) => string; line: (number: number, text: string) => string };
 
 const ANNOUNCE_EVERY_MS = 2000;
 
@@ -81,7 +80,7 @@ type RowProps = {
   selected: boolean;
   error: boolean;
   hidden: boolean;
-  labels: NativeLogLabels;
+  labels: LogViewerLabels;
   onAnchor?: (anchor: string) => void;
 };
 
@@ -125,28 +124,13 @@ const Row = memo(function Row({ index, raw, query, maxChars, selected, error, hi
   );
 });
 
-export type LogViewerProps = {
-  label: string;
-  lines: readonly string[];
-  height?: number;
-  follow?: boolean;
-  defaultFollow?: boolean;
-  onFollowChange?: (following: boolean) => void;
-  announce?: boolean;
-  defaultAnnounce?: boolean;
-  onAnnounceChange?: (announce: boolean) => void;
-  defaultQuery?: string;
-  anchor?: string;
-  onAnchor?: (anchor: string) => void;
-  isError?: (index: number) => boolean;
-  maxLineChars?: number;
-  labels?: Partial<NativeLogLabels>;
-};
+// LogViewer takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { LogViewerLabels, LogViewerProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function LogViewer({
   label,
   lines,
-  height = 320,
+  height: heightProp,
   follow,
   defaultFollow = true,
   onFollowChange,
@@ -160,8 +144,10 @@ export function LogViewer({
   maxLineChars = Math.min(DEFAULT_MAX_LINE_CHARS, 1000),
   labels,
 }: LogViewerProps) {
+  // A CSS length string is web only (the contract); native keeps its default height for one.
+  const height = typeof heightProp === 'number' ? heightProp : 320;
   const t = useTheme();
-  const l = useMemo<NativeLogLabels>(
+  const l = useMemo<LogViewerLabels>(
     () => ({ ...defaultLogLabels, newLines: (count) => `${count} new lines`, line: (number, text) => `Line ${number}: ${text}`, ...labels }),
     [labels],
   );
