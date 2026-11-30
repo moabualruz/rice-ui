@@ -4,7 +4,7 @@ import { requestBack } from '@moabualruz/rice-ui-core/navigation';
 import { nativeTheme } from '@moabualruz/rice-ui-tokens/native';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
-import { Keyboard, StyleSheet, Text } from 'react-native';
+import { Keyboard, Platform, StyleSheet, Text } from 'react-native';
 
 import multicolor from '../../core/test/fixtures/multicolor-icons.json';
 import { I18nProvider } from './I18nProvider';
@@ -30,8 +30,10 @@ const sameProps: boolean[] = [
 ];
 const hidden = { includeHiddenElements: true } as const;
 const style = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID, hidden).props.style);
-const comfortable = nativeTheme('observatory', 'dark', { density: 'comfortable' });
-const compact = nativeTheme('observatory', 'dark', { density: 'compact' });
+// The ThemeProvider applies the touch floor of the platform the test runs as.
+const platform = Platform.OS === 'ios' ? 'ios' : 'android';
+const comfortable = nativeTheme('observatory', 'dark', { density: 'comfortable', platform });
+const compact = nativeTheme('observatory', 'dark', { density: 'compact', platform });
 
 test('the renderers take exactly the shared contract props', () => {
   expect(sameProps.every(Boolean)).toBe(true);
@@ -60,7 +62,7 @@ describe('IconButton', () => {
     expect(screen.getByLabelText('Legacy off').props.accessibilityState).toMatchObject({ disabled: true });
   });
 
-  test('sized by the density tokens: compact is smaller than comfortable and never below the target floor', async () => {
+  test('sized by the density tokens: compact is never larger than comfortable and never below the native touch floor', async () => {
     await render(
       <>
         <ThemeProvider density="comfortable">
@@ -74,7 +76,7 @@ describe('IconButton', () => {
     const pressed = (id: string) => StyleSheet.flatten(screen.getByTestId(id).props.style);
     expect(pressed('comfortable').width).toBe(Math.max(comfortable.controlMd, comfortable.targetMin));
     expect(pressed('compact').width).toBe(Math.max(compact.controlMd, compact.targetMin));
-    expect(pressed('compact').width).toBeLessThan(pressed('comfortable').width);
+    expect(pressed('compact').width).toBeLessThanOrEqual(pressed('comfortable').width);
   });
 
   test('inside an Arabic provider the root is right to left', async () => {
