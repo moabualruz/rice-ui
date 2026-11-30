@@ -2869,28 +2869,28 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+    element: "(?i).*الصفحة التالية.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+- assertVisible: "(?i).*الصفحة التالية.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+    element: "(?i).*الصفحة السابقة.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+- assertVisible: "(?i).*الصفحة السابقة.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+    element: ".*التنقل بين الصفحات.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+- assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-observatory-dark-I18nProvider-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
@@ -6242,28 +6242,28 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+    element: "(?i).*الصفحة التالية.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+- assertVisible: "(?i).*الصفحة التالية.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+    element: "(?i).*الصفحة السابقة.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+- assertVisible: "(?i).*الصفحة السابقة.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+    element: ".*التنقل بين الصفحات.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+- assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-observatory-light-I18nProvider-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
@@ -9615,28 +9615,28 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+    element: "(?i).*الصفحة التالية.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+- assertVisible: "(?i).*الصفحة التالية.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+    element: "(?i).*الصفحة السابقة.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+- assertVisible: "(?i).*الصفحة السابقة.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+    element: ".*التنقل بين الصفحات.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+- assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-atelier-light-I18nProvider-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
@@ -12988,28 +12988,28 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+    element: "(?i).*الصفحة التالية.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+- assertVisible: "(?i).*الصفحة التالية.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+    element: "(?i).*الصفحة السابقة.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+- assertVisible: "(?i).*الصفحة السابقة.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+    element: ".*التنقل بين الصفحات.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+- assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-atelier-dark-I18nProvider-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
@@ -16361,28 +16361,28 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+    element: "(?i).*الصفحة التالية.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+- assertVisible: "(?i).*الصفحة التالية.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+    element: "(?i).*الصفحة السابقة.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+- assertVisible: "(?i).*الصفحة السابقة.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+    element: ".*التنقل بين الصفحات.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+- assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-terminal-dark-I18nProvider-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
@@ -19734,28 +19734,28 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+    element: "(?i).*الصفحة التالية.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©.*"
+- assertVisible: "(?i).*الصفحة التالية.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+    element: "(?i).*الصفحة السابقة.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "(?i).*Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©.*"
+- assertVisible: "(?i).*الصفحة السابقة.*"
 - scrollUntilVisible:
     element: "Component: I18nProvider"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+    element: ".*التنقل بين الصفحات.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª.*"
+- assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-terminal-light-I18nProvider-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
