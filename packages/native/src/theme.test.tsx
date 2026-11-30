@@ -89,11 +89,35 @@ test('density and a brand re-theme the tree at runtime, in resolver order', asyn
       <SizeProbe />
     </ThemeProvider>,
   );
-  expect(screen.getByTestId('size')).toHaveTextContent(/^34\|24\|7\|/);
+  expect(screen.getByTestId('size')).toHaveTextContent(/^34\|44\|7\|/); // the web compact floor (24) never reaches native
   await view.rerender(
     <ThemeProvider mode="light" brand={brand}>
       <SizeProbe />
     </ThemeProvider>,
   );
   expect(screen.getByTestId('size')).toHaveTextContent('58|44|8|#4255ff');
+});
+
+test('the native target floor follows the platform: 44 on iOS, 48 on Android, in every density', async () => {
+  const { Platform } = require('react-native');
+  const seen: number[] = [];
+  function Probe() {
+    seen.push(useTheme().targetMin);
+    return null;
+  }
+  const original = Platform.OS;
+  try {
+    for (const os of ['ios', 'android'] as const) {
+      Platform.OS = os;
+      for (const density of ['comfortable', 'compact'] as const)
+        await render(
+          <ThemeProvider density={density}>
+            <Probe />
+          </ThemeProvider>,
+        );
+    }
+  } finally {
+    Platform.OS = original;
+  }
+  expect(seen.slice(-4)).toEqual([44, 44, 48, 48]);
 });

@@ -1,0 +1,53 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "LazyRoute",
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "symbols": [
+        "LazyRoute"
+      ],
+      "summary": "Loads a route component on selection with React.lazy and Suspense, with loading and retryable error seams.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use React Native lazy screens; Metro may not split production bytes."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "Uses dynamic route imports in the Tauri webview."
+        }
+      },
+      "base": [],
+      "accessibility": {
+        "role": "screen content with status and alert fallbacks",
+        "name": "The loaded screen supplies its own accessible name.",
+        "keyboard": [
+          "Focus follows the loaded screen's native controls."
+        ],
+        "evidence": [
+          "packages/web/src/shell/LazyRoute.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/shell/LazyRoute.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/shell/LazyRoute.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": "Loading",
+        "empty": "Empty",
+        "error": "ErrorState",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

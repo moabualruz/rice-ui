@@ -4,5 +4,9 @@
   "control-sm": {"$value": "{density.comfortable.control-sm}"},
   "control-md": {"$value": "{density.comfortable.control-md}"},
   "control-lg": {"$value": "{density.comfortable.control-lg}"},
-  "target-min": {"$value": "{density.comfortable.target-min}"}
+  "target-min": {
+    "$value": "{density.comfortable.target-min}",
+    "$description": "The web value. Native platforms never go below their own floor: 44 pt in the iOS Human Interface Guidelines, 48 dp in Android Material.",
+    "$extensions": {"dev.rice-ui": {"platforms": {"ios": {"value": 44, "unit": "px"}, "android": {"value": 48, "unit": "px"}}}}
+  }
 }
