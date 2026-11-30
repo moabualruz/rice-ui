@@ -1,0 +1,80 @@
+{
+  "name": "PageHeading",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "PageHeading"
+  ],
+  "summary": "A page, section or group heading with a real level (h1 to h3 on the web, the header role on native); level 1 is the focus target AppShell moves to after a navigation.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use PageHeading from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:PageHeading"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "heading",
+    "name": "Its text.",
+    "keyboard": [
+      "Not focusable by Tab; level 1 takes programmatic focus after a navigation."
+    ],
+    "evidence": [
+      "packages/web/src/page/Page.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/src/shell/shell.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/page/Page.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/page/Page.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Headings",
+    "disabled": {
+      "na": "Page layout roles are not interactive."
+    },
+    "loading": {
+      "na": "The roles have no loading state; a loading page uses Skeleton."
+    },
+    "empty": {
+      "na": "An empty page uses EmptyState."
+    },
+    "error": {
+      "na": "An error page uses ErrorState."
+    },
+    "longText": "LongText",
+    "dense": {
+      "na": "The roles have one size and follow the text tokens."
+    }
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "PageHeadingProps",
+    "implementation": "packages/web/src/page/Page.tsx"
+  }
+}

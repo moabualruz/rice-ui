@@ -30,7 +30,7 @@ const columns = h.columns([h.accessor('name', { header: 'Name', sortFn: 'text' }
 const names = () => screen.getAllByText(/^(build|lint|deploy)$/).map((n) => n.props.children);
 
 test('pressing a sortable header sorts the rows and sets aria-sort; pressing again reverses', async () => {
-  await render(<DataTable accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
+  await render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
   await fireEvent.press(screen.getByRole('columnheader', { name: 'Name' }));
   expect(screen.getByRole('columnheader', { name: /Name/ }).props['aria-sort']).toBe('ascending');
   expect(names()).toEqual(['build', 'deploy', 'lint']);

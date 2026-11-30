@@ -1,0 +1,93 @@
+import type { DateFieldProps } from '@moabualruz/rice-ui-core/contracts';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { type ComponentProps, useState } from 'react';
+import { expect, expectTypeOf, test, vi } from 'vitest';
+
+import { I18nProvider } from '../i18n';
+import { a11yViolations } from '../test/axe';
+import { DateField } from './DateField';
+
+function Controlled(props: Partial<DateFieldProps> & { onValue?: (v: string) => void }) {
+  const [value, setValue] = useState(props.value ?? '');
+  return (
+    <DateField
+      label="Departure"
+      {...props}
+      value={value}
+      onChange={(next) => {
+        setValue(next);
+        props.onValue?.(next);
+      }}
+    />
+  );
+}
+
+test('the renderer takes exactly the shared contract props', () => {
+  expectTypeOf<ComponentProps<typeof DateField>>().toEqualTypeOf<DateFieldProps>();
+});
+
+test('the segments are spin buttons in a group named by the label, with the description tied to them', () => {
+  render(<DateField label="Departure" description="The day you leave." value="2026-03-08" onChange={() => {}} />);
+  const group = screen.getByRole('group', { name: 'Departure' });
+  expect(group).toBeInTheDocument();
+  const year = screen.getByRole('spinbutton', { name: /year/i });
+  expect(year).toHaveAttribute('aria-valuenow', '2026');
+  // React Aria ties the description to the first segment in locale order (month in en-US).
+  expect(screen.getByRole('spinbutton', { name: /month/i })).toHaveAccessibleDescription(/The day you leave\./);
+});
+
+test('typing a full date emits the ISO local date; a partial entry emits nothing', async () => {
+  const user = userEvent.setup();
+  const onValue = vi.fn();
+  render(<Controlled onValue={onValue} />);
+  await user.click(screen.getByRole('spinbutton', { name: /month/i }));
+  await user.keyboard('03');
+  expect(onValue).not.toHaveBeenCalled();
+  await user.keyboard('08');
+  expect(onValue).not.toHaveBeenCalled();
+  await user.keyboard('2026');
+  expect(onValue).toHaveBeenLastCalledWith('2026-03-08');
+});
+
+test('an error marks the field invalid and is announced through its description', () => {
+  render(<DateField label="Departure" value="" error="Choose a day after today." onChange={() => {}} />);
+  const month = screen.getByRole('spinbutton', { name: /month/i });
+  expect(month).toHaveAttribute('aria-invalid', 'true');
+  expect(month).toHaveAccessibleDescription(/Choose a day after today\./);
+  expect(screen.getByText('!')).toHaveAttribute('aria-hidden', 'true');
+});
+
+test('a read-only field stays focusable, cannot change and says why', async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(<DateField label="Departure" value="2026-03-08" isReadOnly readOnlyReason="Booked trips keep their date." onChange={onChange} />);
+  const day = screen.getByRole('spinbutton', { name: /day/i });
+  expect(day).toHaveAttribute('aria-readonly', 'true');
+  expect(screen.getByRole('spinbutton', { name: /month/i })).toHaveAccessibleDescription(/Booked trips keep their date\./);
+  await user.click(day);
+  await user.keyboard('{ArrowUp}');
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test('inside an Arabic provider the field is right to left and the required word comes from the catalog', async () => {
+  const { container } = render(
+    <I18nProvider locale="ar" messages={{ 'field.required': 'مطلوب' }}>
+      <DateField label="تاريخ المغادرة" value="2026-03-08" isRequired onChange={() => {}} testID="departure" />
+    </I18nProvider>,
+  );
+  expect(screen.getByText('(مطلوب)')).toBeInTheDocument();
+  expect(screen.getByTestId('departure').closest('[dir]')).toHaveAttribute('dir', 'rtl');
+  expect(await a11yViolations(container)).toEqual([]);
+});
+
+test('axe finds no violations in any state', async () => {
+  render(
+    <>
+      <DateField label="A" value="" onChange={() => {}} description="d" />
+      <DateField label="B" value="2026-01-01" error="bad" isRequired onChange={() => {}} />
+      <DateField label="C" value="2026-01-01" isDisabled onChange={() => {}} />
+    </>,
+  );
+  expect(await a11yViolations()).toEqual([]);
+});

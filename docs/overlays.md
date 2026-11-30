@@ -56,7 +56,7 @@ changes. The recorded fallback is `sonner` 2.0.8 (MIT) behind the same two names
 
 ## Confirmation lifecycle (0.3.0)
 
-An uncontrolled `ConfirmDialog` uses an `ActionButton` trigger and does not receive `isOpen`. Confirm invokes `onConfirm` once and
+An uncontrolled `ConfirmDialog` uses a `Button` trigger (rendered as the internal React Aria trigger) and does not receive `isOpen`. Confirm invokes `onConfirm` once and
 closes immediately, including when the callback returns a promise; Cancel and Escape close without confirming. A controlled dialog
 passes `isOpen` with `onOpenChange` and the owner must apply the requested state. Keep the trigger's React key stable if focus must
 return to it: replacing that element after an API response removes the original focus target. Typed confirmation is cleared on

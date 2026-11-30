@@ -31,7 +31,7 @@ export function ListScreen() {
       </View>
       <View style={{ flex: 1, paddingHorizontal: t.sp6 }}>
         <DataTable
-          accessibilityLabel="Pipeline runs"
+          aria-label="Pipeline runs"
           data={ALL.slice(0, loaded)}
           columns={columns}
           getRowId={(r) => r.id}
@@ -47,7 +47,7 @@ export function ListScreen() {
               setBusy(false);
             }, 300);
           }}
-          refreshing={refreshing}
+          isRefreshing={refreshing}
           onRefresh={() => {
             setRefreshing(true);
             setTimeout(() => {

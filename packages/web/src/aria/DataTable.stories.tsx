@@ -2,6 +2,7 @@ import { emptyView, type ViewState } from '@moabualruz/rice-ui-core/data';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
+import { I18nProvider } from '../i18n/I18nProvider';
 import { columnHelper, DataTable } from './DataTable';
 
 type Run = { id: string; name: string; status: string; ms: number };
@@ -13,7 +14,7 @@ const rows: Run[] = [
 ];
 const h = columnHelper<Run>();
 const columns = h.columns([
-  h.accessor('name', { header: 'Name', sortFn: 'text' }),
+  h.accessor('name', { header: 'Name', sortFn: 'text', enableGlobalFilter: true }),
   h.accessor('status', { header: 'Status', sortFn: 'text' }),
   h.accessor('ms', { header: 'Duration (ms)' }),
 ]);
@@ -86,3 +87,19 @@ export const ErrorState: Story = {
   },
 };
 export const Refreshing: Story = { args: { isRefreshing: true } };
+export const SingleSelection: Story = { render: () => <Controlled selectionMode="single" /> };
+export const Searched: Story = { args: { view: { ...emptyView(), search: 'de' } } };
+export const SearchedNoMatch: Story = { args: { view: { ...emptyView(), search: 'zzz' } } };
+export const RowAction: Story = { args: { onRowAction: () => {} } };
+export const Cards: Story = { render: () => <Controlled layout="cards" selectionMode="multiple" /> };
+export const Auto: Story = { args: { layout: 'auto' } };
+export const ArabicRtl: Story = {
+  args: { 'aria-label': 'تشغيلات خط الإنتاج', view: { ...emptyView(), search: 'd' } },
+  decorators: [
+    (Story) => (
+      <I18nProvider locale="ar" messages={{ 'dataTable.matching': '{matching} من {total} صفوف مطابقة', 'dataTable.empty': 'لا توجد صفوف' }}>
+        <Story />
+      </I18nProvider>
+    ),
+  ],
+};

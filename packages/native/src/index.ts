@@ -2,6 +2,7 @@ export type { I18nProviderProps } from '@moabualruz/rice-ui-core/contracts';
 export type { ApiError, Count, Coverage, ExportInfo, Redaction } from '@moabualruz/rice-ui-core/data';
 export type { PaletteItem, PaletteSection } from '@moabualruz/rice-ui-core/shell';
 export type { ToastContent, ToastTone } from '@moabualruz/rice-ui-core/toast';
+export { Avatar, type AvatarProps } from './Avatar.tsx';
 export { Button, type ButtonProps } from './Button.tsx';
 export {
   BarChart,
@@ -22,7 +23,16 @@ export {
   Wizard,
   type WizardProps,
 } from './config/index.ts';
-export { columnHelper, DataTable, type DataTableColumns, type DataTableLabels, type DataTableProps, dataTableFeatures } from './DataTable.tsx';
+export {
+  columnHelper,
+  DataTable,
+  type DataTableColumns,
+  type DataTableLabels,
+  type DataTableLayout,
+  type DataTableProps,
+  dataTableFeatures,
+  defaultDataTableLabels,
+} from './DataTable.tsx';
 export { Dialog, type DialogProps } from './Dialog.tsx';
 export {
   CountText,
@@ -66,8 +76,24 @@ export {
   CheckboxGroup,
   type CheckboxGroupProps,
   type CheckboxProps,
+  DateField,
+  type DateFieldLabels,
+  type DateFieldProps,
+  DateTimeField,
+  type DateTimeFieldLabels,
+  type DateTimeFieldProps,
+  defaultDateFieldLabels,
+  defaultDateTimeFieldLabels,
   defaultFormLabels,
+  defaultMoneyFieldLabels,
+  type FieldLabels,
+  type FieldOption,
+  type FieldProps,
   type FormLabels,
+  type MoneyDraft,
+  MoneyField,
+  type MoneyFieldLabels,
+  type MoneyFieldProps,
   type Option,
   Radio,
   RadioGroup,
@@ -79,13 +105,17 @@ export {
   type SliderProps,
   Switch,
   type SwitchProps,
+  type TextCommitProps,
   TextField,
   type TextFieldProps,
 } from './forms/index.ts';
 export type { ExplainTreeProps, GraphOutlineProps, ImpactPreviewProps } from './graph/index.ts';
 export { ExplainTree, GraphOutline, ImpactPreview } from './graph/index.ts';
 export { I18nProvider } from './I18nProvider.tsx';
+export { Illustration, type IllustrationDrawing, type IllustrationProps, type IllustrationShape } from './Illustration.tsx';
+export { Icon, type IconProps } from './icons/Icon.tsx';
 export { LineChart, type LineChartProps } from './LineChart.tsx';
+export { type TabItem, Tabs, type TabsProps } from './navigation/Tabs.tsx';
 export {
   ConfirmDialog,
   type ConfirmDialogProps,
@@ -108,6 +138,10 @@ export {
   Tooltip,
   type TooltipProps,
 } from './overlays/index.ts';
+export type { PageHeadingProps, PageSectionProps, PageStatusLabels, PageStatusProps, PageTextProps } from './page/index.ts';
+export { defaultPageStatusLabels, PageHeading, PageSection, PageStatus, PageText } from './page/index.ts';
+export type { KeyboardEvents, KeyboardFrame, RevealInput } from './platform/index.ts';
+export { useBlurOnSoftKeyboardHidden, useHardwareBack, useKeyboardInsetScroll, useTextScale } from './platform/index.ts';
 export {
   AppShell,
   type AppShellProps,
