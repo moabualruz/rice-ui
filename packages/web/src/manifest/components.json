@@ -3,6 +3,74 @@
   "schemaVersion": 1,
   "components": [
     {
+      "name": "DecisionAuthoring",
+      "package": "@moabualruz/rice-ui-editors/native",
+      "kind": "component",
+      "symbols": [
+        "DecisionAuthoring"
+      ],
+      "summary": "Full decision table authoring on iOS and Android phones and tablets over a DecisionEditor; phones show one section at a time behind a section picker.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web.",
+          "counterpart": "@moabualruz/rice-ui-editors/web:DecisionAuthoring"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web.",
+          "counterpart": "@moabualruz/rice-ui-editors/web:DecisionAuthoring"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-native",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-flow-model",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "headings, buttons, form fields and a rule table",
+        "name": "Every word is replaceable through labels or the I18nProvider catalog (decisionAuthoring keys).",
+        "keyboard": [
+          "Touch: tap",
+          "Android Back closes the keyboard, then returns to the order section, then clears a rule selection"
+        ],
+        "evidence": [
+          "packages/editors/src/native/DecisionAuthoring.test.tsx",
+          "packages/editors/src/native/DecisionFields.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/editors/src/native/DecisionAuthoring.test.tsx",
+        "packages/editors/src/native/DecisionFields.test.tsx",
+        "packages/editors/test/decision-authoring.test.ts"
+      ],
+      "contract": {
+        "file": "packages/editors/src/contracts/DecisionAuthoring.contract.ts",
+        "props": "DecisionAuthoringProps",
+        "implementation": "packages/editors/src/native/DecisionAuthoring.tsx"
+      }
+    },
+    {
       "name": "WorkflowAuthoring",
       "package": "@moabualruz/rice-ui-editors/native",
       "kind": "component",
@@ -74,6 +142,92 @@
         "file": "packages/editors/src/contracts/WorkflowAuthoring.contract.ts",
         "props": "WorkflowAuthoringProps",
         "implementation": "packages/editors/src/native/WorkflowAuthoring.tsx"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-editors/web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-web",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-flow-model",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "name": "DecisionAuthoring",
+      "symbols": [
+        "DecisionAuthoring"
+      ],
+      "summary": "Full decision table authoring over a DecisionEditor: decisions and rule priority, typed table, column and expression forms, draft recovery and comparison, validation and registered simulation, governance preparation and pinned execution inspection.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use DecisionAuthoring from @moabualruz/rice-ui-editors/native.",
+          "counterpart": "@moabualruz/rice-ui-editors/native:DecisionAuthoring"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; not launched in a Tauri shell for this component yet."
+        }
+      },
+      "accessibility": {
+        "role": "sections with headings, buttons, form fields and a rule grid",
+        "name": "Every word is replaceable through labels or the I18nProvider catalog (decisionAuthoring keys).",
+        "keyboard": [
+          "Tab through every action and field; Enter or Space on a button",
+          "Ctrl or Cmd+Z undo and Shift+Ctrl or Cmd+Z redo outside text fields",
+          "Escape cancels the observed request"
+        ],
+        "evidence": [
+          "packages/editors/src/web/DecisionAuthoring.test.tsx",
+          "packages/editors/src/web/DecisionFields.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/editors/src/web/DecisionAuthoring.stories.tsx"
+      ],
+      "tests": [
+        "packages/editors/src/web/DecisionAuthoring.test.tsx",
+        "packages/editors/src/web/DecisionFields.test.tsx",
+        "packages/editors/test/decision-authoring.test.ts"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "ReadOnly",
+        "loading": "Pending",
+        "empty": "Unavailable",
+        "error": "Held",
+        "longText": "LongNames",
+        "dense": "Compact"
+      },
+      "contract": {
+        "file": "packages/editors/src/contracts/DecisionAuthoring.contract.ts",
+        "props": "DecisionAuthoringProps",
+        "implementation": "packages/editors/src/web/DecisionAuthoring.tsx"
       }
     },
     {
@@ -824,7 +978,7 @@
         "columnHelper",
         "defaultDataTableLabels"
       ],
-      "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, row and column are in the cell labels on Android, rows outside the viewable range are hidden from assistive technology; single or multiple selection with a select-all box, a row action, an opt-in search with a matching status, reveal by row id, a card layout for phones, pull to refresh, load more, loading and error states, and the same serializable ViewState as the web table.",
+      "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, row and column are in the cell labels on Android, rows outside the viewable range are hidden from assistive technology; single or multiple selection with a select-all box, a row action, an opt-in search with a matching status, reveal by row id, a card layout for phones, restricted and partial states, a freshness line, row actions with denial reasons, pages, column toggles, the revealed row kept above the Android keyboard, pull to refresh, load more, loading and error states, and the same serializable ViewState as the web table.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -884,7 +1038,8 @@
           "apps/native-playground/a11y/ios-list-scenarios.sh",
           "docs/prototype-evidence/data-display/android-s12-walk.tsv",
           "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-          "packages/native/src/DataTable.collection.test.tsx"
+          "packages/native/src/DataTable.collection.test.tsx",
+          "packages/native/src/DataTable.states.test.tsx"
         ],
         "screenReader": "run"
       },
@@ -894,7 +1049,8 @@
         "packages/native/src/DataTable.order.test.tsx",
         "packages/native/src/DataTable.a11y.test.tsx",
         "packages/native/src/DataTable.features.test.tsx",
-        "packages/native/src/DataTable.collection.test.tsx"
+        "packages/native/src/DataTable.collection.test.tsx",
+        "packages/native/src/DataTable.states.test.tsx"
       ],
       "contract": {
         "file": "packages/core/src/contracts/DataTable.contract.ts",
@@ -5735,7 +5891,7 @@
         "dataTableFeatures",
         "defaultDataTableLabels"
       ],
-      "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort, arrow-key navigation, single or multiple selection with select-all, row actions, an opt-in search with a matching status, reveal by row id, column resize, visibility and order, sticky header, density, a card layout for phones, and a windowed body for 10,000 rows with aria-rowcount; the view is one serializable ViewState.",
+      "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort, arrow-key navigation, single or multiple selection with select-all, row actions, an opt-in search with a matching status, reveal by row id, column resize, visibility and order, sticky header, density, a card layout for phones, restricted and partial states, a freshness line, row actions with denial reasons, pages and column toggles, and a windowed body for 10,000 rows with aria-rowcount; the view is one serializable ViewState.",
       "platforms": {
         "web": {
           "status": "available"
@@ -5790,6 +5946,7 @@
           "packages/web/src/aria/DataTable.test.tsx",
           "packages/web/src/aria/DataTable.features.test.tsx",
           "packages/web/src/aria/DataTable.collection.test.tsx",
+          "packages/web/src/aria/DataTable.states.test.tsx",
           "packages/web/e2e/data.spec.ts",
           "packages/web/bench/virtual-scroll.mjs",
           "docs/data-display.md",
@@ -5804,7 +5961,8 @@
       "tests": [
         "packages/web/src/aria/DataTable.test.tsx",
         "packages/web/src/aria/DataTable.features.test.tsx",
-        "packages/web/src/aria/DataTable.collection.test.tsx"
+        "packages/web/src/aria/DataTable.collection.test.tsx",
+        "packages/web/src/aria/DataTable.states.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",

@@ -391,6 +391,151 @@
   ],
   "components": [
     {
+      "id": "@moabualruz/rice-ui-editors/native:DecisionAuthoring",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/native/DecisionAuthoring.test.tsx",
+            "packages/editors/src/native/DecisionFields.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-editors/native:WorkflowAuthoring",
       "kind": "component",
       "cells": {
@@ -532,6 +677,165 @@
           "records": [],
           "qualification": "source-inspected-only",
           "reason": "The web and Tauri equivalent is WorkflowAuthoring from @moabualruz/rice-ui-editors/web."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-editors/web:DecisionAuthoring",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use DecisionAuthoring from @moabualruz/rice-ui-editors/native."
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use DecisionAuthoring from @moabualruz/rice-ui-editors/native."
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use DecisionAuthoring from @moabualruz/rice-ui-editors/native."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use DecisionAuthoring from @moabualruz/rice-ui-editors/native."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; not launched in a Tauri shell for this component yet."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; not launched in a Tauri shell for this component yet."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; not launched in a Tauri shell for this component yet."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; not launched in a Tauri shell for this component yet."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; not launched in a Tauri shell for this component yet."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/editors/src/web/DecisionAuthoring.test.tsx",
+            "packages/editors/src/web/DecisionFields.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; not launched in a Tauri shell for this component yet."
         }
       }
     },
@@ -2602,7 +2906,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2626,7 +2931,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2650,7 +2956,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2674,7 +2981,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [
             "ios-catalog-graph-federation-audit-0c7aa04"
@@ -2699,7 +3007,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [
             "ipad-original-four-orientation-521d7ab",
@@ -2725,7 +3034,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [
             "android-talkback-nine-fixtures-0c7aa04"
@@ -2750,7 +3060,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only"
@@ -2773,7 +3084,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2797,7 +3109,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2821,7 +3134,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2845,7 +3159,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2869,7 +3184,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -2893,7 +3209,8 @@
             "apps/native-playground/a11y/ios-list-scenarios.sh",
             "docs/prototype-evidence/data-display/android-s12-walk.tsv",
             "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-            "packages/native/src/DataTable.collection.test.tsx"
+            "packages/native/src/DataTable.collection.test.tsx",
+            "packages/native/src/DataTable.states.test.tsx"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -14358,6 +14675,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14374,6 +14692,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14392,6 +14711,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14410,6 +14730,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14427,6 +14748,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14444,6 +14766,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14461,6 +14784,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14478,6 +14802,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14498,6 +14823,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14515,6 +14841,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14532,6 +14859,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14551,6 +14879,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",
@@ -14568,6 +14897,7 @@
             "packages/web/src/aria/DataTable.test.tsx",
             "packages/web/src/aria/DataTable.features.test.tsx",
             "packages/web/src/aria/DataTable.collection.test.tsx",
+            "packages/web/src/aria/DataTable.states.test.tsx",
             "packages/web/e2e/data.spec.ts",
             "packages/web/bench/virtual-scroll.mjs",
             "docs/data-display.md",

@@ -782,6 +782,65 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-observatory-dark-DataTable-loading
 - scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-observatory-dark-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-observatory-dark-DataTable-rowActions
+- scrollUntilVisible:
     element: "case cards"
     direction: UP
     timeout: 20000
@@ -4708,6 +4767,65 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-observatory-light-DataTable-loading
+- scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-observatory-light-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-observatory-light-DataTable-rowActions
 - scrollUntilVisible:
     element: "case cards"
     direction: UP
@@ -8636,6 +8754,65 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-atelier-light-DataTable-loading
 - scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-atelier-light-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-atelier-light-DataTable-rowActions
+- scrollUntilVisible:
     element: "case cards"
     direction: UP
     timeout: 20000
@@ -12562,6 +12739,65 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-atelier-dark-DataTable-loading
+- scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-atelier-dark-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-atelier-dark-DataTable-rowActions
 - scrollUntilVisible:
     element: "case cards"
     direction: UP
@@ -16490,6 +16726,65 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-terminal-dark-DataTable-loading
 - scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-terminal-dark-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-terminal-dark-DataTable-rowActions
+- scrollUntilVisible:
     element: "case cards"
     direction: UP
     timeout: 20000
@@ -20416,6 +20711,65 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-terminal-light-DataTable-loading
+- scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-terminal-light-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-terminal-light-DataTable-rowActions
 - scrollUntilVisible:
     element: "case cards"
     direction: UP
