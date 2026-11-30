@@ -1,0 +1,89 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "LocaleSwitcher",
+  "contract": {
+    "file": "packages/core/src/contracts/LocaleSwitcher.contract.ts",
+    "props": "LocaleSwitcherProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "LocaleSwitcher",
+        "defaultLocaleSwitcherLabels"
+      ],
+      "summary": "The realm's supported languages as a Select: an option with an href navigates (the theme's kc_locale URL), otherwise onSelect gets the tag; nothing for fewer than two locales.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use LocaleSwitcher from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:LocaleSwitcher"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "select (button with a listbox)",
+        "name": "The name is replaceable through labels.label.",
+        "keyboard": [
+          "Enter, Space or arrows open the list",
+          "Type-ahead, arrows, Home and End move",
+          "Enter chooses; Escape closes"
+        ],
+        "evidence": [
+          "packages/web/src/auth/LocaleSwitcher.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/LocaleSwitcher.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/LocaleSwitcher.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The switcher has no disabled state; with one locale it renders nothing."
+        },
+        "loading": {
+          "na": "The switcher has no loading state; the locales come with the page."
+        },
+        "empty": "SingleLocale",
+        "error": {
+          "na": "Choosing a language cannot fail inside the component; the page reloads in the new language."
+        },
+        "longText": "LongNames",
+        "dense": "Dense"
+      },
+      "implementation": "packages/web/src/auth/LocaleSwitcher.tsx"
+    }
+  }
+}

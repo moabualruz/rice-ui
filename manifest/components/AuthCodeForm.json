@@ -1,0 +1,84 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "AuthCodeForm",
+  "contract": {
+    "file": "packages/core/src/contracts/AuthCodeForm.contract.ts",
+    "props": "AuthCodeFormProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "AuthCodeForm",
+        "defaultAuthCodeFormLabels"
+      ],
+      "summary": "One code field (OTP with numeric keypad and one-time-code autofill, or free text) with an optional choice of the credential; posts the given field name and the credential field, or calls onSubmit.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Web only: a native app never sees these steps; the OTP, recovery code and device code pages run in the hosted Keycloak theme after the redirect (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "form with a radio group, a text field and a submit button",
+        "name": "The code field by labels.code, the credential choice by labels.credential.",
+        "keyboard": [
+          "Arrows move between credentials",
+          "Tab moves to the code field and the buttons",
+          "Enter in the code field submits"
+        ],
+        "evidence": [
+          "packages/web/src/auth/AuthCodeForm.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/AuthCodeForm.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/AuthCodeForm.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The form has no disabled state; a pending submit is the loading story."
+        },
+        "loading": "Pending",
+        "empty": "CredentialChoiceOnly",
+        "error": "InvalidCode",
+        "longText": "LongText",
+        "dense": "ManyDevices"
+      },
+      "implementation": "packages/web/src/auth/AuthCodeForm.tsx"
+    }
+  }
+}

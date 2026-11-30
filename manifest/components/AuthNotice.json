@@ -1,0 +1,85 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "AuthNotice",
+  "contract": {
+    "file": "packages/core/src/contracts/AuthNotice.contract.ts",
+    "props": "AuthNoticeProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "AuthNotice"
+      ],
+      "summary": "A page of plain text with actions for the Keycloak info, error, terms, verify email, logout confirm, expired, link, delete confirm, grant and WebAuthn pages; named actions post as submit buttons with the hidden fields.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use AuthNotice from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:AuthNotice"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "text with an optional list and links, buttons or a form of submit buttons",
+        "name": "Actions are named by their label; the text comes from the product.",
+        "keyboard": [
+          "Tab moves between the actions",
+          "Enter follows a link; Enter or Space presses a button"
+        ],
+        "evidence": [
+          "packages/web/src/auth/AuthNotice.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/AuthNotice.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/AuthNotice.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A notice has no disabled state; its actions are links or submit buttons the page decides."
+        },
+        "loading": {
+          "na": "A notice has no loading state; after a post its submit buttons turn busy."
+        },
+        "empty": "NoActions",
+        "error": "ErrorPage",
+        "longText": "LongText",
+        "dense": "Dense"
+      },
+      "implementation": "packages/web/src/auth/AuthNotice.tsx"
+    }
+  }
+}

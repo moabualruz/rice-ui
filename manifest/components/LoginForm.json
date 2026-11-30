@@ -1,0 +1,87 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "LoginForm",
+  "contract": {
+    "file": "packages/core/src/contracts/LoginForm.contract.ts",
+    "props": "LoginFormProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "LoginForm",
+        "defaultLoginFormLabels"
+      ],
+      "summary": "The identifier, password and remember-me form of the Keycloak login pages and the in-app sign-in entry; posts Keycloak's username, password and rememberMe fields to the form action, or calls onSubmit in an app.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use LoginForm from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:LoginForm"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "form with text, password and checkbox fields and a submit button",
+        "name": "Each field is named by its label (labels.username, labels.email, labels.usernameOrEmail, labels.password, labels.rememberMe); the submit by labels.submit.",
+        "keyboard": [
+          "Tab moves through the fields, the reveal toggle, the reset link, Remember me and Sign in",
+          "Enter in a field submits",
+          "Space toggles Remember me"
+        ],
+        "evidence": [
+          "packages/web/src/auth/LoginForm.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/LoginForm.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/LoginForm.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The form has no disabled state; a pending submit is the loading story."
+        },
+        "loading": "Pending",
+        "empty": "ButtonOnly",
+        "error": "Errors",
+        "longText": "LongText",
+        "dense": {
+          "na": "The form has at most four controls and no repeated rows."
+        }
+      },
+      "implementation": "packages/web/src/auth/LoginForm.tsx"
+    }
+  }
+}
