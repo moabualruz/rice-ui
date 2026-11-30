@@ -1,0 +1,137 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "ConfirmDialog",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "ConfirmDialog",
+        "defaultConfirmLabels"
+      ],
+      "summary": "The confirmation of a change or removal: an alertdialog with an impact preview, destructive styling and an optional typed confirmation.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ConfirmDialog from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ConfirmDialog"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is ConfirmDialog from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:ConfirmDialog"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alertdialog",
+        "name": "Required: title.",
+        "keyboard": [
+          "Back or Escape cancels",
+          "A backdrop press does not dismiss"
+        ],
+        "evidence": [
+          "packages/native/src/overlays/overlays.test.tsx",
+          "apps/native-playground/.maestro/overlays.yaml",
+          "docs/overlays.md",
+          "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+          "docs/prototype-evidence/overlays/ios-s11-confirm.tsv"
+        ],
+        "screenReader": "run"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/overlays/overlays.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "ConfirmDialog",
+        "defaultConfirmLabels"
+      ],
+      "summary": "The confirmation of a change or removal: an alertdialog with an impact preview slot, destructive styling and an optional typed confirmation.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use ConfirmDialog from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:ConfirmDialog"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "alertdialog",
+        "name": "Required: the title prop becomes the heading that names the dialog; the preview region takes labels.impact.",
+        "keyboard": [
+          "Cancel has the initial focus",
+          "Tab stays inside",
+          "Escape cancels",
+          "An outside press does not dismiss"
+        ],
+        "evidence": [
+          "packages/web/src/overlays/ConfirmDialog.test.tsx",
+          "packages/web/e2e/overlays.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/ConfirmDialog.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/ConfirmDialog.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Open",
+        "disabled": "DisabledTrigger",
+        "loading": {
+          "na": "Confirming runs the product action and closes; a pending action is shown by the product after the dialog."
+        },
+        "empty": {
+          "na": "A confirmation always names the action; the preview slot is optional."
+        },
+        "error": {
+          "na": "A failed action reports through a Toast or Notice after the dialog closes."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

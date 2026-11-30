@@ -1,0 +1,56 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Styles",
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "style",
+      "symbols": [
+        "tb",
+        "x",
+        "bp"
+      ],
+      "summary": "Shared StyleX style objects (table, text helpers) and the breakpoint constants, all on tokens. Import compile-time media constants from @moabualruz/rice-ui-web/media.stylex.",
+      "mediaQueries": {
+        "hover": "@media (hover: hover)",
+        "belowWide": "@media (max-width: 1439px)",
+        "mid": "@media (max-width: 1100px)",
+        "narrow": "@media (max-width: 900px)",
+        "small": "@media (max-width: 600px)"
+      },
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "StyleX is web only; native styles come from the token object."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not rendered.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ]
+    }
+  }
+}

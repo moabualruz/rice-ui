@@ -19,7 +19,7 @@
     "lint": "biome check",
     "test": "npm run test --workspaces --if-present",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
-    "build": "npm run build -w @moabualruz/rice-ui-tokens && npm run build -w @moabualruz/rice-ui-core -w @moabualruz/rice-ui-web -w @moabualruz/rice-ui-native",
+    "build": "npm run build -w @moabualruz/rice-ui-tokens && npm run build -w @moabualruz/rice-ui-core -w @moabualruz/rice-ui-web -w @moabualruz/rice-ui-native -w @moabualruz/rice-ui-editors",
     "check:dashes": "bash scripts/check-no-dashes.sh HEAD~1...HEAD",
     "gate": "node scripts/gate.mjs",
     "ci": "npm run gate",
@@ -44,6 +44,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
+    "@moabualruz/rice-flow-model": "file:vendor/rice-flow/0.2.0/moabualruz-rice-flow-model-0.2.0.tgz",
     "ajv": "8.20.0",
     "spdx-expression-parse": "4.0.0",
     "typescript": "^5.9.3",

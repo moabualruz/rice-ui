@@ -1,0 +1,136 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Drawer",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "Drawer"
+      ],
+      "summary": "A bottom sheet in a Modal: modal for VoiceOver, a heading, scrolling content and a close button; Back and the escape gesture close it and focus returns to the opener.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Drawer"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Drawer"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "dialog (modal sheet)",
+        "name": "Required: title.",
+        "keyboard": [
+          "Back or Escape dismisses",
+          "Touch: tap the backdrop or Close"
+        ],
+        "evidence": [
+          "packages/native/src/overlays/overlays.test.tsx",
+          "apps/native-playground/.maestro/overlays.yaml",
+          "docs/overlays.md",
+          "apps/native-playground/a11y/android-overlays-scenarios.sh",
+          "apps/native-playground/a11y/ios-overlays-scenarios.sh",
+          "docs/prototype-evidence/overlays/android-s8-sheet.txt",
+          "docs/prototype-evidence/overlays/ios-s8-sheet.tsv"
+        ],
+        "screenReader": "run"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/overlays/overlays.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "Drawer"
+      ],
+      "summary": "A modal detail panel sliding from the inline start or end edge: focus trap, hidden background, Escape and outside press close it.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Native shows the detail in a Drawer.",
+          "counterpart": "@moabualruz/rice-ui-native:Drawer"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "dialog",
+        "name": "Required: the title prop becomes the heading that names the drawer.",
+        "keyboard": [
+          "Tab and Shift+Tab stay inside",
+          "Escape closes",
+          "Focus returns to the trigger"
+        ],
+        "evidence": [
+          "packages/web/src/overlays/Drawer.test.tsx",
+          "packages/web/e2e/overlays.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/Drawer.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/Drawer.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Open",
+        "disabled": "DisabledTrigger",
+        "loading": {
+          "na": "A drawer opens with its content; a loading body is the Skeleton component."
+        },
+        "empty": {
+          "na": "A drawer always carries a title and body from its product."
+        },
+        "error": {
+          "na": "A failure inside a drawer uses Notice or Failed in its body."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

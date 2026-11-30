@@ -43,7 +43,7 @@ It also builds first, so a fresh clone does not require pre-existing `dist` outp
 
 ## Portable npm locks and registry selection
 
-The shared `.npmrc` sets `replace-registry-host=always`, not a fixed registry or private scope.
+The shared `.npmrc` sets `replace-registry-host=npmjs` so public lock URLs use the selected registry and vendored tarballs stay local.
 Select the reachable registry in the operator or runner environment:
 
 ```sh
