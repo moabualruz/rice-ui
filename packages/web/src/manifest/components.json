@@ -639,7 +639,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/CountText.contract.ts",
+        "props": "CountTextProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
     },
     {
       "name": "DataTable",
@@ -1043,7 +1048,12 @@
         "packages/native/src/viewers/viewers.test.tsx",
         "packages/core/src/diff.test.ts",
         "packages/core/src/viewerText.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Diff.contract.ts",
+        "props": "DiffProps",
+        "implementation": "packages/native/src/viewers/Diff.tsx"
+      }
     },
     {
       "name": "DownloadAction",
@@ -1099,7 +1109,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/DownloadAction.contract.ts",
+        "props": "DownloadActionProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
     },
     {
       "name": "Drawer",
@@ -1269,7 +1284,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/EmptyState.contract.ts",
+        "props": "EmptyStateProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
     },
     {
       "name": "ErrorState",
@@ -1324,7 +1344,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/ErrorState.contract.ts",
+        "props": "ErrorStateProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
     },
     {
       "name": "EvidencePanel",
@@ -1434,7 +1459,12 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/explain.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/ExplainTree.contract.ts",
+        "props": "ExplainTreeProps",
+        "implementation": "packages/native/src/graph/ExplainTree.tsx"
+      }
     },
     {
       "name": "FederationPanel",
@@ -1589,7 +1619,12 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/graph.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/GraphOutline.contract.ts",
+        "props": "GraphOutlineProps",
+        "implementation": "packages/native/src/graph/GraphOutline.tsx"
+      }
     },
     {
       "name": "Histogram",
@@ -1875,7 +1910,12 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/explain.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/ImpactPreview.contract.ts",
+        "props": "ImpactPreviewProps",
+        "implementation": "packages/native/src/graph/ImpactPreview.tsx"
+      }
     },
     {
       "name": "InlineStatus",
@@ -2098,7 +2138,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/LoadMore.contract.ts",
+        "props": "LoadMoreProps",
+        "implementation": "packages/native/src/data/Pagination.tsx"
+      }
     },
     {
       "name": "LogViewer",
@@ -2169,7 +2214,12 @@
         "packages/native/src/viewers/viewers.test.tsx",
         "packages/core/src/logs.test.ts",
         "packages/core/src/viewerText.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/LogViewer.contract.ts",
+        "props": "LogViewerProps",
+        "implementation": "packages/native/src/viewers/LogViewer.tsx"
+      }
     },
     {
       "name": "Menu",
@@ -2776,7 +2826,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/PartialBanner.contract.ts",
+        "props": "PartialBannerProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
     },
     {
       "name": "PlatformHooks",
@@ -3046,7 +3101,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/RedactedValue.contract.ts",
+        "props": "RedactedValueProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
     },
     {
       "name": "SearchResults",
@@ -3102,7 +3162,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/SearchResults.contract.ts",
+        "props": "SearchResultsProps",
+        "implementation": "packages/native/src/data/SearchResults.tsx"
+      }
     },
     {
       "name": "SecretField",
@@ -3735,7 +3800,12 @@
       "tests": [
         "packages/native/src/viewers/viewers.test.tsx",
         "packages/core/src/timeline.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Timeline.contract.ts",
+        "props": "TimelineProps",
+        "implementation": "packages/native/src/viewers/Timeline.tsx"
+      }
     },
     {
       "name": "Toast",
@@ -5385,6 +5455,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/CountText.contract.ts",
+        "props": "CountTextProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -6053,6 +6128,11 @@
         "error": "InvalidPatch",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Diff.contract.ts",
+        "props": "DiffProps",
+        "implementation": "packages/web/src/viewers/Diff.tsx"
       }
     },
     {
@@ -6222,6 +6302,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/DownloadAction.contract.ts",
+        "props": "DownloadActionProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -6527,6 +6612,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/EmptyState.contract.ts",
+        "props": "EmptyStateProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -6606,6 +6696,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/ErrorState.contract.ts",
+        "props": "ErrorStateProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -6761,6 +6856,11 @@
         "error": "UnknownSources",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/ExplainTree.contract.ts",
+        "props": "ExplainTreeProps",
+        "implementation": "packages/web/src/graph/ExplainTree.tsx"
       }
     },
     {
@@ -7414,6 +7514,11 @@
         "error": "DanglingEdges",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/GraphOutline.contract.ts",
+        "props": "GraphOutlineProps",
+        "implementation": "packages/web/src/graph/GraphOutline.tsx"
       }
     },
     {
@@ -7923,6 +8028,11 @@
         "error": "AllUnknown",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/ImpactPreview.contract.ts",
+        "props": "ImpactPreviewProps",
+        "implementation": "packages/web/src/graph/ImpactPreview.tsx"
       }
     },
     {
@@ -8392,6 +8502,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/LoadMore.contract.ts",
+        "props": "LoadMoreProps",
+        "implementation": "packages/web/src/data/Pagination.tsx"
       }
     },
     {
@@ -8485,6 +8600,11 @@
         "error": "ErrorLines",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/LogViewer.contract.ts",
+        "props": "LogViewerProps",
+        "implementation": "packages/web/src/viewers/LogViewer.tsx"
       }
     },
     {
@@ -9410,6 +9530,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/PartialBanner.contract.ts",
+        "props": "PartialBannerProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -10134,6 +10259,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/RedactedValue.contract.ts",
+        "props": "RedactedValueProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -10358,6 +10488,11 @@
         "error": "EmptyPartial",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/SearchResults.contract.ts",
+        "props": "SearchResultsProps",
+        "implementation": "packages/web/src/data/SearchResults.tsx"
       }
     },
     {
@@ -11841,6 +11976,11 @@
         },
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Timeline.contract.ts",
+        "props": "TimelineProps",
+        "implementation": "packages/web/src/viewers/Timeline.tsx"
       }
     },
     {

@@ -1,14 +1,5 @@
-import {
-  adviceText,
-  canConfirmImpact,
-  defaultImpactLabels,
-  type ImpactAdvice,
-  type ImpactBlocker,
-  type ImpactCategory,
-  type ImpactLabels,
-  neutralize,
-  summarizeImpact,
-} from '@moabualruz/rice-ui-core/graph';
+import type { ImpactPreviewProps } from '@moabualruz/rice-ui-core/contracts';
+import { adviceText, canConfirmImpact, defaultImpactLabels, type ImpactLabels, neutralize, summarizeImpact } from '@moabualruz/rice-ui-core/graph';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { useId, useMemo, useState } from 'react';
@@ -55,22 +46,8 @@ const s = stylex.create({
   note: { color: t.fg2, fontSize: t.fs1 },
 });
 
-export type ImpactPreviewProps = {
-  title?: string;
-  categories: readonly ImpactCategory[];
-  blockedBy?: readonly ImpactBlocker[];
-  advice?: readonly ImpactAdvice[];
-  /** Called when the person confirms. The preview never performs the change. */
-  onConfirm: () => void;
-  onCancel?: () => void;
-  /** The confirm button's word ("Delete the source"); default "Confirm". */
-  confirmLabel?: string;
-  /** When set, this text must be typed exactly before the button works ("DELETE"). */
-  phrase?: string;
-  /** Draws the confirm button as the danger variant. */
-  danger?: boolean;
-  labels?: Partial<ImpactLabels>;
-};
+// ImpactPreview takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { ImpactPreviewProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function ImpactPreview({ title, categories, blockedBy = [], advice = [], onConfirm, onCancel, confirmLabel, phrase, danger, labels }: ImpactPreviewProps) {
   const l = useMemo<ImpactLabels>(() => ({ ...defaultImpactLabels, ...labels }), [labels]);

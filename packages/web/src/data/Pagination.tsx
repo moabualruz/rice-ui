@@ -1,4 +1,4 @@
-import { defaultPaginationLabels, type PaginationProps } from '@moabualruz/rice-ui-core/contracts';
+import { defaultLoadMoreLabels, defaultPaginationLabels, type LoadMoreProps, type PaginationProps } from '@moabualruz/rice-ui-core/contracts';
 import { useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -19,9 +19,9 @@ const s = stylex.create({
   error: { color: t.danger, fontSize: t.fs1 },
 });
 
-// Pagination takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
-export type { PaginationLabels, PaginationProps } from '@moabualruz/rice-ui-core/contracts';
-export { defaultPaginationLabels };
+// Pagination and LoadMore take the shared contracts from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { LoadMoreLabels, LoadMoreProps, PaginationLabels, PaginationProps } from '@moabualruz/rice-ui-core/contracts';
+export { defaultLoadMoreLabels, defaultPaginationLabels };
 
 export function Pagination({ window: page, onPrevious, onNext, isLoading, labels }: PaginationProps) {
   const l = useLabels('pagination', labels);
@@ -41,27 +41,6 @@ export function Pagination({ window: page, onPrevious, onNext, isLoading, labels
     </nav>
   );
 }
-
-export type LoadMoreLabels = { loadMore: string; loading: string; allLoaded: string; retry: string };
-export const defaultLoadMoreLabels: LoadMoreLabels = { loadMore: 'Load more', loading: 'Loading', allLoaded: 'All results loaded', retry: 'Try again' };
-
-export type LoadMoreProps = {
-  hasMore: boolean;
-  isLoading?: boolean;
-  onLoadMore: () => void;
-  /** The text of a failed next-page load; the button then offers a retry. */
-  error?: string;
-  /** Loading state for the first page. */
-  isInitialLoading?: boolean;
-  hasLoadedSuccessfully?: boolean;
-  /** Error from loading the first page. */
-  initialError?: string;
-  /** Retry the first page after an initial error. */
-  onRetryInitial?: () => void;
-  /** "50 of 4213 loaded", built by the product from its counts. */
-  summary?: string;
-  labels?: Partial<LoadMoreLabels>;
-};
 
 export function LoadMore({ hasMore, isLoading, onLoadMore, error, isInitialLoading, hasLoadedSuccessfully = true, initialError, onRetryInitial, summary, labels }: LoadMoreProps) {
   const l = { ...defaultLoadMoreLabels, ...labels };

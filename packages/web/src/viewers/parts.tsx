@@ -1,3 +1,4 @@
+import type { HighlightToken } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
@@ -21,15 +22,8 @@ export const v = stylex.create({
   comment: { color: t.syntaxComment, fontStyle: 'italic' },
 });
 
-/** The kinds of token a highlighter reports. Colors come from the syntax-* theme roles; anything else is plain text. */
-export type SyntaxKind = 'keyword' | 'string' | 'number' | 'name' | 'comment';
-export type HighlightToken = { text: string; kind?: SyntaxKind };
-
-/**
- * A highlighter turns the lines of one side of a hunk into tokens, one array per line. It may be async (shiki loads
- * grammars lazily); return undefined for a language it does not know and the lines stay plain.
- */
-export type Highlighter = (lines: string[], language: string) => HighlightToken[][] | undefined | Promise<HighlightToken[][] | undefined>;
+// The highlighter types are part of the Diff contract (@moabualruz/rice-ui-core/contracts).
+export type { Highlighter, HighlightToken, SyntaxKind } from '@moabualruz/rice-ui-core/contracts';
 
 export function Tokens({ tokens, text }: { tokens?: HighlightToken[]; text: string }): ReactNode {
   if (!tokens) return text;

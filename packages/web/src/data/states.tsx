@@ -1,23 +1,17 @@
 import {
-  type ApiError,
-  type Count,
-  type CountLabels,
-  type Coverage,
-  type CoverageLabels,
-  defaultErrorLabels,
-  describeCount,
-  describeCoverage,
-  describeError,
-  describeExport,
-  describeRedaction,
-  type ErrorLabels,
-  type ExportInfo,
-  type Redaction,
-  type RedactionLabels,
-} from '@moabualruz/rice-ui-core/data';
+  type CountTextProps,
+  type DownloadActionProps,
+  defaultDownloadLabels,
+  defaultEmptyLabels,
+  defaultPartialLabels,
+  type EmptyStateProps,
+  type ErrorStateProps,
+  type PartialBannerProps,
+  type RedactedValueProps,
+} from '@moabualruz/rice-ui-core/contracts';
+import { defaultErrorLabels, describeCount, describeCoverage, describeError, describeExport, describeRedaction } from '@moabualruz/rice-ui-core/data';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
-import type { ReactNode } from 'react';
 
 import { ActionButton } from '../aria/ActionButton';
 import { Notice } from '../overlays/Notice';
@@ -55,24 +49,21 @@ const s = stylex.create({
   },
 });
 
+// Every state here takes its shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type {
+  CountTextProps,
+  DownloadActionProps,
+  DownloadLabels,
+  EmptyLabels,
+  EmptyStateProps,
+  ErrorStateProps,
+  PartialBannerProps,
+  PartialLabels,
+  RedactedValueProps,
+} from '@moabualruz/rice-ui-core/contracts';
+export { defaultDownloadLabels, defaultEmptyLabels, defaultPartialLabels };
+
 // ---- EmptyState ----
-
-export type EmptyLabels = { filteredTitle: string; filteredBody: string; clearFilters: string };
-export const defaultEmptyLabels: EmptyLabels = {
-  filteredTitle: 'Nothing matches these filters',
-  filteredBody: 'Change or clear the filters to see more.',
-  clearFilters: 'Clear filters',
-};
-
-export type EmptyStateProps = {
-  title: string;
-  children?: ReactNode;
-  /** True when the list is empty because of the filters, not because nothing exists: the wording and the Clear action change. */
-  filtered?: boolean;
-  onClearFilters?: () => void;
-  action?: ReactNode;
-  labels?: Partial<EmptyLabels>;
-};
 
 /** EmptyState is an observed zero: the source answered and there is nothing. An unavailable source is not this, it is ErrorState or unknown. */
 export function EmptyState({ title, children, filtered, onClearFilters, action, labels }: EmptyStateProps) {
@@ -91,14 +82,6 @@ export function EmptyState({ title, children, filtered, onClearFilters, action, 
 }
 
 // ---- ErrorState ----
-
-export type ErrorStateProps = {
-  error: ApiError;
-  /** Retries the request. Shown unless the API said retrying will not help. */
-  onRetry?: () => void;
-  retryLabel?: string;
-  labels?: Partial<ErrorLabels>;
-};
 
 /** ErrorState renders the API's error object as returned: the message verbatim, the class, the code and the request id, and a retry action. */
 export function ErrorState({ error, onRetry, retryLabel = 'Try again', labels }: ErrorStateProps) {
@@ -123,14 +106,6 @@ export function ErrorState({ error, onRetry, retryLabel = 'Try again', labels }:
 
 // ---- PartialBanner ----
 
-export type PartialLabels = { title: string };
-export const defaultPartialLabels: PartialLabels = { title: 'Partial results' };
-
-export type PartialBannerProps = {
-  coverage: Coverage;
-  labels?: Partial<PartialLabels & CoverageLabels>;
-};
-
 /** PartialBanner says which part of the answer is missing and why. Full coverage renders nothing. */
 export function PartialBanner({ coverage, labels }: PartialBannerProps) {
   const d = describeCoverage(coverage, labels);
@@ -144,8 +119,6 @@ export function PartialBanner({ coverage, labels }: PartialBannerProps) {
 }
 
 // ---- CountText ----
-
-export type CountTextProps = { count: Count; labels?: Partial<CountLabels>; unit?: string };
 
 /** CountText shows an observed number, zero included, or the unknown word with a question mark; never a zero for an unavailable count. */
 export function CountText({ count, labels, unit }: CountTextProps) {
@@ -164,8 +137,6 @@ export function CountText({ count, labels, unit }: CountTextProps) {
 
 // ---- RedactedValue ----
 
-export type RedactedValueProps = { value: Redaction; labels?: Partial<RedactionLabels> };
-
 /** RedactedValue stands where a withheld field would be. It has no value to leak: only the bars, the word and the owner's reason. */
 export function RedactedValue({ value, labels }: RedactedValueProps) {
   const text = describeRedaction(value, labels);
@@ -180,22 +151,6 @@ export function RedactedValue({ value, labels }: RedactedValueProps) {
 }
 
 // ---- DownloadAction ----
-
-export type DownloadLabels = { preparing: string; failed: string };
-export const defaultDownloadLabels: DownloadLabels = { preparing: 'Preparing', failed: 'The export failed' };
-
-export type DownloadActionProps = {
-  /** The action's name, for example "Download audit export". */
-  children: string;
-  info?: ExportInfo;
-  /** A link to a file the product already has; rendered as an anchor with the download attribute. */
-  href?: string;
-  filename?: string;
-  /** Produces the file on demand; the button is pending while it runs. */
-  onDownload?: () => void;
-  state?: 'idle' | 'preparing' | 'failed';
-  labels?: Partial<DownloadLabels>;
-};
 
 /** DownloadAction starts an export (carrier for CB-11) and says what the file is: its format, size and rows. */
 export function DownloadAction({ children, info, href, filename, onDownload, state = 'idle', labels }: DownloadActionProps) {

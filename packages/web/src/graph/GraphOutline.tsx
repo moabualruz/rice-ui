@@ -1,4 +1,5 @@
-import { buildGraph, defaultGraphLabels, type GraphEdge, type GraphLabels, type GraphNode, neutralize, type OutlineRow, outline } from '@moabualruz/rice-ui-core/graph';
+import type { GraphOutlineProps } from '@moabualruz/rice-ui-core/contracts';
+import { buildGraph, defaultGraphLabels, type GraphLabels, neutralize, type OutlineRow, outline } from '@moabualruz/rice-ui-core/graph';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Fragment, type ReactNode, useMemo } from 'react';
@@ -46,18 +47,6 @@ const s = stylex.create({
   empty: { color: t.fg2 },
 });
 
-export type GraphOutlineProps = {
-  /** The accessible name of the outline ("Frontier graph, text form"). */
-  label: string;
-  nodes: readonly GraphNode[];
-  edges: readonly GraphEdge[];
-  labels?: Partial<GraphLabels>;
-  /** Called with a node id when its label is chosen; without it the labels are plain text. */
-  onSelect?: (id: string) => void;
-  /** The node to mark as the current one (aria-current). */
-  selectedId?: string;
-};
-
 type Tree = { row: OutlineRow; children: Tree[] };
 
 function toTree(rows: OutlineRow[]): Tree[] {
@@ -73,6 +62,9 @@ function toTree(rows: OutlineRow[]): Tree[] {
   }
   return roots;
 }
+
+// GraphOutline takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { GraphOutlineProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function GraphOutline({ label, nodes, edges, labels, onSelect, selectedId }: GraphOutlineProps) {
   const l = useMemo<GraphLabels>(() => ({ ...defaultGraphLabels, ...labels }), [labels]);

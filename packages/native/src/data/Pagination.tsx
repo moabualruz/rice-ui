@@ -1,4 +1,4 @@
-import { defaultPaginationLabels, type PaginationProps } from '@moabualruz/rice-ui-core/contracts';
+import { defaultLoadMoreLabels, defaultPaginationLabels, type LoadMoreProps, type PaginationProps } from '@moabualruz/rice-ui-core/contracts';
 import { useI18n, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { Text, View } from 'react-native';
 
@@ -10,9 +10,9 @@ import { useTheme } from '../theme.tsx';
 // is nothing more. LoadMore is also the footer of DataTable, so a screen reader user reaches more rows with a button and
 // does not depend on scrolling to the end.
 
-// Pagination takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
-export type { PaginationLabels, PaginationProps } from '@moabualruz/rice-ui-core/contracts';
-export { defaultPaginationLabels };
+// Pagination and LoadMore take the shared contracts from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { LoadMoreLabels, LoadMoreProps, PaginationLabels, PaginationProps } from '@moabualruz/rice-ui-core/contracts';
+export { defaultLoadMoreLabels, defaultPaginationLabels };
 
 export function Pagination({ window: page, onPrevious, onNext, isLoading, labels }: PaginationProps) {
   const t = useTheme();
@@ -35,20 +35,6 @@ export function Pagination({ window: page, onPrevious, onNext, isLoading, labels
     </View>
   );
 }
-
-export type LoadMoreLabels = { loadMore: string; loading: string; allLoaded: string; retry: string };
-export const defaultLoadMoreLabels: LoadMoreLabels = { loadMore: 'Load more', loading: 'Loading', allLoaded: 'All results loaded', retry: 'Try again' };
-
-export type LoadMoreProps = {
-  hasMore: boolean;
-  isLoading?: boolean;
-  onLoadMore: () => void;
-  /** The text of a failed load; the button then offers a retry. */
-  error?: string;
-  /** "50 of 4213 loaded", built by the product from its counts. */
-  summary?: string;
-  labels?: Partial<LoadMoreLabels>;
-};
 
 export function LoadMore({ hasMore, isLoading, onLoadMore, error, summary, labels }: LoadMoreProps) {
   const t = useTheme();
