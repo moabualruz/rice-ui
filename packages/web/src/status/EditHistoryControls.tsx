@@ -1,0 +1,30 @@
+import { defaultEditHistoryControlsLabels, type EditHistoryControlsProps } from '@moabualruz/rice-ui-core/contracts';
+import { formatMessage, useLabels } from '@moabualruz/rice-ui-core/i18n';
+import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
+import { Toolbar } from 'react-aria-components';
+
+import { ActionButton } from '../aria/ActionButton';
+
+// EditHistoryControls are the Undo and Redo buttons of an edit history (useEditHistory in @moabualruz/rice-ui-core),
+// in a React Aria toolbar (one tab stop, arrow keys between the buttons, mirrored in right to left). Each button names
+// the step it reverts or reapplies and is disabled when there is none. Mod+Z is the product's to bind (useShortcut).
+
+export type { EditHistoryControlsLabels, EditHistoryControlsProps } from '@moabualruz/rice-ui-core/contracts';
+export { defaultEditHistoryControlsLabels };
+
+const s = stylex.create({ bar: { display: 'inline-flex', flexWrap: 'wrap', gap: t.sp3 } });
+
+export function EditHistoryControls({ canUndo, canRedo, onUndo, onRedo, undoAction, redoAction, labels }: EditHistoryControlsProps) {
+  const l = useLabels('editHistory', labels);
+  return (
+    <Toolbar aria-label={l.name} {...stylex.props(s.bar)}>
+      <ActionButton small isDisabled={!canUndo} aria-label={canUndo && undoAction ? formatMessage(l.undoNamed, { action: undoAction }) : undefined} onPress={onUndo}>
+        {l.undo}
+      </ActionButton>
+      <ActionButton small isDisabled={!canRedo} aria-label={canRedo && redoAction ? formatMessage(l.redoNamed, { action: redoAction }) : undefined} onPress={onRedo}>
+        {l.redo}
+      </ActionButton>
+    </Toolbar>
+  );
+}

@@ -18,7 +18,7 @@ test('the native playground shows only the first API page until the person reque
   );
   expect(screen.getByText('Paged query demo')).toBeOnTheScreen();
   expect(await screen.findByText('Loaded 50 rows from 1 retained pages')).toBeOnTheScreen();
-  expect(screen.getByText('Synthetic inventory row 1, ready')).toBeOnTheScreen();
+  expect(screen.getByText(/^Synthetic inventory row 1(?: refreshed by poll \d+)?, ready$/)).toBeOnTheScreen();
   await waitFor(() => expect(queryClient.getQueryData(['paged-demo-poll', 'synthetic-user'])).toEqual(expect.any(Number)));
   await waitFor(() => {
     const activePageQuery = queryClient
@@ -39,16 +39,17 @@ test('the native demo refreshes mutations, clears revoked data and isolates a re
       <PagedQueryScreen />
     </ThemeProvider>,
   );
-  expect(await screen.findByText('Synthetic inventory row 1, ready')).toBeOnTheScreen();
+  expect(screen.getByTestId('paged-poll-status')).toHaveTextContent('Polling inventory every 500 ms');
+  // Apply a poll before mutating so the test covers the row labels seen once polling is active.
+  expect(await screen.findByText(/^Synthetic inventory row 1 refreshed by poll \d+, ready$/, {}, { timeout: 3_000 })).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByRole('button', { name: 'Create item' }));
-  expect(await screen.findByText('New synthetic inventory row 2001, ready')).toBeOnTheScreen();
+  expect(await screen.findByText(/^New synthetic inventory row 2001 refreshed by poll \d+, ready$/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Update first item' }));
-  expect(await screen.findByText('New synthetic inventory row 2001 updated, ready')).toBeOnTheScreen();
+  expect(await screen.findByText(/^New synthetic inventory row 2001 updated refreshed by poll \d+, ready$/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Delete first item' }));
-  await waitFor(() => expect(screen.queryByText('New synthetic inventory row 2001 updated, ready')).toBeNull());
+  await waitFor(() => expect(screen.queryByText(/^New synthetic inventory row 2001\b/)).toBeNull());
 
-  expect(screen.getByTestId('paged-poll-status')).toHaveTextContent('Polling inventory every 500 ms');
   expect(await screen.findByText(/Synthetic inventory row 1 refreshed by poll \d+, ready/, {}, { timeout: 3_000 })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Revoke session' }));
   await waitFor(() => expect(screen.getByTestId('paged-session')).toHaveTextContent('synthetic-user: revoked'));
@@ -56,6 +57,6 @@ test('the native demo refreshes mutations, clears revoked data and isolates a re
   expect(screen.queryByText('All results loaded')).toBeNull();
 
   await fireEvent.press(screen.getByRole('button', { name: 'Switch session' }));
-  expect(await screen.findByText('synthetic-user-2 inventory row 1, ready')).toBeOnTheScreen();
+  expect(await screen.findByText(/^synthetic-user-2 inventory row 1(?: refreshed by poll \d+)?, ready$/)).toBeOnTheScreen();
   expect(await screen.findByText(/synthetic-user-2 inventory row 1 refreshed by poll \d+, ready/, {}, { timeout: 3_000 })).toBeOnTheScreen();
 });

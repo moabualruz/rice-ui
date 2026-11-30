@@ -1,0 +1,60 @@
+{
+  "name": "Banner",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "Banner",
+    "defaultBannerLabels"
+  ],
+  "summary": "Structured recovery message drawn through Notice: an error summary, a field by field conflict, or a kept draft to restore or discard.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Banner"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Banner"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "2.0.6",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "alert (errors), group with a status (conflict), region (recovery)",
+    "name": "Conflict: labels.conflictGroup; recovery: labels.draftUnsent with the subject.",
+    "keyboard": [
+      "Touch: tap"
+    ],
+    "evidence": [
+      "packages/native/src/status/kit-status.test.tsx",
+      "apps/native-playground/.maestro/catalog.yaml"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/status/kit-status.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Banner.contract.ts",
+    "props": "BannerProps",
+    "implementation": "packages/native/src/status/Banner.tsx"
+  }
+}
