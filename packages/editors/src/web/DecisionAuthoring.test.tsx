@@ -156,10 +156,13 @@ describe('DecisionAuthoring (web)', () => {
     render(<DecisionAuthoring editor={editor} density="compact" />);
     const ids = () => editor.snapshot().model?.decisions.map((table) => table.id);
     expect(ids()).toEqual(['reroute-allowed', 'service-window', 'recovery-route']);
-    expect(screen.getAllByRole('button', { name: 'Move earlier' })[0]).toBeDisabled();
-    await user.click(screen.getAllByRole('button', { name: 'Move later' })[0] as HTMLElement);
+    // The order section holds the table actions. Querying inside it keeps accessible-name work to its buttons: jsdom
+    // resolves every button's labels by scanning the whole document, which costs seconds once the model repair form is open.
+    const order = () => screen.getByRole('heading', { level: 2, name: 'Decisions and semantic priority' }).closest('section') as HTMLElement;
+    expect(within(order()).getAllByRole('button', { name: 'Move earlier' })[0]).toBeDisabled();
+    await user.click(within(order()).getAllByRole('button', { name: 'Move later' })[0] as HTMLElement);
     expect(ids()?.[0]).toBe('service-window');
-    await user.click(screen.getAllByRole('button', { name: 'Configure complete table' })[0] as HTMLElement);
+    await user.click(within(order()).getAllByRole('button', { name: 'Configure complete table' })[0] as HTMLElement);
     expect(editor.snapshot().proposal?.kind).toBe('table');
     await user.click(button('Prepare new table'));
     expect(editor.snapshot().proposal?.value).toMatchObject({ hitPolicy: 'UNIQUE', rules: [] });
@@ -178,7 +181,7 @@ describe('DecisionAuthoring (web)', () => {
       'Service date window',
       'Service date window',
     ]);
-    await user.click(screen.getAllByRole('button', { name: 'Remove with dependency validation' })[0] as HTMLElement);
+    await user.click(within(order()).getAllByRole('button', { name: 'Remove with dependency validation' })[0] as HTMLElement);
   });
 
   test('keyboard undo and redo stay outside text fields; Escape cancels', async () => {
