@@ -48,6 +48,7 @@
     "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
   },
   "dependencies": {
+    "@internationalized/date": "3.12.4",
     "@moabualruz/rice-ui-core": "2.0.6",
     "@moabualruz/rice-ui-tokens": "2.0.6",
     "@stylexjs/stylex": "0.19.1",
