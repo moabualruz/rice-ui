@@ -1,15 +1,19 @@
-import { type Count, type Coverage, type CoverageLabels, describeCoverage } from '@moabualruz/rice-ui-core/data';
+import { defaultSearchResultsLabels, type SearchResultsProps } from '@moabualruz/rice-ui-core/contracts';
+import { describeCoverage } from '@moabualruz/rice-ui-core/data';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
-import type { ReactNode } from 'react';
 
 import { Empty, x } from '../ui/kit';
-import { CountText, PartialBanner, type PartialLabels } from './states';
+import { CountText, PartialBanner } from './states';
 
 // SearchResults is a result list that says what it searched and how much of it answered (carrier for CB-04). The header
 // names the scope, the number of results (a number only when the owner counted; unknown otherwise), and the coverage; a
 // partial answer shows a banner, and an empty list over a partial answer says that nothing was found in the sources that
 // answered, never that nothing exists.
+
+// SearchResults takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { SearchResult, SearchResultsLabels, SearchResultsName, SearchResultsProps } from '@moabualruz/rice-ui-core/contracts';
+export { defaultSearchResultsLabels };
 
 const s = stylex.create({
   root: { display: 'grid', gap: t.sp5 },
@@ -31,42 +35,12 @@ const s = stylex.create({
   meta: { display: 'flex', flexWrap: 'wrap', gap: t.sp5, color: t.fg3, fontSize: t.fs1 },
 });
 
-export type SearchResult = { id: string; title: string; href?: string; snippet?: ReactNode; source: string; scope?: string };
-
-export type SearchResultsLabels = {
-  scope: (scope: string) => string;
-  results: string;
-  source: string;
-  noneTitle: string;
-  nonePartialTitle: string;
-  nonePartialBody: string;
-};
-export const defaultSearchResultsLabels: SearchResultsLabels = {
-  scope: (scope) => `Searched in ${scope}`,
-  results: 'results',
-  source: 'Source',
-  noneTitle: 'No results',
-  nonePartialTitle: 'No results in the sources that answered',
-  nonePartialBody: 'Some sources did not answer, so a result may exist there.',
-};
-
-export type SearchResultsProps = {
-  /** Names the results region, for example "Search results". */
-  'aria-label': string;
-  results: SearchResult[];
-  /** What was searched, in the product's words ("Project Alpha, all branches"). */
-  scope: string;
-  /** The number of matches, when the owner could count; unavailable otherwise. */
-  total: Count;
-  coverage?: Coverage;
-  labels?: Partial<SearchResultsLabels & PartialLabels & CoverageLabels>;
-};
-
-export function SearchResults({ results, scope, total, coverage, labels, ...rest }: SearchResultsProps) {
+export function SearchResults(props: SearchResultsProps) {
+  const { results, scope, total, coverage, labels } = props;
   const l = { ...defaultSearchResultsLabels, ...labels };
   const partial = coverage ? describeCoverage(coverage, labels) : null;
   return (
-    <section aria-label={rest['aria-label']} {...stylex.props(s.root)}>
+    <section aria-label={props['aria-label'] ?? props.accessibilityLabel} {...stylex.props(s.root)}>
       <div {...stylex.props(s.head)}>
         <span>{l.scope(scope)}</span>
         <span>
