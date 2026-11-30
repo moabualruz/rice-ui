@@ -1321,6 +1321,296 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-native:AuthLayout",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthLayout from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthLayout from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthLayout from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthLayout from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthLayout from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthLayout from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthLayout from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthLayout from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthLayout from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-native:AuthNotice",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthNotice from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthNotice from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthNotice from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthNotice from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthNotice from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthNotice from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthNotice from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthNotice from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is AuthNotice from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-native:Avatar",
       "kind": "component",
       "cells": {
@@ -6139,6 +6429,151 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-native:IdentityProviderList",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-native:Illustration",
       "kind": "component",
       "cells": {
@@ -7109,6 +7544,296 @@
           "records": [],
           "qualification": "source-inspected-only",
           "reason": "The web and Tauri equivalent is LoadMore from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-native:LocaleSwitcher",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LocaleSwitcher from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LocaleSwitcher from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LocaleSwitcher from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LocaleSwitcher from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LocaleSwitcher from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LocaleSwitcher from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LocaleSwitcher from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LocaleSwitcher from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LocaleSwitcher from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-native:LoginForm",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/auth.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web."
         }
       }
     },
@@ -12057,6 +12782,151 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-native:UserProfileForm",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/auth/UserProfileForm.test.tsx",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-native:vibrationHaptics",
       "kind": "utility",
       "cells": {
@@ -13165,20 +14035,52 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/AuthLayout.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AuthLayout from @moabualruz/rice-ui-native."
         },
         "MOB-ipados-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/AuthLayout.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AuthLayout from @moabualruz/rice-ui-native."
         },
         "MOB-android-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/AuthLayout.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AuthLayout from @moabualruz/rice-ui-native."
         },
         "MOB-android-amd64-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/AuthLayout.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AuthLayout from @moabualruz/rice-ui-native."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -13292,20 +14194,52 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of AuthNotice lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/AuthNotice.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AuthNotice from @moabualruz/rice-ui-native."
         },
         "MOB-ipados-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of AuthNotice lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/AuthNotice.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AuthNotice from @moabualruz/rice-ui-native."
         },
         "MOB-android-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of AuthNotice lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/AuthNotice.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AuthNotice from @moabualruz/rice-ui-native."
         },
         "MOB-android-amd64-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of AuthNotice lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/AuthNotice.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use AuthNotice from @moabualruz/rice-ui-native."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -20162,20 +21096,52 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/IdentityProviderList.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native."
         },
         "MOB-ipados-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/IdentityProviderList.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native."
         },
         "MOB-android-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/IdentityProviderList.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native."
         },
         "MOB-android-amd64-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/IdentityProviderList.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -21646,20 +22612,52 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of LocaleSwitcher lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/LocaleSwitcher.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use LocaleSwitcher from @moabualruz/rice-ui-native."
         },
         "MOB-ipados-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of LocaleSwitcher lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/LocaleSwitcher.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use LocaleSwitcher from @moabualruz/rice-ui-native."
         },
         "MOB-android-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of LocaleSwitcher lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/LocaleSwitcher.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use LocaleSwitcher from @moabualruz/rice-ui-native."
         },
         "MOB-android-amd64-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of LocaleSwitcher lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/LocaleSwitcher.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use LocaleSwitcher from @moabualruz/rice-ui-native."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -21773,20 +22771,52 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/LoginForm.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use LoginForm from @moabualruz/rice-ui-native."
         },
         "MOB-ipados-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/LoginForm.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use LoginForm from @moabualruz/rice-ui-native."
         },
         "MOB-android-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/LoginForm.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use LoginForm from @moabualruz/rice-ui-native."
         },
         "MOB-android-amd64-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/LoginForm.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use LoginForm from @moabualruz/rice-ui-native."
         },
         "DSK-macos-arm64": {
           "status": "evidence",
@@ -29534,20 +30564,52 @@
           "qualification": "source-inspected-only"
         },
         "MOB-ios-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/UserProfileForm.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use UserProfileForm from @moabualruz/rice-ui-native."
         },
         "MOB-ipados-sim": {
-          "status": "unsupported",
-          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/UserProfileForm.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use UserProfileForm from @moabualruz/rice-ui-native."
         },
         "MOB-android-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/UserProfileForm.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use UserProfileForm from @moabualruz/rice-ui-native."
         },
         "MOB-android-amd64-emu": {
-          "status": "unsupported",
-          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/auth/UserProfileForm.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "docs/auth.md"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use UserProfileForm from @moabualruz/rice-ui-native."
         },
         "DSK-macos-arm64": {
           "status": "evidence",

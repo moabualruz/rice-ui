@@ -425,6 +425,125 @@
       ]
     },
     {
+      "name": "AuthLayout",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "AuthLayout",
+        "defaultAuthLayoutLabels"
+      ],
+      "summary": "The frame of an in-app sign-in, profile or notice screen: realm name, header title, a live page message, the attempted username with its restart action, and header and footer slots in a safe-area-aware scroll view.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is AuthLayout from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:AuthLayout"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is AuthLayout from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:AuthLayout"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "scroll view with a header and a live region",
+        "name": "The title is the header; the message is a live region (assertive for an error); the restart action is a link named by its label.",
+        "keyboard": [
+          "Touch: tap the restart link"
+        ],
+        "evidence": [
+          "packages/native/src/auth/auth.test.tsx",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/auth/auth.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/AuthLayout.contract.ts",
+        "props": "AuthLayoutProps",
+        "implementation": "packages/native/src/auth/AuthLayout.tsx"
+      }
+    },
+    {
+      "name": "AuthNotice",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "AuthNotice"
+      ],
+      "summary": "A page of plain text paragraphs with an optional list, extra content and actions (onPress in the app, href in the system browser); the tone has a glyph as well as a color.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is AuthNotice from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:AuthNotice"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is AuthNotice from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:AuthNotice"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text, a list and buttons or links",
+        "name": "Actions are named by their labels; text is read as written.",
+        "keyboard": [
+          "Touch: tap an action"
+        ],
+        "evidence": [
+          "packages/native/src/auth/auth.test.tsx",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/auth/auth.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/AuthNotice.contract.ts",
+        "props": "AuthNoticeProps",
+        "implementation": "packages/native/src/auth/AuthNotice.tsx"
+      }
+    },
+    {
       "name": "Avatar",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -2208,6 +2327,66 @@
       }
     },
     {
+      "name": "IdentityProviderList",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "IdentityProviderList",
+        "defaultIdentityProviderListLabels"
+      ],
+      "summary": "Text-named buttons of the realm identity providers, no logos; an href opens the system browser, otherwise onSelect gets the alias. An empty list renders nothing.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:IdentityProviderList"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:IdentityProviderList"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "group with a header and buttons",
+        "name": "Each button is named \"Sign in with {provider}\" (labels.continueWith).",
+        "keyboard": [
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/auth/auth.test.tsx",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/auth/auth.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/IdentityProviderList.contract.ts",
+        "props": "IdentityProviderListProps",
+        "implementation": "packages/native/src/auth/IdentityProviderList.tsx"
+      }
+    },
+    {
       "name": "Illustration",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -2556,6 +2735,127 @@
         "file": "packages/core/src/contracts/LoadMore.contract.ts",
         "props": "LoadMoreProps",
         "implementation": "packages/native/src/data/Pagination.tsx"
+      }
+    },
+    {
+      "name": "LocaleSwitcher",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "LocaleSwitcher",
+        "defaultLocaleSwitcherLabels"
+      ],
+      "summary": "The realm languages in the kit Select sheet; an option href opens the system browser, otherwise onSelect gets the tag. Fewer than two languages render nothing.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LocaleSwitcher from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LocaleSwitcher"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LocaleSwitcher from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LocaleSwitcher"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button that opens a radio group sheet",
+        "name": "The trigger is named by labels.label and the current language.",
+        "keyboard": [
+          "Touch: tap the trigger, then a language"
+        ],
+        "evidence": [
+          "packages/native/src/auth/auth.test.tsx",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/auth/auth.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/LocaleSwitcher.contract.ts",
+        "props": "LocaleSwitcherProps",
+        "implementation": "packages/native/src/auth/LocaleSwitcher.tsx"
+      }
+    },
+    {
+      "name": "LoginForm",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "LoginForm",
+        "defaultLoginFormLabels"
+      ],
+      "summary": "The in-app sign-in entry: an optional identifier labelled per realm, an optional masked password, Remember me, the Forgot password action and a busy submit that calls onSubmit.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LoginForm"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LoginForm"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text fields, a checkbox, a link and a button",
+        "name": "Each field is named by its label; the submit says Sign in or Signing in and is announced busy.",
+        "keyboard": [
+          "Touch: tap and type",
+          "Return blurs a single-line field"
+        ],
+        "evidence": [
+          "packages/native/src/auth/auth.test.tsx",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/auth/auth.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/LoginForm.contract.ts",
+        "props": "LoginFormProps",
+        "implementation": "packages/native/src/auth/LoginForm.tsx"
       }
     },
     {
@@ -4518,6 +4818,67 @@
       ]
     },
     {
+      "name": "UserProfileForm",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "UserProfileForm",
+        "defaultUserProfileFormLabels"
+      ],
+      "summary": "The Keycloak declarative user profile as kit controls with group headers, multivalued add and remove, validation on blur with the shared templates, server errors that win, and an optional password with confirmation and policy hints in words.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:UserProfileForm"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:UserProfileForm"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "form of text fields, select sheets, checkbox and radio groups and buttons",
+        "name": "Each control is named by its field label; errors are live regions; policy hints say met or not met.",
+        "keyboard": [
+          "Touch: tap and type",
+          "Return blurs a single-line field"
+        ],
+        "evidence": [
+          "packages/native/src/auth/UserProfileForm.test.tsx",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/auth/UserProfileForm.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/UserProfileForm.contract.ts",
+        "props": "UserProfileFormProps",
+        "implementation": "packages/native/src/auth/UserProfileForm.tsx"
+      }
+    },
+    {
       "name": "vibrationHaptics",
       "package": "@moabualruz/rice-ui-native",
       "kind": "utility",
@@ -5102,8 +5463,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "fallback",
+          "reason": "Use AuthLayout from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:AuthLayout"
         },
         "tauri": {
           "status": "available",
@@ -5184,8 +5546,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "The native renderer of AuthNotice lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "fallback",
+          "reason": "Use AuthNotice from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:AuthNotice"
         },
         "tauri": {
           "status": "available",
@@ -8867,8 +9230,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "fallback",
+          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:IdentityProviderList"
         },
         "tauri": {
           "status": "available",
@@ -9591,8 +9955,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "The native renderer of LocaleSwitcher lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "fallback",
+          "reason": "Use LocaleSwitcher from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:LocaleSwitcher"
         },
         "tauri": {
           "status": "available",
@@ -9675,8 +10040,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "fallback",
+          "reason": "Use LoginForm from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:LoginForm"
         },
         "tauri": {
           "status": "available",
@@ -14003,8 +14369,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "fallback",
+          "reason": "Use UserProfileForm from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:UserProfileForm"
         },
         "tauri": {
           "status": "available",
