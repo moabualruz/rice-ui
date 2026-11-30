@@ -389,5 +389,54 @@
       "expect": ["Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©", "Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©"],
       "labels": ["Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª"]
     }
+  },
+  "ProgressIndicator": {
+    "known": {
+      "expect": ["4 of 10 files"],
+      "labels": ["Uploading the report"]
+    },
+    "indeterminate": {
+      "expect": ["Checking the route"]
+    }
+  },
+  "InlineStatus": {
+    "outcomes": {
+      "expect": ["Changed by someone else", "Offline", "Changes stay on this device until you reconnect."]
+    }
+  },
+  "Banner": {
+    "errors": {
+      "expect": ["1 field needs correction", "Go to field"]
+    },
+    "conflict": {
+      "expect": ["Yours: North route", "Current: South route", "Keep mine", "Use current"]
+    },
+    "recovery": {
+      "expect": ["Restore changes", "Discard", "They have not been submitted."]
+    }
+  },
+  "TaskCard": {
+    "default": {
+      "expect": ["Trip TR-1042", "Confirm pickup", "Unsaved changes", "Owner: Dana", "Due: 29 Nov", "Approve"]
+    },
+    "pending": {
+      "expect": ["Submitted, waiting for confirmation", "Approve"]
+    }
+  },
+  "EditHistoryControls": {
+    "default": {
+      "expect": ["Make an edit", "Undo", "Redo"],
+      "labels": ["Edit history"]
+    }
+  },
+  "DeviceFeedback": {
+    "denied": {
+      "expect": ["Try again", "Open settings", "Enter details manually"]
+    }
+  },
+  "vibrationHaptics": {
+    "default": {
+      "expect": ["Save with feedback"]
+    }
   }
 }
