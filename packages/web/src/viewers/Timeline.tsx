@@ -1,14 +1,5 @@
-import {
-  clockTime,
-  defaultTimelineLabels,
-  groupTimeline,
-  neutralize,
-  type TimelineEntry,
-  type TimelineEvent,
-  type TimelineLabels,
-  type TimelineLink,
-  type TimelineOptions,
-} from '@moabualruz/rice-ui-core/viewers';
+import type { TimelineProps } from '@moabualruz/rice-ui-core/contracts';
+import { clockTime, defaultTimelineLabels, groupTimeline, neutralize, type TimelineEntry, type TimelineLabels } from '@moabualruz/rice-ui-core/viewers';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { useMemo, useState } from 'react';
@@ -48,19 +39,6 @@ const s = stylex.create({
   empty: { color: t.fg2 },
   more: { display: 'flex', justifyContent: 'center' },
 });
-
-export type TimelineProps = TimelineOptions & {
-  /** The accessible name of the list ("Claim history"). */
-  label: string;
-  events: readonly TimelineEvent[];
-  /** Called when a link without an href (a target) is chosen; an href link is a normal anchor. */
-  onOpen?: (link: TimelineLink, event: TimelineEvent) => void;
-  /** The most events drawn before "Show more". Default 200. */
-  limit?: number;
-  /** The level of the day headings. Default 3. */
-  headingLevel?: 2 | 3 | 4 | 5;
-  labels?: Partial<TimelineLabels>;
-};
 
 function EventItem({ entry, timeZone, labels, onOpen }: { entry: TimelineEntry; timeZone?: string; labels: TimelineLabels; onOpen?: TimelineProps['onOpen'] }) {
   const e = entry.event;
@@ -102,6 +80,9 @@ function EventItem({ entry, timeZone, labels, onOpen }: { entry: TimelineEntry; 
     </li>
   );
 }
+
+// Timeline takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { TimelineProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function Timeline({ label, events, timeZone, order, onOpen, limit = 200, headingLevel = 3, labels }: TimelineProps) {
   const l = useMemo<TimelineLabels>(() => ({ ...defaultTimelineLabels, ...labels }), [labels]);
