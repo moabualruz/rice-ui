@@ -38,8 +38,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "fallback",
+          "reason": "Use UserProfileForm from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:UserProfileForm"
         },
         "tauri": {
           "status": "available",
@@ -77,6 +78,61 @@
         "dense": "AllInputs"
       },
       "implementation": "packages/web/src/auth/UserProfileForm.tsx"
+    },
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "UserProfileForm",
+        "defaultUserProfileFormLabels"
+      ],
+      "summary": "The Keycloak declarative user profile as kit controls with group headers, multivalued add and remove, validation on blur with the shared templates, server errors that win, and an optional password with confirmation and policy hints in words.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:UserProfileForm"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is UserProfileForm from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:UserProfileForm"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "form of text fields, select sheets, checkbox and radio groups and buttons",
+        "name": "Each control is named by its field label; errors are live regions; policy hints say met or not met.",
+        "keyboard": [
+          "Touch: tap and type",
+          "Return blurs a single-line field"
+        ],
+        "evidence": [
+          "packages/native/src/auth/UserProfileForm.test.tsx",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/auth/UserProfileForm.test.tsx"
+      ],
+      "implementation": "packages/native/src/auth/UserProfileForm.tsx"
     }
   }
 }

@@ -38,8 +38,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "fallback",
+          "reason": "Use IdentityProviderList from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:IdentityProviderList"
         },
         "tauri": {
           "status": "available",
@@ -80,6 +81,60 @@
         "dense": "Dense"
       },
       "implementation": "packages/web/src/auth/IdentityProviderList.tsx"
+    },
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "IdentityProviderList",
+        "defaultIdentityProviderListLabels"
+      ],
+      "summary": "Text-named buttons of the realm identity providers, no logos; an href opens the system browser, otherwise onSelect gets the alias. An empty list renders nothing.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:IdentityProviderList"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is IdentityProviderList from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:IdentityProviderList"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "group with a header and buttons",
+        "name": "Each button is named \"Sign in with {provider}\" (labels.continueWith).",
+        "keyboard": [
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/auth/auth.test.tsx",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/auth/auth.test.tsx"
+      ],
+      "implementation": "packages/native/src/auth/IdentityProviderList.tsx"
     }
   }
 }
