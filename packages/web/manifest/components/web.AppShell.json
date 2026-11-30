@@ -24,7 +24,6 @@
   "name": "AppShell",
   "symbols": [
     "AppShell",
-    "PageHeading",
     "defaultShellLabels"
   ],
   "summary": "The frame of a product UI: skip link, header, nav, main, detail aside or modal drawer and status line; sets the title, announces and focuses the page heading on navigation, overlay rail below 900 px.",

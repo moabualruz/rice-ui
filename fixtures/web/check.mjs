@@ -5,7 +5,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { transform as transformCss } from 'lightningcss';
 import { chromium } from 'playwright-core';
-import { previewPort } from './preview-port.mjs';
+import { previewPort, waitForPreview } from './preview-port.mjs';
 
 const tsc = spawnSync('npx', ['tsc', '--noEmit'], { encoding: 'utf8' });
 assert.equal(tsc.status, 0, `tsc failed on the packed declarations:\n${tsc.stdout}${tsc.stderr}`);
@@ -46,12 +46,7 @@ console.log(`web fixture: built; css ${css.join(', ')}; fonts ${fonts.join(', ')
 const port = previewPort(process.pid);
 const preview = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort', '--host', '127.0.0.1'], { stdio: 'ignore' });
 try {
-  for (let i = 0; i < 100; i++) {
-    try {
-      if ((await fetch(`http://127.0.0.1:${port}/`)).ok) break;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 100));
-  }
+  await waitForPreview(`http://127.0.0.1:${port}/`, preview);
   const font = await fetch(`http://127.0.0.1:${port}/assets/${fonts[0]}`);
   assert.equal(font.status, 200, 'the font is not served');
   const axeSource = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');

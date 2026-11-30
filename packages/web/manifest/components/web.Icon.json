@@ -6,14 +6,15 @@
     "Icon",
     "IconSprite"
   ],
-  "summary": "The SVG icon sprite and the Icon that draws one symbol by id; decorative unless wrapped by a named control.",
+  "summary": "One glyph of the typed icon registry (@moabualruz/rice-ui-core/icons) drawn inline, mirrored in right-to-left for logical names, plus the SVG sprite for product symbols; decorative unless wrapped by a named control.",
   "platforms": {
     "web": {
       "status": "available"
     },
     "native": {
-      "status": "unavailable",
-      "reason": "Native uses react-native-svg symbols per component (ticket 18)."
+      "status": "fallback",
+      "reason": "Use Icon from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:Icon"
     },
     "tauri": {
       "status": "available",
@@ -26,6 +27,12 @@
       "version": "0.19.1",
       "license": "MIT",
       "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
     }
   ],
   "accessibility": {
@@ -33,7 +40,9 @@
     "name": "Decorative (aria-hidden); the surrounding control carries the name.",
     "keyboard": [],
     "evidence": [
-      "packages/web/src/ui/kit.test.tsx"
+      "packages/web/src/ui/Icon.test.tsx",
+      "packages/web/src/ui/kit.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
     ],
     "screenReader": "none"
   },
@@ -41,6 +50,7 @@
     "packages/web/src/ui/Icon.stories.tsx"
   ],
   "tests": [
+    "packages/web/src/ui/Icon.test.tsx",
     "packages/web/src/ui/kit.test.tsx"
   ],
   "storyConventions": {
@@ -61,5 +71,10 @@
       "na": "An icon carries no text."
     },
     "dense": "Sizes"
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Icon.contract.ts",
+    "props": "IconProps",
+    "implementation": "packages/web/src/ui/Icon.tsx"
   }
 }

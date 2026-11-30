@@ -1,0 +1,62 @@
+{
+  "name": "Icon",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "Icon"
+  ],
+  "summary": "One glyph of the typed icon registry drawn with react-native-svg, painted from a theme tone and mirrored in right-to-left for logical names; hidden from screen readers.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Icon from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Icon"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is Icon from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:Icon"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "react-native-svg",
+      "version": "15.15.4",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "2.0.6",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Hidden from VoiceOver and TalkBack; the surrounding control carries the name.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/kit-navigation.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-navigation.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Icon.contract.ts",
+    "props": "IconProps",
+    "implementation": "packages/native/src/icons/Icon.tsx"
+  }
+}

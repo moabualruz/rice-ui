@@ -2,9 +2,9 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ReactNode, useState } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-
+import { PageHeading } from '../page/Page';
 import { a11yViolations } from '../test/axe';
-import { AppShell, PageHeading } from './AppShell';
+import { AppShell } from './AppShell';
 import { RailNav } from './Rail';
 import { StatusLine } from './StatusLine';
 import { SearchButton, TopBar } from './TopBar';
