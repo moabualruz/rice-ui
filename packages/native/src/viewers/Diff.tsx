@@ -1,3 +1,4 @@
+import type { DiffProps } from '@moabualruz/rice-ui-core/contracts';
 import {
   buildDiff,
   type DiffFile,
@@ -12,7 +13,7 @@ import {
   ViewerError,
 } from '@moabualruz/rice-ui-core/viewers';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Button } from '../Button.tsx';
@@ -37,18 +38,9 @@ const defaultWords: Words = {
   invalid: (code, message) => `This change cannot be shown (${code}): ${message}`,
 };
 
-export type DiffProps = DiffInput & {
-  /** The accessible name of the diff ("Changes to config.yaml"). */
-  label: string;
-  /** The anchor id of the selected line; the list scrolls to it when it changes. */
-  anchor?: string;
-  /** Called with a line's anchor when a line is pressed. */
-  onAnchor?: (anchor: string) => void;
-  renderHunkControls?: (context: { file: DiffFile; hunk: DiffHunk }) => ReactNode;
-  maxLineChars?: number;
-  maxLines?: number;
-  labels?: Partial<Words>;
-};
+// Diff takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md); the split layout, syntax coloring,
+// toolbar and heading level props are web only and ignored here.
+export type { DiffHunkContext, DiffProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function Diff(props: DiffProps) {
   const { label, anchor, onAnchor, renderHunkControls, maxLineChars = 500, maxLines = 5000, labels } = props;

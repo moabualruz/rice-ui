@@ -1,14 +1,5 @@
-import {
-  allExplainIds,
-  defaultExplainLabels,
-  describeExplainNode,
-  type ExplainLabels,
-  type ExplainNode,
-  type ExplainRow,
-  explainFacts,
-  flattenExplain,
-  neutralize,
-} from '@moabualruz/rice-ui-core/graph';
+import type { ExplainTreeProps } from '@moabualruz/rice-ui-core/contracts';
+import { allExplainIds, defaultExplainLabels, describeExplainNode, type ExplainRow, explainFacts, flattenExplain, neutralize } from '@moabualruz/rice-ui-core/graph';
 import { FlashList } from '@shopify/flash-list';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -22,20 +13,16 @@ import { isHiddenRow, useViewableRange } from '../viewers/range.ts';
 // with its expanded state, and a node with causes has a separate chevron button named "Expand label" or "Collapse label". Unknown
 // sources, revisions and epochs read as unknown, never blank. The expansion is the product's to control or the component's own.
 
-export type ExplainTreeProps = {
-  label: string;
-  nodes: readonly ExplainNode[];
-  defaultExpanded?: 'all' | 'roots';
-  expandedIds?: ReadonlySet<string>;
-  onExpandedChange?: (ids: Set<string>) => void;
-  labels?: Partial<ExplainLabels & { level: (depth: number) => string }>;
-};
+// ExplainTree takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { ExplainTreeProps } from '@moabualruz/rice-ui-core/contracts';
 
-export function ExplainTree({ label, nodes, defaultExpanded = 'all', expandedIds, onExpandedChange, labels }: ExplainTreeProps) {
+export function ExplainTree({ label, nodes, defaultExpanded = 'all', expandedKeys, onExpandedChange, labels }: ExplainTreeProps) {
   const t = useTheme();
   const l = useMemo(() => ({ ...defaultExplainLabels, level: (depth: number) => `level ${depth}`, ...labels }), [labels]);
   const [own, setOwn] = useState<Set<string>>(() => (defaultExpanded === 'all' ? allExplainIds(nodes) : new Set()));
-  const open = expandedIds ?? own;
+  // The contract takes any iterable of ids (the web Tree name); a set is built once per value.
+  const controlled = useMemo(() => (expandedKeys === undefined ? undefined : new Set(expandedKeys)), [expandedKeys]);
+  const open = controlled ?? own;
   const rows = useMemo(() => flattenExplain(nodes, open), [nodes, open]);
   const { range, onViewableItemsChanged } = useViewableRange();
   const toggle = (id: string) => {
