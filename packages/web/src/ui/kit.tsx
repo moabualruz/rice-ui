@@ -3,7 +3,7 @@ import { type ToneName, toneGlyph } from '@moabualruz/rice-ui-tokens/tones';
 import * as stylex from '@stylexjs/stylex';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Button } from './Button';
-import { Icon } from './Icon';
+import { IconGlyph } from './Icon';
 import { bp } from './media.stylex';
 
 // The design system's shared parts, ported from the tokens.css shell classes (.btn, .icon-btn, .seg,
@@ -116,7 +116,7 @@ export { Button };
 export function IconButton({ icon, label, xstyle, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: string; label: string; xstyle?: stylex.StyleXStyles }) {
   return (
     <button type="button" aria-label={label} title={label} {...rest} {...stylex.props(b.icon, xstyle)}>
-      <Icon name={icon} size={18} />
+      <IconGlyph name={icon} size={18} />
     </button>
   );
 }
@@ -239,7 +239,7 @@ export function Badge({ icon, tone, children }: { icon?: string; tone?: ToneName
           {toneGlyph[tone].glyph}
         </span>
       )}
-      {icon && <Icon name={icon} size={13} />}
+      {icon && <IconGlyph name={icon} size={13} />}
       {children}
     </span>
   );
@@ -253,7 +253,7 @@ export function Status({ tone, word, wordStyle, why }: { tone: Tone; word: strin
   const tip = why ? `${word}: ${why}` : word;
   const mark = (
     <span {...stylex.props(st.st, st[tone])} data-tone={tone} title={tip}>
-      <Icon name={`s-${tone}`} size={10} />
+      <IconGlyph name={`s-${tone}`} size={10} />
       {wordStyle ? <span {...stylex.props(wordStyle)}>{word}</span> : word}
     </span>
   );
@@ -292,7 +292,7 @@ const e = stylex.create({
 export function Empty({ title, children, action, icon = 'i-empty', bad }: { title: string; children?: ReactNode; action?: ReactNode; icon?: string; bad?: boolean }) {
   return (
     <div {...stylex.props(e.empty)} role={bad ? 'alert' : undefined}>
-      <Icon name={icon} size={28} xstyle={bad ? e.bad : e.icon} />
+      <IconGlyph name={icon} size={28} xstyle={bad ? e.bad : e.icon} />
       <b {...stylex.props(e.title)}>{title}</b>
       {children && <p {...stylex.props(e.p)}>{children}</p>}
       {action}

@@ -8,6 +8,7 @@ import { defaultEditHistoryControlsLabels } from './contracts/EditHistoryControl
 import { defaultFieldLabels } from './contracts/Field.contract.js';
 import type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
 import { defaultMoneyFieldLabels } from './contracts/MoneyField.contract.js';
+import { defaultPageStatusLabels } from './contracts/Page.contract.js';
 import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 import { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
 import { defaultWorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';
@@ -48,6 +49,7 @@ export const defaultMessages = {
   'pagination.previous': defaultPaginationLabels.previous,
   'pagination.next': defaultPaginationLabels.next,
   ...scoped('workflowAuthoring', defaultWorkflowAuthoringLabels),
+  'pageStatus.name': defaultPageStatusLabels.name,
   ...scoped('field', defaultFieldLabels),
   ...scoped('dateField', defaultDateFieldLabels),
   ...scoped('dateTimeField', defaultDateTimeFieldLabels),
