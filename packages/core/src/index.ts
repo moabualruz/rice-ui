@@ -33,6 +33,10 @@ export type {
   RecoveryPlan,
 } from './draftStore.js';
 export { createDraftSession, createDraftStore, createKeyedDraftStore, draftStorageKey, planRecovery } from './draftStore.js';
+export type { EditChange, EditHistory, EditHistorySnapshot, EditTransaction, UseEditHistory } from './editHistory.js';
+export { createEditHistory, EditHistoryError, useEditHistory } from './editHistory.js';
+export type { DeviceDisposition, DeviceFailure, Feedback, FeedbackAdapter, FeedbackProviderProps, HapticKind } from './feedback.js';
+export { classifyDeviceFailure, createFeedback, deviceTone, FeedbackProvider, hapticForTone, isDeviceFailure, useFeedback } from './feedback.js';
 export type { CursorPage, PagedQueryData, PagedQueryOptions, PageRequest } from './pagedQuery.js';
 export { boundedPageSize, clearPagedQueries, invalidatePagedQueries, usePagedQuery } from './pagedQuery.js';
 export type { PasswordConfirmation, PasswordLengthState, PasswordPolicy, PasswordRuleId, PasswordScore, PasswordStrength } from './password.js';
