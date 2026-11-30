@@ -37,6 +37,7 @@ export function MoneyField(props: MoneyFieldProps) {
         autoComplete="off"
         value={text}
         onFocusChange={props.onFocusChange}
+        focusId={props.focusId}
         onChange={(next) => props.onChange({ text: next, currency })}
         labels={props.labels}
         normalize={(raw) => {

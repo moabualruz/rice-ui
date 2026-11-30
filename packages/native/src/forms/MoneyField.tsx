@@ -38,6 +38,7 @@ export function MoneyField(props: MoneyFieldProps) {
         autoCorrect={false}
         value={text}
         onFocusChange={props.onFocusChange}
+        focusId={props.focusId}
         onChangeText={(next) => props.onChange({ text: next, currency })}
         labels={{ required: field.required, errorPrefix: field.errorPrefix }}
         normalize={(raw) => {

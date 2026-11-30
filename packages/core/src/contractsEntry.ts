@@ -9,10 +9,13 @@ export type { CountTextProps } from './contracts/CountText.contract.js';
 export type {
   DataTableColumns,
   DataTableFeatures,
+  DataTableFreshness,
   DataTableLabels,
   DataTableLayout,
   DataTableLoadMoreLabels,
+  DataTablePage,
   DataTableProps,
+  DataTableRowAction,
 } from './contracts/DataTable.contract.js';
 export { defaultDataTableLabels } from './contracts/DataTable.contract.js';
 export type { DateFieldLabels, DateFieldProps } from './contracts/DateField.contract.js';

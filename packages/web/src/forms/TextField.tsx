@@ -1,7 +1,7 @@
 import type { TextCommitProps } from '@moabualruz/rice-ui-core/contracts';
-import { useTextCommit } from '@moabualruz/rice-ui-core/fields';
+import { useFocusTarget, useTextCommit } from '@moabualruz/rice-ui-core/fields';
 import * as stylex from '@stylexjs/stylex';
-import { type KeyboardEvent, type ReactNode, useId } from 'react';
+import { type KeyboardEvent, type ReactNode, useId, useRef } from 'react';
 import { TextArea as AriaTextArea, TextField as AriaTextField, type TextFieldProps as AriaTextFieldProps, Input } from 'react-aria-components';
 
 import { type ErrorMessage, FieldError, Label, Words } from './Chrome';
@@ -31,13 +31,16 @@ type Field = Omit<TextFieldProps, 'label' | 'description' | 'errorMessage' | 'pl
 
 // useCommitField wires the shared commit hook into the React Aria field props, and names the description words in
 // aria-describedby itself (see Words), so words that appear after mount are read too.
-function useCommitField({ value, defaultValue, onChange, onCommit, normalize, readOnlyReason, onFocusChange, isInvalid, ...rest }: Field, description: ReactNode) {
+function useCommitField({ value, defaultValue, onChange, onCommit, normalize, readOnlyReason, onFocusChange, isInvalid, focusId, ...rest }: Field, description: ReactNode) {
+  const input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  useFocusTarget(focusId, () => input.current?.focus());
   const control = useTextCommit({ value, defaultValue, onChange, onCommit, normalize, onFocusChange, isLocked: rest.isReadOnly || rest.isDisabled });
   const wordsId = useId();
   const reason = rest.isReadOnly ? readOnlyReason : undefined;
   const described = [description || reason ? wordsId : undefined, rest['aria-describedby']].filter(Boolean).join(' ') || undefined;
   return {
     control,
+    input,
     words: { id: wordsId, description, reason },
     field: {
       ...rest,
@@ -52,7 +55,7 @@ function useCommitField({ value, defaultValue, onChange, onCommit, normalize, re
 
 export function TextField({ label, description, errorMessage, placeholder, labels, validationBehavior = 'aria', ...props }: TextFieldProps) {
   const l = { ...defaultFormLabels, ...labels };
-  const { control, field, words } = useCommitField(props, description);
+  const { control, field, words, input } = useCommitField(props, description);
   const onKeyDown = (event: KeyboardEvent) => {
     // Enter inside an IME composition picks a candidate; it is not a commit.
     if (event.key === 'Enter' && !event.nativeEvent.isComposing) control.commit();
@@ -63,6 +66,7 @@ export function TextField({ label, description, errorMessage, placeholder, label
         {label}
       </Label>
       <Input
+        ref={input}
         placeholder={placeholder}
         onKeyDown={onKeyDown}
         className={({ isFocusVisible, isInvalid, isDisabled }) =>
@@ -80,13 +84,14 @@ export type TextAreaProps = TextFieldProps & { rows?: number };
 /** TextArea commits on blur only: Enter is a new line. */
 export function TextArea({ label, description, errorMessage, placeholder, labels, rows = 4, validationBehavior = 'aria', ...props }: TextAreaProps) {
   const l = { ...defaultFormLabels, ...labels };
-  const { control, field, words } = useCommitField(props, description);
+  const { control, field, words, input } = useCommitField(props, description);
   return (
     <AriaTextField {...field} validationBehavior={validationBehavior} className={stylex.props(f.field).className ?? ''}>
       <Label required={props.isRequired} requiredLabel={l.required}>
         {label}
       </Label>
       <AriaTextArea
+        ref={input}
         rows={rows}
         placeholder={placeholder}
         className={({ isFocusVisible, isInvalid, isDisabled }) =>

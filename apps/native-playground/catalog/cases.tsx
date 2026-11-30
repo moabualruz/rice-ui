@@ -77,6 +77,7 @@ import {
   Timeline,
   ToastRegion,
   Tooltip,
+  useKeyboardInsetScroll,
   useNavigationOptions,
   useTextScale,
   useTheme,
@@ -84,7 +85,7 @@ import {
   Wizard,
 } from '@moabualruz/rice-ui-native';
 import { type ReactElement, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import federationFixture from '../../../packages/core/test/fixtures/federation-v1/panel-review-with-pending.json';
 import { EVENTS, EXPLAIN_NODES, effective, GRAPH_EDGES, GRAPH_NODES, HOSTILE_LINES, IMPACT_CATEGORIES, LOG_LINES, PATCH, schema, steps, values } from './fixtures';
 import meta from './meta.json';
@@ -434,6 +435,18 @@ function Tokens() {
   );
 }
 
+// A scroll area of fields with keyboard avoidance: on a device, focus the last field and the keyboard lifts it into view.
+function KeyboardInsetDemo() {
+  const scroll = useKeyboardInsetScroll();
+  return (
+    <ScrollView {...scroll} style={{ height: 320 }}>
+      {['Street', 'City', 'Postal code', 'Country', 'Delivery note'].map((label) => (
+        <TextField key={label} label={label} />
+      ))}
+    </ScrollView>
+  );
+}
+
 function Stateful<T>({ initial, children }: { initial: T; children: (value: T, set: (v: T) => void) => ReactElement }) {
   const [value, set] = useState(initial);
   return children(value, set);
@@ -514,6 +527,23 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     loading: () => (
       <View style={{ height: 200 }}>
         <DataTable aria-label="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} isLoading />
+      </View>
+    ),
+    restricted: () => (
+      <View style={{ height: 160 }}>
+        <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} restricted />
+      </View>
+    ),
+    rowActions: () => (
+      <View style={{ height: 420 }}>
+        <DataTable
+          aria-label="Pipeline runs"
+          data={rows}
+          columns={columns}
+          getRowId={(r) => r.id}
+          layout="cards"
+          rowActions={(r) => [{ id: 'retry', label: 'Retry', onPress: () => undefined, deniedReason: r.id === 'a' ? 'Only failed runs retry' : undefined }]}
+        />
       </View>
     ),
     cards: () => (
@@ -1066,6 +1096,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   PlatformHooks: {
     textScale: () => <TextScale />,
+    keyboardInset: () => <KeyboardInsetDemo />,
   },
   IconButton: {
     default: () => (

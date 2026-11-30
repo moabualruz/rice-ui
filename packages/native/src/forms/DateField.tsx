@@ -1,5 +1,5 @@
 import type { DateFieldProps } from '@moabualruz/rice-ui-core/contracts';
-import { asciiDigits, type DateParts, localDateOfPicker, parseDateParts, pickerDateOf, splitLocalDate, todayOf } from '@moabualruz/rice-ui-core/fields';
+import { asciiDigits, type DateParts, localDateOfPicker, parseDateParts, pickerDateOf, splitLocalDate, todayOf, useFocusTarget } from '@moabualruz/rice-ui-core/fields';
 import { formatMessage, useI18n, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -102,6 +102,7 @@ export function DateField(props: DateFieldProps) {
   const [focused, setFocused] = useState<Part | null>(null);
   const [open, setOpen] = useState(false);
   const inputs = useRef<Record<Part, TextInput | null>>({ year: null, month: null, day: null });
+  useFocusTarget(props.focusId, () => inputs.current.year?.focus());
   const leaving = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inGroup = useRef(false);
   const locked = !!(props.isReadOnly || props.isDisabled);

@@ -151,7 +151,7 @@ export type {
   ScrollRegionProps,
 } from './page/index.ts';
 export { defaultPageStatusLabels, PageDiagnostics, PageHeading, PageNavigation, PageSection, PageStatus, PageText, ScrollRegion } from './page/index.ts';
-export type { KeyboardEvents, KeyboardFrame, RevealInput } from './platform/index.ts';
+export type { KeyboardEvents, KeyboardFrame, KeyboardInsetScroll, RevealInput } from './platform/index.ts';
 export { useBlurOnSoftKeyboardHidden, useHardwareBack, useKeyboardInsetScroll, useTextScale } from './platform/index.ts';
 export {
   AppShell,
