@@ -1,5 +1,6 @@
+export { PageHeading } from '../page/Page';
 export type { AppShellLabels, AppShellProps } from './AppShell';
-export { AppShell, defaultShellLabels, PageHeading } from './AppShell';
+export { AppShell, defaultShellLabels } from './AppShell';
 export type { CommandPaletteProps } from './CommandPalette';
 export { CommandPalette } from './CommandPalette';
 export type { RailGroup, RailItem, RailNavProps } from './Rail';

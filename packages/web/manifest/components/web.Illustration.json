@@ -1,0 +1,77 @@
+{
+  "name": "Illustration",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Illustration"
+  ],
+  "summary": "The slot for a product drawing given as path data, drawn as decoration at its own or a given size; the kit ships no drawings.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use Illustration from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:Illustration"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Decorative (aria-hidden); text beside it carries the meaning.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/ui/Avatar.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/ui/Illustration.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/ui/Avatar.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "A drawing is not interactive."
+    },
+    "loading": {
+      "na": "A drawing has no loading state."
+    },
+    "empty": {
+      "na": "The slot always draws the drawing it is given."
+    },
+    "error": {
+      "na": "A drawing has no error state."
+    },
+    "longText": {
+      "na": "A drawing carries no text."
+    },
+    "dense": "Small"
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Illustration.contract.ts",
+    "props": "IllustrationProps",
+    "implementation": "packages/web/src/ui/Illustration.tsx"
+  }
+}

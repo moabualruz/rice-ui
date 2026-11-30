@@ -4,7 +4,7 @@ import { expect, test, vi } from 'vitest';
 import { Icon, IconSprite } from './Icon';
 import { Badge, Button, Empty, Failed, Hints, IconButton, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, type Tone, ViewHead } from './kit';
 
-test('the sprite carries every status and control symbol once and Icon draws one by id', () => {
+test('the sprite carries every status and control symbol once and Icon draws the registry glyph inline', () => {
   const { container } = render(
     <>
       <IconSprite />
@@ -13,7 +13,10 @@ test('the sprite carries every status and control symbol once and Icon draws one
   );
   for (const id of ['s-success', 's-info', 's-warn', 's-danger', 's-neutral', 'i-chev', 'i-sun', 'i-moon', 'i-empty'])
     expect(container.querySelectorAll(`symbol#${id}`)).toHaveLength(1);
-  expect(container.querySelector('svg[data-icon="i-check"] use')).toHaveAttribute('href', '#i-check');
+  const icon = container.querySelector('svg[data-icon="i-check"]');
+  expect(icon).toHaveAttribute('viewBox', '0 0 16 16');
+  expect(icon).toHaveAttribute('aria-hidden', 'true');
+  expect(icon?.querySelector('path')).toHaveAttribute('stroke', 'currentColor');
 });
 
 test('a product adds its own symbols to the sprite and may override a built-in one', () => {
@@ -76,7 +79,7 @@ test('Status is shape plus word, one distinct mark per tone', () => {
   for (const tone of tones) {
     const st = screen.getByText(`State ${tone}`);
     expect(st).toHaveAttribute('data-tone', tone);
-    expect(st.querySelector('use')).toHaveAttribute('href', `#s-${tone}`);
+    expect(st.querySelector('svg')).toHaveAttribute('data-icon', `s-${tone}`);
   }
 });
 
@@ -91,7 +94,7 @@ test('Badge draws its optional icon and Kbd outlines itself inside a button', ()
       <Kbd>K</Kbd>
     </>,
   );
-  expect(screen.getByText('Verified').querySelector('use')).toHaveAttribute('href', '#i-check');
+  expect(screen.getByText('Verified').querySelector('svg')).toHaveAttribute('data-icon', 'i-check');
   expect(screen.getByText('Plain').querySelector('svg')).toBeNull();
   expect(container.querySelectorAll('kbd')).toHaveLength(2);
 });

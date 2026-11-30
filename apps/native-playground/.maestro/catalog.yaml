@@ -2897,6 +2897,531 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^Icon$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Icon$"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: logical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: logical"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*previous.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*previous.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*next.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*next.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*disclosure.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*disclosure.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-observatory-dark-Icon-logical
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-observatory-dark-Icon-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageHeading$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageHeading$"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageHeading"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Failing.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Failing.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Today.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Today.*"
+- takeScreenshot: all-observatory-dark-PageHeading-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageText$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageText$"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageText"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty runs finished in the last hour\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty runs finished in the last hour\\..*"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Updated every minute\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Updated every minute\\..*"
+- takeScreenshot: all-observatory-dark-PageText-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageSection$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageSection$"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageSection"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Three runs failed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Three runs failed.*"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-observatory-dark-PageSection-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageStatus$"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Last refreshed 12:04.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Last refreshed 12:04.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Status.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Status.*"
+- takeScreenshot: all-observatory-dark-PageStatus-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*آخر تحديث.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*آخر تحديث.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*الحالة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*الحالة.*"
+- takeScreenshot: all-observatory-dark-PageStatus-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Tabs$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Tabs$"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Archived.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Archived.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty finished in the last hour.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty finished in the last hour.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-observatory-dark-Tabs-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*التشغيلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*التشغيلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*السجلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*السجلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*أربعون تشغيلا.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*أربعون تشغيلا.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عروض التشغيل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عروض التشغيل.*"
+- takeScreenshot: all-observatory-dark-Tabs-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Avatar$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Avatar$"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Avatar"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*AL.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*AL.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Ada Lovelace.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Ada Lovelace.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*محمد علي.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*محمد علي.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Signed-in user.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Signed-in user.*"
+- takeScreenshot: all-observatory-dark-Avatar-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Illustration$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Illustration$"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Illustration"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*A product drawing in the slot.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*A product drawing in the slot.*"
+- takeScreenshot: all-observatory-dark-Illustration-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PlatformHooks$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PlatformHooks$"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: textScale"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: textScale"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Text scale.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Text scale.*"
+- takeScreenshot: all-observatory-dark-PlatformHooks-textScale
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^ProgressIndicator$"
     direction: DOWN
     timeout: 20000
@@ -6265,6 +6790,531 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-observatory-light-I18nProvider-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Icon$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Icon$"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: logical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: logical"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*previous.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*previous.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*next.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*next.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*disclosure.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*disclosure.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-observatory-light-Icon-logical
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-observatory-light-Icon-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageHeading$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageHeading$"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageHeading"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Failing.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Failing.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Today.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Today.*"
+- takeScreenshot: all-observatory-light-PageHeading-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageText$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageText$"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageText"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty runs finished in the last hour\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty runs finished in the last hour\\..*"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Updated every minute\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Updated every minute\\..*"
+- takeScreenshot: all-observatory-light-PageText-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageSection$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageSection$"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageSection"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Three runs failed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Three runs failed.*"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-observatory-light-PageSection-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageStatus$"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Last refreshed 12:04.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Last refreshed 12:04.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Status.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Status.*"
+- takeScreenshot: all-observatory-light-PageStatus-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*آخر تحديث.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*آخر تحديث.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*الحالة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*الحالة.*"
+- takeScreenshot: all-observatory-light-PageStatus-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Tabs$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Tabs$"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Archived.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Archived.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty finished in the last hour.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty finished in the last hour.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-observatory-light-Tabs-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*التشغيلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*التشغيلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*السجلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*السجلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*أربعون تشغيلا.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*أربعون تشغيلا.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عروض التشغيل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عروض التشغيل.*"
+- takeScreenshot: all-observatory-light-Tabs-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Avatar$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Avatar$"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Avatar"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*AL.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*AL.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Ada Lovelace.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Ada Lovelace.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*محمد علي.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*محمد علي.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Signed-in user.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Signed-in user.*"
+- takeScreenshot: all-observatory-light-Avatar-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Illustration$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Illustration$"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Illustration"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*A product drawing in the slot.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*A product drawing in the slot.*"
+- takeScreenshot: all-observatory-light-Illustration-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PlatformHooks$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PlatformHooks$"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: textScale"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: textScale"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Text scale.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Text scale.*"
+- takeScreenshot: all-observatory-light-PlatformHooks-textScale
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -9643,6 +10693,531 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^Icon$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Icon$"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: logical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: logical"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*previous.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*previous.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*next.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*next.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*disclosure.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*disclosure.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-atelier-light-Icon-logical
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-atelier-light-Icon-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageHeading$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageHeading$"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageHeading"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Failing.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Failing.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Today.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Today.*"
+- takeScreenshot: all-atelier-light-PageHeading-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageText$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageText$"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageText"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty runs finished in the last hour\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty runs finished in the last hour\\..*"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Updated every minute\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Updated every minute\\..*"
+- takeScreenshot: all-atelier-light-PageText-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageSection$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageSection$"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageSection"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Three runs failed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Three runs failed.*"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-atelier-light-PageSection-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageStatus$"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Last refreshed 12:04.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Last refreshed 12:04.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Status.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Status.*"
+- takeScreenshot: all-atelier-light-PageStatus-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*آخر تحديث.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*آخر تحديث.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*الحالة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*الحالة.*"
+- takeScreenshot: all-atelier-light-PageStatus-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Tabs$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Tabs$"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Archived.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Archived.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty finished in the last hour.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty finished in the last hour.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-atelier-light-Tabs-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*التشغيلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*التشغيلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*السجلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*السجلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*أربعون تشغيلا.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*أربعون تشغيلا.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عروض التشغيل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عروض التشغيل.*"
+- takeScreenshot: all-atelier-light-Tabs-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Avatar$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Avatar$"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Avatar"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*AL.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*AL.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Ada Lovelace.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Ada Lovelace.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*محمد علي.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*محمد علي.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Signed-in user.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Signed-in user.*"
+- takeScreenshot: all-atelier-light-Avatar-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Illustration$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Illustration$"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Illustration"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*A product drawing in the slot.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*A product drawing in the slot.*"
+- takeScreenshot: all-atelier-light-Illustration-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PlatformHooks$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PlatformHooks$"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: textScale"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: textScale"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Text scale.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Text scale.*"
+- takeScreenshot: all-atelier-light-PlatformHooks-textScale
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^ProgressIndicator$"
     direction: DOWN
     timeout: 20000
@@ -13011,6 +14586,531 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-atelier-dark-I18nProvider-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Icon$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Icon$"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: logical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: logical"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*previous.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*previous.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*next.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*next.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*disclosure.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*disclosure.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-atelier-dark-Icon-logical
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-atelier-dark-Icon-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageHeading$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageHeading$"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageHeading"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Failing.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Failing.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Today.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Today.*"
+- takeScreenshot: all-atelier-dark-PageHeading-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageText$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageText$"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageText"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty runs finished in the last hour\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty runs finished in the last hour\\..*"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Updated every minute\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Updated every minute\\..*"
+- takeScreenshot: all-atelier-dark-PageText-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageSection$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageSection$"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageSection"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Three runs failed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Three runs failed.*"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-atelier-dark-PageSection-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageStatus$"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Last refreshed 12:04.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Last refreshed 12:04.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Status.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Status.*"
+- takeScreenshot: all-atelier-dark-PageStatus-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*آخر تحديث.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*آخر تحديث.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*الحالة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*الحالة.*"
+- takeScreenshot: all-atelier-dark-PageStatus-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Tabs$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Tabs$"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Archived.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Archived.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty finished in the last hour.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty finished in the last hour.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-atelier-dark-Tabs-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*التشغيلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*التشغيلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*السجلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*السجلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*أربعون تشغيلا.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*أربعون تشغيلا.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عروض التشغيل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عروض التشغيل.*"
+- takeScreenshot: all-atelier-dark-Tabs-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Avatar$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Avatar$"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Avatar"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*AL.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*AL.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Ada Lovelace.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Ada Lovelace.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*محمد علي.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*محمد علي.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Signed-in user.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Signed-in user.*"
+- takeScreenshot: all-atelier-dark-Avatar-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Illustration$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Illustration$"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Illustration"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*A product drawing in the slot.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*A product drawing in the slot.*"
+- takeScreenshot: all-atelier-dark-Illustration-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PlatformHooks$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PlatformHooks$"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: textScale"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: textScale"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Text scale.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Text scale.*"
+- takeScreenshot: all-atelier-dark-PlatformHooks-textScale
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -16389,6 +18489,531 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^Icon$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Icon$"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: logical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: logical"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*previous.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*previous.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*next.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*next.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*disclosure.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*disclosure.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-terminal-dark-Icon-logical
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-terminal-dark-Icon-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageHeading$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageHeading$"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageHeading"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Failing.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Failing.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Today.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Today.*"
+- takeScreenshot: all-terminal-dark-PageHeading-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageText$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageText$"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageText"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty runs finished in the last hour\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty runs finished in the last hour\\..*"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Updated every minute\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Updated every minute\\..*"
+- takeScreenshot: all-terminal-dark-PageText-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageSection$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageSection$"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageSection"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Three runs failed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Three runs failed.*"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-terminal-dark-PageSection-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageStatus$"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Last refreshed 12:04.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Last refreshed 12:04.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Status.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Status.*"
+- takeScreenshot: all-terminal-dark-PageStatus-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*آخر تحديث.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*آخر تحديث.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*الحالة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*الحالة.*"
+- takeScreenshot: all-terminal-dark-PageStatus-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Tabs$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Tabs$"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Archived.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Archived.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty finished in the last hour.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty finished in the last hour.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-terminal-dark-Tabs-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*التشغيلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*التشغيلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*السجلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*السجلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*أربعون تشغيلا.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*أربعون تشغيلا.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عروض التشغيل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عروض التشغيل.*"
+- takeScreenshot: all-terminal-dark-Tabs-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Avatar$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Avatar$"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Avatar"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*AL.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*AL.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Ada Lovelace.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Ada Lovelace.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*محمد علي.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*محمد علي.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Signed-in user.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Signed-in user.*"
+- takeScreenshot: all-terminal-dark-Avatar-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Illustration$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Illustration$"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Illustration"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*A product drawing in the slot.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*A product drawing in the slot.*"
+- takeScreenshot: all-terminal-dark-Illustration-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PlatformHooks$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PlatformHooks$"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: textScale"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: textScale"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Text scale.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Text scale.*"
+- takeScreenshot: all-terminal-dark-PlatformHooks-textScale
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^ProgressIndicator$"
     direction: DOWN
     timeout: 20000
@@ -19757,6 +22382,531 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-terminal-light-I18nProvider-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Icon$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Icon$"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: logical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: logical"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*previous.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*previous.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*next.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*next.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*disclosure.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*disclosure.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-terminal-light-Icon-logical
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Icon"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*back.*"
+- scrollUntilVisible:
+    element: "Component: Icon"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*forward.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*forward.*"
+- takeScreenshot: all-terminal-light-Icon-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageHeading$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageHeading$"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageHeading"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Failing.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Failing.*"
+- scrollUntilVisible:
+    element: "Component: PageHeading"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Today.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Today.*"
+- takeScreenshot: all-terminal-light-PageHeading-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageText$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageText$"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageText"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty runs finished in the last hour\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty runs finished in the last hour\\..*"
+- scrollUntilVisible:
+    element: "Component: PageText"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Updated every minute\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Updated every minute\\..*"
+- takeScreenshot: all-terminal-light-PageText-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageSection$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageSection$"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageSection"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Three runs failed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Three runs failed.*"
+- scrollUntilVisible:
+    element: "Component: PageSection"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-terminal-light-PageSection-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageStatus$"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Last refreshed 12:04.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Last refreshed 12:04.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Status.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Status.*"
+- takeScreenshot: all-terminal-light-PageStatus-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageStatus"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*آخر تحديث.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*آخر تحديث.*"
+- scrollUntilVisible:
+    element: "Component: PageStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*الحالة.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*الحالة.*"
+- takeScreenshot: all-terminal-light-PageStatus-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Tabs$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Tabs$"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Archived.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Archived.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forty finished in the last hour.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forty finished in the last hour.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-terminal-light-Tabs-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Tabs"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*التشغيلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*التشغيلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*السجلات.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*السجلات.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*أربعون تشغيلا.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*أربعون تشغيلا.*"
+- scrollUntilVisible:
+    element: "Component: Tabs"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*عروض التشغيل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*عروض التشغيل.*"
+- takeScreenshot: all-terminal-light-Tabs-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Avatar$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Avatar$"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Avatar"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*AL.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*AL.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Ada Lovelace.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Ada Lovelace.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*محمد علي.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*محمد علي.*"
+- scrollUntilVisible:
+    element: "Component: Avatar"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Signed-in user.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Signed-in user.*"
+- takeScreenshot: all-terminal-light-Avatar-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Illustration$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Illustration$"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Illustration"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: Illustration"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*A product drawing in the slot.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*A product drawing in the slot.*"
+- takeScreenshot: all-terminal-light-Illustration-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PlatformHooks$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PlatformHooks$"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: textScale"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: textScale"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Text scale.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Text scale.*"
+- takeScreenshot: all-terminal-light-PlatformHooks-textScale
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
