@@ -61,7 +61,14 @@ test('optional login settings URL is HTTPS-validated and adds its origin only wh
   assert.deepEqual(projected.origins, ['https://product.example', 'https://identity.example']);
   const separate = requireConnection({ ...enabled, oidc: { ...enabled.oidc, loginSettingsUrl: 'https://settings.example/login' } });
   assert.deepEqual(separate.origins, ['https://product.example', 'https://identity.example', 'https://settings.example']);
-  for (const url of ['http://settings.example/login', 'https://user:private@settings.example', 'https://settings.example/?q', 'https://settings.example/#f', 'https://REPLACE_ME.invalid', '']) {
+  for (const url of [
+    'http://settings.example/login',
+    'https://user:private@settings.example',
+    'https://settings.example/?q',
+    'https://settings.example/#f',
+    'https://REPLACE_ME.invalid',
+    '',
+  ]) {
     assert.throws(() => requireConnection({ ...enabled, oidc: { ...enabled.oidc, loginSettingsUrl: url } }), /product-configuration/);
   }
 });

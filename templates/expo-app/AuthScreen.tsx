@@ -94,10 +94,7 @@ export function AuthScreen({ header }: { header?: ReactNode }) {
       }
       footer={
         !authenticated && view?.register ? (
-          <AuthNotice
-            paragraphs={['New here?']}
-            actions={[{ label: 'Create an account', variant: 'link', testID: 'register', onPress: () => void run({ kind: 'register' }) }]}
-          />
+          <AuthNotice paragraphs={['New here?']} actions={[{ label: 'Create an account', variant: 'link', testID: 'register', onPress: () => void run({ kind: 'register' }) }]} />
         ) : undefined
       }
     >
@@ -211,11 +208,7 @@ function Profile(props: {
           testID="profile-form"
         />
       ) : (
-        <AuthNotice
-          tone={problem ? 'warning' : 'info'}
-          paragraphs={[problem ? `Your profile is unavailable (${problem}).` : 'Loading your profile.']}
-          testID="profile-status"
-        />
+        <AuthNotice tone={problem ? 'warning' : 'info'} paragraphs={[problem ? `Your profile is unavailable (${problem}).` : 'Loading your profile.']} testID="profile-status" />
       )}
       <AuthNotice paragraphs={[]} actions={actions} testID="account-actions" />
     </>

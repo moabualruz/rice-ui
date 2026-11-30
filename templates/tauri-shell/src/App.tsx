@@ -34,7 +34,11 @@ export function App() {
     setPending(true);
     try {
       await signIn(intent, currentLocale);
-      setMessage(intent.kind === 'action' ? { tone: 'success', text: 'Done. Your session was renewed.' } : { tone: 'success', text: 'Signed in. Product data is not loaded by this template.' });
+      setMessage(
+        intent.kind === 'action'
+          ? { tone: 'success', text: 'Done. Your session was renewed.' }
+          : { tone: 'success', text: 'Signed in. Product data is not loaded by this template.' },
+      );
     } catch (error) {
       setMessage({ tone: 'error', text: `Sign-in did not finish (${codeOf(error, 'product-login')}). No cached product data is displayed.` });
     } finally {
@@ -205,11 +209,7 @@ function Profile(props: {
           testID="profile-form"
         />
       ) : (
-        <AuthNotice
-          tone={problem ? 'warning' : 'info'}
-          paragraphs={[problem ? `Your profile is unavailable (${problem}).` : 'Loading your profile.']}
-          testID="profile-status"
-        />
+        <AuthNotice tone={problem ? 'warning' : 'info'} paragraphs={[problem ? `Your profile is unavailable (${problem}).` : 'Loading your profile.']} testID="profile-status" />
       )}
       <AuthNotice paragraphs={[]} actions={actions} testID="account-actions" />
     </>
