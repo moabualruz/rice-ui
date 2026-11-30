@@ -19,8 +19,20 @@ export type {
 export { buildFields, coerceValue, diffValues, editEffect, flattenValues, initialValues, keyOfPointer, LAYER_ORDER, layerRank, nestValues, typedValues } from './config.js';
 export type { ConfigLabels } from './configLabels.js';
 export { defaultConfigLabels, displayValue, layerWord } from './configLabels.js';
-export type { DraftStorage, DraftStore } from './draftStore.js';
-export { createDraftStore } from './draftStore.js';
+export type {
+  DraftKey,
+  DraftRecord,
+  DraftSaveOptions,
+  DraftSession,
+  DraftStorage,
+  DraftStorageSource,
+  DraftStore,
+  DraftValues,
+  KeyedDraftStore,
+  KeyedDraftStoreOptions,
+  RecoveryPlan,
+} from './draftStore.js';
+export { createDraftSession, createDraftStore, createKeyedDraftStore, draftStorageKey, planRecovery } from './draftStore.js';
 export type { EditChange, EditHistory, EditHistorySnapshot, EditTransaction, UseEditHistory } from './editHistory.js';
 export { createEditHistory, EditHistoryError, useEditHistory } from './editHistory.js';
 export type { DeviceDisposition, DeviceFailure, Feedback, FeedbackAdapter, FeedbackProviderProps, HapticKind } from './feedback.js';
@@ -79,6 +91,8 @@ export type { Actor, AttributionLabels, EvidenceItem, EvidenceLabels, Integratio
 export { defaultAttributionLabels, defaultEvidenceLabels, defaultIntegrationLabels, unreadReliance } from './status-views.js';
 export type { ConfigFormApi, ConfigFormOptions, WizardApi, WizardOptions } from './useConfigForm.js';
 export { useConfigForm, useWizard } from './useConfigForm.js';
+export type { DraftRecovery, DraftRecoveryOptions, DraftReviewItem } from './useDraftRecovery.js';
+export { useDraftRecovery } from './useDraftRecovery.js';
 export type { Activity, LiveMode, LiveOptions, LiveResult } from './useLive.js';
 export { alwaysActive, useLive, visibilityActivity } from './useLive.js';
 export type { LoadError, LoadOptions } from './useLoad.js';

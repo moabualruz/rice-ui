@@ -1,9 +1,13 @@
 import { createContext, createElement, useContext, useMemo } from 'react';
 import { defaultBannerLabels } from './contracts/Banner.contract.js';
 import { defaultDataTableLabels } from './contracts/DataTable.contract.js';
+import { defaultDateFieldLabels } from './contracts/DateField.contract.js';
+import { defaultDateTimeFieldLabels } from './contracts/DateTimeField.contract.js';
 import { defaultDeviceFeedbackLabels } from './contracts/DeviceFeedback.contract.js';
 import { defaultEditHistoryControlsLabels } from './contracts/EditHistoryControls.contract.js';
+import { defaultFieldLabels } from './contracts/Field.contract.js';
 import type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
+import { defaultMoneyFieldLabels } from './contracts/MoneyField.contract.js';
 import { defaultPageStatusLabels } from './contracts/Page.contract.js';
 import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 import { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
@@ -44,6 +48,10 @@ export const defaultMessages = {
   'pagination.previous': defaultPaginationLabels.previous,
   'pagination.next': defaultPaginationLabels.next,
   'pageStatus.name': defaultPageStatusLabels.name,
+  ...scoped('field', defaultFieldLabels),
+  ...scoped('dateField', defaultDateFieldLabels),
+  ...scoped('dateTimeField', defaultDateTimeFieldLabels),
+  ...scoped('moneyField', defaultMoneyFieldLabels),
   ...scoped('controlStatus', defaultControlStatusLabels),
   ...scoped('banner', defaultBannerLabels),
   ...scoped('taskCard', defaultTaskCardLabels),
