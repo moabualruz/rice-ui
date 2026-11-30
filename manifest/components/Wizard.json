@@ -1,6 +1,10 @@
 {
   "$schema": "../component.schema.json",
   "name": "Wizard",
+  "contract": {
+    "file": "packages/core/src/contracts/Wizard.contract.ts",
+    "props": "WizardProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
@@ -33,7 +37,7 @@
       ],
       "accessibility": {
         "role": "scroll view of controls",
-        "name": "Required: accessibilityLabel or label.",
+        "name": "Required: accessibilityLabel or aria-label.",
         "keyboard": [],
         "evidence": [
           "packages/native/src/config/config.test.tsx",
@@ -44,7 +48,8 @@
       "stories": [],
       "tests": [
         "packages/native/src/config/config.test.tsx"
-      ]
+      ],
+      "implementation": "packages/native/src/config/Wizard.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -88,7 +93,7 @@
       ],
       "accessibility": {
         "role": "group (ordered step list and a step region)",
-        "name": "Required: aria-label or label.",
+        "name": "Required: aria-label or accessibilityLabel.",
         "keyboard": [
           "Tab moves between steps and fields",
           "Escape closes the leave dialog"
@@ -120,7 +125,8 @@
         "error": "DraftNotSaved",
         "longText": "LongText",
         "dense": "OneStep"
-      }
+      },
+      "implementation": "packages/web/src/config/Wizard.tsx"
     }
   }
 }

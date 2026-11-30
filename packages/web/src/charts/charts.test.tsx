@@ -1,3 +1,4 @@
+import type { LineChartSeriesProps } from '@moabualruz/rice-ui-core/contracts';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
@@ -13,9 +14,7 @@ const series = [
   { name: 'open', values: [10, 12, 9], color: 'var(--info)', area: true },
   { name: 'blocked', values: [3, 4, 5], color: 'var(--danger)', dash: true },
 ];
-const line = (props: Partial<React.ComponentProps<typeof LineChart>> = {}) => (
-  <LineChart label="Open vs blocked" labels={labels} yTitle="items" xTitle="day" series={series} {...props} />
-);
+const line = (props: Partial<LineChartSeriesProps> = {}) => <LineChart label="Open vs blocked" labels={labels} yTitle="items" xTitle="day" series={series} {...props} />;
 
 test('a line chart is a named figure with a text summary, a plot named by its axes and a legend with a marker shape per series', () => {
   const { container } = render(line());
@@ -29,6 +28,58 @@ test('a line chart is a named figure with a text summary, a plot named by its ax
   expect(container.querySelector('path[style*="stroke-dasharray"]')).not.toBeNull();
   expect(figure).toHaveTextContent('9 open');
   expect(figure).toHaveTextContent('5 blocked');
+});
+
+test('the deprecated values input draws the shared chart: one "Value" series, named by the takeaway, with no summary', async () => {
+  const user = userEvent.setup();
+  const { container } = render(<LineChart accessibilityLabel="Build time fell from 9 to 3 minutes" values={[9, 7, 3]} labels={['Mon']} width={300} />);
+  const figure = screen.getByRole('figure', { name: 'Build time fell from 9 to 3 minutes' });
+  expect(within(figure).getByRole('group', { name: 'Build time fell from 9 to 3 minutes, Value by Step' })).toBeInTheDocument();
+  expect(container.querySelector('figcaption p')).toBeNull();
+  expect([...container.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Value']);
+  await user.click(screen.getByRole('button', { name: 'View as table' }));
+  expect(screen.getByRole('row', { name: 'Mon 9' })).toBeInTheDocument();
+  expect(screen.getByRole('row', { name: '3 3' })).toBeInTheDocument();
+  expect(await a11yViolations()).toEqual([]);
+});
+
+test('negative readings extend the scale below zero and are drawn inside the plot, as on native', () => {
+  const { container } = render(<LineChart accessibilityLabel="Balance dipped below zero" values={[4, -6, 2]} />);
+  expect([...container.querySelectorAll('[data-axis-value]')].map((t) => t.textContent)).toEqual(['-10', '0', '5']);
+  const ys = [...container.querySelectorAll('path')]
+    .map((p) => p.getAttribute('d') ?? '')
+    .filter((d) => d.startsWith('M'))
+    .flatMap((d) => [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => Number(m[2])));
+  expect(ys.length).toBeGreaterThan(0);
+  for (const y of ys) {
+    expect(y).toBeGreaterThanOrEqual(22);
+    expect(y).toBeLessThanOrEqual(260 - 40);
+  }
+});
+
+test('bands on a negative scale are clamped to the plot: below zero they keep their height, past the bottom they stop at it', () => {
+  const { container } = render(
+    <LineChart
+      label="Balance"
+      labels={['a', 'b', 'c']}
+      series={[{ name: 'balance', values: [4, -6, 2] }]}
+      yTitle=""
+      xTitle=""
+      bands={[
+        { id: 'low', name: 'Overdrawn', from: -8, to: -2 },
+        { id: 'deep', name: 'Deep', from: -50, to: -9 },
+      ]}
+    />,
+  );
+  const rect = (id: string) => container.querySelector(`[data-band="${id}"] rect`) as SVGRectElement;
+  expect(Number(rect('low').getAttribute('height'))).toBeGreaterThan(0);
+  const deep = rect('deep');
+  expect(Number(deep.getAttribute('y')) + Number(deep.getAttribute('height'))).toBeLessThanOrEqual(260 - 40 + 1e-6);
+});
+
+test('the histogram y title defaults to the count word', () => {
+  const { container } = render(<Histogram label="Build time" xTitle="Seconds" values={[1, 2, 3]} words={{ count: 'Anzahl' }} />);
+  expect([...container.querySelectorAll('text')].some((t) => t.textContent === 'Anzahl')).toBe(true);
 });
 
 test('a product summary replaces the generated one', () => {

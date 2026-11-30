@@ -2,6 +2,7 @@ import type { ReactNode, RefObject } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useTheme } from '../theme.tsx';
+import { useOverlayDismissal } from './dismissal.ts';
 import { useRestoreFocusOnClose } from './focus.ts';
 
 // Drawer is a bottom sheet in a Modal: a dimmed backdrop that closes it when pressed, a surface with a title that is a
@@ -12,6 +13,9 @@ import { useRestoreFocusOnClose } from './focus.ts';
 // Owned on purpose (ticket rice-ui-v1/16): @gorhom/bottom-sheet 5.2.14 (MIT) needs react-native-reanimated and
 // react-native-gesture-handler as native modules and a gesture root, and its drag gestures are not reachable by a
 // screen reader. A Modal needs neither and gives Back and the escape gesture for free.
+//
+// Back is keyboard first (overlays/dismissal.ts): with the keyboard open, Back and the escape gesture close only the
+// keyboard; while open the sheet owns in-app Back (requestBack). The Close button and the backdrop close it directly.
 export type DrawerProps = {
   visible: boolean;
   title: string;
@@ -23,16 +27,22 @@ export type DrawerProps = {
   returnFocusRef?: RefObject<View | null>;
 };
 
-export function Drawer({ visible, title, closeLabel = 'Close', onClose, children, returnFocusRef }: DrawerProps) {
+export function Drawer(props: DrawerProps) {
+  return <DrawerFrame {...props} backKind="overlay" />;
+}
+
+/** The Drawer with the Back owner kind it registers as; Menu uses it as `menu`. Kit internal. */
+export function DrawerFrame({ visible, title, closeLabel = 'Close', onClose, children, returnFocusRef, backKind }: DrawerProps & { backKind: 'overlay' | 'menu' }) {
   const t = useTheme();
   useRestoreFocusOnClose(visible, returnFocusRef);
+  const dismiss = useOverlayDismissal(visible, onClose, backKind);
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={dismiss} supportedOrientations={['portrait', 'landscape']}>
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: t.scrim }}>
         <Pressable accessible={false} importantForAccessibility="no" style={{ flex: 1 }} onPress={onClose} testID="sheet-backdrop" />
         <View
           accessibilityViewIsModal
-          onAccessibilityEscape={onClose}
+          onAccessibilityEscape={dismiss}
           style={{ maxHeight: '75%', backgroundColor: t.surface, borderTopStartRadius: t.rLg, borderTopEndRadius: t.rLg, padding: t.sp6, gap: t.sp4 }}
           testID="sheet"
         >

@@ -12,8 +12,11 @@ component has one contract in `@moabualruz/rice-ui-core/contracts` taken by the 
 | `PageText` (`variant` body or support) | `p` that wraps anywhere | `Text` |
 | `PageSection` (`label`, `readable`) | a named `section` (a region landmark) or a `div`; `readable` caps the width at the `measure` token | a `View`, a labelled group with a label; `readable` is ignored (a phone column is narrower than the measure) |
 | `PageStatus` | a named `aside` with support text; the name is the `pageStatus.name` message ("Status") | a labelled summary |
+| `PageNavigation` (`views`, `value`, `onChange`) | a named `nav` holding a toolbar of toggle buttons: one tab stop, arrow keys mirrored in right-to-left, Home and End; it selects and owns no panels (use `Tabs` for panels, `Seg` to filter a list) | a toolbar of buttons with the selected state |
+| `ScrollRegion` (`label`, `maxHeight`, `role`) | a capped `section`, `article` or `div` that scrolls and takes focus while it scrolls; a `listbox` or `radiogroup` role stays on it | a labelled view around a nested `ScrollView` that owns the cap |
+| `PageDiagnostics` (`label`) | a named section with `data-density="compact"` for fixture or debug controls | a labelled group inside a compact `DensityScope` (kit internal) |
 
-Native roots set `direction` from the `I18nProvider` (`docs/i18n.md`).
+Native roots set `direction` from the `I18nProvider` (`docs/i18n.md`). Sizes come from the density tokens (`controlSm`, `controlMd`, `targetMin`, `rAction`): the theme density (`data-density` on the web, `ThemeProvider density` on native) switches comfortable and compact, so no component takes a density prop.
 
 ## Tabs
 
@@ -57,6 +60,11 @@ owner.
   leading edge (right in right-to-left).
 - Native `Dialog` reserves Back while it is open and dismisses keyboard first: a Back with the keyboard open closes only
   the keyboard, and the Back that closed a keyboard within 500 ms does not also close the dialog.
+- Native `Drawer` (an `overlay` owner) and `Menu` (a `menu` owner) follow the same keyboard-first order for Back and the
+  escape gesture; their Close button and the backdrop still close them directly.
+- `ConfirmDialog` (web and native) takes `revision`: when the identity of what is confirmed changes while it is open,
+  Confirm becomes Review changes and a status says why, so a stale confirmation never commits (moved from AirFVR's
+  `Confirmation`).
 - Native `useHardwareBack()`: mount once near the app root; the Android back button closes an open keyboard, then goes
   to the foreground owner, and otherwise falls through to the navigator.
 

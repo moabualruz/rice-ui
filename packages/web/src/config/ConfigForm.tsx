@@ -1,19 +1,7 @@
-import {
-  buildFields,
-  type ConfigLabels,
-  type ConfigProblem,
-  type ConfigSchemaResult,
-  defaultConfigLabels,
-  type EffectiveEntry,
-  type JsonSchemaNode,
-  type LayerName,
-  type LayerResolution,
-  type PlannedChange,
-  type SchemaValidator,
-  useConfigForm,
-} from '@moabualruz/rice-ui-core/config';
+import { buildFields, type ConfigLabels, defaultConfigLabels, useConfigForm } from '@moabualruz/rice-ui-core/config';
+import { accessibleName, type ConfigFormProps, type ConfigPreviewContext } from '@moabualruz/rice-ui-core/contracts';
 import * as stylex from '@stylexjs/stylex';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActionButton } from '../aria/ActionButton';
 import { ChangeList } from './ChangeList';
 import { ConfigFields } from './ConfigFields';
@@ -25,29 +13,9 @@ import { c } from './styles';
 // A secret key takes a reference only (openbao://, env:, file:, stdin); a raw credential is refused and never rendered,
 // logged or stored.
 
-export type ConfigPreviewContext = { changes: PlannedChange[]; typed: Record<string, unknown>; hasErrors: boolean };
-
-export type ConfigFormProps = {
-  schema: ConfigSchemaResult;
-  /** The product's values JSON Schema: refines titles, descriptions and bounds. */
-  valuesSchema?: JsonSchemaNode;
-  effective: readonly EffectiveEntry[];
-  /** Per-key layer resolutions for the explain panel (config/v1/layer). */
-  layers?: readonly LayerResolution[];
-  /** ajvValidator(valuesSchema) or cfworkerValidator(valuesSchema). */
-  validator?: SchemaValidator;
-  /** Problems the server returned (config/v1/validate); they clear when the field they name changes. */
-  serverProblems?: readonly ConfigProblem[];
-  /** The layer this form writes; default the committed project file. An edit below a winning layer is flagged as overridden. */
-  editLayer?: LayerName;
-  /** Content of the dry-run panel, rendered when the person asks for a preview. */
-  renderDryRun?: (context: ConfigPreviewContext) => ReactNode;
-  /** Content of the apply-plan panel. */
-  renderApplyPlan?: (context: ConfigPreviewContext) => ReactNode;
-  onChange?: (state: { typed: Record<string, unknown>; changes: PlannedChange[]; hasErrors: boolean; dirty: boolean }) => void;
-  labels?: Partial<ConfigLabels>;
-  'aria-label': string;
-};
+// ConfigForm takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md); its name is `aria-label`
+// or `accessibilityLabel`.
+export type { ConfigFormProps, ConfigPreviewContext } from '@moabualruz/rice-ui-core/contracts';
 
 export function ConfigForm({
   schema,
@@ -61,7 +29,7 @@ export function ConfigForm({
   renderApplyPlan,
   onChange,
   labels,
-  ...rest
+  ...name
 }: ConfigFormProps) {
   const l = useMemo<ConfigLabels>(
     () => ({
@@ -81,7 +49,7 @@ export function ConfigForm({
   const context: ConfigPreviewContext = { changes: form.changes, typed: form.typed, hasErrors: form.hasErrors };
   const errors = form.problems.filter((p) => p.severity === 'error');
   return (
-    <form aria-label={rest['aria-label']} noValidate onSubmit={(e) => e.preventDefault()} {...stylex.props(c.root)}>
+    <form aria-label={accessibleName(name, 'web')} noValidate onSubmit={(e) => e.preventDefault()} {...stylex.props(c.root)}>
       <ConfigFields fields={fields} api={form} labels={l} editLayer={editLayer} layers={layers} />
       <section aria-label={l.pendingChanges(form.changes.length)} {...stylex.props(c.panel)}>
         <h3 {...stylex.props(c.heading)}>{l.pendingChanges(form.changes.length)}</h3>

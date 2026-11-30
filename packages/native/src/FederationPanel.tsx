@@ -1,21 +1,10 @@
-import {
-  defaultFederationLabels,
-  type FederationLabels,
-  type FederationView,
-  federationRowText,
-  neutralize,
-  type OwnerLinkDescriptor,
-  ownerLink,
-} from '@moabualruz/rice-ui-core/federation';
+import type { FederationPanelProps } from '@moabualruz/rice-ui-core/contracts';
+import { defaultFederationLabels, federationRowText, neutralize, ownerLink } from '@moabualruz/rice-ui-core/federation';
 import { Pressable, Text, View } from 'react-native';
 import { useTheme } from './theme.tsx';
 
-export type FederationPanelProps = {
-  view: FederationView;
-  label?: string;
-  labels?: FederationLabels;
-  onOpenOwner?: (link: OwnerLinkDescriptor) => void;
-};
+// FederationPanel takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { FederationPanelProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function FederationPanel({ view, label, labels = defaultFederationLabels, onOpenOwner }: FederationPanelProps) {
   const t = useTheme();

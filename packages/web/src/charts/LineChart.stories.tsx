@@ -1,4 +1,6 @@
+import type { LineChartSeriesProps } from '@moabualruz/rice-ui-core/contracts';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentType } from 'react';
 
 import { LineChart } from './LineChart';
 
@@ -8,12 +10,15 @@ const series = [
   { name: 'Tests', values: [30, 28, 35, 40, 38, 20, 15], color: 'var(--cat-2)', dash: true },
 ];
 
+// The stories show the shared series input; the deprecated values input is covered by charts.test.tsx.
+const component: ComponentType<LineChartSeriesProps> = LineChart;
+
 const meta = {
   title: 'Charts/LineChart',
-  component: LineChart,
+  component,
   parameters: { layout: 'padded' },
   args: { labels, series, yTitle: 'Runs', xTitle: 'Day', label: 'Runs per day' },
-} satisfies Meta<typeof LineChart>;
+} satisfies Meta<LineChartSeriesProps>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

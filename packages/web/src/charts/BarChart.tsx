@@ -1,8 +1,9 @@
-import { type Band, type ChartLabels, chartTable, checkBands, checkSeries, niceTop, stackTotals, summarize } from '@moabualruz/rice-ui-core/charts';
+import { chartTable, checkBands, checkSeries, niceTop, stackTotals, summarize } from '@moabualruz/rice-ui-core/charts';
+import type { BarChartProps } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
-import { BandsLayer, CH, ChartFrame, type ChartSeriesInput, CW, colorOf, fillOf, type LegendEntry, M, Patterns, patternOf, useChartId, useSteps } from './parts';
+import { BandsLayer, CH, ChartFrame, CW, colorOf, fillOf, type LegendEntry, M, Patterns, patternOf, useChartId, useSteps } from './parts';
 
 // BarChart draws grouped bars (side by side), stacked bars, or diverging bars (the first series above zero, the second
 // below). Series are told apart by a fill pattern as well as a color (solid, stripes, dots, cross), the legend carries the
@@ -19,19 +20,9 @@ const ax = stylex.create({
   unknown: { fontFamily: t.fontBody, fontSize: '11px', fontWeight: t.fwAnnounce, fill: t.unknownFg },
 });
 
-export type BarChartProps = {
-  labels: string[];
-  series: ChartSeriesInput[];
-  yTitle: string;
-  xTitle: string;
-  label: string;
-  mode?: 'group' | 'stack' | 'diverge';
-  summary?: string;
-  unit?: string;
-  format?: (n: number) => string;
-  bands?: Band[];
-  words?: Partial<ChartLabels>;
-};
+// BarChart takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md). The native only width and
+// height are ignored: the svg sizes by its container.
+export type { BarChartProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function BarChart({ labels, series, yTitle, xTitle, label, mode = 'group', summary, unit = '', format = String, bands = [], words }: BarChartProps) {
   const id = useChartId();

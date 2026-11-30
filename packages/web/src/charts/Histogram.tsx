@@ -1,4 +1,5 @@
-import { type ChartLabels, type ChartValue, defaultChartLabels, histogram } from '@moabualruz/rice-ui-core/charts';
+import { defaultChartLabels, histogram } from '@moabualruz/rice-ui-core/charts';
+import type { HistogramProps } from '@moabualruz/rice-ui-core/contracts';
 
 import { BarChart } from './BarChart';
 
@@ -7,34 +8,11 @@ import { BarChart } from './BarChart';
 // count, edges at the data range unless it sets them, values outside a given range counted and reported, never dropped,
 // and unknown readings (null) counted apart. Both counts are in the summary, so a histogram never hides what it left out.
 
-export type HistogramProps = {
-  values: ChartValue[];
-  label: string;
-  /** The measured quantity ("Build time"); the x axis title. */
-  xTitle: string;
-  yTitle?: string;
-  bins?: number;
-  min?: number;
-  max?: number;
-  unit?: string;
-  format?: (n: number) => string;
-  summary?: string;
-  words?: Partial<ChartLabels> & { outside?: (count: number) => string; unknownValues?: (count: number) => string; count?: string };
-};
+// Histogram takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md). The native only width and
+// height are ignored: the chart sizes by its container.
+export type { HistogramProps } from '@moabualruz/rice-ui-core/contracts';
 
-export function Histogram({
-  values,
-  label,
-  xTitle,
-  yTitle = 'Count',
-  bins,
-  min,
-  max,
-  unit = '',
-  format = (n) => String(Math.round(n * 100) / 100),
-  summary,
-  words,
-}: HistogramProps) {
+export function Histogram({ values, label, xTitle, yTitle, bins, min, max, unit = '', format = (n) => String(Math.round(n * 100) / 100), summary, words }: HistogramProps) {
   const l = { ...defaultChartLabels, outside: (c: number) => `${c} outside the range.`, unknownValues: (c: number) => `${c} unknown.`, count: 'Count', ...words };
   const h = histogram(values, { bins, min, max });
   const labels = h.bins.map((b) => l.histogramBin(`${format(b.from)}${unit}`, `${format(b.to)}${unit}`));
@@ -52,7 +30,7 @@ export function Histogram({
       label={label}
       labels={labels}
       series={[{ name: l.count, values: counts }]}
-      yTitle={yTitle}
+      yTitle={yTitle ?? l.count}
       xTitle={xTitle}
       summary={extra ? `${base} ${extra}` : base}
       words={words}

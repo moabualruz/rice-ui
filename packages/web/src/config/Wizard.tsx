@@ -1,22 +1,7 @@
-import {
-  buildFields,
-  type ConfigLabels,
-  type ConfigProblem,
-  type ConfigSchemaResult,
-  type DraftStore,
-  defaultConfigLabels,
-  type EffectiveEntry,
-  type JsonSchemaNode,
-  type LayerName,
-  type LayerResolution,
-  type PlannedChange,
-  type SchemaValidator,
-  useWizard,
-  type WizardStatus,
-  type WizardStep,
-} from '@moabualruz/rice-ui-core/config';
+import { buildFields, type ConfigLabels, defaultConfigLabels, useWizard, type WizardStatus } from '@moabualruz/rice-ui-core/config';
+import { accessibleName, type WizardProps } from '@moabualruz/rice-ui-core/contracts';
 import * as stylex from '@stylexjs/stylex';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActionButton } from '../aria/ActionButton';
 import { Dialog } from '../aria/Dialog';
 import { Badge } from '../ui/kit';
@@ -31,26 +16,9 @@ import { c } from './styles';
 
 const statusTone: Record<WizardStatus, 'success' | 'info' | 'danger' | 'neutral'> = { done: 'success', current: 'info', error: 'danger', upcoming: 'neutral' };
 
-export type WizardProps = {
-  schema: ConfigSchemaResult;
-  valuesSchema?: JsonSchemaNode;
-  effective: readonly EffectiveEntry[];
-  steps: readonly WizardStep[];
-  layers?: readonly LayerResolution[];
-  validator?: SchemaValidator;
-  serverProblems?: readonly ConfigProblem[];
-  editLayer?: LayerName;
-  /** Where the draft is kept (createDraftStore); without it nothing is saved and nothing resumes. */
-  draft?: DraftStore;
-  /** Called once with the typed document and the planned changes when the last step is confirmed. */
-  onFinish?: (typed: Record<string, unknown>, changes: PlannedChange[]) => void;
-  /** Called after the person confirms leaving with unsaved edits. */
-  onCancel?: () => void;
-  /** Extra content after the changes on the final review, for example the product's apply plan. */
-  renderReview?: (context: { changes: PlannedChange[]; typed: Record<string, unknown> }) => ReactNode;
-  labels?: Partial<ConfigLabels>;
-  'aria-label': string;
-};
+// Wizard takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md); its name is `aria-label` or
+// `accessibilityLabel`. The native only onDirtyChange is ignored: beforeunload guards the page.
+export type { WizardProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function Wizard({
   schema,
@@ -66,7 +34,7 @@ export function Wizard({
   onCancel,
   renderReview,
   labels,
-  ...rest
+  ...name
 }: WizardProps) {
   const l = useMemo<ConfigLabels>(
     () => ({
@@ -95,12 +63,12 @@ export function Wizard({
   // Like the native wizard: no editing and no Next/Finish until the saved draft has loaded, so an edit cannot race the restore.
   if (wizard.loadingDraft) {
     // biome-ignore lint/a11y/useSemanticElements: the group keeps the wizard's accessible name while it loads
-    return <div role="group" aria-label={rest['aria-label']} aria-busy="true" {...stylex.props(c.root)} />;
+    return <div role="group" aria-label={accessibleName(name, 'web')} aria-busy="true" {...stylex.props(c.root)} />;
   }
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own border, padding and legend layout
-    <div role="group" aria-label={rest['aria-label']} {...stylex.props(c.root)}>
+    <div role="group" aria-label={accessibleName(name, 'web')} {...stylex.props(c.root)}>
       <nav aria-label={l.steps}>
         <ol {...stylex.props(c.steps)}>
           {steps.map((step, i) => {

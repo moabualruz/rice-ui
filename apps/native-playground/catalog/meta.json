@@ -35,6 +35,9 @@
   "BarChart": {
     "default": {
       "expect": ["Runs per day: 2 series, 4 points.", "View as table"]
+    },
+    "diverge": {
+      "expect": ["Passed and failed runs: 2 series, 4 points.", "View as table"]
     }
   },
   "Button": {
@@ -457,6 +460,18 @@
   "PlatformHooks": {
     "textScale": { "expect": ["Text scale"] },
     "keyboardInset": { "labels": ["Delivery note"] }
+  },
+  "IconButton": {
+    "default": { "labels": ["Close packet", "Show hidden runs", "More actions"] }
+  },
+  "PageNavigation": {
+    "default": { "expect": ["Runs", "Logs"], "labels": ["Run views"] }
+  },
+  "ScrollRegion": {
+    "default": { "expect": ["Run 1 passed"], "labels": ["Recent runs"] }
+  },
+  "PageDiagnostics": {
+    "default": { "expect": ["Fixture controls"], "labels": ["Reset fixture"] }
   },
   "ProgressIndicator": {
     "known": {

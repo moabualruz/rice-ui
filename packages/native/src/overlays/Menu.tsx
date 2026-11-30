@@ -1,7 +1,7 @@
 import { Platform, Pressable, type PressableProps, Text, View } from 'react-native';
 
 import { useTheme } from '../theme.tsx';
-import { Drawer, type DrawerProps } from './Drawer.tsx';
+import { DrawerFrame, type DrawerProps } from './Drawer.tsx';
 
 // Menu is the native counterpart of the web Menu: the commands of a product in a sheet, one full-width 44 point
 // row each. Owned on purpose: @react-native-menu/menu 2.0.0 (MIT, last release 2025-09) draws the platform popup menu
@@ -32,7 +32,7 @@ const itemRole: PressableProps['role'] = Platform.OS === 'android' ? 'menuitem' 
 export function Menu({ visible, title, sections, onAction, onRequestClose, closeLabel, returnFocusRef }: MenuProps) {
   const t = useTheme();
   return (
-    <Drawer visible={visible} title={title} closeLabel={closeLabel} onClose={onRequestClose} returnFocusRef={returnFocusRef}>
+    <DrawerFrame backKind="menu" visible={visible} title={title} closeLabel={closeLabel} onClose={onRequestClose} returnFocusRef={returnFocusRef}>
       <View testID="action-menu">
         {sections.map((section, index) => (
           <View key={section.id} style={index > 0 ? { borderTopWidth: 1, borderTopColor: t.border, marginTop: t.sp3, paddingTop: t.sp3 } : undefined}>
@@ -67,6 +67,6 @@ export function Menu({ visible, title, sections, onAction, onRequestClose, close
           </View>
         ))}
       </View>
-    </Drawer>
+    </DrawerFrame>
   );
 }
