@@ -1,7 +1,9 @@
 import type { AuthAction } from '@moabualruz/rice-ui-core/contracts';
+import { useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { Linking, Pressable, Text, View } from 'react-native';
 
 import { Button } from '../Button.tsx';
+import type { FormLabels } from '../forms/labels.ts';
 import { useTheme } from '../theme.tsx';
 
 // The shared action handling of the native authentication renderers (docs/auth.md). Native has no HTML form, so an
@@ -50,4 +52,13 @@ export function AuthActionRow({ actions, isDisabled, testID }: { actions?: AuthA
       ))}
     </View>
   );
+}
+
+/**
+ * useChoiceLabels hands the catalog words of the field scope (required, error prefix) to the kit choice controls
+ * (Select, CheckboxGroup, RadioGroup), which read only their labels prop, so an auth screen speaks one catalog.
+ */
+export function useChoiceLabels(): Partial<FormLabels> {
+  const field = useLabels('field');
+  return { required: field.required, errorPrefix: field.errorPrefix };
 }

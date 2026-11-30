@@ -174,6 +174,24 @@ test('Arabic: the catalog words, label overrides and right to left layout', asyn
   expect(StyleSheet.flatten(screen.getByTestId('user-profile-form').props.style).direction).toBe('rtl');
 });
 
+test('the choice controls speak the field catalog words', async () => {
+  const team = { ...(fields.find((f) => f.name === 'team') as AuthProfileField), required: true };
+  await render(
+    <I18nProvider locale="ar" messages={{ 'field.required': 'مطلوب' }}>
+      <UserProfileForm fields={[team]} />
+    </I18nProvider>,
+  );
+  expect(screen.getByRole('button', { name: 'Team, Choose, مطلوب' })).toBeTruthy();
+});
+
+test('a partial controlled map still submits every field, hidden ones included', async () => {
+  const onSubmit = jest.fn();
+  const some = fields.filter((f) => ['firstName', 'email', 'tenant'].includes(f.name));
+  await render(<UserProfileForm fields={some} values={{ firstName: ['Grace'] }} onSubmit={onSubmit} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(onSubmit).toHaveBeenCalledWith({ attributes: { firstName: ['Grace'], email: ['ada@example.invalid'], tenant: ['t-1'] } });
+});
+
 test('problemText fills each template with the label and the bound', () => {
   const field = fields.find((f) => f.name === 'firstName') as AuthProfileField;
   const l = defaultUserProfileFormLabels;

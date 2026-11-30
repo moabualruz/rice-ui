@@ -11,7 +11,7 @@ import { Radio, RadioGroup } from '../forms/RadioGroup.tsx';
 import { Select } from '../forms/Select.tsx';
 import { TextField } from '../forms/TextField.tsx';
 import { useTheme } from '../theme.tsx';
-import { AuthActionRow } from './actions.tsx';
+import { AuthActionRow, useChoiceLabels } from './actions.tsx';
 
 // UserProfileForm is the native renderer of the shared UserProfileForm contract (docs/auth.md): the Keycloak declarative
 // user profile as kit controls, for the in-app profile screen. Groups become sections with a header and description;
@@ -76,6 +76,7 @@ export function UserProfileForm(props: UserProfileFormProps) {
   const t = useTheme();
   const l = useLabels('userProfileForm', props.labels);
   const direction = useI18n().direction ?? 'inherit';
+  const choice = useChoiceLabels();
   const [inner, setInner] = useState<Values>(() => profileValues(props.fields));
   const values = props.values ?? inner;
   const latest = useRef(values);
@@ -115,7 +116,7 @@ export function UserProfileForm(props: UserProfileFormProps) {
     }
     setProblems(found);
     if (Object.values(found).some(Boolean)) return;
-    props.onSubmit?.({ attributes: latest.current, ...(props.password ? { password } : {}) });
+    props.onSubmit?.({ attributes: { ...latest.current, ...Object.fromEntries(props.fields.map((f) => [f.name, valuesOf(f)])) }, ...(props.password ? { password } : {}) });
   };
 
   const renderField = (field: AuthProfileField) => {
@@ -137,6 +138,7 @@ export function UserProfileForm(props: UserProfileFormProps) {
             error={error}
             isRequired={field.required}
             isDisabled={field.readOnly}
+            labels={choice}
             placeholder={l.choose}
           />
         );
@@ -152,6 +154,7 @@ export function UserProfileForm(props: UserProfileFormProps) {
             error={error}
             isRequired={field.required}
             isDisabled={field.readOnly}
+            labels={choice}
           >
             {field.options.map((o) => (
               <Checkbox key={o.value} label={o.label} value={o.value} />
@@ -169,6 +172,7 @@ export function UserProfileForm(props: UserProfileFormProps) {
             error={error}
             isRequired={field.required}
             isDisabled={field.readOnly}
+            labels={choice}
           >
             {field.options.map((o) => (
               <Radio key={o.value} label={o.label} value={o.value} />
