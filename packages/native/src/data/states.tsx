@@ -1,26 +1,34 @@
 import {
-  type ApiError,
-  type Count,
-  type CountLabels,
-  type Coverage,
-  type CoverageLabels,
-  defaultErrorLabels,
-  describeCount,
-  describeCoverage,
-  describeError,
-  describeExport,
-  describeRedaction,
-  type ErrorLabels,
-  type ExportInfo,
-  type Redaction,
-  type RedactionLabels,
-} from '@moabualruz/rice-ui-core/data';
-import type { ReactNode } from 'react';
+  type CountTextProps,
+  type DownloadActionProps,
+  defaultDownloadLabels,
+  defaultEmptyLabels,
+  defaultPartialLabels,
+  type EmptyStateProps,
+  type ErrorStateProps,
+  type PartialBannerProps,
+  type RedactedValueProps,
+} from '@moabualruz/rice-ui-core/contracts';
+import { defaultErrorLabels, describeCount, describeCoverage, describeError, describeExport, describeRedaction } from '@moabualruz/rice-ui-core/data';
 import { Linking, Text, View } from 'react-native';
 
 import { Button } from '../Button.tsx';
 import { Notice } from '../overlays/Notice.tsx';
 import { useTheme } from '../theme.tsx';
+
+// Every state here but Skeleton takes its shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type {
+  CountTextProps,
+  DownloadActionProps,
+  DownloadLabels,
+  EmptyLabels,
+  EmptyStateProps,
+  ErrorStateProps,
+  PartialBannerProps,
+  PartialLabels,
+  RedactedValueProps,
+} from '@moabualruz/rice-ui-core/contracts';
+export { defaultDownloadLabels, defaultEmptyLabels, defaultPartialLabels };
 
 // The standard states of a list (ticket rice-ui-v1/18), the native side of the web components of the same names. They
 // state the same rules: a count is shown only when it was observed (zero only for an observed zero), an unavailable source
@@ -51,23 +59,6 @@ export function Skeleton({ rows = 5, label = 'Loading' }: SkeletonProps) {
 
 // ---- EmptyState ----
 
-export type EmptyLabels = { filteredTitle: string; filteredBody: string; clearFilters: string };
-export const defaultEmptyLabels: EmptyLabels = {
-  filteredTitle: 'Nothing matches these filters',
-  filteredBody: 'Change or clear the filters to see more.',
-  clearFilters: 'Clear filters',
-};
-
-export type EmptyStateProps = {
-  title: string;
-  children?: string;
-  /** True when the list is empty because of the filters, not because nothing exists. */
-  filtered?: boolean;
-  onClearFilters?: () => void;
-  action?: ReactNode;
-  labels?: Partial<EmptyLabels>;
-};
-
 /** EmptyState is an observed zero: the source answered and there is nothing. An unavailable source is an ErrorState or unknown. */
 export function EmptyState({ title, children, filtered, onClearFilters, action, labels }: EmptyStateProps) {
   const t = useTheme();
@@ -79,15 +70,13 @@ export function EmptyState({ title, children, filtered, onClearFilters, action, 
       <Text accessibilityRole="header" style={{ color: t.fg, fontSize: t.fs3, fontWeight: '700' }}>
         {heading}
       </Text>
-      {body ? <Text style={{ color: t.fg2, fontSize: t.fs2 }}>{body}</Text> : null}
+      {typeof body === 'string' || typeof body === 'number' ? body === '' ? null : <Text style={{ color: t.fg2, fontSize: t.fs2 }}>{body}</Text> : (body ?? null)}
       {filtered && onClearFilters ? <Button onPress={onClearFilters}>{l.clearFilters}</Button> : action}
     </View>
   );
 }
 
 // ---- ErrorState ----
-
-export type ErrorStateProps = { error: ApiError; onRetry?: () => void; retryLabel?: string; labels?: Partial<ErrorLabels> };
 
 /** ErrorState renders the API error as returned: the message verbatim, class, code and request id, and a retry action. */
 export function ErrorState({ error, onRetry, retryLabel = 'Try again', labels }: ErrorStateProps) {
@@ -114,11 +103,6 @@ export function ErrorState({ error, onRetry, retryLabel = 'Try again', labels }:
 
 // ---- PartialBanner ----
 
-export type PartialLabels = { title: string };
-export const defaultPartialLabels: PartialLabels = { title: 'Partial results' };
-
-export type PartialBannerProps = { coverage: Coverage; labels?: Partial<PartialLabels & CoverageLabels> };
-
 /** PartialBanner says which part of the answer is missing and why. Full coverage renders nothing. */
 export function PartialBanner({ coverage, labels }: PartialBannerProps) {
   const d = describeCoverage(coverage, labels);
@@ -131,8 +115,6 @@ export function PartialBanner({ coverage, labels }: PartialBannerProps) {
 }
 
 // ---- CountText ----
-
-export type CountTextProps = { count: Count; labels?: Partial<CountLabels>; unit?: string };
 
 /** CountText shows an observed number, zero included, or the unknown word with a question mark; never a zero for an unavailable count. */
 export function CountText({ count, labels, unit }: CountTextProps) {
@@ -147,8 +129,6 @@ export function CountText({ count, labels, unit }: CountTextProps) {
 }
 
 // ---- RedactedValue ----
-
-export type RedactedValueProps = { value: Redaction; labels?: Partial<RedactionLabels> };
 
 /** RedactedValue stands where a withheld field would be: the bars are decorative, the word and the owner's reason are spoken. */
 export function RedactedValue({ value, labels }: RedactedValueProps) {
@@ -167,20 +147,6 @@ export function RedactedValue({ value, labels }: RedactedValueProps) {
 }
 
 // ---- DownloadAction ----
-
-export type DownloadLabels = { preparing: string; failed: string };
-export const defaultDownloadLabels: DownloadLabels = { preparing: 'Preparing', failed: 'The export failed' };
-
-export type DownloadActionProps = {
-  children: string;
-  info?: ExportInfo;
-  /** A link the platform opens (the browser or the share target); give a URL the product serves. */
-  href?: string;
-  /** Produces the file on demand, for example through the platform share sheet. */
-  onDownload?: () => void;
-  state?: 'idle' | 'preparing' | 'failed';
-  labels?: Partial<DownloadLabels>;
-};
 
 /** DownloadAction starts an export (carrier for CB-11) and says what the file is: its format, size and rows. */
 export function DownloadAction({ children, info, href, onDownload, state = 'idle', labels }: DownloadActionProps) {

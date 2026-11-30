@@ -1,10 +1,11 @@
-import { type DataTableFeatures, type DataTableProps, defaultDataTableLabels } from '@moabualruz/rice-ui-core/contracts';
-import { emptyView, type ViewState } from '@moabualruz/rice-ui-core/data';
+import { type DataTableFeatures, type DataTableProps, type DataTableRowAction, defaultDataTableLabels } from '@moabualruz/rice-ui-core/contracts';
+import { emptyView, pageWindow, type ViewState } from '@moabualruz/rice-ui-core/data';
 import { formatMessage, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import {
   columnFilteringFeature,
+  columnVisibilityFeature,
   createColumnHelper,
   createFilteredRowModel,
   createSortedRowModel,
@@ -39,8 +40,12 @@ import {
   Virtualizer,
 } from 'react-aria-components';
 
-import { ErrorState } from '../data/states';
+import { Pagination } from '../data/Pagination';
+import { ErrorState, PartialBanner } from '../data/states';
+import { Checkbox as Box } from '../forms/Checkbox';
+import { FreshnessBadge } from '../status/FreshnessBadge';
 import { Skeleton } from '../ui/kit';
+import { ActionButton } from './ActionButton';
 
 // DataTable pairs TanStack Table (the headless model: columns, sorted and searched rows) with React Aria Components' Table
 // (the accessible grid: role="grid", row and column headers, aria-sort, arrow-key navigation, sortable header activation by
@@ -58,6 +63,7 @@ import { Skeleton } from '../ui/kit';
 export const dataTableFeatures: DataTableFeatures = tableFeatures({
   rowSortingFeature,
   columnFilteringFeature,
+  columnVisibilityFeature,
   globalFilteringFeature,
   sortedRowModel: createSortedRowModel(),
   filteredRowModel: createFilteredRowModel(),
@@ -68,7 +74,7 @@ export const dataTableFeatures: DataTableFeatures = tableFeatures({
 export const columnHelper = <T extends RowData>() => createColumnHelper<DataTableFeatures, T>();
 
 // DataTable takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
-export type { DataTableColumns, DataTableLabels, DataTableLayout, DataTableProps } from '@moabualruz/rice-ui-core/contracts';
+export type { DataTableColumns, DataTableFreshness, DataTableLabels, DataTableLayout, DataTablePage, DataTableProps, DataTableRowAction } from '@moabualruz/rice-ui-core/contracts';
 export { defaultDataTableLabels };
 
 const HEADING_HEIGHT = 34;
@@ -156,6 +162,11 @@ const s = stylex.create({
   // Cards: the same grid, restyled. Every row is a card, every cell a line with its column name. The header row stays: its
   // sortable headers and the select-all box become a wrapping row of controls above the cards (an inline header cell
   // flows in one anonymous table cell), and the other headers leave the screen but still name the cells.
+  line: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: t.sp3, paddingBlock: t.sp2 },
+  toggles: { display: 'flex', flexWrap: 'wrap', gap: t.sp4, paddingBlock: t.sp3 },
+  actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: t.sp3 },
+  action: { display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: t.sp1 },
+  denied: { color: t.fg3, fontSize: t.fs1 },
   cardTable: { display: 'block' },
   cardHeader: { display: 'block', marginBlockEnd: t.sp3 },
   cardTh: {
@@ -164,7 +175,7 @@ const s = stylex.create({
     position: 'static',
     width: 'auto',
     height: 'auto',
-    minHeight: '44px',
+    minHeight: t.targetMin,
     marginInlineEnd: t.sp3,
     marginBlockEnd: t.sp3,
     whiteSpace: 'normal',
@@ -215,6 +226,30 @@ const s = stylex.create({
   cardLabel: { color: t.fg3, fontSize: t.fs1, flexShrink: 0 },
   cardSelect: { width: 'auto', justifyContent: 'flex-start' },
 });
+
+// RowActions: one button per action. A denied action stays visible and disabled, and its reason is shown next to it and
+// tied to it with aria-describedby, so a person learns why instead of meeting a missing button.
+function RowActions({ rowId, actions }: { rowId: string; actions: DataTableRowAction[] }) {
+  return (
+    <span {...stylex.props(s.actions)}>
+      {actions.map((action) => {
+        const reasonId = `data-table-${rowId}-${action.id}-reason`.replace(/[^\w-]/g, '_');
+        return (
+          <span key={action.id} {...stylex.props(s.action)}>
+            <ActionButton small isDisabled={action.deniedReason !== undefined} onPress={action.onPress} aria-describedby={action.deniedReason ? reasonId : undefined}>
+              {action.label}
+            </ActionButton>
+            {action.deniedReason ? (
+              <span id={reasonId} {...stylex.props(s.denied)}>
+                {action.deniedReason}
+              </span>
+            ) : null}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
 
 function SelectBox() {
   return (
@@ -317,6 +352,14 @@ export function DataTable<T extends RowData>({
   hasMore,
   isLoadingMore,
   labels,
+  restricted,
+  coverage,
+  freshness,
+  rowActions,
+  page,
+  onPageChange,
+  totalRows,
+  columnToggles,
   ...rest
 }: DataTableProps<T>) {
   const l = useLabels('dataTable', labels);
@@ -357,9 +400,23 @@ export function DataTable<T extends RowData>({
     const rest = allHeaders.map((h) => h.column.id).filter((id) => !order.includes(id));
     return [...order, ...rest].filter((id) => !view.columns.hidden.includes(id)).map((id) => byId.get(id) as (typeof allHeaders)[number]);
   }, [allHeaders, view.columns.order, view.columns.hidden]);
-  const rows = table.getRowModel().rows;
+  const matched = table.getRowModel().rows;
+  // A page shows one slice of the sorted and searched rows; remote data is already the page.
+  const rows = page && !remote ? matched.slice(page.index * page.size, (page.index + 1) * page.size) : matched;
   const compact = view.density === 'compact';
   const searching = !remote && view.search.trim() !== '' && allHeaders.some((h) => h.column.getCanGlobalFilter());
+
+  // A new sort or search starts from the first page.
+  const order = `${JSON.stringify(view.sort)}\n${view.search}`;
+  const lastOrder = useRef(order);
+  const paging = useRef({ page, onPageChange });
+  paging.current = { page, onPageChange };
+  useEffect(() => {
+    if (lastOrder.current === order) return;
+    lastOrder.current = order;
+    const { page: current, onPageChange: change } = paging.current;
+    if (current && current.index !== 0) change?.(0);
+  }, [order]);
 
   const sort = view.sort[0];
   const descriptor: SortDescriptor | undefined = sort ? { column: sort.id, direction: sort.desc ? 'descending' : 'ascending' } : undefined;
@@ -379,14 +436,21 @@ export function DataTable<T extends RowData>({
   // reveal: scroll the row into view. A windowed row may not be in the DOM, so the scroller moves to its offset first.
   const tableRef = useRef<HTMLTableElement>(null);
   const rowIndex = rows.findIndex((r) => r.id === reveal?.id);
-  const reveals = useRef({ rowIndex, density: view.density });
-  reveals.current = { rowIndex, density: view.density };
+  // A row on another local page: the table asks for that page, and the reveal runs again once the page shows it.
+  const pageOfRow = page && !remote ? Math.floor(matched.findIndex((r) => r.id === reveal?.id) / page.size) : -1;
+  const reveals = useRef({ rowIndex, density: view.density, pageOfRow });
+  reveals.current = { rowIndex, density: view.density, pageOfRow };
   const revealId = reveal?.id;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new seq or id asks again; the rest is read through a ref.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new seq, id or page asks again; the rest is read through a ref.
   useEffect(() => {
     if (revealId === undefined) return;
     const node = tableRef.current;
     if (!node) return;
+    const { pageOfRow: target } = reveals.current;
+    if (rowIndex < 0 && target >= 0 && target !== paging.current.page?.index) {
+      paging.current.onPageChange?.(target);
+      return;
+    }
     const find = () => [...node.querySelectorAll<HTMLElement>('[data-row-id]')].find((el) => el.dataset.rowId === revealId);
     const found = find();
     if (found) {
@@ -397,10 +461,12 @@ export function DataTable<T extends RowData>({
     // in view. Move a windowed scroller to the row offset, then look again on the next frame.
     const { rowIndex: index, density } = reveals.current;
     if (index < 0) return;
-    if (virtualized) node.scrollTop = Math.max(0, index * ROW_HEIGHT[density] - ROW_HEIGHT[density]);
+    // With isResizable the ResizableTableContainer around the grid is the scroller, otherwise the grid itself.
+    const scroller = isResizable ? node.parentElement : node;
+    if (virtualized && scroller) scroller.scrollTop = Math.max(0, index * ROW_HEIGHT[density] - ROW_HEIGHT[density]);
     const frame = requestAnimationFrame(() => find()?.scrollIntoView?.({ block: 'nearest' }));
     return () => cancelAnimationFrame(frame);
-  }, [revealId, reveal?.seq, virtualized]);
+  }, [revealId, reveal?.seq, virtualized, isResizable, rowIndex >= 0]);
 
   const emptyState = () => (
     <div {...stylex.props(s.empty)}>
@@ -469,10 +535,15 @@ export function DataTable<T extends RowData>({
             </Column>
           )}
         </Collection>
+        {rowActions ? (
+          <Column id="__actions" className={stylex.props(s.th, cards && s.visuallyHidden).className ?? ''}>
+            {l.actions}
+          </Column>
+        ) : null}
       </HeaderWithSelection>
       <TableBody renderEmptyState={emptyState} className={stylex.props(cards && s.cardBody).className ?? ''}>
         {/* The rows are cached by item; a change of layout, density, columns or row action renders them again. */}
-        <Collection items={rows} dependencies={[cards, compact, headers.map((h) => h.column.id).join(), onRowAction, virtualized]}>
+        <Collection items={rows} dependencies={[cards, compact, headers.map((h) => h.column.id).join(), onRowAction, rowActions, virtualized]}>
           {(row) => (
             <RowWithSelection id={row.id} compact={compact} cards={cards} action={!!onRowAction} height={virtualized ? ROW_HEIGHT[view.density] : undefined}>
               <Collection items={headers.map((h) => ({ id: `${row.id}:${h.column.id}`, columnId: h.column.id }))}>
@@ -496,6 +567,11 @@ export function DataTable<T extends RowData>({
                   );
                 }}
               </Collection>
+              {rowActions ? (
+                <Cell id={`${row.id}:__actions`} className={stylex.props(s.td, compact && s.tdCompact, cards && s.cardCell).className ?? ''}>
+                  <RowActions rowId={row.id} actions={rowActions(row.original)} />
+                </Cell>
+              ) : null}
             </RowWithSelection>
           )}
         </Collection>
@@ -512,15 +588,56 @@ export function DataTable<T extends RowData>({
   // While a search narrows the rows, a polite status says how many match.
   const matching = searching ? (
     <span role="status" data-testid="data-table-matching" {...stylex.props(s.refreshing)}>
-      {formatMessage(l.matching, { matching: rows.length, total: data.length })}
+      {formatMessage(l.matching, { matching: matched.length, total: data.length })}
     </span>
   ) : null;
+  // The boxes that hide or show a column: every column but the first in the table's own order, unless it opts out.
+  const toggles = columnToggles ? allHeaders.slice(1).filter((h) => (h.column.columnDef as { enableHiding?: boolean }).enableHiding !== false) : [];
+  const toggleColumn = (id: string, shown: boolean) =>
+    commit({ ...view, columns: { ...view.columns, hidden: shown ? view.columns.hidden.filter((c) => c !== id) : [...view.columns.hidden, id] } });
+  const total = remote
+    ? totalRows === undefined
+      ? ({ state: 'unavailable' } as const)
+      : ({ state: 'observed', value: totalRows } as const)
+    : ({ state: 'observed', value: matched.length } as const);
+  const pageNav =
+    page && onPageChange && !restricted ? (
+      <Pagination
+        window={pageWindow({ page: page.index + 1, pageSize: page.size, total, loaded: rows.length })}
+        onPrevious={() => onPageChange(Math.max(0, page.index - 1))}
+        onNext={() => onPageChange(page.index + 1)}
+        isLoading={isLoading}
+      />
+    ) : null;
   // aria-busy sits on a wrapper: the React Aria table does not pass the attribute through to its grid.
   const withStatus = (node: ReactNode) => (
     <div aria-busy={isRefreshing || undefined}>
+      {freshness ? (
+        <div {...stylex.props(s.line)}>
+          <FreshnessBadge {...freshness} />
+        </div>
+      ) : null}
+      {coverage ? <PartialBanner coverage={coverage} /> : null}
+      {toggles.length && !restricted ? (
+        // biome-ignore lint/a11y/useSemanticElements: a fieldset would add a legend box; the group only names the boxes.
+        <div role="group" aria-label={l.columns} {...stylex.props(s.toggles)}>
+          {toggles.map((h) => (
+            <Box key={h.column.id} isSelected={!view.columns.hidden.includes(h.column.id)} onChange={(shown) => toggleColumn(h.column.id, shown)}>
+              {flexRender(h.column.columnDef.header, h.getContext())}
+            </Box>
+          ))}
+        </div>
+      ) : null}
       {status}
       {matching}
-      {node}
+      {restricted ? (
+        <p role="status" data-testid="data-table-restricted" {...stylex.props(s.empty)}>
+          {typeof restricted === 'string' ? restricted : l.restricted}
+        </p>
+      ) : (
+        node
+      )}
+      {pageNav}
     </div>
   );
   if (!isResizable && !virtualized) return withStatus(body);

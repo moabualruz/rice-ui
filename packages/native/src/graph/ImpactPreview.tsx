@@ -1,14 +1,5 @@
-import {
-  adviceText,
-  canConfirmImpact,
-  defaultImpactLabels,
-  type ImpactAdvice,
-  type ImpactBlocker,
-  type ImpactCategory,
-  type ImpactLabels,
-  neutralize,
-  summarizeImpact,
-} from '@moabualruz/rice-ui-core/graph';
+import type { ImpactPreviewProps } from '@moabualruz/rice-ui-core/contracts';
+import { adviceText, canConfirmImpact, defaultImpactLabels, type ImpactLabels, neutralize, summarizeImpact } from '@moabualruz/rice-ui-core/graph';
 import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
@@ -23,18 +14,8 @@ import { useTheme } from '../theme.tsx';
 // percent, blockers close the whole gate, and the confirm button stays on the screen, disabled, with its reason beside it until the
 // acknowledgement is on and, when asked, the exact phrase is typed. Confirming only calls onConfirm.
 
-export type ImpactPreviewProps = {
-  title?: string;
-  categories: readonly ImpactCategory[];
-  blockedBy?: readonly ImpactBlocker[];
-  advice?: readonly ImpactAdvice[];
-  onConfirm: () => void;
-  onCancel?: () => void;
-  confirmLabel?: string;
-  phrase?: string;
-  danger?: boolean;
-  labels?: Partial<ImpactLabels>;
-};
+// ImpactPreview takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
+export type { ImpactPreviewProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function ImpactPreview({ title, categories, blockedBy = [], advice = [], onConfirm, onCancel, confirmLabel, phrase, danger, labels }: ImpactPreviewProps) {
   const t = useTheme();

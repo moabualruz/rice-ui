@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { ActionButton } from '../aria/ActionButton';
-import { AppShell, PageHeading } from './AppShell';
+import { PageHeading } from '../page/Page';
+import { AppShell } from './AppShell';
 import { RailNav } from './Rail';
 import { StatusLine } from './StatusLine';
 import { SearchButton, TopBar } from './TopBar';

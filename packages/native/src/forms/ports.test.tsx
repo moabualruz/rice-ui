@@ -2,10 +2,9 @@ import { createFocusRegistry, FocusRegistryProvider } from '@moabualruz/rice-ui-
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import * as RN from 'react-native';
 import { Keyboard, Platform, type ScrollView, TextInput } from 'react-native';
-
+import { useKeyboardInsetScroll } from '../platform/hooks';
 import { DateField } from './DateField';
 import { DateTimeField } from './DateTimeField';
-import { useKeyboardInsetScroll } from './keyboard';
 import { MoneyField } from './MoneyField';
 import { TextField } from './TextField';
 

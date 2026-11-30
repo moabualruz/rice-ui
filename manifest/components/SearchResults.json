@@ -1,6 +1,10 @@
 {
   "$schema": "../component.schema.json",
   "name": "SearchResults",
+  "contract": {
+    "file": "packages/core/src/contracts/SearchResults.contract.ts",
+    "props": "SearchResultsProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
@@ -54,7 +58,8 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "implementation": "packages/native/src/data/SearchResults.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -128,7 +133,8 @@
         "error": "EmptyPartial",
         "longText": "LongText",
         "dense": "Dense"
-      }
+      },
+      "implementation": "packages/web/src/data/SearchResults.tsx"
     }
   }
 }

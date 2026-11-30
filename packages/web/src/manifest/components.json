@@ -3,6 +3,328 @@
   "schemaVersion": 1,
   "components": [
     {
+      "name": "DecisionAuthoring",
+      "package": "@moabualruz/rice-ui-editors/native",
+      "kind": "component",
+      "symbols": [
+        "DecisionAuthoring"
+      ],
+      "summary": "Full decision table authoring on iOS and Android phones and tablets over a DecisionEditor; phones show one section at a time behind a section picker.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web.",
+          "counterpart": "@moabualruz/rice-ui-editors/web:DecisionAuthoring"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web.",
+          "counterpart": "@moabualruz/rice-ui-editors/web:DecisionAuthoring"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-native",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-flow-model",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "headings, buttons, form fields and a rule table",
+        "name": "Every word is replaceable through labels or the I18nProvider catalog (decisionAuthoring keys).",
+        "keyboard": [
+          "Touch: tap",
+          "Android Back closes the keyboard, then returns to the order section, then clears a rule selection"
+        ],
+        "evidence": [
+          "packages/editors/src/native/DecisionAuthoring.test.tsx",
+          "packages/editors/src/native/DecisionFields.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/editors/src/native/DecisionAuthoring.test.tsx",
+        "packages/editors/src/native/DecisionFields.test.tsx",
+        "packages/editors/test/decision-authoring.test.ts"
+      ],
+      "contract": {
+        "file": "packages/editors/src/contracts/DecisionAuthoring.contract.ts",
+        "props": "DecisionAuthoringProps",
+        "implementation": "packages/editors/src/native/DecisionAuthoring.tsx"
+      }
+    },
+    {
+      "name": "WorkflowAuthoring",
+      "package": "@moabualruz/rice-ui-editors/native",
+      "kind": "component",
+      "symbols": [
+        "WorkflowAuthoring"
+      ],
+      "summary": "Complete workflow model authoring on phone and tablet: canvas with pan, move and pinch, outline, inspector, recovery and results panes over the same WorkflowEditor as the web, with input retained across restarts.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is WorkflowAuthoring from @moabualruz/rice-ui-editors/web.",
+          "counterpart": "@moabualruz/rice-ui-editors/web:WorkflowAuthoring"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is WorkflowAuthoring from @moabualruz/rice-ui-editors/web.",
+          "counterpart": "@moabualruz/rice-ui-editors/web:WorkflowAuthoring"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-native",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-flow-model",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "panes with headings; canvas nodes are buttons with a selected state and an Open inspector action",
+        "name": "Every word is a workflowAuthoring.* catalog key, replaceable through labels.",
+        "keyboard": [
+          "Touch: tap to select, long press to open the inspector (not in move mode)",
+          "Screen reader: the activate and Open inspector actions on each canvas node; the outline offers every edit without gestures",
+          "Android Back closes a gesture, then returns to the outline"
+        ],
+        "evidence": [
+          "packages/editors/src/native/WorkflowAuthoring.test.tsx",
+          "packages/editors/src/native/PropertyFields.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/editors/src/native/WorkflowAuthoring.test.tsx",
+        "packages/editors/src/native/PropertyFields.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/editors/src/contracts/WorkflowAuthoring.contract.ts",
+        "props": "WorkflowAuthoringProps",
+        "implementation": "packages/editors/src/native/WorkflowAuthoring.tsx"
+      }
+    },
+    {
+      "package": "@moabualruz/rice-ui-editors/web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-web",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-flow-model",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "name": "DecisionAuthoring",
+      "symbols": [
+        "DecisionAuthoring"
+      ],
+      "summary": "Full decision table authoring over a DecisionEditor: decisions and rule priority, typed table, column and expression forms, draft recovery and comparison, validation and registered simulation, governance preparation and pinned execution inspection.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use DecisionAuthoring from @moabualruz/rice-ui-editors/native.",
+          "counterpart": "@moabualruz/rice-ui-editors/native:DecisionAuthoring"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; not launched in a Tauri shell for this component yet."
+        }
+      },
+      "accessibility": {
+        "role": "sections with headings, buttons, form fields and a rule grid",
+        "name": "Every word is replaceable through labels or the I18nProvider catalog (decisionAuthoring keys).",
+        "keyboard": [
+          "Tab through every action and field; Enter or Space on a button",
+          "Ctrl or Cmd+Z undo and Shift+Ctrl or Cmd+Z redo outside text fields",
+          "Escape cancels the observed request"
+        ],
+        "evidence": [
+          "packages/editors/src/web/DecisionAuthoring.test.tsx",
+          "packages/editors/src/web/DecisionFields.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/editors/src/web/DecisionAuthoring.stories.tsx"
+      ],
+      "tests": [
+        "packages/editors/src/web/DecisionAuthoring.test.tsx",
+        "packages/editors/src/web/DecisionFields.test.tsx",
+        "packages/editors/test/decision-authoring.test.ts"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "ReadOnly",
+        "loading": "Pending",
+        "empty": "Unavailable",
+        "error": "Held",
+        "longText": "LongNames",
+        "dense": "Compact"
+      },
+      "contract": {
+        "file": "packages/editors/src/contracts/DecisionAuthoring.contract.ts",
+        "props": "DecisionAuthoringProps",
+        "implementation": "packages/editors/src/web/DecisionAuthoring.tsx"
+      }
+    },
+    {
+      "name": "WorkflowAuthoring",
+      "package": "@moabualruz/rice-ui-editors/web",
+      "kind": "component",
+      "symbols": [
+        "WorkflowAuthoring"
+      ],
+      "summary": "Complete workflow model authoring over a WorkflowEditor: outline, editable graph, inspector with every construct field, routes, source bindings, model metadata, diagnostics, import and draft recovery, simulation and pinned execution inspection.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use WorkflowAuthoring from @moabualruz/rice-ui-editors/native.",
+          "counterpart": "@moabualruz/rice-ui-editors/native:WorkflowAuthoring"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; not launched there for this component yet."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@xyflow/react",
+          "version": "12.12.0",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-web",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-flow-model",
+          "version": "0.2.0",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "regions (outline, graph, inspector, routes, sources, metadata, diagnostics, import, simulation) with headings",
+        "name": "Region names and every word are workflowAuthoring.* catalog keys, replaceable through labels.",
+        "keyboard": [
+          "Tab through the outline, toolbar and fields; Enter or Space selects a node or route in the outline",
+          "In the graph: Enter or Space selects, arrow keys move the selected node, Control or Command with Z undoes, with Shift redoes, Escape clears the selection",
+          "Every graph edit has a non-drag path through the outline and inspector"
+        ],
+        "evidence": [
+          "packages/editors/src/web/WorkflowAuthoring.test.tsx",
+          "packages/editors/src/web/WorkflowGraph.test.tsx",
+          "packages/editors/src/web/PropertyFields.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/editors/src/web/WorkflowAuthoring.stories.tsx"
+      ],
+      "tests": [
+        "packages/editors/src/web/WorkflowAuthoring.test.tsx",
+        "packages/editors/src/web/WorkflowGraph.test.tsx",
+        "packages/editors/src/web/PropertyFields.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "ReadOnly",
+        "loading": {
+          "na": "The editor owns a loaded draft; a host shows its own loading state before it has one."
+        },
+        "empty": "NoDraft",
+        "error": "ImportError",
+        "longText": "LongLabels",
+        "dense": "Compact"
+      },
+      "contract": {
+        "file": "packages/editors/src/contracts/WorkflowAuthoring.contract.ts",
+        "props": "WorkflowAuthoringProps",
+        "implementation": "packages/editors/src/web/WorkflowAuthoring.tsx"
+      }
+    },
+    {
       "name": "AppShell",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -101,6 +423,68 @@
       "tests": [
         "packages/native/src/status/status.test.tsx"
       ]
+    },
+    {
+      "name": "Avatar",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Avatar"
+      ],
+      "summary": "A round picture with fallback to initials or the person glyph.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Avatar from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Avatar"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Avatar from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Avatar"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "img when labelled",
+        "name": "The label prop or the display name; null label makes it decorative.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/kit-navigation.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/kit-navigation.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Avatar.contract.ts",
+        "props": "AvatarProps",
+        "implementation": "packages/native/src/Avatar.tsx"
+      }
     },
     {
       "name": "Badge",
@@ -577,7 +961,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/CountText.contract.ts",
+        "props": "CountTextProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
     },
     {
       "name": "DataTable",
@@ -589,7 +978,7 @@
         "columnHelper",
         "defaultDataTableLabels"
       ],
-      "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, row and column are in the cell labels on Android, rows outside the viewable range are hidden from assistive technology; single or multiple selection with a select-all box, a row action, an opt-in search with a matching status, reveal by row id, a card layout for phones, pull to refresh, load more, loading and error states, and the same serializable ViewState as the web table.",
+      "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, row and column are in the cell labels on Android, rows outside the viewable range are hidden from assistive technology; single or multiple selection with a select-all box, a row action, an opt-in search with a matching status, reveal by row id, a card layout for phones, restricted and partial states, a freshness line, row actions with denial reasons, pages, column toggles, the revealed row kept above the Android keyboard, pull to refresh, load more, loading and error states, and the same serializable ViewState as the web table.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -649,7 +1038,8 @@
           "apps/native-playground/a11y/ios-list-scenarios.sh",
           "docs/prototype-evidence/data-display/android-s12-walk.tsv",
           "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
-          "packages/native/src/DataTable.collection.test.tsx"
+          "packages/native/src/DataTable.collection.test.tsx",
+          "packages/native/src/DataTable.states.test.tsx"
         ],
         "screenReader": "run"
       },
@@ -659,7 +1049,8 @@
         "packages/native/src/DataTable.order.test.tsx",
         "packages/native/src/DataTable.a11y.test.tsx",
         "packages/native/src/DataTable.features.test.tsx",
-        "packages/native/src/DataTable.collection.test.tsx"
+        "packages/native/src/DataTable.collection.test.tsx",
+        "packages/native/src/DataTable.states.test.tsx"
       ],
       "contract": {
         "file": "packages/core/src/contracts/DataTable.contract.ts",
@@ -981,7 +1372,12 @@
         "packages/native/src/viewers/viewers.test.tsx",
         "packages/core/src/diff.test.ts",
         "packages/core/src/viewerText.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Diff.contract.ts",
+        "props": "DiffProps",
+        "implementation": "packages/native/src/viewers/Diff.tsx"
+      }
     },
     {
       "name": "DownloadAction",
@@ -1037,7 +1433,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/DownloadAction.contract.ts",
+        "props": "DownloadActionProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
     },
     {
       "name": "Drawer",
@@ -1207,7 +1608,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/EmptyState.contract.ts",
+        "props": "EmptyStateProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
     },
     {
       "name": "ErrorState",
@@ -1262,7 +1668,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/ErrorState.contract.ts",
+        "props": "ErrorStateProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
     },
     {
       "name": "EvidencePanel",
@@ -1372,7 +1783,12 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/explain.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/ExplainTree.contract.ts",
+        "props": "ExplainTreeProps",
+        "implementation": "packages/native/src/graph/ExplainTree.tsx"
+      }
     },
     {
       "name": "FederationPanel",
@@ -1527,7 +1943,12 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/graph.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/GraphOutline.contract.ts",
+        "props": "GraphOutlineProps",
+        "implementation": "packages/native/src/graph/GraphOutline.tsx"
+      }
     },
     {
       "name": "Histogram",
@@ -1641,6 +2062,124 @@
       }
     },
     {
+      "name": "Icon",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Icon"
+      ],
+      "summary": "One glyph of the typed icon registry drawn with react-native-svg, painted from a theme tone and mirrored in right-to-left for logical names; hidden from screen readers.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Icon from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Icon"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Icon from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Icon"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Hidden from VoiceOver and TalkBack; the surrounding control carries the name.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/kit-navigation.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/kit-navigation.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Icon.contract.ts",
+        "props": "IconProps",
+        "implementation": "packages/native/src/icons/Icon.tsx"
+      }
+    },
+    {
+      "name": "Illustration",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Illustration"
+      ],
+      "summary": "The slot for a product drawing given as path data, drawn as decoration at its own or a given size; the kit ships no drawings.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Illustration from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Illustration"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Illustration from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Illustration"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Hidden from VoiceOver and TalkBack; text beside it carries the meaning.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/kit-navigation.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/kit-navigation.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Illustration.contract.ts",
+        "props": "IllustrationProps",
+        "implementation": "packages/native/src/Illustration.tsx"
+      }
+    },
+    {
       "name": "ImpactPreview",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -1695,7 +2234,12 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/explain.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/ImpactPreview.contract.ts",
+        "props": "ImpactPreviewProps",
+        "implementation": "packages/native/src/graph/ImpactPreview.tsx"
+      }
     },
     {
       "name": "InlineStatus",
@@ -1918,7 +2462,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/LoadMore.contract.ts",
+        "props": "LoadMoreProps",
+        "implementation": "packages/native/src/data/Pagination.tsx"
+      }
     },
     {
       "name": "LogViewer",
@@ -1989,7 +2538,12 @@
         "packages/native/src/viewers/viewers.test.tsx",
         "packages/core/src/logs.test.ts",
         "packages/core/src/viewerText.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/LogViewer.contract.ts",
+        "props": "LogViewerProps",
+        "implementation": "packages/native/src/viewers/LogViewer.tsx"
+      }
     },
     {
       "name": "Menu",
@@ -2259,6 +2813,231 @@
       ]
     },
     {
+      "name": "PageHeading",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "PageHeading"
+      ],
+      "summary": "A page, section or group heading with a real level (h1 to h3 on the web, the header role on native); level 1 is the focus target AppShell moves to after a navigation.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PageHeading from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PageHeading"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PageHeading from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PageHeading"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "header",
+        "name": "Its text.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/kit-navigation.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/kit-navigation.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Page.contract.ts",
+        "props": "PageHeadingProps",
+        "implementation": "packages/native/src/page/Page.tsx"
+      }
+    },
+    {
+      "name": "PageSection",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "PageSection"
+      ],
+      "summary": "A column of page content; with a label it is a named region, with readable it caps the width at the reading measure.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PageSection from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PageSection"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PageSection from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PageSection"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "group when labelled",
+        "name": "The label prop.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/kit-navigation.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/kit-navigation.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Page.contract.ts",
+        "props": "PageSectionProps",
+        "implementation": "packages/native/src/page/Page.tsx"
+      }
+    },
+    {
+      "name": "PageStatus",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "PageStatus",
+        "defaultPageStatusLabels"
+      ],
+      "summary": "Static secondary status of a page (last saved, data source) in a named complementary region; not an announcement.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PageStatus from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PageStatus"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PageStatus from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PageStatus"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "summary",
+        "name": "Replaceable through labels.name or the pageStatus.name message.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/kit-navigation.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/kit-navigation.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Page.contract.ts",
+        "props": "PageStatusProps",
+        "implementation": "packages/native/src/page/Page.tsx"
+      }
+    },
+    {
+      "name": "PageText",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "PageText"
+      ],
+      "summary": "Body or support text of a page, wrapping anywhere so a long token never scrolls sideways.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PageText from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PageText"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is PageText from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:PageText"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Its text.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/kit-navigation.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/kit-navigation.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Page.contract.ts",
+        "props": "PageTextProps",
+        "implementation": "packages/native/src/page/Page.tsx"
+      }
+    },
+    {
       "name": "Pagination",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -2371,6 +3150,66 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/PartialBanner.contract.ts",
+        "props": "PartialBannerProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
+    },
+    {
+      "name": "PlatformHooks",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "hook",
+      "symbols": [
+        "useBlurOnSoftKeyboardHidden",
+        "useHardwareBack",
+        "useKeyboardInsetScroll",
+        "useTextScale"
+      ],
+      "summary": "Native platform hooks: the system text scale, Android back routed to the kit Back owners after the keyboard, and keyboard insets that keep a focused field above the keyboard.",
+      "platforms": {
+        "web": {
+          "status": "unavailable",
+          "reason": "The browser owns text zoom and keyboard avoidance and has no hardware Back; in-app Back uses requestBack from @moabualruz/rice-ui-core/navigation."
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "unavailable",
+          "reason": "Tauri runs the web bundle."
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not rendered.",
+        "keyboard": [
+          "Android back button: keyboard first, then the foreground Back owner"
+        ],
+        "evidence": [
+          "packages/native/src/kit-navigation.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/kit-navigation.test.tsx",
+        "packages/native/src/forms/ports.test.tsx"
       ]
     },
     {
@@ -2587,7 +3426,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/RedactedValue.contract.ts",
+        "props": "RedactedValueProps",
+        "implementation": "packages/native/src/data/states.tsx"
+      }
     },
     {
       "name": "SearchResults",
@@ -2643,7 +3487,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/data/data.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/SearchResults.contract.ts",
+        "props": "SearchResultsProps",
+        "implementation": "packages/native/src/data/SearchResults.tsx"
+      }
     },
     {
       "name": "SecretField",
@@ -2997,6 +3846,70 @@
       ]
     },
     {
+      "name": "Tabs",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "Tabs"
+      ],
+      "summary": "A controlled tab list that owns its panels: one tab stop, arrow keys that move focus in the reading direction, manual activation, disabled and read-only states.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Tabs from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Tabs"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Tabs from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Tabs"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@rn-primitives/tabs",
+          "version": "1.5.2",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "tablist, tab, tabpanel",
+        "name": "The label prop names the tablist; each tab is named by its label.",
+        "keyboard": [
+          "Touch: tap a tab"
+        ],
+        "evidence": [
+          "packages/native/src/kit-navigation.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/kit-navigation.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Tabs.contract.ts",
+        "props": "TabsProps",
+        "implementation": "packages/native/src/navigation/Tabs.tsx"
+      }
+    },
+    {
       "name": "TaskCard",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -3217,7 +4130,12 @@
       "tests": [
         "packages/native/src/viewers/viewers.test.tsx",
         "packages/core/src/timeline.test.ts"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Timeline.contract.ts",
+        "props": "TimelineProps",
+        "implementation": "packages/native/src/viewers/Timeline.tsx"
+      }
     },
     {
       "name": "Toast",
@@ -3331,57 +4249,6 @@
       "stories": [],
       "tests": [
         "packages/native/src/overlays/overlays.test.tsx"
-      ]
-    },
-    {
-      "name": "useKeyboardInsetScroll",
-      "package": "@moabualruz/rice-ui-native",
-      "kind": "hook",
-      "symbols": [
-        "useKeyboardInsetScroll",
-        "useBlurOnSoftKeyboardHidden"
-      ],
-      "summary": "Keyboard avoidance for a ScrollView of fields: on Android it pads by the keyboard height and lifts the focused field and its message above the keyboard; on iOS it ends editing when the software keyboard collapses to its shortcuts bar.",
-      "platforms": {
-        "web": {
-          "status": "unavailable",
-          "reason": "The browser scrolls a focused input into view and resizes the visual viewport itself; web needs no keyboard inset."
-        },
-        "native": {
-          "status": "available"
-        },
-        "tauri": {
-          "status": "unavailable",
-          "reason": "A desktop webview has no software keyboard covering the page; the web package needs no keyboard inset."
-        }
-      },
-      "base": [
-        {
-          "name": "react-native",
-          "version": "0.86.3",
-          "license": "MIT",
-          "scope": "runtime"
-        },
-        {
-          "name": "@moabualruz/rice-ui-core",
-          "version": "2.0.6",
-          "license": "Apache-2.0",
-          "scope": "runtime"
-        }
-      ],
-      "accessibility": {
-        "role": null,
-        "name": "Not rendered.",
-        "keyboard": [],
-        "evidence": [
-          "packages/native/src/forms/ports.test.tsx",
-          "packages/core/src/focusKeyboard.test.tsx"
-        ],
-        "screenReader": "none"
-      },
-      "stories": [],
-      "tests": [
-        "packages/native/src/forms/ports.test.tsx"
       ]
     },
     {
@@ -3639,7 +4506,6 @@
       "name": "AppShell",
       "symbols": [
         "AppShell",
-        "PageHeading",
         "defaultShellLabels"
       ],
       "summary": "The frame of a product UI: skip link, header, nav, main, detail aside or modal drawer and status line; sets the title, announces and focuses the page heading on navigation, overlay rail below 900 px.",
@@ -3775,14 +4641,15 @@
       "symbols": [
         "Avatar"
       ],
-      "summary": "A round picture of a person or team named by its name, falling back to initials with no picture or when it fails to load.",
+      "summary": "A round picture with fallback to initials or the person glyph.",
       "platforms": {
         "web": {
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "Not built for native yet; the initials logic is initials in @moabualruz/rice-ui-core for a native renderer, and a native screen shows the name as text until then."
+          "status": "fallback",
+          "reason": "Use Avatar from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Avatar"
         },
         "tauri": {
           "status": "available",
@@ -3804,8 +4671,8 @@
         }
       ],
       "accessibility": {
-        "role": "img",
-        "name": "Required: name is the image alt, or the aria-label of the initials form; an empty name renders a decorative, hidden avatar.",
+        "role": "img when labelled",
+        "name": "The label prop or the display name; null label makes it decorative.",
         "keyboard": [],
         "evidence": [
           "packages/web/src/ui/Avatar.test.tsx",
@@ -3819,6 +4686,24 @@
       "tests": [
         "packages/web/src/ui/Avatar.test.tsx"
       ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "An avatar is not interactive."
+        },
+        "loading": {
+          "na": "An avatar has no loading state."
+        },
+        "empty": "NoName",
+        "error": "BrokenPicture",
+        "longText": "LongText",
+        "dense": "Sizes"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Avatar.contract.ts",
+        "props": "AvatarProps",
+        "implementation": "packages/web/src/ui/Avatar.tsx"
+      },
       "origin": {
         "kind": "adapted",
         "contributor": "rice-ai-gateway S00-07",
@@ -3833,19 +4718,6 @@
           "interaction"
         ],
         "note": "The round picture with an initials fallback and three sizes follows the copied console; the code is written for the kit, and the initials come from core."
-      },
-      "storyConventions": {
-        "default": "Default",
-        "disabled": {
-          "na": "An avatar is not interactive, so it has no disabled state."
-        },
-        "loading": {
-          "na": "A picture that has not loaded shows the browser placeholder; a failed one falls back to initials (BrokenPicture)."
-        },
-        "empty": "Empty",
-        "error": "BrokenPicture",
-        "longText": "LongText",
-        "dense": "Dense"
       }
     },
     {
@@ -4913,6 +5785,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/CountText.contract.ts",
+        "props": "CountTextProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -4969,7 +5846,7 @@
         "dataTableFeatures",
         "defaultDataTableLabels"
       ],
-      "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort, arrow-key navigation, single or multiple selection with select-all, row actions, an opt-in search with a matching status, reveal by row id, column resize, visibility and order, sticky header, density, a card layout for phones, and a windowed body for 10,000 rows with aria-rowcount; the view is one serializable ViewState.",
+      "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort, arrow-key navigation, single or multiple selection with select-all, row actions, an opt-in search with a matching status, reveal by row id, column resize, visibility and order, sticky header, density, a card layout for phones, restricted and partial states, a freshness line, row actions with denial reasons, pages and column toggles, and a windowed body for 10,000 rows with aria-rowcount; the view is one serializable ViewState.",
       "platforms": {
         "web": {
           "status": "available"
@@ -5024,6 +5901,7 @@
           "packages/web/src/aria/DataTable.test.tsx",
           "packages/web/src/aria/DataTable.features.test.tsx",
           "packages/web/src/aria/DataTable.collection.test.tsx",
+          "packages/web/src/aria/DataTable.states.test.tsx",
           "packages/web/e2e/data.spec.ts",
           "packages/web/bench/virtual-scroll.mjs",
           "docs/data-display.md",
@@ -5038,7 +5916,8 @@
       "tests": [
         "packages/web/src/aria/DataTable.test.tsx",
         "packages/web/src/aria/DataTable.features.test.tsx",
-        "packages/web/src/aria/DataTable.collection.test.tsx"
+        "packages/web/src/aria/DataTable.collection.test.tsx",
+        "packages/web/src/aria/DataTable.states.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
@@ -5581,6 +6460,11 @@
         "error": "InvalidPatch",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Diff.contract.ts",
+        "props": "DiffProps",
+        "implementation": "packages/web/src/viewers/Diff.tsx"
       }
     },
     {
@@ -5750,6 +6634,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/DownloadAction.contract.ts",
+        "props": "DownloadActionProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -6055,6 +6944,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/EmptyState.contract.ts",
+        "props": "EmptyStateProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -6134,6 +7028,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/ErrorState.contract.ts",
+        "props": "ErrorStateProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -6289,6 +7188,11 @@
         "error": "UnknownSources",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/ExplainTree.contract.ts",
+        "props": "ExplainTreeProps",
+        "implementation": "packages/web/src/graph/ExplainTree.tsx"
       }
     },
     {
@@ -6942,6 +7846,11 @@
         "error": "DanglingEdges",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/GraphOutline.contract.ts",
+        "props": "GraphOutlineProps",
+        "implementation": "packages/web/src/graph/GraphOutline.tsx"
       }
     },
     {
@@ -7157,14 +8066,15 @@
         "Icon",
         "IconSprite"
       ],
-      "summary": "The SVG icon sprite and the Icon that draws one symbol by id; decorative unless wrapped by a named control.",
+      "summary": "One glyph of the typed icon registry (@moabualruz/rice-ui-core/icons) drawn inline, mirrored in right-to-left for logical names, plus the SVG sprite for product symbols; decorative unless wrapped by a named control.",
       "platforms": {
         "web": {
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "Native uses react-native-svg symbols per component (ticket 18)."
+          "status": "fallback",
+          "reason": "Use Icon from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Icon"
         },
         "tauri": {
           "status": "available",
@@ -7177,6 +8087,12 @@
           "version": "0.19.1",
           "license": "MIT",
           "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
         }
       ],
       "accessibility": {
@@ -7184,7 +8100,9 @@
         "name": "Decorative (aria-hidden); the surrounding control carries the name.",
         "keyboard": [],
         "evidence": [
-          "packages/web/src/ui/kit.test.tsx"
+          "packages/web/src/ui/Icon.test.tsx",
+          "packages/web/src/ui/kit.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
         ],
         "screenReader": "none"
       },
@@ -7192,6 +8110,7 @@
         "packages/web/src/ui/Icon.stories.tsx"
       ],
       "tests": [
+        "packages/web/src/ui/Icon.test.tsx",
         "packages/web/src/ui/kit.test.tsx"
       ],
       "storyConventions": {
@@ -7212,6 +8131,11 @@
           "na": "An icon carries no text."
         },
         "dense": "Sizes"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Icon.contract.ts",
+        "props": "IconProps",
+        "implementation": "packages/web/src/ui/Icon.tsx"
       }
     },
     {
@@ -7277,6 +8201,83 @@
         "dense": {
           "na": "The 34 px target is fixed so touch targets stay usable."
         }
+      }
+    },
+    {
+      "name": "Illustration",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "Illustration"
+      ],
+      "summary": "The slot for a product drawing given as path data, drawn as decoration at its own or a given size; the kit ships no drawings.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Illustration from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Illustration"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Decorative (aria-hidden); text beside it carries the meaning.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/Avatar.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/ui/Illustration.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/ui/Avatar.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A drawing is not interactive."
+        },
+        "loading": {
+          "na": "A drawing has no loading state."
+        },
+        "empty": {
+          "na": "The slot always draws the drawing it is given."
+        },
+        "error": {
+          "na": "A drawing has no error state."
+        },
+        "longText": {
+          "na": "A drawing carries no text."
+        },
+        "dense": "Small"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Illustration.contract.ts",
+        "props": "IllustrationProps",
+        "implementation": "packages/web/src/ui/Illustration.tsx"
       }
     },
     {
@@ -7359,6 +8360,11 @@
         "error": "AllUnknown",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/ImpactPreview.contract.ts",
+        "props": "ImpactPreviewProps",
+        "implementation": "packages/web/src/graph/ImpactPreview.tsx"
       }
     },
     {
@@ -7828,6 +8834,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/LoadMore.contract.ts",
+        "props": "LoadMoreProps",
+        "implementation": "packages/web/src/data/Pagination.tsx"
       }
     },
     {
@@ -7921,6 +8932,11 @@
         "error": "ErrorLines",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/LogViewer.contract.ts",
+        "props": "LogViewerProps",
+        "implementation": "packages/web/src/viewers/LogViewer.tsx"
       }
     },
     {
@@ -8374,6 +9390,320 @@
       }
     },
     {
+      "name": "PageHeading",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "PageHeading"
+      ],
+      "summary": "A page, section or group heading with a real level (h1 to h3 on the web, the header role on native); level 1 is the focus target AppShell moves to after a navigation.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use PageHeading from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:PageHeading"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "heading",
+        "name": "Its text.",
+        "keyboard": [
+          "Not focusable by Tab; level 1 takes programmatic focus after a navigation."
+        ],
+        "evidence": [
+          "packages/web/src/page/Page.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/src/shell/shell.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/page/Page.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/page/Page.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Headings",
+        "disabled": {
+          "na": "Page layout roles are not interactive."
+        },
+        "loading": {
+          "na": "The roles have no loading state; a loading page uses Skeleton."
+        },
+        "empty": {
+          "na": "An empty page uses EmptyState."
+        },
+        "error": {
+          "na": "An error page uses ErrorState."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "The roles have one size and follow the text tokens."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Page.contract.ts",
+        "props": "PageHeadingProps",
+        "implementation": "packages/web/src/page/Page.tsx"
+      }
+    },
+    {
+      "name": "PageSection",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "PageSection"
+      ],
+      "summary": "A column of page content; with a label it is a named region, with readable it caps the width at the reading measure.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use PageSection from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:PageSection"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "region when labelled",
+        "name": "The label prop.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/page/Page.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/page/Page.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/page/Page.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Page layout roles are not interactive."
+        },
+        "loading": {
+          "na": "The roles have no loading state; a loading page uses Skeleton."
+        },
+        "empty": {
+          "na": "An empty page uses EmptyState."
+        },
+        "error": {
+          "na": "An error page uses ErrorState."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "The roles have one size and follow the text tokens."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Page.contract.ts",
+        "props": "PageSectionProps",
+        "implementation": "packages/web/src/page/Page.tsx"
+      }
+    },
+    {
+      "name": "PageStatus",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "PageStatus",
+        "defaultPageStatusLabels"
+      ],
+      "summary": "Static secondary status of a page (last saved, data source) in a named complementary region; not an announcement.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use PageStatus from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:PageStatus"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "complementary",
+        "name": "Replaceable through labels.name or the pageStatus.name message.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/page/Page.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/page/Page.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/page/Page.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Page layout roles are not interactive."
+        },
+        "loading": {
+          "na": "The roles have no loading state; a loading page uses Skeleton."
+        },
+        "empty": {
+          "na": "An empty page uses EmptyState."
+        },
+        "error": {
+          "na": "An error page uses ErrorState."
+        },
+        "longText": {
+          "na": "The status is one short line of text."
+        },
+        "dense": {
+          "na": "The roles have one size and follow the text tokens."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Page.contract.ts",
+        "props": "PageStatusProps",
+        "implementation": "packages/web/src/page/Page.tsx"
+      }
+    },
+    {
+      "name": "PageText",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "PageText"
+      ],
+      "summary": "Body or support text of a page, wrapping anywhere so a long token never scrolls sideways.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use PageText from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:PageText"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Its text.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/page/Page.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/page/Page.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/page/Page.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Page layout roles are not interactive."
+        },
+        "loading": {
+          "na": "The roles have no loading state; a loading page uses Skeleton."
+        },
+        "empty": {
+          "na": "An empty page uses EmptyState."
+        },
+        "error": {
+          "na": "An error page uses ErrorState."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "The roles have one size and follow the text tokens."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Page.contract.ts",
+        "props": "PageTextProps",
+        "implementation": "packages/web/src/page/Page.tsx"
+      }
+    },
+    {
       "name": "Pagination",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -8532,6 +9862,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/PartialBanner.contract.ts",
+        "props": "PartialBannerProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -9256,6 +10591,11 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/RedactedValue.contract.ts",
+        "props": "RedactedValueProps",
+        "implementation": "packages/web/src/data/states.tsx"
       }
     },
     {
@@ -9480,6 +10820,11 @@
         "error": "EmptyPartial",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/SearchResults.contract.ts",
+        "props": "SearchResultsProps",
+        "implementation": "packages/web/src/data/SearchResults.tsx"
       }
     },
     {
@@ -10409,14 +11754,15 @@
       "symbols": [
         "Tabs"
       ],
-      "summary": "A named tab list over one panel: arrows move and select, Home and End jump, disabled tabs are skipped, horizontal or vertical.",
+      "summary": "A controlled tab list that owns its panels: one tab stop, arrow keys that move focus in the reading direction, manual activation, disabled and read-only states.",
       "platforms": {
         "web": {
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "Not built for native yet; a native screen uses Seg-style segmented options or separate screens until a native Tabs is added."
+          "status": "fallback",
+          "reason": "Use Tabs from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Tabs"
         },
         "tauri": {
           "status": "available",
@@ -10444,26 +11790,46 @@
         }
       ],
       "accessibility": {
-        "role": "tablist",
-        "name": "Required: label names the tab list; each tab is named by its label and addon text.",
+        "role": "tablist, tab, tabpanel",
+        "name": "The label prop names the tablist; each tab is named by its label.",
         "keyboard": [
-          "Arrow keys move to the next or previous tab (up and down when vertical, mirrored in right-to-left)",
-          "Home and End move to the first and last tab",
-          "Enter or Space selects the focused tab under manual activation",
-          "Tab moves from the selected tab into its panel"
+          "Tab into the list, then Arrow Left and Arrow Right (mirrored in right-to-left), Home and End",
+          "Enter or Space selects the focused tab"
         ],
         "evidence": [
-          "packages/web/src/layout/Tabs.test.tsx",
+          "packages/web/src/navigation/Tabs.test.tsx",
           "packages/web/e2e/catalog-a11y.spec.ts"
         ],
         "screenReader": "none"
       },
       "stories": [
-        "packages/web/src/layout/Tabs.stories.tsx"
+        "packages/web/src/navigation/Tabs.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/layout/Tabs.test.tsx"
+        "packages/web/src/navigation/Tabs.test.tsx"
       ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "Tabs has no loading state; a panel shows its own."
+        },
+        "empty": {
+          "na": "Tabs always has at least one tab."
+        },
+        "error": {
+          "na": "Tabs has no error state; a panel shows its own."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "Tabs has one size."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Tabs.contract.ts",
+        "props": "TabsProps",
+        "implementation": "packages/web/src/navigation/Tabs.tsx"
+      },
       "origin": {
         "kind": "adapted",
         "contributor": "rice-ai-gateway S00-07",
@@ -10477,21 +11843,6 @@
           "visual design"
         ],
         "note": "The underlined tab list follows the copied console; behavior is React Aria Tabs and the code is written for the kit."
-      },
-      "storyConventions": {
-        "default": "Default",
-        "disabled": "Disabled",
-        "loading": {
-          "na": "Tabs have no loading state; a panel shows Skeleton while its content loads."
-        },
-        "empty": {
-          "na": "A tab list always has at least one tab; an empty panel uses EmptyState."
-        },
-        "error": {
-          "na": "Selecting a tab cannot fail; a panel shows ErrorState for its own failure."
-        },
-        "longText": "LongText",
-        "dense": "Dense"
       }
     },
     {
@@ -10962,6 +12313,11 @@
         },
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Timeline.contract.ts",
+        "props": "TimelineProps",
+        "implementation": "packages/web/src/viewers/Timeline.tsx"
       }
     },
     {

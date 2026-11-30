@@ -1,6 +1,10 @@
 {
   "$schema": "../component.schema.json",
   "name": "ImpactPreview",
+  "contract": {
+    "file": "packages/core/src/contracts/ImpactPreview.contract.ts",
+    "props": "ImpactPreviewProps"
+  },
   "implementations": {
     "@moabualruz/rice-ui-native": {
       "kind": "component",
@@ -55,7 +59,8 @@
       "tests": [
         "packages/native/src/graph/graph.test.tsx",
         "packages/core/src/explain.test.ts"
-      ]
+      ],
+      "implementation": "packages/native/src/graph/ImpactPreview.tsx"
     },
     "@moabualruz/rice-ui-web": {
       "kind": "component",
@@ -135,7 +140,8 @@
         "error": "AllUnknown",
         "longText": "LongText",
         "dense": "Dense"
-      }
+      },
+      "implementation": "packages/web/src/graph/ImpactPreview.tsx"
     }
   }
 }

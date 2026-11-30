@@ -1,0 +1,56 @@
+{
+  "name": "PageText",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "PageText"
+  ],
+  "summary": "Body or support text of a page, wrapping anywhere so a long token never scrolls sideways.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageText from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageText"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageText from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageText"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "2.0.6",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Its text.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/kit-navigation.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-navigation.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "PageTextProps",
+    "implementation": "packages/native/src/page/Page.tsx"
+  }
+}

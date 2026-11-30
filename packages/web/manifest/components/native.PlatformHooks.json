@@ -1,23 +1,25 @@
 {
-  "name": "useKeyboardInsetScroll",
+  "name": "PlatformHooks",
   "package": "@moabualruz/rice-ui-native",
   "kind": "hook",
   "symbols": [
+    "useBlurOnSoftKeyboardHidden",
+    "useHardwareBack",
     "useKeyboardInsetScroll",
-    "useBlurOnSoftKeyboardHidden"
+    "useTextScale"
   ],
-  "summary": "Keyboard avoidance for a ScrollView of fields: on Android it pads by the keyboard height and lifts the focused field and its message above the keyboard; on iOS it ends editing when the software keyboard collapses to its shortcuts bar.",
+  "summary": "Native platform hooks: the system text scale, Android back routed to the kit Back owners after the keyboard, and keyboard insets that keep a focused field above the keyboard.",
   "platforms": {
     "web": {
       "status": "unavailable",
-      "reason": "The browser scrolls a focused input into view and resizes the visual viewport itself; web needs no keyboard inset."
+      "reason": "The browser owns text zoom and keyboard avoidance and has no hardware Back; in-app Back uses requestBack from @moabualruz/rice-ui-core/navigation."
     },
     "native": {
       "status": "available"
     },
     "tauri": {
       "status": "unavailable",
-      "reason": "A desktop webview has no software keyboard covering the page; the web package needs no keyboard inset."
+      "reason": "Tauri runs the web bundle."
     }
   },
   "base": [
@@ -37,15 +39,17 @@
   "accessibility": {
     "role": null,
     "name": "Not rendered.",
-    "keyboard": [],
+    "keyboard": [
+      "Android back button: keyboard first, then the foreground Back owner"
+    ],
     "evidence": [
-      "packages/native/src/forms/ports.test.tsx",
-      "packages/core/src/focusKeyboard.test.tsx"
+      "packages/native/src/kit-navigation.test.tsx"
     ],
     "screenReader": "none"
   },
   "stories": [],
   "tests": [
+    "packages/native/src/kit-navigation.test.tsx",
     "packages/native/src/forms/ports.test.tsx"
   ]
 }

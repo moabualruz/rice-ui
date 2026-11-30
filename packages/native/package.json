@@ -43,6 +43,7 @@
   "dependencies": {
     "@moabualruz/rice-ui-core": "2.0.6",
     "@moabualruz/rice-ui-tokens": "2.0.6",
+    "@rn-primitives/tabs": "1.5.2",
     "@tanstack/react-table": "9.2.8"
   },
   "peerDependencies": {
