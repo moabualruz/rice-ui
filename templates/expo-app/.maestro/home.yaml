@@ -12,4 +12,4 @@ appId: ${APP_ID}
     id: change-mode
 - assertVisible: 'Theme: atelier, light'
 - assertVisible:
-    id: sign-in
+    id: login-submit

@@ -1,4 +1,6 @@
 import { createExpoTokenStore, createSession, type Session } from '@moabualruz/rice-ui-core';
+import { type KeycloakIntent, keycloakRequest } from '@moabualruz/rice-ui-core/auth';
+import type { OidcProvider } from '@moabualruz/rice-ui-core/oidc';
 import * as AuthSession from 'expo-auth-session';
 import Constants from 'expo-constants';
 import * as Crypto from 'expo-crypto';
@@ -8,11 +10,15 @@ import { jwtDecode } from 'jwt-decode';
 
 WebBrowser.maybeCompleteAuthSession();
 
+export type { KeycloakIntent };
+
 export const product = Constants.expoConfig?.extra?.product as {
   clientId: string;
   issuer: string;
   serverUrl: string;
   scheme: string;
+  /** Optional HTTPS URL of the product's public login settings (`projectPublicLoginSettings`). */
+  loginSettingsUrl?: string;
 };
 
 function httpsEndpoint(value: string | undefined): string {
@@ -25,6 +31,44 @@ function httpsEndpoint(value: string | undefined): string {
 if (!product?.clientId || !/^[a-z][a-z0-9.-]*$/.test(product.scheme)) throw new Error('product-config');
 httpsEndpoint(product.issuer);
 httpsEndpoint(product.serverUrl);
+if (product.loginSettingsUrl !== undefined) httpsEndpoint(product.loginSettingsUrl);
+
+// The only origins the sign-in screens may call: the issuer (discovery, realm info, Account REST API) and the optional
+// login settings endpoint. The product API has its own client.
+const authOrigins = [...new Set([new URL(product.issuer).origin, ...(product.loginSettingsUrl ? [new URL(product.loginSettingsUrl).origin] : [])])];
+
+/**
+ * authFetch is the bounded transport of the realm settings loader and the Account client: HTTPS to the configured
+ * origins only, no credentials or cookies, 15 seconds at most. React Native's fetch follows redirects itself (it has no
+ * `redirect: 'error'`), so keep the issuer and the settings endpoint free of cross-origin redirects.
+ */
+export const authFetch: typeof fetch = async (input, init) => {
+  const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
+  if (url.protocol !== 'https:' || url.username || url.password || url.hash || !authOrigins.includes(url.origin)) throw new Error('auth-request-origin');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15_000);
+  const outer = init?.signal;
+  const abort = () => controller.abort();
+  if (outer?.aborted) controller.abort();
+  else outer?.addEventListener('abort', abort);
+  try {
+    return await fetch(url.href, { ...init, credentials: 'omit', signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+    outer?.removeEventListener('abort', abort);
+  }
+};
+
+/** accountUrl accepts the realm's account-service URL only on the issuer origin, so the token never leaves it. */
+export function trustedAccountUrl(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password && !url.hash && url.origin === new URL(product.issuer).origin ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export const session: Session = createSession({ store: createExpoTokenStore(SecureStore, `${product.scheme}.session`) });
 let expiryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -39,16 +83,31 @@ export async function signOut(): Promise<void> {
 // Do not restore an opaque access token without product-owned expiry and revocation checks.
 export const sessionReady = signOut();
 
-export async function signIn(): Promise<boolean> {
+// Parameters the request sets itself; an intent may not replace them.
+const PROTOCOL_PARAMETERS = new Set(['client_id', 'redirect_uri', 'response_type', 'scope', 'code_challenge', 'code_challenge_method', 'state', 'nonce', 'client_secret']);
+
+/**
+ * signIn runs one Keycloak intent as an authorization code request with S256 PKCE in the system browser: sign-in,
+ * registration (`prompt=create`), password reset (the forgot-credentials endpoint), a provider (`kc_idp_hint`) or an
+ * application initiated action (`kc_action`). `locale` is sent as `ui_locales`. Resolves false when the person
+ * cancelled. An action keeps the current session until the new one is checked; every other intent starts clean.
+ */
+export async function signIn(intent: KeycloakIntent = { kind: 'sign-in' }, locale?: string): Promise<boolean> {
   if (signingIn) return false;
   signingIn = true;
+  const keepSession = intent.kind === 'action';
   try {
     await sessionReady;
-    await signOut();
+    if (!keepSession) await signOut();
     const discovery = await AuthSession.fetchDiscoveryAsync(product.issuer);
     if (discovery.discoveryDocument?.issuer !== product.issuer) throw new Error('auth-issuer');
-    httpsEndpoint(discovery.authorizationEndpoint);
+    const authorization = new URL(httpsEndpoint(discovery.authorizationEndpoint));
     httpsEndpoint(discovery.tokenEndpoint);
+    const provider = { issuer: product.issuer, authorization_endpoint: authorization.href } as OidcProvider;
+    const { authorizationEndpoint, extraParams } = keycloakRequest(provider, intent, locale ? { locale } : {});
+    if (new URL(httpsEndpoint(authorizationEndpoint)).origin !== authorization.origin) throw new Error('auth-endpoint');
+    if (Object.keys(extraParams).some((key) => PROTOCOL_PARAMETERS.has(key))) throw new Error('auth-endpoint');
+    const requestDiscovery = { ...discovery, authorizationEndpoint };
     const redirectUri = AuthSession.makeRedirectUri({ scheme: product.scheme, path: 'callback' });
     const nonce = Crypto.randomUUID();
     const request = new AuthSession.AuthRequest({
@@ -58,10 +117,10 @@ export async function signIn(): Promise<boolean> {
       scopes: ['openid', 'profile'],
       usePKCE: true,
       codeChallengeMethod: AuthSession.CodeChallengeMethod.S256,
-      extraParams: { nonce },
+      extraParams: { ...extraParams, nonce },
     });
-    await request.makeAuthUrlAsync(discovery);
-    const response = await request.promptAsync(discovery);
+    await request.makeAuthUrlAsync(requestDiscovery);
+    const response = await request.promptAsync(requestDiscovery);
     if (response.type === 'cancel' || response.type === 'dismiss') return false;
     if (response.type !== 'success' || !request.codeVerifier || !response.params.code || response.params.state !== request.state) throw new Error('auth-callback');
     const callback = new URL(response.url);
@@ -100,12 +159,14 @@ export async function signIn(): Promise<boolean> {
       token.expiresIn <= 0
     )
       throw new Error('auth-claims');
+    clearTimeout(expiryTimer);
     await session.authenticate(token.accessToken);
     const lifetime = Math.min(token.expiresIn, claims.exp - now, 86400);
     expiryTimer = setTimeout(() => {
       void session.invalidate('expired').catch(() => undefined);
     }, lifetime * 1000);
-    return true;
+    // Keycloak reports a cancelled application initiated action with kc_action_status; the new session still holds.
+    return response.params.kc_action_status !== 'cancelled';
   } catch {
     await signOut();
     throw new Error('auth-sign-in');
