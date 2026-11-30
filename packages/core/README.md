@@ -33,7 +33,7 @@ product binds its own generated `paths`.
   through the required `getItemId`, 10 retained pages by default and no auth-error retry. Include `origin`, `principal`, `scope`, `resource`, the current
   session and query parameters. Install `QueryClientProvider` once at the product root. `invalidatePagedQueries(client,
   resource)` is the shared invalidation seam after successful create/update/delete mutations, SSE events and polling. Use
-  `clearPagedQueries(client, resource?)` to cancel and remove affected pages after logout, authorization revocation or session replacement.
+  `clearPagedQueries(client, resource?)` to cancel affected pages, reset the ones still mounted and remove the rest after logout, authorization revocation or session replacement.
   While mounted, the hook cancels and removes the previous query when origin, principal, session instance/epoch/revision, scope,
   page size, filter or ordering changes. On route unmount, TanStack Query retains pages for its configured `gcTime`; navigating back
   within that time resumes them, and after expiry the route starts at the first page. A session change uses a distinct query identity.
