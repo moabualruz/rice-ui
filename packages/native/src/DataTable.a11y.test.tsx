@@ -49,7 +49,7 @@ describe('on Android', () => {
   afterEach(() => os.restore());
 
   test('a cell is the focus stop and names its row (the header is row 1) and its column', async () => {
-    await render(<DataTable accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
+    await render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
     const cell = cellOf(screen.getByLabelText('job-3, row 5, column 1') as unknown as Host);
     expect(cell.props.accessible).toBe(true);
     expect(screen.getByLabelText('30, column 2')).toBeTruthy();
@@ -57,21 +57,21 @@ describe('on Android', () => {
   });
 
   test('the words come from the labels prop', async () => {
-    await render(<DataTable accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} labels={{ row: (n) => `Zeile ${n}`, column: (n) => `Spalte ${n}` }} />);
+    await render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} labels={{ row: 'Zeile {n}', column: 'Spalte {n}' }} />);
     expect(screen.getByLabelText('job-1, Zeile 3, Spalte 1')).toBeTruthy();
     expect(screen.getByLabelText('10, Spalte 2')).toBeTruthy();
   });
 });
 
 test('on other platforms the cell stays a plain container around its text', async () => {
-  await render(<DataTable accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
+  await render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
   const cell = cellOf(screen.getByText('job-3') as unknown as Host);
   expect(cell.props.accessibilityLabel).toBeUndefined();
   expect(cell.props.accessible).toBeUndefined();
 });
 
 test('a column header carries the heading flag TalkBack speaks', async () => {
-  await render(<DataTable accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
+  await render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
   expect(screen.getByRole('columnheader', { name: 'Duration' }).props.accessibilityCollectionItem).toEqual({
     rowIndex: 0,
     rowSpan: 1,
@@ -82,14 +82,14 @@ test('a column header carries the heading flag TalkBack speaks', async () => {
 });
 
 test('cellLabel puts the row on the first cell only', () => {
-  const words = { row: (n: number) => `r${n}`, column: (n: number) => `c${n}` };
+  const words = { row: 'r{n}', column: 'c{n}' };
   expect(cellLabel('a', 7, 0, words)).toBe('a, r7, c1');
   expect(cellLabel('b', 7, 2, words)).toBe('b, c3');
 });
 
 test('a sorted header exposes its direction as its accessibility value and a change is announced once', async () => {
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
-  await render(<DataTable accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
+  await render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
   expect(announce).not.toHaveBeenCalled();
   expect(screen.getByRole('columnheader', { name: 'Name' }).props.accessibilityValue?.text).toBeUndefined();
   await fireEvent.press(screen.getByRole('columnheader', { name: 'Name' }));
@@ -106,11 +106,11 @@ test('the spoken words come from the labels prop', async () => {
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
   await render(
     <DataTable
-      accessibilityLabel="Runs"
+      aria-label="Runs"
       data={rows}
       columns={columns}
       getRowId={(r) => r.id}
-      labels={{ ascending: 'aufsteigend', sortHint: 'Sortiert nach dieser Spalte', announceSorted: (c, d) => `${c}: ${d}` }}
+      labels={{ ascending: 'aufsteigend', sortHint: 'Sortiert nach dieser Spalte', announceSorted: '{column}: {direction}' }}
     />,
   );
   expect(screen.getByRole('columnheader', { name: 'Name' }).props.accessibilityHint).toBe('Sortiert nach dieser Spalte');
@@ -120,7 +120,7 @@ test('the spoken words come from the labels prop', async () => {
 });
 
 test('rows outside the viewable range, with one row of margin, are hidden from assistive technology', async () => {
-  await render(<DataTable accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
+  await render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
   // Before the list reports a range nothing is hidden.
   expect(view('job-0').props.accessibilityElementsHidden).toBe(false);
   await act(async () => reported.onViewableItemsChanged?.({ viewableItems: [{ index: 4 }, { index: 5 }, { index: 6 }] }));
