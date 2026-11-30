@@ -60,7 +60,7 @@ Nine names drifted between the packages. Each now has one name; where both names
 
 | Native before | Web | One name | Note |
 | --- | --- | --- | --- |
-| `Button` (pointed at `ActionButton`) | `Button`, `ActionButton` | `Button` | Native `Button` now pairs with web `Button`. `ActionButton` (the React Aria button) is still a second web button; folding it into `Button` changes the most used web props (`onClick` to `onPress`) and is tracked as follow-up work. |
+| `Button` (pointed at `ActionButton`) | `Button`, `ActionButton` | `Button` | Native `Button` pairs with web `Button` on one contract (`packages/core/src/contracts/Button.contract.ts`). `ActionButton` folded into `Button` and stays as a deprecated alias (see below). |
 | `Sheet` | `Drawer` | `Drawer` | |
 | `DataList` | `DataTable` | `DataTable` | `listColumnHelper` became `columnHelper`. |
 | `Hint` | `Tooltip` | `Tooltip` | |
@@ -73,9 +73,24 @@ Nine names drifted between the packages. Each now has one name; where both names
 The web-only fallbacks that pointed at another native name (`ComboBox`, `Empty`, `Failed`, `Popover`, `SearchField`,
 `TextArea`) are now `unavailable` on native, with the native alternative named in the reason.
 
-Status of the nine: seven were renamed, `NavigationOptions` was reclassified as native-only, and the `Button` pair was
-only repointed. Web still exports both `Button` and `ActionButton` for one capability, which breaks rule 1 until the
-fold lands; that needs an owner decision because products import both and the props differ.
+Status of the nine: seven were renamed, `NavigationOptions` was reclassified as native-only, and the `Button` pair is one
+component on one contract.
+
+### The Button fold
+
+Coordinator decision of 2026-11-28. Web `Button` and `ActionButton` are one `Button`:
+
+- Web: a plain HTML button on static StyleX classes, so it stays in the strict-CSP subset (docs/CSP.md). It takes the
+  React Aria style props (`onPress`, `isDisabled`, `isPending`, `small`, `variant`, `aria-*`) and still accepts
+  `onClick`, `disabled`, `type` and `title`.
+- Overlays (`Dialog`, `Drawer`, `ConfirmDialog`, `Popover`, `Menu`, `Tooltip`) render a `Button` trigger as an internal,
+  unexported React Aria button with the same look and props, and wrap a host element trigger in React Aria `Pressable`
+  (or `Focusable` for a `Tooltip`), so open state, focus return and ARIA keep working.
+- Native: the same `ButtonProps`, with the props products pass today (`disabled` as an alias of `isDisabled`,
+  `onLongPress`, `accessibilityLabel`, `accessibilityHint`, `accessibilityState`, `testID`, `ref`). A prop only one
+  platform can honour is documented in the contract and ignored by the other renderer.
+- `ActionButton` and `ActionButtonProps` are deprecated aliases of `Button` and `ButtonProps`, kept because products
+  import them; they go in the next major version.
 
 Migration for a product: rename the native imports per the table; props and behavior are unchanged. Historical evidence
 records under `docs/prototype-evidence/` keep the names they were recorded with. Removing six native exports is a
@@ -88,3 +103,7 @@ Migration notes per affected product (checked on 2026-11-28 against the main che
 | Rice Observe mobile, Rice Catalog mobile, Rice Index mobile, Rice Edit mobile | native `PagedList` | None required: the alias stays; move to `VirtualList` when convenient. |
 | Competitive carriers CB-02 (review), CB-05 (index), CB-11 and CB-13 (observe, review), CB-14, CB-16, CB-18, CB-26, CB-27 | native `DataList` as the carrier | The carrier is now native `DataTable` (same component, renamed atomically in `packages/web/manifest/competitive.json`). A product that imports `DataList` or `listColumnHelper` renames them to `DataTable` and `columnHelper`; no product main checkout imports them today. |
 | Any product | native `ActionMenu`, `Hint`, `Sheet`, `SearchScreen`, `ScreenContainer` | Rename to `Menu`, `Tooltip`, `Drawer`, `CommandPalette`, `AppShell`; no product main checkout imports them today. |
+| Rice Catalog web (36 files), Rice Review web (41), Rice Edit web (19), Rice Observe web (1) | web `Button` with `onClick`, `disabled`, `type`, `variant`, `small`, `aria-label`, `autoFocus`; `ActionButton` with `onPress`, `isDisabled` | None required: every prop in use is in the contract. Prefer `onPress` and `isDisabled`, and `Button` over `ActionButton`, when touching a call site. |
+| Rice Index web (13 files) | web `Button` with `onClick`, `disabled`, `type`, `variant`, `small`, `aria-label`, and one `className` (`BuildsPanel.tsx`, `generation-select`) | Move the `generation-select` styling to a wrapper or a product class on the parent: the contract has no `className` (the StyleX classes are the look). Everything else is unchanged. |
+| Rice Catalog, Rice Observe, Rice Index, Rice Edit and Rice Review mobile | native `Button` with `onPress`, `disabled`, `variant`, `testID`, `accessibilityLabel`, `accessibilityState` | None required. `disabled` stays an alias of `isDisabled`; `accessibilityState.busy` also blocks presses now, like `isPending`. A handler typed with a press event parameter must drop the parameter: the contract handler takes none. |
+| Any web product using `xstyle` or other HTML attributes on `Button` | none found in the main checkouts | `xstyle` and arbitrary HTML attributes are gone: one contract on both platforms. |
