@@ -497,6 +497,23 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
         <DataTable aria-label="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} isLoading />
       </View>
     ),
+    restricted: () => (
+      <View style={{ height: 160 }}>
+        <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} restricted />
+      </View>
+    ),
+    rowActions: () => (
+      <View style={{ height: 420 }}>
+        <DataTable
+          aria-label="Pipeline runs"
+          data={rows}
+          columns={columns}
+          getRowId={(r) => r.id}
+          layout="cards"
+          rowActions={(r) => [{ id: 'retry', label: 'Retry', onPress: () => undefined, deniedReason: r.id === 'a' ? 'Only failed runs retry' : undefined }]}
+        />
+      </View>
+    ),
     cards: () => (
       <View style={{ height: 420 }}>
         <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} layout="cards" selectionMode="multiple" getRowLabel={(r) => r.name} />

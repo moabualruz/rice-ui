@@ -103,3 +103,21 @@ export const ArabicRtl: Story = {
     ),
   ],
 };
+export const Restricted: Story = { args: { restricted: true } };
+export const PartialCoverage: Story = { args: { coverage: { answered: 2, total: 3, missing: ['eu-west'], reason: 'The region did not answer in time' } } };
+// A fixed clock keeps the story stable in the catalog: observed ten minutes before now against a five minute budget.
+export const Freshness: Story = { args: { freshness: { observedAt: Date.UTC(2026, 10, 1, 12, 0), now: Date.UTC(2026, 10, 1, 12, 10), budgetMs: 5 * 60_000 } } };
+export const RowActions: Story = {
+  args: {
+    rowActions: (row: Run) => [
+      { id: 'retry', label: 'Retry', onPress: () => {} },
+      { id: 'delete', label: 'Delete', onPress: () => {}, deniedReason: row.status === 'danger' ? undefined : 'Only failed runs can be deleted' },
+    ],
+  },
+};
+function PagedTable() {
+  const [index, setIndex] = useState(0);
+  return <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r: Run) => r.id} page={{ index, size: 2 }} onPageChange={setIndex} />;
+}
+export const Paged: Story = { render: () => <PagedTable /> };
+export const ColumnToggles: Story = { render: () => <Controlled columnToggles /> };

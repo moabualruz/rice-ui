@@ -125,5 +125,5 @@ only, as an optional peer dependency. The web names won where the two packages d
 
 Web callers keep their props; `initialSorting` is typed as `SortEntry[]` (the same `{ id, desc }` shape). New on both
 platforms: `selectionMode="single"`, `onRowAction`, `reveal`, `layout` (`table`, `cards`, `auto`), `processing` and the opt-in
-search over `view.search` (a column sets `enableGlobalFilter: true`). No product main checkout imports the native
+search over `view.search` (a column sets `enableGlobalFilter: true`). Then `restricted`, `coverage` (a PartialBanner), `freshness` (a FreshnessBadge line), `rowActions` with `deniedReason`, `page` with `onPageChange` and `totalRows`, and `columnToggles` (a column opts out with `enableHiding: false`); on Android the revealed row stays above the soft keyboard. No product main checkout imports the native
 `DataTable` today.
