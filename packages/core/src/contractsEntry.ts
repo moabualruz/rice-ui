@@ -1,5 +1,6 @@
 // Shared component contracts (docs/STANDARD.md): one props type and its English copy defaults per component,
 // taken by both the web and the native renderer. Headless: no platform import and no JSX.
+
 export type { ChartSeriesInput } from './charts.js';
 export type { AccessibleName } from './contracts/accessibleName.js';
 export { accessibleName } from './contracts/accessibleName.js';
