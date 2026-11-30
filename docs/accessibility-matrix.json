@@ -873,6 +873,151 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-native:Banner",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is Banner from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-native:BarChart",
       "kind": "component",
       "cells": {
@@ -2308,6 +2453,151 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-native:DeviceFeedback",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is DeviceFeedback from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-native:Dialog",
       "kind": "component",
       "cells": {
@@ -3042,6 +3332,151 @@
           "records": [],
           "qualification": "source-inspected-only",
           "reason": "The web and Tauri equivalent is Drawer from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-native:EditHistoryControls",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web."
         }
       }
     },
@@ -4553,6 +4988,151 @@
           "records": [],
           "qualification": "source-inspected-only",
           "reason": "The web and Tauri equivalent is ImpactPreview from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-native:InlineStatus",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is InlineStatus from @moabualruz/rice-ui-web."
         }
       }
     },
@@ -6164,6 +6744,151 @@
           "records": [],
           "qualification": "source-inspected-only",
           "reason": "The web and Tauri equivalent is PartialBanner from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-native:ProgressIndicator",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is ProgressIndicator from @moabualruz/rice-ui-web."
         }
       }
     },
@@ -7865,6 +8590,151 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-native:TaskCard",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web."
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web."
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web."
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/native/src/status/kit-status.test.tsx",
+            "apps/native-playground/.maestro/catalog.yaml"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-native:TextField",
       "kind": "component",
       "cells": {
@@ -8463,6 +9333,64 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-native:vibrationHaptics",
+      "kind": "utility",
+      "cells": {
+        "WEB-chromium": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "WEB-firefox": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "WEB-webkit": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "MOB-ios-sim": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "MOB-ipados-sim": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "MOB-android-emu": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "DSK-macos-arm64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "DSK-macos-amd64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "DSK-linux-amd64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "DSK-linux-arm64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "DSK-windows-amd64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        },
+        "DSK-windows-arm64": {
+          "status": "not-applicable",
+          "reason": "No standalone accessible control: utility. Package tests cover this exported surface."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-native:VirtualList",
       "kind": "component",
       "cells": {
@@ -8878,6 +9806,142 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-web:AnimateInView",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/AnimateInView.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/modes-all-stories.spec.ts",
+            "packages/web/e2e/animate-in-view.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/AnimateInView.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/modes-all-stories.spec.ts",
+            "packages/web/e2e/animate-in-view.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/AnimateInView.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/modes-all-stories.spec.ts",
+            "packages/web/e2e/animate-in-view.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows the content without an entrance animation."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows the content without an entrance animation."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows the content without an entrance animation."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows the content without an entrance animation."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/AnimateInView.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/modes-all-stories.spec.ts",
+            "packages/web/e2e/animate-in-view.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/AnimateInView.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/modes-all-stories.spec.ts",
+            "packages/web/e2e/animate-in-view.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/AnimateInView.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/modes-all-stories.spec.ts",
+            "packages/web/e2e/animate-in-view.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/AnimateInView.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/modes-all-stories.spec.ts",
+            "packages/web/e2e/animate-in-view.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/AnimateInView.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/modes-all-stories.spec.ts",
+            "packages/web/e2e/animate-in-view.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/AnimateInView.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/modes-all-stories.spec.ts",
+            "packages/web/e2e/animate-in-view.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-web:AppShell",
       "kind": "component",
       "cells": {
@@ -9222,6 +10286,124 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-web:Avatar",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/Avatar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/Avatar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/Avatar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; the initials logic is initials in @moabualruz/rice-ui-core for a native renderer, and a native screen shows the name as text until then."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; the initials logic is initials in @moabualruz/rice-ui-core for a native renderer, and a native screen shows the name as text until then."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; the initials logic is initials in @moabualruz/rice-ui-core for a native renderer, and a native screen shows the name as text until then."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; the initials logic is initials in @moabualruz/rice-ui-core for a native renderer, and a native screen shows the name as text until then."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/Avatar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/Avatar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/Avatar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/Avatar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/Avatar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/Avatar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-web:Badge",
       "kind": "component",
       "cells": {
@@ -9347,6 +10529,165 @@
           "availability": "available",
           "sourceReferences": [
             "packages/web/src/ui/kit.test.tsx"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-web:Banner",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use Banner from @moabualruz/rice-ui-native."
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use Banner from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use Banner from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use Banner from @moabualruz/rice-ui-native."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/Banner.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
           ],
           "records": [],
           "qualification": "source-inspected-only",
@@ -9686,6 +11027,124 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-web:Card",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Card.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Card.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Card.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen groups content in a View on the native tokens until a native Card is added."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen groups content in a View on the native tokens until a native Card is added."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen groups content in a View on the native tokens until a native Card is added."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen groups content in a View on the native tokens until a native Card is added."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Card.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Card.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Card.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Card.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Card.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Card.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-web:ChartHelpers",
       "kind": "utility",
       "cells": {
@@ -9894,6 +11353,124 @@
           "sourceReferences": [
             "packages/web/src/forms/Checkbox.test.tsx",
             "packages/web/e2e/forms.spec.ts",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-web:CodeEditor",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/CodeEditor.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/CodeEditor.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/CodeEditor.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; the JSON check and format logic is checkJson and formatJson in @moabualruz/rice-ui-core for a native renderer, and a native screen uses TextField until then."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; the JSON check and format logic is checkJson and formatJson in @moabualruz/rice-ui-core for a native renderer, and a native screen uses TextField until then."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; the JSON check and format logic is checkJson and formatJson in @moabualruz/rice-ui-core for a native renderer, and a native screen uses TextField until then."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; the JSON check and format logic is checkJson and formatJson in @moabualruz/rice-ui-core for a native renderer, and a native screen uses TextField until then."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/CodeEditor.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/CodeEditor.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/CodeEditor.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/CodeEditor.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/CodeEditor.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/CodeEditor.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts"
           ],
           "records": [],
@@ -10546,6 +12123,124 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-web:CopyButton",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/CopyButton.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/CopyButton.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/CopyButton.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; copyText in @moabualruz/rice-ui-core takes any clipboard writer, so a native renderer passes the platform clipboard."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; copyText in @moabualruz/rice-ui-core takes any clipboard writer, so a native renderer passes the platform clipboard."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; copyText in @moabualruz/rice-ui-core takes any clipboard writer, so a native renderer passes the platform clipboard."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; copyText in @moabualruz/rice-ui-core takes any clipboard writer, so a native renderer passes the platform clipboard."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/CopyButton.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/CopyButton.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/CopyButton.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/CopyButton.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/CopyButton.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/CopyButton.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-web:CountText",
       "kind": "component",
       "cells": {
@@ -10983,6 +12678,283 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-web:DatePicker",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/DatePicker.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/DatePicker.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/DatePicker.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses the platform date picker until a native DatePicker is added."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses the platform date picker until a native DatePicker is added."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses the platform date picker until a native DatePicker is added."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses the platform date picker until a native DatePicker is added."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/DatePicker.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/DatePicker.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/DatePicker.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/DatePicker.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/DatePicker.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/DatePicker.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-web:DeviceFeedback",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use DeviceFeedback from @moabualruz/rice-ui-native."
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use DeviceFeedback from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use DeviceFeedback from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use DeviceFeedback from @moabualruz/rice-ui-native."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/DeviceFeedback.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-web:Dialog",
       "kind": "component",
       "cells": {
@@ -11336,6 +13308,124 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-web:Disclosure",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Disclosure.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Disclosure.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Disclosure.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows the content directly or behind a Drawer until a native Disclosure is added."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows the content directly or behind a Drawer until a native Disclosure is added."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows the content directly or behind a Drawer until a native Disclosure is added."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows the content directly or behind a Drawer until a native Disclosure is added."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Disclosure.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Disclosure.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Disclosure.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Disclosure.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Disclosure.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Disclosure.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-web:DownloadAction",
       "kind": "component",
       "cells": {
@@ -11657,6 +13747,165 @@
           "sourceReferences": [
             "packages/web/src/overlays/Drawer.test.tsx",
             "packages/web/e2e/overlays.spec.ts",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-web:EditHistoryControls",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use EditHistoryControls from @moabualruz/rice-ui-native."
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use EditHistoryControls from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use EditHistoryControls from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use EditHistoryControls from @moabualruz/rice-ui-native."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/EditHistoryControls.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts",
             "packages/web/e2e/forced-colors.spec.ts"
           ],
@@ -14458,6 +16707,165 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-web:InlineStatus",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use InlineStatus from @moabualruz/rice-ui-native."
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use InlineStatus from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use InlineStatus from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use InlineStatus from @moabualruz/rice-ui-native."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/InlineStatus.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-web:IntegrationTile",
       "kind": "component",
       "cells": {
@@ -15510,6 +17918,124 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-web:Markdown",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/viewers/Markdown.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/viewers/Markdown.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/viewers/Markdown.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows plain text, and the URL rule is core safeUrl."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows plain text, and the URL rule is core safeUrl."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows plain text, and the URL rule is core safeUrl."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen shows plain text, and the URL rule is core safeUrl."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/viewers/Markdown.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/viewers/Markdown.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/viewers/Markdown.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/viewers/Markdown.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/viewers/Markdown.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/viewers/Markdown.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-web:Menu",
       "kind": "component",
       "cells": {
@@ -16427,6 +18953,242 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-web:PasswordField",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses TextField from @moabualruz/rice-ui-native with secureTextEntry."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses TextField from @moabualruz/rice-ui-native with secureTextEntry."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses TextField from @moabualruz/rice-ui-native with secureTextEntry."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses TextField from @moabualruz/rice-ui-native with secureTextEntry."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-web:PasswordStrength",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordStrength.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordStrength.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordStrength.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; passwordStrength in @moabualruz/rice-ui-core holds the scoring, so a native renderer only draws it."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; passwordStrength in @moabualruz/rice-ui-core holds the scoring, so a native renderer only draws it."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; passwordStrength in @moabualruz/rice-ui-core holds the scoring, so a native renderer only draws it."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; passwordStrength in @moabualruz/rice-ui-core holds the scoring, so a native renderer only draws it."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordStrength.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordStrength.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordStrength.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordStrength.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordStrength.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/PasswordStrength.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-web:Popover",
       "kind": "component",
       "cells": {
@@ -16553,6 +19315,283 @@
           "sourceReferences": [
             "packages/web/src/overlays/Popover.test.tsx",
             "packages/web/e2e/overlays.spec.ts",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-web:ProgressBar",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/ProgressBar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/ProgressBar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/ProgressBar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses ActivityIndicator from React Native until a native ProgressBar is added."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses ActivityIndicator from React Native until a native ProgressBar is added."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses ActivityIndicator from React Native until a native ProgressBar is added."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses ActivityIndicator from React Native until a native ProgressBar is added."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/ProgressBar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/ProgressBar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/ProgressBar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/ProgressBar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/ProgressBar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/ui/ProgressBar.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-web:ProgressIndicator",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use ProgressIndicator from @moabualruz/rice-ui-native."
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use ProgressIndicator from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use ProgressIndicator from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use ProgressIndicator from @moabualruz/rice-ui-native."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/ProgressIndicator.test.tsx",
             "packages/web/e2e/catalog-a11y.spec.ts",
             "packages/web/e2e/forced-colors.spec.ts"
           ],
@@ -18034,6 +21073,124 @@
       }
     },
     {
+      "id": "@moabualruz/rice-ui-web:Separator",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Separator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Separator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Separator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses a View with a hairline border until a native Separator is added."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses a View with a hairline border until a native Separator is added."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses a View with a hairline border until a native Separator is added."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses a View with a hairline border until a native Separator is added."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Separator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Separator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Separator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Separator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Separator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Separator.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
       "id": "@moabualruz/rice-ui-web:Skeleton",
       "kind": "component",
       "cells": {
@@ -19242,6 +22399,401 @@
             "packages/web/src/forms/Switch.test.tsx",
             "packages/web/e2e/forms.spec.ts",
             "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-web:Tabs",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Tabs.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Tabs.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Tabs.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses Seg-style segmented options or separate screens until a native Tabs is added."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses Seg-style segmented options or separate screens until a native Tabs is added."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses Seg-style segmented options or separate screens until a native Tabs is added."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; a native screen uses Seg-style segmented options or separate screens until a native Tabs is added."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Tabs.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Tabs.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Tabs.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Tabs.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Tabs.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/layout/Tabs.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-web:TagField",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/TagField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/TagField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/TagField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; addTags in @moabualruz/rice-ui-core holds the splitting and the refusals, so a native renderer only draws the tags."
+        },
+        "MOB-ipados-sim": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; addTags in @moabualruz/rice-ui-core holds the splitting and the refusals, so a native renderer only draws the tags."
+        },
+        "MOB-android-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; addTags in @moabualruz/rice-ui-core holds the splitting and the refusals, so a native renderer only draws the tags."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "unsupported",
+          "reason": "Not built for native yet; addTags in @moabualruz/rice-ui-core holds the splitting and the refusals, so a native renderer only draws the tags."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/TagField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/TagField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/TagField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/TagField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/TagField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/forms/TagField.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      }
+    },
+    {
+      "id": "@moabualruz/rice-ui-web:TaskCard",
+      "kind": "component",
+      "cells": {
+        "WEB-chromium": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-firefox": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "WEB-webkit": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only"
+        },
+        "MOB-ios-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use TaskCard from @moabualruz/rice-ui-native."
+        },
+        "MOB-ipados-sim": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use TaskCard from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use TaskCard from @moabualruz/rice-ui-native."
+        },
+        "MOB-android-amd64-emu": {
+          "status": "evidence",
+          "availability": "fallback",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "Use TaskCard from @moabualruz/rice-ui-native."
+        },
+        "DSK-macos-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-macos-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-linux-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-amd64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
+          ],
+          "records": [],
+          "qualification": "source-inspected-only",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        },
+        "DSK-windows-arm64": {
+          "status": "evidence",
+          "availability": "available",
+          "sourceReferences": [
+            "packages/web/src/status/TaskCard.test.tsx",
+            "packages/web/e2e/catalog-a11y.spec.ts",
+            "packages/web/e2e/forced-colors.spec.ts"
           ],
           "records": [],
           "qualification": "source-inspected-only",

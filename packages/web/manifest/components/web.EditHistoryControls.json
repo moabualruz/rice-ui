@@ -1,0 +1,85 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "EditHistoryControls",
+  "symbols": [
+    "EditHistoryControls",
+    "defaultEditHistoryControlsLabels"
+  ],
+  "summary": "Undo and Redo buttons over a semantic edit history (useEditHistory in @moabualruz/rice-ui-core); each names the step it reverts or reapplies and is disabled when there is none.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use EditHistoryControls from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:EditHistoryControls"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "toolbar of two buttons",
+    "name": "The toolbar name is replaceable through labels.name.",
+    "keyboard": [
+      "Tab into the toolbar",
+      "Left and Right arrows between the buttons (mirrored in right to left)",
+      "Enter or Space on a button"
+    ],
+    "evidence": [
+      "packages/web/src/status/EditHistoryControls.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/status/EditHistoryControls.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/status/EditHistoryControls.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "NothingToUndo",
+    "loading": {
+      "na": "Undo and redo are local and instant."
+    },
+    "empty": "NothingToUndo",
+    "error": {
+      "na": "An edit history has no failure state."
+    },
+    "longText": "LongText",
+    "dense": {
+      "na": "Two buttons of one size."
+    }
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/EditHistoryControls.contract.ts",
+    "props": "EditHistoryControlsProps",
+    "implementation": "packages/web/src/status/EditHistoryControls.tsx"
+  }
+}

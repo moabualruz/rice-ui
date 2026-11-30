@@ -1,8 +1,14 @@
 export { Attribution, type AttributionProps } from './Attribution.tsx';
 export { Badge, type BadgeProps } from './Badge.tsx';
+export { Banner, type BannerConflictItem, type BannerConflictResolution, type BannerError, type BannerLabels, type BannerProps, defaultBannerLabels } from './Banner.tsx';
+export { DeviceFeedback, type DeviceFeedbackLabels, type DeviceFeedbackProps, defaultDeviceFeedbackLabels, vibrationHaptics } from './DeviceFeedback.tsx';
+export { defaultEditHistoryControlsLabels, EditHistoryControls, type EditHistoryControlsLabels, type EditHistoryControlsProps } from './EditHistoryControls.tsx';
 export { EvidencePanel, type EvidencePanelProps } from './EvidencePanel.tsx';
 export { FreshnessBadge, type FreshnessBadgeProps } from './FreshnessBadge.tsx';
+export { InlineStatus, type InlineStatusProps } from './InlineStatus.tsx';
 export { IntegrationTile, type IntegrationTileProps } from './IntegrationTile.tsx';
 export { MetricTile, type MetricTileProps } from './MetricTile.tsx';
+export { ProgressIndicator, type ProgressIndicatorProps, type ProgressIndicatorSize } from './ProgressIndicator.tsx';
 export { RatioBar, type RatioBarProps } from './RatioBar.tsx';
 export { StatusMatrix, type StatusMatrixProps } from './StatusMatrix.tsx';
+export { defaultTaskCardLabels, type TaskAction, type TaskActionPermission, TaskCard, type TaskCardLabels, type TaskCardProps } from './TaskCard.tsx';

@@ -22,6 +22,7 @@ Packages (npm workspaces, scope `@moabualruz`):
   diff, log and timeline models behind `Diff`, `LogViewer` and `Timeline` (`docs/viewers.md`) and `/graph` the graph, explain and impact models (`docs/graph.md`). It carries no product API types; each product
   binds its own generated paths. See `packages/core/README.md`.
 - `packages/native` (`@moabualruz/rice-ui-native`): React Native Button, Dialog, FlashList data list and SVG line chart on the native token object; source-consumed by Metro; jest-expo tests.
+- `packages/editors` (`@moabualruz/rice-ui-editors`): headless workflow and decision authoring editors over the rice-flow canonical model; `@moabualruz/rice-flow-model` is its exact peer, installed in this workspace from the verified tarball under `vendor/rice-flow/` (see its README). Headless like core (`check:boundaries`).
 - `apps/native-playground`: Expo SDK 57 / React Native 0.86 app (no EAS). `apps/desktop`: Tauri 2 shell around the Storybook catalog build.
 - Proof tooling: `packages/core/test/serve-live-stub.ts` (stub API server as a process), `apps/desktop/probe` plus `scripts/desktop-probe.sh` (CORS, cookie and SSE probe from inside the Tauri webview; run `npm run probe -w @moabualruz/rice-ui-desktop` after the catalog build and before `npm run bundle`, because Tauri embeds the catalog output in the binary), `apps/native-playground/a11y/` (TalkBack and VoiceOver harness). The playground screen is chosen at bundle time by `EXPO_PUBLIC_RICE_SCREEN` (`live` for the SSE proof, `catalog` for the owned native catalog and its Maestro flow, see `docs/native-catalog.md`, `viewers` for the catalog over Diff, LogViewer and Timeline and `.maestro/viewers.yaml`, see `docs/viewers.md`, `graph` for the catalog over ExplainTree, GraphOutline and ImpactPreview and `.maestro/graph.yaml`, see `docs/graph.md`; any other value for the components); Metro and Gradle cache the inlined value, so clear `/var/folders/.../T/metro-cache` and `android/app/build/generated/assets` when switching. `.github/workflows/windows-eval.yml` runs the Windows evaluation VM job; WebView2 ignores its DevTools argument for an elevated host, so the job starts the shell through a limited scheduled task.
 - `docs/prototype-results.md`: per-target results of the cross-platform prototype (ticket 05); `docs/prototype-evidence/` holds its screenshots.
@@ -71,7 +72,8 @@ Every exported component has one package-neutral metadata file `manifest/compone
 `packages/web/manifest/components/` are still read while the component lanes move them, but one component may not be
 split across both). Each package entry holds its exported symbols, per-platform availability `available | fallback | unavailable` with a reason, base
 library with version and license, role, accessible name, keyboard behavior, stories, tests and evidence
-paths). `npm run gen:manifest` builds `packages/web/src/manifest/components.json` (shipped in the web
+paths, and for a component contributed by a product its `origin`: written here, or adapted from which repository,
+revision, paths and stated license; see `docs/ORIGIN.md`). `npm run gen:manifest` builds `packages/web/src/manifest/components.json` (shipped in the web
 tarball, rendered by the catalog page "Docs/Platform availability"). `npm run check:manifest` (CI, `ci`
 job) fails when an exported value symbol of the web or native index has no entry, a referenced file is
 missing, a base library's installed version or license differs from the entry or falls outside the

@@ -43,7 +43,7 @@ It also builds first, so a fresh clone does not require pre-existing `dist` outp
 
 ## Portable npm locks and registry selection
 
-The shared `.npmrc` sets `replace-registry-host=always`, not a fixed registry or private scope.
+The shared `.npmrc` sets `replace-registry-host=npmjs` so public lock URLs use the selected registry and vendored tarballs stay local.
 Select the reachable registry in the operator or runner environment:
 
 ```sh
@@ -72,7 +72,7 @@ an unreachable or missing package. See [adoption](docs/ADOPTION.md) for private/
 
 ## Linux browser gate
 
-The `engines` job in `.github/workflows/ci.yml` runs Firefox and WebKit keyboard specs and axe over
+The `engines` job in `.github/workflows/ci.yml` (pushes to main only; pull requests run the Chromium shards) runs Firefox and WebKit keyboard specs and axe over
 12 original stories on a self-hosted Linux runner, inside the official Playwright Noble image:
 
 ```yaml
