@@ -1,19 +1,29 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { type ChildProcess, execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { basename, dirname } from 'node:path';
 import { createServer } from 'node:net';
 
 // A disposable Keycloak for the real-Keycloak proof (docs/auth.md). One container per run, named
 // riceui-kc-<random>, bound to 127.0.0.1 on a free port, with the theme jar mounted read only. It never touches another
 // container. Fails closed: no container runtime or no jar is an error, not a skip.
+//
+// RICE_KEYCLOAK_SSH=<host> runs the container on that host instead (docker through ssh, the jar copied in, and an ssh
+// tunnel from the same loopback port here), so the issuer stays http://127.0.0.1:<port> for the loopback-only checks.
 
 export const KEYCLOAK_IMAGE = process.env.RICE_KEYCLOAK_IMAGE ?? 'quay.io/keycloak/keycloak:26.8.2';
 const CONTEXT = process.env.RICE_KEYCLOAK_DOCKER_CONTEXT ?? 'desktop-linux';
 // The bootstrap admin exists only inside this throwaway container, reachable on loopback for the length of the run.
 export const ADMIN = { username: 'admin', password: `proof-${randomBytes(9).toString('base64url')}` };
 
-const docker = (args: string[], options: { capture?: boolean } = {}) => {
-  const result = spawnSync('docker', ['--context', CONTEXT, ...args], { encoding: 'utf8', stdio: options.capture ? 'pipe' : ['ignore', 'pipe', 'pipe'] });
+const REMOTE = process.env.RICE_KEYCLOAK_SSH;
+let tunnel: ChildProcess | undefined;
+
+const dockerCommand = (args: string[]): [string, string[]] => (REMOTE ? ['ssh', [REMOTE, 'docker', '--context', CONTEXT, ...args]] : ['docker', ['--context', CONTEXT, ...args]]);
+
+const docker = (args: string[], options: { capture?: boolean; input?: Buffer } = {}) => {
+  const [command, argv] = dockerCommand(args);
+  const result = spawnSync(command, argv, { encoding: 'utf8', input: options.input, stdio: [options.input ? 'pipe' : 'ignore', 'pipe', 'pipe'] });
   if (result.error) throw new Error(`keycloak-proof: docker unavailable (${(result.error as NodeJS.ErrnoException).code ?? 'spawn'})`);
   if (result.status !== 0) throw new Error(`keycloak-proof: docker ${args[0]} failed with status ${result.status}`);
   return result.stdout.trim();
@@ -38,15 +48,11 @@ export async function startKeycloak(jarPath: string): Promise<KeycloakInstance> 
   const port = await freePort();
   const name = `riceui-kc-${randomBytes(4).toString('hex')}`;
   docker([
-    'run',
-    '-d',
-    '--rm',
+    'create',
     '--name',
     name,
     '-p',
     `127.0.0.1:${port}:8080`,
-    '-v',
-    `${jarPath}:/opt/keycloak/providers/rice-theme.jar:ro`,
     '-e',
     `KC_BOOTSTRAP_ADMIN_USERNAME=${ADMIN.username}`,
     '-e',
@@ -55,6 +61,16 @@ export async function startKeycloak(jarPath: string): Promise<KeycloakInstance> 
     'start-dev',
     '--features=recovery-codes',
   ]);
+  try {
+    // The jar goes in as a tar stream, so the same path works for a local and a remote engine.
+    const archive = execFileSync('tar', ['-cf', '-', '-C', dirname(jarPath), '-s', `/${basename(jarPath)}/rice-theme.jar/`, basename(jarPath)]);
+    docker(['cp', '-', `${name}:/opt/keycloak/providers/`], { input: archive });
+    docker(['start', name]);
+    if (REMOTE) tunnel = spawn('ssh', ['-N', '-o', 'ExitOnForwardFailure=yes', '-L', `127.0.0.1:${port}:127.0.0.1:${port}`, REMOTE], { stdio: 'ignore' });
+  } catch (error) {
+    stopKeycloak(name);
+    throw error;
+  }
   const baseUrl = `http://127.0.0.1:${port}`;
   const deadline = Date.now() + 180_000;
   for (;;) {
@@ -76,12 +92,16 @@ export async function startKeycloak(jarPath: string): Promise<KeycloakInstance> 
 
 export function stopKeycloak(name: string): void {
   if (!/^riceui-kc-[0-9a-f]{8}$/.test(name)) throw new Error('keycloak-proof: refusing to stop a container this run did not start');
-  spawnSync('docker', ['--context', CONTEXT, 'rm', '-f', name], { stdio: 'ignore' });
+  tunnel?.kill();
+  tunnel = undefined;
+  const [command, argv] = dockerCommand(['rm', '-f', name]);
+  spawnSync(command, argv, { stdio: 'ignore' });
 }
 
 export function containerRuntimeAvailable(): boolean {
   try {
-    execFileSync('docker', ['--context', CONTEXT, 'version', '--format', '{{.Server.Version}}'], { stdio: 'pipe' });
+    const [command, argv] = dockerCommand(['version', '--format', '{{.Server.Version}}']);
+    execFileSync(command, argv, { stdio: 'pipe' });
     return true;
   } catch {
     return false;
