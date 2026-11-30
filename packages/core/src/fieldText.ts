@@ -38,3 +38,9 @@ export function asciiDigits(text: string): string {
     .replace(/\u066b/g, '.')
     .replace(/\u066c/g, ',');
 }
+
+/**
+ * pastedLine turns pasted line breaks into spaces as they arrive, so a single-line field never holds a value its contract
+ * rejects. Unlike singleLine it keeps every other character, so it is safe while the person types.
+ */
+export const pastedLine = (text: string): string => text.replace(/[\r\n\u2028\u2029]+/g, ' ');

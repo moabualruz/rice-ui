@@ -1,0 +1,56 @@
+{
+  "name": "PageDiagnostics",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "PageDiagnostics"
+  ],
+  "summary": "A named section for fixture or debug controls under a page, rendered in the compact density whatever the page density is.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageDiagnostics from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageDiagnostics"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is PageDiagnostics from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:PageDiagnostics"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "2.0.6",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "group",
+    "name": "The label prop.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/kit-followups.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/kit-followups.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "PageDiagnosticsProps",
+    "implementation": "packages/native/src/page/PageDiagnostics.tsx"
+  }
+}

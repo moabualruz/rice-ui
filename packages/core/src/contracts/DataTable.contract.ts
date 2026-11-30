@@ -1,6 +1,7 @@
 import type {
   ColumnDef,
   columnFilteringFeature,
+  columnVisibilityFeature,
   createFilteredRowModel,
   createSortedRowModel,
   filterFn_includesString,
@@ -13,7 +14,8 @@ import type {
 import type { ReactNode } from 'react';
 
 import type { SelectionLabels, SortEntry, ViewState } from '../dataView.js';
-import type { ApiError } from '../listStates.js';
+import type { ApiError, Coverage } from '../listStates.js';
+import type { FreshnessInput } from '../status.js';
 
 // The DataTable contract: the one props type the web (packages/web/src/aria/DataTable.tsx, a React Aria grid) and native
 // (packages/native/src/DataTable.tsx, a FlashList) renderers both take, and its English copy defaults (docs/STANDARD.md).
@@ -21,10 +23,11 @@ import type { ApiError } from '../listStates.js';
 // `columnHelper` and both platforms read them. The TanStack import is type only: @tanstack/react-table is an optional peer
 // of core and a runtime dependency of both renderer packages.
 
-/** The TanStack Table features both renderers build their table with: sorting and an opt-in global text filter. */
+/** The TanStack Table features both renderers build their table with: sorting, an opt-in global text filter and column hiding flags (enableHiding). */
 export type DataTableFeatures = {
   rowSortingFeature: typeof rowSortingFeature;
   columnFilteringFeature: typeof columnFilteringFeature;
+  columnVisibilityFeature: typeof columnVisibilityFeature;
   globalFilteringFeature: typeof globalFilteringFeature;
   sortedRowModel: ReturnType<typeof createSortedRowModel>;
   filteredRowModel: ReturnType<typeof createFilteredRowModel>;
@@ -64,6 +67,12 @@ export type DataTableLabels = {
   selection: string;
   /** Native: a row box; `{label}` is getRowLabel of the row, or its id. */
   selectRow: string;
+  /** Shown in place of the rows when `restricted` is true. */
+  restricted: string;
+  /** The header of the row actions column. */
+  actions: string;
+  /** The name of the column toggles group. */
+  columns: string;
 };
 
 export const defaultDataTableLabels: DataTableLabels = {
@@ -82,6 +91,9 @@ export const defaultDataTableLabels: DataTableLabels = {
   selectAll: 'Select all',
   selection: 'Selection',
   selectRow: 'Select {label}',
+  restricted: 'You do not have access to these rows',
+  actions: 'Actions',
+  columns: 'Columns',
 };
 
 /** The words of the load more footer (native). */
@@ -92,6 +104,21 @@ export type DataTableLoadMoreLabels = { loadMore: string; loading: string; allLo
  * for narrow screens. auto: cards below 600 pixels of width (the window on native, the viewport on web), a table above.
  */
 export type DataTableLayout = 'table' | 'cards' | 'auto';
+
+/** An action on one row. A denied action stays visible and disabled, and its reason is shown and named to assistive technology. */
+export type DataTableRowAction = {
+  id: string;
+  label: string;
+  onPress: () => void;
+  /** Why the person may not run it, in the product's words; the action is then disabled. */
+  deniedReason?: string;
+};
+
+/** The freshness line above the rows: FreshnessBadge input (now defaults to the render time). */
+export type DataTableFreshness = Omit<FreshnessInput, 'now'> & { now?: Date | number };
+
+/** Page `index` (zero based) of `size` rows. */
+export type DataTablePage = { index: number; size: number };
 
 export type DataTableProps<T extends RowData> = {
   /** Names the table for assistive technology; required. */
@@ -155,4 +182,22 @@ export type DataTableProps<T extends RowData> = {
   labels?: Partial<DataTableLabels>;
   /** Native: the test id of the root. Web ignores it. */
   testID?: string;
+  /** The person may not see these rows: the table shows labels.restricted (or this text) in place of the rows. */
+  restricted?: boolean | string;
+  /** Part of the sources answered: a PartialBanner above the rows says which part is missing and why. */
+  coverage?: Coverage;
+  /** A freshness line above the rows (FreshnessBadge). */
+  freshness?: DataTableFreshness;
+  /** Actions per row, in a trailing Actions column (a line of each card). A denied action is disabled with its reason. */
+  rowActions?: (row: T) => DataTableRowAction[];
+  /**
+   * Shows one page and a Pagination below the rows. Local processing slices the sorted and searched rows; remote shows
+   * `data` as the page and needs `totalRows`. A new sort or search asks for page 0 through onPageChange.
+   */
+  page?: DataTablePage;
+  onPageChange?: (index: number) => void;
+  /** Remote processing: the number of rows the owner has, for the page count. Unknown when not given. */
+  totalRows?: number;
+  /** A box per column (all but the first, and not those that set enableHiding: false) that hides or shows it in the view. */
+  columnToggles?: boolean;
 };

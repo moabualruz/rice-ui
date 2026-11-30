@@ -49,6 +49,7 @@
   },
   "stories": [],
   "tests": [
-    "packages/native/src/kit-navigation.test.tsx"
+    "packages/native/src/kit-navigation.test.tsx",
+    "packages/native/src/forms/ports.test.tsx"
   ]
 }

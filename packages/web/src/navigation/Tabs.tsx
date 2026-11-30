@@ -36,8 +36,10 @@ const s = stylex.create({
   tab: {
     display: 'inline-flex',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: t.sp3,
-    minHeight: t.targetMin,
+    minHeight: t.controlSm,
+    minInlineSize: t.targetMin,
     paddingBlock: t.sp3,
     paddingInline: t.sp5,
     borderRadius: t.rSm,
@@ -55,7 +57,7 @@ const s = stylex.create({
   hovered: { color: t.fg, backgroundColor: t.surface2 },
   selected: { color: t.fg, boxShadow: `inset 0 -2px 0 0 ${t.accent}` },
   selectedVertical: { boxShadow: 'none', borderInlineEndColor: t.accent },
-  focused: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '-2px', outlineColor: t.focus },
+  focused: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '-2px', outlineColor: t.focus, borderRadius: t.rAction },
   disabled: { opacity: 0.55, cursor: 'not-allowed' },
   // The panel is a focus stop, so it is at least a 24 px target even when its content is one short line.
   panel: { minWidth: 0, minHeight: t.targetMin, flex: 1, outlineStyle: 'none', borderRadius: t.rSm },

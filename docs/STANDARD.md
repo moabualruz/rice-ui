@@ -125,5 +125,14 @@ only, as an optional peer dependency. The web names won where the two packages d
 
 Web callers keep their props; `initialSorting` is typed as `SortEntry[]` (the same `{ id, desc }` shape). New on both
 platforms: `selectionMode="single"`, `onRowAction`, `reveal`, `layout` (`table`, `cards`, `auto`), `processing` and the opt-in
-search over `view.search` (a column sets `enableGlobalFilter: true`). No product main checkout imports the native
+search over `view.search` (a column sets `enableGlobalFilter: true`). Then `restricted`, `coverage` (a PartialBanner), `freshness` (a FreshnessBadge line), `rowActions` with `deniedReason`, `page` with `onPageChange` and `totalRows`, and `columnToggles` (a column opts out with `enableHiding: false`); on Android the revealed row stays above the soft keyboard. No product main checkout imports the native
 `DataTable` today.
+
+## Look-alike components that stay separate
+
+One name per job (rule 1). Two components that draw a row of toggle buttons stay separate when their jobs and
+semantics differ; this table records the decision so a later change does not fold them by appearance.
+
+| Components | Job | Semantics | Decision |
+| --- | --- | --- | --- |
+| `Seg` (web) and `PageNavigation` (web and native) | `Seg` filters the content of one view (a status filter with counts); `PageNavigation` switches between the named views of a page | `Seg` is a `group` of independent `aria-pressed` buttons, each its own tab stop, inside the content; `PageNavigation` is a `nav` landmark holding a `toolbar` with one tab stop and arrow-key focus | Separate, checked on 2026-11-29. A filter inside a `nav` landmark would announce navigation that is not there, and a view switch without the landmark would hide page navigation from landmark lists. `Tabs` is the third relative: it owns its panels. |

@@ -1,7 +1,7 @@
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import { type ToneName, toneGlyph } from '@moabualruz/rice-ui-tokens/tones';
 import * as stylex from '@stylexjs/stylex';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Button } from './Button';
 import { IconGlyph } from './Icon';
 import { bp } from './media.stylex';
@@ -88,38 +88,8 @@ export const tb = stylex.create({
   num: { fontVariantNumeric: 'tabular-nums', fontWeight: t.fwAnnounce },
 });
 
-const b = stylex.create({
-  icon: {
-    display: 'inline-grid',
-    placeItems: 'center',
-    width: '34px',
-    height: '34px',
-    // A 34px hit target even in a crowded flex row (the phone top bar), where it would shrink to its icon.
-    flexShrink: 0,
-    padding: 0,
-    borderWidth: 0,
-    borderRadius: t.rMd,
-    backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface2 } },
-    color: { default: t.fg2, [bp.hover]: { default: t.fg2, ':hover': t.fg } },
-    cursor: 'pointer',
-    transform: { default: null, ':active': 'scale(0.97)' },
-    transitionProperty: 'transform',
-    transitionDuration: t.durFast,
-    transitionTimingFunction: t.easeOut,
-  },
-});
-
 // Button is the shared contract renderer in ./Button (docs/STANDARD.md); the kit re-exports it.
 export { Button };
-
-// IconButton is .icon-btn: an 18px symbol in a 34px target, named by its label.
-export function IconButton({ icon, label, xstyle, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: string; label: string; xstyle?: stylex.StyleXStyles }) {
-  return (
-    <button type="button" aria-label={label} title={label} {...rest} {...stylex.props(b.icon, xstyle)}>
-      <IconGlyph name={icon} size={18} />
-    </button>
-  );
-}
 
 const kb = stylex.create({
   // .btn kbd: on a button the key is outlined in the button's own colour, not filled.

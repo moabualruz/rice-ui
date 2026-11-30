@@ -1,8 +1,9 @@
-import { type DataTableFeatures, type DataTableLabels, type DataTableProps, defaultDataTableLabels } from '@moabualruz/rice-ui-core/contracts';
+import { type DataTableFeatures, type DataTableLabels, type DataTableProps, type DataTableRowAction, defaultDataTableLabels } from '@moabualruz/rice-ui-core/contracts';
 import {
   defaultSelectionLabels,
   describeSelection,
   emptyView,
+  pageWindow,
   type SelectionLabels,
   selectionState,
   toggleSelectAll,
@@ -13,6 +14,7 @@ import { formatMessage, useI18n, useLabels } from '@moabualruz/rice-ui-core/i18n
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import {
   columnFilteringFeature,
+  columnVisibilityFeature,
   createColumnHelper,
   createFilteredRowModel,
   createSortedRowModel,
@@ -28,9 +30,11 @@ import {
   useTable,
 } from '@tanstack/react-table';
 import { isValidElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type ViewToken } from 'react-native';
-import { LoadMore } from './data/Pagination.tsx';
-import { ErrorState, Skeleton } from './data/states.tsx';
+import { AccessibilityInfo, Keyboard, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type ViewToken } from 'react-native';
+import { Button } from './Button.tsx';
+import { LoadMore, Pagination } from './data/Pagination.tsx';
+import { ErrorState, PartialBanner, Skeleton } from './data/states.tsx';
+import { FreshnessBadge } from './status/FreshnessBadge.tsx';
 import { useTheme } from './theme.tsx';
 
 // Accessibility decisions (ticket rice-ui-v1/01 defects, verified with TalkBack and VoiceOver in the playground):
@@ -58,6 +62,7 @@ import { useTheme } from './theme.tsx';
 export const dataTableFeatures: DataTableFeatures = tableFeatures({
   rowSortingFeature,
   columnFilteringFeature,
+  columnVisibilityFeature,
   globalFilteringFeature,
   sortedRowModel: createSortedRowModel(),
   filteredRowModel: createFilteredRowModel(),
@@ -118,6 +123,14 @@ export function DataTable<T extends RowData>({
   loadMoreLabels,
   labels,
   testID,
+  restricted,
+  coverage,
+  freshness,
+  rowActions,
+  page,
+  onPageChange,
+  totalRows,
+  columnToggles,
   ...rest
 }: DataTableProps<T>) {
   const t = useTheme();
@@ -157,7 +170,9 @@ export function DataTable<T extends RowData>({
     const rest = allHeaders.map((h) => h.column.id).filter((id) => !order.includes(id));
     return [...order, ...rest].filter((id) => !view.columns.hidden.includes(id)).map((id) => byId.get(id) as (typeof allHeaders)[number]);
   }, [allHeaders, view.columns.order, view.columns.hidden]);
-  const rows = table.getRowModel().rows;
+  const matched = table.getRowModel().rows;
+  // A page shows one slice of the sorted and searched rows; remote data is already the page.
+  const rows = page && !remote ? matched.slice(page.index * page.size, (page.index + 1) * page.size) : matched;
   const minRow = view.density === 'compact' ? 36 : 44;
   const searching = !remote && view.search.trim() !== '' && allHeaders.some((h) => h.column.getCanGlobalFilter());
 
@@ -201,17 +216,65 @@ export function DataTable<T extends RowData>({
     );
   }, [sorting]);
 
-  // reveal: scroll the row with that id into view (for example the row of an error); a new seq asks again.
+  // A new sort or search starts from the first page.
+  const order = `${JSON.stringify(view.sort)}\n${view.search}`;
+  const lastOrder = useRef(order);
+  const paging = useRef({ page, onPageChange });
+  paging.current = { page, onPageChange };
+  useEffect(() => {
+    if (lastOrder.current === order) return;
+    lastOrder.current = order;
+    const { page: current, onPageChange: change } = paging.current;
+    if (current && current.index !== 0) change?.(0);
+  }, [order]);
+
+  // reveal: scroll the row with that id into view (for example the row of an error); a new seq asks again. A row on
+  // another local page asks for that page first.
   const list = useRef<FlashListRef<Row<DataTableFeatures, T>>>(null);
   const revealIndex = rowIds.indexOf(reveal?.id ?? '');
-  const revealAt = useRef(revealIndex);
-  revealAt.current = revealIndex;
+  const pageOfRow = page && !remote ? Math.floor(matched.findIndex((r) => r.id === reveal?.id) / page.size) : -1;
+  const revealAt = useRef({ index: revealIndex, pageOfRow });
+  revealAt.current = { index: revealIndex, pageOfRow };
   const revealId = reveal?.id;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new seq or id asks again; the index is read through a ref.
+  // The row to keep above the Android soft keyboard once it opens; -1 when there is none.
+  const keyboardReveal = useRef(-1);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new seq, id or page asks again; the index is read through a ref.
   useEffect(() => {
-    if (revealId === undefined || revealAt.current < 0) return;
-    list.current?.scrollToIndex({ index: revealAt.current, animated: false, viewPosition: 0.3 });
-  }, [revealId, reveal?.seq]);
+    if (revealId === undefined) return;
+    const { index, pageOfRow: target } = revealAt.current;
+    if (index < 0) {
+      if (target >= 0 && target !== paging.current.page?.index) paging.current.onPageChange?.(target);
+      return;
+    }
+    keyboardReveal.current = index;
+    list.current?.scrollToIndex({ index, animated: false, viewPosition: 0.3 });
+  }, [revealId, reveal?.seq, revealIndex >= 0]);
+
+  // Android resizes the window for the soft keyboard, so the revealed row (an edited field in it) can end up under the
+  // keyboard. The footer grows by the keyboard height and, once it is laid out, the row scrolls back into view. iOS keeps
+  // the row in view through the scroll view's own keyboard insets.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const shown = Keyboard.addListener('keyboardDidShow', (event) => {
+      setKeyboardHeight(event.endCoordinates.height);
+      const index = keyboardReveal.current;
+      if (index < 0) return;
+      clearTimeout(pending);
+      pending = setTimeout(() => list.current?.scrollToIndex({ index, animated: false, viewPosition: 0 }), 120);
+    });
+    const hidden = Keyboard.addListener('keyboardDidHide', () => {
+      clearTimeout(pending);
+      setKeyboardHeight(0);
+      keyboardReveal.current = -1;
+    });
+    return () => {
+      clearTimeout(pending);
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
 
   const emptyNode = searching && data.length > 0 ? words.filteredEmpty : empty === undefined || empty === null || empty === false ? words.empty : empty;
   const emptyContent =
@@ -240,7 +303,7 @@ export function DataTable<T extends RowData>({
         testID={asButton ? `sort-${header.column.id}` : undefined}
         style={
           asButton
-            ? [styles.sortButton, { paddingHorizontal: t.sp4, minHeight: 44, borderColor: t.border, borderRadius: t.rMd }]
+            ? [styles.sortButton, { paddingHorizontal: t.sp4, minHeight: t.targetMin, borderColor: t.border, borderRadius: t.rAction }]
             : [styles.cell, { padding: t.sp4, minHeight: minRow, justifyContent: 'center' }]
         }
         // heading: TalkBack speaks "Heading" for a node whose collection item info says so (nothing else of it is spoken without a collection)
@@ -261,7 +324,7 @@ export function DataTable<T extends RowData>({
       accessibilityLabel={words.selectAll}
       accessibilityState={{ checked: picked === 'all' ? true : picked === 'some' ? 'mixed' : false }}
       onPress={() => select(toggleSelectAll(selected, rowIds))}
-      style={[styles.check, { minHeight: 44 }]}
+      style={[styles.check, { minHeight: t.targetMin, minWidth: t.targetMin }]}
     >
       <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg, fontSize: t.fs3 }}>
         {picked === 'all' ? '☑' : picked === 'some' ? '▣' : '☐'}
@@ -276,7 +339,7 @@ export function DataTable<T extends RowData>({
       accessibilityLabel={formatMessage(words.selectRow, { label: getRowLabel ? getRowLabel(row.original) : row.id })}
       accessibilityState={{ checked: selected.has(row.id) }}
       onPress={() => toggleRow(row.id)}
-      style={[styles.check, { minHeight: height }]}
+      style={[styles.check, { minHeight: height, minWidth: t.targetMin }]}
     >
       <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg, fontSize: t.fs3 }}>
         {selected.has(row.id) ? '☑' : '☐'}
@@ -292,10 +355,17 @@ export function DataTable<T extends RowData>({
         ?.getValue() ?? '',
     );
 
-  // The first cell opens the row when there is a row action; otherwise it is plain text.
-  const titleText = (row: (typeof rows)[number], text: string, style: object) =>
+  // The first cell opens the row when there is a row action; otherwise it is plain text. On Android the button is the
+  // focus stop of the first cell, so it carries the row and column position the cell label would.
+  const titleText = (row: (typeof rows)[number], text: string, style: object, position?: number) =>
     onRowAction ? (
-      <Pressable role="button" accessibilityLabel={text} testID={`open-${row.id}`} onPress={() => onRowAction(row.id)} style={{ minHeight: 44, justifyContent: 'center' }}>
+      <Pressable
+        role="button"
+        accessibilityLabel={position !== undefined && Platform.OS === 'android' ? cellLabel(text, position, 0, words) : text}
+        testID={`open-${row.id}`}
+        onPress={() => onRowAction(row.id)}
+        style={{ minHeight: t.targetMin, justifyContent: 'center' }}
+      >
         <Text style={[style, { color: t.accentText, textDecorationLine: 'underline' }]}>{text}</Text>
       </Pressable>
     ) : (
@@ -321,13 +391,37 @@ export function DataTable<T extends RowData>({
               style={[styles.cell, { padding: t.sp4, minHeight: minRow }]}
               {...(column === 0 && onRowAction ? {} : cellProps(text, index + 2, column, words))}
             >
-              {column === 0 ? titleText(row, text, { color: t.fg, fontSize: t.fs2 }) : <Text style={{ color: t.fg, fontSize: t.fs2 }}>{text}</Text>}
+              {column === 0 ? titleText(row, text, { color: t.fg, fontSize: t.fs2 }, index + 2) : <Text style={{ color: t.fg, fontSize: t.fs2 }}>{text}</Text>}
             </View>
           );
         })}
+        {rowActions ? (
+          <View role="cell" style={[styles.cell, { padding: t.sp4, minHeight: minRow }]}>
+            {actionButtons(row, rowActions(row.original))}
+          </View>
+        ) : null}
       </View>
     );
   };
+
+  // Row actions: one button each. A denied action stays visible and disabled, its reason is shown under it and spoken
+  // as its hint, so a person learns why instead of meeting a missing button.
+  const actionButtons = (row: (typeof rows)[number], actions: DataTableRowAction[]) => (
+    <View style={[styles.row, styles.wrap, { gap: t.sp3 }]}>
+      {actions.map((action) => (
+        <View key={action.id} style={{ gap: t.sp1 }}>
+          <Button testID={`action-${row.id}-${action.id}`} disabled={action.deniedReason !== undefined} accessibilityHint={action.deniedReason} onPress={action.onPress}>
+            {action.label}
+          </Button>
+          {action.deniedReason ? (
+            <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg3, fontSize: t.fs1 }}>
+              {action.deniedReason}
+            </Text>
+          ) : null}
+        </View>
+      ))}
+    </View>
+  );
 
   const cardRow = (row: (typeof rows)[number], index: number) => {
     const hidden = range !== null && (index < range.first - 1 || index > range.last + 1);
@@ -342,7 +436,7 @@ export function DataTable<T extends RowData>({
       >
         <View style={[styles.row, { alignItems: 'center', gap: t.sp4 }]}>
           <View style={styles.cell}>{titleText(row, title, { color: t.fg, fontSize: t.fs3, fontWeight: '600' })}</View>
-          {selecting ? rowBox(row, 44) : null}
+          {selecting ? rowBox(row, t.targetMin) : null}
         </View>
         {others.map((header) => {
           const name = headerLabel(header.column.id);
@@ -354,12 +448,64 @@ export function DataTable<T extends RowData>({
             </View>
           );
         })}
+        {rowActions ? actionButtons(row, rowActions(row.original)) : null}
       </View>
     );
   };
 
+  // The boxes that hide or show a column: every column but the first in the table's own order, unless it opts out.
+  const toggles = columnToggles ? allHeaders.slice(1).filter((h) => (h.column.columnDef as { enableHiding?: boolean }).enableHiding !== false) : [];
+  const toggleColumn = (id: string) => {
+    const hidden = view.columns.hidden.includes(id);
+    commit({ ...view, columns: { ...view.columns, hidden: hidden ? view.columns.hidden.filter((c) => c !== id) : [...view.columns.hidden, id] } });
+  };
+  const total = remote
+    ? totalRows === undefined
+      ? ({ state: 'unavailable' } as const)
+      : ({ state: 'observed', value: totalRows } as const)
+    : ({ state: 'observed', value: matched.length } as const);
+
+  if (restricted)
+    return (
+      <View accessibilityLabel={rest['aria-label']} style={[styles.fill, { direction }]} testID={testID}>
+        <Text role="status" accessibilityLiveRegion="polite" testID="data-table-restricted" style={{ color: t.fg3, padding: t.sp8, textAlign: 'center' }}>
+          {typeof restricted === 'string' ? restricted : words.restricted}
+        </Text>
+      </View>
+    );
+
   return (
     <View role="table" accessibilityLabel={rest['aria-label']} style={[styles.fill, { direction }]} testID={testID}>
+      {freshness ? (
+        <View style={{ paddingHorizontal: t.sp4, paddingTop: t.sp2 }}>
+          <FreshnessBadge {...freshness} />
+        </View>
+      ) : null}
+      {coverage ? <PartialBanner coverage={coverage} /> : null}
+      {toggles.length ? (
+        <View accessibilityLabel={words.columns} testID="data-table-columns" style={[styles.row, styles.wrap, { gap: t.sp3, paddingHorizontal: t.sp4 }]}>
+          {toggles.map((h) => {
+            const shown = !view.columns.hidden.includes(h.column.id);
+            const name = String(h.column.columnDef.header ?? h.column.id);
+            return (
+              <Pressable
+                key={h.column.id}
+                role="checkbox"
+                testID={`toggle-${h.column.id}`}
+                accessibilityLabel={name}
+                accessibilityState={{ checked: shown }}
+                onPress={() => toggleColumn(h.column.id)}
+                style={[styles.row, { alignItems: 'center', gap: t.sp2, minHeight: t.targetMin }]}
+              >
+                <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: t.fg, fontSize: t.fs3 }}>
+                  {shown ? '☑' : '☐'}
+                </Text>
+                <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{name}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
       {selecting ? (
         <Text role="status" accessibilityLiveRegion="polite" testID="selection-summary" style={{ color: t.fg2, fontSize: t.fs1, padding: t.sp4 }}>
           {describeSelection(selected.size, rows.length, hasMore, summaryWords)}
@@ -367,7 +513,7 @@ export function DataTable<T extends RowData>({
       ) : null}
       {searching ? (
         <Text role="status" accessibilityLiveRegion="polite" testID="data-table-matching" style={{ color: t.fg3, fontSize: t.fs1, paddingHorizontal: t.sp4 }}>
-          {formatMessage(words.matching, { matching: rows.length, total: data.length })}
+          {formatMessage(words.matching, { matching: matched.length, total: data.length })}
         </Text>
       ) : null}
       {cards ? (
@@ -377,8 +523,13 @@ export function DataTable<T extends RowData>({
         </View>
       ) : (
         <View role="row" style={[styles.row, { borderBottomColor: t.borderStrong, borderBottomWidth: 1 }]}>
-          {selectionMode === 'multiple' ? selectAllBox : selecting ? <View style={styles.check} /> : null}
+          {selectionMode === 'multiple' ? selectAllBox : selecting ? <View style={[styles.check, { minWidth: t.targetMin }]} /> : null}
           {headers.map((header, column) => sortHeader(header, column, false))}
+          {rowActions ? (
+            <View role="columnheader" style={[styles.cell, { padding: t.sp4, minHeight: minRow, justifyContent: 'center' }]}>
+              <Text style={{ color: t.fg3, fontSize: t.fs1, fontWeight: '600', textTransform: 'uppercase' }}>{words.actions}</Text>
+            </View>
+          ) : null}
         </View>
       )}
       <FlashList
@@ -386,7 +537,7 @@ export function DataTable<T extends RowData>({
         testID="data-list-scroll"
         data={rows}
         keyExtractor={(row) => row.id}
-        extraData={{ sorting, range, selected, selecting, cards, headers: headers.map((h) => h.column.id).join(), minRow, words }}
+        extraData={{ sorting, range, selected, selecting, cards, headers: headers.map((h) => h.column.id).join(), minRow, words, rowActions }}
         refreshing={onRefresh ? !!isRefreshing : undefined}
         onRefresh={onRefresh}
         onEndReached={() => {
@@ -398,10 +549,23 @@ export function DataTable<T extends RowData>({
         contentContainerStyle={cards ? { paddingHorizontal: t.sp4 } : undefined}
         renderItem={({ item: row, index }) => (cards ? cardRow(row, index) : tableRow(row, index))}
         ListEmptyComponent={isLoading ? <Skeleton label={words.loading} /> : error ? <ErrorState error={error} onRetry={onRetry} /> : emptyContent}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
         ListFooterComponent={
-          onLoadMore && rows.length > 0 ? <LoadMore hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={onLoadMore} error={loadMoreError} labels={loadMoreLabels} /> : null
+          <>
+            {onLoadMore && rows.length > 0 ? <LoadMore hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={onLoadMore} error={loadMoreError} labels={loadMoreLabels} /> : null}
+            {keyboardHeight ? <View testID="keyboard-space" style={{ height: keyboardHeight }} /> : null}
+          </>
         }
       />
+      {page && onPageChange ? (
+        <Pagination
+          window={pageWindow({ page: page.index + 1, pageSize: page.size, total, loaded: rows.length })}
+          onPrevious={() => onPageChange(Math.max(0, page.index - 1))}
+          onNext={() => onPageChange(page.index + 1)}
+          isLoading={isLoading}
+        />
+      ) : null}
     </View>
   );
 }
@@ -411,7 +575,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   wrap: { flexWrap: 'wrap' },
   cell: { flex: 1 },
-  check: { width: 44, alignItems: 'center', justifyContent: 'center' },
+  check: { alignItems: 'center', justifyContent: 'center' },
   card: { borderWidth: 1 },
   sortButton: { borderWidth: 1, justifyContent: 'center' },
 });

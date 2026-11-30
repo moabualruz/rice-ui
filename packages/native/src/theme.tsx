@@ -1,5 +1,5 @@
-import { type BrandValues, type NativeTheme, nativeTheme } from '@moabualruz/rice-ui-tokens/native';
-import type { DensityName, ThemeMode, ThemeName } from '@moabualruz/rice-ui-tokens/values';
+import { type BrandValues, NATIVE_TARGET_MIN, type NativeTheme, nativeTheme } from '@moabualruz/rice-ui-tokens/native';
+import { type DensityName, densities, platforms, type ThemeMode, type ThemeName } from '@moabualruz/rice-ui-tokens/values';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
 
@@ -60,6 +60,21 @@ export function ThemeProvider({
 }
 
 export const useTheme = (): NativeTheme => useContext(Context);
+
+/**
+ * DensityScope re-scopes the control size tokens of the enclosing theme to one density for its subtree (the web does the
+ * same with data-density). Kit internal: PageDiagnostics renders its controls compact with it.
+ */
+export function DensityScope({ density, children }: { density: DensityName; children: ReactNode }) {
+  const parent = useContext(Context);
+  const value = useMemo(() => {
+    // The same layers as nativeTheme: the density, its platform values, then the native touch floor.
+    const platform = Platform.OS === 'ios' ? 'ios' : 'android';
+    const scoped = { ...parent, ...densities[density], ...platforms[density][platform] };
+    return { ...scoped, targetMin: Math.max(Number(scoped.targetMin), NATIVE_TARGET_MIN[platform]) };
+  }, [parent, density]);
+  return <Context.Provider value={value}>{children}</Context.Provider>;
+}
 
 // useReduceMotion is true while the system (or the provider's override) asks for reduced motion.
 export const useReduceMotion = (): boolean => useContext(MotionContext);

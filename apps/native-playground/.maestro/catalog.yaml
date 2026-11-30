@@ -816,6 +816,65 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-observatory-dark-DataTable-loading
 - scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-observatory-dark-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-observatory-dark-DataTable-rowActions
+- scrollUntilVisible:
     element: "case cards"
     direction: UP
     timeout: 20000
@@ -3452,6 +3511,201 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-observatory-dark-PlatformHooks-textScale
 - scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-observatory-dark-PlatformHooks-keyboardInset
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IconButton$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IconButton$"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IconButton"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Close packet.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Close packet.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Show hidden runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Show hidden runs.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*More actions.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*More actions.*"
+- takeScreenshot: all-observatory-dark-IconButton-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageNavigation$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageNavigation$"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageNavigation"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-observatory-dark-PageNavigation-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^ScrollRegion$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ScrollRegion$"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ScrollRegion"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Run 1 passed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Run 1 passed.*"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-observatory-dark-ScrollRegion-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageDiagnostics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageDiagnostics$"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageDiagnostics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Fixture controls.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Fixture controls.*"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reset fixture.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reset fixture.*"
+- takeScreenshot: all-observatory-dark-PageDiagnostics-default
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -4747,6 +5001,65 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-observatory-light-DataTable-loading
+- scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-observatory-light-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-observatory-light-DataTable-rowActions
 - scrollUntilVisible:
     element: "case cards"
     direction: UP
@@ -7384,6 +7697,201 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-observatory-light-PlatformHooks-textScale
 - scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-observatory-light-PlatformHooks-keyboardInset
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IconButton$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IconButton$"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IconButton"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Close packet.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Close packet.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Show hidden runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Show hidden runs.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*More actions.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*More actions.*"
+- takeScreenshot: all-observatory-light-IconButton-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageNavigation$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageNavigation$"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageNavigation"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-observatory-light-PageNavigation-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^ScrollRegion$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ScrollRegion$"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ScrollRegion"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Run 1 passed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Run 1 passed.*"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-observatory-light-ScrollRegion-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageDiagnostics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageDiagnostics$"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageDiagnostics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Fixture controls.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Fixture controls.*"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reset fixture.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reset fixture.*"
+- takeScreenshot: all-observatory-light-PageDiagnostics-default
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -8679,6 +9187,65 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-atelier-light-DataTable-loading
+- scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-atelier-light-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-atelier-light-DataTable-rowActions
 - scrollUntilVisible:
     element: "case cards"
     direction: UP
@@ -11316,6 +11883,201 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-atelier-light-PlatformHooks-textScale
 - scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-atelier-light-PlatformHooks-keyboardInset
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IconButton$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IconButton$"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IconButton"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Close packet.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Close packet.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Show hidden runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Show hidden runs.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*More actions.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*More actions.*"
+- takeScreenshot: all-atelier-light-IconButton-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageNavigation$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageNavigation$"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageNavigation"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-atelier-light-PageNavigation-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^ScrollRegion$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ScrollRegion$"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ScrollRegion"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Run 1 passed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Run 1 passed.*"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-atelier-light-ScrollRegion-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageDiagnostics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageDiagnostics$"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageDiagnostics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Fixture controls.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Fixture controls.*"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reset fixture.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reset fixture.*"
+- takeScreenshot: all-atelier-light-PageDiagnostics-default
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -12611,6 +13373,65 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-atelier-dark-DataTable-loading
+- scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-atelier-dark-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-atelier-dark-DataTable-rowActions
 - scrollUntilVisible:
     element: "case cards"
     direction: UP
@@ -15248,6 +16069,201 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-atelier-dark-PlatformHooks-textScale
 - scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-atelier-dark-PlatformHooks-keyboardInset
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IconButton$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IconButton$"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IconButton"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Close packet.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Close packet.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Show hidden runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Show hidden runs.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*More actions.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*More actions.*"
+- takeScreenshot: all-atelier-dark-IconButton-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageNavigation$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageNavigation$"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageNavigation"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-atelier-dark-PageNavigation-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^ScrollRegion$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ScrollRegion$"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ScrollRegion"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Run 1 passed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Run 1 passed.*"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-atelier-dark-ScrollRegion-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageDiagnostics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageDiagnostics$"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageDiagnostics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Fixture controls.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Fixture controls.*"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reset fixture.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reset fixture.*"
+- takeScreenshot: all-atelier-dark-PageDiagnostics-default
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -16543,6 +17559,65 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-terminal-dark-DataTable-loading
+- scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-terminal-dark-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-terminal-dark-DataTable-rowActions
 - scrollUntilVisible:
     element: "case cards"
     direction: UP
@@ -19180,6 +20255,201 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-terminal-dark-PlatformHooks-textScale
 - scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-terminal-dark-PlatformHooks-keyboardInset
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IconButton$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IconButton$"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IconButton"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Close packet.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Close packet.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Show hidden runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Show hidden runs.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*More actions.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*More actions.*"
+- takeScreenshot: all-terminal-dark-IconButton-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageNavigation$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageNavigation$"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageNavigation"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-terminal-dark-PageNavigation-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^ScrollRegion$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ScrollRegion$"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ScrollRegion"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Run 1 passed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Run 1 passed.*"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-terminal-dark-ScrollRegion-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageDiagnostics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageDiagnostics$"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageDiagnostics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Fixture controls.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Fixture controls.*"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reset fixture.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reset fixture.*"
+- takeScreenshot: all-terminal-dark-PageDiagnostics-default
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -20475,6 +21745,65 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-terminal-light-DataTable-loading
+- scrollUntilVisible:
+    element: "case restricted"
+    direction: UP
+    timeout: 20000
+- tapOn: "case restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: restricted"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: restricted"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*You do not have access to these rows.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*You do not have access to these rows.*"
+- takeScreenshot: all-terminal-light-DataTable-restricted
+- scrollUntilVisible:
+    element: "case rowActions"
+    direction: UP
+    timeout: 20000
+- tapOn: "case rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: rowActions"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: rowActions"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Only failed runs retry.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Only failed runs retry.*"
+- takeScreenshot: all-terminal-light-DataTable-rowActions
 - scrollUntilVisible:
     element: "case cards"
     direction: UP
@@ -23111,6 +24440,201 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-terminal-light-PlatformHooks-textScale
+- scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-terminal-light-PlatformHooks-keyboardInset
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IconButton$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IconButton$"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IconButton"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Close packet.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Close packet.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Show hidden runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Show hidden runs.*"
+- scrollUntilVisible:
+    element: "Component: IconButton"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*More actions.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*More actions.*"
+- takeScreenshot: all-terminal-light-IconButton-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageNavigation$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageNavigation$"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageNavigation"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Runs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Logs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Logs.*"
+- scrollUntilVisible:
+    element: "Component: PageNavigation"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Run views.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Run views.*"
+- takeScreenshot: all-terminal-light-PageNavigation-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^ScrollRegion$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ScrollRegion$"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ScrollRegion"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Run 1 passed.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Run 1 passed.*"
+- scrollUntilVisible:
+    element: "Component: ScrollRegion"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Recent runs.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Recent runs.*"
+- takeScreenshot: all-terminal-light-ScrollRegion-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^PageDiagnostics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^PageDiagnostics$"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PageDiagnostics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Fixture controls.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Fixture controls.*"
+- scrollUntilVisible:
+    element: "Component: PageDiagnostics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Reset fixture.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Reset fixture.*"
+- takeScreenshot: all-terminal-light-PageDiagnostics-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
