@@ -670,6 +670,140 @@
       }
     },
     {
+      "name": "DateField",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "DateField",
+        "defaultDateFieldLabels"
+      ],
+      "summary": "A local date: a calendar button that opens the platform date picker, and labelled year, month and day boxes for typing.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DateField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DateField"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DateField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DateField"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@react-native-community/datetimepicker",
+          "version": "9.1.0",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button and text fields",
+        "name": "The label is part of the accessibility label of each control.",
+        "keyboard": [
+          "Touch: tap the calendar button",
+          "Type the year, month and day; focus moves on when a box is full"
+        ],
+        "evidence": [
+          "packages/native/src/forms/fields.test.tsx",
+          "apps/native-playground/catalog/cases.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/fields.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/DateField.contract.ts",
+        "props": "DateFieldProps",
+        "implementation": "packages/native/src/forms/DateField.tsx"
+      }
+    },
+    {
+      "name": "DateTimeField",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "DateTimeField",
+        "defaultDateTimeFieldLabels"
+      ],
+      "summary": "A wall-clock date and time with an explicit IANA zone: the kit DateField, a platform time picker and the kit Select for the zone and the transition choice.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DateTimeField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DateTimeField"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DateTimeField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DateTimeField"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@react-native-community/datetimepicker",
+          "version": "9.1.0",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "buttons and text fields",
+        "name": "The label is part of the accessibility label of each control.",
+        "keyboard": [
+          "Touch: tap the time button",
+          "Touch: tap the zone select"
+        ],
+        "evidence": [
+          "packages/native/src/forms/fields.test.tsx",
+          "apps/native-playground/catalog/cases.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/fields.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/DateTimeField.contract.ts",
+        "props": "DateTimeFieldProps",
+        "implementation": "packages/native/src/forms/DateTimeField.tsx"
+      }
+    },
+    {
       "name": "DeviceFeedback",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -1961,6 +2095,67 @@
       ]
     },
     {
+      "name": "MoneyField",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "MoneyField",
+        "defaultMoneyFieldLabels"
+      ],
+      "summary": "An exact-decimal amount and its currency on the kit TextField (decimal pad, Done bar on iPhone) and the kit Select.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is MoneyField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:MoneyField"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is MoneyField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:MoneyField"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text field and currency select",
+        "name": "The label is part of the accessibility label of each control.",
+        "keyboard": [
+          "Touch: type on the decimal pad",
+          "Touch: tap the currency select"
+        ],
+        "evidence": [
+          "packages/native/src/forms/fields.test.tsx",
+          "apps/native-playground/catalog/cases.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/fields.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/MoneyField.contract.ts",
+        "props": "MoneyFieldProps",
+        "implementation": "packages/native/src/forms/MoneyField.tsx"
+      }
+    },
+    {
       "name": "NavigationOptions",
       "package": "@moabualruz/rice-ui-native",
       "kind": "utility",
@@ -2871,7 +3066,7 @@
         "TextField",
         "defaultFormLabels"
       ],
-      "summary": "A labelled TextInput: the control carries the label and the hint, the error is a live region and is announced on iOS; also the default words of the controls.",
+      "summary": "A labelled TextInput: the control carries the label and the hint, the error is a live region and is announced on iOS; normalize and onCommit run once on blur, a read-only field never raises a keyboard and gives its reason, and an iPhone keypad gets a Done bar; also the default words of the controls.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -2901,13 +3096,15 @@
         "keyboard": [],
         "evidence": [
           "packages/native/src/forms/forms.test.tsx",
+          "packages/native/src/forms/fields.test.tsx",
           "apps/native-playground/.maestro/catalog.yaml"
         ],
         "screenReader": "none"
       },
       "stories": [],
       "tests": [
-        "packages/native/src/forms/forms.test.tsx"
+        "packages/native/src/forms/forms.test.tsx",
+        "packages/native/src/forms/fields.test.tsx"
       ]
     },
     {
@@ -4809,6 +5006,96 @@
       }
     },
     {
+      "name": "DateField",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "DateField",
+        "defaultDateFieldLabels"
+      ],
+      "summary": "A local date (ISO YYYY-MM-DD) in locale-ordered React Aria segments; the device time zone never moves the day.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use DateField from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:DateField"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@internationalized/date",
+          "version": "3.12.4",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "group of spinbutton segments",
+        "name": "Required: label.",
+        "keyboard": [
+          "Type digits into a segment",
+          "Arrow Up and Down change a segment",
+          "Arrow Left and Right move between segments",
+          "Backspace clears a segment",
+          "Tab moves focus"
+        ],
+        "evidence": [
+          "packages/web/src/forms/DateField.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/DateField.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/DateField.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": {
+          "na": "A date field has one fixed size; a dense form stacks fields."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/DateField.contract.ts",
+        "props": "DateFieldProps",
+        "implementation": "packages/web/src/forms/DateField.tsx"
+      }
+    },
+    {
       "name": "DatePicker",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -4898,6 +5185,95 @@
         "error": "Invalid",
         "longText": "LongText",
         "dense": "Dense"
+      }
+    },
+    {
+      "name": "DateTimeField",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "DateTimeField",
+        "defaultDateTimeFieldLabels"
+      ],
+      "summary": "A wall-clock date and time with an explicit IANA zone; a daylight saving gap or overlap is never resolved silently, the field asks for the earlier or later instant.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use DateTimeField from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:DateTimeField"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@internationalized/date",
+          "version": "3.12.4",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "group of spinbutton segments, zone select",
+        "name": "Required: label.",
+        "keyboard": [
+          "Type digits into a segment",
+          "Arrow Up and Down change a segment",
+          "Enter or Space opens the zone and transition selects",
+          "Tab moves focus"
+        ],
+        "evidence": [
+          "packages/web/src/forms/fields.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/DateTimeField.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/fields.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": {
+          "na": "A date-time field has one fixed size; a dense form stacks fields."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/DateTimeField.contract.ts",
+        "props": "DateTimeFieldProps",
+        "implementation": "packages/web/src/forms/DateTimeField.tsx"
       }
     },
     {
@@ -7787,6 +8163,88 @@
       }
     },
     {
+      "name": "MoneyField",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "MoneyField",
+        "defaultMoneyFieldLabels"
+      ],
+      "summary": "An exact-decimal amount and its currency: the text is kept as typed and parsed at commit into exactly the currency minor units (bigint, no floating point), or rejected with a reason.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use MoneyField from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:MoneyField"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "textbox and currency select",
+        "name": "Required: label.",
+        "keyboard": [
+          "Type to edit",
+          "Enter commits outside an IME composition",
+          "Tab moves focus and commits"
+        ],
+        "evidence": [
+          "packages/web/src/forms/fields.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/MoneyField.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/fields.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": {
+          "na": "A money field has one fixed size; a dense form stacks fields."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/MoneyField.contract.ts",
+        "props": "MoneyFieldProps",
+        "implementation": "packages/web/src/forms/MoneyField.tsx"
+      }
+    },
+    {
       "name": "Notice",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -10232,7 +10690,7 @@
       "symbols": [
         "TextField"
       ],
-      "summary": "A labelled text input (React Aria): label, description and error tied to the input, required marker, validate on change.",
+      "summary": "A labelled text input (React Aria): label, description and error tied to the input, required marker, validate on change; normalize and onCommit run once on blur or on Enter outside an IME composition, and a read-only field gives its reason.",
       "platforms": {
         "web": {
           "status": "available"
@@ -10276,6 +10734,7 @@
         ],
         "evidence": [
           "packages/web/src/forms/TextField.test.tsx",
+          "packages/web/src/forms/fields.test.tsx",
           "packages/web/e2e/forms.spec.ts",
           "packages/web/e2e/catalog-a11y.spec.ts"
         ],
@@ -10285,7 +10744,8 @@
         "packages/web/src/forms/TextField.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/forms/TextField.test.tsx"
+        "packages/web/src/forms/TextField.test.tsx",
+        "packages/web/src/forms/fields.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",

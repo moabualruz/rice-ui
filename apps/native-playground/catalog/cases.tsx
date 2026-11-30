@@ -18,6 +18,8 @@ import {
   columnHelper,
   createToastQueue,
   DataTable,
+  DateField,
+  DateTimeField,
   DeviceFeedback,
   Dialog,
   Diff,
@@ -41,6 +43,7 @@ import {
   LogViewer,
   Menu,
   MetricTile,
+  MoneyField,
   Notice,
   Pagination,
   PartialBanner,
@@ -74,7 +77,7 @@ import { EVENTS, EXPLAIN_NODES, effective, GRAPH_EDGES, GRAPH_NODES, HOSTILE_LIN
 import meta from './meta.json';
 
 // convention-ok: catalog fixture copy, the product side of the i18n contract
-const ARABIC_PAGINATION = { 'pagination.name': 'Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª', 'pagination.previous': 'Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©', 'pagination.next': 'Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©' };
+const ARABIC_PAGINATION = { 'pagination.name': 'التنقل بين الصفحات', 'pagination.previous': 'الصفحة السابقة', 'pagination.next': 'الصفحة التالية' };
 // convention-ok: catalog fixture copy, the product side of the i18n contract
 const ARABIC_DATA_TABLE = { 'dataTable.selectAll': 'تحديد الكل', 'dataTable.selectRow': 'تحديد {label}' };
 
@@ -366,6 +369,11 @@ function Stateful<T>({ initial, children }: { initial: T; children: (value: T, s
 const NOW = Date.UTC(2026, 9, 12, 14, 0, 0);
 const MIN = 60_000;
 const freshAt = (ago: number) => ({ now: NOW, budgetMs: 5 * MIN, observedAt: NOW - ago });
+
+const ZONES = [
+  { id: 'America/Toronto', label: 'Toronto' },
+  { id: 'UTC', label: 'UTC' },
+];
 
 const FORMATS = [
   { id: 'json', label: 'JSON' },
@@ -798,6 +806,44 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   TextField: {
     default: () => <TextField label="Display name" />,
     invalid: () => <TextField label="Display name" defaultValue="x" error="Use at least 2 characters." />,
+    commit: () => (
+      <TextField label="Reference" defaultValue="  RJ 612  " normalize={(raw) => ({ kind: 'ok', value: raw.trim() })} description="Spaces are trimmed when you leave the field." />
+    ),
+    readOnly: () => <TextField label="Plate" value="RJ 612" isReadOnly readOnlyReason="Set by the carrier." />,
+  },
+  DateField: {
+    default: () => <Stateful initial="2026-03-08">{(value, set) => <DateField label="Departure" value={value} onChange={set} description="The day you leave." />}</Stateful>,
+    arabic: () => (
+      <I18nProvider locale="ar" messages={{ 'dateField.year': 'السنة', 'dateField.month': 'الشهر', 'dateField.day': 'اليوم' }}>
+        <Stateful initial="">{(value, set) => <DateField label="المغادرة" value={value} onChange={set} />}</Stateful>
+      </I18nProvider>
+    ),
+  },
+  DateTimeField: {
+    default: () => (
+      <Stateful initial={{ localDate: '2026-02-01', localTime: '10:30', zone: 'America/Toronto' }}>
+        {(value, set) => <DateTimeField label="Pickup" value={value} zones={ZONES} onChange={set} />}
+      </Stateful>
+    ),
+    repeated: () => (
+      <Stateful initial={{ localDate: '2026-11-01', localTime: '01:30', zone: 'America/Toronto' }}>
+        {(value, set) => <DateTimeField label="Pickup" value={value} zones={ZONES} onChange={set} />}
+      </Stateful>
+    ),
+  },
+  MoneyField: {
+    default: () => (
+      <Stateful initial={{ text: '1250.5', currency: 'USD' }}>
+        {(value, set) => <MoneyField label="Amount" value={value} currencies={['USD', 'JOD', 'JPY']} minorUnits={{ JOD: 3 }} onChange={set} />}
+      </Stateful>
+    ),
+    arabic: () => (
+      <I18nProvider locale="ar" messages={{ 'moneyField.currency': 'عملة {label}', 'moneyField.exactAmount': 'المبلغ الدقيق: {amount}' }}>
+        <Stateful initial={{ text: '١٢٣٫٤٥٦', currency: 'JOD' }}>
+          {(value, set) => <MoneyField label="المبلغ" value={value} currencies={['JOD']} minorUnits={{ JOD: 3 }} onChange={set} />}
+        </Stateful>
+      </I18nProvider>
+    ),
   },
   Wizard: {
     default: () => (
