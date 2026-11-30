@@ -51,7 +51,7 @@
       "symbols": [
         "Select"
       ],
-      "summary": "A button that opens a listbox of options in a popover: type-ahead, arrows, Enter, Escape, focus returned to the trigger.",
+      "summary": "A button that opens a listbox of options in a popover: type-ahead, arrows, Enter, Escape, focus returned to the trigger; selectionMode multiple toggles several options and lists them on the trigger.",
       "platforms": {
         "web": {
           "status": "available"
@@ -93,7 +93,8 @@
           "Enter or Space opens",
           "Arrows move",
           "Type-ahead picks",
-          "Escape closes"
+          "Escape closes",
+          "With selectionMode multiple, Enter or Space toggles an option and the list stays open"
         ],
         "evidence": [
           "packages/web/src/forms/Select.test.tsx",
@@ -118,6 +119,11 @@
         "error": "Invalid",
         "longText": "LongText",
         "dense": "Dense"
+      },
+      "origin": {
+        "kind": "written",
+        "contributor": "rice-ai-gateway S00-07",
+        "note": "Select came with the Rice Observe seed (docs/ORIGIN.md). Multiple selection (selectionMode multiple, the copied console multi-select.tsx of new-api@04dfcbb) was added for rice-ai-gateway S00-07, written on React Aria Select."
       }
     }
   }

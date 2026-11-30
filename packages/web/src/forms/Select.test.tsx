@@ -124,3 +124,20 @@ test('axe finds no violations on the closed and the open controls', async () => 
   await screen.findByRole('listbox');
   expect(await a11yViolations()).toEqual([]);
 });
+
+test('Select: multiple selection toggles options, keeps the list open, lists the chosen labels and reports the ids', async () => {
+  const user = userEvent.setup();
+  const change = vi.fn();
+  render(<Select label="Report formats" items={items} selectionMode="multiple" onChange={change} />);
+  await user.click(screen.getByRole('button', { name: /Report formats/ }));
+  const list = await screen.findByRole('listbox');
+  expect(list).toHaveAttribute('aria-multiselectable', 'true');
+  await user.click(within(list).getByRole('option', { name: 'JSON' }));
+  await user.click(within(list).getByRole('option', { name: /HTML/ }));
+  expect(change).toHaveBeenLastCalledWith(['json', 'html']);
+  expect(screen.getByRole('listbox')).toBeInTheDocument();
+  expect(within(screen.getByRole('listbox')).getByRole('option', { name: /JSON/ })).toHaveAttribute('aria-selected', 'true');
+  await user.keyboard('{Escape}');
+  await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+  expect(screen.getByRole('button', { name: /Report formats/ })).toHaveTextContent(/JSON.*HTML/);
+});
