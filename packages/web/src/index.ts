@@ -60,24 +60,62 @@ export { FederationPanel } from './FederationPanel';
 export type {
   CheckboxGroupProps,
   CheckboxProps,
+  CodeEditorLabels,
+  CodeEditorProps,
   ComboBoxProps,
+  DatePickerLabels,
+  DatePickerProps,
   ErrorMessage,
   FormLabels,
   FormProps,
   Option,
+  PasswordFieldLabels,
+  PasswordFieldProps,
+  PasswordStrengthLabels,
+  PasswordStrengthProps,
   RadioGroupProps,
   RadioProps,
   SearchFieldProps,
+  SelectionMode,
   SelectProps,
   SliderProps,
   SwitchProps,
+  TagFieldLabels,
+  TagFieldProps,
   TextAreaProps,
   TextFieldProps,
 } from './forms';
-export { Checkbox, CheckboxGroup, ComboBox, defaultFormLabels, FieldError, Form, Radio, RadioGroup, SearchField, Select, Slider, Switch, TextArea, TextField } from './forms';
+export {
+  Checkbox,
+  CheckboxGroup,
+  CodeEditor,
+  ComboBox,
+  DatePicker,
+  defaultCodeEditorLabels,
+  defaultDatePickerLabels,
+  defaultFormLabels,
+  defaultPasswordFieldLabels,
+  defaultPasswordStrengthLabels,
+  defaultTagFieldLabels,
+  FieldError,
+  Form,
+  PasswordField,
+  PasswordStrength,
+  Radio,
+  RadioGroup,
+  SearchField,
+  Select,
+  Slider,
+  Switch,
+  TagField,
+  TextArea,
+  TextField,
+} from './forms';
 export type { ExplainTreeProps, GraphCanvasProps, GraphOutlineProps, ImpactPreviewProps } from './graph';
 export { ExplainTree, GraphCanvas, GraphOutline, ImpactPreview } from './graph';
 export { I18nProvider } from './i18n';
+export type { AnimateInViewProps, CardProps, DisclosureGroupProps, DisclosureProps, SeparatorProps, TabItem, TabsProps } from './layout';
+export { AnimateInView, Card, Disclosure, DisclosureGroup, Separator, Tabs } from './layout';
 export type {
   ConfirmDialogProps,
   ConfirmLabels,
@@ -119,31 +157,61 @@ export type {
   Actor,
   AttributionLabels,
   AttributionProps,
+  BannerConflictItem,
+  BannerConflictResolution,
+  BannerError,
+  BannerLabels,
+  BannerProps,
+  DeviceFeedbackLabels,
+  DeviceFeedbackProps,
+  EditHistoryControlsLabels,
+  EditHistoryControlsProps,
   EvidenceItem,
   EvidenceLabels,
   EvidencePanelProps,
   FreshnessBadgeProps,
+  InlineStatusProps,
   IntegrationLabels,
   IntegrationTileProps,
   MetricTileProps,
+  ProgressIndicatorProps,
+  ProgressIndicatorSize,
   RatioBarProps,
   StatusMatrixItem,
   StatusMatrixProps,
+  TaskAction,
+  TaskActionPermission,
+  TaskCardLabels,
+  TaskCardProps,
 } from './status';
 export {
   Attribution,
+  Banner,
+  DeviceFeedback,
   defaultAttributionLabels,
+  defaultBannerLabels,
+  defaultDeviceFeedbackLabels,
+  defaultEditHistoryControlsLabels,
   defaultEvidenceLabels,
   defaultIntegrationLabels,
+  defaultTaskCardLabels,
+  EditHistoryControls,
   EvidencePanel,
   FreshnessBadge,
+  InlineStatus,
   IntegrationTile,
   MetricTile,
+  ProgressIndicator,
   RatioBar,
   StatusMatrix,
+  TaskCard,
 } from './status';
 export type { BrandThemes, ThemeRootProps } from './theme/ThemeRoot';
 export { ThemeRoot } from './theme/ThemeRoot';
+export type { AvatarProps } from './ui/Avatar';
+export { Avatar } from './ui/Avatar';
+export type { CopyButtonLabels, CopyButtonProps } from './ui/CopyButton';
+export { CopyButton, defaultCopyButtonLabels } from './ui/CopyButton';
 export type { Level, LevelWords, Series, Thresholds } from './ui/charts';
 export { DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, level, Meter, nice, Spark } from './ui/charts';
 export type { IconSymbols } from './ui/Icon';
@@ -151,8 +219,10 @@ export { Icon, IconSprite } from './ui/Icon';
 export type { SegOption, Tone } from './ui/kit';
 export { Badge, Button, Empty, Failed, Hints, IconButton, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, tb, ViewHead, x } from './ui/kit';
 export { bp } from './ui/media.stylex';
+export type { ProgressBarProps } from './ui/ProgressBar';
+export { ProgressBar } from './ui/ProgressBar';
 export { useMedia } from './useMedia';
-export type { DiffHunkContext, DiffProps, Highlighter, HighlightToken, LogViewerProps, SyntaxKind, TimelineProps } from './viewers';
-export { Diff, LogViewer, Timeline } from './viewers';
+export type { DiffHunkContext, DiffProps, Highlighter, HighlightToken, LogViewerProps, MarkdownProps, SyntaxKind, TimelineProps } from './viewers';
+export { Diff, LogViewer, Markdown, Timeline } from './viewers';
 export type { ShikiHighlighterOptions } from './viewers/highlight';
 export { createShikiHighlighter } from './viewers/highlight';

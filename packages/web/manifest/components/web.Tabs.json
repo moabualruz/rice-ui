@@ -1,0 +1,92 @@
+{
+  "name": "Tabs",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Tabs"
+  ],
+  "summary": "A named tab list over one panel: arrows move and select, Home and End jump, disabled tabs are skipped, horizontal or vertical.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet; a native screen uses Seg-style segmented options or separate screens until a native Tabs is added."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "tablist",
+    "name": "Required: label names the tab list; each tab is named by its label and addon text.",
+    "keyboard": [
+      "Arrow keys move to the next or previous tab (up and down when vertical, mirrored in right-to-left)",
+      "Home and End move to the first and last tab",
+      "Enter or Space selects the focused tab under manual activation",
+      "Tab moves from the selected tab into its panel"
+    ],
+    "evidence": [
+      "packages/web/src/layout/Tabs.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/layout/Tabs.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/layout/Tabs.test.tsx"
+  ],
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/ui/tabs.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design"
+    ],
+    "note": "The underlined tab list follows the copied console; behavior is React Aria Tabs and the code is written for the kit."
+  },
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "Tabs have no loading state; a panel shows Skeleton while its content loads."
+    },
+    "empty": {
+      "na": "A tab list always has at least one tab; an empty panel uses EmptyState."
+    },
+    "error": {
+      "na": "Selecting a tab cannot fail; a panel shows ErrorState for its own failure."
+    },
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

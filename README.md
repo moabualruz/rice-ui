@@ -72,7 +72,7 @@ an unreachable or missing package. See [adoption](docs/ADOPTION.md) for private/
 
 ## Linux browser gate
 
-The `engines` job in `.github/workflows/ci.yml` runs Firefox and WebKit keyboard specs and axe over
+The `engines` job in `.github/workflows/ci.yml` (pushes to main only; pull requests run the Chromium shards) runs Firefox and WebKit keyboard specs and axe over
 12 original stories on a self-hosted Linux runner, inside the official Playwright Noble image:
 
 ```yaml

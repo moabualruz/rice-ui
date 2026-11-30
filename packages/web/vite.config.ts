@@ -46,6 +46,7 @@ export default defineConfig({
         /^@moabualruz\/rice-ui-core/,
         /^shiki/,
         /^@xyflow\/react$/,
+        /^marked$/,
       ],
     },
   },

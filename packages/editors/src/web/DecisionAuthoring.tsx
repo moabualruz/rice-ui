@@ -43,6 +43,7 @@ const s = stylex.create({
   record: { display: 'grid', gap: t.sp3, padding: t.sp4, borderRadius: t.rMd, backgroundColor: t.surface2, minWidth: 0 },
   actions: { display: 'flex', flexWrap: 'wrap', gap: t.sp3, alignItems: 'center' },
   list: { margin: 0, paddingInlineStart: t.sp5, display: 'grid', gap: t.sp2, color: t.fg2, fontSize: t.fs1 },
+  rulesScroll: { overflowX: 'auto', minInlineSize: 0 },
 });
 
 type Labels = DecisionAuthoringLabels;
@@ -449,5 +450,10 @@ function RuleTable({ editor, table, l }: { editor: DecisionEditorApi; table: Dec
       ),
     }),
   ]);
-  return <DataTable<RuleRow> aria-label={`${l.rules}: ${table.name}`} data={rows} columns={columns} getRowId={(row) => row.rule.id} empty={l.noRules} />;
+  return (
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: the named region needs a keyboard stop for horizontal scrolling
+    <section {...stylex.props(s.rulesScroll)} aria-label={l.rules} tabIndex={0}>
+      <DataTable<RuleRow> aria-label={`${l.rules}: ${table.name}`} data={rows} columns={columns} getRowId={(row) => row.rule.id} empty={l.noRules} />
+    </section>
+  );
 }

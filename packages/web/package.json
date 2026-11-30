@@ -1,6 +1,6 @@
 {
   "name": "@moabualruz/rice-ui-web",
-  "version": "1.0.3",
+  "version": "2.0.6",
   "description": "Rice web primitives on StyleX: buttons, status marks, empty and loading states, charts and icons.",
   "license": "Apache-2.0",
   "repository": {
@@ -38,22 +38,23 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "prestorybook": "npm run build -w @moabualruz/rice-ui-tokens -w @moabualruz/rice-ui-core",
+    "prestorybook": "npm run build -w @moabualruz/rice-ui-tokens -w @moabualruz/rice-ui-core -w @moabualruz/rice-ui-web",
     "storybook": "storybook dev -p 6006",
     "gen:story-brand": "npm run build -w @moabualruz/rice-ui-tokens && node ../tokens/dist/cli.js brand ../tokens/fixtures/brands/airfvr.tokens.json --name airfvr --out .storybook/brands --only stylex",
-    "prebuild-storybook": "npm run build -w @moabualruz/rice-ui-tokens -w @moabualruz/rice-ui-core",
+    "prebuild-storybook": "npm run build -w @moabualruz/rice-ui-tokens -w @moabualruz/rice-ui-core -w @moabualruz/rice-ui-web",
     "build-storybook": "storybook build -o storybook-static --quiet",
     "prepublishOnly": "node ../../scripts/publish-guard.mjs",
     "prepack": "node ../../scripts/third-party-licenses.mjs .",
     "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
   },
   "dependencies": {
-    "@moabualruz/rice-ui-core": "1.0.3",
-    "@moabualruz/rice-ui-tokens": "1.0.3",
+    "@moabualruz/rice-ui-core": "2.0.6",
+    "@moabualruz/rice-ui-tokens": "2.0.6",
     "@stylexjs/stylex": "0.19.1",
     "@tanstack/react-table": "^9.2.8",
     "@tanstack/react-virtual": "3.14.15",
     "@xyflow/react": "12.12.0",
+    "marked": "18.1.2",
     "react-aria-components": "1.22.1"
   },
   "peerDependencies": {
@@ -68,6 +69,7 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.14",
     "@hookform/resolvers": "5.9.1",
+    "@internationalized/date": "3.12.4",
     "@pierre/diffs": "1.5.2",
     "@playwright/test": "^1.64.0",
     "@storybook/addon-a11y": "10.6.2",

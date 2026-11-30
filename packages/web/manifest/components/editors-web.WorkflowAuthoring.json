@@ -2,10 +2,14 @@
   "name": "WorkflowAuthoring",
   "package": "@moabualruz/rice-ui-editors/web",
   "kind": "component",
-  "symbols": ["WorkflowAuthoring"],
+  "symbols": [
+    "WorkflowAuthoring"
+  ],
   "summary": "Complete workflow model authoring over a WorkflowEditor: outline, editable graph, inspector with every construct field, routes, source bindings, model metadata, diagnostics, import and draft recovery, simulation and pinned execution inspection.",
   "platforms": {
-    "web": { "status": "available" },
+    "web": {
+      "status": "available"
+    },
     "native": {
       "status": "fallback",
       "reason": "Use WorkflowAuthoring from @moabualruz/rice-ui-editors/native.",
@@ -17,11 +21,36 @@
     }
   },
   "base": [
-    { "name": "react-aria-components", "version": "1.22.1", "license": "Apache-2.0", "scope": "runtime" },
-    { "name": "@stylexjs/stylex", "version": "0.19.1", "license": "MIT", "scope": "runtime" },
-    { "name": "@xyflow/react", "version": "12.12.0", "license": "MIT", "scope": "runtime" },
-    { "name": "@moabualruz/rice-ui-web", "version": "1.0.3", "license": "Apache-2.0", "scope": "runtime" },
-    { "name": "@moabualruz/rice-flow-model", "version": "0.2.0", "license": "Apache-2.0", "scope": "runtime" }
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@xyflow/react",
+      "version": "12.12.0",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-web",
+      "version": "2.0.6",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-flow-model",
+      "version": "0.2.0",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
   ],
   "accessibility": {
     "role": "regions (outline, graph, inspector, routes, sources, metadata, diagnostics, import, simulation) with headings",
@@ -31,15 +60,27 @@
       "In the graph: Enter or Space selects, arrow keys move the selected node, Control or Command with Z undoes, with Shift redoes, Escape clears the selection",
       "Every graph edit has a non-drag path through the outline and inspector"
     ],
-    "evidence": ["packages/editors/src/web/WorkflowAuthoring.test.tsx", "packages/editors/src/web/WorkflowGraph.test.tsx", "packages/editors/src/web/PropertyFields.test.tsx"],
+    "evidence": [
+      "packages/editors/src/web/WorkflowAuthoring.test.tsx",
+      "packages/editors/src/web/WorkflowGraph.test.tsx",
+      "packages/editors/src/web/PropertyFields.test.tsx"
+    ],
     "screenReader": "none"
   },
-  "stories": ["packages/editors/src/web/WorkflowAuthoring.stories.tsx"],
-  "tests": ["packages/editors/src/web/WorkflowAuthoring.test.tsx", "packages/editors/src/web/WorkflowGraph.test.tsx", "packages/editors/src/web/PropertyFields.test.tsx"],
+  "stories": [
+    "packages/editors/src/web/WorkflowAuthoring.stories.tsx"
+  ],
+  "tests": [
+    "packages/editors/src/web/WorkflowAuthoring.test.tsx",
+    "packages/editors/src/web/WorkflowGraph.test.tsx",
+    "packages/editors/src/web/PropertyFields.test.tsx"
+  ],
   "storyConventions": {
     "default": "Default",
     "disabled": "ReadOnly",
-    "loading": { "na": "The editor owns a loaded draft; a host shows its own loading state before it has one." },
+    "loading": {
+      "na": "The editor owns a loaded draft; a host shows its own loading state before it has one."
+    },
     "empty": "NoDraft",
     "error": "ImportError",
     "longText": "LongLabels",
