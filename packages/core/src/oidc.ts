@@ -47,8 +47,18 @@ export async function discoverOidc(issuer: string, options: OidcOptions = {}): P
   }
 }
 
-export function buildAuthorizeUrl(provider: OidcProvider, options: { clientId: string; redirectUri: string; pkce: Pkce; scopes?: string[] } & OidcOptions): string {
+// Parameters the authorization request sets itself; extra parameters may not replace them.
+const PROTOCOL_PARAMETERS = new Set(['client_id', 'redirect_uri', 'response_type', 'scope', 'code_challenge', 'code_challenge_method', 'state', 'nonce']);
+
+export function buildAuthorizeUrl(
+  provider: OidcProvider,
+  options: { clientId: string; redirectUri: string; pkce: Pkce; scopes?: string[]; extraParams?: Record<string, string> } & OidcOptions,
+): string {
   const url = endpoint(provider.authorization_endpoint, options);
+  for (const [key, value] of Object.entries(options.extraParams ?? {})) {
+    if (PROTOCOL_PARAMETERS.has(key)) throw new OidcError('oidc-url');
+    url.searchParams.set(key, value);
+  }
   const parameters = {
     client_id: options.clientId,
     redirect_uri: options.redirectUri,

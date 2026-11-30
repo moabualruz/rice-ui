@@ -1,0 +1,29 @@
+{
+  "name": "@moabualruz/rice-ui-keycloak-theme",
+  "version": "0.0.1",
+  "description": "Keycloak login theme rendered through the Rice web components, built with Keycloakify. Private, not published.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build-keycloak-theme": "vite build && keycloakify build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@moabualruz/rice-ui-core": "2.0.6",
+    "@moabualruz/rice-ui-tokens": "2.0.6",
+    "@moabualruz/rice-ui-web": "2.0.6",
+    "keycloakify": "11.16.4",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "typescript": "^5.9.3",
+    "vite": "8.3.5"
+  }
+}

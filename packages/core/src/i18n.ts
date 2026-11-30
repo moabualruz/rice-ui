@@ -1,4 +1,7 @@
 import { createContext, createElement, useContext, useMemo } from 'react';
+import { defaultAuthCodeFormLabels } from './contracts/AuthCodeForm.contract.js';
+import { defaultAuthenticatorListLabels } from './contracts/AuthenticatorList.contract.js';
+import { defaultAuthLayoutLabels } from './contracts/AuthLayout.contract.js';
 import { defaultBannerLabels } from './contracts/Banner.contract.js';
 import { defaultDataTableLabels } from './contracts/DataTable.contract.js';
 import { defaultDateFieldLabels } from './contracts/DateField.contract.js';
@@ -7,10 +10,17 @@ import { defaultDeviceFeedbackLabels } from './contracts/DeviceFeedback.contract
 import { defaultEditHistoryControlsLabels } from './contracts/EditHistoryControls.contract.js';
 import { defaultFieldLabels } from './contracts/Field.contract.js';
 import type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
+import { defaultIdentityProviderListLabels } from './contracts/IdentityProviderList.contract.js';
+import { defaultLocaleSwitcherLabels } from './contracts/LocaleSwitcher.contract.js';
+import { defaultLoginFormLabels } from './contracts/LoginForm.contract.js';
 import { defaultMoneyFieldLabels } from './contracts/MoneyField.contract.js';
+import { defaultOtpSetupLabels } from './contracts/OtpSetup.contract.js';
 import { defaultPageStatusLabels } from './contracts/Page.contract.js';
 import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
+import { defaultPasswordUpdateFormLabels } from './contracts/PasswordUpdateForm.contract.js';
+import { defaultRecoveryCodesLabels } from './contracts/RecoveryCodes.contract.js';
 import { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
+import { defaultUserProfileFormLabels } from './contracts/UserProfileForm.contract.js';
 import { defaultWorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';
 import { defaultControlStatusLabels } from './controlStatus.js';
 import { defaultDecisionAuthoringLabels } from './decisionAuthoringLabels.js';
@@ -64,6 +74,16 @@ export const defaultMessages = {
   ...scoped('taskCard', defaultTaskCardLabels),
   ...scoped('editHistory', defaultEditHistoryControlsLabels),
   ...scoped('deviceFeedback', defaultDeviceFeedbackLabels),
+  ...scoped('authLayout', defaultAuthLayoutLabels),
+  ...scoped('loginForm', defaultLoginFormLabels),
+  ...scoped('identityProviders', defaultIdentityProviderListLabels),
+  ...scoped('localeSwitcher', defaultLocaleSwitcherLabels),
+  ...scoped('userProfileForm', defaultUserProfileFormLabels),
+  ...scoped('passwordUpdateForm', defaultPasswordUpdateFormLabels),
+  ...scoped('authCodeForm', defaultAuthCodeFormLabels),
+  ...scoped('otpSetup', defaultOtpSetupLabels),
+  ...scoped('recoveryCodes', defaultRecoveryCodesLabels),
+  ...scoped('authenticatorList', defaultAuthenticatorListLabels),
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof defaultMessages;

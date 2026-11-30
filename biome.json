@@ -24,7 +24,8 @@
       "!packages/web/manifest/components",
       "!manifest/components",
       "!packages/web/src/manifest",
-      "!contracts/rice-contracts"
+      "!contracts/rice-contracts",
+      "!apps/keycloak-theme/src/kc.gen.tsx"
     ]
   },
   "formatter": {

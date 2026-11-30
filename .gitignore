@@ -8,6 +8,7 @@ coverage/
 storybook-static/
 test-results/
 playwright-report/
+apps/keycloak-theme/dist_keycloak/
 
 # written by prepack, removed by postpack (scripts/third-party-licenses.mjs)
 packages/*/LICENSE
