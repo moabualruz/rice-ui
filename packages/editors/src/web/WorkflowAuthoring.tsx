@@ -1,14 +1,11 @@
 import { formatMessage, useLabels } from '@moabualruz/rice-ui-core/i18n';
+import { constructForm, constructKinds, constructName, routeKey, routesFor, workflowDiffChanges, workflowInspectionRows, workflowTraceRows } from '@moabualruz/rice-ui-editors';
 import { ActionButton, Notice, Select, TextArea, TextField } from '@moabualruz/rice-ui-web';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-
 import type { WorkflowAuthoringLabels, WorkflowAuthoringProps } from '../contracts/index.js';
-import { constructForm, constructKinds } from '../workflow/forms.js';
-import { constructName } from '../workflow/names.js';
-import { type StructuralDiffChange, workflowDiffChanges, workflowInspectionRows, workflowTraceRows } from '../workflow/readouts.js';
+import type { StructuralDiffChange } from '../workflow/readouts.js';
 import type { SourceMapping, WorkflowModel, WorkflowNode } from '../workflow/types.js';
-import { routeKey, routesFor } from '../workflow/validation.js';
 import { CompactSectionNav } from './CompactSectionNav.js';
 import { PropertyFields } from './PropertyFields.js';
 import { a } from './styles.js';

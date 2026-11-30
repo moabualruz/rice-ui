@@ -3,8 +3,11 @@
 // the catalog may name a component the manifest does not know.
 export type ManifestEntry = { name: string; package: string; kind: string; platforms: { native?: { status: string } } };
 
+// The native packages: the kit and the native renderers of the authoring editors.
+export const NATIVE_PACKAGES = ['@moabualruz/rice-ui-native', '@moabualruz/rice-ui-editors/native'];
+
 export function nativeComponents(entries: ManifestEntry[]): string[] {
-  return entries.filter((e) => e.package === '@moabualruz/rice-ui-native' && e.platforms.native?.status === 'available').map((e) => e.name);
+  return entries.filter((e) => NATIVE_PACKAGES.includes(e.package) && e.platforms.native?.status === 'available').map((e) => e.name);
 }
 
 export function catalogProblems(

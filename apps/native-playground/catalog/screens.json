@@ -1,1 +1,6 @@
-{ "viewers": ["Diff", "LogViewer", "Timeline"], "graph": ["ExplainTree", "GraphOutline", "ImpactPreview"], "federation": ["FederationPanel"] }
+{
+  "viewers": ["Diff", "LogViewer", "Timeline"],
+  "graph": ["ExplainTree", "GraphOutline", "ImpactPreview"],
+  "federation": ["FederationPanel"],
+  "editors": ["WorkflowAuthoring", "DecisionAuthoring"]
+}

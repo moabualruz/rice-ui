@@ -1,10 +1,9 @@
 import type { WorkflowAuthoringLabels } from '@moabualruz/rice-ui-core/contracts';
 import { formatMessage } from '@moabualruz/rice-ui-core/i18n';
+import { choiceName, fieldName, workflowArrayEntry, workflowChoices, workflowDiscriminator, workflowNumeric, workflowScalar } from '@moabualruz/rice-ui-editors';
 import { ActionButton, Select, TextField } from '@moabualruz/rice-ui-web';
 import * as stylex from '@stylexjs/stylex';
-
-import { choiceName, fieldName, type NameMap } from '../workflow/names.js';
-import { workflowArrayEntry, workflowChoices, workflowDiscriminator, workflowNumeric, workflowScalar } from '../workflow/values.js';
+import type { NameMap } from '../workflow/names.js';
 import { a } from './styles.js';
 
 export type PropertyFieldsProps = {

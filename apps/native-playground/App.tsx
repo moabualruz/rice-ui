@@ -19,13 +19,14 @@ export function NativeScreenBoundary({ children }: { children: ReactNode }) {
   return <Suspense fallback={<NativeScreenLoading />}>{children}</Suspense>;
 }
 const Catalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.Catalog })));
+const EditorsCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.EditorsCatalog })));
 const FederationCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.FederationCatalog })));
 const GraphCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.GraphCatalog })));
 const ViewersCatalog = lazy(() => import('./catalog/Catalog').then((module) => ({ default: module.ViewersCatalog })));
 
-type CatalogScreen = 'catalog' | 'federation' | 'graph' | 'viewers';
+type CatalogScreen = 'catalog' | 'editors' | 'federation' | 'graph' | 'viewers';
 function CatalogApp({ screen }: { screen: CatalogScreen }) {
-  const Screen = { catalog: Catalog, federation: FederationCatalog, graph: GraphCatalog, viewers: ViewersCatalog }[screen];
+  const Screen = { catalog: Catalog, editors: EditorsCatalog, federation: FederationCatalog, graph: GraphCatalog, viewers: ViewersCatalog }[screen];
   return (
     <Suspense fallback={<NativeScreenLoading />}>
       <Screen />
@@ -110,7 +111,7 @@ function ComponentApp() {
   );
 }
 
-// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE proof, catalog the native catalog, viewers and graph their catalogs, api-list the bounded query demo, list the original full-screen table, nav the tabs, skia the chart bench, forms the form controls, auth the session proof, and anything else the component screen.
+// EXPO_PUBLIC_RICE_SCREEN (read at bundle time): live shows the SSE proof, catalog the native catalog, viewers, graph and editors their catalogs, api-list the bounded query demo, list the original full-screen table, nav the tabs, skia the chart bench, forms the form controls, auth the session proof, and anything else the component screen.
 function LiveApp() {
   return (
     <SafeAreaProvider>
@@ -237,14 +238,16 @@ export default SCREEN === 'family-client'
             ? () => <CatalogApp screen="viewers" />
             : SCREEN === 'graph'
               ? () => <CatalogApp screen="graph" />
-              : SCREEN === 'forms'
-                ? FormsApp
-                : SCREEN === 'api-list'
-                  ? PagedQueryApp
-                  : SCREEN === 'list'
-                    ? ListApp
-                    : SCREEN === 'nav'
-                      ? NavApp
-                      : SCREEN === 'skia'
-                        ? BenchApp
-                        : ComponentApp;
+              : SCREEN === 'editors'
+                ? () => <CatalogApp screen="editors" />
+                : SCREEN === 'forms'
+                  ? FormsApp
+                  : SCREEN === 'api-list'
+                    ? PagedQueryApp
+                    : SCREEN === 'list'
+                      ? ListApp
+                      : SCREEN === 'nav'
+                        ? NavApp
+                        : SCREEN === 'skia'
+                          ? BenchApp
+                          : ComponentApp;

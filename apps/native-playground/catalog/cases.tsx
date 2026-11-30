@@ -87,6 +87,7 @@ import {
 import { type ReactElement, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import federationFixture from '../../../packages/core/test/fixtures/federation-v1/panel-review-with-pending.json';
+import { EDITOR_CASES } from './editors';
 import { EVENTS, EXPLAIN_NODES, effective, GRAPH_EDGES, GRAPH_NODES, HOSTILE_LINES, IMPACT_CATEGORIES, LOG_LINES, PATCH, schema, steps, values } from './fixtures';
 import meta from './meta.json';
 
@@ -469,6 +470,7 @@ const FORMATS = [
 
 // One renderer per case of meta.json, under the same keys.
 export const CASES: Record<string, Record<string, () => ReactElement>> = {
+  ...EDITOR_CASES,
   Attribution: {
     default: () => <Attribution owner={{ name: 'Mo', kind: 'human' }} delegate={{ name: 'build-agent-7', kind: 'agent' }} />,
   },

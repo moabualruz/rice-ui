@@ -16,6 +16,7 @@
   "dependencies": {
     "@hookform/resolvers": "5.9.1",
     "@moabualruz/rice-ui-core": "2.0.6",
+    "@moabualruz/rice-ui-editors": "2.0.6",
     "@moabualruz/rice-ui-native": "2.0.6",
     "@moabualruz/rice-ui-tokens": "2.0.6",
     "@react-native-community/datetimepicker": "9.1.0",
