@@ -55,6 +55,8 @@ test('held display ownership stops a retained descendant and leaves another owne
 WORK=$2
 source "$1"
 trap 'vd_reap' EXIT
+# The leaf ignores TERM, so it is always escalated to KILL; a short grace keeps the fixture inside its budget.
+export VD_TERM_GRACE_SECONDS=1
 vd_spawn foreign bash -c 'exec sleep 30'
 foreign=$VD_OWNER
 vd_spawn retained bash "$WORK/retained.sh" "$WORK"
@@ -84,6 +86,24 @@ trap - EXIT
       }
     },
   );
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  t.diagnostic(result.stdout.trim());
+});
+
+test('a member that exits slowly after TERM completes within the grace without KILL', {
+  skip: process.platform !== 'linux',
+}, (t) => {
+  // Regression: on a loaded host Xwayland needed more than the former single 1 s wait after a clean TERM.
+  const result = fixture(`set -euo pipefail
+WORK=$2
+source "$1"
+vd_spawn slow bash -c 'trap "sleep 2; exit 0" TERM; sleep 30 & wait'
+owner=$VD_OWNER
+for _ in {1..100}; do vd_running "$owner" && break; sleep 0.02; done
+vd_stop "$owner"
+grep -qx term-complete "$WORK/vd-owner-$owner/result"
+grep -qx 'child-exit=0' "$WORK/vd-owner-$owner/result"
+`);
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   t.diagnostic(result.stdout.trim());
 });
