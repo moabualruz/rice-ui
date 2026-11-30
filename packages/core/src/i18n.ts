@@ -1,8 +1,13 @@
 import { createContext, createElement, useContext, useMemo } from 'react';
-
+import { defaultBannerLabels } from './contracts/Banner.contract.js';
+import { defaultDeviceFeedbackLabels } from './contracts/DeviceFeedback.contract.js';
+import { defaultEditHistoryControlsLabels } from './contracts/EditHistoryControls.contract.js';
 import type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
 import { defaultPageStatusLabels } from './contracts/Page.contract.js';
 import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
+import { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
+import { defaultControlStatusLabels } from './controlStatus.js';
+import { formatMessage } from './messageFormat.js';
 
 // The kit-level i18n and RTL contract (docs/i18n.md). Components read their words through useMessages, keyed by typed
 // message keys whose English defaults live in the component contracts; a product supplies its own catalog for its
@@ -11,12 +16,23 @@ import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 
 export type Direction = 'ltr' | 'rtl';
 
+type Scoped<S extends string, L> = { readonly [K in keyof L & string as `${S}.${K}`]: string };
+/** scoped turns a contract's English labels into the message keys of one scope ("banner.keepMine"). */
+function scoped<S extends string, L extends Record<string, string>>(scope: S, labels: L): Scoped<S, L> {
+  return Object.fromEntries(Object.entries(labels).map(([field, text]) => [`${scope}.${field}`, text])) as Scoped<S, L>;
+}
+
 /** Every kit message key with its English default. A new component adds its keys here from its contract defaults. */
 export const defaultMessages = {
   'pagination.name': defaultPaginationLabels.name,
   'pagination.previous': defaultPaginationLabels.previous,
   'pagination.next': defaultPaginationLabels.next,
   'pageStatus.name': defaultPageStatusLabels.name,
+  ...scoped('controlStatus', defaultControlStatusLabels),
+  ...scoped('banner', defaultBannerLabels),
+  ...scoped('taskCard', defaultTaskCardLabels),
+  ...scoped('editHistory', defaultEditHistoryControlsLabels),
+  ...scoped('deviceFeedback', defaultDeviceFeedbackLabels),
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof defaultMessages;
@@ -35,10 +51,7 @@ export function directionOf(locale: string): Direction {
   return RTL_LANGUAGES.has(language) ? 'rtl' : 'ltr';
 }
 
-/** formatMessage fills `{name}` placeholders from values; an unknown placeholder stays as written. */
-export function formatMessage(template: string, values: Record<string, string | number> = {}): string {
-  return template.replace(/\{(\w+)\}/g, (whole, name: string) => (Object.hasOwn(values, name) ? String(values[name]) : whole));
-}
+export { formatMessage };
 
 export type I18nState = {
   locale: string;
