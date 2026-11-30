@@ -5,7 +5,7 @@
   "symbols": [
     "Avatar"
   ],
-  "summary": "Up to two initials of a display name in a circle, or the person glyph; a named image with a label, decoration without one.",
+  "summary": "A round picture with fallback to initials or the person glyph.",
   "platforms": {
     "web": {
       "status": "available"
@@ -36,7 +36,7 @@
   ],
   "accessibility": {
     "role": "img when labelled",
-    "name": "The label prop; hidden without one.",
+    "name": "The label prop or the display name; null label makes it decorative.",
     "keyboard": [],
     "evidence": [
       "packages/web/src/ui/Avatar.test.tsx",
@@ -59,9 +59,7 @@
       "na": "An avatar has no loading state."
     },
     "empty": "NoName",
-    "error": {
-      "na": "An avatar has no error state."
-    },
+    "error": "BrokenPicture",
     "longText": "LongText",
     "dense": "Sizes"
   },
@@ -69,5 +67,20 @@
     "file": "packages/core/src/contracts/Avatar.contract.ts",
     "props": "AvatarProps",
     "implementation": "packages/web/src/ui/Avatar.tsx"
+  },
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/ui/avatar.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design",
+      "interaction"
+    ],
+    "note": "The round picture with an initials fallback and three sizes follows the copied console; the code is written for the kit, and the initials come from core."
   }
 }

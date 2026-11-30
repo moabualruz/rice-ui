@@ -1,18 +1,18 @@
-import { avatarInitials, avatarMetrics } from '@moabualruz/rice-ui-core';
+import { avatarDiameter, avatarInitials, avatarMetrics } from '@moabualruz/rice-ui-core';
 import type { AvatarProps } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
+import { useState } from 'react';
 
 import { Icon } from './Icon';
 
-// Avatar draws up to two initials of a display name in a circle, or the person glyph when the name has no letter. With a
-// label it is an image named by that label; without one it is decoration inside a named control. The native renderer
-// (packages/native/src/Avatar.tsx) takes the same props and draws the same metrics.
+// Avatar draws a picture or up to two initials, falling back to the person glyph. Web and native use the same sizing.
 
 // Avatar takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
 export type { AvatarProps } from '@moabualruz/rice-ui-core/contracts';
 
 const s = stylex.create({
+  image: { inlineSize: '100%', blockSize: '100%', objectFit: 'cover' },
   root: (size: number) => ({
     boxSizing: 'border-box',
     inlineSize: size,
@@ -30,8 +30,16 @@ const s = stylex.create({
   initials: (fontSize: number, lineHeight: number) => ({ fontSize, lineHeight: `${lineHeight}px`, fontWeight: t.fwEmph, whiteSpace: 'nowrap' }),
 });
 
-export function Avatar({ name, size = 40, label, testID = 'avatar' }: AvatarProps) {
-  const px = Number.isFinite(size) && size > 0 ? size : 40;
+export function Avatar({ name, src, size, label = name?.trim(), testID = 'avatar' }: AvatarProps) {
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const px = avatarDiameter(size);
+  if (src && failedSrc !== src) {
+    return (
+      <span data-testid={testID} {...stylex.props(s.root(px))}>
+        <img src={src} alt={label ?? ''} onError={() => setFailedSrc(src)} {...stylex.props(s.image)} />
+      </span>
+    );
+  }
   const initials = avatarInitials(name);
   const { fontSize, lineHeight, glyph } = avatarMetrics(px);
   return (

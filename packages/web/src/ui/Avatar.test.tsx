@@ -1,5 +1,5 @@
 import type { AvatarProps, IllustrationProps } from '@moabualruz/rice-ui-core/contracts';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { expect, expectTypeOf, test } from 'vitest';
 
@@ -17,7 +17,7 @@ test('a labelled avatar is a named image with initials; an unlabelled one is hid
   const { container } = render(
     <>
       <Avatar name="Ada Lovelace" label="Ada Lovelace" testID="named" />
-      <Avatar name="Ada Lovelace" testID="decor" />
+      <Avatar name="Ada Lovelace" label={null} testID="decor" />
     </>,
   );
   expect(screen.getByRole('img', { name: 'Ada Lovelace' })).toHaveTextContent('AL');
@@ -52,4 +52,39 @@ test('Illustration draws the product drawing hidden, at its own size or the give
   expect(own).toHaveAttribute('width', '120');
   expect(own.querySelector('path')).toHaveAttribute('stroke-width', '2');
   expect(screen.getByTestId('sized')).toHaveAttribute('width', '60');
+});
+
+test('without a picture the initials are an image named by the full name', () => {
+  render(<Avatar name="Ada Lovelace" size="lg" />);
+  const avatar = screen.getByRole('img', { name: 'Ada Lovelace' });
+  expect(avatar).toHaveTextContent('AL');
+});
+
+test('a picture uses the name as its alt and falls back to initials when it fails to load', () => {
+  const { rerender } = render(<Avatar name="Grace Hopper" src="a.png" size="sm" />);
+  const img = screen.getByRole('img', { name: 'Grace Hopper' });
+  expect(img.tagName).toBe('IMG');
+  fireEvent.error(img);
+  const fallback = screen.getByRole('img', { name: 'Grace Hopper' });
+  expect(fallback.tagName).toBe('SPAN');
+  expect(fallback).toHaveTextContent('GH');
+  rerender(<Avatar name="Grace Hopper" src="b.png" />);
+  expect(screen.getByRole('img', { name: 'Grace Hopper' }).tagName).toBe('IMG');
+});
+
+test('axe finds no violations', async () => {
+  render(
+    <>
+      <Avatar name="Ada Lovelace" />
+      <Avatar name="Grace Hopper" src="a.png" />
+    </>,
+  );
+  expect(await a11yViolations()).toEqual([]);
+});
+
+test('an empty name renders a decorative avatar hidden from assistive technology', async () => {
+  const { container } = render(<Avatar name="  " />);
+  expect(screen.queryByRole('img')).toBeNull();
+  expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+  expect(await a11yViolations()).toEqual([]);
 });

@@ -8,6 +8,63 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 - page and icons follow-ups (`docs/navigation.md`, `docs/icons.md`): `IconButton` is one contract on web and native (`IconButtonProps`: `onPress`, `isDisabled`, `isPressed`, `isExpanded`, `tone`; the web `onClick` and `disabled` stay as deprecated aliases, and the other DOM button attributes and `xstyle` are gone). New shared `PageNavigation`, `ScrollRegion` and `PageDiagnostics`. `ConfirmDialog` takes `revision` and asks for a review when it changes while open. Native `Drawer` and `Menu` dismiss the keyboard first and own in-app Back while open. `Tabs`, `IconButton` and `PageNavigation` size from the density tokens, so the comfortable and compact density switch applies to them. The icon glyph format gains fixed colors, linear and radial gradients, clips, transforms and opacity (`planGlyph`), so a product registers its own multi-color design-file sets; `docs/STANDARD.md` records why `Seg` and `PageNavigation` stay separate.
 - icons (`docs/icons.md`): new `@moabualruz/rice-ui-core/icons` subpath with one typed glyph registry for web and native (`kitGlyphs`, `IconName`, `registerIcons` with an `IconRegistry` augmentation, `resolveIcon`). The rice-ui sprite names keep working and gain native drawings; 64 hand-drawn general glyphs and the logical names `back`, `previous`, `next`, `disclosure` and `forward`, which mirror in right-to-left. Web `Icon` now takes the shared `IconProps` contract (`name: IconName`, `size`, `tone`, `testID`) and draws inline SVG; its `xstyle` prop moved to the kit-internal renderer, and a name in no registry still draws from `IconSprite`. New native `Icon` on react-native-svg.
 - page, tabs and Back (`docs/navigation.md`): new shared `PageHeading` (levels 1 to 3; web level 1 keeps the AppShell focus target), `PageText`, `PageSection`, `PageStatus`, `Tabs` (React Aria on web, `@rn-primitives/tabs` 1.5.2 on native, no PortalHost needed), `Avatar` (`avatarInitials` and `avatarMetrics` in core) and the `Illustration` slot, each on one contract. New `@moabualruz/rice-ui-core/navigation` subpath: Back ownership (`backOwners`, `useBackOwner`, `requestBack`) and edge Back helpers. Native `Dialog` reserves Back while open and dismisses keyboard first; new native `useHardwareBack`, `useTextScale`, `useKeyboardInsetScroll` and `useBlurOnSoftKeyboardHidden`.
+
+## 2.0.6
+
+- web: `AnimateInView` decides during its first render whether it can move, so under reduced motion, without
+  IntersectionObserver or in a server render its content is visible on the very first frame; a catalog spec checks
+  the first frame under reduced motion.
+
+## 2.0.5
+
+- web: `AnimateInView` shows its content as it is under reduced motion or without IntersectionObserver: no entrance
+  keyframes and no stagger delay, so nothing starts at opacity 0.
+
+## 2.0.4
+
+Second review fixes on the harvested components.
+
+- core: `formatJson` clamps its indent the way `JSON.stringify` does: a number is truncated and clamped to 0..10 spaces
+  (NaN is 0, Infinity is 10), a string is cut to 10 characters.
+- web: new `AnimateInView`, an entrance animation on scroll into view harvested from the rice-ai-gateway console, on the
+  motion tokens and shown at once under reduced motion.
+
+## 2.0.3
+
+Review fixes on the harvested components.
+
+- core: `formatJson` re-indents the token stream, so number literals (9007199254740993, 1e400) and strings with escapes
+  stay exactly as written; `CodeEditor` Format uses it.
+- web: `TagField` ignores Enter and separators while an input method is composing, and a pasted list replaces the
+  selected draft text instead of being appended to it.
+- web: `Markdown` keeps nested lists and other block children inside tight list items.
+
+## 2.0.2
+
+- web: catalog accessibility fixes on the harvested components: an `Avatar` with an empty name is decorative and hidden;
+  `DatePicker` segments are 24 px targets; `Tabs` wrap instead of scrolling sideways and the panel is a 24 px focus stop;
+  `Markdown` links are 24 px tall targets.
+
+## 2.0.1
+
+- web: `Markdown` sets its list markers (disc and decimal) itself, so a host stylesheet with a reset (Tailwind preflight)
+  cannot remove them.
+
+## 2.0.0
+
+A major version because of the native renames below (`docs/STANDARD.md`). Not published; packed for rice-ai-gateway
+only (`docs/publishing.md`).
+
+- web: components harvested from the rice-ai-gateway console, each with stories, tests, an axe check and an `origin`
+  record (`docs/ORIGIN.md`): `Tabs`, `Disclosure` and `DisclosureGroup`, `Card`, `Separator`, `Avatar`, `CopyButton`,
+  `ProgressBar` (`variant` bar or ring), `PasswordField`, `PasswordStrength`, `TagField`, `DatePicker` (`granularity`
+  day or minute), `CodeEditor` (JSON checking and formatting) and `Markdown` (marked tokens rendered as elements, raw
+  HTML shown as text, only relative, http, https and mailto URLs). `Select` takes `selectionMode="multiple"`.
+- web: `marked` 18.1.2 (MIT) is a new runtime dependency, external in the build like React Aria; a consumer installs it
+  with the web package. `DatePicker` values are `@internationalized/date` values, which React Aria already installs.
+- core: `passwordStrength`, `passwordConfirmation`, `countCharacters`, `copyText`, `initials`, `addTags`, `checkJson`,
+  `formatJson`, `safeUrl` and `SAFE_URL_PROTOCOLS`, the headless logic of those components for a later native renderer.
+- manifest: an entry may carry `origin` (written, or adapted from a repository, revision, paths and stated license).
 - i18n and RTL (`docs/i18n.md`): new `@moabualruz/rice-ui-core/i18n` subpath with typed kit message keys and their English defaults (`defaultMessages`, `MessageKey`, `KitMessages`), `MessageProvider`, `useLabels`, `useMessages`, `useDirection`, `useI18n`, `directionOf` and `formatMessage`. New `I18nProvider` in web and native on one contract (`I18nProviderProps` in `/contracts`): the product supplies its catalog for its locales; web wraps React Aria's `I18nProvider` and sets `dir` and `lang`; native components set `direction` on their root. `Pagination` is the reference example: a `labels` prop still wins, then the catalog, then English, so existing callers and screens without a provider are unchanged.
 - standard: one public name and one props contract per component on every platform (`docs/STANDARD.md`). Breaking renames in `@moabualruz/rice-ui-native`, to the web name: `ActionMenu` to `Menu` (`ActionMenuItem`, `ActionMenuProps`, `ActionMenuSection` to `MenuItem`, `MenuProps`, `MenuSection`), `DataList` to `DataTable` (`DataListColumns`, `DataListLabels`, `DataListProps`, `dataListFeatures`, `listColumnHelper` to `DataTableColumns`, `DataTableLabels`, `DataTableProps`, `dataTableFeatures`, `columnHelper`), `Hint` to `Tooltip`, `Sheet` to `Drawer`, `PagedList` to `VirtualList`, `SearchScreen` to `CommandPalette` and `ScreenContainer` to `AppShell` (each `XProps` type follows). `PagedList` and `PagedListProps` stay as deprecated aliases because the Observe, Catalog, Index and Edit mobile clients import them; the other old names had no consumer import and are gone. Migration: rename the imports; props and behavior are unchanged; per-product notes are in `docs/STANDARD.md`. The next release is a major version. Native `Button` now points at the web `Button`; `NavigationOptions` is native-only (web and Tauri routing stays in the product router inside `AppShell`).
 - core: new `/contracts` subpath with the shared component contracts. `PaginationProps`, `PaginationLabels` and `defaultPaginationLabels` live there; web and native re-export them unchanged.

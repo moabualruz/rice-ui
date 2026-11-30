@@ -1,6 +1,7 @@
 import type { TabsProps } from '@moabualruz/rice-ui-core/contracts';
 import { useI18n } from '@moabualruz/rice-ui-core/i18n';
 import * as Primitive from '@rn-primitives/tabs';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '../theme.tsx';
@@ -13,27 +14,50 @@ import { useTheme } from '../theme.tsx';
 // Tabs takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
 export type { TabItem, TabsProps } from '@moabualruz/rice-ui-core/contracts';
 
-export function Tabs({ label, value, onChange, items, isDisabled, readOnlyReason, testID = 'tabs' }: TabsProps) {
+export function Tabs({
+  label,
+  value,
+  onChange,
+  selectedKey,
+  defaultSelectedKey,
+  onSelectionChange,
+  items,
+  orientation = 'horizontal',
+  isDisabled,
+  readOnlyReason,
+  testID = 'tabs',
+}: TabsProps) {
   const t = useTheme();
   const direction = useI18n().direction ?? 'inherit';
+  const [localValue, setLocalValue] = useState(defaultSelectedKey);
+  const controlled = value ?? selectedKey;
+  const active = controlled ?? localValue ?? items.find((item) => !item.disabled && !item.isDisabled)?.id ?? '';
+  const vertical = orientation === 'vertical';
   return (
     <Primitive.Root
-      value={value}
+      value={active}
       onValueChange={(id) => {
-        if (!readOnlyReason && !isDisabled && !items.find((item) => item.id === id)?.disabled) onChange(id);
+        const item = items.find((candidate) => candidate.id === id);
+        if (readOnlyReason || isDisabled || !item || item.disabled || item.isDisabled) return;
+        if (controlled === undefined) setLocalValue(id);
+        (onChange ?? onSelectionChange)?.(id);
       }}
-      style={{ direction, gap: t.sp4 }}
+      style={{ direction, gap: t.sp4, flexDirection: vertical ? 'row' : 'column' }}
     >
-      <Primitive.List testID={testID} accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.sp2, borderBottomWidth: 1, borderBottomColor: t.border }}>
+      <Primitive.List
+        testID={testID}
+        accessibilityLabel={label}
+        style={{ flexDirection: vertical ? 'column' : 'row', flexWrap: vertical ? 'nowrap' : 'wrap', gap: t.sp2, borderBottomWidth: 1, borderBottomColor: t.border }}
+      >
         {items.map((item) => {
-          const selected = item.id === value;
-          const disabled = !!(item.disabled || isDisabled);
+          const selected = item.id === active;
+          const disabled = !!(item.disabled || item.isDisabled || isDisabled);
           return (
             <Primitive.Trigger
               key={item.id}
               value={item.id}
               disabled={disabled}
-              accessibilityLabel={item.label}
+              accessibilityLabel={typeof item.label === 'string' && !item.addon ? item.label : undefined}
               accessibilityHint={readOnlyReason}
               testID={`${testID}-tab-${item.id}`}
               style={{
@@ -47,13 +71,19 @@ export function Tabs({ label, value, onChange, items, isDisabled, readOnlyReason
               }}
             >
               <Text style={{ color: selected ? t.fg : t.fg2, fontSize: t.fs2, fontWeight: '600' }}>{item.label}</Text>
+              {typeof item.addon === 'string' || typeof item.addon === 'number' ? <Text>{item.addon}</Text> : item.addon}
             </Primitive.Trigger>
           );
         })}
       </Primitive.List>
       {readOnlyReason ? <Text style={{ color: t.fg2, fontSize: t.fs1 }}>{readOnlyReason}</Text> : null}
       {items.map((item) => (
-        <Primitive.Content key={item.id} value={item.id} accessibilityLabel={item.label} testID={`${testID}-panel-${item.id}`}>
+        <Primitive.Content
+          key={item.id}
+          value={item.id}
+          accessibilityLabel={typeof item.label === 'string' && !item.addon ? item.label : undefined}
+          testID={`${testID}-panel-${item.id}`}
+        >
           <View style={{ gap: t.sp4 }}>{item.content}</View>
         </Primitive.Content>
       ))}

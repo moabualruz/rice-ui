@@ -2,13 +2,14 @@ import type { ReactNode } from 'react';
 
 // The Tabs contract: the one props type the web (packages/web/src/navigation/Tabs.tsx, React Aria Tabs) and native
 // (packages/native/src/navigation/Tabs.tsx, @rn-primitives/tabs) renderers take (docs/STANDARD.md). Tabs owns its panels:
-// only the selected panel is mounted. Selection is controlled. On the web the arrow keys move focus and Enter or Space
-// selects (manual activation), mirrored in right-to-left layouts.
+// only the selected panel is mounted. On web, navigation mirrors in right-to-left layouts and supports automatic and manual activation.
 
 export type TabItem = {
   id: string;
-  label: string;
+  label: ReactNode;
   disabled?: boolean;
+  isDisabled?: boolean;
+  addon?: ReactNode;
   content: ReactNode;
 };
 
@@ -16,8 +17,14 @@ export type TabsProps = {
   /** Accessible name of the tab list. */
   label: string;
   /** The selected tab id. */
-  value: string;
-  onChange: (id: string) => void;
+  value?: string;
+  onChange?: (id: string) => void;
+  selectedKey?: string;
+  defaultSelectedKey?: string;
+  onSelectionChange?: (id: string) => void;
+  orientation?: 'horizontal' | 'vertical';
+  /** Web keyboard activation. Defaults to manual when value is set, automatic otherwise. */
+  keyboardActivation?: 'automatic' | 'manual';
   items: ReadonlyArray<TabItem>;
   /** Disables every tab. */
   isDisabled?: boolean;

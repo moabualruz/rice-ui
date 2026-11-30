@@ -5,7 +5,7 @@
   "symbols": [
     "Avatar"
   ],
-  "summary": "Up to two initials of a display name in a circle, or the person glyph; a named image with a label, decoration without one.",
+  "summary": "A round picture with fallback to initials or the person glyph.",
   "platforms": {
     "web": {
       "status": "fallback",
@@ -36,14 +36,14 @@
     },
     {
       "name": "@moabualruz/rice-ui-core",
-      "version": "1.0.3",
+      "version": "2.0.6",
       "license": "Apache-2.0",
       "scope": "runtime"
     }
   ],
   "accessibility": {
     "role": "img when labelled",
-    "name": "The label prop; hidden without one.",
+    "name": "The label prop or the display name; null label makes it decorative.",
     "keyboard": [],
     "evidence": [
       "packages/native/src/kit-navigation.test.tsx"

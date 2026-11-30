@@ -20,10 +20,10 @@ Native roots set `direction` from the `I18nProvider` (`docs/i18n.md`). Sizes com
 
 ## Tabs
 
-`Tabs` owns its panels: only the selected one is mounted, selection is controlled (`value`, `onChange`), a tab can be
+`Tabs` owns its panels: only the selected one is mounted, selection can be controlled (`value`, `onChange`) or initialized with `defaultSelectedKey`. A tab can be
 disabled, `isDisabled` disables the list and `readOnlyReason` shows the reason and ignores a selection.
 
-- Web: React Aria `Tabs` with manual activation. Tab reaches the selected tab, arrow keys move focus (mirrored in
+- Web: React Aria `Tabs` with manual activation by default when `value` is set. Set `keyboardActivation` to choose either mode. Tab reaches the selected tab, arrow keys move focus (mirrored in
   right-to-left, Home and End to the ends), Enter or Space selects, so moving focus never swaps a panel under a draft.
 - Native: `@rn-primitives/tabs` 1.5.2 on its native path (React Native views with the tablist, tab and tabpanel roles
   and the selected and disabled states).
@@ -39,10 +39,10 @@ nothing visible.
 
 ## Avatar and Illustration
 
-`Avatar` draws up to two initials of `name` (`avatarInitials` in `@moabualruz/rice-ui-core`: first and last word,
-Arabic initials kept apart with a zero width non-joiner) or the `profile` glyph, at a `size` diameter (default 40). With
-`label` it is a named image; without one it is hidden decoration. On native the initials ignore the system font scale so
-they stay inside the circle.
+`Avatar` displays the optional picture `src`. Without a loaded picture it draws up to two initials from the display name
+(first and last word, with adjacent Arabic initials kept apart), or the `profile` glyph. Pass a pixel diameter or select
+`sm`, `md` or `lg` (24, 32 or 40 pixels). It uses `name` as its accessible name unless `label` overrides it. Pass
+`label={null}` for decoration inside an already named control. Native initials ignore system font scaling so they fit.
 
 `Illustration` is the slot for a product drawing given as path data (`IllustrationDrawing`): hidden decoration at the
 drawing's size or a given one. The kit ships no drawings.
@@ -87,6 +87,6 @@ Versions and licenses read from the npm registry on 2026-11-28.
 | --- | --- | --- | --- |
 | Tabs on the web | React Aria Components 1.22.1 `Tabs` | Apache-2.0 | Adopted. |
 | Tabs on native | @rn-primitives/tabs 1.5.2 | MIT | Adopted; it pulls `@radix-ui/react-tabs` for its web path, which native never loads. |
-| Avatar | @radix-ui/react-avatar 1.3.1, @rn-primitives/avatar 1.5.2 | MIT | Not adopted: both are an image with a fallback slot and no initials rule; the kit avatar has no image (a user picture is product media), so the owned part is the initials function and a circle. |
+| Avatar | @radix-ui/react-avatar 1.3.1, @rn-primitives/avatar 1.5.2 | MIT | Not adopted: the kit uses image primitives with its shared initials and sizing logic. |
 | Back ownership | React Navigation 7.5.2 (`@react-navigation/native`) `usePreventRemove`, React Native `BackHandler` | MIT | Complementary, not a replacement: they stop a screen removal, not the order between an open overlay, a menu and a draft. Products keep using them for screen removal; `useHardwareBack` sits on `BackHandler`. |
 | Keyboard insets | react-native-keyboard-controller 1.24.0 | MIT | Not adopted: a native module with its own build step; the kit needs only the Android edge-to-edge padding and the reveal offset. A product that already uses it can skip `useKeyboardInsetScroll`. |
