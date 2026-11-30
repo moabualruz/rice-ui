@@ -13,10 +13,12 @@ env:
   NPM_CONFIG_REGISTRY: ${{ vars.RICE_NPM_GROUP_REGISTRY }}
   RICE_UI_PUBLISH_REGISTRY: ${{ vars.RICE_NPM_HOSTED_REGISTRY }}
 
-# One run per ref: a newer push cancels the run it supersedes (the pool host is shared and saturated).
+# One run per pull request: a newer push to a PR cancels the run it supersedes (the pool host is shared and saturated).
+# A main push is never cancelled, neither in progress nor pending: its group is unique per run, because main is the only
+# place the Firefox and WebKit shards run and the `changes` diff is per push, so a dropped run would leave paths untested.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.ref, github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
@@ -52,6 +54,33 @@ jobs:
             pick pack '^(packages/|fixtures/|scripts/|package(-lock)?\.json$|CHANGELOG\.md$|\.github/workflows/ci\.yml$)'
           } | tee -a "$GITHUB_OUTPUT"
 
+  catalog-build:
+    # Build the Storybook catalog once per run (its prebuild step builds tokens and core first) and hand the static output
+    # to every job that serves or embeds it: the catalog shards, the negative control, the engine shards and both desktop
+    # jobs. Those jobs keep their own canonical install, because Playwright, axe and the Tauri CLI live in node_modules.
+    needs: changes
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (needs.changes.outputs.web == 'true' || needs.changes.outputs.desktop == 'true')
+    runs-on: [self-hosted, linux, x64, generic]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Prepare Node 24 and install
+        shell: bash
+        run: bash scripts/prepare-container-node.sh --install
+      - name: Build the catalog
+        shell: bash
+        run: npm run build-storybook -w @moabualruz/rice-ui-web
+      - name: Upload the catalog build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: storybook-static
+          path: packages/web/storybook-static
+          if-no-files-found: error
+          # Longer than the runner queue, so a late shard or a re-run of failed jobs still finds the catalog; a full
+          # re-run rebuilds and replaces it.
+          retention-days: 7
+          overwrite: true
+
   ci:
     # Fork code never reaches the persistent self-hosted runner.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -71,11 +100,11 @@ jobs:
         run: npm run gate -- --phase ci
 
   catalog:
-    # Storybook 10 catalog build, then the full gate in Chromium over every story the catalog index lists: axe-core in
+    # The Storybook 10 catalog from catalog-build, then the full gate in Chromium over every story the catalog index lists: axe-core in
     # 3 themes x 2 modes at 320, 768 and 1280 px, keyboard specs, reflow and 200 percent zoom, target size, forced colors
     # and reduced motion. Four shards deal tests round-robin within each spec, so every shard shares the costly all-story
     # scans instead of the first receiving the contiguous axe block. The plan, elapsed time and axe-race retries reach the job summary.
-    needs: changes
+    needs: [changes, catalog-build]
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
     runs-on: [self-hosted, linux, x64, generic]
     # Allow the 90-minute Playwright budget plus catalog build and dependency setup.
@@ -97,9 +126,11 @@ jobs:
       - name: Prepare Node 24 and install
         shell: bash
         run: bash scripts/prepare-container-node.sh --install
-      - name: Build the catalog
-        shell: bash
-        run: npm run build-storybook -w @moabualruz/rice-ui-web
+      - name: Download the catalog build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: storybook-static
+          path: packages/web/storybook-static
       - name: Install Chromium (user space) and run the catalog gate (shard ${{ matrix.shard }} of ${{ matrix.total }})
         shell: bash
         env:
@@ -140,7 +171,7 @@ jobs:
     # The negative control: the story tagged `negative` (a control with no accessible name) is run alone. The run must
     # FAIL and the failure must name axe's button-name rule; the job passes only then. A catalog gate that cannot fail
     # is not a gate.
-    needs: changes
+    needs: [changes, catalog-build]
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
     runs-on: [self-hosted, linux, x64, generic]
     # The previous 15-minute job expired in npm ci before the negative control ran.
@@ -151,9 +182,11 @@ jobs:
       - name: Prepare Node 24 and install
         shell: bash
         run: bash scripts/prepare-container-node.sh --install
-      - name: Build the catalog
-        shell: bash
-        run: npm run build-storybook -w @moabualruz/rice-ui-web
+      - name: Download the catalog build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: storybook-static
+          path: packages/web/storybook-static
       - name: The negative control must fail on button-name
         shell: bash
         run: |
@@ -178,12 +211,16 @@ jobs:
   engines:
     # Match the image to @playwright/test; Noble supplies WebKit's system libraries independently of the pool host OS.
     # Firefox and WebKit run the same full catalog and family interaction specs as Chromium, split into five native shards with a bounded setup and execution allowance.
-    needs: changes
-    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
+    # They run on pushes to main only (never on a pull request): a PR keeps the four Chromium catalog shards, and a main
+    # push that changed the web paths runs all ten engine shards over the catalog-build output.
+    needs: [changes, catalog-build]
+    if: github.event_name != 'pull_request' && needs.changes.outputs.web == 'true'
     runs-on: [self-hosted, linux, x64, generic]
+    # The container runs outside the runner service's memory cap, so it carries its own: a runaway shard is OOM-killed
+    # inside its container (first in line, no swap headroom) instead of pressuring the shared host.
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
-      options: --init --shm-size=1g
+      options: --init --shm-size=1g --memory=5g --memory-swap=5g --oom-score-adj=1000
       volumes:
         - /opt/mise/installs/node:/opt/runner-node:ro
     env:
@@ -240,9 +277,11 @@ jobs:
         with:
           path: ${{ steps.npm-cache.outputs.path }}
           key: ${{ steps.npm-cache.outputs.key }}
-      - name: Build the catalog
-        shell: bash
-        run: npm run build-storybook -w @moabualruz/rice-ui-web
+      - name: Download the catalog build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: storybook-static
+          path: packages/web/storybook-static
       - name: Run ${{ matrix.engine }} catalog shard ${{ matrix.shard }} of ${{ matrix.total }}
         shell: bash
         run: |
@@ -253,8 +292,8 @@ jobs:
           PW_ENGINES=${{ matrix.engine }} CATALOG_PORT=6007 CI=1 npx playwright test --project=${{ matrix.engine }} --test-list "$list" --reporter=list
 
   desktop-linux:
-    # The Tauri 2 shell around the catalog build, compiled on the Linux runner (webkit2gtk-4.1 is on the host).
-    needs: changes
+    # The Tauri 2 shell around the catalog-build output, compiled on the Linux runner (webkit2gtk-4.1 is on the host).
+    needs: [changes, catalog-build]
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.desktop == 'true'
     runs-on: [self-hosted, linux, x64, generic]
     timeout-minutes: 30
@@ -263,11 +302,15 @@ jobs:
       - name: Prepare Node 24 and install
         shell: bash
         run: bash scripts/prepare-container-node.sh --install
-      - name: Build the catalog and the shell (binary only)
+      - name: Download the catalog build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: storybook-static
+          path: packages/web/storybook-static
+      - name: Build the shell around the catalog (binary only)
         shell: bash
         run: |
           set -euo pipefail
-          npm run build-storybook -w @moabualruz/rice-ui-web
           export PATH="$HOME/.cargo/bin:$PATH"
           rustc --version
           pkg-config --modversion webkit2gtk-4.1
@@ -278,10 +321,11 @@ jobs:
   desktop-linux-launch:
     # Launch the Tauri shell under a virtual display (Xvfb when present, else weston headless plus rootful Xwayland,
     # both already on the pool host), assert the window title, hold 30 s, screenshot with a not-blank check, then run
-    # axe-core 4.14.0 inside the real WebKitGTK webview over every catalog story in 3 themes x 2 modes. Builds in-job
-    # (the binary is not shared across slots); tauri-driver is compiled into the job's own temp directory, so nothing
+    # axe-core 4.14.0 inside the real WebKitGTK webview over every catalog story in 3 themes x 2 modes. The catalog comes
+    # from catalog-build; the probe pages are added to it and the binary is built in-job (it embeds the probe pages, so the
+    # desktop-linux binary cannot be reused); tauri-driver is compiled into the job's own temp directory, so nothing
     # is installed on the host. The screenshot is not uploaded as an artifact; only its SHA-256 is printed.
-    needs: changes
+    needs: [changes, catalog-build]
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.desktop == 'true'
     runs-on: [self-hosted, linux, x64, generic]
     timeout-minutes: 20
@@ -299,11 +343,15 @@ jobs:
           pkg-config --modversion webkit2gtk-4.1
           weston --version || true
           Xwayland -version 2>&1 | head -1 || true
-      - name: Build the catalog and the shell
+      - name: Download the catalog build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: storybook-static
+          path: packages/web/storybook-static
+      - name: Add the probe pages to the catalog and build the shell
         shell: bash
         run: |
           set -euo pipefail
-          npm run build-storybook -w @moabualruz/rice-ui-web
           npm run probe -w @moabualruz/rice-ui-desktop
           export PATH="$HOME/.cargo/bin:$PATH"
           npm run bundle -w @moabualruz/rice-ui-desktop

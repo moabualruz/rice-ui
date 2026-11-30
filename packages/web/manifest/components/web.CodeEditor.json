@@ -1,0 +1,90 @@
+{
+  "name": "CodeEditor",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "CodeEditor",
+    "defaultCodeEditorLabels"
+  ],
+  "summary": "A labelled monospace text area for JSON or text: JSON is checked as it changes, an error names its line and column, and Format pretty-prints valid JSON.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet; the JSON check and format logic is checkJson and formatJson in @moabualruz/rice-ui-core for a native renderer, and a native screen uses TextField until then."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "textbox",
+    "name": "Required: label names the multi-line text box; the Format button is named from labels.",
+    "keyboard": [
+      "Tab moves focus out of the field (no focus trap); text editing keys work as in any text area",
+      "Enter or Space on Format pretty-prints valid JSON"
+    ],
+    "evidence": [
+      "packages/web/src/forms/CodeEditor.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/forms/CodeEditor.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/forms/CodeEditor.test.tsx"
+  ],
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/json-code-editor.tsx",
+      "web/src/components/json-code-editor/json-code-editor-utils.ts",
+      "web/src/components/json-editor.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design",
+      "interaction"
+    ],
+    "note": "A JSON field with a validity message and a format action follows the copied console; it is a React Aria text area with the core JSON helpers, written for the kit, with no editor engine."
+  },
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "A text field has no loading state; a form that loads its values shows Skeleton."
+    },
+    "empty": "Empty",
+    "error": "Invalid",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}
