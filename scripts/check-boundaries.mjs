@@ -6,13 +6,30 @@ import ts from 'typescript';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packages = ['tokens', 'core', 'web', 'native', 'editors'];
 const names = Object.fromEntries(packages.map((name) => [`@moabualruz/rice-ui-${name}`, name]));
-const allowed = { tokens: [], core: [], web: ['tokens', 'core'], native: ['tokens', 'core'], editors: ['core'] };
+const allowed = {
+  tokens: [],
+  core: [],
+  web: ['tokens', 'core'],
+  native: ['tokens', 'core'],
+  // The editors manifest declares the renderer packages; each source file is held to the role of its directory.
+  editors: ['tokens', 'core', 'web', 'native'],
+  'editors-headless': ['core'],
+  'editors-web': ['tokens', 'core', 'web'],
+  'editors-native': ['tokens', 'core', 'native'],
+};
+// roleOf: the rules a source file follows. Editors files under src/web render like web, under src/native like native,
+// and every other editors file (headless root, contracts, tests of them) stays headless like core.
+const roleOf = (name, file) => {
+  if (name !== 'editors') return name;
+  const path = file.split(sep).join('/');
+  return path.includes('/packages/editors/src/web/') ? 'editors-web' : path.includes('/packages/editors/src/native/') ? 'editors-native' : 'editors-headless';
+};
 // The headless packages: no platform module, no DOM reference, no JSX.
 const optionalPackages = new Set(['editors']);
-const headless = new Set(['tokens', 'core', 'editors']);
+const headless = new Set(['tokens', 'core', 'editors-headless']);
 // The one shared Rice library a package may use that is not a rice-ui package: the editors run on the rice-flow canonical model.
 const sharedLibraries = { editors: ['@moabualruz/rice-flow-model'] };
-const foreign = (name, specifier) => isProduct(specifier) && !(sharedLibraries[name] ?? []).includes(bareName(specifier));
+const foreign = (name, specifier) => isProduct(specifier) && !(sharedLibraries[name.split('-')[0]] ?? []).includes(bareName(specifier));
 const sourceExtension = /\.(?:[cm]?[jt]sx?)$/;
 const headlessGlobals = new Set([
   'AbortController',
@@ -253,6 +270,7 @@ export function checkBoundaries(repository = root) {
 
   for (const [name, { directory, options, dependencies, files }] of metadata) {
     for (const file of files) {
+      const role = roleOf(name, file);
       const source = program.getSourceFile(file) ?? ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
       for (const error of source.parseDiagnostics)
         report(
@@ -262,10 +280,10 @@ export function checkBoundaries(repository = root) {
           ts.flattenDiagnosticMessageText(error.messageText, ' '),
         );
       const edge = (specifier, node) => {
-        if (foreign(name, specifier)) return report(file, node, 'product', `product or generated API import ${specifier}`);
+        if (foreign(role, specifier)) return report(file, node, 'product', `product or generated API import ${specifier}`);
         if (specifier.startsWith('node:')) return;
         if (/^(?:https?:|data:|file:)/.test(specifier)) return report(file, node, 'source-link', `nonpackage import ${specifier}`);
-        if (headless.has(name) && !testOnly(file) && forbiddenPlatform(name, specifier)) return report(file, node, 'platform', `${name} cannot import ${specifier}`);
+        if (headless.has(role) && !testOnly(file) && forbiddenPlatform(role, specifier)) return report(file, node, 'platform', `${role} cannot import ${specifier}`);
         const resolved = ts.resolveModuleName(specifier, file, options, ts.sys).resolvedModule;
         const target = names[bareName(specifier)];
         if (target) {
@@ -284,7 +302,7 @@ export function checkBoundaries(repository = root) {
             if (!matchesPublicTarget(owner, subpath, destination))
               return report(file, node, 'source-link', `published package alias resolves outside its public export: ${specifier}`);
           }
-          if (!allowed[name].includes(target)) return report(file, node, 'package-edge', `${name} cannot import ${target}`);
+          if (!allowed[role].includes(target)) return report(file, node, 'package-edge', `${role} cannot import ${target}`);
           if (!dependencies.has(bareName(specifier))) report(file, node, 'undeclared', `undeclared package import ${specifier}`);
           return;
         }
@@ -292,11 +310,15 @@ export function checkBoundaries(repository = root) {
         const resolvedFile = resolved?.resolvedFileName ?? (direct && existsSync(direct) && lstatSync(direct).isFile() ? direct : undefined);
         if (resolvedFile) {
           const destination = realpathSync(resolvedFile);
+          if (name === 'editors' && isInside(directory, destination) && !destination.split(sep).includes('node_modules')) {
+            const target = roleOf(name, destination);
+            if (target !== role && target !== 'editors-headless') return report(file, node, 'package-edge', `${role} cannot import ${target} source`);
+          }
           if (destination.split(sep).includes('node_modules')) {
             const identity = resolvedIdentity(destination);
-            if (identity && foreign(name, identity)) report(file, node, 'product', `resolved product or generated API dependency: ${specifier}`);
+            if (identity && foreign(role, identity)) report(file, node, 'product', `resolved product or generated API dependency: ${specifier}`);
             if (identity && names[identity]) report(file, node, 'source-link', `Rice UI dependencies must use their published name: ${specifier}`);
-            if (headless.has(name) && !testOnly(file) && identity && forbiddenPlatform(name, identity)) report(file, node, 'platform', `${name} cannot import ${identity}`);
+            if (headless.has(role) && !testOnly(file) && identity && forbiddenPlatform(role, identity)) report(file, node, 'platform', `${role} cannot import ${identity}`);
             if ((!resolved || specifier.startsWith('.')) && !testOnly(file))
               report(file, node, 'source-link', `production source must use a declared package import: ${specifier}`);
             if (!specifier.startsWith('.') && !isAbsolute(specifier) && !dependencies.has(bareName(specifier)))
@@ -320,7 +342,7 @@ export function checkBoundaries(repository = root) {
         if (!dependencies.has(bareName(specifier))) report(file, node, 'undeclared', `undeclared or unresolved alias import ${specifier}`);
       };
       for (const reference of [...source.referencedFiles, ...source.typeReferenceDirectives]) edge(reference.fileName, source);
-      if (headless.has(name) && !testOnly(file)) {
+      if (headless.has(role) && !testOnly(file)) {
         for (const reference of source.libReferenceDirectives) if (/^dom(?:\.|$)/.test(reference.fileName)) report(file, source, 'dom', 'DOM lib reference in headless source');
       }
       const visit = (node) => {
@@ -343,11 +365,11 @@ export function checkBoundaries(repository = root) {
             // Test-only JSON fixture enumeration has no runtime dependency edge. Production cannot import these loaders.
           } else report(file, node, 'computed-import', 'computed import/require cannot be checked; use a literal package specifier');
         }
-        if ((name === 'core' || name === 'editors') && !testOnly(file)) {
+        if ((role === 'core' || role === 'editors-headless') && !testOnly(file)) {
           const reference = domReference(node, checker);
           if (reference) report(file, node, 'dom', `DOM-only reference ${reference} in headless ${name}`);
         }
-        if (headless.has(name) && !testOnly(file) && (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)))
+        if (headless.has(role) && !testOnly(file) && (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)))
           report(file, node, 'platform', 'headless source cannot render JSX');
         ts.forEachChild(node, visit);
       };
