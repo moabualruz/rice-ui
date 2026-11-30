@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } from 'react-aria-components';
 
 import { ActionButton } from '../aria/ActionButton';
+import { pressableTrigger } from '../aria/TriggerButton';
 
 // Drawer is a detail panel that slides in from the inline-start or inline-end edge (so it mirrors in right-to-left
 // locales). It is a Modal: focus is trapped while it is open, the content behind it is hidden from assistive
@@ -38,7 +39,7 @@ const s = stylex.create({
 });
 
 export type DrawerProps = {
-  /** The element that opens the drawer; it must be a React Aria pressable such as ActionButton. Omit it for a drawer opened only through isOpen. */
+  /** The element that opens the drawer; a kit Button (rendered as a React Aria trigger), a host element or a React Aria pressable. Omit it for a drawer opened only through isOpen. */
   trigger?: ReactNode;
   title: string;
   children: ReactNode;
@@ -83,7 +84,7 @@ export function Drawer({ trigger, title, children, footer, side = 'end', closeLa
   if (trigger === undefined) return overlay;
   return (
     <DialogTrigger isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-      {trigger}
+      {pressableTrigger(trigger)}
       {overlay}
     </DialogTrigger>
   );

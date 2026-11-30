@@ -339,7 +339,7 @@
       "symbols": [
         "Button"
       ],
-      "summary": "The Pressable button with default, primary, ghost and danger variants on the native token object.",
+      "summary": "The native renderer of the one Button contract: Pressable with default, primary, ghost and danger variants, pending and disabled states, on the native token object.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -380,7 +380,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/Button.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Button.contract.ts",
+        "props": "ButtonProps",
+        "implementation": "packages/native/src/Button.tsx"
+      }
     },
     {
       "name": "Checkbox",
@@ -643,9 +648,10 @@
       "symbols": [
         "DataTable",
         "dataTableFeatures",
-        "columnHelper"
+        "columnHelper",
+        "defaultDataTableLabels"
       ],
-      "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, row and column are in the cell labels on Android, rows outside the viewable range are hidden from assistive technology; selection with a select-all box, pull to refresh, load more, loading and error states, and the same serializable ViewState as the web table.",
+      "summary": "A sortable list on FlashList with the TanStack Table model; a list, not a grid. Sort state is spoken, row and column are in the cell labels on Android, rows outside the viewable range are hidden from assistive technology; single or multiple selection with a select-all box, a row action, an opt-in search with a matching status, reveal by row id, a card layout for phones, pull to refresh, load more, loading and error states, and the same serializable ViewState as the web table.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -687,7 +693,8 @@
         "keyboard": [
           "Touch: tap a header to sort",
           "Touch: tap a row box or Select all",
-          "Touch: pull down to refresh, tap Load more"
+          "Touch: pull down to refresh, tap Load more",
+          "Touch: tap the first cell to open a row when there is a row action"
         ],
         "evidence": [
           "packages/native/src/DataTable.test.tsx",
@@ -703,7 +710,8 @@
           "apps/native-playground/a11y/android-list-scenarios.sh",
           "apps/native-playground/a11y/ios-list-scenarios.sh",
           "docs/prototype-evidence/data-display/android-s12-walk.tsv",
-          "docs/prototype-evidence/data-display/ios-s12-walk.tsv"
+          "docs/prototype-evidence/data-display/ios-s12-walk.tsv",
+          "packages/native/src/DataTable.collection.test.tsx"
         ],
         "screenReader": "run"
       },
@@ -712,8 +720,148 @@
         "packages/native/src/DataTable.test.tsx",
         "packages/native/src/DataTable.order.test.tsx",
         "packages/native/src/DataTable.a11y.test.tsx",
-        "packages/native/src/DataTable.features.test.tsx"
-      ]
+        "packages/native/src/DataTable.features.test.tsx",
+        "packages/native/src/DataTable.collection.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/DataTable.contract.ts",
+        "props": "DataTableProps",
+        "implementation": "packages/native/src/DataTable.tsx"
+      }
+    },
+    {
+      "name": "DateField",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "DateField",
+        "defaultDateFieldLabels"
+      ],
+      "summary": "A local date: a calendar button that opens the platform date picker, and labelled year, month and day boxes for typing.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DateField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DateField"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DateField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DateField"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@react-native-community/datetimepicker",
+          "version": "9.1.0",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button and text fields",
+        "name": "The label is part of the accessibility label of each control.",
+        "keyboard": [
+          "Touch: tap the calendar button",
+          "Type the year, month and day; focus moves on when a box is full"
+        ],
+        "evidence": [
+          "packages/native/src/forms/fields.test.tsx",
+          "apps/native-playground/catalog/cases.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/fields.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/DateField.contract.ts",
+        "props": "DateFieldProps",
+        "implementation": "packages/native/src/forms/DateField.tsx"
+      }
+    },
+    {
+      "name": "DateTimeField",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "DateTimeField",
+        "defaultDateTimeFieldLabels"
+      ],
+      "summary": "A wall-clock date and time with an explicit IANA zone: the kit DateField, a platform time picker and the kit Select for the zone and the transition choice.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DateTimeField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DateTimeField"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is DateTimeField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:DateTimeField"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@react-native-community/datetimepicker",
+          "version": "9.1.0",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "buttons and text fields",
+        "name": "The label is part of the accessibility label of each control.",
+        "keyboard": [
+          "Touch: tap the time button",
+          "Touch: tap the zone select"
+        ],
+        "evidence": [
+          "packages/native/src/forms/fields.test.tsx",
+          "apps/native-playground/catalog/cases.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/fields.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/DateTimeField.contract.ts",
+        "props": "DateTimeFieldProps",
+        "implementation": "packages/native/src/forms/DateTimeField.tsx"
+      }
     },
     {
       "name": "DeviceFeedback",
@@ -2189,6 +2337,67 @@
       ]
     },
     {
+      "name": "MoneyField",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "MoneyField",
+        "defaultMoneyFieldLabels"
+      ],
+      "summary": "An exact-decimal amount and its currency on the kit TextField (decimal pad, Done bar on iPhone) and the kit Select.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is MoneyField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:MoneyField"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is MoneyField from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:MoneyField"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text field and currency select",
+        "name": "The label is part of the accessibility label of each control.",
+        "keyboard": [
+          "Touch: type on the decimal pad",
+          "Touch: tap the currency select"
+        ],
+        "evidence": [
+          "packages/native/src/forms/fields.test.tsx",
+          "apps/native-playground/catalog/cases.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/fields.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/MoneyField.contract.ts",
+        "props": "MoneyFieldProps",
+        "implementation": "packages/native/src/forms/MoneyField.tsx"
+      }
+    },
+    {
       "name": "NavigationOptions",
       "package": "@moabualruz/rice-ui-native",
       "kind": "utility",
@@ -3614,7 +3823,7 @@
         "TextField",
         "defaultFormLabels"
       ],
-      "summary": "A labelled TextInput: the control carries the label and the hint, the error is a live region and is announced on iOS; also the default words of the controls.",
+      "summary": "A labelled TextInput: the control carries the label and the hint, the error is a live region and is announced on iOS; normalize and onCommit run once on blur, a read-only field never raises a keyboard and gives its reason, and an iPhone keypad gets a Done bar; also the default words of the controls.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -3644,13 +3853,15 @@
         "keyboard": [],
         "evidence": [
           "packages/native/src/forms/forms.test.tsx",
+          "packages/native/src/forms/fields.test.tsx",
           "apps/native-playground/.maestro/catalog.yaml"
         ],
         "screenReader": "none"
       },
       "stories": [],
       "tests": [
-        "packages/native/src/forms/forms.test.tsx"
+        "packages/native/src/forms/forms.test.tsx",
+        "packages/native/src/forms/fields.test.tsx"
       ]
     },
     {
@@ -4018,81 +4229,6 @@
       "tests": [
         "packages/native/src/config/config.test.tsx"
       ]
-    },
-    {
-      "name": "ActionButton",
-      "package": "@moabualruz/rice-ui-web",
-      "kind": "component",
-      "symbols": [
-        "ActionButton"
-      ],
-      "summary": "The accessible button: React Aria Components behavior on StyleX tokens, with default, primary, ghost and danger variants.",
-      "platforms": {
-        "web": {
-          "status": "available"
-        },
-        "native": {
-          "status": "unavailable",
-          "reason": "Use Button from @moabualruz/rice-ui-native; ActionButton is the React Aria web button that folds into Button."
-        },
-        "tauri": {
-          "status": "available",
-          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
-        }
-      },
-      "base": [
-        {
-          "name": "react-aria-components",
-          "version": "1.22.1",
-          "license": "Apache-2.0",
-          "scope": "runtime"
-        },
-        {
-          "name": "@stylexjs/stylex",
-          "version": "0.19.1",
-          "license": "MIT",
-          "scope": "runtime"
-        },
-        {
-          "name": "axe-core",
-          "version": "4.14.0",
-          "license": "MPL-2.0",
-          "scope": "dev"
-        }
-      ],
-      "accessibility": {
-        "role": "button",
-        "name": "Required: visible text children or aria-label.",
-        "keyboard": [
-          "Enter or Space activates",
-          "Tab moves focus"
-        ],
-        "evidence": [
-          "packages/web/src/aria/ActionButton.test.tsx",
-          "packages/web/e2e/catalog-a11y.spec.ts",
-          "packages/web/e2e/forced-colors.spec.ts"
-        ],
-        "screenReader": "none"
-      },
-      "stories": [
-        "packages/web/src/aria/ActionButton.stories.tsx"
-      ],
-      "tests": [
-        "packages/web/src/aria/ActionButton.test.tsx"
-      ],
-      "storyConventions": {
-        "default": "Default",
-        "disabled": "Disabled",
-        "loading": "Pending",
-        "empty": {
-          "na": "A button always has a label; there is no empty state."
-        },
-        "error": {
-          "na": "A button has no error state; the destructive look is the Danger variant."
-        },
-        "longText": "LongLabel",
-        "dense": "Small"
-      }
     },
     {
       "name": "AnimateInView",
@@ -4649,9 +4785,10 @@
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "symbols": [
+        "ActionButton",
         "Button"
       ],
-      "summary": "The kit button (.btn): default, primary, ghost and danger variants, small size, on the generated tokens.",
+      "summary": "The one Button (docs/STANDARD.md): a plain HTML button on static StyleX classes with default, primary, ghost and danger variants, small and pending, inside the strict-CSP subset. It takes onPress, isDisabled and isPending and still accepts onClick and disabled. Overlays render a Button trigger as an internal React Aria button. ActionButton is its deprecated alias.",
       "platforms": {
         "web": {
           "status": "available"
@@ -4682,28 +4819,38 @@
           "Tab moves focus"
         ],
         "evidence": [
-          "packages/web/src/ui/kit.test.tsx"
+          "packages/web/src/ui/kit.test.tsx",
+          "packages/web/src/ui/Button.test.tsx",
+          "packages/web/src/aria/ActionButton.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
         ],
         "screenReader": "none"
       },
       "stories": [
-        "packages/web/src/ui/Button.stories.tsx"
+        "packages/web/src/ui/Button.stories.tsx",
+        "packages/web/src/aria/ActionButton.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/ui/kit.test.tsx"
+        "packages/web/src/ui/kit.test.tsx",
+        "packages/web/src/ui/Button.test.tsx",
+        "packages/web/src/aria/ActionButton.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
         "disabled": "Disabled",
-        "loading": {
-          "na": "Button has no pending state; use ActionButton for a pending action."
-        },
+        "loading": "Pending",
         "empty": {
           "na": "A button always has a label; there is no empty state."
         },
         "error": "Danger",
         "longText": "LongLabel",
         "dense": "Small"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Button.contract.ts",
+        "props": "ButtonProps",
+        "implementation": "packages/web/src/ui/Button.tsx"
       }
     },
     {
@@ -5530,7 +5677,7 @@
         "dataTableFeatures",
         "defaultDataTableLabels"
       ],
-      "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort, arrow-key navigation, multi-select with select-all, column resize, visibility and order, sticky header, density, and a windowed body for 10,000 rows with aria-rowcount; the view is one serializable ViewState.",
+      "summary": "A sortable accessible grid: TanStack Table for the model, React Aria Components Table for role grid, aria-sort, arrow-key navigation, single or multiple selection with select-all, row actions, an opt-in search with a matching status, reveal by row id, column resize, visibility and order, sticky header, density, a card layout for phones, and a windowed body for 10,000 rows with aria-rowcount; the view is one serializable ViewState.",
       "platforms": {
         "web": {
           "status": "available"
@@ -5578,11 +5725,13 @@
           "Arrow keys move between cells and rows",
           "Enter or Space on a sortable header sorts",
           "Space on a row or its box toggles selection",
+          "Enter on a row runs the row action",
           "Tab leaves the grid"
         ],
         "evidence": [
           "packages/web/src/aria/DataTable.test.tsx",
           "packages/web/src/aria/DataTable.features.test.tsx",
+          "packages/web/src/aria/DataTable.collection.test.tsx",
           "packages/web/e2e/data.spec.ts",
           "packages/web/bench/virtual-scroll.mjs",
           "docs/data-display.md",
@@ -5596,7 +5745,8 @@
       ],
       "tests": [
         "packages/web/src/aria/DataTable.test.tsx",
-        "packages/web/src/aria/DataTable.features.test.tsx"
+        "packages/web/src/aria/DataTable.features.test.tsx",
+        "packages/web/src/aria/DataTable.collection.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
@@ -5608,6 +5758,101 @@
         "error": "ErrorState",
         "longText": "LongText",
         "dense": "Compact"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/DataTable.contract.ts",
+        "props": "DataTableProps",
+        "implementation": "packages/web/src/aria/DataTable.tsx"
+      }
+    },
+    {
+      "name": "DateField",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "DateField",
+        "defaultDateFieldLabels"
+      ],
+      "summary": "A local date (ISO YYYY-MM-DD) in locale-ordered React Aria segments; the device time zone never moves the day.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use DateField from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:DateField"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@internationalized/date",
+          "version": "3.12.4",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "group of spinbutton segments",
+        "name": "Required: label.",
+        "keyboard": [
+          "Type digits into a segment",
+          "Arrow Up and Down change a segment",
+          "Arrow Left and Right move between segments",
+          "Backspace clears a segment",
+          "Tab moves focus"
+        ],
+        "evidence": [
+          "packages/web/src/forms/DateField.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/DateField.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/DateField.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": {
+          "na": "A date field has one fixed size; a dense form stacks fields."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/DateField.contract.ts",
+        "props": "DateFieldProps",
+        "implementation": "packages/web/src/forms/DateField.tsx"
       }
     },
     {
@@ -5700,6 +5945,95 @@
         "error": "Invalid",
         "longText": "LongText",
         "dense": "Dense"
+      }
+    },
+    {
+      "name": "DateTimeField",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "DateTimeField",
+        "defaultDateTimeFieldLabels"
+      ],
+      "summary": "A wall-clock date and time with an explicit IANA zone; a daylight saving gap or overlap is never resolved silently, the field asks for the earlier or later instant.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use DateTimeField from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:DateTimeField"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@internationalized/date",
+          "version": "3.12.4",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "group of spinbutton segments, zone select",
+        "name": "Required: label.",
+        "keyboard": [
+          "Type digits into a segment",
+          "Arrow Up and Down change a segment",
+          "Enter or Space opens the zone and transition selects",
+          "Tab moves focus"
+        ],
+        "evidence": [
+          "packages/web/src/forms/fields.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/DateTimeField.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/fields.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": {
+          "na": "A date-time field has one fixed size; a dense form stacks fields."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/DateTimeField.contract.ts",
+        "props": "DateTimeFieldProps",
+        "implementation": "packages/web/src/forms/DateTimeField.tsx"
       }
     },
     {
@@ -8691,6 +9025,88 @@
         "error": "Unavailable",
         "longText": "LongLabel",
         "dense": "Dense"
+      }
+    },
+    {
+      "name": "MoneyField",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "MoneyField",
+        "defaultMoneyFieldLabels"
+      ],
+      "summary": "An exact-decimal amount and its currency: the text is kept as typed and parsed at commit into exactly the currency minor units (bigint, no floating point), or rejected with a reason.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use MoneyField from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:MoneyField"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "textbox and currency select",
+        "name": "Required: label.",
+        "keyboard": [
+          "Type to edit",
+          "Enter commits outside an IME composition",
+          "Tab moves focus and commits"
+        ],
+        "evidence": [
+          "packages/web/src/forms/fields.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/MoneyField.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/fields.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "Empty",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": {
+          "na": "A money field has one fixed size; a dense form stacks fields."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/MoneyField.contract.ts",
+        "props": "MoneyFieldProps",
+        "implementation": "packages/web/src/forms/MoneyField.tsx"
       }
     },
     {
@@ -11692,7 +12108,7 @@
       "symbols": [
         "TextField"
       ],
-      "summary": "A labelled text input (React Aria): label, description and error tied to the input, required marker, validate on change.",
+      "summary": "A labelled text input (React Aria): label, description and error tied to the input, required marker, validate on change; normalize and onCommit run once on blur or on Enter outside an IME composition, and a read-only field gives its reason.",
       "platforms": {
         "web": {
           "status": "available"
@@ -11736,6 +12152,7 @@
         ],
         "evidence": [
           "packages/web/src/forms/TextField.test.tsx",
+          "packages/web/src/forms/fields.test.tsx",
           "packages/web/e2e/forms.spec.ts",
           "packages/web/e2e/catalog-a11y.spec.ts"
         ],
@@ -11745,7 +12162,8 @@
         "packages/web/src/forms/TextField.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/forms/TextField.test.tsx"
+        "packages/web/src/forms/TextField.test.tsx",
+        "packages/web/src/forms/fields.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",

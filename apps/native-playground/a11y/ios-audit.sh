@@ -17,6 +17,9 @@ OUT_DIR="${OUT_DIR:-$here/../../../docs/prototype-evidence/a11y}"
 mkdir -p "$OUT_DIR"
 audit_pid=""
 audit_birth=""
+settings_pending=0
+baseline_voiceover=""
+baseline_content_size=""
 stop_audit() {
   [ -n "$audit_pid" ] || return 0
   if [ "$(ps -p "$audit_pid" -o lstart= 2>/dev/null || true)" = "$audit_birth" ]; then
@@ -31,7 +34,30 @@ stop_audit() {
   fi
   wait "$audit_pid" 2>/dev/null || true
 }
-trap stop_audit EXIT
+restore_settings() {
+  [ "$settings_pending" -eq 1 ] || return 0
+  local failed=0 actual=""
+  xcrun simctl spawn "$IOS_UDID" defaults write com.apple.Accessibility VoiceOverTouchEnabled -bool false || failed=1
+  actual="$(xcrun simctl spawn "$IOS_UDID" defaults read com.apple.Accessibility VoiceOverTouchEnabled)" || failed=1
+  [ "$actual" = "$baseline_voiceover" ] || failed=1
+  if [ -n "$baseline_content_size" ]; then
+    xcrun simctl ui "$IOS_UDID" content_size "$baseline_content_size" || failed=1
+    actual="$(xcrun simctl ui "$IOS_UDID" content_size)" || failed=1
+    [ "$actual" = "$baseline_content_size" ] || failed=1
+  fi
+  if [ "$failed" -eq 0 ]; then settings_pending=0; else echo "native settings restoration failed" >&2; fi
+  return "$failed"
+}
+# The EXIT trap owns this callback even on an early settings failure.
+# shellcheck disable=SC2329
+finish() {
+  local status=$?
+  trap - EXIT
+  stop_audit
+  if ! restore_settings; then status=1; fi
+  exit "$status"
+}
+trap finish EXIT
 cases="[]"
 if [ -n "${CATALOG_SCENE:-}" ]; then
   cases="$(node --input-type=module - "$here/../catalog" "$CATALOG_SCENE" "${CATALOG_COMPONENTS:-}" "${CATALOG_CASE_IDS:-}" <<'NODE'
@@ -69,8 +95,17 @@ audit_log="$OUT_DIR/ios-$mode-$label-xcodebuild.log"
 summary="$OUT_DIR/ios-$mode-$label.txt"
 [ ! -e "$audit_log" ] || { echo "refusing to replace retained audit output" >&2; exit 2; }
 printf '%s\n' "$cases" >"$OUT_DIR/ios-$mode-$label-cases.json"
-# VoiceOver changes how XCTest touches are handled; the audit runs with it off
-xcrun simctl spawn "$IOS_UDID" defaults write com.apple.Accessibility VoiceOverTouchEnabled -bool false
+# VoiceOver changes how XCTest touches are handled; an enabled service belongs to another scope.
+baseline_voiceover="$(xcrun simctl spawn "$IOS_UDID" defaults read com.apple.Accessibility VoiceOverTouchEnabled)"
+[ "$baseline_voiceover" = 0 ] || { echo "native VoiceOver baseline must be known and off" >&2; exit 2; }
+if [ -n "${CONTENT_SIZE:-}" ]; then
+  baseline_content_size="$(xcrun simctl ui "$IOS_UDID" content_size)"
+  case "$baseline_content_size" in
+    extra-small|small|medium|large|extra-large|extra-extra-large|extra-extra-extra-large|accessibility-medium|accessibility-large|accessibility-extra-large|accessibility-extra-extra-large|accessibility-extra-extra-extra-large) ;;
+    *) echo "native content size baseline unavailable" >&2; exit 2 ;;
+  esac
+fi
+settings_pending=1
 [ -n "${CONTENT_SIZE:-}" ] && xcrun simctl ui "$IOS_UDID" content_size "$CONTENT_SIZE"
 set +e
 TEST_RUNNER_AUDIT_LABEL="$label" TEST_RUNNER_APP_ID="${APP_ID:-com.moabualruz.riceuiplayground}" \
@@ -91,8 +126,9 @@ if [ -z "$audit_birth" ] && [ "$status" -eq 0 ]; then
   echo "could not bind the owned audit process" >&2
   status=1
 fi
-[ -n "${CONTENT_SIZE:-}" ] && xcrun simctl ui "$IOS_UDID" content_size large
+if ! restore_settings; then status=1; fi
 {
+  printf 'voiceover-baseline\t%s\ncontent-size-baseline\t%s\nsettings-restored\t%s\n' "$baseline_voiceover" "${baseline_content_size:-unchanged}" "$((1-settings_pending))"
   echo "xcodebuild-exit	$status"
   echo "xcode	$(xcodebuild -version | paste -sd' ' -)"
   { grep -E 'AUDIT-SUMMARY|AUDIT-CATALOG|VOICEOVER-CATALOG|VOICEOVER-CASE|VOICEOVER-CLEANUP' "$audit_log" || true; } | sort -u

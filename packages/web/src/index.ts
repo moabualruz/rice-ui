@@ -2,7 +2,7 @@ export type { I18nProviderProps } from '@moabualruz/rice-ui-core/contracts';
 export type { PaletteItem, PaletteSection } from '@moabualruz/rice-ui-core/shell';
 export type { ActionButtonProps } from './aria/ActionButton';
 export { ActionButton } from './aria/ActionButton';
-export type { DataTableColumns, DataTableLabels, DataTableProps } from './aria/DataTable';
+export type { DataTableColumns, DataTableLabels, DataTableLayout, DataTableProps } from './aria/DataTable';
 export { columnHelper, DataTable, dataTableFeatures, defaultDataTableLabels } from './aria/DataTable';
 export type { DialogProps } from './aria/Dialog';
 export { Dialog } from './aria/Dialog';
@@ -63,11 +63,21 @@ export type {
   CodeEditorLabels,
   CodeEditorProps,
   ComboBoxProps,
+  DateFieldLabels,
+  DateFieldProps,
   DatePickerLabels,
   DatePickerProps,
+  DateTimeFieldLabels,
+  DateTimeFieldProps,
   ErrorMessage,
+  FieldLabels,
+  FieldOption,
+  FieldProps,
   FormLabels,
   FormProps,
+  MoneyDraft,
+  MoneyFieldLabels,
+  MoneyFieldProps,
   Option,
   PasswordFieldLabels,
   PasswordFieldProps,
@@ -83,6 +93,7 @@ export type {
   TagFieldLabels,
   TagFieldProps,
   TextAreaProps,
+  TextCommitProps,
   TextFieldProps,
 } from './forms';
 export {
@@ -90,15 +101,21 @@ export {
   CheckboxGroup,
   CodeEditor,
   ComboBox,
+  DateField,
   DatePicker,
+  DateTimeField,
   defaultCodeEditorLabels,
+  defaultDateFieldLabels,
   defaultDatePickerLabels,
+  defaultDateTimeFieldLabels,
   defaultFormLabels,
+  defaultMoneyFieldLabels,
   defaultPasswordFieldLabels,
   defaultPasswordStrengthLabels,
   defaultTagFieldLabels,
   FieldError,
   Form,
+  MoneyField,
   PasswordField,
   PasswordStrength,
   Radio,

@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 import { Menu as AriaMenu, MenuItem as AriaMenuItem, MenuSection as AriaMenuSection, Header, type Key, MenuTrigger, type Placement, Separator } from 'react-aria-components';
-
+import { pressableTrigger } from '../aria/TriggerButton';
 import { Popover as Surface } from '../forms/Popover';
 import { o } from './styles';
 
@@ -22,7 +22,7 @@ export type MenuItem = {
 export type MenuSection = { id: string; title?: string; items: MenuItem[] };
 
 export type MenuProps = {
-  /** The element that opens the menu; it must be a React Aria pressable such as ActionButton. */
+  /** The element that opens the menu: a kit Button (rendered as a React Aria trigger), a host element or a React Aria pressable. */
   trigger: ReactNode;
   /** Sections are separated by a rule and may carry a title. */
   sections: MenuSection[];
@@ -39,7 +39,7 @@ const itemClass = ({ isFocused, isDisabled }: { isFocused: boolean; isDisabled: 
 export function Menu({ trigger, sections, onAction, placement = 'bottom start', isOpen, defaultOpen, onOpenChange }: MenuProps) {
   return (
     <MenuTrigger isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-      {trigger}
+      {pressableTrigger(trigger)}
       <Surface placement={placement}>
         <AriaMenu onAction={(key: Key) => onAction(String(key))} className={stylex.props(o.menu).className ?? ''}>
           {sections.map((section, index) => (

@@ -1,0 +1,82 @@
+{
+  "name": "MoneyField",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "MoneyField",
+    "defaultMoneyFieldLabels"
+  ],
+  "summary": "An exact-decimal amount and its currency: the text is kept as typed and parsed at commit into exactly the currency minor units (bigint, no floating point), or rejected with a reason.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use MoneyField from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:MoneyField"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "textbox and currency select",
+    "name": "Required: label.",
+    "keyboard": [
+      "Type to edit",
+      "Enter commits outside an IME composition",
+      "Tab moves focus and commits"
+    ],
+    "evidence": [
+      "packages/web/src/forms/fields.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/forms/MoneyField.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/forms/fields.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+    },
+    "empty": "Empty",
+    "error": "Invalid",
+    "longText": "LongText",
+    "dense": {
+      "na": "A money field has one fixed size; a dense form stacks fields."
+    }
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/MoneyField.contract.ts",
+    "props": "MoneyFieldProps",
+    "implementation": "packages/web/src/forms/MoneyField.tsx"
+  }
+}

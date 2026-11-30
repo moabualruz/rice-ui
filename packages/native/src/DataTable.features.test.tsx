@@ -15,7 +15,7 @@ const columns = h.columns([
   h.accessor('status', { header: 'Status', sortFn: 'text' }),
   h.accessor('ms', { header: 'Duration' }),
 ]);
-const base = { accessibilityLabel: 'Runs', data: rows, columns, getRowId: (r: Run) => r.id } as const;
+const base = { 'aria-label': 'Runs', data: rows, columns, getRowId: (r: Run) => r.id } as const;
 
 const headerNames = () => screen.getAllByRole('columnheader').map((n) => n.props.accessibilityLabel);
 
@@ -61,9 +61,7 @@ describe('selection', () => {
   });
 
   test('a controlled selection is shown, all loaded rows never claim all rows while more exist, and the words are replaceable', async () => {
-    await render(
-      <DataTable {...base} selectionMode="multiple" selectedIds={new Set(['a', 'b', 'c'])} hasMore selectionLabels={{ selectAll: 'Alle', selectRow: (id) => `Waehle ${id}` }} />,
-    );
+    await render(<DataTable {...base} selectionMode="multiple" selectedIds={new Set(['a', 'b', 'c'])} hasMore labels={{ selectAll: 'Alle', selectRow: 'Waehle {label}' }} />);
     expect(screen.getByTestId('selection-summary')).toHaveTextContent('All 3 loaded rows selected');
     expect(screen.getByRole('checkbox', { name: 'Alle' }).props.accessibilityState.checked).toBe(true);
     expect(screen.getByRole('checkbox', { name: 'Waehle b' }).props.accessibilityState.checked).toBe(true);
@@ -82,13 +80,13 @@ describe('selection', () => {
 });
 
 describe('refresh and load more', () => {
-  test('the refresh control is wired to onRefresh and refreshing', async () => {
+  test('the refresh control is wired to onRefresh and isRefreshing', async () => {
     const onRefresh = jest.fn();
-    const { rerender } = await render(<DataTable {...base} onRefresh={onRefresh} refreshing={false} />);
+    const { rerender } = await render(<DataTable {...base} onRefresh={onRefresh} isRefreshing={false} />);
     const control = () => screen.getByTestId('data-list-scroll').props.refreshControl.props;
     expect(control().refreshing).toBe(false);
     expect(control().onRefresh).toBe(onRefresh);
-    await rerender(<DataTable {...base} onRefresh={onRefresh} refreshing />);
+    await rerender(<DataTable {...base} onRefresh={onRefresh} isRefreshing />);
     expect(control().refreshing).toBe(true);
   });
 
@@ -134,12 +132,12 @@ describe('standard states', () => {
     const retry = jest.fn();
     const error: ApiError = { class: 'unavailable-backend', code: 'index-offline', message: 'The index did not answer.', correlationId: 'req-1', retry: { retryable: true } };
     const { rerender } = await render(<DataTable {...base} data={[]} isLoading />);
-    expect(screen.getByRole('status', { name: 'Loading' })).toBeOnTheScreen();
+    expect(screen.getByRole('status', { name: 'Loading rows' })).toBeOnTheScreen();
     await rerender(<DataTable {...base} data={[]} error={error} onRetry={retry} />);
     expect(screen.getByText('The index did not answer.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
     expect(retry).toHaveBeenCalledTimes(1);
-    await rerender(<DataTable {...base} data={[]} emptyLabel="Nothing ran" />);
+    await rerender(<DataTable {...base} data={[]} empty="Nothing ran" />);
     expect(screen.getByText('Nothing ran')).toBeOnTheScreen();
   });
 });

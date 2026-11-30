@@ -57,7 +57,7 @@ const s = stylex.create({
 });
 
 export type ConfirmDialogProps = {
-  /** The element that opens the dialog; it must be a React Aria pressable such as ActionButton. Omit it for a dialog opened only through isOpen. */
+  /** The element that opens the dialog; a kit Button (rendered as a React Aria trigger), a host element or a React Aria pressable. Omit it for a dialog opened only through isOpen. */
   trigger?: ReactNode;
   title: string;
   /** The question and the consequence, in the product's words. */
