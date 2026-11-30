@@ -339,7 +339,7 @@
       "symbols": [
         "Button"
       ],
-      "summary": "The Pressable button with default, primary, ghost and danger variants on the native token object.",
+      "summary": "The native renderer of the one Button contract: Pressable with default, primary, ghost and danger variants, pending and disabled states, on the native token object.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -380,7 +380,12 @@
       "stories": [],
       "tests": [
         "packages/native/src/Button.test.tsx"
-      ]
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/Button.contract.ts",
+        "props": "ButtonProps",
+        "implementation": "packages/native/src/Button.tsx"
+      }
     },
     {
       "name": "Checkbox",
@@ -3784,81 +3789,6 @@
       ]
     },
     {
-      "name": "ActionButton",
-      "package": "@moabualruz/rice-ui-web",
-      "kind": "component",
-      "symbols": [
-        "ActionButton"
-      ],
-      "summary": "The accessible button: React Aria Components behavior on StyleX tokens, with default, primary, ghost and danger variants.",
-      "platforms": {
-        "web": {
-          "status": "available"
-        },
-        "native": {
-          "status": "unavailable",
-          "reason": "Use Button from @moabualruz/rice-ui-native; ActionButton is the React Aria web button that folds into Button."
-        },
-        "tauri": {
-          "status": "available",
-          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
-        }
-      },
-      "base": [
-        {
-          "name": "react-aria-components",
-          "version": "1.22.1",
-          "license": "Apache-2.0",
-          "scope": "runtime"
-        },
-        {
-          "name": "@stylexjs/stylex",
-          "version": "0.19.1",
-          "license": "MIT",
-          "scope": "runtime"
-        },
-        {
-          "name": "axe-core",
-          "version": "4.14.0",
-          "license": "MPL-2.0",
-          "scope": "dev"
-        }
-      ],
-      "accessibility": {
-        "role": "button",
-        "name": "Required: visible text children or aria-label.",
-        "keyboard": [
-          "Enter or Space activates",
-          "Tab moves focus"
-        ],
-        "evidence": [
-          "packages/web/src/aria/ActionButton.test.tsx",
-          "packages/web/e2e/catalog-a11y.spec.ts",
-          "packages/web/e2e/forced-colors.spec.ts"
-        ],
-        "screenReader": "none"
-      },
-      "stories": [
-        "packages/web/src/aria/ActionButton.stories.tsx"
-      ],
-      "tests": [
-        "packages/web/src/aria/ActionButton.test.tsx"
-      ],
-      "storyConventions": {
-        "default": "Default",
-        "disabled": "Disabled",
-        "loading": "Pending",
-        "empty": {
-          "na": "A button always has a label; there is no empty state."
-        },
-        "error": {
-          "na": "A button has no error state; the destructive look is the Danger variant."
-        },
-        "longText": "LongLabel",
-        "dense": "Small"
-      }
-    },
-    {
       "name": "AnimateInView",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -4413,9 +4343,10 @@
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
       "symbols": [
+        "ActionButton",
         "Button"
       ],
-      "summary": "The kit button (.btn): default, primary, ghost and danger variants, small size, on the generated tokens.",
+      "summary": "The one Button (docs/STANDARD.md): a plain HTML button on static StyleX classes with default, primary, ghost and danger variants, small and pending, inside the strict-CSP subset. It takes onPress, isDisabled and isPending and still accepts onClick and disabled. Overlays render a Button trigger as an internal React Aria button. ActionButton is its deprecated alias.",
       "platforms": {
         "web": {
           "status": "available"
@@ -4446,28 +4377,38 @@
           "Tab moves focus"
         ],
         "evidence": [
-          "packages/web/src/ui/kit.test.tsx"
+          "packages/web/src/ui/kit.test.tsx",
+          "packages/web/src/ui/Button.test.tsx",
+          "packages/web/src/aria/ActionButton.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
         ],
         "screenReader": "none"
       },
       "stories": [
-        "packages/web/src/ui/Button.stories.tsx"
+        "packages/web/src/ui/Button.stories.tsx",
+        "packages/web/src/aria/ActionButton.stories.tsx"
       ],
       "tests": [
-        "packages/web/src/ui/kit.test.tsx"
+        "packages/web/src/ui/kit.test.tsx",
+        "packages/web/src/ui/Button.test.tsx",
+        "packages/web/src/aria/ActionButton.test.tsx"
       ],
       "storyConventions": {
         "default": "Default",
         "disabled": "Disabled",
-        "loading": {
-          "na": "Button has no pending state; use ActionButton for a pending action."
-        },
+        "loading": "Pending",
         "empty": {
           "na": "A button always has a label; there is no empty state."
         },
         "error": "Danger",
         "longText": "LongLabel",
         "dense": "Small"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/Button.contract.ts",
+        "props": "ButtonProps",
+        "implementation": "packages/web/src/ui/Button.tsx"
       }
     },
     {

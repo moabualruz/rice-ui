@@ -13,7 +13,7 @@ Generated locks are evidence/output, not source: change the generator rather tha
 use canonical public URLs in locks. Registry-installed private `@moabualruz/*` packages retain exact
 Nexus URLs and require reachable private-scope configuration; they do not exist on public npm.
 
-- `web`: Vite 8 with React 19. Imports `@moabualruz/rice-ui-web` (ActionButton, Dialog, DataTable), `rice-ui-tokens`
+- `web`: Vite 8 with React 19. Imports `@moabualruz/rice-ui-web` (ActionButton, the deprecated alias of Button, Dialog, DataTable), `rice-ui-tokens`
   (`themes.css`, a font file, the value tables) and `rice-ui-core`; resolves `stylex.css`, `themes.css` and `fonts/*`;
   builds; serves the build and runs axe-core 4.14.0 in Chromium over the rendered Button, Dialog and DataTable in 3
   themes x 2 modes. Needs Chromium from `npx playwright install chromium`.

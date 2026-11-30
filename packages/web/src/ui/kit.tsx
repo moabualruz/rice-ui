@@ -2,6 +2,7 @@ import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import { type ToneName, toneGlyph } from '@moabualruz/rice-ui-tokens/tones';
 import * as stylex from '@stylexjs/stylex';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Button } from './Button';
 import { IconGlyph } from './Icon';
 import { bp } from './media.stylex';
 
@@ -88,44 +89,6 @@ export const tb = stylex.create({
 });
 
 const b = stylex.create({
-  btn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: t.sp4,
-    minHeight: '34px',
-    maxWidth: '100%',
-    paddingBlock: 0,
-    paddingInline: t.sp6,
-    borderWidth: 0,
-    borderRadius: t.rMd,
-    fontFamily: 'inherit',
-    fontSize: 'inherit',
-    fontWeight: t.fwEmph,
-    letterSpacing: t.trackUi,
-    textAlign: 'center',
-    overflowWrap: 'anywhere',
-    cursor: { default: 'pointer', ':disabled': 'not-allowed' },
-    opacity: { default: 1, ':disabled': 0.55 },
-    backgroundColor: { default: t.surface2, [bp.hover]: { default: t.surface2, ':hover': t.border } },
-    color: t.fg,
-    boxShadow: `inset 0 0 0 1px ${t.borderStrong}`,
-    transform: { default: null, ':active': 'scale(0.97)' },
-    transitionProperty: 'transform, background-color',
-    transitionDuration: t.durFast,
-    transitionTimingFunction: t.easeOut,
-  },
-  primary: {
-    backgroundColor: { default: t.accent, [bp.hover]: { default: t.accent, ':hover': t.accentText } },
-    color: t.accentFg,
-    boxShadow: 'none',
-  },
-  ghost: {
-    backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface2 } },
-    color: { default: t.fg2, [bp.hover]: { default: t.fg2, ':hover': t.fg } },
-    boxShadow: 'none',
-  },
-  danger: { color: t.danger, boxShadow: `inset 0 0 0 1px ${t.danger}` },
-  small: { minHeight: '28px', paddingInline: t.sp5, fontSize: t.fs1 },
   icon: {
     display: 'inline-grid',
     placeItems: 'center',
@@ -146,19 +109,8 @@ const b = stylex.create({
   },
 });
 
-type Btn = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'default' | 'primary' | 'ghost' | 'danger'; small?: boolean; xstyle?: stylex.StyleXStyles };
-
-// Button is .btn with the design's variants: default (surface), primary (the one accent action per
-// view), ghost (quiet), danger (destructive).
-export function Button({ variant = 'default', small, xstyle, type = 'button', ...rest }: Btn) {
-  return (
-    <button
-      type={type}
-      {...rest}
-      {...stylex.props(b.btn, variant === 'primary' && b.primary, variant === 'ghost' && b.ghost, variant === 'danger' && b.danger, small && b.small, xstyle)}
-    />
-  );
-}
+// Button is the shared contract renderer in ./Button (docs/STANDARD.md); the kit re-exports it.
+export { Button };
 
 // IconButton is .icon-btn: an 18px symbol in a 34px target, named by its label.
 export function IconButton({ icon, label, xstyle, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: string; label: string; xstyle?: stylex.StyleXStyles }) {
