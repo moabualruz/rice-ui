@@ -16,7 +16,7 @@ const columns = h.columns([
 ]);
 
 test('the table role is named, headers are columnheaders and rows render their cells', async () => {
-  await render(<DataTable accessibilityLabel="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
+  await render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
   // A container is not an accessibility element, so the table role and name are asserted as props.
   expect(screen.getByLabelText('Runs').props.role).toBe('table');
   expect(screen.getAllByRole('columnheader')).toHaveLength(3);
@@ -24,13 +24,13 @@ test('the table role is named, headers are columnheaders and rows render their c
 });
 
 test('a non-sortable header is disabled and an empty list shows the empty state', async () => {
-  await render(<DataTable accessibilityLabel="Runs" data={[]} columns={columns} getRowId={(r) => r.id} initialSorting={[{ id: 'ms', desc: true }]} />);
+  await render(<DataTable aria-label="Runs" data={[]} columns={columns} getRowId={(r) => r.id} initialSorting={[{ id: 'ms', desc: true }]} />);
   expect(screen.getByRole('columnheader', { name: 'Open' })).toBeDisabled();
   expect(screen.getByText('No rows')).toBeOnTheScreen();
 });
 
-test('the empty state words come from the emptyLabel prop', async () => {
-  await render(<DataTable accessibilityLabel="Runs" data={[]} columns={columns} getRowId={(r) => r.id} emptyLabel="Keine Zeilen" />);
+test('the empty state words come from the empty prop', async () => {
+  await render(<DataTable aria-label="Runs" data={[]} columns={columns} getRowId={(r) => r.id} empty="Keine Zeilen" />);
   expect(screen.getByText('Keine Zeilen')).toBeOnTheScreen();
   expect(screen.queryByText('No rows')).toBeNull();
 });

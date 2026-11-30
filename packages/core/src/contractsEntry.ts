@@ -5,6 +5,15 @@ export type { BannerConflictItem, BannerConflictResolution, BannerError, BannerL
 export { BANNER_ERROR_LIMIT, bannerTone, defaultBannerLabels } from './contracts/Banner.contract.js';
 export type { ButtonAccessibilityState, ButtonProps, ButtonVariant } from './contracts/Button.contract.js';
 export type { CountTextProps } from './contracts/CountText.contract.js';
+export type {
+  DataTableColumns,
+  DataTableFeatures,
+  DataTableLabels,
+  DataTableLayout,
+  DataTableLoadMoreLabels,
+  DataTableProps,
+} from './contracts/DataTable.contract.js';
+export { defaultDataTableLabels } from './contracts/DataTable.contract.js';
 export type { DeviceFeedbackLabels, DeviceFeedbackProps } from './contracts/DeviceFeedback.contract.js';
 export { defaultDeviceFeedbackLabels } from './contracts/DeviceFeedback.contract.js';
 export type { DiffHunkContext, DiffProps, Highlighter, HighlightToken, SyntaxKind } from './contracts/Diff.contract.js';
