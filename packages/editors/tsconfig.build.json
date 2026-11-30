@@ -6,8 +6,9 @@
     "allowImportingTsExtensions": false,
     "outDir": "dist",
     "rootDir": "src",
+    "jsx": "react-jsx",
     "types": []
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
+  "exclude": ["src/web", "src/native", "src/**/*.test.ts", "src/**/*.test.tsx"]
 }
