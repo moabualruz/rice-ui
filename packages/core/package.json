@@ -76,6 +76,10 @@
     "./i18n": {
       "types": "./dist/i18n.d.ts",
       "default": "./dist/i18n.js"
+    },
+    "./fields": {
+      "types": "./dist/fieldsEntry.d.ts",
+      "default": "./dist/fieldsEntry.js"
     }
   },
   "files": [
@@ -95,6 +99,7 @@
     "postpack": "node ../../scripts/third-party-licenses.mjs . --clean"
   },
   "dependencies": {
+    "@internationalized/date": "3.12.4",
     "anser": "2.3.5",
     "diff": "9.0.0",
     "eventsource-parser": "4.1.1",

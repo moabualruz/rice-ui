@@ -1,0 +1,61 @@
+{
+  "name": "MoneyField",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "MoneyField",
+    "defaultMoneyFieldLabels"
+  ],
+  "summary": "An exact-decimal amount and its currency on the kit TextField (decimal pad, Done bar on iPhone) and the kit Select.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is MoneyField from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:MoneyField"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is MoneyField from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:MoneyField"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "2.0.6",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "text field and currency select",
+    "name": "The label is part of the accessibility label of each control.",
+    "keyboard": [
+      "Touch: type on the decimal pad",
+      "Touch: tap the currency select"
+    ],
+    "evidence": [
+      "packages/native/src/forms/fields.test.tsx",
+      "apps/native-playground/catalog/cases.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/forms/fields.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/MoneyField.contract.ts",
+    "props": "MoneyFieldProps",
+    "implementation": "packages/native/src/forms/MoneyField.tsx"
+  }
+}
