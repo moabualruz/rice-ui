@@ -30,9 +30,9 @@ export type { EmptyLabels, EmptyStateProps } from './contracts/EmptyState.contra
 export { defaultEmptyLabels } from './contracts/EmptyState.contract.js';
 export type { ErrorStateProps } from './contracts/ErrorState.contract.js';
 export type { ExplainTreeProps } from './contracts/ExplainTree.contract.js';
-export type { GraphOutlineProps } from './contracts/GraphOutline.contract.js';
 export type { FieldLabels, FieldOption, FieldProps, TextCommitProps } from './contracts/Field.contract.js';
 export { defaultFieldLabels } from './contracts/Field.contract.js';
+export type { GraphOutlineProps } from './contracts/GraphOutline.contract.js';
 export type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
 export type { IconProps } from './contracts/Icon.contract.js';
 export type { IllustrationDrawing, IllustrationProps, IllustrationShape } from './contracts/Illustration.contract.js';
