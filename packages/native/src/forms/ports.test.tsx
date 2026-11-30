@@ -49,6 +49,11 @@ test('enlarged text wraps a single-line field, but only after editing ends', asy
   await act(() => RN.Dimensions.set(window(1)));
 });
 
+test('a multiline field inserts a newline on Return', async () => {
+  await render(<TextField label="Notes" multiline />);
+  expect(screen.getByLabelText('Notes').props.submitBehavior).toBe('newline');
+});
+
 test('a FocusRegistryProvider focuses native fields by their focusId', async () => {
   const focus = jest.spyOn(TextInput.prototype, 'focus').mockImplementation(() => undefined);
   const registry = createFocusRegistry();

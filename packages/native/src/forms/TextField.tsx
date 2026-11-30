@@ -54,6 +54,7 @@ export function TextField(props: TextFieldProps) {
   const [touched, setTouched] = useState(false);
   const input = useRef<TextInput>(null);
   useFocusTarget(props.focusId, () => input.current?.focus());
+  // Wrap enlarged text after editing ends so a focused input keeps its keyboard.
   const { fontScale } = useWindowDimensions();
   const [expanded, setExpanded] = useState(fontScale > 1);
   if (!control.focused && expanded !== fontScale > 1) setExpanded(fontScale > 1);

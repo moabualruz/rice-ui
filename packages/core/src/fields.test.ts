@@ -23,6 +23,12 @@ describe('money', () => {
     expect(Object.isFrozen(ISO_4217_MINOR_UNITS)).toBe(true);
   });
 
+  test('currency codes resolve only to own entries in the caller and ISO tables', () => {
+    expect(minorUnitsOf('constructor')).toBe(2);
+    expect(minorUnitsOf('constructor', {})).toBe(2);
+    expect(minorUnitsOf('constructor', { ['constructor']: 3 })).toBe(3);
+  });
+
   test('an amount is padded to the currency minor units, never rounded', () => {
     for (const [currency, scale] of [
       ['USD', 2],
