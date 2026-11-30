@@ -1,5 +1,5 @@
 import '@moabualruz/rice-ui-tokens/themes.css';
-import { ActionButton, Badge, Button, Dialog, Kbd, Notice, Popover } from '@moabualruz/rice-ui-web';
+import { ActionButton, Badge, Button, Dialog, Kbd, Menu, Notice, Popover } from '@moabualruz/rice-ui-web';
 import '@moabualruz/rice-ui-web/stylex.css';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -14,14 +14,16 @@ function Fixture() {
     return (
       <main data-negative={negative}>
         <h1>Unsupported strict-CSP control</h1>
-        {negative === 'pressable' && <ActionButton onPress={activate}>Unsupported pressable</ActionButton>}
+        {negative === 'pressable' && (
+          <Menu trigger={<Button>Unsupported pressable</Button>} sections={[{ id: 'main', items: [{ id: 'run', label: 'Run' }] }]} onAction={activate} />
+        )}
         {negative === 'dialog' && (
-          <Dialog title="Unsupported dialog" isOpen>
-            <p>Modal overlay with the default React Aria action.</p>
+          <Dialog title="Unsupported dialog" trigger={<Button>Unsupported dialog trigger</Button>} defaultOpen>
+            <p>Modal overlay opened from a Button trigger, which renders as the internal React Aria pressable.</p>
           </Dialog>
         )}
         {negative === 'popover' && (
-          <Popover aria-label="Unsupported popover" trigger={<ActionButton>Unsupported anchor</ActionButton>} defaultOpen>
+          <Popover aria-label="Unsupported popover" trigger={<Button>Unsupported anchor</Button>} defaultOpen>
             <p>Positioned overlay.</p>
           </Popover>
         )}
@@ -88,6 +90,16 @@ function Fixture() {
             Mounted after activation, then removed.
           </Notice>
         )}
+      </section>
+      <section aria-label="Button props contract">
+        <h2>Shared Button props</h2>
+        <div className="controls">
+          <Button onPress={activate}>Press action</Button>
+          <ActionButton onPress={activate}>Alias action</ActionButton>
+          <Button isPending onPress={activate}>
+            Pending action
+          </Button>
+        </div>
       </section>
     </main>
   );

@@ -1,0 +1,126 @@
+import type { ButtonProps, ButtonVariant } from '@moabualruz/rice-ui-core/contracts';
+import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
+
+import { bp } from './media.stylex';
+
+export type { ButtonProps } from '@moabualruz/rice-ui-core/contracts';
+
+// Button is the web renderer of the shared Button contract (docs/STANDARD.md). It is a plain HTML button styled by static
+// StyleX classes, so it stays inside the strict-CSP subset (docs/CSP.md): no React Aria usePress and no runtime style.
+// It takes the React Aria style props (onPress, isDisabled, isPending) and still accepts the former onClick and disabled.
+// isPending keeps the button focusable, says aria-disabled and aria-busy, and ignores presses. Native-only props
+// (onLongPress, accessibilityHint) are ignored. Overlays that need a React Aria pressable trigger render the same look
+// through the internal TriggerButton (packages/web/src/aria/TriggerButton.tsx).
+
+const b = stylex.create({
+  btn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: t.sp4,
+    minHeight: '34px',
+    maxWidth: '100%',
+    paddingBlock: 0,
+    paddingInline: t.sp6,
+    borderWidth: 0,
+    borderRadius: t.rMd,
+    fontFamily: 'inherit',
+    fontSize: 'inherit',
+    fontWeight: t.fwEmph,
+    letterSpacing: t.trackUi,
+    textAlign: 'center',
+    overflowWrap: 'anywhere',
+    cursor: { default: 'pointer', ':disabled': 'not-allowed' },
+    opacity: { default: 1, ':disabled': 0.55 },
+    backgroundColor: { default: t.surface2, [bp.hover]: { default: t.surface2, ':hover': t.border } },
+    color: t.fg,
+    boxShadow: `inset 0 0 0 1px ${t.borderStrong}`,
+    transform: { default: null, ':active': 'scale(0.97)' },
+    transitionProperty: 'transform, background-color',
+    transitionDuration: t.durFast,
+    transitionTimingFunction: t.easeOut,
+  },
+  primary: {
+    backgroundColor: { default: t.accent, [bp.hover]: { default: t.accent, ':hover': t.accentText } },
+    color: t.accentFg,
+    boxShadow: 'none',
+  },
+  ghost: {
+    backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface2 } },
+    color: { default: t.fg2, [bp.hover]: { default: t.fg2, ':hover': t.fg } },
+    boxShadow: 'none',
+  },
+  danger: { color: t.danger, boxShadow: `inset 0 0 0 1px ${t.danger}` },
+  small: { minHeight: '28px', paddingInline: t.sp5, fontSize: t.fs1 },
+  pending: { cursor: 'progress', opacity: 0.8 },
+});
+
+/** buttonStyle is the one look of every kit button, the plain one here and the internal React Aria trigger. */
+export function buttonStyle(variant: ButtonVariant = 'default', small?: boolean, isPending?: boolean) {
+  return stylex.props(b.btn, variant === 'primary' && b.primary, variant === 'ghost' && b.ghost, variant === 'danger' && b.danger, small && b.small, isPending && b.pending);
+}
+
+export function buttonType(type: ButtonProps['type'] = 'button', isPending?: boolean) {
+  return isPending ? 'button' : type;
+}
+
+/** ariaFromState maps the native accessibility state a product passes to the ARIA attributes web understands. */
+export function ariaFromState(props: Pick<ButtonProps, 'accessibilityState' | 'aria-pressed' | 'aria-expanded' | 'isPending'>) {
+  const state = props.accessibilityState ?? {};
+  return {
+    'aria-pressed': props['aria-pressed'] ?? state.selected,
+    'aria-expanded': props['aria-expanded'] ?? state.expanded,
+    'aria-busy': props.isPending || state.busy ? true : undefined,
+  };
+}
+
+export function Button({
+  children,
+  variant,
+  small,
+  onPress,
+  onClick,
+  isDisabled,
+  disabled,
+  isPending,
+  onFocus,
+  onBlur,
+  type,
+  title,
+  autoFocus,
+  id,
+  'aria-label': ariaLabel,
+  accessibilityLabel,
+  accessibilityState,
+  'aria-pressed': ariaPressed,
+  'aria-expanded': ariaExpanded,
+  'aria-describedby': describedBy,
+  'aria-controls': controls,
+  testID,
+  ref,
+}: ButtonProps<HTMLButtonElement>) {
+  const press = onPress ?? onClick;
+  return (
+    <button
+      ref={ref}
+      type={buttonType(type, isPending)}
+      id={id}
+      title={title}
+      // biome-ignore lint/a11y/noAutofocus: the caller decides, as with a native button
+      autoFocus={autoFocus}
+      disabled={isDisabled ?? disabled}
+      aria-label={ariaLabel ?? accessibilityLabel}
+      aria-describedby={describedBy}
+      aria-controls={controls}
+      aria-disabled={isPending ? true : undefined}
+      {...ariaFromState({ accessibilityState, 'aria-pressed': ariaPressed, 'aria-expanded': ariaExpanded, isPending })}
+      data-testid={testID}
+      onClick={isPending || !press ? undefined : () => press()}
+      onFocus={onFocus && (() => onFocus())}
+      onBlur={onBlur && (() => onBlur())}
+      {...buttonStyle(variant, small, isPending)}
+    >
+      {children}
+    </button>
+  );
+}

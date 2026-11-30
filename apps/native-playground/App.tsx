@@ -75,7 +75,7 @@ function Screen({ mode, onTheme, onMode }: { mode: ThemeMode; onTheme: () => voi
         </View>
         <LineChart accessibilityLabel="Build time fell from 9 to 3 minutes over 5 days" values={[9, 7, 6, 4, 3]} labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} width={340} />
         <View style={{ height: 320 }}>
-          <DataTable accessibilityLabel="Pipeline runs" data={runs} columns={columns} getRowId={(r) => r.id} />
+          <DataTable aria-label="Pipeline runs" data={runs} columns={columns} getRowId={(r) => r.id} />
         </View>
       </ScrollView>
       <Dialog

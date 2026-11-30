@@ -51,7 +51,7 @@ test('every variant renders, and hover, press and focus-visible states do not br
     expect(b.className.length).toBeGreaterThan(0);
   }
   await user.tab();
-  expect(screen.getByRole('button', { name: 'Primary' })).toHaveAttribute('data-focus-visible', 'true');
+  expect(screen.getByRole('button', { name: 'Primary' })).toHaveFocus();
 });
 
 test('axe finds no violations', async () => {
