@@ -455,7 +455,8 @@
     "default": { "expect": ["A product drawing in the slot"] }
   },
   "PlatformHooks": {
-    "textScale": { "expect": ["Text scale"] }
+    "textScale": { "expect": ["Text scale"] },
+    "keyboardInset": { "labels": ["Delivery note"] }
   },
   "ProgressIndicator": {
     "known": {

@@ -3477,6 +3477,31 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-observatory-dark-PlatformHooks-textScale
 - scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-observatory-dark-PlatformHooks-keyboardInset
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -7433,6 +7458,31 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-observatory-light-PlatformHooks-textScale
+- scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-observatory-light-PlatformHooks-keyboardInset
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -11391,6 +11441,31 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-atelier-light-PlatformHooks-textScale
 - scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-atelier-light-PlatformHooks-keyboardInset
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -15347,6 +15422,31 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-atelier-dark-PlatformHooks-textScale
+- scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-atelier-dark-PlatformHooks-keyboardInset
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -19305,6 +19405,31 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-terminal-dark-PlatformHooks-textScale
 - scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-terminal-dark-PlatformHooks-keyboardInset
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -23261,6 +23386,31 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Text scale.*"
 - takeScreenshot: all-terminal-light-PlatformHooks-textScale
+- scrollUntilVisible:
+    element: "case keyboardInset"
+    direction: UP
+    timeout: 20000
+- tapOn: "case keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: PlatformHooks"
+- scrollUntilVisible:
+    element: "Case: keyboardInset"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: keyboardInset"
+- scrollUntilVisible:
+    element: "Component: PlatformHooks"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Delivery note.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Delivery note.*"
+- takeScreenshot: all-terminal-light-PlatformHooks-keyboardInset
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP

@@ -73,6 +73,7 @@ import {
   Timeline,
   ToastRegion,
   Tooltip,
+  useKeyboardInsetScroll,
   useNavigationOptions,
   useTextScale,
   useTheme,
@@ -80,7 +81,7 @@ import {
   Wizard,
 } from '@moabualruz/rice-ui-native';
 import { type ReactElement, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import federationFixture from '../../../packages/core/test/fixtures/federation-v1/panel-review-with-pending.json';
 import { EVENTS, EXPLAIN_NODES, effective, GRAPH_EDGES, GRAPH_NODES, HOSTILE_LINES, IMPACT_CATEGORIES, LOG_LINES, PATCH, schema, steps, values } from './fixtures';
 import meta from './meta.json';
@@ -412,6 +413,18 @@ function Tokens() {
       <Text style={{ color: t.fg }}>{`Token bg ${t.bg}`}</Text>
       <Text style={{ color: t.fg }}>{`Token accent ${t.accent}`}</Text>
     </View>
+  );
+}
+
+// A scroll area of fields with keyboard avoidance: on a device, focus the last field and the keyboard lifts it into view.
+function KeyboardInsetDemo() {
+  const scroll = useKeyboardInsetScroll();
+  return (
+    <ScrollView {...scroll} style={{ height: 320 }}>
+      {['Street', 'City', 'Postal code', 'Country', 'Delivery note'].map((label) => (
+        <TextField key={label} label={label} />
+      ))}
+    </ScrollView>
   );
 }
 
@@ -1064,6 +1077,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   PlatformHooks: {
     textScale: () => <TextScale />,
+    keyboardInset: () => <KeyboardInsetDemo />,
   },
 };
 

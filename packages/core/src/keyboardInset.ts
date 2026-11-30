@@ -1,22 +1,22 @@
-// Keyboard insets for scroll areas (moved from AirFVR's kit). Android edge-to-edge hosts keep the window full height when
-// the keyboard opens, so adjustResize no longer shrinks a scroll view: the scroll area gains bottom padding equal to the
-// keyboard height and lifts the focused field above the keyboard top. iOS insets natively
-// (automaticallyAdjustKeyboardInsets), so every other platform reports no inset. Pure functions over a Keyboard-shaped
-// event source, so they are tested without a device.
+// Keyboard avoidance for native scroll areas (ported from the AirFVR kit). An edge-to-edge Android window keeps its full
+// height when the keyboard opens, so adjustResize no longer shrinks a scroll view: the scroll area instead takes bottom
+// padding equal to the keyboard height and lifts the focused field above the keyboard top. iOS insets natively
+// (automaticallyAdjustKeyboardInsets), so every other platform reports no inset. Headless: the keyboard event source is
+// passed in (React Native's Keyboard has this shape), so the model runs in any test runner.
 
-export type KeyboardFrame = { height: number; screenY: number };
+export type KeyboardFrame = { readonly height: number; readonly screenY: number };
 
 export type KeyboardEvents = {
   addListener(event: 'keyboardDidShow' | 'keyboardDidHide' | 'keyboardDidChangeFrame', listener: (event: { endCoordinates: KeyboardFrame }) => void): { remove(): void };
 };
 
-/** Tallest on-screen keyboard frame that is only a shortcuts or accessory bar, not a software keyboard. */
+/** The tallest keyboard frame that is only a shortcuts or accessory bar, not a software keyboard. */
 const KEYBOARD_BAR_MAX_HEIGHT = 120;
 
 /**
- * iOS: calls onHidden when a full software keyboard collapses to a bar while its input keeps focus (iPad Hide keyboard).
- * The next touch would collapse the bar and re-inset the scroll area mid-press, so the caller ends editing at the hide.
- * A bar that never followed a full keyboard (a hardware keyboard) keeps focus.
+ * iOS: onHidden runs when a full software keyboard collapses to a bar while its input keeps focus (iPad "Hide keyboard").
+ * The next touch would collapse the bar and re-inset the scroll area mid-press, so the caller ends editing at the hide. A
+ * bar that never followed a full keyboard (a hardware keyboard) keeps focus.
  */
 export function subscribeSoftKeyboardHidden(keyboard: KeyboardEvents, platform: string, screenHeight: () => number, onHidden: () => void): () => void {
   if (platform !== 'ios') return () => {};
@@ -35,12 +35,12 @@ export function subscribeSoftKeyboardHidden(keyboard: KeyboardEvents, platform: 
   };
 }
 
-/** Bottom padding a scroll area needs while the keyboard covers it. */
+/** keyboardInsetFor is the bottom padding a scroll area needs while the keyboard covers it. */
 export function keyboardInsetFor(platform: string, frame: KeyboardFrame | null): number {
   return platform === 'android' && frame ? Math.max(0, frame.height) : 0;
 }
 
-/** Subscribes to keyboard show and hide on Android only; the callback receives null when hidden. */
+/** subscribeKeyboardInset reports the keyboard frame on Android, and null when it hides; elsewhere it does nothing. */
 export function subscribeKeyboardInset(keyboard: KeyboardEvents, platform: string, onChange: (frame: KeyboardFrame | null) => void): () => void {
   if (platform !== 'android') return () => {};
   const shown = keyboard.addListener('keyboardDidShow', (event) => onChange(event.endCoordinates));
@@ -52,18 +52,18 @@ export function subscribeKeyboardInset(keyboard: KeyboardEvents, platform: strin
 }
 
 export type RevealInput = {
-  /** Focused field top and bottom in window coordinates. */
-  fieldTop: number;
-  fieldBottom: number;
-  /** Scroll area top in window coordinates. */
-  viewportTop: number;
-  keyboardTop: number;
-  scrollOffset: number;
+  /** The focused field's top and bottom in window coordinates. */
+  readonly fieldTop: number;
+  readonly fieldBottom: number;
+  /** The scroll area's top in window coordinates. */
+  readonly viewportTop: number;
+  readonly keyboardTop: number;
+  readonly scrollOffset: number;
   /** Space kept below the field for its validation message. */
-  margin: number;
+  readonly margin: number;
 };
 
-/** Scroll offset that lifts the field and its message above the keyboard, or null when it is already visible. */
+/** revealOffset is the scroll offset that lifts the field and its message above the keyboard, or null when visible. */
 export function revealOffset({ fieldTop, fieldBottom, viewportTop, keyboardTop, scrollOffset, margin }: RevealInput): number | null {
   const overlap = fieldBottom + margin - keyboardTop;
   if (overlap <= 0) return null;

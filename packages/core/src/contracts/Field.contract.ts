@@ -38,6 +38,8 @@ export type FieldProps = {
   readOnlyReason?: string;
   /** Called when the field takes or loses focus; a field made of several controls reports the group. */
   onFocusChange?: (focused: boolean) => void;
+  /** Registers the field in the nearest FocusRegistryProvider, so `request(focusId)` focuses it (an error summary link). */
+  focusId?: string;
   /** Names the control for tests (data-testid on web, testID on native); parts add a suffix. */
   testID?: string;
 };
@@ -51,6 +53,8 @@ export type TextCommitProps = {
   onCommit?: (value: string) => void;
   /** Commit-time normalizer; an error keeps the raw text and shows its message as the field error. */
   normalize?: (raw: string) => TextCommit;
+  /** Registers the field in the nearest FocusRegistryProvider, so `request(focusId)` focuses it. */
+  focusId?: string;
   /** Why the field is read only; shown with the description. */
   readOnlyReason?: string;
 };
