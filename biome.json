@@ -22,6 +22,7 @@
       "!docs/accessibility-matrix.json",
       "!scripts/fixtures",
       "!packages/web/manifest/components",
+      "!manifest/components",
       "!packages/web/src/manifest",
       "!contracts/rice-contracts"
     ]

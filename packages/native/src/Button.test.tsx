@@ -51,3 +51,41 @@ test('the ref reaches the Pressable, so an overlay can return screen reader focu
   await render(<Button ref={ref}>Open</Button>);
   expect(ref.current).not.toBeNull();
 });
+
+test('the shared contract props: onClick and isDisabled alias, pending and busy block presses, long press, hint and state', async () => {
+  const click = jest.fn();
+  const long = jest.fn();
+  const press = jest.fn();
+  const { rerender } = await render(
+    <Button onClick={click} onLongPress={long} accessibilityHint="Runs it again" aria-pressed aria-expanded={false} testID="retry" id="retry" small>
+      Retry
+    </Button>,
+  );
+  const button = screen.getByTestId('retry');
+  expect(button.props.accessibilityHint).toBe('Runs it again');
+  expect(button.props.accessibilityState).toMatchObject({ selected: true, expanded: false, busy: false, disabled: false });
+  await fireEvent.press(button);
+  await fireEvent(button, 'longPress');
+  expect(click).toHaveBeenCalledTimes(1);
+  expect(long).toHaveBeenCalledTimes(1);
+
+  await rerender(
+    <Button isPending onClick={press} onLongPress={long} testID="retry" aria-label="Retrying">
+      Retry
+    </Button>,
+  );
+  const pending = screen.getByRole('button', { name: 'Retrying' });
+  expect(pending.props.accessibilityState).toMatchObject({ busy: true, disabled: false });
+  // The handler is onClick here: the test renderer would otherwise find onPress on the Button element itself.
+  await fireEvent.press(pending);
+  expect(press).not.toHaveBeenCalled();
+
+  await rerender(
+    <Button isDisabled onPress={press} accessibilityState={{ busy: true }}>
+      Retry
+    </Button>,
+  );
+  expect(screen.getByRole('button', { name: 'Retry' })).toBeDisabled();
+  await rerender(<Button>No handler</Button>);
+  await fireEvent.press(screen.getByRole('button', { name: 'No handler' }));
+});

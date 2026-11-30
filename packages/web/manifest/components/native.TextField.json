@@ -6,7 +6,7 @@
     "TextField",
     "defaultFormLabels"
   ],
-  "summary": "A labelled TextInput: the control carries the label and the hint, the error is a live region and is announced on iOS; also the default words of the controls.",
+  "summary": "A labelled TextInput: the control carries the label and the hint, the error is a live region and is announced on iOS; normalize and onCommit run once on blur, a read-only field never raises a keyboard and gives its reason, and an iPhone keypad gets a Done bar; also the default words of the controls.",
   "platforms": {
     "web": {
       "status": "fallback",
@@ -36,12 +36,14 @@
     "keyboard": [],
     "evidence": [
       "packages/native/src/forms/forms.test.tsx",
+      "packages/native/src/forms/fields.test.tsx",
       "apps/native-playground/.maestro/catalog.yaml"
     ],
     "screenReader": "none"
   },
   "stories": [],
   "tests": [
-    "packages/native/src/forms/forms.test.tsx"
+    "packages/native/src/forms/forms.test.tsx",
+    "packages/native/src/forms/fields.test.tsx"
   ]
 }

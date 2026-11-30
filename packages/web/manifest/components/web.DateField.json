@@ -1,0 +1,90 @@
+{
+  "name": "DateField",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "DateField",
+    "defaultDateFieldLabels"
+  ],
+  "summary": "A local date (ISO YYYY-MM-DD) in locale-ordered React Aria segments; the device time zone never moves the day.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use DateField from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:DateField"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@internationalized/date",
+      "version": "3.12.4",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "group of spinbutton segments",
+    "name": "Required: label.",
+    "keyboard": [
+      "Type digits into a segment",
+      "Arrow Up and Down change a segment",
+      "Arrow Left and Right move between segments",
+      "Backspace clears a segment",
+      "Tab moves focus"
+    ],
+    "evidence": [
+      "packages/web/src/forms/DateField.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/forms/DateField.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/forms/DateField.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+    },
+    "empty": "Empty",
+    "error": "Invalid",
+    "longText": "LongText",
+    "dense": {
+      "na": "A date field has one fixed size; a dense form stacks fields."
+    }
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/DateField.contract.ts",
+    "props": "DateFieldProps",
+    "implementation": "packages/web/src/forms/DateField.tsx"
+  }
+}

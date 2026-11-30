@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 import { Dialog as AriaDialog, DialogTrigger, type Placement } from 'react-aria-components';
-
+import { pressableTrigger } from '../aria/TriggerButton';
 import { Popover as Surface } from '../forms/Popover';
 import { o } from './styles';
 import { useScrollFocus } from './useScrollFocus';
@@ -11,7 +11,7 @@ import { useScrollFocus } from './useScrollFocus';
 // outside-press dismissal, and the focus return to the trigger. For a list of actions use Menu; for a hint use Tooltip.
 
 export type PopoverProps = {
-  /** The element that toggles the popover; it must be a React Aria pressable such as ActionButton. */
+  /** The element that toggles the popover; a kit Button (rendered as a React Aria trigger), a host element or a React Aria pressable. */
   trigger: ReactNode;
   /** Names the panel for assistive technology; required. */
   'aria-label': string;
@@ -36,7 +36,7 @@ function Panel({ label, children }: { label: string; children: ReactNode }) {
 export function Popover({ trigger, children, placement = 'bottom start', isOpen, defaultOpen, onOpenChange, ...rest }: PopoverProps) {
   return (
     <DialogTrigger isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-      {trigger}
+      {pressableTrigger(trigger)}
       <Surface placement={placement}>
         <Panel label={rest['aria-label']}>{children}</Panel>
       </Surface>

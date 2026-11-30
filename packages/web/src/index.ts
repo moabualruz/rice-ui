@@ -2,7 +2,7 @@ export type { I18nProviderProps } from '@moabualruz/rice-ui-core/contracts';
 export type { PaletteItem, PaletteSection } from '@moabualruz/rice-ui-core/shell';
 export type { ActionButtonProps } from './aria/ActionButton';
 export { ActionButton } from './aria/ActionButton';
-export type { DataTableColumns, DataTableLabels, DataTableProps } from './aria/DataTable';
+export type { DataTableColumns, DataTableLabels, DataTableLayout, DataTableProps } from './aria/DataTable';
 export { columnHelper, DataTable, dataTableFeatures, defaultDataTableLabels } from './aria/DataTable';
 export type { DialogProps } from './aria/Dialog';
 export { Dialog } from './aria/Dialog';
@@ -63,11 +63,21 @@ export type {
   CodeEditorLabels,
   CodeEditorProps,
   ComboBoxProps,
+  DateFieldLabels,
+  DateFieldProps,
   DatePickerLabels,
   DatePickerProps,
+  DateTimeFieldLabels,
+  DateTimeFieldProps,
   ErrorMessage,
+  FieldLabels,
+  FieldOption,
+  FieldProps,
   FormLabels,
   FormProps,
+  MoneyDraft,
+  MoneyFieldLabels,
+  MoneyFieldProps,
   Option,
   PasswordFieldLabels,
   PasswordFieldProps,
@@ -83,6 +93,7 @@ export type {
   TagFieldLabels,
   TagFieldProps,
   TextAreaProps,
+  TextCommitProps,
   TextFieldProps,
 } from './forms';
 export {
@@ -90,15 +101,21 @@ export {
   CheckboxGroup,
   CodeEditor,
   ComboBox,
+  DateField,
   DatePicker,
+  DateTimeField,
   defaultCodeEditorLabels,
+  defaultDateFieldLabels,
   defaultDatePickerLabels,
+  defaultDateTimeFieldLabels,
   defaultFormLabels,
+  defaultMoneyFieldLabels,
   defaultPasswordFieldLabels,
   defaultPasswordStrengthLabels,
   defaultTagFieldLabels,
   FieldError,
   Form,
+  MoneyField,
   PasswordField,
   PasswordStrength,
   Radio,
@@ -114,8 +131,10 @@ export {
 export type { ExplainTreeProps, GraphCanvasProps, GraphOutlineProps, ImpactPreviewProps } from './graph';
 export { ExplainTree, GraphCanvas, GraphOutline, ImpactPreview } from './graph';
 export { I18nProvider } from './i18n';
-export type { AnimateInViewProps, CardProps, DisclosureGroupProps, DisclosureProps, SeparatorProps, TabItem, TabsProps } from './layout';
-export { AnimateInView, Card, Disclosure, DisclosureGroup, Separator, Tabs } from './layout';
+export type { AnimateInViewProps, CardProps, DisclosureGroupProps, DisclosureProps, SeparatorProps } from './layout';
+export { AnimateInView, Card, Disclosure, DisclosureGroup, Separator } from './layout';
+export type { TabItem, TabsProps } from './navigation/Tabs';
+export { Tabs } from './navigation/Tabs';
 export type {
   ConfirmDialogProps,
   ConfirmLabels,
@@ -149,6 +168,8 @@ export {
   ToastRegion,
   Tooltip,
 } from './overlays';
+export type { PageHeadingProps, PageSectionProps, PageStatusLabels, PageStatusProps, PageTextProps } from './page';
+export { defaultPageStatusLabels, PageSection, PageStatus, PageText } from './page';
 export type { AppShellLabels, AppShellProps, CommandPaletteProps, RailGroup, RailItem, RailNavProps, SearchButtonProps, StatusLineProps, TopBarProps } from './shell';
 export { AppShell, CommandPalette, defaultShellLabels, PageHeading, RailNav, SearchButton, StatusLine, TopBar, useCommandPalette, useShortcut, useShortcutRegistry } from './shell';
 export type { LazyRouteProps } from './shell/LazyRoute';
@@ -214,8 +235,10 @@ export type { CopyButtonLabels, CopyButtonProps } from './ui/CopyButton';
 export { CopyButton, defaultCopyButtonLabels } from './ui/CopyButton';
 export type { Level, LevelWords, Series, Thresholds } from './ui/charts';
 export { DEFAULT_LEVEL_WORDS, DEFAULT_THRESHOLDS, Gauge, level, Meter, nice, Spark } from './ui/charts';
-export type { IconSymbols } from './ui/Icon';
+export type { IconProps, IconSymbols } from './ui/Icon';
 export { Icon, IconSprite } from './ui/Icon';
+export type { IllustrationDrawing, IllustrationProps, IllustrationShape } from './ui/Illustration';
+export { Illustration } from './ui/Illustration';
 export type { SegOption, Tone } from './ui/kit';
 export { Badge, Button, Empty, Failed, Hints, IconButton, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, tb, ViewHead, x } from './ui/kit';
 export { bp } from './ui/media.stylex';

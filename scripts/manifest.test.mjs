@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -8,10 +8,15 @@ import { fileURLToPath } from 'node:url';
 
 import {
   buildManifest,
+  COMPONENTS_DIR,
   CONTRACT_BASELINE_PATH,
   checkManifest,
+  collapseEntries,
+  expandComponent,
   exportedNames,
   exportedValues,
+  LEGACY_DIR,
+  layoutProblems,
   loadEntries,
   OUTPUT_PATH,
   render,
@@ -67,8 +72,8 @@ test('an exported symbol with no entry fails, and so does an entry naming a symb
 });
 
 test('a license outside the allow-list fails; MPL-2.0 passes only for a dev-scope library', () => {
-  const gpl = check((entries) => (named(entries, 'ActionButton').base[0].license = 'GPL-3.0-only'), {
-    lookup: (name) => ({ version: named(clone(real), 'ActionButton').base.find((b) => b.name === name)?.version, license: 'GPL-3.0-only' }),
+  const gpl = check((entries) => (named(entries, 'Dialog').base[0].license = 'GPL-3.0-only'), {
+    lookup: (name) => ({ version: named(clone(real), 'Dialog').base.find((b) => b.name === name)?.version, license: 'GPL-3.0-only' }),
   });
   assert.ok(
     gpl.some((p) => p.includes('outside the allow-list')),
@@ -79,7 +84,7 @@ test('a license outside the allow-list fails; MPL-2.0 passes only for a dev-scop
     const lib = real.flatMap((e) => e.entry.base).find((b) => b.name === name);
     return { version: lib.version, license };
   };
-  const mplRuntime = check((entries) => (named(entries, 'ActionButton').base[0].license = 'MPL-2.0'), { lookup: lookup('MPL-2.0') });
+  const mplRuntime = check((entries) => (named(entries, 'Dialog').base[0].license = 'MPL-2.0'), { lookup: lookup('MPL-2.0') });
   assert.ok(
     mplRuntime.some((p) => p.includes('react-aria-components') && p.includes('outside the allow-list')),
     mplRuntime.join('\n'),
@@ -114,7 +119,7 @@ test('a declared version or license that differs from the installed package fail
 
 test('missing story, test and evidence paths fail, and a component needs a test', () => {
   const gone = check((e) => {
-    const a = named(e, 'ActionButton');
+    const a = named(e, 'Dialog');
     a.stories.push('packages/web/src/aria/Nope.stories.tsx');
     a.tests.push('packages/web/src/aria/Nope.test.tsx');
     a.accessibility.evidence.push('docs/nothing-here.md');
@@ -195,7 +200,7 @@ test('platform claims must agree with the package, and counterparts must resolve
     both.some((p) => p.includes('native cannot be available for an entry of @moabualruz/rice-ui-web')),
     both.join('\n'),
   );
-  const noWeb = check((e) => (named(e, 'ActionButton').platforms.tauri = { status: 'unavailable', reason: 'a made up reason' }));
+  const noWeb = check((e) => (named(e, 'Dialog').platforms.tauri = { status: 'unavailable', reason: 'a made up reason' }));
   assert.ok(
     noWeb.some((p) => p.includes('tauri must be available')),
     noWeb.join('\n'),
@@ -205,7 +210,7 @@ test('platform claims must agree with the package, and counterparts must resolve
     nativeWeb.some((p) => p.includes('web cannot be available')),
     nativeWeb.join('\n'),
   );
-  const dangling = check((e) => (named(e, 'ActionButton').platforms.native.counterpart = '@moabualruz/rice-ui-native:Nothing'));
+  const dangling = check((e) => (named(e, 'Dialog').platforms.native.counterpart = '@moabualruz/rice-ui-native:Nothing'));
   assert.ok(
     dangling.some((p) => p.includes('counterpart @moabualruz/rice-ui-native:Nothing is not in the manifest')),
     dangling.join('\n'),
@@ -454,4 +459,54 @@ test('an editors subpath entry is checked as its side, against its own index and
     unexported.some((p) => p.includes('manifest names EditorProbe, which the package index does not export')),
     unexported.join('\n'),
   );
+});
+
+// One package-neutral file per component (docs/STANDARD.md), expanded into one entry per package.
+test('a package-neutral component expands into per-package entries and collapses back to the same file', () => {
+  const pagination = real.filter((e) => e.entry.name === 'Pagination');
+  assert.equal(pagination.length, 2);
+  assert.ok(pagination.every((e) => e.file === `${COMPONENTS_DIR}/Pagination.json`));
+  const file = JSON.parse(readFileSync(join(root, COMPONENTS_DIR, 'Pagination.json'), 'utf8'));
+  const { $schema, ...component } = file;
+  assert.ok($schema);
+  assert.deepEqual(collapseEntries(pagination.map((e) => e.entry)), component);
+  const expanded = expandComponent('x.json', component).map((e) => e.entry);
+  assert.deepEqual(
+    expanded.map((e) => e.contract.implementation),
+    ['packages/native/src/data/Pagination.tsx', 'packages/web/src/data/Pagination.tsx'],
+  );
+  assert.deepEqual(expandComponent('y.json', { name: 'Plain', implementations: { '@moabualruz/rice-ui-web': { kind: 'utility' } } })[0].entry, {
+    name: 'Plain',
+    package: '@moabualruz/rice-ui-web',
+    kind: 'utility',
+  });
+});
+
+test('a component split across the two layouts, or a neutral file named after another component, fails', () => {
+  const split = clone(real);
+  const native = split.find((e) => e.entry.name === 'Pagination' && e.entry.package === '@moabualruz/rice-ui-native');
+  native.file = `${LEGACY_DIR}/native.Pagination.json`;
+  assert.match(layoutProblems(split).join('\n'), /Pagination has entries in both layouts/);
+  const misnamed = clone(real);
+  misnamed.find((e) => e.entry.name === 'Badge').file = `${COMPONENTS_DIR}/Chip.json`;
+  assert.match(layoutProblems(misnamed).join('\n'), /Chip.json: the file must be named Badge.json/);
+  assert.deepEqual(layoutProblems(real), []);
+});
+
+test('the component schema refuses a name, package or contract inside an implementation', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'manifest-neutral-'));
+  try {
+    for (const rel of ['manifest/components', 'packages/web/manifest']) mkdirSync(join(dir, rel), { recursive: true });
+    cpSync(join(root, 'manifest/component.schema.json'), join(dir, 'manifest/component.schema.json'));
+    cpSync(join(root, 'packages/web/manifest/components.schema.json'), join(dir, 'packages/web/manifest/components.schema.json'));
+    cpSync(join(root, CONTRACT_BASELINE_PATH), join(dir, CONTRACT_BASELINE_PATH));
+    writeFileSync(join(dir, 'manifest/components/Bad.json'), JSON.stringify({ name: 'Bad', implementations: { '@moabualruz/rice-ui-web': { name: 'Bad', kind: 'utility' } } }));
+    const problems = checkManifest(dir, { exports: { '@moabualruz/rice-ui-web': [], '@moabualruz/rice-ui-native': [] }, committed: '' });
+    assert.ok(
+      problems.some((p) => p.startsWith('manifest/components/Bad.json: schema')),
+      problems.join('\n'),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -5,6 +5,7 @@ import {
   type ApiError,
   AppShell,
   Attribution,
+  Avatar,
   Badge,
   Banner,
   BarChart,
@@ -18,6 +19,8 @@ import {
   columnHelper,
   createToastQueue,
   DataTable,
+  DateField,
+  DateTimeField,
   DeviceFeedback,
   Dialog,
   Diff,
@@ -33,6 +36,8 @@ import {
   GraphOutline,
   Histogram,
   I18nProvider,
+  Icon,
+  Illustration,
   ImpactPreview,
   InlineStatus,
   IntegrationTile,
@@ -41,7 +46,12 @@ import {
   LogViewer,
   Menu,
   MetricTile,
+  MoneyField,
   Notice,
+  PageHeading,
+  PageSection,
+  PageStatus,
+  PageText,
   Pagination,
   PartialBanner,
   ProgressIndicator,
@@ -57,12 +67,14 @@ import {
   StackedRatioBar,
   StatusMatrix,
   Switch,
+  Tabs,
   TaskCard,
   TextField,
   Timeline,
   ToastRegion,
   Tooltip,
   useNavigationOptions,
+  useTextScale,
   useTheme,
   vibrationHaptics,
   Wizard,
@@ -75,6 +87,54 @@ import meta from './meta.json';
 
 // convention-ok: catalog fixture copy, the product side of the i18n contract
 const ARABIC_PAGINATION = { 'pagination.name': 'التنقل بين الصفحات', 'pagination.previous': 'الصفحة السابقة', 'pagination.next': 'الصفحة التالية' };
+// convention-ok: catalog fixture copy, the product side of the i18n contract
+const ARABIC_PAGE_STATUS = { 'pageStatus.name': 'الحالة' };
+// convention-ok: catalog fixture copy, the product side of the i18n contract
+const ARABIC_DATA_TABLE = { 'dataTable.selectAll': 'تحديد الكل', 'dataTable.selectRow': 'تحديد {label}' };
+
+// A sample product drawing for the Illustration slot, in a theme-neutral gray.
+const HOUSE = {
+  size: [160, 120],
+  viewBox: [0, 0, 160, 120],
+  shapes: [
+    { d: 'M20 100h120', fill: 'none', stroke: 'gray', strokeWidth: 2, strokeLinecap: 'round' },
+    { d: 'M40 100V60l40-30 40 30v40', fill: 'none', stroke: 'gray', strokeWidth: 2, strokeLinejoin: 'round' },
+  ],
+} as const;
+
+// The logical icons beside their names: in an Arabic provider back and previous point right, next and forward left.
+function LogicalIcons() {
+  return (
+    <View style={{ gap: 8 }}>
+      {(['back', 'previous', 'next', 'disclosure', 'forward'] as const).map((name) => (
+        <View key={name} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <Icon name={name} size={24} />
+          <Text>{name}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function RunTabs() {
+  const [value, setValue] = useState('runs');
+  return (
+    <Tabs
+      label="Run views"
+      value={value}
+      onChange={setValue}
+      items={[
+        { id: 'runs', label: 'Runs', content: <Text>Forty finished in the last hour</Text> },
+        { id: 'logs', label: 'Logs', content: <Text>Log lines of the selected run</Text> },
+        { id: 'old', label: 'Archived', disabled: true, content: <Text>Old runs</Text> },
+      ]}
+    />
+  );
+}
+
+function TextScale() {
+  return <Text>Text scale: {useTextScale()}</Text>;
+}
 
 const federationPanel = readPanelRecord(federationFixture, federationFixture.project);
 const federationStates: FederationState[] = ['ok', 'stale', 'pending', 'unavailable', 'denied', 'unsupported-version'];
@@ -104,7 +164,7 @@ const manyRuns: Run[] = Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, name
 function SelectableList() {
   return (
     <View style={{ height: 320 }}>
-      <DataTable accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} selectionMode="multiple" getRowLabel={(r) => r.name} />
+      <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} selectionMode="multiple" getRowLabel={(r) => r.name} />
     </View>
   );
 }
@@ -116,7 +176,7 @@ function VirtualList() {
     <View style={{ height: 420, gap: 8 }}>
       <Text style={{ color: '#888' }}>{`Loaded ${count} of ${manyRuns.length}`}</Text>
       <DataTable
-        accessibilityLabel="Pipeline runs"
+        aria-label="Pipeline runs"
         data={manyRuns.slice(0, count)}
         columns={columns}
         getRowId={(r) => r.id}
@@ -161,11 +221,11 @@ function RefreshableList() {
     <View style={{ height: 320, gap: 8 }}>
       <Text style={{ color: '#888' }}>{`Refreshed ${times} times`}</Text>
       <DataTable
-        accessibilityLabel="Pipeline runs"
+        aria-label="Pipeline runs"
         data={rows}
         columns={columns}
         getRowId={(r) => r.id}
-        refreshing={busy}
+        isRefreshing={busy}
         onRefresh={() => {
           setBusy(true);
           setTimeout(() => {
@@ -365,6 +425,11 @@ const NOW = Date.UTC(2026, 9, 12, 14, 0, 0);
 const MIN = 60_000;
 const freshAt = (ago: number) => ({ now: NOW, budgetMs: 5 * MIN, observedAt: NOW - ago });
 
+const ZONES = [
+  { id: 'America/Toronto', label: 'Toronto' },
+  { id: 'UTC', label: 'UTC' },
+];
+
 const FORMATS = [
   { id: 'json', label: 'JSON' },
   { id: 'html', label: 'HTML' },
@@ -411,17 +476,17 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   DataTable: {
     default: () => (
       <View style={{ height: 240 }}>
-        <DataTable accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} />
+        <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} />
       </View>
     ),
     sorted: () => (
       <View style={{ height: 240 }}>
-        <DataTable accessibilityLabel="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} initialSorting={[{ id: 'ms', desc: true }]} />
+        <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} initialSorting={[{ id: 'ms', desc: true }]} />
       </View>
     ),
     empty: () => (
       <View style={{ height: 240 }}>
-        <DataTable accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} emptyLabel="No runs yet" />
+        <DataTable aria-label="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} empty="No runs yet" />
       </View>
     ),
     selectable: () => <SelectableList />,
@@ -429,12 +494,24 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
     refreshable: () => <RefreshableList />,
     loading: () => (
       <View style={{ height: 200 }}>
-        <DataTable accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} isLoading />
+        <DataTable aria-label="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} isLoading />
+      </View>
+    ),
+    cards: () => (
+      <View style={{ height: 420 }}>
+        <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} layout="cards" selectionMode="multiple" getRowLabel={(r) => r.name} />
+      </View>
+    ),
+    arabicRtl: () => (
+      <View style={{ height: 320 }}>
+        <I18nProvider locale="ar" messages={ARABIC_DATA_TABLE}>
+          <DataTable aria-label="Pipeline runs" data={rows} columns={columns} getRowId={(r) => r.id} selectionMode="multiple" getRowLabel={(r) => r.name} />
+        </I18nProvider>
       </View>
     ),
     failed: () => (
       <View style={{ height: 320 }}>
-        <DataTable accessibilityLabel="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} error={API_ERROR} onRetry={() => undefined} />
+        <DataTable aria-label="Pipeline runs" data={[]} columns={columns} getRowId={(r: Run) => r.id} error={API_ERROR} onRetry={() => undefined} />
       </View>
     ),
   },
@@ -767,6 +844,44 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   TextField: {
     default: () => <TextField label="Display name" />,
     invalid: () => <TextField label="Display name" defaultValue="x" error="Use at least 2 characters." />,
+    commit: () => (
+      <TextField label="Reference" defaultValue="  RJ 612  " normalize={(raw) => ({ kind: 'ok', value: raw.trim() })} description="Spaces are trimmed when you leave the field." />
+    ),
+    readOnly: () => <TextField label="Plate" value="RJ 612" isReadOnly readOnlyReason="Set by the carrier." />,
+  },
+  DateField: {
+    default: () => <Stateful initial="2026-03-08">{(value, set) => <DateField label="Departure" value={value} onChange={set} description="The day you leave." />}</Stateful>,
+    arabic: () => (
+      <I18nProvider locale="ar" messages={{ 'dateField.year': 'السنة', 'dateField.month': 'الشهر', 'dateField.day': 'اليوم' }}>
+        <Stateful initial="">{(value, set) => <DateField label="المغادرة" value={value} onChange={set} />}</Stateful>
+      </I18nProvider>
+    ),
+  },
+  DateTimeField: {
+    default: () => (
+      <Stateful initial={{ localDate: '2026-02-01', localTime: '10:30', zone: 'America/Toronto' }}>
+        {(value, set) => <DateTimeField label="Pickup" value={value} zones={ZONES} onChange={set} />}
+      </Stateful>
+    ),
+    repeated: () => (
+      <Stateful initial={{ localDate: '2026-11-01', localTime: '01:30', zone: 'America/Toronto' }}>
+        {(value, set) => <DateTimeField label="Pickup" value={value} zones={ZONES} onChange={set} />}
+      </Stateful>
+    ),
+  },
+  MoneyField: {
+    default: () => (
+      <Stateful initial={{ text: '1250.5', currency: 'USD' }}>
+        {(value, set) => <MoneyField label="Amount" value={value} currencies={['USD', 'JOD', 'JPY']} minorUnits={{ JOD: 3 }} onChange={set} />}
+      </Stateful>
+    ),
+    arabic: () => (
+      <I18nProvider locale="ar" messages={{ 'moneyField.currency': 'عملة {label}', 'moneyField.exactAmount': 'المبلغ الدقيق: {amount}' }}>
+        <Stateful initial={{ text: '١٢٣٫٤٥٦', currency: 'JOD' }}>
+          {(value, set) => <MoneyField label="المبلغ" value={value} currencies={['JOD']} minorUnits={{ JOD: 3 }} onChange={set} />}
+        </Stateful>
+      </I18nProvider>
+    ),
   },
   Wizard: {
     default: () => (
@@ -855,6 +970,83 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   ThemeProvider: {
     tokens: () => <Tokens />,
+  },
+  // Icons, page roles, Tabs, Avatar and the Illustration slot (docs/icons.md, docs/navigation.md).
+  Icon: {
+    logical: () => <LogicalIcons />,
+    arabicRtl: () => (
+      <I18nProvider locale="ar">
+        <LogicalIcons />
+      </I18nProvider>
+    ),
+  },
+  PageHeading: {
+    default: () => (
+      <View>
+        <PageHeading>Runs</PageHeading>
+        <PageHeading level={2}>Failing</PageHeading>
+        <PageHeading level={3}>Today</PageHeading>
+      </View>
+    ),
+  },
+  PageText: {
+    default: () => (
+      <View>
+        <PageText>Forty runs finished in the last hour.</PageText>
+        <PageText variant="support">Updated every minute.</PageText>
+      </View>
+    ),
+  },
+  PageSection: {
+    default: () => (
+      <PageSection label="Recent runs">
+        <PageText>Three runs failed and wait for a retry.</PageText>
+      </PageSection>
+    ),
+  },
+  PageStatus: {
+    default: () => <PageStatus>Last refreshed 12:04</PageStatus>,
+    arabicRtl: () => (
+      <I18nProvider locale="ar" messages={ARABIC_PAGE_STATUS}>
+        <PageStatus>آخر تحديث</PageStatus>
+      </I18nProvider>
+    ),
+  },
+  Tabs: {
+    default: () => <RunTabs />,
+    arabicRtl: () => (
+      <I18nProvider locale="ar">
+        <Tabs
+          label="عروض التشغيل"
+          value="runs"
+          onChange={() => undefined}
+          items={[
+            { id: 'runs', label: 'التشغيلات', content: <Text>أربعون تشغيلا</Text> },
+            { id: 'logs', label: 'السجلات', content: <Text>السجل</Text> },
+          ]}
+        />
+      </I18nProvider>
+    ),
+  },
+  Avatar: {
+    default: () => (
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <Avatar name="Ada Lovelace" label="Ada Lovelace" />
+        <Avatar name="محمد علي" label="محمد علي" size={56} />
+        <Avatar name={null} label="Signed-in user" size={56} />
+      </View>
+    ),
+  },
+  Illustration: {
+    default: () => (
+      <View>
+        <Illustration drawing={HOUSE} />
+        <Text>A product drawing in the slot</Text>
+      </View>
+    ),
+  },
+  PlatformHooks: {
+    textScale: () => <TextScale />,
   },
 };
 

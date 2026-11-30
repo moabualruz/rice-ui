@@ -1,0 +1,77 @@
+{
+  "name": "PageSection",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "PageSection"
+  ],
+  "summary": "A column of page content; with a label it is a named region, with readable it caps the width at the reading measure.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use PageSection from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:PageSection"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "region when labelled",
+    "name": "The label prop.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/page/Page.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/page/Page.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/page/Page.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "Page layout roles are not interactive."
+    },
+    "loading": {
+      "na": "The roles have no loading state; a loading page uses Skeleton."
+    },
+    "empty": {
+      "na": "An empty page uses EmptyState."
+    },
+    "error": {
+      "na": "An error page uses ErrorState."
+    },
+    "longText": "LongText",
+    "dense": {
+      "na": "The roles have one size and follow the text tokens."
+    }
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Page.contract.ts",
+    "props": "PageSectionProps",
+    "implementation": "packages/web/src/page/Page.tsx"
+  }
+}
