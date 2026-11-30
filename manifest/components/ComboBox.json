@@ -1,0 +1,79 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "ComboBox",
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "symbols": [
+        "ComboBox"
+      ],
+      "summary": "A text input with a filtered listbox of options: arrows stay in the input, Enter chooses, Escape closes the list.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Use Select from @moabualruz/rice-ui-native; native has no free-text combo box."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "combobox and listbox",
+        "name": "Required: label.",
+        "keyboard": [
+          "Type to filter",
+          "Arrows move through options",
+          "Enter chooses",
+          "Escape closes"
+        ],
+        "evidence": [
+          "packages/web/src/forms/Select.test.tsx",
+          "packages/web/e2e/forms.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/forms/ComboBox.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/forms/Select.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The control has no loading state of its own; a loading view is the Skeleton component."
+        },
+        "empty": "NoOptions",
+        "error": "Invalid",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

@@ -22,6 +22,7 @@
       "!docs/accessibility-matrix.json",
       "!scripts/fixtures",
       "!packages/web/manifest/components",
+      "!manifest/components",
       "!packages/web/src/manifest",
       "!contracts/rice-contracts"
     ]
@@ -36,6 +37,10 @@
     {
       "includes": ["docs/prototype-evidence/platform-matrix/ipad-original-four/accepted-*.json"],
       "formatter": { "enabled": false }
+    },
+    {
+      "includes": ["packages/editors/**"],
+      "linter": { "rules": { "suspicious": { "noThenProperty": "off" } } }
     }
   ],
   "javascript": {

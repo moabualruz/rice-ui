@@ -23,7 +23,7 @@ const read = (dir, rel) => JSON.parse(readFileSync(join(dir, rel, 'package.json'
 // A scratch copy that also carries the component manifest, the entry files and the generated bundle.
 function scratchWithManifest() {
   const dir = scratch();
-  for (const rel of ['packages/web/manifest/components', 'packages/web/src/manifest']) {
+  for (const rel of ['packages/web/manifest/components', 'manifest/components', 'packages/web/src/manifest']) {
     mkdirSync(join(dir, rel), { recursive: true });
     cpSync(join(repo, rel), join(dir, rel), { recursive: true });
   }
@@ -97,19 +97,24 @@ test('a version that is not semver is refused', () => {
 test('setVersion also moves the base library version recorded in every manifest entry and in the bundle', () => {
   const dir = scratchWithManifest();
   try {
-    const entries = (rel) => readdirSync(join(dir, rel)).map((n) => JSON.parse(readFileSync(join(dir, rel, n), 'utf8')));
+    const entries = (rel) =>
+      readdirSync(join(dir, rel)).flatMap((n) => {
+        const json = JSON.parse(readFileSync(join(dir, rel, n), 'utf8'));
+        return json.implementations ? Object.values(json.implementations) : [json];
+      });
+    const all = () => [...entries('packages/web/manifest/components'), ...entries('manifest/components')];
     const own = (entry) => (entry.base ?? []).filter((b) => b.name.startsWith('@moabualruz/rice-ui-'));
-    const before = entries('packages/web/manifest/components').flatMap(own);
+    const before = all().flatMap(own);
     assert.ok(before.length >= 24, `entries naming a rice-ui package as base: ${before.length}`);
     const changed = setVersion(dir, '9.9.9');
-    assert.ok(changed.some((f) => f.endsWith('native.CountText.json')) || changed.length > 5);
-    for (const b of entries('packages/web/manifest/components').flatMap(own)) assert.equal(b.version, '9.9.9', b.name);
+    assert.ok(changed.some((f) => f.endsWith('CountText.json')) || changed.length > 5);
+    for (const b of all().flatMap(own)) assert.equal(b.version, '9.9.9', b.name);
     const bundle = JSON.parse(readFileSync(join(dir, 'packages/web/src/manifest/components.json'), 'utf8'));
     for (const b of bundle.components.flatMap(own)) assert.equal(b.version, '9.9.9', b.name);
     assert.deepEqual(checkLockstep(dir), []);
     assert.deepEqual(setVersion(dir, '9.9.9'), [], 'a second run changes nothing');
     // Only the version moved: every other base record and the formatting are as they were.
-    const entry = JSON.parse(readFileSync(join(dir, 'packages/web/manifest/components/native.Menu.json'), 'utf8'));
+    const entry = JSON.parse(readFileSync(join(dir, 'manifest/components/Menu.json'), 'utf8')).implementations['@moabualruz/rice-ui-native'];
     assert.equal(entry.base[0].name, 'react-native');
     assert.equal(entry.base[0].version, '0.86.3');
   } finally {
@@ -120,13 +125,13 @@ test('setVersion also moves the base library version recorded in every manifest 
 test('negative control: a stale base version in an entry or in the bundle is reported', () => {
   const dir = scratchWithManifest();
   try {
-    const file = join(dir, 'packages/web/manifest/components/native.CountText.json');
+    const file = join(dir, 'manifest/components/CountText.json');
     const json = JSON.parse(readFileSync(file, 'utf8'));
-    const own = json.base.find((b) => b.name === '@moabualruz/rice-ui-core');
-    assert.ok(own, 'native.CountText names the core package as a base');
+    const own = json.implementations['@moabualruz/rice-ui-native'].base.find((b) => b.name === '@moabualruz/rice-ui-core');
+    assert.ok(own, 'native CountText names the core package as a base');
     own.version = '0.0.1';
     writeFileSync(file, JSON.stringify(json, null, 2));
-    assert.match(checkLockstep(dir).join('\n'), /native\.CountText.json: CountText records base @moabualruz\/rice-ui-core@0\.0\.1, expected /);
+    assert.match(checkLockstep(dir).join('\n'), /CountText.json: CountText records base @moabualruz\/rice-ui-core@0\.0\.1, expected /);
     const bundleFile = join(dir, 'packages/web/src/manifest/components.json');
     const bundle = JSON.parse(readFileSync(bundleFile, 'utf8'));
     for (const c of bundle.components.filter((c) => c.name === 'CountText' && c.package === '@moabualruz/rice-ui-native'))

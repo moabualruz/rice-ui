@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { normalizeLock } from './portable-lock.mjs';
 
@@ -82,6 +85,39 @@ test('root tracked lock contains only canonical registry endpoints and no integr
   const before = structuredClone(lock);
   assert.equal(normalizeLock(lock), 0);
   assert.deepEqual(lock, before);
+});
+
+test('npm ci installs the vendored model with a fresh cache and a configured mirror', (t) => {
+  const root = new URL('../', import.meta.url);
+  const lock = JSON.parse(readFileSync(new URL('package-lock.json', root), 'utf8'));
+  const name = '@moabualruz/rice-flow-model';
+  const key = `node_modules/${name}`;
+  const entry = lock.packages[key];
+  const relativeTarball = entry.resolved.slice('file:'.length);
+  const project = {
+    name: 'portable-lock-fixture',
+    version: '1.0.0',
+    devDependencies: { [name]: lock.packages[''].devDependencies[name] },
+  };
+  const dir = mkdtempSync(join(tmpdir(), 'rice-ui-portable-lock-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, dirname(relativeTarball)), { recursive: true });
+  cpSync(new URL(relativeTarball, root), join(dir, relativeTarball));
+  cpSync(new URL('.npmrc', root), join(dir, '.npmrc'));
+  writeFileSync(join(dir, 'package.json'), JSON.stringify(project));
+  writeFileSync(join(dir, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3, packages: { '': project, [key]: entry } }));
+
+  // npm run exports the parent project's config. Let npm read the fixture's .npmrc directly.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.toLowerCase().startsWith('npm_config_')));
+  const npm = process.env.npm_execpath ?? join(dirname(process.execPath), 'npm');
+  const result = spawnSync(
+    process.execPath,
+    [npm, 'ci', '--offline', '--registry=http://127.0.0.1:1/repository/npm-group/', '--cache', join(dir, 'cache'), '--no-audit', '--no-fund'],
+    { cwd: dir, env, encoding: 'utf8', timeout: 15_000 },
+  );
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(readFileSync(join(dir, key, 'package.json'), 'utf8')).version, entry.version);
 });
 
 test('fail closed on an unsupported lockfile', () => {
