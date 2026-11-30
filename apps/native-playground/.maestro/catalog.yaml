@@ -4192,6 +4192,279 @@ appId: com.moabualruz.riceuiplayground
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthLayout$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthLayout$"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthLayout"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Rice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Rice.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Welcome back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Welcome back.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your session ended\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your session ended\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Continue with your account.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Continue with your account.*"
+- takeScreenshot: all-observatory-dark-AuthLayout-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LoginForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LoginForm$"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LoginForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Username or email.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Username or email.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Remember me.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Remember me.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forgot password\\?.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forgot password\\?.*"
+- takeScreenshot: all-observatory-dark-LoginForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IdentityProviderList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IdentityProviderList$"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IdentityProviderList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Or sign in with.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Or sign in with.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*GitHub.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*GitHub.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Corporate SSO.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Corporate SSO.*"
+- takeScreenshot: all-observatory-dark-IdentityProviderList-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LocaleSwitcher$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LocaleSwitcher$"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LocaleSwitcher"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Language.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Language.*"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*English.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*English.*"
+- takeScreenshot: all-observatory-dark-LocaleSwitcher-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^UserProfileForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^UserProfileForm$"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: UserProfileForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Personal details.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Personal details.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*First name.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*First name.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save.*"
+- takeScreenshot: all-observatory-dark-UserProfileForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthNotice$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthNotice$"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthNotice"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your email address is verified\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your email address is verified\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Back to the app.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Back to the app.*"
+- takeScreenshot: all-observatory-dark-AuthNotice-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: observatory"
 - assertVisible: "Mode: light"
@@ -8374,6 +8647,279 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Save with feedback.*"
 - takeScreenshot: all-observatory-light-vibrationHaptics-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthLayout$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthLayout$"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthLayout"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Rice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Rice.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Welcome back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Welcome back.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your session ended\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your session ended\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Continue with your account.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Continue with your account.*"
+- takeScreenshot: all-observatory-light-AuthLayout-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LoginForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LoginForm$"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LoginForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Username or email.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Username or email.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Remember me.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Remember me.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forgot password\\?.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forgot password\\?.*"
+- takeScreenshot: all-observatory-light-LoginForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IdentityProviderList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IdentityProviderList$"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IdentityProviderList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Or sign in with.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Or sign in with.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*GitHub.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*GitHub.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Corporate SSO.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Corporate SSO.*"
+- takeScreenshot: all-observatory-light-IdentityProviderList-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LocaleSwitcher$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LocaleSwitcher$"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LocaleSwitcher"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Language.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Language.*"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*English.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*English.*"
+- takeScreenshot: all-observatory-light-LocaleSwitcher-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^UserProfileForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^UserProfileForm$"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: UserProfileForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Personal details.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Personal details.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*First name.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*First name.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save.*"
+- takeScreenshot: all-observatory-light-UserProfileForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthNotice$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthNotice$"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthNotice"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your email address is verified\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your email address is verified\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Back to the app.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Back to the app.*"
+- takeScreenshot: all-observatory-light-AuthNotice-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -12564,6 +13110,279 @@ appId: com.moabualruz.riceuiplayground
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthLayout$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthLayout$"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthLayout"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Rice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Rice.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Welcome back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Welcome back.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your session ended\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your session ended\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Continue with your account.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Continue with your account.*"
+- takeScreenshot: all-atelier-light-AuthLayout-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LoginForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LoginForm$"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LoginForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Username or email.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Username or email.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Remember me.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Remember me.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forgot password\\?.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forgot password\\?.*"
+- takeScreenshot: all-atelier-light-LoginForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IdentityProviderList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IdentityProviderList$"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IdentityProviderList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Or sign in with.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Or sign in with.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*GitHub.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*GitHub.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Corporate SSO.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Corporate SSO.*"
+- takeScreenshot: all-atelier-light-IdentityProviderList-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LocaleSwitcher$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LocaleSwitcher$"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LocaleSwitcher"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Language.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Language.*"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*English.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*English.*"
+- takeScreenshot: all-atelier-light-LocaleSwitcher-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^UserProfileForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^UserProfileForm$"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: UserProfileForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Personal details.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Personal details.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*First name.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*First name.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save.*"
+- takeScreenshot: all-atelier-light-UserProfileForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthNotice$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthNotice$"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthNotice"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your email address is verified\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your email address is verified\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Back to the app.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Back to the app.*"
+- takeScreenshot: all-atelier-light-AuthNotice-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: atelier"
 - assertVisible: "Mode: dark"
@@ -16746,6 +17565,279 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Save with feedback.*"
 - takeScreenshot: all-atelier-dark-vibrationHaptics-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthLayout$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthLayout$"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthLayout"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Rice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Rice.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Welcome back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Welcome back.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your session ended\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your session ended\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Continue with your account.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Continue with your account.*"
+- takeScreenshot: all-atelier-dark-AuthLayout-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LoginForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LoginForm$"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LoginForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Username or email.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Username or email.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Remember me.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Remember me.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forgot password\\?.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forgot password\\?.*"
+- takeScreenshot: all-atelier-dark-LoginForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IdentityProviderList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IdentityProviderList$"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IdentityProviderList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Or sign in with.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Or sign in with.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*GitHub.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*GitHub.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Corporate SSO.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Corporate SSO.*"
+- takeScreenshot: all-atelier-dark-IdentityProviderList-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LocaleSwitcher$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LocaleSwitcher$"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LocaleSwitcher"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Language.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Language.*"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*English.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*English.*"
+- takeScreenshot: all-atelier-dark-LocaleSwitcher-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^UserProfileForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^UserProfileForm$"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: UserProfileForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Personal details.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Personal details.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*First name.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*First name.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save.*"
+- takeScreenshot: all-atelier-dark-UserProfileForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthNotice$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthNotice$"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthNotice"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your email address is verified\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your email address is verified\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Back to the app.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Back to the app.*"
+- takeScreenshot: all-atelier-dark-AuthNotice-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -20936,6 +22028,279 @@ appId: com.moabualruz.riceuiplayground
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthLayout$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthLayout$"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthLayout"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Rice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Rice.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Welcome back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Welcome back.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your session ended\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your session ended\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Continue with your account.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Continue with your account.*"
+- takeScreenshot: all-terminal-dark-AuthLayout-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LoginForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LoginForm$"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LoginForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Username or email.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Username or email.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Remember me.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Remember me.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forgot password\\?.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forgot password\\?.*"
+- takeScreenshot: all-terminal-dark-LoginForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IdentityProviderList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IdentityProviderList$"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IdentityProviderList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Or sign in with.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Or sign in with.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*GitHub.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*GitHub.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Corporate SSO.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Corporate SSO.*"
+- takeScreenshot: all-terminal-dark-IdentityProviderList-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LocaleSwitcher$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LocaleSwitcher$"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LocaleSwitcher"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Language.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Language.*"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*English.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*English.*"
+- takeScreenshot: all-terminal-dark-LocaleSwitcher-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^UserProfileForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^UserProfileForm$"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: UserProfileForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Personal details.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Personal details.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*First name.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*First name.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save.*"
+- takeScreenshot: all-terminal-dark-UserProfileForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthNotice$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthNotice$"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthNotice"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your email address is verified\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your email address is verified\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Back to the app.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Back to the app.*"
+- takeScreenshot: all-terminal-dark-AuthNotice-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: terminal"
 - assertVisible: "Mode: light"
@@ -25118,3 +26483,276 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Save with feedback.*"
 - takeScreenshot: all-terminal-light-vibrationHaptics-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthLayout$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthLayout$"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthLayout"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Rice.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Rice.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Welcome back.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Welcome back.*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your session ended\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your session ended\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthLayout"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Continue with your account.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Continue with your account.*"
+- takeScreenshot: all-terminal-light-AuthLayout-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LoginForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LoginForm$"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LoginForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Username or email.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Username or email.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Remember me.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Remember me.*"
+- scrollUntilVisible:
+    element: "Component: LoginForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Forgot password\\?.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Forgot password\\?.*"
+- takeScreenshot: all-terminal-light-LoginForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^IdentityProviderList$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^IdentityProviderList$"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: IdentityProviderList"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Or sign in with.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Or sign in with.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*GitHub.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*GitHub.*"
+- scrollUntilVisible:
+    element: "Component: IdentityProviderList"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Corporate SSO.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Corporate SSO.*"
+- takeScreenshot: all-terminal-light-IdentityProviderList-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^LocaleSwitcher$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^LocaleSwitcher$"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: LocaleSwitcher"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Language.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Language.*"
+- scrollUntilVisible:
+    element: "Component: LocaleSwitcher"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*English.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*English.*"
+- takeScreenshot: all-terminal-light-LocaleSwitcher-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^UserProfileForm$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^UserProfileForm$"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: UserProfileForm"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Personal details.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Personal details.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*First name.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*First name.*"
+- scrollUntilVisible:
+    element: "Component: UserProfileForm"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save.*"
+- takeScreenshot: all-terminal-light-UserProfileForm-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^AuthNotice$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^AuthNotice$"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: AuthNotice"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Your email address is verified\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Your email address is verified\\..*"
+- scrollUntilVisible:
+    element: "Component: AuthNotice"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Back to the app.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Back to the app.*"
+- takeScreenshot: all-terminal-light-AuthNotice-default
