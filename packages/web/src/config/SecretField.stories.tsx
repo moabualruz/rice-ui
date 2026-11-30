@@ -20,7 +20,7 @@ export const Default: Story = {
 export const Empty: Story = { render: (args) => <Controlled {...args} initial="" /> };
 export const Disabled: Story = { render: (args) => <Controlled {...args} initial="env:RICE_REVIEW_TOKEN" isDisabled /> };
 export const RawValueRefused: Story = {
-  render: (args) => <Controlled {...args} initial="a-credential-pasted-by-mistake" isInvalid errorMessage="A secret field takes a reference, never the secret itself." />,
+  render: (args) => <Controlled {...args} initial="a-credential-pasted-by-mistake" error="A secret field takes a reference, never the secret itself." />,
 };
 export const LongText: Story = {
   render: (args) => (

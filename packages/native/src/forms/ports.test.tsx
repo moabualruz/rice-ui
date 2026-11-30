@@ -20,8 +20,8 @@ test('a single-line field turns pasted line breaks into spaces; a multi-line fie
   const onChangeText = jest.fn();
   await render(
     <>
-      <TextField label="Plate" onChangeText={onChangeText} />
-      <TextField label="Notes" multiline onChangeText={onChangeText} />
+      <TextField label="Plate" onChange={onChangeText} />
+      <TextField label="Notes" multiline onChange={onChangeText} />
     </>,
   );
   await fireEvent.changeText(screen.getByLabelText('Plate'), 'RJ\r\n612');
@@ -45,16 +45,12 @@ test('enlarged text wraps a single-line field, but only after editing ends', asy
   expect(wrapped.props.multiline).toBe(true);
   expect(wrapped.props.submitBehavior).toBe('blurAndSubmit');
   expect(wrapped.props.value).toBe('RJ');
-  await rerender(<TextField label="Plate" defaultValue="RJ" submitBehavior="submit" />);
-  expect(screen.getByLabelText('Plate').props.submitBehavior).toBe('submit');
-  await rerender(<TextField label="Plate" defaultValue="RJ" blurOnSubmit={false} />);
-  expect(screen.getByLabelText('Plate').props.submitBehavior).toBe('submit');
   await act(() => RN.Dimensions.set(window(1)));
 });
 
-test('a multiline field retains its explicit submit behavior', async () => {
-  await render(<TextField label="Notes" multiline submitBehavior="blurAndSubmit" />);
-  expect(screen.getByLabelText('Notes').props.submitBehavior).toBe('blurAndSubmit');
+test('a multiline field inserts a newline on Return', async () => {
+  await render(<TextField label="Notes" multiline />);
+  expect(screen.getByLabelText('Notes').props.submitBehavior).toBe('newline');
 });
 
 test('a FocusRegistryProvider focuses native fields by their focusId', async () => {

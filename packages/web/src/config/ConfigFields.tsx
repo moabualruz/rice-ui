@@ -84,7 +84,8 @@ function FieldControl({ field, api, labels, error }: { field: ConfigField; api: 
   const value = api.values[field.key];
   const text = typeof value === 'string' ? value : value === undefined || value === null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
   const common = { label: field.label, description: field.description, isDisabled: field.locked, isInvalid: error !== undefined, errorMessage: error };
-  if (field.secret) return <SecretField {...common} description={field.description ?? labels.secretHint} value={text} onChange={(v) => api.set(field.key, v)} />;
+  const textual = { label: field.label, description: field.description, isDisabled: field.locked, error };
+  if (field.secret) return <SecretField {...textual} description={field.description ?? labels.secretHint} value={text} onChange={(v) => api.set(field.key, v)} />;
   if (field.type === 'boolean') {
     return (
       <Switch isDisabled={field.locked} isSelected={value === true || value === 'true'} onChange={(on) => api.set(field.key, on)}>
@@ -102,8 +103,8 @@ function FieldControl({ field, api, labels, error }: { field: ConfigField; api: 
       />
     );
   }
-  if (field.type === 'array' || field.type === 'object') return <TextArea {...common} rows={4} value={text} onChange={(v) => api.set(field.key, v)} />;
-  return <TextField {...common} inputMode={field.type === 'integer' || field.type === 'number' ? 'numeric' : undefined} value={text} onChange={(v) => api.set(field.key, v)} />;
+  if (field.type === 'array' || field.type === 'object') return <TextArea {...textual} rows={4} value={text} onChange={(v) => api.set(field.key, v)} />;
+  return <TextField {...textual} inputMode={field.type === 'integer' || field.type === 'number' ? 'numeric' : undefined} value={text} onChange={(v) => api.set(field.key, v)} />;
 }
 
 export function ConfigFields({ fields, api, labels, editLayer, layers = [] }: ConfigFieldsProps) {

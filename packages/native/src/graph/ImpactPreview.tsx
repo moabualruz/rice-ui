@@ -105,7 +105,7 @@ export function ImpactPreview({ title, categories, blockedBy = [], advice = [], 
       ) : null}
       <View style={{ gap: t.sp4 }}>
         <Switch label={l.acknowledge} value={acknowledged} onValueChange={setAcknowledged} isDisabled={blockedBy.length > 0} />
-        {phrase !== undefined ? <TextField label={l.typePhrase(phrase)} value={typed} onChangeText={setTyped} isDisabled={blockedBy.length > 0} /> : null}
+        {phrase !== undefined ? <TextField label={l.typePhrase(phrase)} value={typed} onChange={setTyped} isDisabled={blockedBy.length > 0} /> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.sp4 }}>
           <Button variant={danger ? 'danger' : 'primary'} disabled={!ok} onPress={onConfirm}>
             {confirmLabel ?? l.confirm}

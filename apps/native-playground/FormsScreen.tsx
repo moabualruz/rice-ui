@@ -153,7 +153,7 @@ function Controls() {
   const error = name !== '' && name.length < 2 ? 'Use at least 2 characters.' : undefined;
   return (
     <View style={{ gap: t.sp6 }}>
-      <TextField testID="display-name" label="Display name" description="Shown next to your work." error={error} value={name} onChangeText={setName} isRequired />
+      <TextField testID="display-name" label="Display name" description="Shown next to your work." error={error} value={name} onChange={setName} isRequired />
       <Select
         label="Report format"
         selectedKey={format}

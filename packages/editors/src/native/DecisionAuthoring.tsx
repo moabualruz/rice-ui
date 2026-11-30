@@ -82,7 +82,7 @@ export function DecisionAuthoring({ editor, density = 'comfortable', onExport, o
   const proposal = state.proposal;
   const mint = (kind: 'table' | 'rule' | 'output') => editor.mintId(kind);
   const field = (key: string, label: string, multiline = false) => (
-    <TextField key={key} label={label} value={raw[key] ?? ''} multiline={multiline} onChangeText={(value) => editor.raw(key, value)} />
+    <TextField key={key} label={label} value={raw[key] ?? ''} multiline={multiline} onChange={(value) => editor.raw(key, value)} />
   );
   const button = (label: string, onPress: () => void, disabled = false, variant: 'default' | 'primary' | 'danger' = 'default') => (
     <Button key={label} variant={variant} disabled={disabled} onPress={onPress}>

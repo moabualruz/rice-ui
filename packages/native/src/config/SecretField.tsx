@@ -1,4 +1,6 @@
-import { TextField, type TextFieldProps } from '../forms/TextField.tsx';
+import type { TextFieldProps } from '@moabualruz/rice-ui-core/contracts';
+
+import { TextField } from '../forms/TextField.tsx';
 
 // SecretField is a text field for a secret REFERENCE, never for the secret: the form refuses a string that is not a
 // reference with a message that does not repeat it, and keeps it out of the plan, the draft, the callbacks and the logs.
@@ -6,21 +8,8 @@ import { TextField, type TextFieldProps } from '../forms/TextField.tsx';
 // the web field: an iOS secure text field clears its text when it is edited again, which would destroy a reference being
 // corrected, and toggling secureTextEntry while typing misbehaves the same way (measured on the iPhone 17 simulator,
 // docs/forms.md). A reference is not a secret; a credential pasted by mistake stays on screen only until it is cleared.
-export type SecretFieldProps = Omit<TextFieldProps, 'secureTextEntry' | 'autoCorrect' | 'autoCapitalize' | 'autoComplete' | 'value'> & { value: string };
+export type SecretFieldProps = Omit<TextFieldProps, 'isMasked' | 'autoCorrect' | 'autoCapitalize' | 'autoComplete' | 'inputMode' | 'value'> & { value: string };
 
 export function SecretField({ value, ...rest }: SecretFieldProps) {
-  return (
-    <TextField
-      {...rest}
-      value={value}
-      secureTextEntry={false}
-      autoCorrect={false}
-      autoCapitalize="none"
-      autoComplete="off"
-      textContentType="none"
-      importantForAutofill="no"
-      spellCheck={false}
-      keyboardType="default"
-    />
-  );
+  return <TextField {...rest} value={value} isMasked={false} autoCorrect={false} autoCapitalize="none" autoComplete="off" inputMode="text" />;
 }

@@ -81,6 +81,7 @@ export type { RatioSegment, StackedRatioBarLabels, StackedRatioBarProps } from '
 export type { TabItem, TabsProps } from './contracts/Tabs.contract.js';
 export type { TaskAction, TaskActionPermission, TaskCardLabels, TaskCardProps } from './contracts/TaskCard.contract.js';
 export { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
+export type { TextAutoComplete, TextFieldLabels, TextFieldProps, TextInputMode } from './contracts/TextField.contract.js';
 export type { TimelineProps } from './contracts/Timeline.contract.js';
 export type { WizardProps } from './contracts/Wizard.contract.js';
 export type { WorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';

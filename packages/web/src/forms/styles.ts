@@ -13,7 +13,8 @@ export const f = stylex.create({
   error: { display: 'flex', alignItems: 'baseline', gap: t.sp2, fontSize: t.fs1, color: t.danger, overflowWrap: 'anywhere' },
   errorGlyph: { fontWeight: t.fwAnnounce },
   input: {
-    minHeight: '34px',
+    // The density tokens: 44 px comfortable (touch first) or 34 px compact, and the field corner role.
+    minHeight: t.controlMd,
     boxSizing: 'border-box',
     width: '100%',
     minWidth: 0,
@@ -22,7 +23,7 @@ export const f = stylex.create({
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: t.borderStrong,
-    borderRadius: t.rMd,
+    borderRadius: t.rField,
     backgroundColor: t.surfaceSunk,
     color: t.fg,
     fontFamily: 'inherit',

@@ -360,8 +360,8 @@ export function WorkflowAuthoring({
             {selected ? (
               <>
                 {heading(3, words.moveNode)}
-                <TextField label={formatMessage(words.coordinate, { axis: 'x' })} value={moveX} onChangeText={setMoveX} keyboardType="numbers-and-punctuation" />
-                <TextField label={formatMessage(words.coordinate, { axis: 'y' })} value={moveY} onChangeText={setMoveY} keyboardType="numbers-and-punctuation" />
+                <TextField label={formatMessage(words.coordinate, { axis: 'x' })} value={moveX} onChange={setMoveX} />
+                <TextField label={formatMessage(words.coordinate, { axis: 'y' })} value={moveY} onChange={setMoveY} />
                 <Button
                   disabled={!editable || !Number.isFinite(Number(moveX)) || !Number.isFinite(Number(moveY))}
                   onPress={() => interaction.move(selected.id, { x: Number(moveX), y: Number(moveY) })}
@@ -425,7 +425,7 @@ export function WorkflowAuthoring({
                 label={words.displayLabel}
                 value={snapshot.presentation.labels[selected.id] ?? ''}
                 isDisabled={!editable}
-                onChangeText={(label) => editor.layout({ ...snapshot.presentation, labels: { ...snapshot.presentation.labels, [selected.id]: label } })}
+                onChange={(label) => editor.layout({ ...snapshot.presentation, labels: { ...snapshot.presentation.labels, [selected.id]: label } })}
               />
             ) : null}
             {selected && order ? (
@@ -499,7 +499,7 @@ export function WorkflowAuthoring({
             label={words.importText}
             value={importText}
             multiline
-            onChangeText={(value) => {
+            onChange={(value) => {
               setImportText(value);
               interaction.input('import', value);
             }}
@@ -573,7 +573,7 @@ export function WorkflowAuthoring({
           <TextField
             label={words.scenario}
             value={scenario}
-            onChangeText={(value) => {
+            onChange={(value) => {
               setScenario(value);
               interaction.input('scenario', value);
             }}
@@ -583,7 +583,7 @@ export function WorkflowAuthoring({
             value={facts}
             multiline
             error={factsError ? words.factsInvalid : undefined}
-            onChangeText={(value) => {
+            onChange={(value) => {
               setFacts(value);
               setFactsError(false);
               interaction.input('facts', value);
@@ -607,7 +607,7 @@ export function WorkflowAuthoring({
           <TextField
             label={words.execution}
             value={execution}
-            onChangeText={(value) => {
+            onChange={(value) => {
               setExecution(value);
               interaction.input('execution', value);
             }}
