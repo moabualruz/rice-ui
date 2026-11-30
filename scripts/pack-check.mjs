@@ -1,11 +1,11 @@
-// pack-check.mjs: pack the four packages, check what is inside, run the registry dry run and the package linters
+// pack-check.mjs: pack the published packages, check what is inside, run the registry dry run and the package linters
 // (ticket rice-ui-v1/06). Nothing is published and nothing is written to a registry.
 //
 //   node scripts/pack-check.mjs [--skip-lint] [--skip-sbom]
 //   RICE_UI_PACK_DIR  where tarballs and the report go (default <repo>/.pack, on the runner-owned work disk; a RAM-backed
 //                     directory such as /tmp or /dev/shm is refused)
 //
-// Checks, each failing the run: (1) `npm pack` of the four workspaces; (2) every file in every tarball matches
+// Checks, each failing the run: (1) `npm pack` of the published workspaces; (2) every file in every tarball matches
 // scripts/pack-allowlist.json, every required file is present, and no text file holds a local absolute path;
 // (3) sizes, sha256 and sha512 are recorded in pack-report.json; (4) `npm publish --dry-run --registry <nexus>` on
 // each tarball exits 0 and names the package, version and tag, with no credential in the environment or the output;
@@ -22,7 +22,7 @@ import { checkFileList, extractJson, packEntries, redactRegistry } from './pack-
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // The publish target is the operator's: the private npm-hosted registry comes from the environment (a repository variable in CI), never from a tracked file.
 const REGISTRY = process.env.RICE_UI_PUBLISH_REGISTRY ?? '';
-const PACKAGES = ['tokens', 'core', 'web', 'native'].map((d) => ({ dir: `packages/${d}`, name: `@moabualruz/rice-ui-${d}` }));
+const PACKAGES = ['tokens', 'core', 'web', 'native', 'editors'].map((d) => ({ dir: `packages/${d}`, name: `@moabualruz/rice-ui-${d}` }));
 const workspaceManifests = new Map(
   PACKAGES.map(({ dir }) => {
     const manifest = JSON.parse(readFileSync(join(repo, dir, 'package.json'), 'utf8'));
@@ -283,7 +283,7 @@ if (!flags.has('--skip-lint')) {
     if (lint.status !== 0) fail(`${info.name}: publint 0.3.25 reported problems:\n${info.publint.output}`);
     // ./stylex-themes is StyleX source a consumer's bundler compiles (bundler resolution, extensionless import of
     // ./tokens.stylex); node16 resolution does not apply to it.
-    // All four packages are ESM only and are consumed by bundlers (Vite, Metro, Storybook), never by Node's CommonJS
+    // All published packages are ESM only and are consumed by bundlers (Vite, Metro, Storybook), never by Node's CommonJS
     // resolver, hence the esm-only profile. Non-code entry points (CSS, fonts, JSON) have no types to check.
     const assets = { tokens: ['./themes.css', './fonts/*', './design/*', './stylex-themes'], web: ['./stylex.css', './components.json'] }[info.name.split('-').pop()];
     const attwArgs = ['--yes', '@arethetypeswrong/cli@0.18.5', tarball, '--format', 'ascii', '--profile', 'esm-only'];

@@ -2517,6 +2517,489 @@ appId: com.moabualruz.riceuiplayground
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
+- scrollUntilVisible:
+    element: "^ProgressIndicator$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ProgressIndicator$"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: known"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: known"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*4 of 10 files.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*4 of 10 files.*"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Uploading the report.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Uploading the report.*"
+- takeScreenshot: all-observatory-dark-ProgressIndicator-known
+- scrollUntilVisible:
+    element: "case indeterminate"
+    direction: UP
+    timeout: 20000
+- tapOn: "case indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: indeterminate"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Checking the route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Checking the route.*"
+- takeScreenshot: all-observatory-dark-ProgressIndicator-indeterminate
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^InlineStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^InlineStatus$"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: InlineStatus"
+- scrollUntilVisible:
+    element: "Case: outcomes"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: outcomes"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changed by someone else.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changed by someone else.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Offline.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Offline.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changes stay on this device until you reconnect\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changes stay on this device until you reconnect\\..*"
+- takeScreenshot: all-observatory-dark-InlineStatus-outcomes
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Banner$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Banner$"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: errors"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: errors"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1 field needs correction.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1 field needs correction.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Go to field.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Go to field.*"
+- takeScreenshot: all-observatory-dark-Banner-errors
+- scrollUntilVisible:
+    element: "case conflict"
+    direction: UP
+    timeout: 20000
+- tapOn: "case conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: conflict"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Yours: North route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Yours: North route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Current: South route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Current: South route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Keep mine.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Keep mine.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Use current.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Use current.*"
+- takeScreenshot: all-observatory-dark-Banner-conflict
+- scrollUntilVisible:
+    element: "case recovery"
+    direction: UP
+    timeout: 20000
+- tapOn: "case recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: recovery"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Restore changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Restore changes.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Discard.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Discard.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*They have not been submitted\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*They have not been submitted\\..*"
+- takeScreenshot: all-observatory-dark-Banner-recovery
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^TaskCard$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^TaskCard$"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Trip TR-1042.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Trip TR-1042.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Confirm pickup.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Confirm pickup.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Unsaved changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Unsaved changes.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Owner: Dana.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Owner: Dana.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Due: 29 Nov.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Due: 29 Nov.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-observatory-dark-TaskCard-default
+- scrollUntilVisible:
+    element: "case pending"
+    direction: UP
+    timeout: 20000
+- tapOn: "case pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: pending"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Submitted, waiting for confirmation.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Submitted, waiting for confirmation.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-observatory-dark-TaskCard-pending
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^EditHistoryControls$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^EditHistoryControls$"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: EditHistoryControls"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Make an edit.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Make an edit.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Undo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Undo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Redo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Redo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Edit history.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Edit history.*"
+- takeScreenshot: all-observatory-dark-EditHistoryControls-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DeviceFeedback$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DeviceFeedback$"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DeviceFeedback"
+- scrollUntilVisible:
+    element: "Case: denied"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: denied"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Try again.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Try again.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open settings.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open settings.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Enter details manually.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Enter details manually.*"
+- takeScreenshot: all-observatory-dark-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^vibrationHaptics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^vibrationHaptics$"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: vibrationHaptics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save with feedback.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save with feedback.*"
+- takeScreenshot: all-observatory-dark-vibrationHaptics-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: observatory"
 - assertVisible: "Mode: light"
@@ -5024,6 +5507,489 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-observatory-light-I18nProvider-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^ProgressIndicator$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ProgressIndicator$"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: known"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: known"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*4 of 10 files.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*4 of 10 files.*"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Uploading the report.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Uploading the report.*"
+- takeScreenshot: all-observatory-light-ProgressIndicator-known
+- scrollUntilVisible:
+    element: "case indeterminate"
+    direction: UP
+    timeout: 20000
+- tapOn: "case indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: indeterminate"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Checking the route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Checking the route.*"
+- takeScreenshot: all-observatory-light-ProgressIndicator-indeterminate
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^InlineStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^InlineStatus$"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: InlineStatus"
+- scrollUntilVisible:
+    element: "Case: outcomes"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: outcomes"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changed by someone else.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changed by someone else.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Offline.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Offline.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changes stay on this device until you reconnect\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changes stay on this device until you reconnect\\..*"
+- takeScreenshot: all-observatory-light-InlineStatus-outcomes
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Banner$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Banner$"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: errors"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: errors"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1 field needs correction.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1 field needs correction.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Go to field.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Go to field.*"
+- takeScreenshot: all-observatory-light-Banner-errors
+- scrollUntilVisible:
+    element: "case conflict"
+    direction: UP
+    timeout: 20000
+- tapOn: "case conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: conflict"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Yours: North route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Yours: North route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Current: South route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Current: South route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Keep mine.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Keep mine.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Use current.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Use current.*"
+- takeScreenshot: all-observatory-light-Banner-conflict
+- scrollUntilVisible:
+    element: "case recovery"
+    direction: UP
+    timeout: 20000
+- tapOn: "case recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: recovery"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Restore changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Restore changes.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Discard.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Discard.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*They have not been submitted\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*They have not been submitted\\..*"
+- takeScreenshot: all-observatory-light-Banner-recovery
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^TaskCard$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^TaskCard$"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Trip TR-1042.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Trip TR-1042.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Confirm pickup.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Confirm pickup.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Unsaved changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Unsaved changes.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Owner: Dana.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Owner: Dana.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Due: 29 Nov.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Due: 29 Nov.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-observatory-light-TaskCard-default
+- scrollUntilVisible:
+    element: "case pending"
+    direction: UP
+    timeout: 20000
+- tapOn: "case pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: pending"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Submitted, waiting for confirmation.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Submitted, waiting for confirmation.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-observatory-light-TaskCard-pending
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^EditHistoryControls$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^EditHistoryControls$"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: EditHistoryControls"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Make an edit.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Make an edit.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Undo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Undo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Redo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Redo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Edit history.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Edit history.*"
+- takeScreenshot: all-observatory-light-EditHistoryControls-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DeviceFeedback$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DeviceFeedback$"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DeviceFeedback"
+- scrollUntilVisible:
+    element: "Case: denied"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: denied"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Try again.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Try again.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open settings.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open settings.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Enter details manually.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Enter details manually.*"
+- takeScreenshot: all-observatory-light-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^vibrationHaptics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^vibrationHaptics$"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: vibrationHaptics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save with feedback.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save with feedback.*"
+- takeScreenshot: all-observatory-light-vibrationHaptics-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -7539,6 +8505,489 @@ appId: com.moabualruz.riceuiplayground
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
+- scrollUntilVisible:
+    element: "^ProgressIndicator$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ProgressIndicator$"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: known"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: known"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*4 of 10 files.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*4 of 10 files.*"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Uploading the report.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Uploading the report.*"
+- takeScreenshot: all-atelier-light-ProgressIndicator-known
+- scrollUntilVisible:
+    element: "case indeterminate"
+    direction: UP
+    timeout: 20000
+- tapOn: "case indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: indeterminate"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Checking the route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Checking the route.*"
+- takeScreenshot: all-atelier-light-ProgressIndicator-indeterminate
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^InlineStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^InlineStatus$"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: InlineStatus"
+- scrollUntilVisible:
+    element: "Case: outcomes"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: outcomes"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changed by someone else.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changed by someone else.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Offline.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Offline.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changes stay on this device until you reconnect\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changes stay on this device until you reconnect\\..*"
+- takeScreenshot: all-atelier-light-InlineStatus-outcomes
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Banner$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Banner$"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: errors"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: errors"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1 field needs correction.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1 field needs correction.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Go to field.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Go to field.*"
+- takeScreenshot: all-atelier-light-Banner-errors
+- scrollUntilVisible:
+    element: "case conflict"
+    direction: UP
+    timeout: 20000
+- tapOn: "case conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: conflict"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Yours: North route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Yours: North route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Current: South route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Current: South route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Keep mine.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Keep mine.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Use current.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Use current.*"
+- takeScreenshot: all-atelier-light-Banner-conflict
+- scrollUntilVisible:
+    element: "case recovery"
+    direction: UP
+    timeout: 20000
+- tapOn: "case recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: recovery"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Restore changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Restore changes.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Discard.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Discard.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*They have not been submitted\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*They have not been submitted\\..*"
+- takeScreenshot: all-atelier-light-Banner-recovery
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^TaskCard$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^TaskCard$"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Trip TR-1042.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Trip TR-1042.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Confirm pickup.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Confirm pickup.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Unsaved changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Unsaved changes.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Owner: Dana.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Owner: Dana.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Due: 29 Nov.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Due: 29 Nov.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-atelier-light-TaskCard-default
+- scrollUntilVisible:
+    element: "case pending"
+    direction: UP
+    timeout: 20000
+- tapOn: "case pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: pending"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Submitted, waiting for confirmation.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Submitted, waiting for confirmation.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-atelier-light-TaskCard-pending
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^EditHistoryControls$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^EditHistoryControls$"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: EditHistoryControls"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Make an edit.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Make an edit.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Undo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Undo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Redo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Redo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Edit history.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Edit history.*"
+- takeScreenshot: all-atelier-light-EditHistoryControls-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DeviceFeedback$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DeviceFeedback$"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DeviceFeedback"
+- scrollUntilVisible:
+    element: "Case: denied"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: denied"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Try again.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Try again.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open settings.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open settings.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Enter details manually.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Enter details manually.*"
+- takeScreenshot: all-atelier-light-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^vibrationHaptics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^vibrationHaptics$"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: vibrationHaptics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save with feedback.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save with feedback.*"
+- takeScreenshot: all-atelier-light-vibrationHaptics-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: atelier"
 - assertVisible: "Mode: dark"
@@ -10046,6 +11495,489 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-atelier-dark-I18nProvider-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^ProgressIndicator$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ProgressIndicator$"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: known"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: known"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*4 of 10 files.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*4 of 10 files.*"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Uploading the report.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Uploading the report.*"
+- takeScreenshot: all-atelier-dark-ProgressIndicator-known
+- scrollUntilVisible:
+    element: "case indeterminate"
+    direction: UP
+    timeout: 20000
+- tapOn: "case indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: indeterminate"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Checking the route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Checking the route.*"
+- takeScreenshot: all-atelier-dark-ProgressIndicator-indeterminate
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^InlineStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^InlineStatus$"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: InlineStatus"
+- scrollUntilVisible:
+    element: "Case: outcomes"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: outcomes"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changed by someone else.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changed by someone else.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Offline.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Offline.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changes stay on this device until you reconnect\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changes stay on this device until you reconnect\\..*"
+- takeScreenshot: all-atelier-dark-InlineStatus-outcomes
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Banner$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Banner$"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: errors"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: errors"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1 field needs correction.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1 field needs correction.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Go to field.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Go to field.*"
+- takeScreenshot: all-atelier-dark-Banner-errors
+- scrollUntilVisible:
+    element: "case conflict"
+    direction: UP
+    timeout: 20000
+- tapOn: "case conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: conflict"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Yours: North route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Yours: North route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Current: South route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Current: South route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Keep mine.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Keep mine.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Use current.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Use current.*"
+- takeScreenshot: all-atelier-dark-Banner-conflict
+- scrollUntilVisible:
+    element: "case recovery"
+    direction: UP
+    timeout: 20000
+- tapOn: "case recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: recovery"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Restore changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Restore changes.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Discard.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Discard.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*They have not been submitted\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*They have not been submitted\\..*"
+- takeScreenshot: all-atelier-dark-Banner-recovery
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^TaskCard$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^TaskCard$"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Trip TR-1042.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Trip TR-1042.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Confirm pickup.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Confirm pickup.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Unsaved changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Unsaved changes.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Owner: Dana.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Owner: Dana.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Due: 29 Nov.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Due: 29 Nov.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-atelier-dark-TaskCard-default
+- scrollUntilVisible:
+    element: "case pending"
+    direction: UP
+    timeout: 20000
+- tapOn: "case pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: pending"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Submitted, waiting for confirmation.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Submitted, waiting for confirmation.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-atelier-dark-TaskCard-pending
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^EditHistoryControls$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^EditHistoryControls$"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: EditHistoryControls"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Make an edit.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Make an edit.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Undo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Undo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Redo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Redo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Edit history.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Edit history.*"
+- takeScreenshot: all-atelier-dark-EditHistoryControls-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DeviceFeedback$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DeviceFeedback$"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DeviceFeedback"
+- scrollUntilVisible:
+    element: "Case: denied"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: denied"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Try again.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Try again.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open settings.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open settings.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Enter details manually.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Enter details manually.*"
+- takeScreenshot: all-atelier-dark-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^vibrationHaptics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^vibrationHaptics$"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: vibrationHaptics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save with feedback.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save with feedback.*"
+- takeScreenshot: all-atelier-dark-vibrationHaptics-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -12561,6 +14493,489 @@ appId: com.moabualruz.riceuiplayground
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
+- scrollUntilVisible:
+    element: "^ProgressIndicator$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ProgressIndicator$"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: known"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: known"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*4 of 10 files.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*4 of 10 files.*"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Uploading the report.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Uploading the report.*"
+- takeScreenshot: all-terminal-dark-ProgressIndicator-known
+- scrollUntilVisible:
+    element: "case indeterminate"
+    direction: UP
+    timeout: 20000
+- tapOn: "case indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: indeterminate"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Checking the route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Checking the route.*"
+- takeScreenshot: all-terminal-dark-ProgressIndicator-indeterminate
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^InlineStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^InlineStatus$"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: InlineStatus"
+- scrollUntilVisible:
+    element: "Case: outcomes"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: outcomes"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changed by someone else.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changed by someone else.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Offline.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Offline.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changes stay on this device until you reconnect\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changes stay on this device until you reconnect\\..*"
+- takeScreenshot: all-terminal-dark-InlineStatus-outcomes
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Banner$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Banner$"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: errors"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: errors"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1 field needs correction.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1 field needs correction.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Go to field.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Go to field.*"
+- takeScreenshot: all-terminal-dark-Banner-errors
+- scrollUntilVisible:
+    element: "case conflict"
+    direction: UP
+    timeout: 20000
+- tapOn: "case conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: conflict"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Yours: North route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Yours: North route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Current: South route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Current: South route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Keep mine.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Keep mine.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Use current.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Use current.*"
+- takeScreenshot: all-terminal-dark-Banner-conflict
+- scrollUntilVisible:
+    element: "case recovery"
+    direction: UP
+    timeout: 20000
+- tapOn: "case recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: recovery"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Restore changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Restore changes.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Discard.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Discard.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*They have not been submitted\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*They have not been submitted\\..*"
+- takeScreenshot: all-terminal-dark-Banner-recovery
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^TaskCard$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^TaskCard$"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Trip TR-1042.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Trip TR-1042.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Confirm pickup.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Confirm pickup.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Unsaved changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Unsaved changes.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Owner: Dana.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Owner: Dana.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Due: 29 Nov.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Due: 29 Nov.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-terminal-dark-TaskCard-default
+- scrollUntilVisible:
+    element: "case pending"
+    direction: UP
+    timeout: 20000
+- tapOn: "case pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: pending"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Submitted, waiting for confirmation.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Submitted, waiting for confirmation.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-terminal-dark-TaskCard-pending
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^EditHistoryControls$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^EditHistoryControls$"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: EditHistoryControls"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Make an edit.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Make an edit.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Undo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Undo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Redo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Redo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Edit history.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Edit history.*"
+- takeScreenshot: all-terminal-dark-EditHistoryControls-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DeviceFeedback$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DeviceFeedback$"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DeviceFeedback"
+- scrollUntilVisible:
+    element: "Case: denied"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: denied"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Try again.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Try again.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open settings.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open settings.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Enter details manually.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Enter details manually.*"
+- takeScreenshot: all-terminal-dark-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^vibrationHaptics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^vibrationHaptics$"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: vibrationHaptics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save with feedback.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save with feedback.*"
+- takeScreenshot: all-terminal-dark-vibrationHaptics-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
 - tapOn: "Mode: .*"
 - assertVisible: "Theme: terminal"
 - assertVisible: "Mode: light"
@@ -15068,3 +17483,486 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: ".*التنقل بين الصفحات.*"
 - takeScreenshot: all-terminal-light-I18nProvider-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^ProgressIndicator$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^ProgressIndicator$"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: known"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: known"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*4 of 10 files.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*4 of 10 files.*"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Uploading the report.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Uploading the report.*"
+- takeScreenshot: all-terminal-light-ProgressIndicator-known
+- scrollUntilVisible:
+    element: "case indeterminate"
+    direction: UP
+    timeout: 20000
+- tapOn: "case indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: ProgressIndicator"
+- scrollUntilVisible:
+    element: "Case: indeterminate"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: indeterminate"
+- scrollUntilVisible:
+    element: "Component: ProgressIndicator"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Checking the route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Checking the route.*"
+- takeScreenshot: all-terminal-light-ProgressIndicator-indeterminate
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^InlineStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^InlineStatus$"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: InlineStatus"
+- scrollUntilVisible:
+    element: "Case: outcomes"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: outcomes"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changed by someone else.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changed by someone else.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Offline.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Offline.*"
+- scrollUntilVisible:
+    element: "Component: InlineStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Changes stay on this device until you reconnect\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Changes stay on this device until you reconnect\\..*"
+- takeScreenshot: all-terminal-light-InlineStatus-outcomes
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Banner$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^Banner$"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: errors"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: errors"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1 field needs correction.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1 field needs correction.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Go to field.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Go to field.*"
+- takeScreenshot: all-terminal-light-Banner-errors
+- scrollUntilVisible:
+    element: "case conflict"
+    direction: UP
+    timeout: 20000
+- tapOn: "case conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: conflict"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: conflict"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Yours: North route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Yours: North route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Current: South route.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Current: South route.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Keep mine.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Keep mine.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Use current.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Use current.*"
+- takeScreenshot: all-terminal-light-Banner-conflict
+- scrollUntilVisible:
+    element: "case recovery"
+    direction: UP
+    timeout: 20000
+- tapOn: "case recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: Banner"
+- scrollUntilVisible:
+    element: "Case: recovery"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: recovery"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Restore changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Restore changes.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Discard.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Discard.*"
+- scrollUntilVisible:
+    element: "Component: Banner"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*They have not been submitted\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*They have not been submitted\\..*"
+- takeScreenshot: all-terminal-light-Banner-recovery
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^TaskCard$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^TaskCard$"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Trip TR-1042.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Trip TR-1042.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Confirm pickup.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Confirm pickup.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Unsaved changes.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Unsaved changes.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Owner: Dana.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Owner: Dana.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Due: 29 Nov.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Due: 29 Nov.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-terminal-light-TaskCard-default
+- scrollUntilVisible:
+    element: "case pending"
+    direction: UP
+    timeout: 20000
+- tapOn: "case pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: TaskCard"
+- scrollUntilVisible:
+    element: "Case: pending"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: pending"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Submitted, waiting for confirmation.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Submitted, waiting for confirmation.*"
+- scrollUntilVisible:
+    element: "Component: TaskCard"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Approve.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Approve.*"
+- takeScreenshot: all-terminal-light-TaskCard-pending
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^EditHistoryControls$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^EditHistoryControls$"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: EditHistoryControls"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Make an edit.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Make an edit.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Undo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Undo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Redo.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Redo.*"
+- scrollUntilVisible:
+    element: "Component: EditHistoryControls"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Edit history.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Edit history.*"
+- takeScreenshot: all-terminal-light-EditHistoryControls-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^DeviceFeedback$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^DeviceFeedback$"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DeviceFeedback"
+- scrollUntilVisible:
+    element: "Case: denied"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: denied"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Try again.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Try again.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open settings.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open settings.*"
+- scrollUntilVisible:
+    element: "Component: DeviceFeedback"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Enter details manually.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Enter details manually.*"
+- takeScreenshot: all-terminal-light-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^vibrationHaptics$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^vibrationHaptics$"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: vibrationHaptics"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: vibrationHaptics"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Save with feedback.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Save with feedback.*"
+- takeScreenshot: all-terminal-light-vibrationHaptics-default
