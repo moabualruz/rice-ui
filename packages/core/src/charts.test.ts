@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { type Band, bandsAt, chartTable, checkBands, checkSeries, downsample, histogram, niceTop, stackTotals, statsOf, summarize } from './charts';
+import { type Band, bandsAt, chartTable, checkBands, checkSeries, downsample, histogram, lineScale, niceTop, stackTotals, statsOf, summarize } from './charts';
 
 const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
@@ -93,6 +93,14 @@ describe('stacking, scales and bands', () => {
     [0.3, 4],
   ])('niceTop(%s) is %s', (m, want) => {
     expect(niceTop(m)).toBe(want);
+  });
+
+  test('lineScale: a negative reading adds a nice bottom, and an end tick too close to zero is dropped', () => {
+    expect(lineScale([9, 7, 3], 2)).toEqual({ bottom: 0, top: 10, ticks: [0, 5, 10] });
+    expect(lineScale([4, -6, 2], 4)).toEqual({ bottom: -10, top: 5, ticks: [-10, 0, 5] });
+    expect(lineScale([1000, -1], 2)).toEqual({ bottom: -4, top: 2000, ticks: [0, 2000] });
+    expect(lineScale([-1000, 1], 2)).toEqual({ bottom: -2000, top: 4, ticks: [-2000, 0] });
+    expect(lineScale([], 2)).toEqual({ bottom: 0, top: 4, ticks: [0, 2, 4] });
   });
 
   test('bands are data, a value falls in the bands that contain it (upper edge excluded), and a reversed band is refused', () => {

@@ -35,6 +35,9 @@
   "BarChart": {
     "default": {
       "expect": ["Runs per day: 2 series, 4 points.", "View as table"]
+    },
+    "diverge": {
+      "expect": ["Passed and failed runs: 2 series, 4 points.", "View as table"]
     }
   },
   "Button": {

@@ -5,12 +5,12 @@ export type { ToastContent, ToastTone } from '@moabualruz/rice-ui-core/toast';
 export { Avatar, type AvatarProps } from './Avatar.tsx';
 export { Button, type ButtonProps } from './Button.tsx';
 export {
+  BarChart,
+  type BarChartProps,
   type ChartSeriesInput,
   Histogram,
   type HistogramProps,
   type RatioSegment,
-  SeriesBarChart as BarChart,
-  type SeriesBarChartProps as BarChartProps,
   StackedRatioBar,
   type StackedRatioBarProps,
 } from './charts/index.ts';

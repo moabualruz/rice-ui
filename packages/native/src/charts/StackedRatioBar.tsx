@@ -1,3 +1,4 @@
+import type { StackedRatioBarProps } from '@moabualruz/rice-ui-core/contracts';
 import { Text, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
@@ -7,16 +8,8 @@ import { fillOf, Patterns, patternOf, useChartId, useSeriesColors } from './part
 // The native stacked ratio bar (carrier for CB-22 and CB-17): the parts of one whole as bar segments, each a count with its label
 // and percent and a pattern fill as well as a color; an unknown count is its own hatched segment inside the denominator. The bar
 // is decorative; the one image element is named by the label and every part with its count, percent and the whole.
-export type RatioSegment = { id: string; label: string; count: number; color?: string };
-
-export type StackedRatioBarProps = {
-  label: string;
-  segments: RatioSegment[];
-  unknown?: number;
-  total?: number;
-  width?: number;
-  words?: { unknown?: string; of?: (total: number) => string; percent?: (value: number) => string };
-};
+// It takes the shared contract of @moabualruz/rice-ui-core/contracts (docs/STANDARD.md); width is a native only layout prop.
+export type { RatioSegment, StackedRatioBarProps } from '@moabualruz/rice-ui-core/contracts';
 
 const pct = (v: number) => (v > 0 && v < 1 ? '<1%' : v < 100 && v > 99 ? '>99%' : `${Math.round(v)}%`);
 

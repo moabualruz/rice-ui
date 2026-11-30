@@ -1,21 +1,6 @@
-import {
-  buildFields,
-  type ConfigLabels,
-  type ConfigProblem,
-  type ConfigSchemaResult,
-  type DraftStore,
-  defaultConfigLabels,
-  type EffectiveEntry,
-  type JsonSchemaNode,
-  type LayerName,
-  type LayerResolution,
-  type PlannedChange,
-  type SchemaValidator,
-  useWizard,
-  type WizardStatus,
-  type WizardStep,
-} from '@moabualruz/rice-ui-core/config';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { buildFields, type ConfigLabels, defaultConfigLabels, useWizard, type WizardStatus } from '@moabualruz/rice-ui-core/config';
+import { accessibleName, type WizardProps } from '@moabualruz/rice-ui-core/contracts';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, BackHandler, Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '../Button.tsx';
@@ -31,24 +16,8 @@ import { ConfigFields } from './ConfigFields.tsx';
 // unsaved, and Cancel asks too. iOS swipe-back belongs to the navigator; the product reads the guard from onDirtyChange.
 const statusTone: Record<WizardStatus, 'success' | 'info' | 'danger' | 'neutral'> = { done: 'success', current: 'info', error: 'danger', upcoming: 'neutral' };
 
-export type WizardProps = {
-  schema: ConfigSchemaResult;
-  valuesSchema?: JsonSchemaNode;
-  effective: readonly EffectiveEntry[];
-  steps: readonly WizardStep[];
-  layers?: readonly LayerResolution[];
-  validator?: SchemaValidator;
-  serverProblems?: readonly ConfigProblem[];
-  editLayer?: LayerName;
-  draft?: DraftStore;
-  onFinish?: (typed: Record<string, unknown>, changes: PlannedChange[]) => void;
-  onCancel?: () => void;
-  /** Called when the unsaved-changes state changes, for a navigator's own back gesture guard. */
-  onDirtyChange?: (confirmLeave: boolean) => void;
-  renderReview?: (context: { changes: PlannedChange[]; typed: Record<string, unknown> }) => ReactNode;
-  labels?: Partial<ConfigLabels>;
-  accessibilityLabel: string;
-};
+// It takes the shared contract of @moabualruz/rice-ui-core/contracts (docs/STANDARD.md); its name is `accessibilityLabel` or `aria-label`.
+export type { WizardProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function Wizard({
   schema,
@@ -65,8 +34,9 @@ export function Wizard({
   onDirtyChange,
   renderReview,
   labels,
-  accessibilityLabel,
+  ...name
 }: WizardProps) {
+  const accessibilityLabel = accessibleName(name, 'native');
   const t = useTheme();
   const l = useMemo<ConfigLabels>(
     () => ({

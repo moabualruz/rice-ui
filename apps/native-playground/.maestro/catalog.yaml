@@ -180,6 +180,40 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*View as table.*"
 - takeScreenshot: all-observatory-dark-BarChart-default
 - scrollUntilVisible:
+    element: "case diverge"
+    direction: UP
+    timeout: 20000
+- tapOn: "case diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: BarChart"
+- scrollUntilVisible:
+    element: "Case: diverge"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*View as table.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-observatory-dark-BarChart-diverge
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -4331,6 +4365,40 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*View as table.*"
 - takeScreenshot: all-observatory-light-BarChart-default
+- scrollUntilVisible:
+    element: "case diverge"
+    direction: UP
+    timeout: 20000
+- tapOn: "case diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: BarChart"
+- scrollUntilVisible:
+    element: "Case: diverge"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*View as table.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-observatory-light-BarChart-diverge
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -8484,6 +8552,40 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*View as table.*"
 - takeScreenshot: all-atelier-light-BarChart-default
 - scrollUntilVisible:
+    element: "case diverge"
+    direction: UP
+    timeout: 20000
+- tapOn: "case diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: BarChart"
+- scrollUntilVisible:
+    element: "Case: diverge"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*View as table.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-atelier-light-BarChart-diverge
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -12635,6 +12737,40 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*View as table.*"
 - takeScreenshot: all-atelier-dark-BarChart-default
+- scrollUntilVisible:
+    element: "case diverge"
+    direction: UP
+    timeout: 20000
+- tapOn: "case diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: BarChart"
+- scrollUntilVisible:
+    element: "Case: diverge"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*View as table.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-atelier-dark-BarChart-diverge
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -16788,6 +16924,40 @@ appId: com.moabualruz.riceuiplayground
 - assertVisible: "(?i).*View as table.*"
 - takeScreenshot: all-terminal-dark-BarChart-default
 - scrollUntilVisible:
+    element: "case diverge"
+    direction: UP
+    timeout: 20000
+- tapOn: "case diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: BarChart"
+- scrollUntilVisible:
+    element: "Case: diverge"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*View as table.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-terminal-dark-BarChart-diverge
+- scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
     timeout: 20000
@@ -20939,6 +21109,40 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*View as table.*"
 - takeScreenshot: all-terminal-light-BarChart-default
+- scrollUntilVisible:
+    element: "case diverge"
+    direction: UP
+    timeout: 20000
+- tapOn: "case diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: BarChart"
+- scrollUntilVisible:
+    element: "Case: diverge"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: diverge"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Passed and failed runs: 2 series, 4 points\\..*"
+- scrollUntilVisible:
+    element: "Component: BarChart"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*View as table.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*View as table.*"
+- takeScreenshot: all-terminal-light-BarChart-diverge
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP

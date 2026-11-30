@@ -22,7 +22,7 @@ export type MarkerShape = 'circle' | 'square' | 'diamond' | 'triangle';
 export const MARKERS: MarkerShape[] = ['circle', 'square', 'diamond', 'triangle'];
 export const markerOf = (i: number): MarkerShape => MARKERS[i % MARKERS.length] as MarkerShape;
 
-export type ChartSeriesInput = { name: string; values: readonly (number | null)[]; color?: string; area?: boolean; dash?: boolean };
+export type { ChartSeriesInput } from '@moabualruz/rice-ui-core/contracts';
 
 export function useSeriesColors() {
   const t = useTheme();
@@ -55,11 +55,12 @@ export function Patterns({ id, colors }: { id: string; colors: string[] }) {
 
 export const fillOf = (id: string, index: number, color: string) => (patternOf(index) === 'solid' ? color : `url(#${id}-p${index})`);
 
-export function Marker({ shape, x, y, r = 3.5, color, ring }: { shape: MarkerShape; x: number; y: number; r?: number; color: string; ring: string }) {
-  if (shape === 'square') return <Rect x={x - r} y={y - r} width={2 * r} height={2 * r} fill={color} stroke={ring} strokeWidth={1.2} />;
-  if (shape === 'diamond') return <Path d={`M${x} ${y - r - 1}L${x + r + 1} ${y}L${x} ${y + r + 1}L${x - r - 1} ${y}Z`} fill={color} stroke={ring} strokeWidth={1.2} />;
-  if (shape === 'triangle') return <Path d={`M${x} ${y - r - 1}L${x + r + 1} ${y + r}L${x - r - 1} ${y + r}Z`} fill={color} stroke={ring} strokeWidth={1.2} />;
-  return <Circle cx={x} cy={y} r={r} fill={color} stroke={ring} strokeWidth={1.2} />;
+export function Marker({ shape, x, y, r = 3.5, color, ring, testID }: { shape: MarkerShape; x: number; y: number; r?: number; color: string; ring: string; testID?: string }) {
+  if (shape === 'square') return <Rect testID={testID} x={x - r} y={y - r} width={2 * r} height={2 * r} fill={color} stroke={ring} strokeWidth={1.2} />;
+  if (shape === 'diamond')
+    return <Path testID={testID} d={`M${x} ${y - r - 1}L${x + r + 1} ${y}L${x} ${y + r + 1}L${x - r - 1} ${y}Z`} fill={color} stroke={ring} strokeWidth={1.2} />;
+  if (shape === 'triangle') return <Path testID={testID} d={`M${x} ${y - r - 1}L${x + r + 1} ${y + r}L${x - r - 1} ${y + r}Z`} fill={color} stroke={ring} strokeWidth={1.2} />;
+  return <Circle testID={testID} cx={x} cy={y} r={r} fill={color} stroke={ring} strokeWidth={1.2} />;
 }
 
 export type LegendEntry = { id: string; name: string; color: string; index: number; kind: 'line' | 'bar' | 'band'; detail?: string };
@@ -101,22 +102,33 @@ export type ChartFrameProps = {
   legend?: LegendEntry[];
   idPrefix: string;
   words?: Partial<ChartLabels> & { tableTruncated?: (shown: number, total: number) => string };
+  /** Only the image element: no visible summary, table toggle or legend, so the chart is one screen reader stop (the deprecated LineChart input). */
+  bare?: boolean;
   children: ReactNode;
 };
 
 /** ChartFrame: one image-role element (label and summary), a "view as table" toggle that swaps it for rows of text, and the legend. */
-export function ChartFrame({ label, summary, table, legend, idPrefix, words, children }: ChartFrameProps) {
+export function ChartFrame({ label, summary, table, legend, idPrefix, words, bare = false, children }: ChartFrameProps) {
   const t = useTheme();
   const l = { ...defaultChartLabels, tableTruncated: (shown: number, total: number) => `Showing the first ${shown} of ${total} rows.`, ...words };
   const [asTable, setAsTable] = useState(false);
+  const image = (
+    // Bare, the element shrinks to the drawing, so the screen reader focus outline matches what is drawn.
+    <View role="img" accessible accessibilityLabel={summary ? `${label}. ${summary}` : label} style={bare ? { alignSelf: 'flex-start' } : undefined}>
+      {children}
+    </View>
+  );
+  if (bare) return image;
   const shown = table.rows.slice(0, TABLE_ROW_LIMIT);
   const more = table.rows.length > shown.length ? l.tableTruncated(shown.length, table.rows.length) : null;
   return (
     <View testID="chart-frame" style={{ gap: t.sp4 }}>
       {/* The visible summary is the same words the image element speaks, so a screen reader does not hear it twice. */}
-      <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: t.fg2, fontSize: t.fs1 }}>
-        {summary}
-      </Text>
+      {summary ? (
+        <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: t.fg2, fontSize: t.fs1 }}>
+          {summary}
+        </Text>
+      ) : null}
       <Button variant="ghost" accessibilityState={{ expanded: asTable }} onPress={() => setAsTable((v) => !v)}>
         {asTable ? l.viewChart : l.viewTable}
       </Button>
@@ -159,9 +171,7 @@ export function ChartFrame({ label, summary, table, legend, idPrefix, words, chi
           {more ? <Text style={{ color: t.fg3, fontSize: t.fs1 }}>{more}</Text> : null}
         </View>
       ) : (
-        <View role="img" accessible accessibilityLabel={`${label}. ${summary}`}>
-          {children}
-        </View>
+        image
       )}
       {legend && legend.length > 0 ? <ChartLegend idPrefix={idPrefix} entries={legend} /> : null}
     </View>

@@ -1,10 +1,15 @@
 // Shared component contracts (docs/STANDARD.md): one props type and its English copy defaults per component,
 // taken by both the web and the native renderer. Headless: no platform import and no JSX.
 
+export type { ChartSeriesInput } from './charts.js';
 export type { AvatarProps } from './contracts/Avatar.contract.js';
+export type { AccessibleName } from './contracts/accessibleName.js';
+export { accessibleName } from './contracts/accessibleName.js';
 export type { BannerConflictItem, BannerConflictResolution, BannerError, BannerLabels, BannerProps } from './contracts/Banner.contract.js';
 export { BANNER_ERROR_LIMIT, bannerTone, defaultBannerLabels } from './contracts/Banner.contract.js';
+export type { BarChartProps } from './contracts/BarChart.contract.js';
 export type { ButtonAccessibilityState, ButtonProps, ButtonVariant } from './contracts/Button.contract.js';
+export type { ConfigFormProps, ConfigPreviewContext } from './contracts/ConfigForm.contract.js';
 export type { CountTextProps } from './contracts/CountText.contract.js';
 export type {
   DataTableColumns,
@@ -33,15 +38,19 @@ export type { EmptyLabels, EmptyStateProps } from './contracts/EmptyState.contra
 export { defaultEmptyLabels } from './contracts/EmptyState.contract.js';
 export type { ErrorStateProps } from './contracts/ErrorState.contract.js';
 export type { ExplainTreeProps } from './contracts/ExplainTree.contract.js';
+export type { FederationPanelProps } from './contracts/FederationPanel.contract.js';
 export type { FieldLabels, FieldOption, FieldProps, TextCommitProps } from './contracts/Field.contract.js';
 export { defaultFieldLabels } from './contracts/Field.contract.js';
 export type { GraphOutlineProps } from './contracts/GraphOutline.contract.js';
+export type { HistogramLabels, HistogramProps } from './contracts/Histogram.contract.js';
 export type { I18nProviderProps } from './contracts/I18nProvider.contract.js';
 export type { IconProps } from './contracts/Icon.contract.js';
 export type { IconButtonProps } from './contracts/IconButton.contract.js';
 export type { IllustrationDrawing, IllustrationProps, IllustrationShape } from './contracts/Illustration.contract.js';
 export type { ImpactPreviewProps } from './contracts/ImpactPreview.contract.js';
 export type { InlineStatusProps } from './contracts/InlineStatus.contract.js';
+export type { LineChartProps, LineChartSeriesProps, LineChartValuesProps } from './contracts/LineChart.contract.js';
+export { lineChartSeriesProps } from './contracts/LineChart.contract.js';
 export type { LoadMoreLabels, LoadMoreProps } from './contracts/LoadMore.contract.js';
 export { defaultLoadMoreLabels } from './contracts/LoadMore.contract.js';
 export type { LogViewerLabels, LogViewerProps } from './contracts/LogViewer.contract.js';
@@ -68,9 +77,11 @@ export { checkProgress, ProgressIndicatorError, progressIndicatorSizes } from '.
 export type { RedactedValueProps } from './contracts/RedactedValue.contract.js';
 export type { SearchResult, SearchResultsLabels, SearchResultsName, SearchResultsProps } from './contracts/SearchResults.contract.js';
 export { defaultSearchResultsLabels } from './contracts/SearchResults.contract.js';
+export type { RatioSegment, StackedRatioBarLabels, StackedRatioBarProps } from './contracts/StackedRatioBar.contract.js';
 export type { TabItem, TabsProps } from './contracts/Tabs.contract.js';
 export type { TaskAction, TaskActionPermission, TaskCardLabels, TaskCardProps } from './contracts/TaskCard.contract.js';
 export { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
 export type { TimelineProps } from './contracts/Timeline.contract.js';
+export type { WizardProps } from './contracts/Wizard.contract.js';
 export type { WorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';
 export { defaultWorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';

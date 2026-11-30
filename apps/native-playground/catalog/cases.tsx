@@ -643,6 +643,20 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
         width={300}
       />
     ),
+    diverge: () => (
+      <BarChart
+        label="Passed and failed runs"
+        labels={['Mon', 'Tue', 'Wed', 'Thu']}
+        mode="diverge"
+        series={[
+          { name: 'Passed', values: [12, 18, null, 22] },
+          { name: 'Failed', values: [2, 1, 4, 3] },
+        ]}
+        yTitle="Runs"
+        xTitle="Day"
+        width={300}
+      />
+    ),
   },
   Histogram: {
     default: () => (
@@ -669,6 +683,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
         labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']}
         series={[{ name: 'Disk used', values: [52, 58, null, 81, 88], area: true }]}
         yTitle="Percent"
+        xTitle="Day"
         unit="%"
         bands={[{ id: 'watch', name: 'Watch', from: 70, to: 85, tone: 'warn' }]}
         width={300}
