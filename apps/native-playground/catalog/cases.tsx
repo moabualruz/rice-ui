@@ -1,3 +1,4 @@
+import { FeedbackProvider, useEditHistory, useFeedback } from '@moabualruz/rice-ui-core';
 import { pageWindow } from '@moabualruz/rice-ui-core/data';
 import { type FederationState, federationRows, readPanelRecord } from '@moabualruz/rice-ui-core/federation';
 import {
@@ -5,6 +6,7 @@ import {
   AppShell,
   Attribution,
   Badge,
+  Banner,
   BarChart,
   Button,
   Checkbox,
@@ -16,10 +18,12 @@ import {
   columnHelper,
   createToastQueue,
   DataTable,
+  DeviceFeedback,
   Dialog,
   Diff,
   DownloadAction,
   Drawer,
+  EditHistoryControls,
   EmptyState,
   ErrorState,
   EvidencePanel,
@@ -30,6 +34,7 @@ import {
   Histogram,
   I18nProvider,
   ImpactPreview,
+  InlineStatus,
   IntegrationTile,
   LineChart,
   LoadMore,
@@ -39,6 +44,7 @@ import {
   Notice,
   Pagination,
   PartialBanner,
+  ProgressIndicator,
   Radio,
   RadioGroup,
   RatioBar,
@@ -51,12 +57,14 @@ import {
   StackedRatioBar,
   StatusMatrix,
   Switch,
+  TaskCard,
   TextField,
   Timeline,
   ToastRegion,
   Tooltip,
   useNavigationOptions,
   useTheme,
+  vibrationHaptics,
   Wizard,
 } from '@moabualruz/rice-ui-native';
 import { type ReactElement, useRef, useState } from 'react';
@@ -298,6 +306,35 @@ function ToastDemo() {
       <ToastRegion queue={queue} placement="inline" />
     </View>
   );
+}
+
+function HistoryProbe() {
+  const h = useEditHistory();
+  const n = h.undoCount + 1;
+  return (
+    <View style={{ gap: 8 }}>
+      <Button onPress={() => h.commit({ label: `Edit ${n}`, changes: [{ field: 'name', before: String(n - 1), after: String(n) }] })}>Make an edit</Button>
+      <EditHistoryControls canUndo={h.canUndo} canRedo={h.canRedo} onUndo={h.undo} onRedo={h.redo} undoAction={h.nextUndo?.label} redoAction={h.nextRedo?.label} />
+    </View>
+  );
+}
+
+function HapticsProbe() {
+  const [queue] = useState(() => createToastQueue());
+  const [adapter] = useState(() => ({ haptic: vibrationHaptics, toast: queue.show }));
+  return (
+    <FeedbackProvider adapter={adapter}>
+      <View style={{ gap: 8, minHeight: 240 }}>
+        <HapticButton />
+        <ToastRegion queue={queue} placement="inline" />
+      </View>
+    </FeedbackProvider>
+  );
+}
+
+function HapticButton() {
+  const feedback = useFeedback();
+  return <Button onPress={() => feedback.notify({ title: 'Route saved', tone: 'success' })}>Save with feedback</Button>;
 }
 
 function NavOptionsProbe() {
@@ -587,6 +624,62 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   NavigationOptions: {
     default: () => <NavOptionsProbe />,
+  },
+  ProgressIndicator: {
+    known: () => <ProgressIndicator label="Uploading the report" value={0.4} valueText="4 of 10 files" />,
+    indeterminate: () => <ProgressIndicator label="Checking the route" valueText="Checking the route" size="lg" />,
+  },
+  InlineStatus: {
+    outcomes: () => (
+      <View style={{ gap: 8 }}>
+        <InlineStatus status={{ kind: 'saving' }} />
+        <InlineStatus status={{ kind: 'conflict', reason: 'stale-revision', serverRevision: 12 }} />
+        <InlineStatus status={{ kind: 'offline' }} />
+      </View>
+    ),
+  },
+  Banner: {
+    errors: () => <Banner kind="errors" errors={[{ id: 'name', label: 'Name', message: 'Enter a name.' }]} onNavigate={() => undefined} />,
+    conflict: () => (
+      <Banner
+        kind="conflict"
+        items={[{ field: 'name', label: 'Name', mine: 'North route', current: 'South route' }]}
+        serverRevision={12}
+        onKeepMine={() => undefined}
+        onUseCurrent={() => undefined}
+      />
+    ),
+    recovery: () => <Banner kind="recovery" subject="trip" savedAt="10:00" onRestore={() => undefined} onDiscard={() => undefined} />,
+  },
+  TaskCard: {
+    default: () => (
+      <TaskCard
+        title="Confirm pickup"
+        reference="Trip TR-1042"
+        status={{ kind: 'dirty' }}
+        owner="Dana"
+        deadline="29 Nov"
+        nextAction={{ id: 'approve', label: 'Approve', onPress: () => undefined }}
+        actions={[{ id: 'reassign', label: 'Reassign', onPress: () => undefined, permission: { kind: 'denied' } }]}
+      />
+    ),
+    pending: () => (
+      <TaskCard
+        title="Confirm pickup"
+        status={{ kind: 'pending', reference: 'op-7f3a' }}
+        density="compact"
+        actions={[{ id: 'approve', label: 'Approve', onPress: () => undefined }]}
+      />
+    ),
+  },
+  EditHistoryControls: {
+    default: () => <HistoryProbe />,
+  },
+  DeviceFeedback: {
+    denied: () => <DeviceFeedback status="denied" onRetry={() => undefined} onSettings={() => undefined} onManual={() => undefined} />,
+  },
+  vibrationHaptics: {
+    default: () => <HapticsProbe />,
   },
   AppShell: {
     default: () => (
