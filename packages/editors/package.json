@@ -1,6 +1,6 @@
 {
   "name": "@moabualruz/rice-ui-editors",
-  "version": "1.0.3",
+  "version": "2.0.6",
   "description": "Rice authoring editors: headless workflow and decision editor controllers over the rice-flow canonical model, with web (React Aria and StyleX) and React Native renderers.",
   "license": "Apache-2.0",
   "repository": {
@@ -66,9 +66,9 @@
     "react-native-svg": "*"
   },
   "devDependencies": {
-    "@moabualruz/rice-ui-native": "1.0.3",
-    "@moabualruz/rice-ui-tokens": "1.0.3",
-    "@moabualruz/rice-ui-web": "1.0.3",
+    "@moabualruz/rice-ui-native": "2.0.6",
+    "@moabualruz/rice-ui-tokens": "2.0.6",
+    "@moabualruz/rice-ui-web": "2.0.6",
     "@react-native/jest-preset": "^0.86.3",
     "@storybook/react-vite": "10.6.2",
     "@stylexjs/stylex": "0.19.1",
@@ -100,7 +100,7 @@
     "vitest": "5.0.3"
   },
   "dependencies": {
-    "@moabualruz/rice-ui-core": "1.0.3"
+    "@moabualruz/rice-ui-core": "2.0.6"
   },
   "peerDependenciesMeta": {
     "@moabualruz/rice-ui-native": {

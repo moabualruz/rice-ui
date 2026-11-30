@@ -39,8 +39,10 @@ export const PRODUCT_TERMS = [
   'commit',
   'repository',
 ];
-// Imports are limited to the vocabulary's own foundations.
-export const ALLOWED_IMPORT = /^(react|react-native|react-native-svg|@stylexjs\/stylex|@moabualruz\/rice-ui-(core\/status|tokens\/(tokens\.stylex|tones))|\.{1,2}\/.*)$/;
+// Imports are limited to the vocabulary's own foundations: the platform, the tokens, the status model, and the kit's
+// component contracts, i18n words and React Aria behavior (docs/STANDARD.md, docs/i18n.md).
+export const ALLOWED_IMPORT =
+  /^(react|react-native|react-native-svg|react-aria-components|@stylexjs\/stylex|@moabualruz\/rice-ui-(core\/(status|contracts|i18n)|tokens\/(tokens\.stylex|tones))|\.{1,2}\/.*)$/;
 
 const stripComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 

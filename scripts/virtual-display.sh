@@ -50,10 +50,15 @@ vd_anchor() {
   # This shell is still the live group leader for both signals. No caller signals a saved PID.
   kill -TERM -- "-$$" || failed=1
   if members=$(vd_group_members "$$"); then
-    if [ -n "$members" ]; then
-      IFS= read -r -t 1 request || true
-      members=$(vd_group_members "$$") || failed=1
-    fi
+    # Poll the group for a bounded grace (VD_TERM_GRACE_SECONDS, default 10) before escalating to KILL. A single
+    # 1 s wait let Xwayland on a loaded host (load average about 50) miss it after a clean TERM, which reported a
+    # leftover owner although every member exited.
+    local polls=$(( ${VD_TERM_GRACE_SECONDS:-10} * 5 ))
+    while [ -n "$members" ] && [ "$polls" -gt 0 ]; do
+      IFS= read -r -t 0.2 request || true
+      polls=$((polls - 1))
+      members=$(vd_group_members "$$") || { failed=1; break; }
+    done
   else
     failed=1
     members=unknown

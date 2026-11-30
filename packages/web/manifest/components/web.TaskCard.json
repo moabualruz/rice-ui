@@ -1,0 +1,78 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "TaskCard",
+  "symbols": [
+    "TaskCard",
+    "defaultTaskCardLabels"
+  ],
+  "summary": "A unit of work: reference, title, status in words (InlineStatus) with a tone glyph, owner, due date and actions; an action blocked by permission or by a pending status is disabled with its reason as text.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use TaskCard from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:TaskCard"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "article named by its heading (web); a labelled view with a heading (native)",
+    "name": "Required: title.",
+    "keyboard": [
+      "Tab to each action",
+      "Enter or Space on an action"
+    ],
+    "evidence": [
+      "packages/web/src/status/TaskCard.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/status/TaskCard.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/status/TaskCard.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "NoPermission",
+    "loading": "Pending",
+    "empty": "Empty",
+    "error": "Failed",
+    "longText": "LongText",
+    "dense": "Compact"
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/TaskCard.contract.ts",
+    "props": "TaskCardProps",
+    "implementation": "packages/web/src/status/TaskCard.tsx"
+  }
+}
