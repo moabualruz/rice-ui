@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useOverlayDismissal } from './overlays/dismissal.ts';
 import { useRestoreFocusOnClose } from './overlays/focus.ts';
 import { useTheme } from './theme.tsx';
 
@@ -25,18 +26,11 @@ export type DialogProps = {
 export function Dialog({ visible, title, children, actions, onRequestClose, role = 'dialog', testID, returnFocusRef }: DialogProps) {
   const t = useTheme();
   useRestoreFocusOnClose(visible, returnFocusRef);
+  const dismiss = useOverlayDismissal(visible, onRequestClose);
   return (
-    <Modal
-      testID={testID}
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onRequestClose}
-      accessibilityViewIsModal
-      supportedOrientations={['portrait', 'landscape']}
-    >
+    <Modal testID={testID} visible={visible} transparent animationType="fade" onRequestClose={dismiss} accessibilityViewIsModal supportedOrientations={['portrait', 'landscape']}>
       <View style={[styles.overlay, { backgroundColor: t.scrim }]}>
-        <Pressable accessible={false} importantForAccessibility="no" style={StyleSheet.absoluteFill} onPress={role === 'dialog' ? onRequestClose : undefined} />
+        <Pressable accessible={false} importantForAccessibility="no" style={StyleSheet.absoluteFill} onPress={role === 'dialog' ? dismiss : undefined} />
         <View
           role={role}
           accessibilityViewIsModal
