@@ -24,7 +24,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DEFAULT_SCAN = ['packages/web/src', 'packages/native/src'];
+const DEFAULT_SCAN = ['packages/web/src', 'packages/native/src', 'packages/editors/src/web', 'packages/editors/src/native'];
 const SKIP = /\.(test|stories|spec)\.(ts|tsx)$|\/test\//;
 
 const NAMED = 'white|black|red|green|blue|yellow|orange|purple|pink|gray|grey|cyan|magenta|silver|gold|navy|teal|maroon|lime|olive|aqua|fuchsia';

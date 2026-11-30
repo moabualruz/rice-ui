@@ -1,8 +1,22 @@
 # @moabualruz/rice-ui-editors
 
-Authoring editors for the rice-flow canonical workflow and decision model. This release holds the headless core: one
-document owner per model kind that every renderer and host gesture drives through the same validated transactions.
-No React, DOM or React Native import, so it runs in a web page, a Tauri webview, React Native and Node.
+Authoring editors for the rice-flow canonical workflow and decision model. The headless root holds one document owner per
+model kind that every renderer and host gesture drives through the same validated transactions; it has no React, DOM
+or React Native import, so it runs in a web page, a Tauri webview, React Native and Node. The renderers sit beside it:
+
+- `@moabualruz/rice-ui-editors/web`: `WorkflowAuthoring` on React Aria Components, StyleX and `@xyflow/react`. Import
+  `@moabualruz/rice-ui-editors/web/stylex.css` once (and `@moabualruz/rice-ui-web/stylex.css` for the kit components).
+- `@moabualruz/rice-ui-editors/native`: `WorkflowAuthoring` on React Native and `react-native-svg`. On a phone one pane
+  shows at a time (canvas, outline, inspector, draft and import, results); on a tablet at an ordinary text size the
+  canvas, outline and inspector show together. Android Back closes a gesture, then returns to the outline.
+- `@moabualruz/rice-ui-editors/contracts`: `WorkflowAuthoringProps`, the one props type of both renderers
+  (`editor`, `tools`, `onExport`, `density` comfortable or compact, `labels`, `fieldNames`, `choiceNames`,
+  `constructNames`, `onGestureOwnership`). Words are `workflowAuthoring.*` keys of the kit catalog (docs/i18n.md);
+  field, choice and construct names are English maps a product replaces for another language.
+
+The renderer packages and libraries are optional peers: a web product installs `@moabualruz/rice-ui-web`,
+`react-aria-components`, `@stylexjs/stylex` and `@xyflow/react`; a native product `@moabualruz/rice-ui-native`,
+`react-native` and `react-native-svg`.
 
 The model, its validators and the authoring artifact come from `@moabualruz/rice-flow-model` (exact peer dependency,
 0.2.0). Install it from the private npm registry or from the verified tarball under `vendor/rice-flow/` of this

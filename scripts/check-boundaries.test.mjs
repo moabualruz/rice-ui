@@ -211,3 +211,18 @@ test('shared JSON proof fixtures are allowed only for tests/stories, never runti
   write('packages/web/src/runtime.ts', "import '../../core/test/fixtures/model.json';\nimport './model.stories';\n");
   assert.equal(checkBoundaries(root).filter((failure) => failure.rule === 'source-link').length, 2);
 });
+
+test('negative control: editors source follows the role of its directory', (t) => {
+  const { root, write, manifest } = fixture(t);
+  manifest('editors', { dependencies: { '@moabualruz/rice-ui-core': '0.5.0' }, peerDependencies: { 'react-native': '*', 'react-dom': '*' } });
+  write('packages/editors/tsconfig.json', { compilerOptions: { moduleResolution: 'bundler', module: 'esnext', target: 'es2022', jsx: 'react-jsx' } });
+  write('packages/editors/src/index.ts', "import '../src/web/view';\nexport {};\n");
+  write('packages/editors/src/web/view.tsx', "import 'react-dom';\nexport const View = () => <div />;\n");
+  write('packages/editors/src/native/view.tsx', "import '../web/view';\nexport {};\n");
+  write('packages/editors/src/workflow/model.ts', "import 'react-native';\nexport const view = <div />;\n");
+  const failures = checkBoundaries(root).map((f) => `${f.file}:${f.rule}`);
+  assert.ok(failures.includes('packages/editors/src/index.ts:package-edge'), failures.join('\n'));
+  assert.ok(failures.includes('packages/editors/src/native/view.tsx:package-edge'), failures.join('\n'));
+  assert.ok(failures.includes('packages/editors/src/workflow/model.ts:platform'), failures.join('\n'));
+  assert.ok(!failures.some((f) => f.startsWith('packages/editors/src/web/')), failures.join('\n'));
+});

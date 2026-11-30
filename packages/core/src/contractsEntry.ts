@@ -58,3 +58,5 @@ export type { TabItem, TabsProps } from './contracts/Tabs.contract.js';
 export type { TaskAction, TaskActionPermission, TaskCardLabels, TaskCardProps } from './contracts/TaskCard.contract.js';
 export { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
 export type { TimelineProps } from './contracts/Timeline.contract.js';
+export type { WorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';
+export { defaultWorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';

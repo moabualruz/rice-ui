@@ -11,6 +11,7 @@ import { defaultMoneyFieldLabels } from './contracts/MoneyField.contract.js';
 import { defaultPageStatusLabels } from './contracts/Page.contract.js';
 import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 import { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
+import { defaultWorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';
 import { defaultControlStatusLabels } from './controlStatus.js';
 import { formatMessage } from './messageFormat.js';
 
@@ -47,6 +48,7 @@ export const defaultMessages = {
   'pagination.name': defaultPaginationLabels.name,
   'pagination.previous': defaultPaginationLabels.previous,
   'pagination.next': defaultPaginationLabels.next,
+  ...scoped('workflowAuthoring', defaultWorkflowAuthoringLabels),
   'pageStatus.name': defaultPageStatusLabels.name,
   ...scoped('field', defaultFieldLabels),
   ...scoped('dateField', defaultDateFieldLabels),
