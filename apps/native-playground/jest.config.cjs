@@ -12,5 +12,8 @@ module.exports = {
   transformIgnorePatterns: [
     '/node_modules/(?!(.pnpm/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@tanstack/.*|@rn-primitives/.*|@moabualruz/.*|eventsource-parser))',
   ],
+  // Same budget as packages/native and packages/editors: the jest-expo default of 5 s fails catalog and paged query cases on a loaded runner.
+  testTimeout: 30000,
+  setupFiles: [...(preset.setupFiles ?? []), '<rootDir>/jest.setup.cjs'],
   testMatch: ['<rootDir>/catalog/**/*.test.{ts,tsx}', '<rootDir>/*.test.{ts,tsx}'],
 };

@@ -1,4 +1,4 @@
-import { keepPreviousData, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { keepPreviousData, QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
@@ -487,6 +487,27 @@ test('clearing pages hides mounted rows without immediately refetching them', as
   });
   await waitFor(() => expect(result.current.items).toEqual([]));
   expect(fetchPage).toHaveBeenCalledOnce();
+});
+
+test('clearing keeps a disabled but observed page query in the cache so its gc timer stays cancellable', async () => {
+  vi.useFakeTimers();
+  try {
+    const queryClient = new QueryClient();
+    const queryKey = ['rice-page', 'items', 'https://api.example.test'];
+    queryClient.setQueryData(queryKey, { pages: [{ items: [{ id: 'secret-to-user' }] }], pageParams: [undefined] });
+    const unsubscribe = new QueryObserver(queryClient, { queryKey, enabled: false }).subscribe(() => {});
+    const query = queryClient.getQueryCache().find({ queryKey, exact: true });
+
+    await clearPagedQueries(queryClient, 'items');
+    expect(queryClient.getQueryCache().find({ queryKey, exact: true })).toBe(query);
+    expect(queryClient.getQueryData(queryKey)).toBeUndefined();
+
+    unsubscribe();
+    queryClient.clear();
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('changing one shared observer filter preserves the other observer for invalidation', async () => {

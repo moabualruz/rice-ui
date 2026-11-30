@@ -208,14 +208,17 @@ export async function invalidatePagedQueries(queryClient: ReturnType<typeof useQ
 export async function clearPagedQueries(queryClient: ReturnType<typeof useQueryClient>, resource?: string) {
   const queryKey = resource ? ['rice-page', resource] : ['rice-page'];
   await queryClient.cancelQueries({ queryKey });
-  // Reset first so mounted observers drop their rows immediately; removal alone leaves them rendering stale data.
+  // Reset every observed query so mounted observers drop their rows immediately; removal alone leaves them rendering stale data.
+  // A revoked session disables its query, which TanStack counts as inactive while still observed. Removing it would orphan the
+  // query: its later observer detach schedules a gc timer the cache can no longer cancel. Only unobserved queries are removed.
+  const observed = (query: { getObserversCount(): number }) => query.getObserversCount() > 0;
   queryClient
     .getQueryCache()
-    .findAll({ queryKey, type: 'active' })
+    .findAll({ queryKey, predicate: observed })
     .forEach((query) => {
       query.reset();
     });
-  queryClient.removeQueries({ queryKey, type: 'inactive' });
+  queryClient.removeQueries({ queryKey, predicate: (query) => !observed(query) });
 }
 
 export type PagedQueryData<T> = InfiniteData<CursorPage<T>, string | undefined>;
