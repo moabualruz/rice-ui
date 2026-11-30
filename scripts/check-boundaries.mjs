@@ -302,6 +302,8 @@ export function checkBoundaries(repository = root) {
             if (!matchesPublicTarget(owner, subpath, destination))
               return report(file, node, 'source-link', `published package alias resolves outside its public export: ${specifier}`);
           }
+          // An editors renderer names its shared contract through the package's own contracts subpath, the specifier the manifest drift guard requires.
+          if (name === 'editors' && target === 'editors' && subpath === './contracts' && role !== 'editors-headless') return;
           if (!allowed[role].includes(target)) return report(file, node, 'package-edge', `${role} cannot import ${target}`);
           if (!dependencies.has(bareName(specifier))) report(file, node, 'undeclared', `undeclared package import ${specifier}`);
           return;
