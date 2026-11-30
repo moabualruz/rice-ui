@@ -31,3 +31,12 @@ export const Dense: Story = {
     </div>
   ),
 };
+/** Normalization runs once, on blur or Enter outside an IME composition: type spaces around the text, then press Enter. */
+export const Commit: Story = {
+  args: {
+    label: 'Reference',
+    description: 'Spaces and line breaks are cleaned when you leave the field.',
+    normalize: (raw) => ({ kind: 'ok', value: raw.replace(/\s+/g, ' ').trim() }),
+  },
+};
+export const ReadOnlyWithReason: Story = { args: { isReadOnly: true, defaultValue: 'RJ 612', readOnlyReason: 'Set by the carrier.' } };
