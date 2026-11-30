@@ -50,12 +50,19 @@ it too) and is not a component.
 
 | Web | Native | Notes |
 | --- | --- | --- |
-| `DataTable` | `DataTable` | Sort, selection with select-all, view state; web adds resize, column visibility and order, sticky header, density, windowing; native adds pull to refresh and the footer. |
+| `DataTable` | `DataTable` | One contract (`DataTableProps` in `@moabualruz/rice-ui-core/contracts`). Sort, single or multiple selection with select-all, a row action, an opt-in search (`enableGlobalFilter: true` on a column) with a matching status, `processing="remote"` for rows the owner already sorted and filtered, reveal by row id, a card layout for phones (`layout`), view state; web adds resize, column visibility and order, sticky header, density, windowing; native adds pull to refresh and the footer. |
 | `FilterBar`, `SavedViewMenu` | none | Native shares the view state and the saved view store; its filters live in a Drawer of the product's own screen. |
 | `Pagination`, `LoadMore` | `Pagination`, `LoadMore` | `LoadMore` is the footer of `DataTable`, so a screen reader user reaches more rows with a button. |
 | `EmptyState`, `ErrorState`, `PartialBanner`, `Skeleton` | same names | Empty is an observed zero; an unavailable source is unknown or an error, never empty. |
 | `CountText`, `RedactedValue`, `DownloadAction` | same names | Carriers for CB-11 (redacted export and its download). |
 | `SearchResults` | `SearchResults` | Carrier for CB-04: scope, count, coverage, partial banner, honest empty state. |
+
+## The view in the route
+
+`viewRouteParams(view, selected, { prefix })` and `readViewRouteParams(params, { prefix })` in `@moabualruz/rice-ui-core/data` carry
+the search, sort, product filters, column order, hidden columns, density and the selected row ids as query parameters, so
+a link or a reload returns to the same rows. Column widths stay in the saved view. A malformed parameter falls back to the
+empty value of that field only.
 
 ## Evidence
 

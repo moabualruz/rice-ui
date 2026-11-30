@@ -3,3 +3,4 @@
 export * from './dataView.js';
 export * from './listStates.js';
 export * from './pagedQuery.js';
+export * from './viewRoute.js';
