@@ -78,7 +78,7 @@ import { EVENTS, EXPLAIN_NODES, effective, GRAPH_EDGES, GRAPH_NODES, HOSTILE_LIN
 import meta from './meta.json';
 
 // convention-ok: catalog fixture copy, the product side of the i18n contract
-const ARABIC_PAGINATION = { 'pagination.name': 'Ø§ÙØªÙÙÙ Ø¨ÙÙ Ø§ÙØµÙØ­Ø§Øª', 'pagination.previous': 'Ø§ÙØµÙØ­Ø© Ø§ÙØ³Ø§Ø¨ÙØ©', 'pagination.next': 'Ø§ÙØµÙØ­Ø© Ø§ÙØªØ§ÙÙØ©' };
+const ARABIC_PAGINATION = { 'pagination.name': 'التنقل بين الصفحات', 'pagination.previous': 'الصفحة السابقة', 'pagination.next': 'الصفحة التالية' };
 // convention-ok: catalog fixture copy, the product side of the i18n contract
 const ARABIC_DATA_TABLE = { 'dataTable.selectAll': 'تحديد الكل', 'dataTable.selectRow': 'تحديد {label}' };
 
