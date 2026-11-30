@@ -1,0 +1,98 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "GraphCanvas",
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@xyflow/react",
+          "version": "12.12.0",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "GraphCanvas"
+      ],
+      "summary": "A viewer of nodes and connections on @xyflow/react: one tab stop, arrow keys walk node to connection to node, named nodes and connections, pan and zoom with buttons, a measured 2,000 node render. Web only; GraphOutline is its text form.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "React Flow has no React Native build; use GraphOutline from @moabualruz/rice-ui-native, the text form of the same graph."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "group of focusable node and connection groups",
+        "name": "Required: label; each node is named \"Build, task, blocked. 1 outgoing, 1 incoming.\" and each connection \"Plan blocks Build\".",
+        "keyboard": [
+          "Tab reaches the canvas once",
+          "ArrowRight and ArrowLeft move node to connection to node",
+          "ArrowUp and ArrowDown move between siblings",
+          "Home and End jump to the first and last node",
+          "Enter or Space selects a node"
+        ],
+        "evidence": [
+          "packages/core/src/graph.test.ts",
+          "packages/web/bench/graph-render.mjs",
+          "docs/graph.md",
+          "packages/web/e2e/graph.spec.ts",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/graph/GraphCanvas.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/graph/graph.test.tsx",
+        "packages/core/src/graph.test.ts"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A viewer has nothing to disable."
+        },
+        "loading": {
+          "na": "The component shows what it is given; a loading view is the Skeleton component."
+        },
+        "empty": "NoNodes",
+        "error": "DanglingEdges",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

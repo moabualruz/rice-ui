@@ -1,0 +1,64 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Status",
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "symbols": [
+        "Status"
+      ],
+      "summary": "A status mark: shape plus color plus the product word, with an optional reason.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Not built for native yet (roadmap ticket 19)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not interactive; the word is its name.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/kit.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/ui/Status.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/ui/kit.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": {
+          "na": "The component always has content to show; no empty state exists."
+        },
+        "error": "Danger",
+        "longText": "LongReason",
+        "dense": "Dense"
+      }
+    }
+  }
+}

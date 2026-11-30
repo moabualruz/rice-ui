@@ -27,8 +27,11 @@ export async function stories(request: APIRequestContext, { negative = false }: 
   return all.filter((e) => Boolean(e.tags?.includes('negative')) === negative && !e.tags?.includes('bench'));
 }
 
-export async function openStory(page: Page, id: string, theme: string = THEMES[0], mode: string = MODES[0]) {
-  await test.step(`open ${id} [${theme} ${mode}]`, async () => {
+export const DENSITIES = ['comfortable', 'compact'] as const;
+
+// openStory loads a story with the theme, mode and density globals (the preview decorator applies them).
+export async function openStory(page: Page, id: string, theme: string = THEMES[0], mode: string = MODES[0], density: string = DENSITIES[0]) {
+  await test.step(`open ${id} [${theme} ${mode} ${density}]`, async () => {
     const pending = new Map<Request, string>();
     const httpErrors: { path: string; status: number }[] = [];
     const pageErrors: string[] = [];
@@ -77,7 +80,10 @@ export async function openStory(page: Page, id: string, theme: string = THEMES[0
         try {
           phase = 'navigation';
           const response = await Promise.race([
-            page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`, { waitUntil: 'domcontentloaded', timeout: catalogBudgets.wait }),
+            page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode};density:${density}`, {
+              waitUntil: 'domcontentloaded',
+              timeout: catalogBudgets.wait,
+            }),
             lost,
           ]);
           status = response?.status() ?? null;

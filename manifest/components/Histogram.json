@@ -1,0 +1,141 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Histogram",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "Histogram"
+      ],
+      "summary": "Values binned and drawn as bars with the outside and unknown counts in the summary.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Histogram from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Histogram"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Histogram from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Histogram"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "img (one element with the summary); a table of text rows",
+        "name": "Required: label.",
+        "keyboard": [
+          "Touch: tap View as table"
+        ],
+        "evidence": [
+          "packages/native/src/charts/charts.test.tsx",
+          "apps/native-playground/.maestro/charts.yaml",
+          "docs/charts.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/charts/charts.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "Histogram"
+      ],
+      "summary": "Values binned (Sturges unless set) and drawn as bars; the count outside a given range and of unknown readings are in the summary, never dropped.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Histogram from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Histogram"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "figure",
+        "name": "Required: label.",
+        "keyboard": [
+          "ArrowLeft and ArrowRight move between bins"
+        ],
+        "evidence": [
+          "packages/web/src/charts/charts.test.tsx",
+          "packages/core/src/charts.test.ts",
+          "packages/web/e2e/charts.spec.ts",
+          "docs/charts.md",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/charts/Histogram.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/charts/charts.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A chart is a read-only graphic with no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; a loading view is the Skeleton component."
+        },
+        "empty": "NoData",
+        "error": "WithUnknownAndOutside",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}
