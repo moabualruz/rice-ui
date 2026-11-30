@@ -131,7 +131,7 @@ export function PropertyFields(props: PropertyFieldsProps) {
     );
   return (
     <TextField
-      id={fieldId(entity, path)}
+      focusId={fieldId(entity, path)}
       label={label}
       value={value === null ? 'null' : String(value ?? '')}
       isReadOnly={readonly}

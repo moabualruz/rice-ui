@@ -22,7 +22,7 @@ export const WithField: Story = {
     const [value, setValue] = useState('');
     return (
       <div style={{ display: 'grid', gap: 8, maxWidth: 360 }}>
-        <TextField label="New password" type="password" value={value} onChange={setValue} />
+        <TextField label="New password" isMasked value={value} onChange={setValue} />
         <PasswordStrength password={value} />
       </div>
     );

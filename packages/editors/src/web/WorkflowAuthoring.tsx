@@ -457,7 +457,7 @@ export function WorkflowAuthoring({ editor, tools = defaultTools, onExport, dens
           <TextArea
             label={words.facts}
             value={facts}
-            errorMessage={factsError ? words.factsInvalid : undefined}
+            error={factsError ? words.factsInvalid : undefined}
             isInvalid={factsError}
             onChange={(value) => {
               setFacts(value);
