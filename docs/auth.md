@@ -96,6 +96,17 @@ text through `keycloakText`; no component renders markup.
 The theme app (`apps/keycloak-theme`, private) maps each `kcContext` page to these components and Keycloak's message
 bundles to their `labels`; the page compositions stay unexported.
 
+## Building and deploying the theme
+
+1. `npm run build -w @moabualruz/rice-ui-keycloak-theme` builds the Vite bundle; `mise exec maven@3.9.11 -- npm run build-keycloak-theme -w @moabualruz/rice-ui-keycloak-theme`
+   also packs `apps/keycloak-theme/dist_keycloak/keycloak-theme-for-kc-all-other-versions.jar` (Keycloak 26 and later, and 11 to 21) and
+   `keycloak-theme-for-kc-22-to-25.jar`.
+2. Copy the jar for your Keycloak version into `/opt/keycloak/providers/` (run `kc.sh build` for an optimized image).
+3. Pick the login theme per realm: `rice` (observatory), `rice-atelier` or `rice-terminal`. Light or dark follows the browser.
+4. Everything the page shows follows the realm settings; there is no theme configuration beyond the theme name.
+
+The page roots carry `data-kc-page` (the Keycloak template name) for tests and product styling hooks.
+
 ## Verification
 
 - Unit: core models (`packages/core/src/auth*.test.ts`), components (web jsdom with axe, native RNTL), the `kcContext`
