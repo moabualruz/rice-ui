@@ -43,10 +43,12 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'configStandardSchema',
     'copyText',
     'countCharacters',
+    'createDraftSession',
     'createDraftStore',
     'createEditHistory',
     'createExpoTokenStore',
     'createFeedback',
+    'createKeyedDraftStore',
     'createMemoryTokenStore',
     'createProductClient',
     'createSession',
@@ -63,6 +65,7 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'deviceTone',
     'diffValues',
     'displayValue',
+    'draftStorageKey',
     'editEffect',
     'flattenValues',
     'formatDuration',
@@ -89,6 +92,7 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'parseSecretRef',
     'passwordConfirmation',
     'passwordStrength',
+    'planRecovery',
     'safeUrl',
     'secretRefText',
     'serializeApiErrorObject',
@@ -102,6 +106,7 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
     'unreadReliance',
     'unwrap',
     'useConfigForm',
+    'useDraftRecovery',
     'useEditHistory',
     'useFeedback',
     'useLive',
@@ -124,6 +129,10 @@ test('the built dist loads in Node without a DOM and talks to the stub', async (
   // The configuration model, and the two JSON Schema engines, load on their own subpaths in Node.
   const config = await import(/* @vite-ignore */ new URL('configEntry.js', dist).href);
   expect(config.parseSecretRef('env:RICE_TOKEN')?.scheme).toBe('env');
+  // The field models load on their own subpath in Node: the date-time resolution needs no DOM.
+  const fields = await import(/* @vite-ignore */ new URL('fieldsEntry.js', dist).href);
+  expect(fields.parseMoneyInput('1,234.5', 'USD')).toEqual({ kind: 'ok', money: { amount: '1234.50', currency: 'USD' } });
+  expect(fields.resolveDateTime({ localDate: '2026-02-01', localTime: '10:30', zone: 'UTC' }).kind).toBe('ok');
   const schema = { type: 'object', properties: { a: { type: 'integer', minimum: 1 } } };
   for (const entry of ['ajv.js', 'cfworker.js']) {
     const engine = await import(/* @vite-ignore */ new URL(entry, dist).href);
