@@ -4,8 +4,10 @@
 //   node scripts/manifest.mjs gen     write packages/web/src/manifest/components.json
 //   node scripts/manifest.mjs check   validate everything below and fail on drift (CI)
 //
-// Source of truth: one metadata file per component in packages/web/manifest/components/, validated against
-// packages/web/manifest/components.schema.json (JSON Schema 2020-12). `check` fails when
+// Source of truth: one package-neutral file per component in manifest/components/ (manifest/component.schema.json),
+// expanded into one entry per package and validated against packages/web/manifest/components.schema.json (JSON Schema
+// 2020-12); legacy per-package files under packages/web/manifest/components/ are read during the transition. `check` fails when
+//   - a neutral file is not named after its component, or one component is split across the two layouts;
 //   - an entry does not match the schema, or two entries claim the same symbol;
 //   - an exported value symbol of packages/web/src/index.ts or packages/native/src/index.ts has no entry, or
 //     an entry names a symbol that is not exported (read with the TypeScript compiler API);
@@ -30,17 +32,73 @@ export const DEV_ONLY_LICENSES = ['MPL-2.0'];
 
 const PACKAGE_DIR = { '@moabualruz/rice-ui-web': 'packages/web', '@moabualruz/rice-ui-native': 'packages/native' };
 const SCHEMA_PATH = 'packages/web/manifest/components.schema.json';
-const ENTRIES_DIR = 'packages/web/manifest/components';
+export const COMPONENT_SCHEMA_PATH = 'manifest/component.schema.json';
+// Entries live in one package-neutral file per component under manifest/components/<Name>.json (docs/STANDARD.md):
+// { name, contract?: { file, props }, implementations: { "<package>": { ...that package entry } } }. The legacy layout,
+// one file per package under packages/web/manifest/components/<web|native>.<Name>.json, is read too while the component
+// lanes still add entries there; a component may not be split across both layouts. Every reader works on the expanded
+// per-package entries, so components.json keeps one entry per package.
+export const COMPONENTS_DIR = 'manifest/components';
+export const LEGACY_DIR = 'packages/web/manifest/components';
+const ENTRIES_DIR = COMPONENTS_DIR;
 export const OUTPUT_PATH = 'packages/web/src/manifest/components.json';
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
+// expandComponent turns one package-neutral file into its per-package entries; the shared contract goes back onto each
+// entry with that package's implementation file, so the per-entry checks are unchanged.
+export function expandComponent(file, component) {
+  const { name, contract, implementations = {} } = component;
+  return Object.entries(implementations).map(([pkg, own]) => {
+    const { implementation, ...rest } = own;
+    const entry = { name, package: pkg, ...rest };
+    if (contract || implementation) entry.contract = { ...contract, ...(implementation ? { implementation } : {}) };
+    return { file, entry };
+  });
+}
+
+// collapseEntries is the inverse: per-package entries of one name into one package-neutral component.
+export function collapseEntries(entries) {
+  const [first] = entries;
+  const component = { name: first.name };
+  const shared = first.contract && { file: first.contract.file, props: first.contract.props };
+  if (shared) component.contract = shared;
+  component.implementations = {};
+  for (const entry of entries) {
+    const { name, package: pkg, contract, ...rest } = entry;
+    component.implementations[pkg] = contract?.implementation ? { ...rest, implementation: contract.implementation } : rest;
+  }
+  return component;
+}
+
+const jsonFiles = (dir) =>
+  existsSync(dir)
+    ? readdirSync(dir)
+        .filter((f) => f.endsWith('.json'))
+        .sort()
+    : [];
+
 export function loadEntries(root) {
-  const dir = join(root, ENTRIES_DIR);
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('.json'))
-    .sort()
-    .map((f) => ({ file: `${ENTRIES_DIR}/${f}`, entry: readJson(join(dir, f)) }));
+  const neutral = jsonFiles(join(root, COMPONENTS_DIR)).flatMap((f) => expandComponent(`${COMPONENTS_DIR}/${f}`, readJson(join(root, COMPONENTS_DIR, f))));
+  const legacy = jsonFiles(join(root, LEGACY_DIR)).map((f) => ({ file: `${LEGACY_DIR}/${f}`, entry: readJson(join(root, LEGACY_DIR, f)) }));
+  return [...neutral, ...legacy];
+}
+
+// layoutProblems: a neutral file must be named after its component and hold at least one package, its packages must
+// differ from each other, and a component may not keep one package in each layout.
+export function layoutProblems(entries) {
+  const problems = [];
+  const where = new Map();
+  for (const { file, entry } of entries) {
+    const layout = file.startsWith(`${COMPONENTS_DIR}/`) ? 'neutral' : 'legacy';
+    if (layout === 'neutral' && file !== `${COMPONENTS_DIR}/${entry.name}.json`) problems.push(`${file}: the file must be named ${entry.name}.json`);
+    const seen = where.get(entry.name) ?? new Set();
+    seen.add(layout);
+    where.set(entry.name, seen);
+  }
+  for (const [name, layouts] of where)
+    if (layouts.size > 1) problems.push(`${COMPONENTS_DIR}/${name}.json: ${name} has entries in both layouts; move the legacy ${LEGACY_DIR} files into it`);
+  return problems;
 }
 
 export function buildManifest(entries) {
@@ -222,6 +280,15 @@ export function checkManifest(root, { exports = {}, committed, entries: given, l
   const schema = readJson(join(root, SCHEMA_PATH));
   const validate = ajv.compile(schema);
   const entries = given ?? loadEntries(root);
+
+  if (!given) {
+    const validateComponent = ajv.compile(readJson(join(root, COMPONENT_SCHEMA_PATH)));
+    for (const f of jsonFiles(join(root, COMPONENTS_DIR))) {
+      if (!validateComponent(readJson(join(root, COMPONENTS_DIR, f))))
+        for (const error of validateComponent.errors ?? []) fail(`${COMPONENTS_DIR}/${f}`, `schema: ${error.instancePath || '/'} ${error.message}`);
+    }
+  }
+  problems.push(...layoutProblems(entries));
 
   for (const { file, entry } of entries) {
     const single = { schemaVersion: 1, components: [entry] };

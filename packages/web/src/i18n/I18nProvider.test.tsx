@@ -1,11 +1,13 @@
 import { pageWindow } from '@moabualruz/rice-ui-core/data';
 import { render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
+import { useLocale } from 'react-aria-components';
 import { expect, expectTypeOf, test } from 'vitest';
 import type { I18nProviderProps, PaginationProps } from '..';
+import { Dialog } from '../aria/Dialog';
 import { Pagination } from '../data/Pagination';
 import { a11yViolations } from '../test/axe';
-import { I18nProvider } from './I18nProvider';
+import { ariaLocale, I18nProvider } from './I18nProvider';
 
 // The reference example of the kit i18n and RTL contract (docs/i18n.md): Pagination takes its words from the product
 // catalog and mirrors inside an Arabic provider; a labels prop still wins.
@@ -48,4 +50,36 @@ test('without a provider Pagination keeps its English defaults and sets no direc
   const nav = screen.getByRole('navigation', { name: 'Pagination' });
   expect(screen.getByRole('button', { name: 'Next page' })).toBeInTheDocument();
   expect(nav.closest('[dir]')).toBeNull();
+});
+
+test('an overlay portals into the provider, so it inherits dir and lang instead of landing on document.body', async () => {
+  render(
+    <I18nProvider locale="ar" messages={arabic}>
+      <Dialog title="تفاصيل" defaultOpen trigger={<button type="button">فتح</button>}>
+        <p>المحتوى</p>
+      </Dialog>
+    </I18nProvider>,
+  );
+  const dialog = await screen.findByRole('dialog', { name: 'تفاصيل' });
+  expect(dialog.closest('[dir]')).toHaveAttribute('dir', 'rtl');
+  expect(dialog.closest('[lang]')).toHaveAttribute('lang', 'ar');
+});
+
+test('a forced direction reaches React Aria through a script subtag; a matching locale passes through', () => {
+  expect(ariaLocale('en-US', 'ltr')).toBe('en-US');
+  expect(ariaLocale('ar', 'rtl')).toBe('ar');
+  expect(ariaLocale('en-US', 'rtl')).toBe('en-Arab-US');
+  expect(ariaLocale('ar-EG', 'ltr')).toBe('ar-Latn-EG');
+  expect(ariaLocale('not a locale', 'rtl')).toBe('ar');
+  expect(ariaLocale('not a locale', 'ltr')).toBe('en');
+  function Probe() {
+    const { direction, locale } = useLocale();
+    return <output>{`${direction} ${locale}`}</output>;
+  }
+  render(
+    <I18nProvider locale="en" direction="rtl">
+      <Probe />
+    </I18nProvider>,
+  );
+  expect(screen.getByText('rtl en-Arab')).toBeInTheDocument();
 });

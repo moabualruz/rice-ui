@@ -1,0 +1,78 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "ProgressIndicator",
+  "symbols": [
+    "ProgressIndicator"
+  ],
+  "summary": "Truthful task progress: a ring with the known completed fraction, or indeterminate (busy, no invented fraction) for work of unknown length; not Meter, which is a level against thresholds.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use ProgressIndicator from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:ProgressIndicator"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "progressbar (indeterminate work adds a status region that announces the name once)",
+    "name": "Required: label.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/status/ProgressIndicator.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/status/ProgressIndicator.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/status/ProgressIndicator.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "Not interactive, so it has no disabled state."
+    },
+    "loading": "Indeterminate",
+    "empty": "Started",
+    "error": {
+      "na": "A failed task is reported by InlineStatus or Notice, not by the progress ring."
+    },
+    "longText": "LongText",
+    "dense": "Small"
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/ProgressIndicator.contract.ts",
+    "props": "ProgressIndicatorProps",
+    "implementation": "packages/web/src/status/ProgressIndicator.tsx"
+  }
+}

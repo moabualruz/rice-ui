@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -8,10 +8,15 @@ import { fileURLToPath } from 'node:url';
 
 import {
   buildManifest,
+  COMPONENTS_DIR,
   CONTRACT_BASELINE_PATH,
   checkManifest,
+  collapseEntries,
+  expandComponent,
   exportedNames,
   exportedValues,
+  LEGACY_DIR,
+  layoutProblems,
   loadEntries,
   OUTPUT_PATH,
   render,
@@ -152,6 +157,41 @@ test('schema violations fail: unknown property, fallback without a reason, bad p
     badVersion.some((p) => p.includes('schema:') && p.includes('pattern')),
     badVersion.join('\n'),
   );
+});
+
+test('an origin record is written or adapted; an adapted one needs the repository, the full revision, the paths and the stated license', () => {
+  const adapted = {
+    kind: 'adapted',
+    contributor: 'rice-ai-gateway S00-07',
+    repository: 'https://github.com/example/source',
+    revision: '04dfcbb7128982d78b63a2ecb15f6d20c7305f44',
+    paths: ['web/src/components/ui/kbd.tsx'],
+    license: 'AGPL-3.0-or-later',
+    adapted: ['visual design'],
+    note: 'The look follows the source; the code is written for the kit stack.',
+  };
+  assert.deepEqual(
+    check((e) => (named(e, 'Kbd').origin = adapted)),
+    [],
+  );
+  assert.deepEqual(
+    check((e) => (named(e, 'Kbd').origin = { kind: 'written', contributor: 'rice-ai-gateway S00-07', note: 'Written here for the kit stack.' })),
+    [],
+  );
+  for (const [field, value] of [
+    ['revision', '04dfcbb'],
+    ['paths', []],
+    ['adapted', ['styling']],
+    ['license', undefined],
+  ]) {
+    const origin = { ...adapted, [field]: value };
+    if (value === undefined) delete origin[field];
+    const problems = check((e) => (named(e, 'Kbd').origin = origin));
+    assert.ok(
+      problems.some((p) => p.includes('schema:') && p.includes('/origin')),
+      `${field}: ${problems.join('\n')}`,
+    );
+  }
 });
 
 test('platform claims must agree with the package, and counterparts must resolve', () => {
@@ -376,6 +416,56 @@ test('rendererProblems refuses a renderer that widens, renames or omits the cont
     assert.match(rendererProblems(file, 'X', 'XProps').join('\n'), /does not export a function component X/);
     writeFileSync(file, "export type { A } from './a';\nexport type B = 1;\nexport interface C {}\nexport const d = 1;\n");
     assert.deepEqual(exportedNames(file), ['A', 'B', 'C', 'd']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// One package-neutral file per component (docs/STANDARD.md), expanded into one entry per package.
+test('a package-neutral component expands into per-package entries and collapses back to the same file', () => {
+  const pagination = real.filter((e) => e.entry.name === 'Pagination');
+  assert.equal(pagination.length, 2);
+  assert.ok(pagination.every((e) => e.file === `${COMPONENTS_DIR}/Pagination.json`));
+  const file = JSON.parse(readFileSync(join(root, COMPONENTS_DIR, 'Pagination.json'), 'utf8'));
+  const { $schema, ...component } = file;
+  assert.ok($schema);
+  assert.deepEqual(collapseEntries(pagination.map((e) => e.entry)), component);
+  const expanded = expandComponent('x.json', component).map((e) => e.entry);
+  assert.deepEqual(
+    expanded.map((e) => e.contract.implementation),
+    ['packages/native/src/data/Pagination.tsx', 'packages/web/src/data/Pagination.tsx'],
+  );
+  assert.deepEqual(expandComponent('y.json', { name: 'Plain', implementations: { '@moabualruz/rice-ui-web': { kind: 'utility' } } })[0].entry, {
+    name: 'Plain',
+    package: '@moabualruz/rice-ui-web',
+    kind: 'utility',
+  });
+});
+
+test('a component split across the two layouts, or a neutral file named after another component, fails', () => {
+  const split = clone(real);
+  const native = split.find((e) => e.entry.name === 'Pagination' && e.entry.package === '@moabualruz/rice-ui-native');
+  native.file = `${LEGACY_DIR}/native.Pagination.json`;
+  assert.match(layoutProblems(split).join('\n'), /Pagination has entries in both layouts/);
+  const misnamed = clone(real);
+  misnamed.find((e) => e.entry.name === 'Badge').file = `${COMPONENTS_DIR}/Chip.json`;
+  assert.match(layoutProblems(misnamed).join('\n'), /Chip.json: the file must be named Badge.json/);
+  assert.deepEqual(layoutProblems(real), []);
+});
+
+test('the component schema refuses a name, package or contract inside an implementation', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'manifest-neutral-'));
+  try {
+    for (const rel of ['manifest/components', 'packages/web/manifest']) mkdirSync(join(dir, rel), { recursive: true });
+    cpSync(join(root, 'manifest/component.schema.json'), join(dir, 'manifest/component.schema.json'));
+    cpSync(join(root, 'packages/web/manifest/components.schema.json'), join(dir, 'packages/web/manifest/components.schema.json'));
+    cpSync(join(root, CONTRACT_BASELINE_PATH), join(dir, CONTRACT_BASELINE_PATH));
+    writeFileSync(join(dir, 'manifest/components/Bad.json'), JSON.stringify({ name: 'Bad', implementations: { '@moabualruz/rice-ui-web': { name: 'Bad', kind: 'utility' } } }));
+    const problems = checkManifest(dir, { exports: { '@moabualruz/rice-ui-web': [], '@moabualruz/rice-ui-native': [] }, committed: '' });
+    assert.ok(
+      problems.some((p) => p.startsWith('manifest/components/Bad.json: schema')),
+      problems.join('\n'),
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
