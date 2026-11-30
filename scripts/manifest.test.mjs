@@ -459,6 +459,8 @@ test('an editors subpath entry is checked as its side, against its own index and
     unexported.some((p) => p.includes('manifest names EditorProbe, which the package index does not export')),
     unexported.join('\n'),
   );
+});
+
 // One package-neutral file per component (docs/STANDARD.md), expanded into one entry per package.
 test('a package-neutral component expands into per-package entries and collapses back to the same file', () => {
   const pagination = real.filter((e) => e.entry.name === 'Pagination');
