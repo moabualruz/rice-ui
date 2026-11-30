@@ -1,0 +1,84 @@
+{
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "name": "Banner",
+  "symbols": [
+    "Banner",
+    "defaultBannerLabels"
+  ],
+  "summary": "Structured recovery message drawn through Notice: a form error summary that moves to each field, a revision conflict resolved field by field, or unsent changes kept on this device (restore, review, discard). A plain message is a Notice.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "fallback",
+      "reason": "Use Banner from @moabualruz/rice-ui-native.",
+      "counterpart": "@moabualruz/rice-ui-native:Banner"
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "accessibility": {
+    "role": "alert (errors), group with a status (conflict), region (recovery)",
+    "name": "Conflict: labels.conflictGroup; recovery: labels.draftUnsent with the subject.",
+    "keyboard": [
+      "Tab to each action",
+      "Enter or Space on an action"
+    ],
+    "evidence": [
+      "packages/web/src/status/Banner.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts",
+      "packages/web/e2e/forced-colors.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/status/Banner.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/status/Banner.test.tsx"
+  ],
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "The actions are always available; a banner leaves when its problem is gone."
+    },
+    "loading": {
+      "na": "A banner reports a known state."
+    },
+    "empty": {
+      "na": "No errors or no conflicting fields render nothing."
+    },
+    "error": "Conflict",
+    "longText": "LongText",
+    "dense": "ManyErrors"
+  },
+  "contract": {
+    "file": "packages/core/src/contracts/Banner.contract.ts",
+    "props": "BannerProps",
+    "implementation": "packages/web/src/status/Banner.tsx"
+  }
+}

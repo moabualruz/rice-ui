@@ -1,0 +1,140 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "IconButton",
+  "contract": {
+    "file": "packages/core/src/contracts/IconButton.contract.ts",
+    "props": "IconButtonProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "IconButton"
+      ],
+      "summary": "An icon-only Pressable on the shared IconButton contract: a required label, the toggle and expanded states, sized by the density tokens.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is IconButton from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:IconButton"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is IconButton from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:IconButton"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "button, or togglebutton with isPressed",
+        "name": "Required by type: label.",
+        "keyboard": [
+          "Touch: tap"
+        ],
+        "evidence": [
+          "packages/native/src/kit-followups.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/kit-followups.test.tsx"
+      ],
+      "implementation": "packages/native/src/IconButton.tsx"
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "symbols": [
+        "IconButton"
+      ],
+      "summary": "An icon-only button on the shared IconButton contract: a required label (aria-label and title), a typed icon, toggle and expanded states, sized by the density tokens.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use IconButton from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:IconButton"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "button",
+        "name": "Required by type: label.",
+        "keyboard": [
+          "Enter or Space activates",
+          "Tab moves focus"
+        ],
+        "evidence": [
+          "packages/web/src/ui/IconButton.test.tsx",
+          "packages/web/src/ui/kit.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/ui/IconButton.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/ui/IconButton.test.tsx",
+        "packages/web/src/ui/kit.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "IconButton has no pending state; use ActionButton for a pending action."
+        },
+        "empty": {
+          "na": "An icon button always has an icon and a label."
+        },
+        "error": {
+          "na": "An icon button has no error state."
+        },
+        "longText": "LongLabel",
+        "dense": "Toggle"
+      },
+      "implementation": "packages/web/src/ui/IconButton.tsx"
+    }
+  }
+}

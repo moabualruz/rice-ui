@@ -1,0 +1,60 @@
+{
+  "name": "TaskCard",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "TaskCard",
+    "defaultTaskCardLabels"
+  ],
+  "summary": "A unit of work with its status in words, owner, due date and actions disabled with their reason when blocked.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:TaskCard"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is TaskCard from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:TaskCard"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "2.0.6",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "article named by its heading (web); a labelled view with a heading (native)",
+    "name": "Required: title.",
+    "keyboard": [
+      "Touch: tap"
+    ],
+    "evidence": [
+      "packages/native/src/status/kit-status.test.tsx",
+      "apps/native-playground/.maestro/catalog.yaml"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/status/kit-status.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/TaskCard.contract.ts",
+    "props": "TaskCardProps",
+    "implementation": "packages/native/src/status/TaskCard.tsx"
+  }
+}

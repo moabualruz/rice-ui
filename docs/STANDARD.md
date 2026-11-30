@@ -50,7 +50,8 @@ platform as before.
 - the baseline grows, lists a converted or unpaired name, repeats a name or is unsorted.
 
 The baseline lists the components that are offered by both packages and are not converted yet. Converting one means:
-move the props type into a contract file, make both renderers take it, add `contract` to both manifest entries and
+move the props type into a contract file, make both renderers take it, add `contract` to the component file in
+`manifest/components/` (each implementation names its renderer file) and
 remove the name from the baseline in the same change.
 
 ## Renames of 2026-11-28

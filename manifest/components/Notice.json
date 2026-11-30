@@ -1,0 +1,132 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "Notice",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "Notice"
+      ],
+      "summary": "An inline message next to its subject: alert for danger, status for other tones, or plain content; the tone is a glyph, never a color alone.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Notice from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Notice"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is Notice from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:Notice"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "alert or status (none with live=false)",
+        "name": "Required: title.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/overlays/overlays.test.tsx",
+          "apps/native-playground/.maestro/overlays.yaml",
+          "docs/overlays.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/overlays/overlays.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "Notice"
+      ],
+      "summary": "An inline message next to its subject: alert for danger, status for other tones, or plain content; the tone is a glyph, never a color alone.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use Notice from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:Notice"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "alert or status (none with live=false)",
+        "name": "Required: title.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/overlays/Notice.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "packages/web/e2e/forced-colors.spec.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/overlays/Notice.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/overlays/Notice.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "A notice reports a known state; loading is the Skeleton component."
+        },
+        "empty": {
+          "na": "A notice always has a title."
+        },
+        "error": "ErrorState",
+        "longText": "LongText",
+        "dense": {
+          "na": "The component has one fixed size and no repeated form."
+        }
+      }
+    }
+  }
+}
