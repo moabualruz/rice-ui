@@ -1,0 +1,92 @@
+{
+  "name": "DatePicker",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "DatePicker",
+    "defaultDatePickerLabels"
+  ],
+  "summary": "A labelled date field of spin button segments with a calendar dialog; granularity minute adds the time; bounds, required and invalid states.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet; a native screen uses the platform date picker until a native DatePicker is added."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "group",
+    "name": "Required: label names the group of date segments; the calendar button and dialog are named from labels (Open calendar, Calendar, Previous month, Next month).",
+    "keyboard": [
+      "Arrow up and down step the focused segment; digits type it; Backspace clears it",
+      "Arrow left and right move between segments (mirrored in right-to-left)",
+      "In the calendar, arrow keys move by day and week, Page Up and Page Down by month, Enter chooses",
+      "Escape closes the calendar and returns focus to its button"
+    ],
+    "evidence": [
+      "packages/web/src/forms/DatePicker.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/forms/DatePicker.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/forms/DatePicker.test.tsx"
+  ],
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/date-picker.tsx",
+      "web/src/components/datetime-picker.tsx",
+      "web/src/components/ui/calendar.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design",
+      "interaction"
+    ],
+    "note": "A field that opens a month calendar, with an optional time, follows the copied console; behavior is React Aria DatePicker and Calendar and the code is written for the kit."
+  },
+  "storyConventions": {
+    "default": "Default",
+    "disabled": "Disabled",
+    "loading": {
+      "na": "A date field has no loading state; a form that loads its values shows Skeleton."
+    },
+    "empty": "Empty",
+    "error": "Invalid",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

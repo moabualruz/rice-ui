@@ -1,0 +1,113 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "VirtualList",
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "VirtualList",
+        "PagedList"
+      ],
+      "summary": "FlashList adapter for cursor-paged data, with bounded row rendering, stable identifiers and guarded accessible load-more, retry and end states. PagedList is its deprecated alias.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:VirtualList"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:VirtualList"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@shopify/flash-list",
+          "version": "2.0.2",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "list",
+        "name": "Required: accessibilityLabel; row content supplies its own spoken label.",
+        "keyboard": [
+          "Touch: scroll the list or activate the Load more and Retry buttons."
+        ],
+        "evidence": [
+          "packages/native/src/VirtualList.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/VirtualList.test.tsx"
+      ]
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "symbols": [
+        "VirtualList"
+      ],
+      "summary": "Windowed semantic list with measured rows, stable caller keys and adjustable overscan for large collections.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use VirtualList from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:VirtualList"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "Uses the same browser windowing implementation in the Tauri webview."
+        }
+      },
+      "base": [
+        {
+          "name": "@tanstack/react-virtual",
+          "version": "3.14.15",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "list and listitem",
+        "name": "Required: accessibilityLabel.",
+        "keyboard": [
+          "Tab and Shift+Tab move through focusable content in mounted rows."
+        ],
+        "evidence": [
+          "packages/web/src/data/VirtualList.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/data/VirtualList.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/data/VirtualList.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": "Loading",
+        "empty": "Empty",
+        "error": "ErrorState",
+        "longText": "LongText",
+        "dense": "Dense"
+      }
+    }
+  }
+}

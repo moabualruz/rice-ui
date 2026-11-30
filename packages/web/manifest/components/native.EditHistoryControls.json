@@ -1,0 +1,60 @@
+{
+  "name": "EditHistoryControls",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "component",
+  "symbols": [
+    "EditHistoryControls",
+    "defaultEditHistoryControlsLabels"
+  ],
+  "summary": "Undo and Redo buttons over useEditHistory, named by the step and disabled when there is none.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:EditHistoryControls"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is EditHistoryControls from @moabualruz/rice-ui-web.",
+      "counterpart": "@moabualruz/rice-ui-web:EditHistoryControls"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-core",
+      "version": "2.0.6",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "toolbar of two buttons",
+    "name": "The toolbar name is replaceable through labels.name.",
+    "keyboard": [
+      "Touch: tap"
+    ],
+    "evidence": [
+      "packages/native/src/status/kit-status.test.tsx",
+      "apps/native-playground/.maestro/catalog.yaml"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/status/kit-status.test.tsx"
+  ],
+  "contract": {
+    "file": "packages/core/src/contracts/EditHistoryControls.contract.ts",
+    "props": "EditHistoryControlsProps",
+    "implementation": "packages/native/src/status/EditHistoryControls.tsx"
+  }
+}

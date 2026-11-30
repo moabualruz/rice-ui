@@ -27,3 +27,4 @@ export const LongText: Story = {
 };
 export const Dense: Story = { args: { items: Array.from({ length: 60 }, (_, i) => ({ id: `o${i}`, label: `Option ${i + 1}` })) } };
 export const Empty: Story = { args: { items: [] } };
+export const Multiple: Story = { args: { label: 'Report formats', selectionMode: 'multiple', defaultValue: ['json', 'html'] } };

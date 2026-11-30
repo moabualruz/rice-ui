@@ -1,0 +1,43 @@
+{
+  "name": "vibrationHaptics",
+  "package": "@moabualruz/rice-ui-native",
+  "kind": "utility",
+  "symbols": [
+    "vibrationHaptics"
+  ],
+  "summary": "A FeedbackAdapter haptic on React Native Vibration (no extra native module): a distinct pattern for selection, success, warning and error. Pass it to FeedbackProvider from @moabualruz/rice-ui-core; a product with expo-haptics passes its own.",
+  "platforms": {
+    "web": {
+      "status": "unavailable",
+      "reason": "Web and Tauri have no reliable haptics; FeedbackProvider without a haptic adapter keeps only the toast."
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "unavailable",
+      "reason": "Web and Tauri have no reliable haptics; FeedbackProvider without a haptic adapter keeps only the toast."
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": null,
+    "name": "Not rendered.",
+    "keyboard": [],
+    "evidence": [
+      "packages/native/src/status/kit-status.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/native/src/status/kit-status.test.tsx"
+  ]
+}

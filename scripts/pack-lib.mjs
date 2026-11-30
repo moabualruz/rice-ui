@@ -11,7 +11,7 @@ export function redactRegistry(text, registry) {
 }
 
 // consumerInstallArgs: the npm flags of a consumer fixture install. The host-replacement mode is a flag, not only the fixture .npmrc, because
-// `npm run` hands the root .npmrc value (always) to its children as npm_config_replace_registry_host, and the environment outranks a project file.
+// `npm run` hands the root .npmrc value to its children as npm_config_replace_registry_host, and the environment outranks a project file.
 export function consumerInstallArgs(registry) {
   return [`--replace-registry-host=${consumerRegistryMode(Boolean(registry))}`, ...(registry ? [`--registry=${registry}`, `--@moabualruz:registry=${registry}`] : [])];
 }
