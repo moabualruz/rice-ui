@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } from 'react-aria-components';
 
 import { ActionButton } from './ActionButton';
+import { pressableTrigger } from './TriggerButton';
 
 // Dialog is the accessible modal: React Aria Components supplies role="dialog" (or alertdialog), the
 // accessible name from the Heading, a focus trap, Escape and outside-press dismissal, scroll lock, and
@@ -35,7 +36,7 @@ const s = stylex.create({
 });
 
 export type DialogProps = {
-  /** The element that opens the dialog; it must be a React Aria pressable such as ActionButton. Omit it for a dialog opened only through isOpen. */
+  /** The element that opens the dialog; a kit Button (rendered as a React Aria trigger), a host element or a React Aria pressable. Omit it for a dialog opened only through isOpen. */
   trigger?: ReactNode;
   title: string;
   children: ReactNode;
@@ -83,7 +84,7 @@ export function Dialog({ trigger, title, children, actions, role = 'dialog', isO
   if (trigger === undefined) return overlay;
   return (
     <DialogTrigger isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-      {trigger}
+      {pressableTrigger(trigger)}
       {overlay}
     </DialogTrigger>
   );

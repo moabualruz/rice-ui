@@ -72,8 +72,8 @@ test('an exported symbol with no entry fails, and so does an entry naming a symb
 });
 
 test('a license outside the allow-list fails; MPL-2.0 passes only for a dev-scope library', () => {
-  const gpl = check((entries) => (named(entries, 'ActionButton').base[0].license = 'GPL-3.0-only'), {
-    lookup: (name) => ({ version: named(clone(real), 'ActionButton').base.find((b) => b.name === name)?.version, license: 'GPL-3.0-only' }),
+  const gpl = check((entries) => (named(entries, 'Dialog').base[0].license = 'GPL-3.0-only'), {
+    lookup: (name) => ({ version: named(clone(real), 'Dialog').base.find((b) => b.name === name)?.version, license: 'GPL-3.0-only' }),
   });
   assert.ok(
     gpl.some((p) => p.includes('outside the allow-list')),
@@ -84,7 +84,7 @@ test('a license outside the allow-list fails; MPL-2.0 passes only for a dev-scop
     const lib = real.flatMap((e) => e.entry.base).find((b) => b.name === name);
     return { version: lib.version, license };
   };
-  const mplRuntime = check((entries) => (named(entries, 'ActionButton').base[0].license = 'MPL-2.0'), { lookup: lookup('MPL-2.0') });
+  const mplRuntime = check((entries) => (named(entries, 'Dialog').base[0].license = 'MPL-2.0'), { lookup: lookup('MPL-2.0') });
   assert.ok(
     mplRuntime.some((p) => p.includes('react-aria-components') && p.includes('outside the allow-list')),
     mplRuntime.join('\n'),
@@ -119,7 +119,7 @@ test('a declared version or license that differs from the installed package fail
 
 test('missing story, test and evidence paths fail, and a component needs a test', () => {
   const gone = check((e) => {
-    const a = named(e, 'ActionButton');
+    const a = named(e, 'Dialog');
     a.stories.push('packages/web/src/aria/Nope.stories.tsx');
     a.tests.push('packages/web/src/aria/Nope.test.tsx');
     a.accessibility.evidence.push('docs/nothing-here.md');
@@ -200,7 +200,7 @@ test('platform claims must agree with the package, and counterparts must resolve
     both.some((p) => p.includes('native cannot be available for an entry of @moabualruz/rice-ui-web')),
     both.join('\n'),
   );
-  const noWeb = check((e) => (named(e, 'ActionButton').platforms.tauri = { status: 'unavailable', reason: 'a made up reason' }));
+  const noWeb = check((e) => (named(e, 'Dialog').platforms.tauri = { status: 'unavailable', reason: 'a made up reason' }));
   assert.ok(
     noWeb.some((p) => p.includes('tauri must be available')),
     noWeb.join('\n'),
@@ -210,7 +210,7 @@ test('platform claims must agree with the package, and counterparts must resolve
     nativeWeb.some((p) => p.includes('web cannot be available')),
     nativeWeb.join('\n'),
   );
-  const dangling = check((e) => (named(e, 'ActionButton').platforms.native.counterpart = '@moabualruz/rice-ui-native:Nothing'));
+  const dangling = check((e) => (named(e, 'Dialog').platforms.native.counterpart = '@moabualruz/rice-ui-native:Nothing'));
   assert.ok(
     dangling.some((p) => p.includes('counterpart @moabualruz/rice-ui-native:Nothing is not in the manifest')),
     dangling.join('\n'),

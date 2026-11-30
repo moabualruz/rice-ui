@@ -3,6 +3,7 @@
 
 export type { BannerConflictItem, BannerConflictResolution, BannerError, BannerLabels, BannerProps } from './contracts/Banner.contract.js';
 export { BANNER_ERROR_LIMIT, bannerTone, defaultBannerLabels } from './contracts/Banner.contract.js';
+export type { ButtonAccessibilityState, ButtonProps, ButtonVariant } from './contracts/Button.contract.js';
 export type { DateFieldLabels, DateFieldProps } from './contracts/DateField.contract.js';
 export { defaultDateFieldLabels } from './contracts/DateField.contract.js';
 export type { DateTimeFieldLabels, DateTimeFieldProps } from './contracts/DateTimeField.contract.js';
