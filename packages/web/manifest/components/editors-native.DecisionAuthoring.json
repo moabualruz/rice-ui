@@ -1,0 +1,68 @@
+{
+  "name": "DecisionAuthoring",
+  "package": "@moabualruz/rice-ui-editors/native",
+  "kind": "component",
+  "symbols": [
+    "DecisionAuthoring"
+  ],
+  "summary": "Full decision table authoring on iOS and Android phones and tablets over a DecisionEditor; phones show one section at a time behind a section picker.",
+  "platforms": {
+    "web": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web.",
+      "counterpart": "@moabualruz/rice-ui-editors/web:DecisionAuthoring"
+    },
+    "native": {
+      "status": "available"
+    },
+    "tauri": {
+      "status": "fallback",
+      "reason": "The web and Tauri equivalent is DecisionAuthoring from @moabualruz/rice-ui-editors/web.",
+      "counterpart": "@moabualruz/rice-ui-editors/web:DecisionAuthoring"
+    }
+  },
+  "base": [
+    {
+      "name": "react-native",
+      "version": "0.86.3",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-ui-native",
+      "version": "2.0.6",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    },
+    {
+      "name": "@moabualruz/rice-flow-model",
+      "version": "0.2.0",
+      "license": "Apache-2.0",
+      "scope": "runtime"
+    }
+  ],
+  "accessibility": {
+    "role": "headings, buttons, form fields and a rule table",
+    "name": "Every word is replaceable through labels or the I18nProvider catalog (decisionAuthoring keys).",
+    "keyboard": [
+      "Touch: tap",
+      "Android Back closes the keyboard, then returns to the order section, then clears a rule selection"
+    ],
+    "evidence": [
+      "packages/editors/src/native/DecisionAuthoring.test.tsx",
+      "packages/editors/src/native/DecisionFields.test.tsx"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [],
+  "tests": [
+    "packages/editors/src/native/DecisionAuthoring.test.tsx",
+    "packages/editors/src/native/DecisionFields.test.tsx",
+    "packages/editors/test/decision-authoring.test.ts"
+  ],
+  "contract": {
+    "file": "packages/editors/src/contracts/DecisionAuthoring.contract.ts",
+    "props": "DecisionAuthoringProps",
+    "implementation": "packages/editors/src/native/DecisionAuthoring.tsx"
+  }
+}

@@ -13,6 +13,7 @@ import { defaultPaginationLabels } from './contracts/Pagination.contract.js';
 import { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
 import { defaultWorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLabels.contract.js';
 import { defaultControlStatusLabels } from './controlStatus.js';
+import { defaultDecisionAuthoringLabels } from './decisionAuthoringLabels.js';
 import { formatMessage } from './messageFormat.js';
 
 // The kit-level i18n and RTL contract (docs/i18n.md). Components read their words through useMessages, keyed by typed
@@ -57,6 +58,7 @@ export const defaultMessages = {
   ...scoped('dateField', defaultDateFieldLabels),
   ...scoped('dateTimeField', defaultDateTimeFieldLabels),
   ...scoped('moneyField', defaultMoneyFieldLabels),
+  ...scoped('decisionAuthoring', defaultDecisionAuthoringLabels),
   ...scoped('controlStatus', defaultControlStatusLabels),
   ...scoped('banner', defaultBannerLabels),
   ...scoped('taskCard', defaultTaskCardLabels),
@@ -132,6 +134,8 @@ export function useLabels<S extends MessageScope>(scope: S, labels?: Partial<Sco
   }
   return resolved as ScopeLabels<S>;
 }
+
+export { type DecisionAuthoringLabels, defaultDecisionAuthoringLabels } from './decisionAuthoringLabels.js';
 
 /** useDirection returns the writing direction, "ltr" outside any provider. */
 export function useDirection(): Direction {
