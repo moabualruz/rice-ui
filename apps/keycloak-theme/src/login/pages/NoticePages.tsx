@@ -24,7 +24,7 @@ export function Info({ kcContext, i18n }: PageOf<'info.ftl'>) {
         ? link(text(i18n, 'proceedWithAction'), actionUri, 'primary')
         : link(text(i18n, 'backToApplication'), client.baseUrl, 'primary');
   return (
-    <Frame kcContext={kcContext} i18n={i18n} title={messageHeader ? text(i18n, messageHeader) : keycloakText(message.summary)} showMessage={false}>
+    <Frame kcContext={kcContext} i18n={i18n} title={(messageHeader ? text(i18n, messageHeader) : keycloakText(message.summary)) || text(i18n, 'loginTitle', realmName(kcContext))} showMessage={false}>
       <AuthNotice
         tone={message.type}
         paragraphs={[keycloakText(message.summary)]}

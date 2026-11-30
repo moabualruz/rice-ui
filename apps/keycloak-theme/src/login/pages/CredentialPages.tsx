@@ -68,6 +68,7 @@ export function LoginConfigTotp({ kcContext, i18n }: PageOf<'login-config-totp.f
   return (
     <Frame kcContext={kcContext} i18n={i18n} title={text(i18n, 'loginTotpTitle')} hideMessageForFields={['totp', 'userLabel']}>
       <OtpSetup
+        testID="otp"
         formAction={url.loginAction}
         hiddenFields={{ totpSecret: totp.totpSecret, ...(mode ? { mode } : {}) }}
         mode={manual ? 'manual' : 'scan'}

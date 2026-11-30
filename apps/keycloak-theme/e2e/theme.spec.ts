@@ -145,7 +145,7 @@ test.describe('required actions', () => {
     await expect(page.getByRole('img', { name: /QR code/ })).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('link', { name: /scan/i }).click();
-    const secret = (await page.getByTestId('otp-secret').innerText()).trim();
+    const secret = (await page.getByTestId('otp-key').innerText()).trim();
     await page.getByRole('textbox', { name: /One-time code/ }).fill(totp(secret));
     await page.getByRole('textbox', { name: /Device Name/ }).fill('Proof phone');
     await page.getByRole('button', { name: 'Submit' }).click();

@@ -32,7 +32,7 @@ function PasskeyForm({ action, credentials, i18n }: { action: string; credential
       ) : null}
       {/* The script listens on this element by id; the click of the kit button inside bubbles to it. */}
       <span id={PASSKEY_BUTTON}>
-        <Button variant="secondary">{text(i18n, 'passkey-doAuthenticate')}</Button>
+        <Button>{text(i18n, "passkey-doAuthenticate")}</Button>
       </span>
     </>
   );
