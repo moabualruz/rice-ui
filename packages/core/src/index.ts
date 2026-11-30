@@ -27,6 +27,8 @@ export type { DeviceDisposition, DeviceFailure, Feedback, FeedbackAdapter, Feedb
 export { classifyDeviceFailure, createFeedback, deviceTone, FeedbackProvider, hapticForTone, isDeviceFailure, useFeedback } from './feedback.js';
 export type { CursorPage, PagedQueryData, PagedQueryOptions, PageRequest } from './pagedQuery.js';
 export { boundedPageSize, clearPagedQueries, invalidatePagedQueries, usePagedQuery } from './pagedQuery.js';
+export type { PasswordConfirmation, PasswordLengthState, PasswordPolicy, PasswordRuleId, PasswordScore, PasswordStrength } from './password.js';
+export { countCharacters, passwordConfirmation, passwordStrength } from './password.js';
 export type { ExpoSecureStore, TauriInvoke } from './platformStores.js';
 export { createExpoTokenStore, createTauriTokenStore } from './platformStores.js';
 export type { ApiProblem } from './problem.js';
@@ -80,5 +82,7 @@ export type { Activity, LiveMode, LiveOptions, LiveResult } from './useLive.js';
 export { alwaysActive, useLive, visibilityActivity } from './useLive.js';
 export type { LoadError, LoadOptions } from './useLoad.js';
 export { isRetryableLoadError, toLoadError, useLoad, useSessionSnapshot } from './useLoad.js';
+export type { ClipboardWriter, CopyResult, JsonCheck, TagOptions, TagRejection, TagResult } from './widgets.js';
+export { addTags, checkJson, copyText, formatJson, initials, SAFE_URL_PROTOCOLS, safeUrl } from './widgets.js';
 export type { WizardAction, WizardDraft, WizardState, WizardStatus, WizardStep } from './wizard.js';
 export { canAdvance, createWizardState, isDirty, parseDraft, shouldConfirmLeave, toDraft, valuesDiffer, wizardReducer, wizardStatuses } from './wizard.js';

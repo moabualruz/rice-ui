@@ -1,0 +1,80 @@
+{
+  "name": "Avatar",
+  "package": "@moabualruz/rice-ui-web",
+  "kind": "component",
+  "symbols": [
+    "Avatar"
+  ],
+  "summary": "A round picture of a person or team named by its name, falling back to initials with no picture or when it fails to load.",
+  "platforms": {
+    "web": {
+      "status": "available"
+    },
+    "native": {
+      "status": "unavailable",
+      "reason": "Not built for native yet; the initials logic is initials in @moabualruz/rice-ui-core for a native renderer, and a native screen shows the name as text until then."
+    },
+    "tauri": {
+      "status": "available",
+      "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+    }
+  },
+  "base": [
+    {
+      "name": "@stylexjs/stylex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "scope": "runtime"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.0",
+      "license": "MPL-2.0",
+      "scope": "dev"
+    }
+  ],
+  "accessibility": {
+    "role": "img",
+    "name": "Required: name is the image alt, or the aria-label of the initials form; an empty name renders a decorative, hidden avatar.",
+    "keyboard": [],
+    "evidence": [
+      "packages/web/src/ui/Avatar.test.tsx",
+      "packages/web/e2e/catalog-a11y.spec.ts"
+    ],
+    "screenReader": "none"
+  },
+  "stories": [
+    "packages/web/src/ui/Avatar.stories.tsx"
+  ],
+  "tests": [
+    "packages/web/src/ui/Avatar.test.tsx"
+  ],
+  "origin": {
+    "kind": "adapted",
+    "contributor": "rice-ai-gateway S00-07",
+    "repository": "https://github.com/QuantumNous/new-api",
+    "revision": "04dfcbb7128982d78b63a2ecb15f6d20c7305f44",
+    "paths": [
+      "web/src/components/ui/avatar.tsx"
+    ],
+    "license": "AGPL-3.0-or-later",
+    "adapted": [
+      "visual design",
+      "interaction"
+    ],
+    "note": "The round picture with an initials fallback and three sizes follows the copied console; the code is written for the kit, and the initials come from core."
+  },
+  "storyConventions": {
+    "default": "Default",
+    "disabled": {
+      "na": "An avatar is not interactive, so it has no disabled state."
+    },
+    "loading": {
+      "na": "A picture that has not loaded shows the browser placeholder; a failed one falls back to initials (BrokenPicture)."
+    },
+    "empty": "Empty",
+    "error": "BrokenPicture",
+    "longText": "LongText",
+    "dense": "Dense"
+  }
+}

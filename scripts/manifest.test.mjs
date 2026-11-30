@@ -154,6 +154,41 @@ test('schema violations fail: unknown property, fallback without a reason, bad p
   );
 });
 
+test('an origin record is written or adapted; an adapted one needs the repository, the full revision, the paths and the stated license', () => {
+  const adapted = {
+    kind: 'adapted',
+    contributor: 'rice-ai-gateway S00-07',
+    repository: 'https://github.com/example/source',
+    revision: '04dfcbb7128982d78b63a2ecb15f6d20c7305f44',
+    paths: ['web/src/components/ui/kbd.tsx'],
+    license: 'AGPL-3.0-or-later',
+    adapted: ['visual design'],
+    note: 'The look follows the source; the code is written for the kit stack.',
+  };
+  assert.deepEqual(
+    check((e) => (named(e, 'Kbd').origin = adapted)),
+    [],
+  );
+  assert.deepEqual(
+    check((e) => (named(e, 'Kbd').origin = { kind: 'written', contributor: 'rice-ai-gateway S00-07', note: 'Written here for the kit stack.' })),
+    [],
+  );
+  for (const [field, value] of [
+    ['revision', '04dfcbb'],
+    ['paths', []],
+    ['adapted', ['styling']],
+    ['license', undefined],
+  ]) {
+    const origin = { ...adapted, [field]: value };
+    if (value === undefined) delete origin[field];
+    const problems = check((e) => (named(e, 'Kbd').origin = origin));
+    assert.ok(
+      problems.some((p) => p.includes('schema:') && p.includes('/origin')),
+      `${field}: ${problems.join('\n')}`,
+    );
+  }
+});
+
 test('platform claims must agree with the package, and counterparts must resolve', () => {
   const both = check((e) => (named(e, 'Badge').platforms.native = { status: 'available' }));
   assert.ok(
