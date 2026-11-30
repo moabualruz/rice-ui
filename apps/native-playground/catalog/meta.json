@@ -98,7 +98,15 @@
       "expect": ["Refreshed 0 times", "build"]
     },
     "loading": {
-      "labels": ["Loading"]
+      "labels": ["Loading rows"]
+    },
+    "cards": {
+      "expect": ["build", "1300"],
+      "labels": ["Select all", "Select lint"]
+    },
+    "arabicRtl": {
+      "expect": ["deploy"],
+      "labels": ["تحديد الكل"]
     },
     "failed": {
       "expect": ["The index did not answer.", "Code: index-offline", "Request id: req-7f3a"]

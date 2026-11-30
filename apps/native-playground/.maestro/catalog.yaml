@@ -776,11 +776,97 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Loading.*"
+    element: ".*Loading rows.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Loading.*"
+- assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-observatory-dark-DataTable-loading
+- scrollUntilVisible:
+    element: "case cards"
+    direction: UP
+    timeout: 20000
+- tapOn: "case cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: cards"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1300.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1300.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select all.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select all.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select lint.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select lint.*"
+- takeScreenshot: all-observatory-dark-DataTable-cards
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*deploy.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*deploy.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*تحديد الكل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*تحديد الكل.*"
+- takeScreenshot: all-observatory-dark-DataTable-arabicRtl
 - scrollUntilVisible:
     element: "case failed"
     direction: UP
@@ -4092,11 +4178,97 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Loading.*"
+    element: ".*Loading rows.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Loading.*"
+- assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-observatory-light-DataTable-loading
+- scrollUntilVisible:
+    element: "case cards"
+    direction: UP
+    timeout: 20000
+- tapOn: "case cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: cards"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1300.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1300.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select all.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select all.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select lint.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select lint.*"
+- takeScreenshot: all-observatory-light-DataTable-cards
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*deploy.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*deploy.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*تحديد الكل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*تحديد الكل.*"
+- takeScreenshot: all-observatory-light-DataTable-arabicRtl
 - scrollUntilVisible:
     element: "case failed"
     direction: UP
@@ -7408,11 +7580,97 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Loading.*"
+    element: ".*Loading rows.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Loading.*"
+- assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-atelier-light-DataTable-loading
+- scrollUntilVisible:
+    element: "case cards"
+    direction: UP
+    timeout: 20000
+- tapOn: "case cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: cards"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1300.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1300.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select all.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select all.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select lint.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select lint.*"
+- takeScreenshot: all-atelier-light-DataTable-cards
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*deploy.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*deploy.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*تحديد الكل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*تحديد الكل.*"
+- takeScreenshot: all-atelier-light-DataTable-arabicRtl
 - scrollUntilVisible:
     element: "case failed"
     direction: UP
@@ -10724,11 +10982,97 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Loading.*"
+    element: ".*Loading rows.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Loading.*"
+- assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-atelier-dark-DataTable-loading
+- scrollUntilVisible:
+    element: "case cards"
+    direction: UP
+    timeout: 20000
+- tapOn: "case cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: cards"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1300.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1300.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select all.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select all.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select lint.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select lint.*"
+- takeScreenshot: all-atelier-dark-DataTable-cards
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*deploy.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*deploy.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*تحديد الكل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*تحديد الكل.*"
+- takeScreenshot: all-atelier-dark-DataTable-arabicRtl
 - scrollUntilVisible:
     element: "case failed"
     direction: UP
@@ -14040,11 +14384,97 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Loading.*"
+    element: ".*Loading rows.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Loading.*"
+- assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-terminal-dark-DataTable-loading
+- scrollUntilVisible:
+    element: "case cards"
+    direction: UP
+    timeout: 20000
+- tapOn: "case cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: cards"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1300.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1300.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select all.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select all.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select lint.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select lint.*"
+- takeScreenshot: all-terminal-dark-DataTable-cards
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*deploy.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*deploy.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*تحديد الكل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*تحديد الكل.*"
+- takeScreenshot: all-terminal-dark-DataTable-arabicRtl
 - scrollUntilVisible:
     element: "case failed"
     direction: UP
@@ -17356,11 +17786,97 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*Loading.*"
+    element: ".*Loading rows.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*Loading.*"
+- assertVisible: ".*Loading rows.*"
 - takeScreenshot: all-terminal-light-DataTable-loading
+- scrollUntilVisible:
+    element: "case cards"
+    direction: UP
+    timeout: 20000
+- tapOn: "case cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: cards"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: cards"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*build.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*build.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*1300.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*1300.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select all.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select all.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Select lint.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Select lint.*"
+- takeScreenshot: all-terminal-light-DataTable-cards
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: DataTable"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*deploy.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*deploy.*"
+- scrollUntilVisible:
+    element: "Component: DataTable"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*تحديد الكل.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*تحديد الكل.*"
+- takeScreenshot: all-terminal-light-DataTable-arabicRtl
 - scrollUntilVisible:
     element: "case failed"
     direction: UP

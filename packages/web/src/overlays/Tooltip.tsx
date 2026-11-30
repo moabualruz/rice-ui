@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import type { ReactElement, ReactNode } from 'react';
 import { Tooltip as AriaTooltip, type Placement, TooltipTrigger } from 'react-aria-components';
-
+import { focusableTrigger } from '../aria/TriggerButton';
 import { o } from './styles';
 
 // Tooltip is a short hint that supplements a control; it never carries information found nowhere else. React Aria
@@ -9,7 +9,7 @@ import { o } from './styles';
 // and Escape dismisses it. The trigger must be focusable (a button, a link, a field).
 
 export type TooltipProps = {
-  /** The focusable element the hint describes; it must be a React Aria pressable or focusable such as ActionButton. */
+  /** The element the hint describes: a kit Button (rendered as a React Aria trigger), a host element or a React Aria focusable. */
   children: ReactElement;
   content: ReactNode;
   placement?: Placement;
@@ -22,7 +22,7 @@ export type TooltipProps = {
 export function Tooltip({ children, content, placement = 'top', delay = 400, isDisabled, defaultOpen }: TooltipProps) {
   return (
     <TooltipTrigger delay={delay} closeDelay={150} isDisabled={isDisabled} defaultOpen={defaultOpen}>
-      {children}
+      {focusableTrigger(children)}
       <AriaTooltip placement={placement} offset={6} className={stylex.props(o.tooltip).className ?? ''}>
         {content}
       </AriaTooltip>
