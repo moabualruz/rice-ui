@@ -1,7 +1,7 @@
 import stylex from '@stylexjs/unplugin';
 import react from '@vitejs/plugin-react';
 import { configDefaults, coverageConfigDefaults, defineConfig } from 'vitest/config';
-import { testTimeouts } from '../../scripts/test-timeouts.ts';
+import { testTimeouts, testWorkers } from '../../scripts/test-timeouts.ts';
 
 const stylexPlugin = stylex.vite({
   useCSSLayers: true,
@@ -56,9 +56,8 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, 'e2e/**', 'storybook-static/**'],
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
-    // Several CI slots share the host. Vitest otherwise uses every visible CPU
-    // for each job, starving timer-based interaction tests.
-    maxWorkers: process.env.CI ? 4 : undefined,
+    // Several CI slots share the host: worker threads, at most 2 on CI (scripts/test-timeouts.ts).
+    ...testWorkers(),
     // `npm run test:coverage` fails when any file under src drops below 85% statements. Vitest 4 makes
     // AST-aware V8 remapping the default. Exclude test helpers and generated types.
     coverage: {
