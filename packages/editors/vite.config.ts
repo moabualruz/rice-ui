@@ -1,7 +1,7 @@
 import stylex from '@stylexjs/unplugin';
 import react from '@vitejs/plugin-react';
 import { coverageConfigDefaults, defineConfig } from 'vitest/config';
-import { testTimeouts } from '../../scripts/test-timeouts.ts';
+import { testTimeouts, testWorkers } from '../../scripts/test-timeouts.ts';
 
 // The web renderers compile like packages/web (see its vite.config.ts for the source map and test-server notes): StyleX
 // first, React after. The library build writes dist/web/index.js and dist/web/assets/stylex.css; the headless root,
@@ -53,7 +53,7 @@ export default defineConfig({
     setupFiles: './test/setup.ts',
     // Tests run the renderers against the headless source, not the built root.
     alias: [{ find: /^@moabualruz\/rice-ui-editors$/, replacement: new URL('./src/index.ts', import.meta.url).pathname }],
-    maxWorkers: process.env.CI ? 4 : undefined,
+    ...testWorkers(),
     coverage: {
       provider: 'v8',
       include: ['src/**'],
