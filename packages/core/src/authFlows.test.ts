@@ -83,4 +83,6 @@ test('keycloakText renders realm HTML as plain text', () => {
   expect(keycloakText('A<br/>B &#x41; &#66; &bogus; &#0;')).toBe('A\nB A B &bogus; &#0;');
   expect(keycloakText('<div>x</div><div></div><div></div><div>y</div>')).toBe('x\n\ny');
   expect(keycloakText('Hidden‮reversed')).toBe('Hidden<U+202E>reversed');
+  expect(keycloakText('Git<b>Hub</b> <span class="x">SSO</span>&laquo;')).toBe('GitHub SSO\u00ab');
+  expect(keycloakText('<img src=x onerror=alert(1)>Logo')).toBe('Logo');
 });

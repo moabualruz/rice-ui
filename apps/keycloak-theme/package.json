@@ -9,7 +9,10 @@
     "dev": "vite",
     "build": "vite build",
     "build-keycloak-theme": "vite build && keycloakify build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "proof:keycloak": "node e2e/run.ts"
   },
   "dependencies": {
     "@moabualruz/rice-ui-core": "2.0.6",
@@ -20,10 +23,18 @@
     "react-dom": "19.2.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.64.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "16.3.3",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "6.1.2",
+    "@vitest/coverage-v8": "5.0.3",
+    "axe-core": "^4.14.0",
+    "jsdom": "^25.0.1",
     "typescript": "^5.9.3",
-    "vite": "8.3.5"
+    "vite": "8.3.5",
+    "vitest": "5.0.3"
   }
 }
