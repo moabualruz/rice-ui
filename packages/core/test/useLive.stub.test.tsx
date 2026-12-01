@@ -93,6 +93,7 @@ test('stale: true while the stream is down or after a failed refetch, false agai
   await until(() => result.current.state === 'open' && result.current.data !== null && stub.count('/api/v1/items') >= 2);
   expect(result.current.stale).toBe(false);
   const port = Number(new URL(stub.url).port);
+  const readsBeforeReopen = stub.count('/api/v1/items');
   await stub.stop();
   try {
     await until(() => result.current.stale);
@@ -100,7 +101,9 @@ test('stale: true while the stream is down or after a failed refetch, false agai
   } finally {
     await stub.start(port);
   }
-  await until(() => result.current.state === 'open' && !result.current.stale);
+  // Reopening refetches. Arm the failure only after that refetch reached the server: armed earlier, the refetch takes the
+  // 500 and the tick's queued refetch then succeeds at once, so the failure is on screen too briefly to observe.
+  await until(() => result.current.state === 'open' && !result.current.stale && stub.count('/api/v1/items') > readsBeforeReopen);
 
   stub.failNext('/api/v1/items', 500);
   stub.publish('tick', '1');
