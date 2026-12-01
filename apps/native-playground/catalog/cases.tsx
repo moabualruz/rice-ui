@@ -1,10 +1,13 @@
 import { FeedbackProvider, useEditHistory, useFeedback } from '@moabualruz/rice-ui-core';
+import { normalizeUserProfile } from '@moabualruz/rice-ui-core/auth/profile';
 import { pageWindow } from '@moabualruz/rice-ui-core/data';
 import { type FederationState, federationRows, readPanelRecord } from '@moabualruz/rice-ui-core/federation';
 import {
   type ApiError,
   AppShell,
   Attribution,
+  AuthLayout,
+  AuthNotice,
   Avatar,
   Badge,
   Banner,
@@ -38,12 +41,15 @@ import {
   I18nProvider,
   Icon,
   IconButton,
+  IdentityProviderList,
   Illustration,
   ImpactPreview,
   InlineStatus,
   IntegrationTile,
   LineChart,
   LoadMore,
+  LocaleSwitcher,
+  LoginForm,
   LogViewer,
   Menu,
   MetricTile,
@@ -77,6 +83,7 @@ import {
   Timeline,
   ToastRegion,
   Tooltip,
+  UserProfileForm,
   useKeyboardInsetScroll,
   useNavigationOptions,
   useTextScale,
@@ -97,6 +104,25 @@ const ARABIC_PAGINATION = { 'pagination.name': 'التنقل بين الصفحا
 const ARABIC_PAGE_STATUS = { 'pageStatus.name': 'الحالة' };
 // convention-ok: catalog fixture copy, the product side of the i18n contract
 const ARABIC_DATA_TABLE = { 'dataTable.selectAll': 'تحديد الكل', 'dataTable.selectRow': 'تحديد {label}' };
+
+// The authentication fixtures: two providers, three languages and a small user profile.
+const AUTH_PROVIDERS = [
+  { alias: 'github', displayName: 'GitHub' },
+  { alias: 'corp', displayName: 'Corporate SSO' },
+];
+// convention-ok: catalog fixture copy, each language named in its own language
+const AUTH_LOCALES = [
+  { tag: 'en', label: 'English' },
+  { tag: 'de', label: 'Deutsch' },
+  { tag: 'ar', label: 'العربية' },
+];
+const AUTH_PROFILE = normalizeUserProfile(
+  [
+    { name: 'email', displayName: 'Email', required: true, validators: { email: {} }, value: 'ada@example.invalid' },
+    { name: 'firstName', displayName: 'First name', required: true, group: 'personal' },
+  ],
+  { groups: [{ name: 'personal', displayHeader: 'Personal details' }] },
+);
 
 // A sample product drawing for the Illustration slot, in a theme-neutral gray.
 const HOUSE = {
@@ -1134,6 +1160,33 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
           <Text key={row}>{row}</Text>
         ))}
       </ScrollRegion>
+    ),
+  },
+  // The in-app authentication screens (docs/auth.md); fixtures only, nothing posts to Keycloak.
+  AuthLayout: {
+    default: () => (
+      <AuthLayout title="Welcome back" realmName="Rice" message={{ tone: 'info', text: 'Your session ended.' }}>
+        <Text>Continue with your account</Text>
+      </AuthLayout>
+    ),
+  },
+  LoginForm: {
+    default: () => (
+      <LoginForm identifier="usernameOrEmail" password={false} rememberMe resetPassword={{ label: 'Forgot password?', onPress: () => undefined }} onSubmit={() => undefined} />
+    ),
+  },
+  IdentityProviderList: {
+    default: () => <IdentityProviderList providers={AUTH_PROVIDERS} onSelect={() => undefined} />,
+  },
+  LocaleSwitcher: {
+    default: () => <LocaleSwitcher locales={AUTH_LOCALES} current="en" onSelect={() => undefined} />,
+  },
+  UserProfileForm: {
+    default: () => <UserProfileForm fields={AUTH_PROFILE} onSubmit={() => undefined} />,
+  },
+  AuthNotice: {
+    default: () => (
+      <AuthNotice tone="success" paragraphs={['Your email address is verified.']} actions={[{ label: 'Back to the app', onPress: () => undefined, variant: 'primary' }]} />
     ),
   },
   PageDiagnostics: {

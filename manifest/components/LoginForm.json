@@ -38,8 +38,9 @@
           "status": "available"
         },
         "native": {
-          "status": "unavailable",
-          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+          "status": "fallback",
+          "reason": "Use LoginForm from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:LoginForm"
         },
         "tauri": {
           "status": "available",
@@ -81,6 +82,61 @@
         }
       },
       "implementation": "packages/web/src/auth/LoginForm.tsx"
+    },
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "LoginForm",
+        "defaultLoginFormLabels"
+      ],
+      "summary": "The in-app sign-in entry: an optional identifier labelled per realm, an optional masked password, Remember me, the Forgot password action and a busy submit that calls onSubmit.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LoginForm"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is LoginForm from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:LoginForm"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "2.0.6",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text fields, a checkbox, a link and a button",
+        "name": "Each field is named by its label; the submit says Sign in or Signing in and is announced busy.",
+        "keyboard": [
+          "Touch: tap and type",
+          "Return blurs a single-line field"
+        ],
+        "evidence": [
+          "packages/native/src/auth/auth.test.tsx",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/auth/auth.test.tsx"
+      ],
+      "implementation": "packages/native/src/auth/LoginForm.tsx"
     }
   }
 }

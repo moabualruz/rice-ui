@@ -3,6 +3,35 @@ export type { ApiError, Count, Coverage, ExportInfo, Redaction } from '@moabualr
 export type { PaletteItem, PaletteSection } from '@moabualruz/rice-ui-core/shell';
 export type { ToastContent, ToastTone } from '@moabualruz/rice-ui-core/toast';
 export { Avatar, type AvatarProps } from './Avatar.tsx';
+export {
+  AuthLayout,
+  type AuthLayoutLabels,
+  type AuthLayoutProps,
+  AuthNotice,
+  type AuthNoticeProps,
+  defaultAuthLayoutLabels,
+  defaultIdentityProviderListLabels,
+  defaultLocaleSwitcherLabels,
+  defaultLoginFormLabels,
+  defaultUserProfileFormLabels,
+  type IdentityProviderItem,
+  IdentityProviderList,
+  type IdentityProviderListLabels,
+  type IdentityProviderListProps,
+  type LocaleOption,
+  LocaleSwitcher,
+  type LocaleSwitcherLabels,
+  type LocaleSwitcherProps,
+  LoginForm,
+  type LoginFormLabels,
+  type LoginFormProps,
+  type LoginFormValues,
+  type LoginIdentifier,
+  UserProfileForm,
+  type UserProfileFormLabels,
+  type UserProfileFormProps,
+  type UserProfileFormValues,
+} from './auth/index.ts';
 export { Button, type ButtonProps } from './Button.tsx';
 export {
   BarChart,

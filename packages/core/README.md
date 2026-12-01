@@ -113,6 +113,9 @@ fails before fetch. The server still owns cookie flags, session validation, CSRF
 
 The realm-config-driven Keycloak model (realm settings, the declarative user profile and its validators, the redirect
 parameters per intent, the Account REST profile client) is the `@moabualruz/rice-ui-core/auth` subpath; see `docs/auth.md`.
+The user profile model alone (`normalizeUserProfile`, `profileSections`, `validateProfileField`, `passwordPolicyChecks`,
+`profileValues`) is also `@moabualruz/rice-ui-core/auth/profile`, which loads no OIDC code, so the native renderers do not
+pull the ESM-only `oauth4webapi` into a native Jest consumer.
 
 OIDC is an opt-in `@moabualruz/rice-ui-core/oidc` subpath, so the session/client root does not load its
 ESM-only dependency in a native Jest consumer. It uses `oauth4webapi` 3.8.8 (MIT, panva's maintained OAuth/OIDC implementation, Fetch/Web Crypto,

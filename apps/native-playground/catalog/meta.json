@@ -533,5 +533,35 @@
     "default": {
       "expect": ["Save with feedback"]
     }
+  },
+  "AuthLayout": {
+    "default": {
+      "expect": ["Rice", "Welcome back", "Your session ended.", "Continue with your account"]
+    }
+  },
+  "LoginForm": {
+    "default": {
+      "expect": ["Username or email", "Remember me", "Forgot password?"]
+    }
+  },
+  "IdentityProviderList": {
+    "default": {
+      "expect": ["Or sign in with", "GitHub", "Corporate SSO"]
+    }
+  },
+  "LocaleSwitcher": {
+    "default": {
+      "expect": ["Language", "English"]
+    }
+  },
+  "UserProfileForm": {
+    "default": {
+      "expect": ["Personal details", "First name", "Save"]
+    }
+  },
+  "AuthNotice": {
+    "default": {
+      "expect": ["Your email address is verified.", "Back to the app"]
+    }
   }
 }
