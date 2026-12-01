@@ -113,7 +113,8 @@ The page roots carry `data-kc-page` (the Keycloak template name) for tests and p
   adapters against Keycloakify's mocks.
 - Real Keycloak: an opt-in script (outside `npm run gate`) starts a disposable Keycloak container, builds and mounts the
   theme jar, creates realms that toggle each setting, and runs Playwright over the theme and the in-app entry. It fails
-  closed when the container runtime is missing.
+  closed when the container runtime is missing. `RICE_KEYCLOAK_SSH=<host>` runs the container on another host through an ssh
+  tunnel. Status: written and seeded against Keycloak 26.8.2; the full run on 26.8.2 and 25.0.6 is tracked in issue #38.
 
 ## Open decisions
 
