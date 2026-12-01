@@ -1,0 +1,85 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "IdentityProviderList",
+  "contract": {
+    "file": "packages/core/src/contracts/IdentityProviderList.contract.ts",
+    "props": "IdentityProviderListProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "IdentityProviderList",
+        "defaultIdentityProviderListLabels"
+      ],
+      "summary": "The realm's identity providers as text-named links (theme broker URLs) or buttons that call onSelect with the alias; no brand logos, nothing for an empty list.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "region named by its heading, with a list of links or buttons",
+        "name": "Each provider is named by labels.continueWith with the display name; the region by labels.heading.",
+        "keyboard": [
+          "Tab moves between providers",
+          "Enter follows a provider link; Enter or Space presses a provider button"
+        ],
+        "evidence": [
+          "packages/web/src/auth/IdentityProviderList.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/IdentityProviderList.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/IdentityProviderList.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The list has no loading state; the realm settings load before the screen renders."
+        },
+        "empty": "Empty",
+        "error": {
+          "na": "The list shows no errors; a failed broker login comes back as the page message."
+        },
+        "longText": "LongNames",
+        "dense": "Dense"
+      },
+      "implementation": "packages/web/src/auth/IdentityProviderList.tsx"
+    }
+  }
+}

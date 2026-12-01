@@ -1,0 +1,82 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "UserProfileForm",
+  "contract": {
+    "file": "packages/core/src/contracts/UserProfileForm.contract.ts",
+    "props": "UserProfileFormProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "UserProfileForm",
+        "defaultUserProfileFormLabels"
+      ],
+      "summary": "The Keycloak declarative user profile as a form: group sections, one input per attribute input type (multivalued text with add and remove), validation on blur with server errors winning, optional password and confirmation with policy hints; posts the attribute names or calls onSubmit.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "form with group fieldsets, text, select, radio and checkbox fields and a submit button",
+        "name": "Each field is named by its attribute label; problem messages and buttons are replaceable through labels.",
+        "keyboard": [
+          "Tab moves through the fields and the add and remove value buttons",
+          "Arrows move in a radio group; Space toggles a checkbox",
+          "Enter in a text field submits"
+        ],
+        "evidence": [
+          "packages/web/src/auth/UserProfileForm.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/UserProfileForm.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/UserProfileForm.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "ReadOnly",
+        "loading": "Pending",
+        "empty": "Empty",
+        "error": "ServerErrors",
+        "longText": "LongText",
+        "dense": "AllInputs"
+      },
+      "implementation": "packages/web/src/auth/UserProfileForm.tsx"
+    }
+  }
+}

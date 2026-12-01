@@ -1,0 +1,87 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "AuthenticatorList",
+  "contract": {
+    "file": "packages/core/src/contracts/AuthenticatorList.contract.ts",
+    "props": "AuthenticatorListProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "AuthenticatorList",
+        "defaultAuthenticatorListLabels"
+      ],
+      "summary": "The try-another-way list: one button per authentication method with its title and help text; posts authenticationExecution with the chosen id, or calls onSelect.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Web only: a native app never sees the select authenticator step; it runs in the hosted Keycloak theme after the redirect (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "region named by its heading, with a list of buttons",
+        "name": "Each option is named by its title; the region by labels.heading.",
+        "keyboard": [
+          "Tab moves between the methods",
+          "Enter or Space chooses one"
+        ],
+        "evidence": [
+          "packages/web/src/auth/AuthenticatorList.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/AuthenticatorList.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/AuthenticatorList.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The list has no disabled state; after a post its buttons turn busy."
+        },
+        "loading": {
+          "na": "The list has no loading state; the options come with the page."
+        },
+        "empty": "Empty",
+        "error": {
+          "na": "The list shows no errors; a failed step comes back as the page message."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      },
+      "implementation": "packages/web/src/auth/AuthenticatorList.tsx"
+    }
+  }
+}

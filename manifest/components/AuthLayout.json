@@ -1,0 +1,87 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "AuthLayout",
+  "contract": {
+    "file": "packages/core/src/contracts/AuthLayout.contract.ts",
+    "props": "AuthLayoutProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "AuthLayout",
+        "defaultAuthLayoutLabels"
+      ],
+      "summary": "The frame of every authentication screen: a main landmark with the realm name, the page heading focused on mount, the page message as a live region, the attempted username with its restart action, and header and footer slots.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "main landmark with a level 1 heading and a status or alert message",
+        "name": "The heading is the title prop; the signing-in line is replaceable through labels.signingInAs.",
+        "keyboard": [
+          "Focus starts on the page heading",
+          "Tab moves through the header, the restart link, the content and the footer"
+        ],
+        "evidence": [
+          "packages/web/src/auth/AuthLayout.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/AuthLayout.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/AuthLayout.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The frame has no disabled state; its content components carry their own."
+        },
+        "loading": {
+          "na": "The frame has no loading state; a pending submit belongs to the form inside it."
+        },
+        "empty": "Minimal",
+        "error": "ErrorMessage",
+        "longText": "LongText",
+        "dense": {
+          "na": "One frame per page, with no repeated rows to compress."
+        }
+      },
+      "implementation": "packages/web/src/auth/AuthLayout.tsx"
+    }
+  }
+}

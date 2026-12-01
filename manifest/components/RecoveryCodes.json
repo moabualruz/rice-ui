@@ -1,0 +1,85 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "RecoveryCodes",
+  "contract": {
+    "file": "packages/core/src/contracts/RecoveryCodes.contract.ts",
+    "props": "RecoveryCodesProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "RecoveryCodes",
+        "defaultRecoveryCodesLabels"
+      ],
+      "summary": "The generated recovery codes as a numbered list with copy and download (a text file) and a saved confirmation that gates the submit; posts logout-sessions with the hidden fields, or calls onSubmit.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Web only: a native app redirects to the hosted Keycloak theme with kc_action=CONFIGURE_RECOVERY_AUTHN_CODES (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "form with a numbered list, copy and download actions, checkboxes and a submit button",
+        "name": "The list by labels.list; actions and checkboxes by their labels.",
+        "keyboard": [
+          "Tab moves through copy, download, the checkboxes and the buttons",
+          "Space checks the confirmation, which enables the submit"
+        ],
+        "evidence": [
+          "packages/web/src/auth/RecoveryCodes.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/RecoveryCodes.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/RecoveryCodes.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Default",
+        "loading": "Pending",
+        "empty": {
+          "na": "Keycloak always generates the codes; an empty list is not a page state."
+        },
+        "error": {
+          "na": "The page shows no field errors; a failed save comes back as the page message."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      },
+      "implementation": "packages/web/src/auth/RecoveryCodes.tsx"
+    }
+  }
+}

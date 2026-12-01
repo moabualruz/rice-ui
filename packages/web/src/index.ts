@@ -6,6 +6,58 @@ export type { DataTableColumns, DataTableFreshness, DataTableLabels, DataTableLa
 export { columnHelper, DataTable, dataTableFeatures, defaultDataTableLabels } from './aria/DataTable';
 export type { DialogProps } from './aria/Dialog';
 export { Dialog } from './aria/Dialog';
+export type {
+  AuthCodeFormLabels,
+  AuthCodeFormProps,
+  AuthenticatorListLabels,
+  AuthenticatorListProps,
+  AuthenticatorOption,
+  AuthLayoutLabels,
+  AuthLayoutProps,
+  AuthNoticeProps,
+  IdentityProviderItem,
+  IdentityProviderListLabels,
+  IdentityProviderListProps,
+  LocaleOption,
+  LocaleSwitcherLabels,
+  LocaleSwitcherProps,
+  LoginFormLabels,
+  LoginFormProps,
+  LoginFormValues,
+  LoginIdentifier,
+  OtpSetupLabels,
+  OtpSetupProps,
+  PasswordUpdateFormLabels,
+  PasswordUpdateFormProps,
+  RecoveryCodesLabels,
+  RecoveryCodesProps,
+  UserProfileFormLabels,
+  UserProfileFormProps,
+  UserProfileFormValues,
+} from './auth';
+export {
+  AuthCodeForm,
+  AuthenticatorList,
+  AuthLayout,
+  AuthNotice,
+  defaultAuthCodeFormLabels,
+  defaultAuthenticatorListLabels,
+  defaultAuthLayoutLabels,
+  defaultIdentityProviderListLabels,
+  defaultLocaleSwitcherLabels,
+  defaultLoginFormLabels,
+  defaultOtpSetupLabels,
+  defaultPasswordUpdateFormLabels,
+  defaultRecoveryCodesLabels,
+  defaultUserProfileFormLabels,
+  IdentityProviderList,
+  LocaleSwitcher,
+  LoginForm,
+  OtpSetup,
+  PasswordUpdateForm,
+  RecoveryCodes,
+  UserProfileForm,
+} from './auth';
 export type { BarChartProps, HistogramProps, LineChartProps, RatioSegment, StackedRatioBarProps } from './charts';
 export { BarChart, Histogram, LineChart, StackedRatioBar } from './charts';
 export type { ConfigFormProps, ConfigPreviewContext, SecretFieldProps, WizardProps } from './config';

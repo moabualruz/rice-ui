@@ -4906,6 +4906,332 @@
       }
     },
     {
+      "name": "AuthCodeForm",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "AuthCodeForm",
+        "defaultAuthCodeFormLabels"
+      ],
+      "summary": "One code field (OTP with numeric keypad and one-time-code autofill, or free text) with an optional choice of the credential; posts the given field name and the credential field, or calls onSubmit.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Web only: a native app never sees these steps; the OTP, recovery code and device code pages run in the hosted Keycloak theme after the redirect (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "form with a radio group, a text field and a submit button",
+        "name": "The code field by labels.code, the credential choice by labels.credential.",
+        "keyboard": [
+          "Arrows move between credentials",
+          "Tab moves to the code field and the buttons",
+          "Enter in the code field submits"
+        ],
+        "evidence": [
+          "packages/web/src/auth/AuthCodeForm.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/AuthCodeForm.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/AuthCodeForm.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The form has no disabled state; a pending submit is the loading story."
+        },
+        "loading": "Pending",
+        "empty": "CredentialChoiceOnly",
+        "error": "InvalidCode",
+        "longText": "LongText",
+        "dense": "ManyDevices"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/AuthCodeForm.contract.ts",
+        "props": "AuthCodeFormProps",
+        "implementation": "packages/web/src/auth/AuthCodeForm.tsx"
+      }
+    },
+    {
+      "name": "AuthenticatorList",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "AuthenticatorList",
+        "defaultAuthenticatorListLabels"
+      ],
+      "summary": "The try-another-way list: one button per authentication method with its title and help text; posts authenticationExecution with the chosen id, or calls onSelect.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Web only: a native app never sees the select authenticator step; it runs in the hosted Keycloak theme after the redirect (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "region named by its heading, with a list of buttons",
+        "name": "Each option is named by its title; the region by labels.heading.",
+        "keyboard": [
+          "Tab moves between the methods",
+          "Enter or Space chooses one"
+        ],
+        "evidence": [
+          "packages/web/src/auth/AuthenticatorList.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/AuthenticatorList.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/AuthenticatorList.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The list has no disabled state; after a post its buttons turn busy."
+        },
+        "loading": {
+          "na": "The list has no loading state; the options come with the page."
+        },
+        "empty": "Empty",
+        "error": {
+          "na": "The list shows no errors; a failed step comes back as the page message."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/AuthenticatorList.contract.ts",
+        "props": "AuthenticatorListProps",
+        "implementation": "packages/web/src/auth/AuthenticatorList.tsx"
+      }
+    },
+    {
+      "name": "AuthLayout",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "AuthLayout",
+        "defaultAuthLayoutLabels"
+      ],
+      "summary": "The frame of every authentication screen: a main landmark with the realm name, the page heading focused on mount, the page message as a live region, the attempted username with its restart action, and header and footer slots.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "The native renderer of AuthLayout lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "main landmark with a level 1 heading and a status or alert message",
+        "name": "The heading is the title prop; the signing-in line is replaceable through labels.signingInAs.",
+        "keyboard": [
+          "Focus starts on the page heading",
+          "Tab moves through the header, the restart link, the content and the footer"
+        ],
+        "evidence": [
+          "packages/web/src/auth/AuthLayout.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/AuthLayout.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/AuthLayout.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The frame has no disabled state; its content components carry their own."
+        },
+        "loading": {
+          "na": "The frame has no loading state; a pending submit belongs to the form inside it."
+        },
+        "empty": "Minimal",
+        "error": "ErrorMessage",
+        "longText": "LongText",
+        "dense": {
+          "na": "One frame per page, with no repeated rows to compress."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/AuthLayout.contract.ts",
+        "props": "AuthLayoutProps",
+        "implementation": "packages/web/src/auth/AuthLayout.tsx"
+      }
+    },
+    {
+      "name": "AuthNotice",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "AuthNotice"
+      ],
+      "summary": "A page of plain text with actions for the Keycloak info, error, terms, verify email, logout confirm, expired, link, delete confirm, grant and WebAuthn pages; named actions post as submit buttons with the hidden fields.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "The native renderer of AuthNotice lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "text with an optional list and links, buttons or a form of submit buttons",
+        "name": "Actions are named by their label; the text comes from the product.",
+        "keyboard": [
+          "Tab moves between the actions",
+          "Enter follows a link; Enter or Space presses a button"
+        ],
+        "evidence": [
+          "packages/web/src/auth/AuthNotice.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/AuthNotice.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/AuthNotice.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A notice has no disabled state; its actions are links or submit buttons the page decides."
+        },
+        "loading": {
+          "na": "A notice has no loading state; after a post its submit buttons turn busy."
+        },
+        "empty": "NoActions",
+        "error": "ErrorPage",
+        "longText": "LongText",
+        "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/AuthNotice.contract.ts",
+        "props": "AuthNoticeProps",
+        "implementation": "packages/web/src/auth/AuthNotice.tsx"
+      }
+    },
+    {
       "name": "Avatar",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -8508,6 +8834,87 @@
       }
     },
     {
+      "name": "IdentityProviderList",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "IdentityProviderList",
+        "defaultIdentityProviderListLabels"
+      ],
+      "summary": "The realm's identity providers as text-named links (theme broker URLs) or buttons that call onSelect with the alias; no brand logos, nothing for an empty list.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "The native renderer of IdentityProviderList lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "region named by its heading, with a list of links or buttons",
+        "name": "Each provider is named by labels.continueWith with the display name; the region by labels.heading.",
+        "keyboard": [
+          "Tab moves between providers",
+          "Enter follows a provider link; Enter or Space presses a provider button"
+        ],
+        "evidence": [
+          "packages/web/src/auth/IdentityProviderList.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/IdentityProviderList.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/IdentityProviderList.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Disabled",
+        "loading": {
+          "na": "The list has no loading state; the realm settings load before the screen renders."
+        },
+        "empty": "Empty",
+        "error": {
+          "na": "The list shows no errors; a failed broker login comes back as the page message."
+        },
+        "longText": "LongNames",
+        "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/IdentityProviderList.contract.ts",
+        "props": "IdentityProviderListProps",
+        "implementation": "packages/web/src/auth/IdentityProviderList.tsx"
+      }
+    },
+    {
       "name": "Illustration",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -9151,6 +9558,172 @@
       }
     },
     {
+      "name": "LocaleSwitcher",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "LocaleSwitcher",
+        "defaultLocaleSwitcherLabels"
+      ],
+      "summary": "The realm's supported languages as a Select: an option with an href navigates (the theme's kc_locale URL), otherwise onSelect gets the tag; nothing for fewer than two locales.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "The native renderer of LocaleSwitcher lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "select (button with a listbox)",
+        "name": "The name is replaceable through labels.label.",
+        "keyboard": [
+          "Enter, Space or arrows open the list",
+          "Type-ahead, arrows, Home and End move",
+          "Enter chooses; Escape closes"
+        ],
+        "evidence": [
+          "packages/web/src/auth/LocaleSwitcher.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/LocaleSwitcher.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/LocaleSwitcher.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The switcher has no disabled state; with one locale it renders nothing."
+        },
+        "loading": {
+          "na": "The switcher has no loading state; the locales come with the page."
+        },
+        "empty": "SingleLocale",
+        "error": {
+          "na": "Choosing a language cannot fail inside the component; the page reloads in the new language."
+        },
+        "longText": "LongNames",
+        "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/LocaleSwitcher.contract.ts",
+        "props": "LocaleSwitcherProps",
+        "implementation": "packages/web/src/auth/LocaleSwitcher.tsx"
+      }
+    },
+    {
+      "name": "LoginForm",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "LoginForm",
+        "defaultLoginFormLabels"
+      ],
+      "summary": "The identifier, password and remember-me form of the Keycloak login pages and the in-app sign-in entry; posts Keycloak's username, password and rememberMe fields to the form action, or calls onSubmit in an app.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "The native renderer of LoginForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "form with text, password and checkbox fields and a submit button",
+        "name": "Each field is named by its label (labels.username, labels.email, labels.usernameOrEmail, labels.password, labels.rememberMe); the submit by labels.submit.",
+        "keyboard": [
+          "Tab moves through the fields, the reveal toggle, the reset link, Remember me and Sign in",
+          "Enter in a field submits",
+          "Space toggles Remember me"
+        ],
+        "evidence": [
+          "packages/web/src/auth/LoginForm.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/LoginForm.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/LoginForm.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The form has no disabled state; a pending submit is the loading story."
+        },
+        "loading": "Pending",
+        "empty": "ButtonOnly",
+        "error": "Errors",
+        "longText": "LongText",
+        "dense": {
+          "na": "The form has at most four controls and no repeated rows."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/LoginForm.contract.ts",
+        "props": "LoginFormProps",
+        "implementation": "packages/web/src/auth/LoginForm.tsx"
+      }
+    },
+    {
       "name": "LogViewer",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -9696,6 +10269,89 @@
         "dense": {
           "na": "The component has one fixed size and no repeated form."
         }
+      }
+    },
+    {
+      "name": "OtpSetup",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "OtpSetup",
+        "defaultOtpSetupLabels"
+      ],
+      "summary": "Authenticator application setup: the steps, the QR code image or the key with its details, and the one-time code and device name fields; posts totp, userLabel and logout-sessions with the hidden fields, or calls onSubmit.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Web only: a native app redirects to the hosted Keycloak theme with kc_action=CONFIGURE_TOTP (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "form with an ordered step list, an image, text fields, a checkbox and a submit button",
+        "name": "The QR image by labels.qrAlt; the fields by labels.code and labels.deviceName.",
+        "keyboard": [
+          "Tab moves through the mode switch, the fields, the checkbox and the buttons",
+          "Enter in a field submits"
+        ],
+        "evidence": [
+          "packages/web/src/auth/OtpSetup.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/OtpSetup.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/OtpSetup.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The form has no disabled state; a pending submit is the loading story."
+        },
+        "loading": "Pending",
+        "empty": {
+          "na": "Keycloak always hands the page a secret; there is no empty setup."
+        },
+        "error": "Errors",
+        "longText": "LongText",
+        "dense": {
+          "na": "The form has a fixed set of controls and no repeated rows."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/OtpSetup.contract.ts",
+        "props": "OtpSetupProps",
+        "implementation": "packages/web/src/auth/OtpSetup.tsx"
       }
     },
     {
@@ -10513,6 +11169,87 @@
       }
     },
     {
+      "name": "PasswordUpdateForm",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "PasswordUpdateForm",
+        "defaultPasswordUpdateFormLabels"
+      ],
+      "summary": "A new password with its confirmation and the realm policy hints (met or not met in words); posts password-new, password-confirm and logout-sessions, or calls onSubmit.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Web only: a native app redirects to the hosted Keycloak theme with kc_action=UPDATE_PASSWORD (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "form with two password fields, a policy list, a checkbox and a submit button",
+        "name": "Fields are named by labels.newPassword and labels.confirmPassword; the hints are tied to the new password field.",
+        "keyboard": [
+          "Tab moves through the fields, the reveal toggles, the checkbox and the buttons",
+          "Enter in a field submits"
+        ],
+        "evidence": [
+          "packages/web/src/auth/PasswordUpdateForm.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/PasswordUpdateForm.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/PasswordUpdateForm.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "The form has no disabled state; a pending submit is the loading story."
+        },
+        "loading": "Pending",
+        "empty": "NoPolicy",
+        "error": "Errors",
+        "longText": "LongText",
+        "dense": {
+          "na": "The form has a fixed set of controls and no repeated rows."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/PasswordUpdateForm.contract.ts",
+        "props": "PasswordUpdateFormProps",
+        "implementation": "packages/web/src/auth/PasswordUpdateForm.tsx"
+      }
+    },
+    {
       "name": "Popover",
       "package": "@moabualruz/rice-ui-web",
       "kind": "component",
@@ -10979,6 +11716,87 @@
         "error": "Unavailable",
         "longText": "LongLabel",
         "dense": "Dense"
+      }
+    },
+    {
+      "name": "RecoveryCodes",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "RecoveryCodes",
+        "defaultRecoveryCodesLabels"
+      ],
+      "summary": "The generated recovery codes as a numbered list with copy and download (a text file) and a saved confirmation that gates the submit; posts logout-sessions with the hidden fields, or calls onSubmit.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "Web only: a native app redirects to the hosted Keycloak theme with kc_action=CONFIGURE_RECOVERY_AUTHN_CODES (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "form with a numbered list, copy and download actions, checkboxes and a submit button",
+        "name": "The list by labels.list; actions and checkboxes by their labels.",
+        "keyboard": [
+          "Tab moves through copy, download, the checkboxes and the buttons",
+          "Space checks the confirmation, which enables the submit"
+        ],
+        "evidence": [
+          "packages/web/src/auth/RecoveryCodes.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/RecoveryCodes.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/RecoveryCodes.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "Default",
+        "loading": "Pending",
+        "empty": {
+          "na": "Keycloak always generates the codes; an empty list is not a page state."
+        },
+        "error": {
+          "na": "The page shows no field errors; a failed save comes back as the page message."
+        },
+        "longText": "LongText",
+        "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/RecoveryCodes.contract.ts",
+        "props": "RecoveryCodesProps",
+        "implementation": "packages/web/src/auth/RecoveryCodes.tsx"
       }
     },
     {
@@ -13150,6 +13968,84 @@
       "tests": [
         "packages/web/src/useMedia.test.ts"
       ]
+    },
+    {
+      "name": "UserProfileForm",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "base": [
+        {
+          "name": "react-aria-components",
+          "version": "1.22.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.1",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.0",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "symbols": [
+        "UserProfileForm",
+        "defaultUserProfileFormLabels"
+      ],
+      "summary": "The Keycloak declarative user profile as a form: group sections, one input per attribute input type (multivalued text with add and remove), validation on blur with server errors winning, optional password and confirmation with policy hints; posts the attribute names or calls onSubmit.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "The native renderer of UserProfileForm lands with the native auth components; until then a native app redirects to the hosted Keycloak theme (docs/auth.md)."
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; launched on macOS (docs/prototype-results.md), webview accessibility audit tracked in tickets 02 and 03."
+        }
+      },
+      "accessibility": {
+        "role": "form with group fieldsets, text, select, radio and checkbox fields and a submit button",
+        "name": "Each field is named by its attribute label; problem messages and buttons are replaceable through labels.",
+        "keyboard": [
+          "Tab moves through the fields and the add and remove value buttons",
+          "Arrows move in a radio group; Space toggles a checkbox",
+          "Enter in a text field submits"
+        ],
+        "evidence": [
+          "packages/web/src/auth/UserProfileForm.test.tsx",
+          "packages/web/e2e/catalog-a11y.spec.ts",
+          "docs/auth.md"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/auth/UserProfileForm.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/auth/UserProfileForm.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": "ReadOnly",
+        "loading": "Pending",
+        "empty": "Empty",
+        "error": "ServerErrors",
+        "longText": "LongText",
+        "dense": "AllInputs"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/UserProfileForm.contract.ts",
+        "props": "UserProfileFormProps",
+        "implementation": "packages/web/src/auth/UserProfileForm.tsx"
+      }
     },
     {
       "name": "ViewHead",
