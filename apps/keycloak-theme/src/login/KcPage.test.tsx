@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, test } from 'vitest';
 import { getKcContextMock } from '../test/mock';
-import KcPage from './KcPage';
 import type { KcContext } from './KcContext';
+import KcPage from './KcPage';
 
 // Every login page renders through the rice-ui components from Keycloakify's mock context, with no axe violation
 // (jsdom: no color contrast or region rule, which the real-Keycloak proof covers).
@@ -84,4 +84,49 @@ test('the login page hides what the realm does not allow', async () => {
   expect(screen.queryByRole('link', { name: 'Register' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Forgot Password?' })).toBeNull();
   expect(screen.queryByRole('checkbox', { name: 'Remember me' })).toBeNull();
+});
+
+describe('sign-in page variants', () => {
+  test('passkeys, a hidden username with its field error and no password form', async () => {
+    const base = getKcContextMock({ pageId: 'login.ftl' });
+    const failing = { ...base.messagesPerField, existsError: () => true, getFirstError: () => 'Invalid password.' };
+    const { unmount } = render(
+      <KcPage
+        kcContext={getKcContextMock({
+          pageId: 'login.ftl',
+          overrides: {
+            usernameHidden: true,
+            enableWebAuthnConditionalUI: true,
+            authenticators: { authenticators: [{ credentialId: 'c1', label: 'Key', transports: { iconClass: '', displayNameProperties: [] }, createdAt: '' }] },
+          } as never,
+        })}
+      />,
+    );
+    expect(await screen.findByRole('button', { name: /passkey/i })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /Username/ })).toBeNull();
+    unmount();
+    render(<KcPage kcContext={{ ...getKcContextMock({ pageId: 'login.ftl', overrides: { usernameHidden: true, realm: { password: false } } }), messagesPerField: failing }} />);
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByLabelText(/^Password/)).toBeNull();
+  });
+
+  test('username and password steps with errors, passkeys and reset', async () => {
+    const base = getKcContextMock({ pageId: 'login-username.ftl' });
+    const failing = { ...base.messagesPerField, existsError: () => true, getFirstError: () => 'Bad input.' };
+    const pages = [
+      { ...getKcContextMock({ pageId: 'login-username.ftl', overrides: { enableWebAuthnConditionalUI: true, login: { rememberMe: 'on' } } as never }), messagesPerField: failing },
+      {
+        ...getKcContextMock({ pageId: 'login-password.ftl', overrides: { enableWebAuthnConditionalUI: true, realm: { resetPasswordAllowed: true } } as never }),
+        messagesPerField: failing,
+      },
+      { ...getKcContextMock({ pageId: 'login-reset-password.ftl', overrides: { realm: { duplicateEmailsAllowed: true } } }), messagesPerField: failing },
+      getKcContextMock({ pageId: 'login-passkeys-conditional-authenticate.ftl', overrides: { usernameHidden: true } as never }),
+    ];
+    for (const kcContext of pages) {
+      const { unmount } = render(<KcPage kcContext={kcContext as never} />);
+      expect(await screen.findByRole('heading', { level: 1 })).toBeVisible();
+      expect(screen.getAllByText(/Bad input\.|passkey/i).length).toBeGreaterThan(0);
+      unmount();
+    }
+  });
 });

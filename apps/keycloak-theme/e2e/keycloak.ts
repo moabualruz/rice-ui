@@ -1,8 +1,8 @@
 import { type ChildProcess, execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { basename, dirname } from 'node:path';
 import { createServer } from 'node:net';
+import { basename, dirname } from 'node:path';
 
 // A disposable Keycloak for the real-Keycloak proof (docs/auth.md). One container per run, named
 // riceui-kc-<random>, bound to 127.0.0.1 on a free port, with the theme jar mounted read only. It never touches another
