@@ -1,7 +1,7 @@
 import { Button, type ThemeMode, type ThemeName, ThemeProvider, useTheme } from '@moabualruz/rice-ui-native';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AuthScreen } from './AuthScreen';
 import { product } from './auth';
@@ -12,23 +12,27 @@ function Home({ name, mode, onTheme, onMode }: { name: ThemeName; mode: ThemeMod
   const theme = useTheme();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
-      <ScrollView contentContainerStyle={{ padding: theme.sp6, gap: theme.sp6 }}>
-        <Text testID="home-title" role="heading" style={{ color: theme.fg, fontSize: theme.fs5, fontWeight: '700' }}>
-          Rice product home
-        </Text>
-        <Text style={{ color: theme.fg2 }}>Replace this shell with your product screens and its own API contract.</Text>
-        <Text testID="theme-state" style={{ color: theme.fg }}>{`Theme: ${name}, ${mode}`}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.sp4 }}>
-          <Button testID="change-theme" onPress={onTheme}>
-            Change theme
-          </Button>
-          <Button testID="change-mode" variant="ghost" onPress={onMode}>
-            Change mode
-          </Button>
-        </View>
-        <AuthScreen />
-        <Text style={{ color: theme.fg2 }}>{`Product server: ${product.serverUrl}`}</Text>
-      </ScrollView>
+      {/* AuthScreen is the scroll view (AuthLayout); the home controls sit in its header slot. */}
+      <AuthScreen
+        header={
+          <View style={{ gap: theme.sp4 }}>
+            <Text testID="home-title" role="heading" style={{ color: theme.fg, fontSize: theme.fs5, fontWeight: '700' }}>
+              Rice product home
+            </Text>
+            <Text style={{ color: theme.fg2 }}>Replace this shell with your product screens and its own API contract.</Text>
+            <Text testID="theme-state" style={{ color: theme.fg }}>{`Theme: ${name}, ${mode}`}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.sp4 }}>
+              <Button testID="change-theme" onPress={onTheme}>
+                Change theme
+              </Button>
+              <Button testID="change-mode" variant="ghost" onPress={onMode}>
+                Change mode
+              </Button>
+            </View>
+            <Text style={{ color: theme.fg2 }}>{`Product server: ${product.serverUrl}`}</Text>
+          </View>
+        }
+      />
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
     </SafeAreaView>
   );
