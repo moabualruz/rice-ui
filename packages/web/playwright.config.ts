@@ -32,5 +32,22 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   // Each selected engine runs the same catalog and family interaction specs. CI selects one engine per job and shards its native list.
-  projects: ENGINES.map((name) => ({ name, use: { browserName: name } })),
+  projects: ENGINES.map((name) => ({
+    name,
+    use: {
+      browserName: name,
+      ...(name === 'firefox'
+        ? {
+            launchOptions: {
+              timeout: catalogBudgets.wait,
+              firefoxUserPrefs: {
+                'browser.cache.memory.enable': false,
+                'browser.sessionhistory.max_entries': 1,
+                'browser.sessionhistory.max_total_viewers': 0,
+              },
+            },
+          }
+        : {}),
+    },
+  })),
 });

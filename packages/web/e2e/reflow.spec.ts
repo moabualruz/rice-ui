@@ -1,5 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
-import { CHUNKS, inChunk, openStory, stories } from './catalog';
+import { expect, type Page } from '@playwright/test';
+import { CHUNKS, inChunk, openStory, stories, test, withStoryPage } from './catalog';
 import { catalogBudgets } from './timeouts';
 
 // Reflow and zoom (WCAG 1.4.10 and 1.4.4) over every story: at 320 CSS px, and at 640 CSS px with a device scale
@@ -33,14 +33,16 @@ for (const setup of SETUPS) {
     test.use({ viewport: setup.viewport, deviceScaleFactor: setup.deviceScaleFactor });
 
     for (let chunk = 0; chunk < CHUNKS; chunk++) {
-      test(`no story scrolls the page horizontally and every scroll region is named and reachable [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
+      test(`no story scrolls the page horizontally and every scroll region is named and reachable [chunk ${chunk + 1}/${CHUNKS}]`, async ({ context, request }) => {
         test.setTimeout(catalogBudgets.test);
         const failures: string[] = [];
         for (const s of inChunk(await stories(request), chunk)) {
-          await openStory(page, s.id);
-          const result = await measure(page);
-          if (result.page) failures.push(`${s.id}: the page scrolls horizontally`);
-          for (const u of result.unlabelled) failures.push(`${s.id}: scroll region without a name or keyboard stop: ${u}`);
+          await withStoryPage(context, async (page) => {
+            await openStory(page, s.id);
+            const result = await measure(page);
+            if (result.page) failures.push(`${s.id}: the page scrolls horizontally`);
+            for (const u of result.unlabelled) failures.push(`${s.id}: scroll region without a name or keyboard stop: ${u}`);
+          });
         }
         expect(failures).toEqual([]);
       });
