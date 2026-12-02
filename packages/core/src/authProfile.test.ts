@@ -68,6 +68,8 @@ describe('normalizeProfileAttribute', () => {
 
   test('derives inputs from validators and annotations', () => {
     expect(normalizeProfileAttribute({ name: 'email' }).input).toBe('email');
+    expect(normalizeProfileAttribute({ name: 'locale' }).input).toBe('hidden');
+    expect(normalizeProfileAttribute({ name: 'locale', annotations: { inputType: 'select' }, validators: { options: { options: ['en'] } } }).input).toBe('select');
     expect(normalizeProfileAttribute({ name: 'tags', multivalued: true, validators: { options: { options: ['a'] } } }).input).toBe('multiselect');
     expect(normalizeProfileAttribute({ name: 'x', annotations: { inputType: 'html5-tel' } }).input).toBe('tel');
     expect(normalizeProfileAttribute({ name: 'x', annotations: { inputType: 'textarea' } }).input).toBe('textarea');

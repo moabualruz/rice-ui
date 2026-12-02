@@ -63,7 +63,7 @@ every step that does to Keycloak in the system browser through `signIn(intent, l
 | --- | --- | --- |
 | Sign-in entry | embedded | `useRealmSettings` then `signInEntryView`: realm name, language, Sign in, Create an account, Forgot password and provider buttons, each shown only when a source states it |
 | Sign in | redirect | `signIn()` |
-| Create an account | redirect | `signIn({ kind: 'register' })`, sent as `prompt=create` (Keycloak 26.1 and later) |
+| Create an account | redirect | `signIn({ kind: 'register' })`, sent as `prompt=create` (Keycloak 26.1 and later; earlier versions open the `registrations` endpoint) |
 | Forgot password | redirect | `signIn({ kind: 'reset-password' })` opens the realm's `forgot-credentials` endpoint |
 | Identity provider | redirect | `signIn({ kind: 'identity-provider', alias })`, sent as `kc_idp_hint` |
 | Language | embedded | The chosen tag goes out as `ui_locales` on every request |
@@ -73,8 +73,8 @@ every step that does to Keycloak in the system browser through `signIn(intent, l
 
 `keycloakRequest` (core `/auth`) gives the endpoint and extra parameters of each intent; `buildAuthorizeUrl` refuses an
 extra parameter that would replace a protocol parameter. The reset endpoint must stay on the configured authorization
-origin, and the native command opens only the configured authorization endpoint or, when its path ends in
-`/protocol/openid-connect/auth`, the sibling `/protocol/openid-connect/forgot-credentials`. The realm settings loader
+origin, so must a registration endpoint, and the native command opens only the configured authorization endpoint or, when its path ends in
+`/protocol/openid-connect/auth`, the siblings `/protocol/openid-connect/forgot-credentials` and `registrations`. The realm settings loader
 and the Account client use the same bounded fetch as discovery, and the account URL from the realm info is used only
 on the issuer origin. When the realm cannot be read, the screen says so with the error code and Sign in still works:
 the hosted page offers every part the screen hides.

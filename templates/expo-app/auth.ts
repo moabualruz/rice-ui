@@ -88,9 +88,10 @@ const PROTOCOL_PARAMETERS = new Set(['client_id', 'redirect_uri', 'response_type
 
 /**
  * signIn runs one Keycloak intent as an authorization code request with S256 PKCE in the system browser: sign-in,
- * registration (`prompt=create`), password reset (the forgot-credentials endpoint), a provider (`kc_idp_hint`) or an
- * application initiated action (`kc_action`). `locale` is sent as `ui_locales`. Resolves false when the person
- * cancelled. An action keeps the current session until the new one is checked; every other intent starts clean.
+ * registration (`prompt=create` on Keycloak 26.1 and later, or the `registrations` endpoint before 26.1), password
+ * reset (the forgot-credentials endpoint), a provider (`kc_idp_hint`) or an application initiated action (`kc_action`).
+ * `locale` is sent as `ui_locales`. Resolves false when the person cancelled. An action keeps the current session
+ * until the new one is checked; every other intent starts clean.
  */
 export async function signIn(intent: KeycloakIntent = { kind: 'sign-in' }, locale?: string): Promise<boolean> {
   if (signingIn) return false;
@@ -103,7 +104,12 @@ export async function signIn(intent: KeycloakIntent = { kind: 'sign-in' }, local
     if (discovery.discoveryDocument?.issuer !== product.issuer) throw new Error('auth-issuer');
     const authorization = new URL(httpsEndpoint(discovery.authorizationEndpoint));
     httpsEndpoint(discovery.tokenEndpoint);
-    const provider = { issuer: product.issuer, authorization_endpoint: authorization.href } as OidcProvider;
+    const prompts = discovery.discoveryDocument?.prompt_values_supported;
+    const provider = {
+      issuer: product.issuer,
+      authorization_endpoint: authorization.href,
+      ...(Array.isArray(prompts) ? { prompt_values_supported: prompts } : {}),
+    } as OidcProvider;
     const { authorizationEndpoint, extraParams } = keycloakRequest(provider, intent, locale ? { locale } : {});
     if (new URL(httpsEndpoint(authorizationEndpoint)).origin !== authorization.origin) throw new Error('auth-endpoint');
     if (Object.keys(extraParams).some((key) => PROTOCOL_PARAMETERS.has(key))) throw new Error('auth-endpoint');

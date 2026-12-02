@@ -8,8 +8,8 @@ import {
 } from '@moabualruz/rice-ui-core/auth';
 import { exchangeCode } from '@moabualruz/rice-ui-core/oidc';
 import { expect, test } from '@playwright/test';
-import { admin, callback, expectPage, issuer, loopback, openLogin, signIn } from './helpers.ts';
-import { APP_CLIENT, APP_REDIRECT, USERS } from './realms.ts';
+import { admin, callback, expectPage, issuer, loopback, openLogin, promptCreate, signIn } from './helpers.ts';
+import { APP_CLIENT, appRedirect, USERS } from './realms.ts';
 
 // B: what an in-app screen reads from a real realm, and the redirects and embedded calls it makes.
 
@@ -23,10 +23,13 @@ async function projection(realm: string) {
 test.describe('realm settings drive the entry screen', () => {
   test('discovery alone states registration and nothing else', async () => {
     const full = await loadRealmSettings({ ...loopback, issuer: issuer('rice-full') });
-    expect([full.registrationAllowed, full.sources.registrationAllowed, full.resetPasswordAllowed]).toEqual([true, 'discovery', undefined]);
+    expect([full.registrationAllowed, full.sources.registrationAllowed, full.resetPasswordAllowed]).toEqual(
+      // Before 26.1 discovery has no prompt values at all, so registration stays unstated (hidden).
+      promptCreate() ? [true, 'discovery', undefined] : [undefined, undefined, undefined],
+    );
     const min = await loadRealmSettings({ ...loopback, issuer: issuer('rice-min') });
-    expect(min.registrationAllowed).toBe(false);
-    expect(signInEntryView(full)).toMatchObject({ register: true, resetPassword: false, identityProviders: [], locales: [] });
+    expect(min.registrationAllowed).toBe(promptCreate() ? false : undefined);
+    expect(signInEntryView(full)).toMatchObject({ register: promptCreate(), resetPassword: false, identityProviders: [], locales: [] });
   });
 
   test('with the product projection each realm shows its own parts', async () => {
@@ -40,7 +43,8 @@ test.describe('realm settings drive the entry screen', () => {
     );
     expect(views['rice-min']).toEqual({ title: 'rice-min', identifier: 'usernameOrEmail', register: false, resetPassword: false, identityProviders: [], locales: [] });
     expect(views['rice-full']).toMatchObject({ title: 'Rice Full', register: true, resetPassword: true, identityProviders: [{ alias: 'upstream', displayName: 'Upstream SSO' }] });
-    expect(views['rice-full'].locales.map((l: { tag: string }) => l.tag)).toEqual(['en', 'de', 'ar']);
+    // Keycloak keeps supported locales as a set, so their order is not stated.
+    expect(views['rice-full'].locales.map((l: { tag: string }) => l.tag).sort()).toEqual(['ar', 'de', 'en']);
     expect(views['rice-email']).toMatchObject({ identifier: 'email', register: true });
     const full = await loadRealmSettings({ ...loopback, issuer: issuer('rice-full'), loginSettings: await projection('rice-full') });
     expect(full.passwordPolicy).toEqual({ length: 10, digits: 1, upperCase: 1, notUsername: true });
@@ -67,7 +71,7 @@ test.describe('code flow with PKCE, then the embedded profile', () => {
     const done = callback(page);
     const { pkce, provider } = await openLogin(page, 'rice-full');
     await signIn(page, USERS.alice);
-    const tokens = await exchangeCode(provider, { ...loopback, clientId: APP_CLIENT, redirectUri: APP_REDIRECT, callbackUrl: await done, pkce });
+    const tokens = await exchangeCode(provider, { ...loopback, clientId: APP_CLIENT, redirectUri: appRedirect(), callbackUrl: await done, pkce });
     expect(tokens.accessToken).toBeTruthy();
 
     const settings = await loadRealmSettings({ ...loopback, issuer: issuer('rice-full') });

@@ -9,7 +9,12 @@ import type { AdminClient } from './keycloak.ts';
 //   rice-split  the username form and the password form as two steps.
 
 export const APP_CLIENT = 'rice-app';
-export const APP_REDIRECT = 'http://127.0.0.1:47999/callback';
+/** The app callback: a small local page the global setup serves on a free port for the length of the run. */
+export const appRedirect = (): string => {
+  const value = process.env.RICE_APP_REDIRECT;
+  if (!value) throw new Error('keycloak-proof: the global setup did not start the callback page');
+  return value;
+};
 export const PASSWORD = 'Proof-pass-2468';
 export const FULL_POLICY = 'length(10) and digits(1) and upperCase(1) and notUsername(undefined)';
 
@@ -23,14 +28,14 @@ export const USERS = {
   upstream: 'up-user',
 } as const;
 
-const appClient = {
+const appClient = () => ({
   clientId: APP_CLIENT,
   publicClient: true,
   standardFlowEnabled: true,
-  redirectUris: [APP_REDIRECT],
+  redirectUris: [appRedirect()],
   webOrigins: ['+'],
   attributes: { 'pkce.code.challenge.method': 'S256', 'post.logout.redirect.uris': '+' },
-};
+});
 
 async function user(admin: AdminClient, realm: string, username: string, extra: Record<string, unknown> = {}) {
   await admin.call('POST', `/${realm}/users`, {
@@ -46,16 +51,18 @@ async function user(admin: AdminClient, realm: string, username: string, extra: 
 }
 
 async function realm(admin: AdminClient, representation: Record<string, unknown>) {
-  await admin.call('POST', '', { enabled: true, loginTheme: 'rice', clients: [appClient], ...representation });
+  await admin.call('POST', '', { enabled: true, loginTheme: 'rice', clients: [appClient()], ...representation });
 }
 
-export async function seedRealms(admin: AdminClient, baseUrl: string) {
+export async function seedRealms(admin: AdminClient, baseUrl: string, version: string) {
+  // Keycloak 25 refuses representation fields it does not know (hideOnLogin is 26 and later).
+  const modern = Number(version.split('.')[0]) >= 26;
   const brokerSecret = randomBytes(18).toString('base64url');
 
   await realm(admin, {
     realm: 'rice-min',
     clients: [
-      appClient,
+      appClient(),
       { clientId: 'broker', publicClient: false, secret: brokerSecret, standardFlowEnabled: true, redirectUris: [`${baseUrl}/realms/rice-full/broker/upstream/endpoint`] },
     ],
   });
@@ -82,7 +89,8 @@ export async function seedRealms(admin: AdminClient, baseUrl: string) {
         trustEmail: true,
         config: {
           authorizationUrl: `${baseUrl}/realms/rice-min/protocol/openid-connect/auth`,
-          tokenUrl: `${baseUrl}/realms/rice-min/protocol/openid-connect/token`,
+          // The token request is server to server, inside the container, so it uses Keycloak's own port.
+          tokenUrl: 'http://localhost:8080/realms/rice-min/protocol/openid-connect/token',
           clientId: 'broker',
           clientSecret: brokerSecret,
           clientAuthMethod: 'client_secret_post',
@@ -97,8 +105,9 @@ export async function seedRealms(admin: AdminClient, baseUrl: string) {
         displayName: 'Hidden SSO',
         providerId: 'oidc',
         enabled: true,
-        hideOnLogin: true,
-        config: { authorizationUrl: `${baseUrl}/x`, tokenUrl: `${baseUrl}/x`, clientId: 'x', clientSecret: 'x', clientAuthMethod: 'client_secret_post' },
+        ...(modern ? { hideOnLogin: true } : {}),
+        // Keycloak 25 reads the flag from the config.
+        config: { hideOnLoginPage: 'true', authorizationUrl: `${baseUrl}/x`, tokenUrl: `${baseUrl}/x`, clientId: 'x', clientSecret: 'x', clientAuthMethod: 'client_secret_post' },
       },
     ],
   });

@@ -89,6 +89,7 @@ test('projectPublicLoginSettings keeps only enabled, visible providers and local
       [
         { alias: 'github', displayName: 'GitHub', enabled: true },
         { alias: 'hidden', hideOnLogin: true },
+        { alias: 'hidden-25', config: { hideOnLoginPage: 'true' } },
         { alias: 'off', enabled: false },
       ],
     ),

@@ -70,6 +70,7 @@ test('row actions run, and a denied action is disabled with its reason tied to i
     />,
   );
   expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Runs' })).toBeInTheDocument();
   const [first] = within(screen.getByRole('grid')).getAllByRole('row').slice(1);
   await user.click(within(first as HTMLElement).getByRole('button', { name: 'Retry' }));
   expect(retry).toHaveBeenCalledWith('a');

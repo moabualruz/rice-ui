@@ -47,7 +47,7 @@ detection and required actions) and no posting to Keycloak's `login-actions` fro
 | --- | --- | --- | --- |
 | Sign-in entry | embedded | In-app screen from the realm settings: sign-in, register, reset and provider buttons, locale | Collects no credential; every button starts an authorization request |
 | Password sign-in | redirect | Code with PKCE; an optional identifier becomes `login_hint` | An in-app password needs the direct grant |
-| Register | redirect | `prompt=create` (Keycloak 26.1 and later) | The realm flow runs profile validation, terms, captcha, email verification |
+| Register | redirect | `prompt=create` (Keycloak 26.1 and later; earlier versions the `registrations` endpoint) | The realm flow runs profile validation, terms, captcha, email verification |
 | Reset password | redirect | `/protocol/openid-connect/forgot-credentials` with the same parameters | An email link flow owned by Keycloak |
 | Identity provider | redirect | `kc_idp_hint=<alias>` | Brokered login, first-broker-login review and linking |
 | Locale | embedded | `ui_locales` on every request; the theme switches with `kc_locale` | A preference |
@@ -114,7 +114,14 @@ The page roots carry `data-kc-page` (the Keycloak template name) for tests and p
 - Real Keycloak: an opt-in script (outside `npm run gate`) starts a disposable Keycloak container, builds and mounts the
   theme jar, creates realms that toggle each setting, and runs Playwright over the theme and the in-app entry. It fails
   closed when the container runtime is missing. `RICE_KEYCLOAK_SSH=<host>` runs the container on another host through an ssh
-  tunnel. Status: written and seeded against Keycloak 26.8.2; the full run on 26.8.2 and 25.0.6 is tracked in issue #38.
+  tunnel.
+- Result, 2026-12-02 on this MacBook (Docker Desktop): Keycloak 26.8.2 27 passed and Keycloak 25.0.6 27 passed, run in
+  parallel (`apps/keycloak-theme/e2e`). Version differences the suite and the product handle: Keycloak 25 has no
+  `prompt=create` (registration goes to the `registrations` endpoint and discovery states nothing, so the app hides
+  Register unless the product projection states it), no password policy in the page context (no policy hints), and
+  keeps the hide-on-login flag of an identity provider as `config.hideOnLoginPage`. The run found and fixed two
+  product defects: the user profile `locale` attribute showed as a text field (now hidden and set to the page language),
+  and a Keycloak 25 provider hidden on the login page was still listed by `projectPublicLoginSettings`.
 
 ## Open decisions
 

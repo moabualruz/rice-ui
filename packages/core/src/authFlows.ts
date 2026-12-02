@@ -50,7 +50,7 @@ export const AUTH_FLOWS: readonly AuthFlow[] = [
   {
     id: 'register',
     mode: 'redirect',
-    how: 'Authorization request with prompt=create (Keycloak 26.1 and later).',
+    how: 'Authorization request with prompt=create (Keycloak 26.1 and later; earlier versions the registrations endpoint).',
     reason: 'Registration runs the realm flow: user profile validation, terms, captcha, email verification.',
   },
   {
@@ -122,10 +122,11 @@ const ACTION = /^[A-Za-z0-9_:.-]{1,100}$/;
 const ALIAS = /^[A-Za-z0-9._-]{1,100}$/;
 
 /**
- * keycloakRequest returns the authorization endpoint and the extra parameters of one intent: prompt=create for
- * registration, the forgot-credentials endpoint for a reset, kc_idp_hint for a provider, kc_action for an
- * application initiated action, and ui_locales and login_hint where given. Pass both to `buildAuthorizeUrl` (core
- * `/oidc`) or to expo-auth-session (`extraParams`, and `authorizationEndpoint` on the discovery object).
+ * keycloakRequest returns the authorization endpoint and the extra parameters of one intent: prompt=create (Keycloak 26.1
+ * and later; earlier versions the registrations endpoint) for registration, the forgot-credentials endpoint for a
+ * reset, kc_idp_hint for a provider, kc_action for an application initiated action, and ui_locales and login_hint where
+ * given. Pass both to `buildAuthorizeUrl` (core `/oidc`) or to expo-auth-session (`extraParams`, and
+ * `authorizationEndpoint` on the discovery object).
  */
 export function keycloakRequest(
   provider: OidcProvider,
@@ -137,16 +138,17 @@ export function keycloakRequest(
   const extraParams: Record<string, string> = {};
   let authorizationEndpoint = authorization;
   switch (intent.kind) {
-    case 'register':
-      extraParams.prompt = 'create';
-      break;
-    case 'reset-password': {
-      const url = new URL(authorization);
-      if (!url.pathname.endsWith('/protocol/openid-connect/auth')) throw new OidcError('oidc-url');
-      url.pathname = url.pathname.replace(/\/auth$/, '/forgot-credentials');
-      authorizationEndpoint = url.href;
+    case 'register': {
+      // prompt=create is Keycloak 26.1 and later, which lists it in prompt_values_supported when registration is on.
+      // Earlier versions open registration at the sibling registrations endpoint instead.
+      const prompts = (provider as { prompt_values_supported?: unknown }).prompt_values_supported;
+      if (Array.isArray(prompts) && prompts.includes('create')) extraParams.prompt = 'create';
+      else authorizationEndpoint = sibling(authorization, 'registrations');
       break;
     }
+    case 'reset-password':
+      authorizationEndpoint = sibling(authorization, 'forgot-credentials');
+      break;
     case 'identity-provider':
       if (!ALIAS.test(intent.alias)) throw new OidcError('oidc-url');
       extraParams.kc_idp_hint = intent.alias;
@@ -159,6 +161,14 @@ export function keycloakRequest(
   if ('loginHint' in intent && intent.loginHint?.trim()) extraParams.login_hint = intent.loginHint.trim().slice(0, 255);
   if (options.locale) extraParams.ui_locales = options.locale;
   return { authorizationEndpoint, extraParams };
+}
+
+/** sibling returns the Keycloak endpoint next to the authorization endpoint (forgot-credentials, registrations). */
+function sibling(authorization: string, name: 'forgot-credentials' | 'registrations'): string {
+  const url = new URL(authorization);
+  if (!url.pathname.endsWith('/protocol/openid-connect/auth')) throw new OidcError('oidc-url');
+  url.pathname = url.pathname.replace(/\/auth$/, `/${name}`);
+  return url.href;
 }
 
 /** withAuthorizationEndpoint returns the provider with the endpoint of one intent, for buildAuthorizeUrl. */

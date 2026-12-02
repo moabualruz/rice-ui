@@ -118,3 +118,9 @@ test('CLI verify exits nonzero after changing a vendored file', (t) => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /template drift/);
 });
+
+test('expo-app auth forwards discovery prompt_values_supported to keycloakRequest', () => {
+  const source = readFileSync(new URL('../templates/expo-app/auth.ts', import.meta.url), 'utf8');
+  assert.match(source, /discovery\.discoveryDocument\?\.prompt_values_supported/);
+  assert.match(source, /prompt_values_supported:\s*prompts/);
+});

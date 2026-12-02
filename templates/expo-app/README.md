@@ -36,7 +36,7 @@ The app never collects a credential (rice-ui `docs/auth.md`). It embeds only wha
 | --- | --- | --- |
 | Sign-in entry | embedded | `useRealmSettings` then `signInEntryView`: realm name, language, Sign in, Create an account, Forgot password and provider buttons, each shown only when a source states it |
 | Sign in | redirect | `signIn()` |
-| Create an account | redirect | `signIn({ kind: 'register' })`, sent as `prompt=create` (Keycloak 26.1 and later) |
+| Create an account | redirect | `signIn({ kind: 'register' })`, sent as `prompt=create` (Keycloak 26.1 and later; earlier versions open the `registrations` endpoint) |
 | Forgot password | redirect | `signIn({ kind: 'reset-password' })` opens the realm's `forgot-credentials` endpoint on the checked authorization origin |
 | Identity provider | redirect | `signIn({ kind: 'identity-provider', alias })`, sent as `kc_idp_hint` |
 | Language | embedded | The chosen tag goes out as `ui_locales` on every request |

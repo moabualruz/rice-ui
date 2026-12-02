@@ -12,6 +12,7 @@ test('the flow table names every flow once, with a reason', () => {
   expect(new Set(ids).size).toBe(ids.length);
   for (const flow of AUTH_FLOWS) expect(flow.reason.length).toBeGreaterThan(10);
   expect(AUTH_FLOWS.find((flow) => flow.id === 'password-sign-in')?.mode).toBe('redirect');
+  expect(AUTH_FLOWS.find((flow) => flow.id === 'register')?.how).toContain('prompt=create (Keycloak 26.1 and later; earlier versions the registrations endpoint)');
   expect(AUTH_FLOWS.filter((flow) => flow.mode === 'embedded').map((flow) => flow.id)).toEqual(['sign-in-entry', 'locale', 'profile', 'linked-accounts', 'sign-out']);
 });
 
@@ -21,7 +22,9 @@ describe('keycloakRequest', () => {
       authorizationEndpoint: provider.authorization_endpoint,
       extraParams: { login_hint: 'alice', ui_locales: 'ar' },
     });
-    expect(keycloakRequest(provider, { kind: 'register' }).extraParams).toEqual({ prompt: 'create' });
+    const creating = { ...provider, prompt_values_supported: ['none', 'login', 'create'] } as OidcProvider;
+    expect(keycloakRequest(creating, { kind: 'register' })).toEqual({ authorizationEndpoint: provider.authorization_endpoint, extraParams: { prompt: 'create' } });
+    expect(keycloakRequest(provider, { kind: 'register' })).toEqual({ authorizationEndpoint: `${issuer}/protocol/openid-connect/registrations`, extraParams: {} });
     expect(keycloakRequest(provider, { kind: 'reset-password' }).authorizationEndpoint).toBe(`${issuer}/protocol/openid-connect/forgot-credentials`);
     expect(keycloakRequest(provider, { kind: 'identity-provider', alias: 'github' }).extraParams).toEqual({ kc_idp_hint: 'github' });
     expect(keycloakRequest(provider, { kind: 'action', action: 'UPDATE_PASSWORD' }).extraParams).toEqual({ kc_action: 'UPDATE_PASSWORD' });

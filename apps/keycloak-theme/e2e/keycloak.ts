@@ -23,9 +23,10 @@ const dockerCommand = (args: string[]): [string, string[]] => (REMOTE ? ['ssh', 
 
 const docker = (args: string[], options: { capture?: boolean; input?: Buffer } = {}) => {
   const [command, argv] = dockerCommand(args);
-  const result = spawnSync(command, argv, { encoding: 'utf8', input: options.input, stdio: [options.input ? 'pipe' : 'ignore', 'pipe', 'pipe'] });
+  const result = spawnSync(command, argv, { encoding: 'utf8', input: options.input, maxBuffer: 64 * 1024 * 1024, stdio: [options.input ? 'pipe' : 'ignore', 'pipe', 'pipe'] });
   if (result.error) throw new Error(`keycloak-proof: docker unavailable (${(result.error as NodeJS.ErrnoException).code ?? 'spawn'})`);
-  if (result.status !== 0) throw new Error(`keycloak-proof: docker ${args[0]} failed with status ${result.status}`);
+  if (result.status !== 0)
+    throw new Error(`keycloak-proof: docker ${args[0]} failed with status ${result.status}: ${String(result.stderr).trim().split('\n')[0]?.slice(0, 200) ?? ''}`);
   return result.stdout.trim();
 };
 
@@ -57,13 +58,23 @@ export async function startKeycloak(jarPath: string): Promise<KeycloakInstance> 
     `KC_BOOTSTRAP_ADMIN_USERNAME=${ADMIN.username}`,
     '-e',
     `KC_BOOTSTRAP_ADMIN_PASSWORD=${ADMIN.password}`,
+    // Keycloak 25 and earlier read the admin bootstrap from these names.
+    '-e',
+    `KEYCLOAK_ADMIN=${ADMIN.username}`,
+    '-e',
+    `KEYCLOAK_ADMIN_PASSWORD=${ADMIN.password}`,
     KEYCLOAK_IMAGE,
     'start-dev',
     '--features=recovery-codes',
   ]);
   try {
-    // The jar goes in as a tar stream, so the same path works for a local and a remote engine.
-    const archive = execFileSync('tar', ['-cf', '-', '-C', dirname(jarPath), '-s', `/${basename(jarPath)}/rice-theme.jar/`, basename(jarPath)]);
+    // The jar goes in as a tar stream, so the same path works for a local and a remote engine. macOS tar would carry the
+    // com.apple.provenance attribute, which the Linux engine refuses, so extended attributes stay out.
+    const archive = execFileSync(
+      'tar',
+      ['--no-xattrs', '--no-mac-metadata', '-cf', '-', '-C', dirname(jarPath), '-s', `/${basename(jarPath)}/rice-theme.jar/`, basename(jarPath)],
+      { maxBuffer: 64 * 1024 * 1024 },
+    );
     docker(['cp', '-', `${name}:/opt/keycloak/providers/`], { input: archive });
     docker(['start', name]);
     if (REMOTE) tunnel = spawn('ssh', ['-N', '-o', 'ExitOnForwardFailure=yes', '-L', `127.0.0.1:${port}:127.0.0.1:${port}`, REMOTE], { stdio: 'ignore' });
