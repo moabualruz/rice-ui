@@ -50,7 +50,7 @@ export const AUTH_FLOWS: readonly AuthFlow[] = [
   {
     id: 'register',
     mode: 'redirect',
-    how: 'Authorization request with prompt=create (Keycloak 26.1 and later).',
+    how: 'Authorization request with prompt=create (Keycloak 26.1 and later; earlier versions the registrations endpoint).',
     reason: 'Registration runs the realm flow: user profile validation, terms, captcha, email verification.',
   },
   {
@@ -122,10 +122,11 @@ const ACTION = /^[A-Za-z0-9_:.-]{1,100}$/;
 const ALIAS = /^[A-Za-z0-9._-]{1,100}$/;
 
 /**
- * keycloakRequest returns the authorization endpoint and the extra parameters of one intent: prompt=create for
- * registration, the forgot-credentials endpoint for a reset, kc_idp_hint for a provider, kc_action for an
- * application initiated action, and ui_locales and login_hint where given. Pass both to `buildAuthorizeUrl` (core
- * `/oidc`) or to expo-auth-session (`extraParams`, and `authorizationEndpoint` on the discovery object).
+ * keycloakRequest returns the authorization endpoint and the extra parameters of one intent: prompt=create (Keycloak 26.1
+ * and later; earlier versions the registrations endpoint) for registration, the forgot-credentials endpoint for a
+ * reset, kc_idp_hint for a provider, kc_action for an application initiated action, and ui_locales and login_hint where
+ * given. Pass both to `buildAuthorizeUrl` (core `/oidc`) or to expo-auth-session (`extraParams`, and
+ * `authorizationEndpoint` on the discovery object).
  */
 export function keycloakRequest(
   provider: OidcProvider,

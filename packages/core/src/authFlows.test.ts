@@ -12,6 +12,7 @@ test('the flow table names every flow once, with a reason', () => {
   expect(new Set(ids).size).toBe(ids.length);
   for (const flow of AUTH_FLOWS) expect(flow.reason.length).toBeGreaterThan(10);
   expect(AUTH_FLOWS.find((flow) => flow.id === 'password-sign-in')?.mode).toBe('redirect');
+  expect(AUTH_FLOWS.find((flow) => flow.id === 'register')?.how).toContain('prompt=create (Keycloak 26.1 and later; earlier versions the registrations endpoint)');
   expect(AUTH_FLOWS.filter((flow) => flow.mode === 'embedded').map((flow) => flow.id)).toEqual(['sign-in-entry', 'locale', 'profile', 'linked-accounts', 'sign-out']);
 });
 
