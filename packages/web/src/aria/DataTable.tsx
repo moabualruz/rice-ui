@@ -610,8 +610,10 @@ export function DataTable<T extends RowData>({
       />
     ) : null;
   // aria-busy sits on a wrapper: the React Aria table does not pass the attribute through to its grid.
+  // When not cards, resizable or virtualized, that same wrapper bounds horizontal table overflow in a named region.
+  const scrollable = !isResizable && !virtualized && !cards;
   const withStatus = (node: ReactNode) => (
-    <div aria-busy={isRefreshing || undefined}>
+    <div aria-busy={isRefreshing || undefined} {...(scrollable ? { role: 'region', 'aria-label': rest['aria-label'], ...stylex.props(s.scroller) } : {})}>
       {freshness ? (
         <div {...stylex.props(s.line)}>
           <FreshnessBadge {...freshness} />
