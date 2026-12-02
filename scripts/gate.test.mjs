@@ -50,6 +50,7 @@ test('CI calls the canonical phases instead of maintaining duplicate fast/pack s
   const pack = workflow.slice(workflow.indexOf('\n  pack:'));
   assert.match(ci, /run: npm run gate -- --phase ci/);
   assert.match(pack, /run: npm run gate -- --phase pack/);
+  assert.match(pack, /rm -rf "\$\{\{ github\.workspace \}\}\/\.pack" "\$\{\{ github\.workspace \}\}\/\.csp-proof"/);
   assert.doesNotMatch(ci, /run: (?:npm run (?:build|typecheck|test:coverage)|npx biome)/);
   assert.doesNotMatch(pack, /run: node scripts\/(?:pack-check|fixtures)\.mjs/);
 });
@@ -104,6 +105,9 @@ test('the catalog is built once per run and every catalog consumer downloads it'
   const launch = block('desktop-linux-launch');
   assert.ok(launch.indexOf('actions/download-artifact@') < launch.indexOf('npm run probe'));
   assert.ok(launch.indexOf('npm run probe') < launch.indexOf('npm run bundle'));
+  for (const name of ['desktop-linux', 'desktop-linux-launch']) {
+    assert.match(block(name), /rm -rf apps\/desktop\/src-tauri\/target/, name);
+  }
 });
 
 test('concurrency cancels superseded pull request runs and never a main push', () => {

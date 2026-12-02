@@ -21,6 +21,18 @@ export function chunkTestTimeout(storyCount: number, env: NodeJS.ProcessEnv = pr
   return Math.min(1_800_000, Math.max(testBudget, testBudget + wait * slots));
 }
 
+export type CatalogEngine = 'chromium' | 'firefox' | 'webkit';
+
+export function catalogEngines(env: NodeJS.ProcessEnv = process.env): CatalogEngine[] {
+  return (env.PW_ENGINES ?? 'chromium').split(',').map((e) => e.trim()) as CatalogEngine[];
+}
+
+// The engines CI job runs inside a 5 GiB cgroup memory cap; two parallel Firefox workers exceed 5 GiB and OOM-kill.
+export function catalogWorkers(env: NodeJS.ProcessEnv = process.env): number | undefined {
+  if (!env.CI) return undefined;
+  return catalogEngines(env).some((engine) => engine !== 'chromium') ? 1 : 2;
+}
+
 export const catalogBudgets = catalogTimeouts();
 
 // Chromium aborts in-flight loads with ERR_NETWORK_CHANGED when the host's network interfaces change, which a shared CI

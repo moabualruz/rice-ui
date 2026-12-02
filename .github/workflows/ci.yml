@@ -318,6 +318,10 @@ jobs:
           npm run bundle -w @moabualruz/rice-ui-desktop
           ls -la apps/desktop/src-tauri/target/release/rice-ui-desktop
           file apps/desktop/src-tauri/target/release/rice-ui-desktop
+      - name: Clean up desktop build artifacts
+        if: always()
+        shell: bash
+        run: rm -rf apps/desktop/src-tauri/target
 
   desktop-linux-launch:
     # Launch the Tauri shell under a virtual display (Xvfb when present, else weston headless plus rootful Xwayland,
@@ -379,6 +383,10 @@ jobs:
         run: |
           if pgrep -f "^$GITHUB_WORKSPACE/apps/desktop/src-tauri/target/release/rice-ui-desktop"; then echo "leftover app process"; exit 1; fi
           echo "no app process from this job remains"
+      - name: Clean up desktop build artifacts
+        if: always()
+        shell: bash
+        run: rm -rf apps/desktop/src-tauri/target
   pack:
     # Pack the four packages, check the tarballs against the allow-list, dry-run publish to the Nexus npm-hosted repository
     # (no write, no credential), run publint and attw, write CycloneDX SBOMs, then install the tarballs into the web, Expo and
@@ -405,3 +413,7 @@ jobs:
           RICE_UI_PACK_DIR: ${{ github.workspace }}/.pack
           RICE_UI_CSP_PROOF_DIR: ${{ github.workspace }}/.csp-proof
         run: npm run gate -- --phase pack
+      - name: Clean up pack and CSP proof outputs
+        if: always()
+        shell: bash
+        run: rm -rf "${{ github.workspace }}/.pack" "${{ github.workspace }}/.csp-proof"
