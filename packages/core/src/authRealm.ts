@@ -166,7 +166,16 @@ export type AdminRealmRepresentation = {
 };
 
 /** The fields of the Keycloak admin IdentityProviderRepresentation the projection reads. */
-export type AdminIdentityProviderRepresentation = { alias?: string; displayName?: string; providerId?: string; enabled?: boolean; hideOnLogin?: boolean };
+export type AdminIdentityProviderRepresentation = {
+  alias?: string;
+  displayName?: string;
+  providerId?: string;
+  enabled?: boolean;
+  /** Keycloak 26 and later. */
+  hideOnLogin?: boolean;
+  /** Keycloak 25 and earlier keep the same flag as `hideOnLoginPage: "true"` in the config. */
+  config?: Record<string, string | undefined>;
+};
 
 /**
  * projectPublicLoginSettings keeps only what a sign-in screen needs from the admin representations, for a product
@@ -182,7 +191,7 @@ export function projectPublicLoginSettings(realm: AdminRealmRepresentation, iden
     loginWithEmailAllowed: realm.loginWithEmailAllowed !== false,
     registrationEmailAsUsername: realm.registrationEmailAsUsername === true,
     ...(realm.internationalizationEnabled ? { locales: { supported: realm.supportedLocales ?? [], defaultTag: realm.defaultLocale } } : {}),
-    identityProviders: identityProviders.filter((p) => p.enabled !== false && p.hideOnLogin !== true),
+    identityProviders: identityProviders.filter((p) => p.enabled !== false && p.hideOnLogin !== true && p.config?.hideOnLoginPage !== 'true'),
     passwordPolicy: parsePasswordPolicy(realm.passwordPolicy),
   });
 }

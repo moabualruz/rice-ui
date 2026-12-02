@@ -3,7 +3,7 @@ import { type KeycloakIntent, keycloakRequest, withAuthorizationEndpoint } from 
 import { buildAuthorizeUrl, createPkce, discoverOidc, type OidcProvider, type Pkce } from '@moabualruz/rice-ui-core/oidc';
 import { expect, type Page } from '@playwright/test';
 import { adminClient } from './keycloak.ts';
-import { APP_CLIENT, APP_REDIRECT, PASSWORD } from './realms.ts';
+import { APP_CLIENT, appRedirect, PASSWORD } from './realms.ts';
 
 export const base = () => {
   const url = process.env.RICE_KC_URL;
@@ -13,6 +13,19 @@ export const base = () => {
 export const issuer = (realm: string) => `${base()}/realms/${realm}`;
 export const admin = () => adminClient(base(), process.env.RICE_KC_ADMIN ?? '');
 export const loopback = { allowLoopbackHttp: true } as const;
+
+/** The Keycloak version under test (global setup), as [major, minor]. */
+export const keycloakVersion = (): [number, number] => {
+  const [major = 0, minor = 0] = (process.env.RICE_KC_VERSION ?? '0.0').split('.').map(Number);
+  return [major, minor];
+};
+/** prompt=create and its discovery entry arrived in Keycloak 26.1. */
+export const promptCreate = () => {
+  const [major, minor] = keycloakVersion();
+  return major > 26 || (major === 26 && minor >= 1);
+};
+/** The page context carries the password policy from Keycloak 26. */
+export const policyInContext = () => keycloakVersion()[0] >= 26;
 
 const providers = new Map<string, OidcProvider>();
 export async function provider(realm: string): Promise<OidcProvider> {
@@ -31,7 +44,7 @@ export async function authorizeUrl(realm: string, intent: KeycloakIntent = { kin
   const url = buildAuthorizeUrl(withAuthorizationEndpoint(discovered, request.authorizationEndpoint), {
     ...loopback,
     clientId: APP_CLIENT,
-    redirectUri: APP_REDIRECT,
+    redirectUri: appRedirect(),
     pkce,
     scopes: ['profile', 'email'],
     extraParams: request.extraParams,
@@ -39,14 +52,17 @@ export async function authorizeUrl(realm: string, intent: KeycloakIntent = { kin
   return { url, pkce, provider: discovered };
 }
 
-/** Answers the app redirect inside the browser and resolves with the callback URL. */
+/**
+ * Resolves with the app callback URL. Keycloak reaches it through a redirect, which page.route does not intercept, so
+ * the request event is read; the global setup serves the page itself so the navigation completes.
+ */
 export function callback(page: Page): Promise<string> {
-  return new Promise((resolve) => {
-    void page.route(`${APP_REDIRECT}**`, async (route) => {
-      resolve(route.request().url());
-      await route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>App</title><p>Signed in</p>' });
+  return page
+    .waitForRequest((request) => request.url().startsWith(appRedirect()), { timeout: 60_000 })
+    .then(async (request) => {
+      await page.waitForURL((url) => url.href.startsWith(appRedirect()));
+      return request.url();
     });
-  });
 }
 
 export async function openLogin(page: Page, realm: string, intent?: KeycloakIntent, locale?: string) {

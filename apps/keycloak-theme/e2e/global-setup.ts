@@ -1,3 +1,5 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { adminClient, containerRuntimeAvailable, KEYCLOAK_IMAGE, startKeycloak, stopKeycloak } from './keycloak.ts';
 import { seedRealms } from './realms.ts';
@@ -11,16 +13,27 @@ function jarFor(image: string): string {
 
 export default async function globalSetup() {
   if (!containerRuntimeAvailable()) throw new Error('keycloak-proof: no container runtime; the proof does not skip');
+  // The app callback page, on its own free port so parallel runs never share it.
+  const app = createServer((_request, response) => {
+    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    response.end('<!doctype html><title>App</title><p>Signed in</p>');
+  });
+  await new Promise<void>((resolve) => app.listen(0, '127.0.0.1', resolve));
+  process.env.RICE_APP_REDIRECT = `http://127.0.0.1:${(app.address() as AddressInfo).port}/callback`;
   const keycloak = await startKeycloak(jarFor(KEYCLOAK_IMAGE));
   try {
-    await seedRealms(adminClient(keycloak.baseUrl, keycloak.adminPassword), keycloak.baseUrl);
+    await seedRealms(adminClient(keycloak.baseUrl, keycloak.adminPassword), keycloak.baseUrl, keycloak.version);
   } catch (error) {
     stopKeycloak(keycloak.name);
+    app.close();
     throw error;
   }
   process.env.RICE_KC_URL = keycloak.baseUrl;
   process.env.RICE_KC_ADMIN = keycloak.adminPassword;
   process.env.RICE_KC_VERSION = keycloak.version;
   console.log(`keycloak-proof: Keycloak ${keycloak.version} (${KEYCLOAK_IMAGE}) at ${keycloak.baseUrl}, container ${keycloak.name}`);
-  return () => stopKeycloak(keycloak.name);
+  return () => {
+    stopKeycloak(keycloak.name);
+    app.close();
+  };
 }

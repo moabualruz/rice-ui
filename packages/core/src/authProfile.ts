@@ -144,6 +144,8 @@ function inputOf(attribute: KeycloakProfileAttribute, constraints: AuthProfileCo
     const mapped = INPUT_ALIASES[declared] ?? (INPUTS.has(declared as AuthProfileInput) ? (declared as AuthProfileInput) : undefined);
     if (mapped) return mapped;
   }
+  // Keycloak keeps the person's language in a `locale` attribute; the page's own language choice sets it.
+  if (attribute.name === 'locale') return 'hidden';
   if (constraints.options?.length) return attribute.multivalued ? 'multiselect' : 'select';
   if (attribute.name === 'email' || constraints.email) return 'email';
   return 'text';

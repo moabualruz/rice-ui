@@ -134,12 +134,15 @@ export function passwordPolicy(kcContext: Common): AuthPasswordPolicy | undefine
 export function profileFields(kcContext: Common, i18n: Msg): AuthProfileField[] {
   const profile = (kcContext as { profile?: { attributesByName: Record<string, KeycloakProfileAttribute> } }).profile;
   if (!profile) return [];
-  return normalizeUserProfile(profile.attributesByName, {
+  const fields = normalizeUserProfile(profile.attributesByName, {
     translate: (key) => {
       const value = i18n.advancedMsgStr(key);
       return value === key ? undefined : keycloakText(value);
     },
   });
+  // The locale attribute posts the page's language, as Keycloak's own theme does.
+  const language = kcContext.locale?.currentLanguageTag;
+  return fields.map((field) => (field.name === 'locale' ? { ...field, input: 'hidden', values: language ? [language] : field.values } : field));
 }
 
 /** Server errors for each profile field and the password fields. */

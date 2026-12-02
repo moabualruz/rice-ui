@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { admin, callback, expectAccessible, expectPage, openLogin, signIn } from './helpers.ts';
+import { admin, callback, expectAccessible, expectPage, openLogin, policyInContext, signIn } from './helpers.ts';
 import { PASSWORD, USERS } from './realms.ts';
 import { totp } from './totp.ts';
 
@@ -102,10 +102,11 @@ test.describe('registration and reset', () => {
     const done = callback(page);
     await openLogin(page, 'rice-full', { kind: 'register' });
     await expectPage(page, 'register.ftl');
-    await expect(page.getByRole('heading', { name: 'Work details' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Work details' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: /^locale/ })).toHaveCount(0);
     await expect(page.getByText('How colleagues reach you')).toBeVisible();
     await expect(page.getByText('Include the country code')).toBeVisible();
-    await expect(page.getByText(/10/).first()).toBeVisible();
+    if (policyInContext()) await expect(page.getByText(/10/).first()).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('textbox', { name: /^Username/ }).fill('newcomer');
     await page.getByRole('textbox', { name: /^Email/ }).fill('newcomer@example.test');
@@ -137,7 +138,7 @@ test.describe('registration and reset', () => {
 });
 
 test.describe('required actions', () => {
-  test('OTP setup with a typed key, then the OTP login', async ({ page }) => {
+  test('OTP setup with a typed key, then the OTP login', async ({ page, browser }) => {
     const done = callback(page);
     await openLogin(page, 'rice-full');
     await signIn(page, USERS.otp);
@@ -151,7 +152,8 @@ test.describe('required actions', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
     expect(new URL(await done).searchParams.get('code')).toBeTruthy();
 
-    const second = await page.context().newPage();
+    // A new browser (no single sign-on session) signs in again and meets the OTP step.
+    const second = await (await browser.newContext()).newPage();
     const again = callback(second);
     await openLogin(second, 'rice-full');
     await signIn(second, USERS.otp);
@@ -194,7 +196,9 @@ test.describe('required actions', () => {
     await expectAccessible(page);
     const submit = page.getByRole('button', { name: /Complete setup|Continue|Submit/ });
     await expect(submit).toBeDisabled();
-    await page.getByRole('checkbox', { name: /saved these codes/ }).check();
+    // The kit checkbox draws its own box over the native input; a person clicks the label.
+    await page.getByText(/saved these codes/).click();
+    await expect(page.getByRole('checkbox', { name: /saved these codes/ })).toBeChecked();
     await submit.click();
     expect(new URL(await done).searchParams.get('code')).toBeTruthy();
   });

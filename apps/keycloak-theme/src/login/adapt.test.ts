@@ -70,6 +70,14 @@ describe('kcContext adapters', () => {
     };
     expect(profileErrors(failing, fields)).toEqual({ email: 'Invalid email address.' });
     expect(profileFields(getKcContextMock({ pageId: 'login.ftl' }), keys)).toEqual([]);
+    const withLocale = getKcContextMock({
+      pageId: 'register.ftl',
+      overrides: {
+        locale: { currentLanguageTag: 'de' },
+        profile: { attributesByName: { locale: { name: 'locale', required: false, readOnly: false, validators: {}, annotations: {} } } },
+      } as never,
+    });
+    expect(profileFields(withLocale, keys).find((field) => field.name === 'locale')).toMatchObject({ input: 'hidden', values: ['de'] });
     expect(profileLabels(keys, 'Register')).toMatchObject({ submit: 'Register', lengthMin: 'riceLengthMin', policyLength: 'ricePolicyLength' });
   });
 

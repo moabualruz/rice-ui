@@ -48,18 +48,25 @@ fn authorize(config: &str, value: &str) -> Result<(), &'static str> {
     let candidate = Url::parse(value).map_err(|_| "oidc-loopback-url")?;
     if candidate.origin() != endpoint.origin()
         || (candidate.path() != endpoint.path()
-            && Some(candidate.path()) != forgot_credentials_path(endpoint.path()).as_deref())
+            && !keycloak_sibling_paths(endpoint.path()).iter().any(|path| path == candidate.path()))
     {
         return Err("oidc-loopback-url");
     }
     Ok(())
 }
 
-// A Keycloak password reset starts at the realm's forgot-credentials endpoint, the sibling of the configured
-// authorization endpoint (core keycloakRequest); no other path of the authorization origin is opened.
-fn forgot_credentials_path(path: &str) -> Option<String> {
+// A Keycloak password reset starts at the realm's forgot-credentials endpoint, and registration on Keycloak before 26.1
+// at its registrations endpoint, both siblings of the configured authorization endpoint (core keycloakRequest); no
+// other path of the authorization origin is opened.
+fn keycloak_sibling_paths(path: &str) -> Vec<String> {
     path.strip_suffix("/protocol/openid-connect/auth")
-        .map(|realm| format!("{realm}/protocol/openid-connect/forgot-credentials"))
+        .map(|realm| {
+            ["forgot-credentials", "registrations"]
+                .iter()
+                .map(|name| format!("{realm}/protocol/openid-connect/{name}"))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 pub fn authorize_url(value: &str) -> Result<(), &'static str> {
@@ -99,7 +106,7 @@ mod tests {
     }
 
     #[test]
-    fn keycloak_reset_opens_only_the_sibling_forgot_credentials_endpoint() {
+    fn keycloak_reset_and_registration_open_only_the_sibling_endpoints() {
         let config = r#"{"server":{"enabled":true,"url":"https://product.example"},"oidc":{"enabled":true,"authorizationEndpoint":"https://identity.example/realms/product/protocol/openid-connect/auth"}}"#;
         assert!(authorize(
             config,
@@ -109,6 +116,11 @@ mod tests {
         assert!(authorize(
             config,
             "https://identity.example/realms/product/protocol/openid-connect/forgot-credentials?state=public"
+        )
+        .is_ok());
+        assert!(authorize(
+            config,
+            "https://identity.example/realms/product/protocol/openid-connect/registrations?state=public"
         )
         .is_ok());
         for value in [

@@ -137,16 +137,17 @@ export function keycloakRequest(
   const extraParams: Record<string, string> = {};
   let authorizationEndpoint = authorization;
   switch (intent.kind) {
-    case 'register':
-      extraParams.prompt = 'create';
-      break;
-    case 'reset-password': {
-      const url = new URL(authorization);
-      if (!url.pathname.endsWith('/protocol/openid-connect/auth')) throw new OidcError('oidc-url');
-      url.pathname = url.pathname.replace(/\/auth$/, '/forgot-credentials');
-      authorizationEndpoint = url.href;
+    case 'register': {
+      // prompt=create is Keycloak 26.1 and later, which lists it in prompt_values_supported when registration is on.
+      // Earlier versions open registration at the sibling registrations endpoint instead.
+      const prompts = (provider as { prompt_values_supported?: unknown }).prompt_values_supported;
+      if (Array.isArray(prompts) && prompts.includes('create')) extraParams.prompt = 'create';
+      else authorizationEndpoint = sibling(authorization, 'registrations');
       break;
     }
+    case 'reset-password':
+      authorizationEndpoint = sibling(authorization, 'forgot-credentials');
+      break;
     case 'identity-provider':
       if (!ALIAS.test(intent.alias)) throw new OidcError('oidc-url');
       extraParams.kc_idp_hint = intent.alias;
@@ -159,6 +160,14 @@ export function keycloakRequest(
   if ('loginHint' in intent && intent.loginHint?.trim()) extraParams.login_hint = intent.loginHint.trim().slice(0, 255);
   if (options.locale) extraParams.ui_locales = options.locale;
   return { authorizationEndpoint, extraParams };
+}
+
+/** sibling returns the Keycloak endpoint next to the authorization endpoint (forgot-credentials, registrations). */
+function sibling(authorization: string, name: 'forgot-credentials' | 'registrations'): string {
+  const url = new URL(authorization);
+  if (!url.pathname.endsWith('/protocol/openid-connect/auth')) throw new OidcError('oidc-url');
+  url.pathname = url.pathname.replace(/\/auth$/, `/${name}`);
+  return url.href;
 }
 
 /** withAuthorizationEndpoint returns the provider with the endpoint of one intent, for buildAuthorizeUrl. */
