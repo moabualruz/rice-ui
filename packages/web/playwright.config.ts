@@ -1,11 +1,11 @@
 import { defineConfig } from '@playwright/test';
-import { catalogBudgets } from './e2e/timeouts';
+import { catalogBudgets, catalogEngines, catalogWorkers } from './e2e/timeouts';
 
 // The catalog is served from storybook-static on CATALOG_PORT (6007 by default). A CI shard sets its own port so
 // shards that share a runner host never clash.
 const port = Number(process.env.CATALOG_PORT ?? 6007);
 
-const ENGINES = (process.env.PW_ENGINES ?? 'chromium').split(',').map((e) => e.trim()) as ('chromium' | 'firefox' | 'webkit')[];
+const ENGINES = catalogEngines();
 
 export default defineConfig({
   testDir: 'e2e',
@@ -17,7 +17,7 @@ export default defineConfig({
   // spec (e2e/catalog.ts withAxeRetry), and every retry is counted in the job summary.
   retries: 0,
   globalSetup: './e2e/global-setup.ts',
-  workers: process.env.CI ? 2 : undefined,
+  workers: catalogWorkers(),
   reporter: [['list']],
   use: {
     baseURL: `http://127.0.0.1:${port}`,

@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalogTimeouts, chunkTestTimeout, NETWORK_CHANGED, parseCatalogTimeout, retryStorySetup, STORY_SETUP_ATTEMPTS, storySetupDelay } from '../packages/web/e2e/timeouts.ts';
+import {
+  catalogTimeouts,
+  catalogWorkers,
+  chunkTestTimeout,
+  NETWORK_CHANGED,
+  parseCatalogTimeout,
+  retryStorySetup,
+  STORY_SETUP_ATTEMPTS,
+  storySetupDelay,
+} from '../packages/web/e2e/timeouts.ts';
 
 test('catalog budgets have load-tolerant defaults and bounded finite overrides', () => {
   assert.deepEqual(catalogTimeouts({}), { wait: 120_000, test: 300_000, global: 5_400_000, diagnostic: 1_000 });
@@ -52,4 +61,14 @@ test('a story setup is retried only after a network change, and only a bounded n
   assert.equal(retryStorySetup([{ code: 'ERR_CONNECTION_REFUSED' }], 1), false);
   assert.equal(retryStorySetup([], 1), false);
   assert.deepEqual([1, 2, 3, 4, 5].map(storySetupDelay), [1_000, 2_000, 4_000, 8_000, 16_000]);
+});
+
+test('non-Chromium CI engine shards use one worker to fit the container memory cap', () => {
+  assert.equal(catalogWorkers({}), undefined);
+  assert.equal(catalogWorkers({ PW_ENGINES: 'firefox' }), undefined);
+  assert.equal(catalogWorkers({ CI: '1' }), 2);
+  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'chromium' }), 2);
+  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'firefox' }), 1);
+  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'webkit' }), 1);
+  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'chromium,firefox' }), 1);
 });
