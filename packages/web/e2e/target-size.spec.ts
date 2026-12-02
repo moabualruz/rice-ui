@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { CHUNKS, DENSITIES, inChunk, MODES, openStory, stories, THEMES } from './catalog';
+import { expect } from '@playwright/test';
+import { CHUNKS, DENSITIES, inChunk, MODES, openStory, stories, THEMES, test, withStoryPage } from './catalog';
 import { catalogBudgets } from './timeouts';
 
 // WCAG 2.2 success criterion 2.5.8 (Target Size, Minimum, AA): a pointer target is at least 24 by 24 CSS px,
@@ -17,54 +17,56 @@ const MAX_TABS = 16;
 // connections carry data-target-equivalent="zoom-in", and the gate checks that the canvas has a "Zoom in" button of 24 px.
 
 for (let chunk = 0; chunk < CHUNKS; chunk++) {
-  test(`every focus stop of every story is at least 24 by 24 CSS px in each density [chunk ${chunk + 1}/${CHUNKS}]`, async ({ page, request }) => {
+  test(`every focus stop of every story is at least 24 by 24 CSS px in each density [chunk ${chunk + 1}/${CHUNKS}]`, async ({ context, request }) => {
     test.setTimeout(catalogBudgets.test * DENSITIES.length);
-    await page.setViewportSize({ width: 360, height: 640 });
     const failures: string[] = [];
     let stops = 0;
     for (const s of inChunk(await stories(request), chunk))
-      for (const density of DENSITIES) {
-        await openStory(page, s.id, THEMES[0], MODES[0], density);
-        const targetMin = await page.evaluate(() =>
-          Number.parseFloat(getComputedStyle(document.querySelector('#storybook-root') ?? document.body).getPropertyValue('--target-min')),
-        );
-        if (targetMin !== TARGET_MIN[density]) failures.push(`${s.id} [${density}]: --target-min is ${targetMin}, expected ${TARGET_MIN[density]}`);
-        const seen = new Set<string>();
-        for (let i = 0; i < MAX_TABS; i++) {
-          await page.keyboard.press('Tab');
-          const stop = await page.evaluate(() => {
-            const el = document.activeElement as HTMLElement;
-            if (!el || el === document.body) return null;
-            // A visually hidden native input (checkbox, radio, switch, range) is not the pointer target: its label, or the
-            // element that wraps it (the slider thumb), is.
-            const hiddenInput = el instanceof HTMLInputElement && ['checkbox', 'radio', 'range'].includes(el.type);
-            const target = hiddenInput ? (el.closest('label') ?? el.closest('[data-rac]:not(input)') ?? el) : el;
-            const box = target.getBoundingClientRect();
-            return {
-              path: `${el.tagName.toLowerCase()}:${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}`,
-              width: box.width,
-              height: box.height,
-              role: el.getAttribute('role'),
-              equivalent:
-                (el.getAttribute('data-target-equivalent') === 'zoom-in' &&
-                  [...document.querySelectorAll('button')].some((b) => {
-                    const r = b.getBoundingClientRect();
-                    return r.width >= 24 && r.height >= 24 && /^zoom in$/i.test((b.textContent ?? '').trim());
-                  })) ||
-                (el.getAttribute('data-target-equivalent') === 'view-as-table' &&
-                  [...(el.closest('figure')?.querySelectorAll('button[aria-pressed]') ?? [])].some((b) => {
-                    const r = b.getBoundingClientRect();
-                    return r.width >= 24 && r.height >= 24 && /table/i.test(b.textContent ?? '');
-                  })),
-            };
-          });
-          if (!stop || seen.has(stop.path)) break;
-          seen.add(stop.path);
-          stops++;
-          if ((stop.width < MIN || stop.height < MIN) && !stop.equivalent)
-            failures.push(`${s.id} [${density}]: ${stop.path} is ${Math.round(stop.width)} by ${Math.round(stop.height)}`);
+      await withStoryPage(context, async (page) => {
+        await page.setViewportSize({ width: 360, height: 640 });
+        for (const density of DENSITIES) {
+          await openStory(page, s.id, THEMES[0], MODES[0], density);
+          const targetMin = await page.evaluate(() =>
+            Number.parseFloat(getComputedStyle(document.querySelector('#storybook-root') ?? document.body).getPropertyValue('--target-min')),
+          );
+          if (targetMin !== TARGET_MIN[density]) failures.push(`${s.id} [${density}]: --target-min is ${targetMin}, expected ${TARGET_MIN[density]}`);
+          const seen = new Set<string>();
+          for (let i = 0; i < MAX_TABS; i++) {
+            await page.keyboard.press('Tab');
+            const stop = await page.evaluate(() => {
+              const el = document.activeElement as HTMLElement;
+              if (!el || el === document.body) return null;
+              // A visually hidden native input (checkbox, radio, switch, range) is not the pointer target: its label, or the
+              // element that wraps it (the slider thumb), is.
+              const hiddenInput = el instanceof HTMLInputElement && ['checkbox', 'radio', 'range'].includes(el.type);
+              const target = hiddenInput ? (el.closest('label') ?? el.closest('[data-rac]:not(input)') ?? el) : el;
+              const box = target.getBoundingClientRect();
+              return {
+                path: `${el.tagName.toLowerCase()}:${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}`,
+                width: box.width,
+                height: box.height,
+                role: el.getAttribute('role'),
+                equivalent:
+                  (el.getAttribute('data-target-equivalent') === 'zoom-in' &&
+                    [...document.querySelectorAll('button')].some((b) => {
+                      const r = b.getBoundingClientRect();
+                      return r.width >= 24 && r.height >= 24 && /^zoom in$/i.test((b.textContent ?? '').trim());
+                    })) ||
+                  (el.getAttribute('data-target-equivalent') === 'view-as-table' &&
+                    [...(el.closest('figure')?.querySelectorAll('button[aria-pressed]') ?? [])].some((b) => {
+                      const r = b.getBoundingClientRect();
+                      return r.width >= 24 && r.height >= 24 && /table/i.test(b.textContent ?? '');
+                    })),
+              };
+            });
+            if (!stop || seen.has(stop.path)) break;
+            seen.add(stop.path);
+            stops++;
+            if ((stop.width < MIN || stop.height < MIN) && !stop.equivalent)
+              failures.push(`${s.id} [${density}]: ${stop.path} is ${Math.round(stop.width)} by ${Math.round(stop.height)}`);
+          }
         }
-      }
+      });
     expect(stops).toBeGreaterThan(10);
     expect(failures).toEqual([]);
   });

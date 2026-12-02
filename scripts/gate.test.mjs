@@ -105,6 +105,7 @@ test('the catalog is built once per run and every catalog consumer downloads it'
   const launch = block('desktop-linux-launch');
   assert.ok(launch.indexOf('actions/download-artifact@') < launch.indexOf('npm run probe'));
   assert.ok(launch.indexOf('npm run probe') < launch.indexOf('npm run bundle'));
+  assert.match(launch, /timeout-minutes:\s*30/);
   for (const name of ['desktop-linux', 'desktop-linux-launch']) {
     assert.match(block(name), /rm -rf apps\/desktop\/src-tauri\/target/, name);
   }

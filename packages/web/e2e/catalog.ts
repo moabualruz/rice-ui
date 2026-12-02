@@ -1,7 +1,77 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { type APIRequestContext, type Page, type Request, type Response, test } from '@playwright/test';
+import { type APIRequestContext, type Browser, type BrowserContext, test as base, type Page, type Request, type Response } from '@playwright/test';
 import { catalogBudgets, NETWORK_CHANGED, retryStorySetup, storySetupDelay } from './timeouts';
+
+// Shared worker browser for Chromium and WebKit; Firefox recycles per test because its parent process retains memory across suites.
+// biome-ignore lint/complexity/noBannedTypes: Playwright TestType.extend requires an empty test-fixture object when adding only worker fixtures.
+export const test = base.extend<{}, { workerBrowser: Browser | null }>({
+  workerBrowser: [
+    async ({ playwright, browserName, headless, channel, launchOptions }, use) => {
+      if (browserName === 'firefox') {
+        await use(null);
+        return;
+      }
+      const browser = await playwright[browserName].launch({ ...launchOptions, headless, channel });
+      try {
+        await use(browser);
+      } finally {
+        await browser.close({ reason: 'Worker ended.' });
+      }
+    },
+    { scope: 'worker', timeout: 0 },
+  ],
+  context: async (
+    {
+      playwright,
+      browserName,
+      headless,
+      channel,
+      launchOptions,
+      workerBrowser,
+      baseURL,
+      viewport,
+      deviceScaleFactor,
+      colorScheme,
+      reducedMotion,
+      forcedColors,
+      locale,
+      ignoreHTTPSErrors,
+      contextOptions,
+    },
+    use,
+  ) => {
+    const owned = workerBrowser ? null : await playwright[browserName].launch({ ...launchOptions, headless, channel });
+    const browser = workerBrowser ?? owned;
+    if (!browser) throw new Error(`Missing Playwright browser for ${browserName}`);
+    const context = await browser.newContext({
+      ...contextOptions,
+      baseURL,
+      viewport,
+      deviceScaleFactor,
+      colorScheme,
+      reducedMotion,
+      forcedColors,
+      locale,
+      ignoreHTTPSErrors,
+    });
+    try {
+      await use(context);
+    } finally {
+      await context.close();
+      if (owned) await owned.close({ reason: 'Test ended.' });
+    }
+  },
+});
+
+export async function withStoryPage<T>(context: BrowserContext, fn: (page: Page) => Promise<T>): Promise<T> {
+  const page = await context.newPage();
+  try {
+    return await fn(page);
+  } finally {
+    await page.close();
+  }
+}
 
 // Shared helpers of the catalog gate. Stories are read from Storybook's index.json, never from a hand list, so
 // a new story is covered with no spec edit.
