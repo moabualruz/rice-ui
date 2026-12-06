@@ -4,7 +4,9 @@
   "implementations": {
     "@moabualruz/rice-ui-web": {
       "kind": "component",
-      "symbols": ["SankeyChart"],
+      "symbols": [
+        "SankeyChart"
+      ],
       "summary": "A named flow chart with a consumer-provided layout and a disclosure that exposes the same selectable nodes, weighted connections and clear action as accessible text.",
       "base": [
         {
@@ -15,7 +17,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "2.0.6",
+          "version": "2.0.7",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -27,27 +29,51 @@
         }
       ],
       "platforms": {
-        "web": { "status": "available" },
-        "tauri": { "status": "available", "reason": "The same web chart and disclosure are used in the webview." },
-        "native": { "status": "unavailable", "reason": "This chart takes a web renderer. GraphOutline is the text alternative for unweighted relationships." }
+        "web": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web chart and disclosure are used in the webview."
+        },
+        "native": {
+          "status": "unavailable",
+          "reason": "This chart takes a web renderer. GraphOutline is the text alternative for unweighted relationships."
+        }
       },
       "accessibility": {
         "role": "Named figure with a disclosure and text controls",
         "name": "Required: label.",
-        "keyboard": ["Enter or Space opens the data disclosure or activates a node, connection or clear button."],
-        "evidence": ["packages/web/src/charts/SankeyChart.test.tsx"],
+        "keyboard": [
+          "Enter or Space opens the data disclosure or activates a node, connection or clear button."
+        ],
+        "evidence": [
+          "packages/web/src/charts/SankeyChart.test.tsx"
+        ],
         "screenReader": "none"
       },
-      "stories": ["packages/web/src/charts/SankeyChart.stories.tsx"],
-      "tests": ["packages/web/src/charts/SankeyChart.test.tsx"],
+      "stories": [
+        "packages/web/src/charts/SankeyChart.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/charts/SankeyChart.test.tsx"
+      ],
       "storyConventions": {
         "default": "Default",
-        "disabled": { "na": "The chart supports a read-only view when no selection handler is supplied." },
-        "loading": { "na": "The consumer owns fetch state and displays its loading view before showing the chart." },
+        "disabled": {
+          "na": "The chart supports a read-only view when no selection handler is supplied."
+        },
+        "loading": {
+          "na": "The consumer owns fetch state and displays its loading view before showing the chart."
+        },
         "empty": "Empty",
-        "error": { "na": "The consumer owns fetch and renderer errors." },
+        "error": {
+          "na": "The consumer owns fetch and renderer errors."
+        },
         "longText": "LongText",
-        "dense": { "na": "The consumer chooses how many rows to pass to the layout and text view." }
+        "dense": {
+          "na": "The consumer chooses how many rows to pass to the layout and text view."
+        }
       },
       "origin": {
         "kind": "written",

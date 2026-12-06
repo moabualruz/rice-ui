@@ -28,6 +28,11 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 - config: `ConfigForm` and `Wizard` take one contract on web and native; both accept the name as `aria-label` or `accessibilityLabel` (`AccessibleName`, also behind `SearchResultsName`). `Wizard` `onDirtyChange` is documented as native only and ignored on web. `ConfigPreviewContext` moved to `/contracts`; both packages re-export it.
 - federation: `FederationPanel` takes one contract on web and native; props are unchanged.
 
+## 2.0.7
+
+- web: `SankeyChart` pairs a consumer-supplied weighted plot with keyboard-accessible node and connection selection.
+- This version is prepared for local Rice AI Gateway packages.
+
 ## 2.0.6
 
 - web: `AnimateInView` decides during its first render whether it can move, so under reduced motion, without
