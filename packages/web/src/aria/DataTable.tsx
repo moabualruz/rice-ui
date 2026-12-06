@@ -116,6 +116,7 @@ const s = stylex.create({
     overflow: 'hidden',
     textOverflow: 'ellipsis',
   },
+  tdTable: { whiteSpace: 'nowrap' },
   tdCompact: { paddingBlock: t.sp2 },
   tdFocus: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '-2px', outlineColor: t.focus },
   select: { width: '44px', textAlign: 'center' },
@@ -557,7 +558,14 @@ export function DataTable<T extends RowData>({
                     <Cell
                       id={`${row.id}:${columnId}`}
                       className={({ isFocusVisible }) =>
-                        stylex.props(s.td, compact && s.tdCompact, cards && s.cardCell, cards && title && s.cardTitle, isFocusVisible && s.tdFocus).className ?? ''
+                        stylex.props(
+                          s.td,
+                          !cards && !isResizable && s.tdTable,
+                          compact && s.tdCompact,
+                          cards && s.cardCell,
+                          cards && title && s.cardTitle,
+                          isFocusVisible && s.tdFocus,
+                        ).className ?? ''
                       }
                     >
                       {cards && !title ? (
@@ -571,7 +579,7 @@ export function DataTable<T extends RowData>({
                 }}
               </Collection>
               {rowActions ? (
-                <Cell id={`${row.id}:__actions`} className={stylex.props(s.td, compact && s.tdCompact, cards && s.cardCell).className ?? ''}>
+                <Cell id={`${row.id}:__actions`} className={stylex.props(s.td, !cards && !isResizable && s.tdTable, compact && s.tdCompact, cards && s.cardCell).className ?? ''}>
                   <RowActions rowId={row.id} actions={rowActions(row.original)} cards={cards} />
                 </Cell>
               ) : null}

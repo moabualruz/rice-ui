@@ -95,8 +95,11 @@ test.describe('DataTable', () => {
     const grid = page.getByRole('grid', { name: 'Pipeline runs' });
     const actionsWrap = grid.getByRole('button', { name: 'Retry' }).first().locator('xpath=../..');
     expect(await actionsWrap.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe('nowrap');
+    const firstCell = grid.getByRole('gridcell').first();
+    expect(await firstCell.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe('nowrap');
     const durationHeader = grid.getByRole('columnheader', { name: 'Duration (ms)' });
     expect(await durationHeader.evaluate((el) => el.scrollWidth <= Math.ceil(el.getBoundingClientRect().width) + 1)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   });
 });
 

@@ -89,6 +89,7 @@ test('non-resizable table headers and row actions omit resizable clipping and ap
   const tableHeader = screen.getByRole('columnheader', { name: 'Duration (ms)' });
   const tableHeaderText = tableHeader.querySelector('span')?.className ?? '';
   const tableActionsClass = screen.getAllByRole('button', { name: 'Rotate' })[0]?.parentElement?.parentElement?.className ?? '';
+  const tableCellClass = within(screen.getByRole('grid')).getByRole('gridcell', { name: '1300 ms' }).className;
   rerender(
     <DataTable
       aria-label="Runs"
@@ -104,6 +105,8 @@ test('non-resizable table headers and row actions omit resizable clipping and ap
   expect(tableActionsClass).not.toEqual(cardsActionsClass);
 
   rerender(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} isResizable />);
-  const resizableHeaderText = screen.getByRole('columnheader', { name: 'Duration (ms)' }).querySelector('span')?.className ?? '';
+  const resizableHeaderText = screen.getByRole('columnheader', { name: /Duration \(ms\)/ }).querySelector('span')?.className ?? '';
   expect(tableHeaderText).not.toEqual(resizableHeaderText);
+  const resizableCellClass = within(screen.getByRole('grid')).getByRole('gridcell', { name: '1300 ms' }).className;
+  expect(tableCellClass).not.toEqual(resizableCellClass);
 });
