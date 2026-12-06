@@ -128,8 +128,10 @@ const s = stylex.create({
   refreshing: { display: 'block', paddingBlock: t.sp2, color: t.fg3, fontSize: t.fs1 },
   empty: { padding: t.sp8, color: t.fg3, textAlign: 'center' },
   arrow: { marginInlineStart: t.sp3 },
-  headInner: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: t.sp3, minWidth: 0 },
-  headText: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
+  headInner: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: t.sp3 },
+  headInnerResizable: { minWidth: 0 },
+  headText: {},
+  headTextResizable: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
   resizer: {
     position: 'absolute',
     insetBlock: 0,
@@ -165,6 +167,7 @@ const s = stylex.create({
   line: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: t.sp3, paddingBlock: t.sp2 },
   toggles: { display: 'flex', flexWrap: 'wrap', gap: t.sp4, paddingBlock: t.sp3 },
   actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: t.sp3 },
+  actionsTable: { whiteSpace: 'nowrap' },
   action: { display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: t.sp1 },
   denied: { color: t.fg3, fontSize: t.fs1 },
   cardTable: { display: 'block' },
@@ -229,9 +232,9 @@ const s = stylex.create({
 
 // RowActions: one button per action. A denied action stays visible and disabled, and its reason is shown next to it and
 // tied to it with aria-describedby, so a person learns why instead of meeting a missing button.
-function RowActions({ rowId, actions }: { rowId: string; actions: DataTableRowAction[] }) {
+function RowActions({ rowId, actions, cards }: { rowId: string; actions: DataTableRowAction[]; cards: boolean }) {
   return (
-    <span {...stylex.props(s.actions)}>
+    <span {...stylex.props(s.actions, !cards && s.actionsTable)}>
       {actions.map((action) => {
         const reasonId = `data-table-${rowId}-${action.id}-reason`.replace(/[^\w-]/g, '_');
         return (
@@ -520,8 +523,8 @@ export function DataTable<T extends RowData>({
               }
             >
               {({ sortDirection }) => (
-                <div {...stylex.props(s.headInner)}>
-                  <span {...stylex.props(s.headText)}>
+                <div {...stylex.props(s.headInner, isResizable && !cards && s.headInnerResizable)}>
+                  <span {...stylex.props(s.headText, isResizable && !cards && s.headTextResizable)}>
                     {flexRender(header.column.columnDef.header, header.getContext())}
                     {sortDirection ? (
                       <span aria-hidden="true" {...stylex.props(s.arrow)}>
@@ -569,7 +572,7 @@ export function DataTable<T extends RowData>({
               </Collection>
               {rowActions ? (
                 <Cell id={`${row.id}:__actions`} className={stylex.props(s.td, compact && s.tdCompact, cards && s.cardCell).className ?? ''}>
-                  <RowActions rowId={row.id} actions={rowActions(row.original)} />
+                  <RowActions rowId={row.id} actions={rowActions(row.original)} cards={cards} />
                 </Cell>
               ) : null}
             </RowWithSelection>

@@ -15,14 +15,21 @@ export { defaultEditHistoryControlsLabels };
 
 const s = stylex.create({ bar: { display: 'inline-flex', flexWrap: 'wrap', gap: t.sp3 } });
 
+function namedLabel(visible: string, template: string, action: string): string {
+  const formatted = formatMessage(template, { action });
+  const norm = (value: string) => value.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  // WCAG 2.5.3: the accessible name must still contain the visible button text when a caller overrides only labels.undo/redo.
+  return norm(formatted).includes(norm(visible)) ? formatted : `${visible}: ${action}`;
+}
+
 export function EditHistoryControls({ canUndo, canRedo, onUndo, onRedo, undoAction, redoAction, labels }: EditHistoryControlsProps) {
   const l = useLabels('editHistory', labels);
   return (
     <Toolbar aria-label={l.name} {...stylex.props(s.bar)}>
-      <ActionButton small isDisabled={!canUndo} aria-label={canUndo && undoAction ? formatMessage(l.undoNamed, { action: undoAction }) : undefined} onPress={onUndo}>
+      <ActionButton small isDisabled={!canUndo} aria-label={canUndo && undoAction ? namedLabel(l.undo, l.undoNamed, undoAction) : undefined} onPress={onUndo}>
         {l.undo}
       </ActionButton>
-      <ActionButton small isDisabled={!canRedo} aria-label={canRedo && redoAction ? formatMessage(l.redoNamed, { action: redoAction }) : undefined} onPress={onRedo}>
+      <ActionButton small isDisabled={!canRedo} aria-label={canRedo && redoAction ? namedLabel(l.redo, l.redoNamed, redoAction) : undefined} onPress={onRedo}>
         {l.redo}
       </ActionButton>
     </Toolbar>
