@@ -110,3 +110,19 @@ test('non-resizable table headers and row actions omit resizable clipping and ap
   const resizableCellClass = within(screen.getByRole('grid')).getByRole('gridcell', { name: '1300 ms' }).className;
   expect(tableCellClass).not.toEqual(resizableCellClass);
 });
+
+test('scrollable region enters the tab order when its table content overflows horizontally', () => {
+  const originalScrollWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollWidth');
+  const originalClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+  Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get: () => 900 });
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 360 });
+  try {
+    render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
+    expect(screen.getByRole('region', { name: 'Runs' })).toHaveAttribute('tabindex', '0');
+  } finally {
+    if (originalScrollWidth) Object.defineProperty(HTMLElement.prototype, 'scrollWidth', originalScrollWidth);
+    else delete (HTMLElement.prototype as { scrollWidth?: number }).scrollWidth;
+    if (originalClientWidth) Object.defineProperty(HTMLElement.prototype, 'clientWidth', originalClientWidth);
+    else delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
+  }
+});

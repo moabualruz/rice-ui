@@ -19,9 +19,10 @@ export const x = stylex.create({
   n: { fontSize: t.fs0, color: t.fg3, fontVariantNumeric: 'tabular-nums', letterSpacing: 0, textTransform: 'none', fontWeight: t.fwRead },
   sr: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
   select: {
-    height: '34px',
+    minHeight: t.controlMd,
     paddingBlock: 0,
     paddingInline: t.sp4,
+    cursor: 'pointer',
     borderWidth: 0,
     borderRadius: t.rMd,
     backgroundColor: t.surfaceSunk,

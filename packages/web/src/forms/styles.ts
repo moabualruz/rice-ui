@@ -69,6 +69,7 @@ export const f = stylex.create({
     textAlign: 'start',
     cursor: 'pointer',
   },
+  triggerValue: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   chevron: { color: t.fg3, flexShrink: 0, transitionProperty: 'transform', transitionDuration: t.durFast },
   chevronOpen: { transform: 'rotate(180deg)' },
   inputGroup: { display: 'flex', alignItems: 'center', gap: t.sp2, paddingBlock: 0, paddingInlineEnd: t.sp2 },
@@ -105,6 +106,7 @@ export const f = stylex.create({
   iconButtonHovered: { backgroundColor: t.surface2, color: t.fg, boxShadow: `inset 0 0 0 1px ${t.borderStrong}` },
   iconButtonPressed: { backgroundColor: t.accentSoft, color: t.accentText, boxShadow: `inset 0 0 0 1px ${t.accent}` },
   popover: {
+    zIndex: 60,
     minWidth: 'var(--trigger-width)',
     maxWidth: 'min(90vw, 28rem)',
     boxSizing: 'border-box',

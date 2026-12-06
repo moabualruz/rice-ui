@@ -43,6 +43,7 @@ import {
 import { Pagination } from '../data/Pagination';
 import { ErrorState, PartialBanner } from '../data/states';
 import { Checkbox as Box } from '../forms/Checkbox';
+import { useScrollFocus } from '../overlays/useScrollFocus';
 import { FreshnessBadge } from '../status/FreshnessBadge';
 import { IconGlyph } from '../ui/Icon';
 import { Skeleton } from '../ui/kit';
@@ -84,7 +85,14 @@ const ROW_HEIGHT = { comfortable: 40, compact: 30 } as const;
 const PHONE_QUERY = '(max-width: 599.98px)';
 
 const s = stylex.create({
-  scroller: { overflow: 'auto', maxWidth: '100%', outlineStyle: 'none' },
+  scroller: {
+    overflow: 'auto',
+    maxWidth: '100%',
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineOffset: '2px',
+    outlineColor: t.focus,
+  },
   table: { width: '100%', borderCollapse: 'collapse', color: t.fg, fontVariantNumeric: 'tabular-nums', outlineStyle: 'none' },
   th: {
     position: 'sticky',
@@ -388,6 +396,7 @@ export function DataTable<T extends RowData>({
   const selected = selectedIds ?? ownSelected;
   const phone = usePhone(layout === 'auto');
   const cards = !virtualized && (layout === 'cards' || (layout === 'auto' && phone));
+  const scrollFocus = useScrollFocus<HTMLDivElement>();
 
   const remote = processing === 'remote';
   const sorting: SortingState = view.sort.map(({ id, desc }) => ({ id, desc }));
@@ -642,7 +651,7 @@ export function DataTable<T extends RowData>({
   // When not cards, resizable or virtualized, that same wrapper bounds horizontal table overflow in a named region.
   const scrollable = !isResizable && !virtualized && !cards;
   const withStatus = (node: ReactNode) => (
-    <div aria-busy={isRefreshing || undefined} {...(scrollable ? { role: 'region', 'aria-label': rest['aria-label'], ...stylex.props(s.scroller) } : {})}>
+    <div aria-busy={isRefreshing || undefined} {...(scrollable ? { ...scrollFocus, role: 'region', 'aria-label': rest['aria-label'], ...stylex.props(s.scroller) } : {})}>
       {freshness ? (
         <div {...stylex.props(s.line)}>
           <FreshnessBadge {...freshness} />

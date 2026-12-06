@@ -82,10 +82,12 @@ export type SelectProps<M extends SelectionMode = 'single'> = Omit<AriaSelectPro
 
 export function Select<M extends SelectionMode = 'single'>({ label, items, description, errorMessage, labels, validationBehavior = 'aria', ...rest }: SelectProps<M>) {
   const l = { ...defaultFormLabels, ...labels };
+  const empty = items.length === 0;
   return (
     <AriaSelect<Option, M>
       {...rest}
-      placeholder={rest.placeholder ?? l.selectPlaceholder}
+      isDisabled={rest.isDisabled || empty}
+      placeholder={rest.placeholder ?? (empty ? l.noResults : l.selectPlaceholder)}
       validationBehavior={validationBehavior}
       className={stylex.props(f.field).className ?? ''}
     >
@@ -100,12 +102,14 @@ export function Select<M extends SelectionMode = 'single'>({ label, items, descr
                 .className ?? ''
             }
           >
-            <SelectValue />
+            <span {...stylex.props(f.triggerValue)}>
+              <SelectValue />
+            </span>
             <Chevron open={isOpen} />
           </Button>
           <Description>{description}</Description>
           <FieldError>{errorMessage}</FieldError>
-          <Options items={items} />
+          <Options items={items} empty={l.noResults} />
         </>
       )}
     </AriaSelect>
