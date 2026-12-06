@@ -42,7 +42,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "2.0.8",
+          "version": "2.0.9",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -95,7 +95,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "2.0.8",
+          "version": "2.0.9",
           "license": "Apache-2.0",
           "scope": "runtime"
         },

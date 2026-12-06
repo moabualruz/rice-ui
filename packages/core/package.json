@@ -1,6 +1,6 @@
 {
   "name": "@moabualruz/rice-ui-core",
-  "version": "2.0.8",
+  "version": "2.0.9",
   "description": "Rice headless core: a typed openapi-fetch client factory and the useLoad data hook, for web, React Native and Tauri.",
   "license": "Apache-2.0",
   "repository": {
