@@ -54,6 +54,17 @@ const s = stylex.create({
     outlineColor: t.focus,
   },
   stack: { display: 'grid', gap: t.sp5 },
+  changed: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: t.sp3,
+    margin: 0,
+    padding: t.sp4,
+    borderRadius: t.rMd,
+    backgroundColor: t.warnSoft,
+    color: t.fg,
+    boxShadow: `inset 0 0 0 1px ${t.warn}`,
+  },
 });
 
 export type ConfirmDialogProps = {
@@ -140,7 +151,11 @@ export function ConfirmDialog({ preview, destructive, confirmText, onConfirm, on
     >
       <div {...stylex.props(s.stack)}>
         <div>{children}</div>
-        {changed ? <p role="status">{l.changed}</p> : null}
+        {changed ? (
+          <p role="status" {...stylex.props(s.changed)}>
+            {l.changed}
+          </p>
+        ) : null}
         {preview ? <Preview label={l.impact}>{preview}</Preview> : null}
         {confirmText !== undefined ? <TextField label={l.typeToConfirm(confirmText)} value={typed} onChange={setTyped} autoComplete="off" /> : null}
       </div>

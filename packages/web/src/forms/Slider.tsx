@@ -14,6 +14,10 @@ export type SliderProps = Omit<AriaSliderProps<number>, 'className' | 'style' | 
   labels?: Partial<FormLabels>;
 };
 
+const s = stylex.create({
+  fillWidth: (pct: string) => ({ width: pct }),
+});
+
 export function Slider({ label, description, labels, ...rest }: SliderProps) {
   const l = { ...defaultFormLabels, ...labels };
   return (
@@ -23,12 +27,23 @@ export function Slider({ label, description, labels, ...rest }: SliderProps) {
         <SliderOutput {...stylex.props(f.output)} />
       </div>
       <SliderTrack {...stylex.props(f.sliderTrack)}>
-        <div {...stylex.props(f.sliderRail)} />
-        <SliderThumb
-          className={({ isFocusVisible, isDragging, isDisabled }) =>
-            stylex.props(f.sliderThumb, isFocusVisible && f.focused, isDragging && f.sliderThumbDragging, isDisabled && f.disabled).className ?? ''
-          }
-        />
+        {({ state }) => (
+          <>
+            <div {...stylex.props(f.sliderRail)} />
+            <div {...stylex.props(f.sliderFill, s.fillWidth(`${state.getThumbPercent(0) * 100}%`))} />
+            <SliderThumb
+              className={({ isHovered, isFocusVisible, isDragging, isDisabled }) =>
+                stylex.props(
+                  f.sliderThumb,
+                  isHovered && !isDisabled && f.sliderThumbHovered,
+                  isFocusVisible && f.focused,
+                  isDragging && f.sliderThumbDragging,
+                  isDisabled && f.disabled,
+                ).className ?? ''
+              }
+            />
+          </>
+        )}
       </SliderTrack>
       <Description>{description}</Description>
     </AriaSlider>

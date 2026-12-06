@@ -42,9 +42,16 @@ export function TextField(props: TextFieldProps) {
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Enter' && !props.multiline && !event.nativeEvent.isComposing) control.commit();
   };
-  const look = ({ isFocusVisible, isInvalid, isDisabled }: { isFocusVisible: boolean; isInvalid: boolean; isDisabled: boolean }) =>
-    stylex.props(f.input, props.multiline && f.textarea, isFocusVisible && f.focused, isInvalid && f.invalid, props.isReadOnly && f.readOnly, isDisabled && f.disabled).className ??
-    '';
+  const look = ({ isHovered, isFocusVisible, isInvalid, isDisabled }: { isHovered: boolean; isFocusVisible: boolean; isInvalid: boolean; isDisabled: boolean }) =>
+    stylex.props(
+      f.input,
+      props.multiline && f.textarea,
+      isHovered && !isDisabled && !props.isReadOnly && f.inputHovered,
+      isFocusVisible && f.focused,
+      isInvalid && f.invalid,
+      props.isReadOnly && f.readOnly,
+      isDisabled && f.disabled,
+    ).className ?? '';
   const shared = {
     ref: input,
     placeholder: props.placeholder,

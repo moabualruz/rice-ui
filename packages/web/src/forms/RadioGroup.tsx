@@ -14,9 +14,11 @@ export type RadioProps = Omit<AriaRadioProps, 'className' | 'style' | 'children'
 export function Radio({ children, ...rest }: RadioProps) {
   return (
     <AriaRadio {...rest} className={({ isDisabled }) => stylex.props(f.control, isDisabled && f.disabled).className ?? ''}>
-      {({ isSelected, isFocusVisible }) => (
+      {({ isSelected, isHovered, isFocusVisible, isInvalid, isDisabled }) => (
         <>
-          <span {...stylex.props(f.box, f.radio, isSelected && f.boxOn, isFocusVisible && f.focused)}>
+          <span
+            {...stylex.props(f.box, f.radio, isHovered && !isDisabled && !isSelected && f.boxHovered, isSelected && f.boxOn, isFocusVisible && f.focused, isInvalid && f.invalid)}
+          >
             <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
               {isSelected ? <circle cx="4" cy="4" r="3" fill="currentColor" /> : null}
             </svg>

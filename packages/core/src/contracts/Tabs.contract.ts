@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 export type TabItem = {
   id: string;
   label: ReactNode;
+  icon?: string;
   disabled?: boolean;
   isDisabled?: boolean;
   addon?: ReactNode;

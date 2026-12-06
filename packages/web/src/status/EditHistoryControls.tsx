@@ -5,6 +5,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Toolbar } from 'react-aria-components';
 
 import { ActionButton } from '../aria/ActionButton';
+import { IconGlyph } from '../ui/Icon';
 
 // EditHistoryControls are the Undo and Redo buttons of an edit history (useEditHistory in @moabualruz/rice-ui-core),
 // in a React Aria toolbar (one tab stop, arrow keys between the buttons, mirrored in right to left). Each button names
@@ -27,9 +28,11 @@ export function EditHistoryControls({ canUndo, canRedo, onUndo, onRedo, undoActi
   return (
     <Toolbar aria-label={l.name} {...stylex.props(s.bar)}>
       <ActionButton small isDisabled={!canUndo} aria-label={canUndo && undoAction ? namedLabel(l.undo, l.undoNamed, undoAction) : undefined} onPress={onUndo}>
+        <IconGlyph name="undo" size={14} />
         {l.undo}
       </ActionButton>
       <ActionButton small isDisabled={!canRedo} aria-label={canRedo && redoAction ? namedLabel(l.redo, l.redoNamed, redoAction) : undefined} onPress={onRedo}>
+        <IconGlyph name="redo" size={14} />
         {l.redo}
       </ActionButton>
     </Toolbar>

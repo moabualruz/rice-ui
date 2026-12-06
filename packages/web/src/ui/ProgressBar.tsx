@@ -44,6 +44,7 @@ const s = stylex.create({
   },
   ring: {
     display: 'inline-block',
+    boxSizing: 'border-box',
     flexShrink: 0,
     borderRadius: '50%',
     borderStyle: 'solid',
@@ -58,6 +59,7 @@ const s = stylex.create({
   medium: { width: '24px', height: '24px', borderWidth: '3px' },
   large: { width: '36px', height: '36px', borderWidth: '4px' },
   sr: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
+  fillWidth: (pct: string) => ({ width: pct }),
 });
 
 export type ProgressBarProps = {
@@ -119,7 +121,7 @@ export function ProgressBar({
                 {!indeterminate && <span {...stylex.props(s.value)}>{valueText}</span>}
               </span>
               <span aria-hidden="true" {...stylex.props(s.track)}>
-                {indeterminate ? <span {...stylex.props(s.fill, s.moving)} /> : <span {...stylex.props(s.fill)} style={{ width: `${percentage ?? 0}%` }} />}
+                {indeterminate ? <span {...stylex.props(s.fill, s.moving)} /> : <span {...stylex.props(s.fill, s.fillWidth(`${percentage ?? 0}%`))} />}
               </span>
             </>
           )}

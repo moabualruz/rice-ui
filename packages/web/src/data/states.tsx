@@ -15,7 +15,9 @@ import * as stylex from '@stylexjs/stylex';
 
 import { ActionButton } from '../aria/ActionButton';
 import { Notice } from '../overlays/Notice';
+import { IconGlyph } from '../ui/Icon';
 import { Empty, x } from '../ui/kit';
+import { bp } from '../ui/media.stylex';
 
 // The standard states of a list or a table (ticket rice-ui-v1/18). They are the rule of doc 50 made visible: a count is
 // shown only when it was observed (zero only for an observed zero), an unavailable source reads as unknown, a partial
@@ -31,21 +33,28 @@ const s = stylex.create({
   redactedBar: { letterSpacing: '0.1em', fontFamily: t.fontMono },
   download: { display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: t.sp4 },
   info: { color: t.fg3, fontSize: t.fs1 },
+  error: { color: t.danger, fontSize: t.fs1, fontWeight: t.fwEmph },
   anchor: {
     display: 'inline-flex',
     alignItems: 'center',
+    gap: t.sp3,
     minHeight: '34px',
     paddingInline: t.sp6,
     borderRadius: t.rMd,
-    backgroundColor: t.surface2,
+    backgroundColor: { default: t.surface, [bp.hover]: { default: t.surface, ':hover': t.surface2 } },
     color: t.fg,
     fontWeight: t.fwEmph,
     textDecorationLine: 'none',
-    boxShadow: `inset 0 0 0 1px ${t.borderStrong}`,
+    boxShadow: {
+      default: `${t.shadow1}, inset 0 0 0 1px ${t.borderStrong}`,
+      [bp.hover]: { default: `${t.shadow1}, inset 0 0 0 1px ${t.borderStrong}`, ':hover': `${t.shadow1}, inset 0 0 0 1px ${t.accent}` },
+    },
     outlineStyle: { default: 'none', ':focus-visible': 'solid' },
     outlineWidth: '2px',
     outlineOffset: '2px',
     outlineColor: t.focus,
+    transitionProperty: 'background-color, box-shadow',
+    transitionDuration: t.durFast,
   },
 });
 
@@ -160,10 +169,12 @@ export function DownloadAction({ children, info, href, filename, onDownload, sta
     <span {...stylex.props(s.download)}>
       {href ? (
         <a href={href} download={filename ?? ''} {...stylex.props(s.anchor)}>
+          <IconGlyph name="download" size={15} />
           {children}
         </a>
       ) : (
         <ActionButton isPending={state === 'preparing'} onPress={onDownload}>
+          <IconGlyph name="download" size={15} />
           {children}
         </ActionButton>
       )}
@@ -174,7 +185,7 @@ export function DownloadAction({ children, info, href, filename, onDownload, sta
         </span>
       ) : null}
       {state === 'failed' ? (
-        <span role="alert" {...stylex.props(s.info)}>
+        <span role="alert" {...stylex.props(s.error)}>
           {l.failed}
         </span>
       ) : null}

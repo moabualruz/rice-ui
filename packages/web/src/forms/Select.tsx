@@ -6,12 +6,14 @@ import {
   Select as AriaSelect,
   type SelectProps as AriaSelectProps,
   Button,
+  Group,
   Input,
   ListBox,
   ListBoxItem,
   SelectValue,
 } from 'react-aria-components';
 
+import { IconGlyph } from '../ui/Icon';
 import { Description, type ErrorMessage, FieldError, Label } from './Chrome';
 import { defaultFormLabels, type FormLabels } from './labels';
 import { Popover } from './Popover';
@@ -25,7 +27,7 @@ import { f } from './styles';
 
 export type Option = { id: string; label: string; isDisabled?: boolean };
 
-const Chevron = () => (
+const Chevron = ({ open }: { open?: boolean }) => (
   <svg
     width="12"
     height="12"
@@ -36,7 +38,7 @@ const Chevron = () => (
     strokeWidth="1.5"
     strokeLinecap="round"
     strokeLinejoin="round"
-    {...stylex.props(f.chevron)}
+    {...stylex.props(f.chevron, open && f.chevronOpen)}
   >
     <path d="M2.5 4.5l3.5 3.5 3.5-3.5" />
   </svg>
@@ -53,8 +55,8 @@ function Options({ items, empty }: { items: Iterable<Option>; empty?: string }) 
           <ListBoxItem id={item.id} textValue={item.label} isDisabled={item.isDisabled} className={optionClass}>
             {({ isSelected }) => (
               <>
-                <span aria-hidden="true" style={{ width: '1em', display: 'inline-block' }}>
-                  {isSelected ? '✓' : ''}
+                <span aria-hidden="true" {...stylex.props(f.optionCheck)}>
+                  {isSelected ? <IconGlyph name="i-check" size={14} /> : null}
                 </span>
                 {item.label}
               </>
@@ -87,18 +89,19 @@ export function Select<M extends SelectionMode = 'single'>({ label, items, descr
       validationBehavior={validationBehavior}
       className={stylex.props(f.field).className ?? ''}
     >
-      {({ isInvalid }) => (
+      {({ isInvalid, isOpen }) => (
         <>
           <Label required={rest.isRequired} requiredLabel={l.required}>
             {label}
           </Label>
           <Button
-            className={({ isFocusVisible, isDisabled }) =>
-              stylex.props(f.input, f.trigger, isFocusVisible && f.focused, isInvalid && f.invalid, isDisabled && f.disabled).className ?? ''
+            className={({ isHovered, isFocusVisible, isDisabled }) =>
+              stylex.props(f.input, f.trigger, isHovered && !isDisabled && f.inputHovered, isFocusVisible && f.focused, isInvalid && f.invalid, isDisabled && f.disabled)
+                .className ?? ''
             }
           >
             <SelectValue />
-            <Chevron />
+            <Chevron open={isOpen} />
           </Button>
           <Description>{description}</Description>
           <FieldError>{errorMessage}</FieldError>
@@ -122,23 +125,32 @@ export function ComboBox({ label, items, description, errorMessage, placeholder,
   const l = { ...defaultFormLabels, ...labels };
   return (
     <AriaComboBox {...rest} allowsEmptyCollection defaultItems={items} validationBehavior={validationBehavior} className={stylex.props(f.field).className ?? ''}>
-      <Label required={rest.isRequired} requiredLabel={l.required}>
-        {label}
-      </Label>
-      <div {...stylex.props(f.row)}>
-        <Input
-          placeholder={placeholder}
-          className={({ isFocusVisible, isInvalid, isDisabled }) =>
-            stylex.props(f.input, isFocusVisible && f.focused, isInvalid && f.invalid, isDisabled && f.disabled).className ?? ''
-          }
-        />
-        <Button className={({ isHovered, isFocusVisible }) => stylex.props(f.iconButton, isHovered && f.iconButtonHovered, isFocusVisible && f.focused).className ?? ''}>
-          <Chevron />
-        </Button>
-      </div>
-      <Description>{description}</Description>
-      <FieldError>{errorMessage}</FieldError>
-      <Options items={items} empty={l.noResults} />
+      {({ isInvalid, isDisabled, isOpen }) => (
+        <>
+          <Label required={rest.isRequired} requiredLabel={l.required}>
+            {label}
+          </Label>
+          <Group
+            className={({ isHovered, isFocusWithin }) =>
+              stylex.props(f.input, f.inputGroup, isHovered && !isDisabled && f.inputHovered, isFocusWithin && f.focused, isInvalid && f.invalid, isDisabled && f.disabled)
+                .className ?? ''
+            }
+          >
+            <Input placeholder={placeholder} className={({ isDisabled: off }) => stylex.props(f.inputBare, off && f.disabled).className ?? ''} />
+            <Button
+              isDisabled={isDisabled}
+              className={({ isHovered, isFocusVisible, isDisabled: off }) =>
+                stylex.props(f.iconButton, isHovered && !off && f.iconButtonHovered, isFocusVisible && f.focused, off && f.disabled).className ?? ''
+              }
+            >
+              <Chevron open={isOpen} />
+            </Button>
+          </Group>
+          <Description>{description}</Description>
+          <FieldError>{errorMessage}</FieldError>
+          <Options items={items} empty={l.noResults} />
+        </>
+      )}
     </AriaComboBox>
   );
 }

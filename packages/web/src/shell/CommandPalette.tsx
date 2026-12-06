@@ -14,6 +14,7 @@ import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Autocomplete, Dialog, Header, Input, ListBox, ListBoxItem, ListBoxSection, Modal, ModalOverlay, SearchField } from 'react-aria-components';
+import { IconGlyph } from '../ui/Icon';
 import { Kbd, x } from '../ui/kit';
 
 // CommandPalette is the product's quick finder and command runner (ticket rice-ui-v1/17): one dialog with a search field
@@ -50,20 +51,31 @@ const s = stylex.create({
     borderRadius: t.rXl,
     backgroundColor: t.surface,
     color: t.fg,
-    boxShadow: t.shadow3,
+    boxShadow: `${t.shadow3}, inset 0 0 0 1px ${t.borderStrong}`,
     overflow: 'hidden',
   },
   dialog: { outlineStyle: 'none', display: 'flex', flexDirection: 'column', minHeight: 0 },
-  field: { display: 'block', borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: t.border },
+  body: { display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 },
+  field: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: t.sp4,
+    paddingInlineStart: t.sp6,
+    borderBlockEndWidth: '1px',
+    borderBlockEndStyle: 'solid',
+    borderBlockEndColor: t.border,
+  },
   input: {
-    width: '100%',
+    flex: 1,
+    minWidth: 0,
     boxSizing: 'border-box',
     height: '54px',
     borderWidth: 0,
     backgroundColor: 'transparent',
     color: t.fg,
     paddingBlock: 0,
-    paddingInline: t.sp7,
+    paddingInlineStart: 0,
+    paddingInlineEnd: t.sp6,
     fontFamily: 'inherit',
     fontSize: t.fs3,
     outlineStyle: 'none',
@@ -82,7 +94,7 @@ const s = stylex.create({
     outlineStyle: 'none',
     color: t.fg,
   },
-  itemOn: { backgroundColor: t.surface2, boxShadow: `inset 0 0 0 1px ${t.borderStrong}` },
+  itemOn: { backgroundColor: t.accentSoft, boxShadow: `inset 0 0 0 1px ${t.borderStrong}` },
   text: { flexGrow: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' },
   label: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   desc: { color: t.fg3, fontSize: t.fs1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
@@ -94,9 +106,9 @@ const s = stylex.create({
     gap: t.sp6,
     paddingBlock: t.sp4,
     paddingInline: t.sp7,
-    borderTopWidth: '1px',
-    borderTopStyle: 'solid',
-    borderTopColor: t.border,
+    borderBlockStartWidth: '1px',
+    borderBlockStartStyle: 'solid',
+    borderBlockStartColor: t.border,
     color: t.fg3,
     fontSize: t.fs1,
   },
@@ -162,6 +174,7 @@ export function CommandPalette({ isOpen, onOpenChange, sections, recent, search,
         <Dialog aria-label={l.title} className={stylex.props(s.dialog).className ?? ''}>
           {/* Escape closes the palette at once; the search field alone would clear its text first. */}
           <div
+            {...stylex.props(s.body)}
             onKeyDownCapture={(e) => {
               if (e.key !== 'Escape') return;
               e.preventDefault();
@@ -177,6 +190,7 @@ export function CommandPalette({ isOpen, onOpenChange, sections, recent, search,
               }}
             >
               <SearchField aria-label={l.title} autoFocus className={stylex.props(s.field).className ?? ''}>
+                <IconGlyph name="i-search" size={16} tone="muted" />
                 <Input placeholder={l.placeholder} className={stylex.props(s.input).className ?? ''} />
               </SearchField>
               <ListBox
@@ -194,7 +208,12 @@ export function CommandPalette({ isOpen, onOpenChange, sections, recent, search,
                   <ListBoxSection key={section.id} id={section.id}>
                     <Header className={stylex.props(s.header).className ?? ''}>{section.title}</Header>
                     {section.items.map((item) => (
-                      <ListBoxItem key={item.id} id={item.id} textValue={item.label} className={({ isFocused }) => stylex.props(s.item, isFocused && s.itemOn).className ?? ''}>
+                      <ListBoxItem
+                        key={item.id}
+                        id={item.id}
+                        textValue={item.label}
+                        className={({ isFocused, isHovered }) => stylex.props(s.item, (isFocused || isHovered) && s.itemOn).className ?? ''}
+                      >
                         <span {...stylex.props(s.text)}>
                           <span {...stylex.props(s.label)}>{item.label}</span>
                           {item.description ? <span {...stylex.props(s.desc)}>{item.description}</span> : null}

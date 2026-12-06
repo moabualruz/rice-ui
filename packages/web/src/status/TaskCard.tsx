@@ -25,7 +25,7 @@ const s = stylex.create({
     borderRadius: t.rLg,
     backgroundColor: t.surface,
     color: t.fg,
-    boxShadow: `inset 0 0 0 1px ${t.border}`,
+    boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.border}`,
   },
   compact: { gap: t.sp4, padding: t.sp5, borderRadius: t.rMd },
   heading: { display: 'flex', alignItems: 'flex-start', gap: t.sp5, minWidth: 0 },
@@ -38,16 +38,48 @@ const s = stylex.create({
     height: '40px',
     borderRadius: t.rPill,
     backgroundColor: t.surface2,
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
     color: t.fg2,
   },
+  glyphSuccess: { backgroundColor: t.successSoft, boxShadow: `inset 0 0 0 1px ${t.success}`, color: t.success },
+  glyphInfo: { backgroundColor: t.infoSoft, boxShadow: `inset 0 0 0 1px ${t.info}`, color: t.info },
+  glyphWarn: { backgroundColor: t.warnSoft, boxShadow: `inset 0 0 0 1px ${t.warn}`, color: t.warn },
+  glyphDanger: { backgroundColor: t.dangerSoft, boxShadow: `inset 0 0 0 1px ${t.danger}`, color: t.danger },
+  glyphStale: { backgroundColor: t.staleBg, boxShadow: `inset 0 0 0 1px ${t.staleBorder}`, color: t.staleFg },
+  glyphPartial: { backgroundColor: t.partialBg, boxShadow: `inset 0 0 0 1px ${t.partialBorder}`, color: t.partialFg },
+  glyphUnknown: { backgroundColor: t.unknownBg, boxShadow: `inset 0 0 0 1px ${t.unknownBorder}`, color: t.unknownFg },
   identity: { display: 'grid', gap: t.sp2, minWidth: 0, flexGrow: 1 },
   reference: { margin: 0, color: t.fg3, fontSize: t.fs1, overflowWrap: 'anywhere' },
   title: { margin: 0, fontSize: t.fs3, fontWeight: t.fwAnnounce, lineHeight: t.lhSnug, overflowWrap: 'anywhere' },
   meta: { display: 'flex', flexWrap: 'wrap', gap: t.sp5, margin: 0, color: t.fg2, fontSize: t.fs1 },
-  actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: t.sp4, margin: 0, padding: 0, borderWidth: 0, minWidth: 0 },
+  actions: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    gap: t.sp4,
+    margin: 0,
+    padding: 0,
+    paddingBlockStart: t.sp4,
+    borderWidth: 0,
+    borderBlockStartWidth: '1px',
+    borderBlockStartStyle: 'solid',
+    borderBlockStartColor: t.border,
+    minWidth: 0,
+  },
   action: { display: 'grid', gap: t.sp2, minWidth: 0, maxWidth: '100%' },
   reason: { margin: 0, color: t.fg2, fontSize: t.fs1, overflowWrap: 'anywhere' },
 });
+
+const glyphTone = {
+  neutral: undefined,
+  success: s.glyphSuccess,
+  info: s.glyphInfo,
+  warn: s.glyphWarn,
+  danger: s.glyphDanger,
+  stale: s.glyphStale,
+  partial: s.glyphPartial,
+  unknown: s.glyphUnknown,
+} as const;
 
 export function TaskCard({ title, reference, status, owner, deadline, nextAction, actions = [], density = 'comfortable', labels, statusLabels }: TaskCardProps) {
   const l = useLabels('taskCard', labels);
@@ -78,7 +110,7 @@ export function TaskCard({ title, reference, status, owner, deadline, nextAction
   return (
     <article aria-labelledby={titleId} {...stylex.props(s.card, density === 'compact' && s.compact)}>
       <div {...stylex.props(s.heading)}>
-        <span aria-hidden="true" data-glyph={toneGlyph[p.tone].shape} {...stylex.props(s.glyph)}>
+        <span aria-hidden="true" data-glyph={toneGlyph[p.tone].shape} {...stylex.props(s.glyph, glyphTone[p.tone])}>
           {toneGlyph[p.tone].glyph}
         </span>
         <div {...stylex.props(s.identity)}>

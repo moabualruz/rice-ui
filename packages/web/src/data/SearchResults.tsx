@@ -4,6 +4,7 @@ import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 import { Empty, x } from '../ui/kit';
+import { bp } from '../ui/media.stylex';
 import { CountText, PartialBanner } from './states';
 
 // SearchResults is a result list that says what it searched and how much of it answered (carrier for CB-04). The header
@@ -17,15 +18,28 @@ export { defaultSearchResultsLabels };
 
 const s = stylex.create({
   root: { display: 'grid', gap: t.sp5 },
-  head: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: t.sp7, rowGap: t.sp2, color: t.fg2 },
+  head: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    columnGap: t.sp7,
+    rowGap: t.sp2,
+    paddingBlockEnd: t.sp3,
+    borderBlockEndWidth: '1px',
+    borderBlockEndStyle: 'solid',
+    borderBlockEndColor: t.border,
+    color: t.fg2,
+  },
   list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: t.sp4 },
-  item: { display: 'grid', gap: t.sp2, paddingBlock: t.sp4, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: t.border },
+  item: { display: 'grid', gap: t.sp2, paddingBlock: t.sp4, borderBlockEndWidth: '1px', borderBlockEndStyle: 'solid', borderBlockEndColor: t.border },
   title: { fontWeight: t.fwEmph, overflowWrap: 'anywhere', color: t.fg },
   link: {
     display: 'inline-flex',
     alignItems: 'center',
     minHeight: '28px',
-    color: t.accentText,
+    color: { default: t.accentText, [bp.hover]: { default: t.accentText, ':hover': t.accent } },
+    textDecorationLine: { default: 'none', [bp.hover]: { default: 'none', ':hover': 'underline' } },
+    textUnderlineOffset: '2px',
     outlineStyle: { default: 'none', ':focus-visible': 'solid' },
     outlineWidth: '2px',
     outlineOffset: '2px',

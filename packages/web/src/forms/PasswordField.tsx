@@ -1,7 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { type ReactNode, useState } from 'react';
-import { TextField as AriaTextField, type TextFieldProps as AriaTextFieldProps, Input, ToggleButton } from 'react-aria-components';
+import { TextField as AriaTextField, type TextFieldProps as AriaTextFieldProps, Group, Input, ToggleButton } from 'react-aria-components';
 
+import { IconGlyph } from '../ui/Icon';
 import { Description, type ErrorMessage, FieldError, Label } from './Chrome';
 import { defaultFormLabels, type FormLabels } from './labels';
 import { f } from './styles';
@@ -30,14 +31,6 @@ export type PasswordFieldProps = Omit<AriaTextFieldProps, 'className' | 'style' 
   labels?: Partial<PasswordFieldLabels>;
 };
 
-const Eye = ({ open }: { open: boolean }) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" />
-    <circle cx="8" cy="8" r="2" />
-    {open ? null : <path d="M2.5 13.5l11-11" />}
-  </svg>
-);
-
 export function PasswordField({
   label,
   description,
@@ -61,31 +54,35 @@ export function PasswordField({
       validationBehavior={validationBehavior}
       className={stylex.props(f.field).className ?? ''}
     >
-      <Label required={rest.isRequired} requiredLabel={l.required}>
-        {label}
-      </Label>
-      <div {...stylex.props(f.row)}>
-        <Input
-          placeholder={placeholder}
-          autoCapitalize="off"
-          className={({ isFocusVisible, isInvalid, isDisabled }) =>
-            stylex.props(f.input, isFocusVisible && f.focused, isInvalid && f.invalid, isDisabled && f.disabled).className ?? ''
-          }
-        />
-        <ToggleButton
-          aria-label={l.reveal}
-          isSelected={shown}
-          onChange={setRevealed}
-          isDisabled={rest.isDisabled}
-          className={({ isHovered, isFocusVisible, isDisabled }) =>
-            stylex.props(f.iconButton, isHovered && f.iconButtonHovered, isFocusVisible && f.focused, isDisabled && f.disabled).className ?? ''
-          }
-        >
-          <Eye open={shown} />
-        </ToggleButton>
-      </div>
-      <Description>{description}</Description>
-      <FieldError>{errorMessage}</FieldError>
+      {({ isInvalid, isDisabled }) => (
+        <>
+          <Label required={rest.isRequired} requiredLabel={l.required}>
+            {label}
+          </Label>
+          <Group
+            className={({ isHovered, isFocusWithin }) =>
+              stylex.props(f.input, f.inputGroup, isHovered && !isDisabled && f.inputHovered, isFocusWithin && f.focused, isInvalid && f.invalid, isDisabled && f.disabled)
+                .className ?? ''
+            }
+          >
+            <Input placeholder={placeholder} autoCapitalize="off" className={({ isDisabled: off }) => stylex.props(f.inputBare, off && f.disabled).className ?? ''} />
+            <ToggleButton
+              aria-label={l.reveal}
+              isSelected={shown}
+              onChange={setRevealed}
+              isDisabled={isDisabled}
+              className={({ isHovered, isSelected, isFocusVisible, isDisabled: off }) =>
+                stylex.props(f.iconButton, isHovered && !off && f.iconButtonHovered, isSelected && f.iconButtonPressed, isFocusVisible && f.focused, off && f.disabled).className ??
+                ''
+              }
+            >
+              <IconGlyph name={shown ? 'eye-off' : 'eye'} size={16} />
+            </ToggleButton>
+          </Group>
+          <Description>{description}</Description>
+          <FieldError>{errorMessage}</FieldError>
+        </>
+      )}
     </AriaTextField>
   );
 }

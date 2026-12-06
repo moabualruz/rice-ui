@@ -23,11 +23,15 @@ const s = stylex.create({
     borderInlineStartWidth: '4px',
     borderInlineStartStyle: 'solid',
   },
-  info: { borderInlineStartColor: t.info },
-  success: { borderInlineStartColor: t.success },
-  warn: { borderInlineStartColor: t.warn },
-  danger: { borderInlineStartColor: t.danger },
+  info: { backgroundColor: t.infoSoft, borderInlineStartColor: t.info },
+  success: { backgroundColor: t.successSoft, borderInlineStartColor: t.success },
+  warn: { backgroundColor: t.warnSoft, borderInlineStartColor: t.warn },
+  danger: { backgroundColor: t.dangerSoft, borderInlineStartColor: t.danger },
   glyph: { flexShrink: 0, lineHeight: t.lhSnug },
+  glyphInfo: { color: t.info },
+  glyphSuccess: { color: t.success },
+  glyphWarn: { color: t.warn },
+  glyphDanger: { color: t.danger },
   body: { display: 'grid', gap: t.sp2, minWidth: 0, flex: 1 },
   title: { fontWeight: t.fwEmph, overflowWrap: 'anywhere' },
   text: { color: t.fg2, fontSize: t.fs1, overflowWrap: 'anywhere' },
@@ -44,11 +48,18 @@ export type NoticeProps = {
   live?: boolean;
 };
 
+const toneGlyphStyle = {
+  info: s.glyphInfo,
+  success: s.glyphSuccess,
+  warn: s.glyphWarn,
+  danger: s.glyphDanger,
+} as const;
+
 export function Notice({ title, tone = 'info', children, actions, live = true }: NoticeProps) {
   const role = !live ? undefined : tone === 'danger' ? 'alert' : 'status';
   return (
     <div role={role} data-tone={tone} {...stylex.props(s.notice, s[tone])}>
-      <span aria-hidden="true" data-glyph={toneGlyph[tone].shape} {...stylex.props(s.glyph)}>
+      <span aria-hidden="true" data-glyph={toneGlyph[tone].shape} {...stylex.props(s.glyph, toneGlyphStyle[tone])}>
         {toneGlyph[tone].glyph}
       </span>
       <div {...stylex.props(s.body)}>

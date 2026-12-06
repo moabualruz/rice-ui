@@ -27,12 +27,21 @@ const s = stylex.create({
     borderRadius: t.rLg,
     backgroundColor: t.surface,
     color: t.fg,
-    boxShadow: `${t.shadow3}, inset 0 0 0 1px ${t.border}`,
+    boxShadow: `${t.shadow3}, inset 0 0 0 1px ${t.borderStrong}`,
   },
   dialog: { outlineStyle: 'none', padding: t.sp8, display: 'flex', flexDirection: 'column', gap: t.sp6 },
-  title: { margin: 0, fontFamily: t.fontDisplay, fontSize: t.fs4, lineHeight: t.lhTight, fontWeight: t.fwAnnounce },
+  title: { margin: 0, fontFamily: t.fontDisplay, fontSize: t.fs4, lineHeight: t.lhTight, fontWeight: t.fwAnnounce, overflowWrap: 'anywhere' },
   body: { color: t.fg2, lineHeight: t.lhBody },
-  actions: { display: 'flex', justifyContent: 'flex-end', gap: t.sp4 },
+  actions: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    gap: t.sp4,
+    paddingBlockStart: t.sp5,
+    borderBlockStartWidth: '1px',
+    borderBlockStartStyle: 'solid',
+    borderBlockStartColor: t.border,
+  },
 });
 
 export type DialogProps = {
@@ -44,12 +53,13 @@ export type DialogProps = {
   actions?: (close: () => void) => ReactNode;
   /** alertdialog for a destructive or blocking confirmation; dialog otherwise. */
   role?: 'dialog' | 'alertdialog';
+  closeLabel?: string;
   isOpen?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
 };
 
-export function Dialog({ trigger, title, children, actions, role = 'dialog', isOpen, defaultOpen, onOpenChange }: DialogProps) {
+export function Dialog({ trigger, title, children, actions, role = 'dialog', closeLabel = 'Close', isOpen, defaultOpen, onOpenChange }: DialogProps) {
   const overlay = (
     <ModalOverlay
       isOpen={trigger === undefined ? isOpen : undefined}
@@ -70,7 +80,7 @@ export function Dialog({ trigger, title, children, actions, role = 'dialog', isO
                   actions(close)
                 ) : (
                   <ActionButton variant="primary" onPress={close}>
-                    Close
+                    {closeLabel}
                   </ActionButton>
                 )}
               </div>

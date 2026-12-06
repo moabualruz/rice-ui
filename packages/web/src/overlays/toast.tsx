@@ -23,6 +23,7 @@ import {
 } from 'react-aria-components';
 
 import { ActionButton } from '../aria/ActionButton';
+import { IconGlyph } from '../ui/Icon';
 
 // The single module that touches React Aria Components' toast exports. They carry the UNSTABLE_ prefix in 1.22.1, so
 // a rename or a changed signature in a later release lands here and nowhere else: the rest of rice-ui and the
@@ -105,7 +106,7 @@ const s = stylex.create({
     borderRadius: t.rMd,
     backgroundColor: t.surface,
     color: t.fg,
-    boxShadow: `${t.shadow3}, inset 0 0 0 1px ${t.border}`,
+    boxShadow: `${t.shadow3}, inset 0 0 0 1px ${t.borderStrong}`,
     borderInlineStartWidth: '4px',
     borderInlineStartStyle: 'solid',
     animationName: slide,
@@ -119,6 +120,10 @@ const s = stylex.create({
   warn: { borderInlineStartColor: t.warn },
   danger: { borderInlineStartColor: t.danger },
   glyph: { flexShrink: 0, lineHeight: t.lhSnug },
+  glyphInfo: { color: t.info },
+  glyphSuccess: { color: t.success },
+  glyphWarn: { color: t.warn },
+  glyphDanger: { color: t.danger },
   content: { flex: 1, minWidth: 0, display: 'grid', gap: t.sp2 },
   title: { fontWeight: t.fwEmph, overflowWrap: 'anywhere' },
   description: { color: t.fg2, fontSize: t.fs1, overflowWrap: 'anywhere' },
@@ -136,16 +141,26 @@ const s = stylex.create({
     color: t.fg2,
     cursor: 'pointer',
     outlineStyle: 'none',
+    transitionProperty: 'background-color, color, box-shadow',
+    transitionDuration: t.durFast,
   },
+  closeHovered: { backgroundColor: t.surface2, color: t.fg, boxShadow: `inset 0 0 0 1px ${t.borderStrong}` },
   closeFocus: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '1px', outlineColor: t.focus },
 });
+
+const toneGlyphStyle = {
+  info: s.glyphInfo,
+  success: s.glyphSuccess,
+  warn: s.glyphWarn,
+  danger: s.glyphDanger,
+} as const;
 
 function ToastView({ toast, labels }: { toast: QueuedToast<ToastContent>; labels: ToastLabels }) {
   const { title, description, tone = 'info', action } = toast.content;
   const alert = tone === 'danger';
   return (
     <AriaToast toast={toast} className={({ isFocusVisible }) => stylex.props(s.toast, s[tone], isFocusVisible && s.toastFocus).className ?? ''}>
-      <span aria-hidden="true" data-glyph={toneGlyph[tone].shape} {...stylex.props(s.glyph)}>
+      <span aria-hidden="true" data-glyph={toneGlyph[tone].shape} {...stylex.props(s.glyph, toneGlyphStyle[tone])}>
         {toneGlyph[tone].glyph}
       </span>
       <AriaToastContent role={alert ? 'alert' : 'status'} aria-live={alert ? 'assertive' : 'polite'} className={stylex.props(s.content).className ?? ''}>
@@ -165,8 +180,12 @@ function ToastView({ toast, labels }: { toast: QueuedToast<ToastContent>; labels
           </div>
         ) : null}
       </AriaToastContent>
-      <Button slot="close" aria-label={labels.close} className={({ isFocusVisible }) => stylex.props(s.close, isFocusVisible && s.closeFocus).className ?? ''}>
-        <span aria-hidden="true">×</span>
+      <Button
+        slot="close"
+        aria-label={labels.close}
+        className={({ isHovered, isFocusVisible }) => stylex.props(s.close, isHovered && s.closeHovered, isFocusVisible && s.closeFocus).className ?? ''}
+      >
+        <IconGlyph name="i-x" size={14} />
       </Button>
     </AriaToast>
   );

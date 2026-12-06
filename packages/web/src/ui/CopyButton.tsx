@@ -4,6 +4,7 @@ import * as stylex from '@stylexjs/stylex';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 
+import { IconGlyph } from './Icon';
 import { x } from './kit';
 
 // CopyButton copies a value to the clipboard: a React Aria button named by its label, a check glyph and the copied word
@@ -22,7 +23,8 @@ const s = stylex.create({
     paddingInline: t.sp3,
     borderWidth: 0,
     borderRadius: t.rMd,
-    backgroundColor: 'transparent',
+    backgroundColor: t.surface,
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
     color: t.fg2,
     fontFamily: 'inherit',
     fontSize: 'inherit',
@@ -30,13 +32,14 @@ const s = stylex.create({
     cursor: 'pointer',
     outlineStyle: 'none',
     flexShrink: 0,
+    transitionProperty: 'background-color, color, box-shadow',
+    transitionDuration: t.durFast,
   },
-  hovered: { backgroundColor: t.surface2, color: t.fg },
+  hovered: { backgroundColor: t.surface2, color: t.fg, boxShadow: `inset 0 0 0 1px ${t.borderStrong}` },
   focused: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px', outlineColor: t.focus },
   disabled: { opacity: 0.55, cursor: 'not-allowed' },
-  copied: { color: t.success },
-  failed: { color: t.danger },
-  glyph: { display: 'inline-block', inlineSize: '1em', textAlign: 'center' },
+  copied: { backgroundColor: t.successSoft, color: t.success, boxShadow: `inset 0 0 0 1px ${t.success}` },
+  failed: { backgroundColor: t.dangerSoft, color: t.danger, boxShadow: `inset 0 0 0 1px ${t.danger}` },
 });
 
 export type CopyButtonLabels = {
@@ -95,9 +98,7 @@ export function CopyButton({ value, label, labels, children, isDisabled, resetAf
           stylex.props(s.base, isHovered && !off && s.hovered, copied && s.copied, failed && s.failed, isFocusVisible && s.focused, off && s.disabled).className ?? ''
         }
       >
-        <span aria-hidden="true" {...stylex.props(s.glyph)}>
-          {copied ? '✓' : failed ? '!' : '⧉'}
-        </span>
+        <IconGlyph name={copied ? 'i-check' : failed ? 'i-alert' : 'i-copy'} size={15} />
         {children}
       </AriaButton>
       <span role="status" aria-live="polite" {...stylex.props(x.sr)}>

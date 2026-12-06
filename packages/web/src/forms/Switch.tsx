@@ -11,9 +11,9 @@ export type SwitchProps = Omit<AriaSwitchProps, 'className' | 'style' | 'childre
 export function Switch({ children, ...rest }: SwitchProps) {
   return (
     <AriaSwitch {...rest} className={({ isDisabled }) => stylex.props(f.control, isDisabled && f.disabled).className ?? ''}>
-      {({ isSelected, isFocusVisible }) => (
+      {({ isSelected, isHovered, isFocusVisible, isDisabled }) => (
         <>
-          <span {...stylex.props(f.switchTrack, isSelected && f.switchTrackOn, isFocusVisible && f.focused)}>
+          <span {...stylex.props(f.switchTrack, isHovered && !isDisabled && !isSelected && f.switchTrackHovered, isSelected && f.switchTrackOn, isFocusVisible && f.focused)}>
             <span {...stylex.props(f.switchThumb, isSelected && f.switchThumbOn)} />
           </span>
           <span>{children}</span>

@@ -13,7 +13,17 @@ const s = stylex.create({
   list: { display: 'grid', gridTemplateColumns: 'max-content 1fr', columnGap: t.sp5, rowGap: t.sp3, margin: 0, alignItems: 'baseline' },
   term: { fontSize: t.fs1, color: t.fg3, letterSpacing: t.trackCaps, textTransform: 'uppercase', fontWeight: t.fwEmph },
   def: { margin: 0, minWidth: 0, overflowWrap: 'anywhere' },
-  product: { margin: 0, fontFamily: t.fontDisplay, fontSize: t.fs3, fontWeight: t.fwAnnounce, overflowWrap: 'anywhere' },
+  product: {
+    margin: 0,
+    fontFamily: t.fontDisplay,
+    fontSize: t.fs3,
+    fontWeight: t.fwAnnounce,
+    paddingBlockEnd: t.sp3,
+    borderBlockEndWidth: '1px',
+    borderBlockEndStyle: 'solid',
+    borderBlockEndColor: t.border,
+    overflowWrap: 'anywhere',
+  },
   tile: { display: 'grid', gap: t.sp5, minWidth: 0 },
 });
 

@@ -3,6 +3,7 @@ import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 import { Badge } from '../ui/kit';
+import { bp } from '../ui/media.stylex';
 
 // EvidencePanel keeps two things apart that dashboards tend to blur (CB-15): the evidence a reader looked at, and
 // the evidence a decision relied on. An item relied upon but never read is flagged, because a decision should not
@@ -14,8 +15,28 @@ const s = stylex.create({
   heading: { margin: 0, fontSize: t.fs1, color: t.fg3, letterSpacing: t.trackCaps, textTransform: 'uppercase', fontWeight: t.fwEmph },
   list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: t.sp3 },
   item: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: t.sp3, overflowWrap: 'anywhere' },
-  link: { display: 'inline-flex', alignItems: 'center', minHeight: '24px' },
-  revision: { color: t.fg3, fontSize: t.fs1, fontFamily: t.fontMono },
+  link: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    minHeight: '24px',
+    color: { default: t.accentText, [bp.hover]: { default: t.accentText, ':hover': t.accent } },
+    textDecorationLine: 'underline',
+    textUnderlineOffset: '2px',
+    borderRadius: t.rXs,
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineOffset: '2px',
+    outlineColor: t.focus,
+  },
+  revision: {
+    color: t.fg2,
+    fontSize: t.fs1,
+    fontFamily: t.fontMono,
+    backgroundColor: t.surface2,
+    paddingInline: t.sp2,
+    borderRadius: t.rXs,
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
+  },
   empty: { margin: 0, color: t.fg3 },
 });
 

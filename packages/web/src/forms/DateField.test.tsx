@@ -55,7 +55,7 @@ test('an error marks the field invalid and is announced through its description'
   const month = screen.getByRole('spinbutton', { name: /month/i });
   expect(month).toHaveAttribute('aria-invalid', 'true');
   expect(month).toHaveAccessibleDescription(/Choose a day after today\./);
-  expect(screen.getByText('!')).toHaveAttribute('aria-hidden', 'true');
+  expect(document.querySelector('[data-icon="i-alert"]')).toHaveAttribute('aria-hidden', 'true');
 });
 
 test('a read-only field stays focusable, cannot change and says why', async () => {

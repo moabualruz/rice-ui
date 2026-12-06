@@ -13,7 +13,7 @@ const s = stylex.create({
   tile: { display: 'grid', gap: t.sp3, minWidth: 0 },
   label: { margin: 0, fontSize: t.fs1, color: t.fg2, letterSpacing: t.trackCaps, textTransform: 'uppercase', fontWeight: t.fwEmph, overflowWrap: 'anywhere' },
   value: { fontFamily: t.fontDisplay, fontSize: t.fs5, lineHeight: t.lhTight, fontWeight: t.fwAnnounce, color: t.fg, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' },
-  word: { fontFamily: t.fontDisplay, fontSize: t.fs4, lineHeight: t.lhTight, fontWeight: t.fwEmph, color: t.fg2 },
+  word: { fontFamily: t.fontDisplay, fontSize: t.fs4, lineHeight: t.lhTight, fontWeight: t.fwEmph, color: t.unknownFg, fontStyle: 'italic' },
   of: { fontSize: t.fs2, color: t.fg3, fontWeight: t.fwRead },
   detail: { margin: 0, fontSize: t.fs1, color: t.fg2, overflowWrap: 'anywhere' },
 });

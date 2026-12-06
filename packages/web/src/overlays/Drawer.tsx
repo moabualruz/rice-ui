@@ -5,6 +5,7 @@ import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } fro
 
 import { ActionButton } from '../aria/ActionButton';
 import { pressableTrigger } from '../aria/TriggerButton';
+import { IconGlyph } from '../ui/Icon';
 
 // Drawer is a detail panel that slides in from the inline-start or inline-end edge (so it mirrors in right-to-left
 // locales). It is a Modal: focus is trapped while it is open, the content behind it is hidden from assistive
@@ -15,27 +16,45 @@ const enter = stylex.keyframes({ from: { opacity: 0, marginInlineStart: '28px' }
 const enterStart = stylex.keyframes({ from: { opacity: 0, marginInlineEnd: '28px' }, to: { opacity: 1, marginInlineEnd: '0px' } });
 
 const s = stylex.create({
-  overlay: { position: 'fixed', inset: 0, zIndex: 50, display: 'flex', backgroundColor: t.scrim },
+  overlay: { position: 'fixed', inset: 0, zIndex: 50, display: 'flex', overflow: 'hidden', backgroundColor: t.scrim },
   end: { justifyContent: 'flex-end' },
   start: { justifyContent: 'flex-start' },
   modal: {
     width: 'min(440px, 100%)',
     height: '100%',
     boxSizing: 'border-box',
-    overflow: 'auto',
+    overflow: 'hidden',
     backgroundColor: t.surface,
     color: t.fg,
-    boxShadow: `${t.shadow3}, inset 0 0 0 1px ${t.border}`,
+    boxShadow: `${t.shadow3}, inset 0 0 0 1px ${t.borderStrong}`,
     animationDuration: t.durDrawer,
     animationTimingFunction: t.easeOut,
   },
   modalEnd: { animationName: enter },
   modalStart: { animationName: enterStart },
-  dialog: { outlineStyle: 'none', padding: t.sp8, display: 'flex', flexDirection: 'column', gap: t.sp6, minHeight: '100%', boxSizing: 'border-box' },
-  head: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: t.sp4 },
+  dialog: { outlineStyle: 'none', padding: t.sp8, display: 'flex', flexDirection: 'column', gap: t.sp6, height: '100%', boxSizing: 'border-box' },
+  head: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: t.sp4,
+    paddingBlockEnd: t.sp4,
+    borderBlockEndWidth: '1px',
+    borderBlockEndStyle: 'solid',
+    borderBlockEndColor: t.border,
+  },
   title: { margin: 0, fontFamily: t.fontDisplay, fontSize: t.fs4, lineHeight: t.lhTight, fontWeight: t.fwAnnounce, overflowWrap: 'anywhere' },
-  body: { flex: 1, color: t.fg2, lineHeight: t.lhBody, minHeight: 0 },
-  footer: { display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: t.sp4 },
+  body: { flex: 1, overflow: 'auto', color: t.fg2, lineHeight: t.lhBody, minHeight: 0 },
+  footer: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    flexWrap: 'wrap',
+    gap: t.sp4,
+    paddingBlockStart: t.sp4,
+    borderBlockStartWidth: '1px',
+    borderBlockStartStyle: 'solid',
+    borderBlockStartColor: t.border,
+  },
 });
 
 export type DrawerProps = {
@@ -70,6 +89,7 @@ export function Drawer({ trigger, title, children, footer, side = 'end', closeLa
                   {title}
                 </Heading>
                 <ActionButton variant="ghost" small onPress={close}>
+                  <IconGlyph name="i-x" size={14} />
                   {closeLabel}
                 </ActionButton>
               </div>

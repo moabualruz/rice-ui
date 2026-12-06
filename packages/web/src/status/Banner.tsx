@@ -5,6 +5,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { ActionButton } from '../aria/ActionButton';
 import { Notice } from '../overlays/Notice';
+import { IconGlyph } from '../ui/Icon';
 
 // Banner is the structured recovery message, drawn through Notice so it shares its tones, glyphs and announcement:
 // a form error summary that moves to each field, a revision conflict resolved field by field, or unsent changes kept
@@ -19,6 +20,17 @@ const s = stylex.create({
   row: { display: 'grid', gap: t.sp2, minWidth: 0, paddingBlock: t.sp3, borderBlockStartWidth: '1px', borderBlockStartStyle: 'solid', borderBlockStartColor: t.border },
   field: { color: t.fg, fontWeight: t.fwEmph, overflowWrap: 'anywhere' },
   text: { margin: 0, overflowWrap: 'anywhere' },
+  conflictValue: {
+    margin: 0,
+    paddingBlock: t.sp2,
+    paddingInline: t.sp3,
+    borderRadius: t.rSm,
+    backgroundColor: t.surfaceSunk,
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
+    fontFamily: t.fontMono,
+    fontSize: t.fs1,
+    overflowWrap: 'anywhere',
+  },
   actions: { display: 'flex', flexWrap: 'wrap', gap: t.sp3 },
   group: { margin: 0, padding: 0, borderWidth: 0, minWidth: 0 },
 });
@@ -29,8 +41,8 @@ function ConflictRows({ resolution, l }: { resolution: BannerConflictResolution;
       {resolution.items.map((item) => (
         <li key={item.field} {...stylex.props(s.row)}>
           <span {...stylex.props(s.field)}>{item.label}</span>
-          <p {...stylex.props(s.text)}>{formatMessage(l.conflictYours, { value: item.mine || l.conflictEmpty })}</p>
-          <p {...stylex.props(s.text)}>{formatMessage(l.conflictCurrent, { value: item.current || l.conflictEmpty })}</p>
+          <p {...stylex.props(s.conflictValue)}>{formatMessage(l.conflictYours, { value: item.mine || l.conflictEmpty })}</p>
+          <p {...stylex.props(s.conflictValue)}>{formatMessage(l.conflictCurrent, { value: item.current || l.conflictEmpty })}</p>
           <span {...stylex.props(s.actions)}>
             <ActionButton small aria-label={formatMessage(l.keepMineFor, { action: l.keepMine, field: item.label })} onPress={() => resolution.onKeepMine(item.field)}>
               {l.keepMine}
@@ -65,6 +77,7 @@ export function Banner(props: BannerProps) {
               </span>
               <ActionButton small aria-label={formatMessage(l.goToFieldNamed, { action: l.goToField, field: error.label })} onPress={() => onNavigate(error.id)}>
                 {l.goToField}
+                <IconGlyph name="forward" size={14} />
               </ActionButton>
             </li>
           ))}
@@ -99,7 +112,7 @@ export function Banner(props: BannerProps) {
                 {serverRevision === undefined ? l.draftRestore : l.draftReview}
               </ActionButton>
             )}
-            <ActionButton small aria-label={formatMessage(l.draftDiscardFor, { action: l.draftDiscard, subject })} onPress={onDiscard}>
+            <ActionButton small variant="danger" aria-label={formatMessage(l.draftDiscardFor, { action: l.draftDiscard, subject })} onPress={onDiscard}>
               {l.draftDiscard}
             </ActionButton>
           </>
