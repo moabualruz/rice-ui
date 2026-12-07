@@ -6,6 +6,7 @@ import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } fro
 import { ActionButton } from '../aria/ActionButton';
 import { pressableTrigger } from '../aria/TriggerButton';
 import { IconGlyph } from '../ui/Icon';
+import { useScrollFocus } from './useScrollFocus';
 
 // Drawer is a detail panel that slides in from the inline-start or inline-end edge (so it mirrors in right-to-left
 // locales). It is a Modal: focus is trapped while it is open, the content behind it is hidden from assistive
@@ -72,6 +73,17 @@ export type DrawerProps = {
   onOpenChange?: (isOpen: boolean) => void;
 };
 
+// The body scrolls between the fixed head and footer; while it overflows it joins the tab order (axe
+// scrollable-region-focusable), as the Popover panel does.
+function DrawerBody({ children }: { children: ReactNode }) {
+  const scroll = useScrollFocus<HTMLDivElement>();
+  return (
+    <div {...scroll} {...stylex.props(s.body)}>
+      {children}
+    </div>
+  );
+}
+
 export function Drawer({ trigger, title, children, footer, side = 'end', closeLabel = 'Close', isOpen, defaultOpen, onOpenChange }: DrawerProps) {
   const overlay = (
     <ModalOverlay
@@ -93,7 +105,7 @@ export function Drawer({ trigger, title, children, footer, side = 'end', closeLa
                   {closeLabel}
                 </ActionButton>
               </div>
-              <div {...stylex.props(s.body)}>{children}</div>
+              <DrawerBody>{children}</DrawerBody>
               {footer ? <div {...stylex.props(s.footer)}>{footer(close)}</div> : null}
             </>
           )}

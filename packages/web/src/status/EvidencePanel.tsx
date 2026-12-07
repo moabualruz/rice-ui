@@ -3,7 +3,6 @@ import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 import { Badge } from '../ui/kit';
-import { bp } from '../ui/media.stylex';
 
 // EvidencePanel keeps two things apart that dashboards tend to blur (CB-15): the evidence a reader looked at, and
 // the evidence a decision relied on. An item relied upon but never read is flagged, because a decision should not
@@ -19,7 +18,7 @@ const s = stylex.create({
     display: 'inline-flex',
     alignItems: 'center',
     minHeight: '24px',
-    color: { default: t.accentText, [bp.hover]: { default: t.accentText, ':hover': t.accent } },
+    color: t.accentText,
     textDecorationLine: 'underline',
     textUnderlineOffset: '2px',
     borderRadius: t.rXs,

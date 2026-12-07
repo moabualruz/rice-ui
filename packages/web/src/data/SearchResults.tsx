@@ -37,7 +37,7 @@ const s = stylex.create({
     display: 'inline-flex',
     alignItems: 'center',
     minHeight: '28px',
-    color: { default: t.accentText, [bp.hover]: { default: t.accentText, ':hover': t.accent } },
+    color: t.accentText,
     textDecorationLine: { default: 'none', [bp.hover]: { default: 'none', ':hover': 'underline' } },
     textUnderlineOffset: '2px',
     outlineStyle: { default: 'none', ':focus-visible': 'solid' },

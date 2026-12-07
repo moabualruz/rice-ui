@@ -12,8 +12,9 @@ import {
 } from '@moabualruz/rice-ui-core/shell';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Autocomplete, Dialog, Header, Input, ListBox, ListBoxItem, ListBoxSection, Modal, ModalOverlay, SearchField } from 'react-aria-components';
+import { useScrollFocus } from '../overlays/useScrollFocus';
 import { IconGlyph } from '../ui/Icon';
 import { Kbd, x } from '../ui/kit';
 
@@ -80,7 +81,16 @@ const s = stylex.create({
     fontSize: t.fs3,
     outlineStyle: 'none',
   },
-  list: { overflowY: 'auto', overflowX: 'hidden', padding: t.sp2, minHeight: 0, outlineStyle: 'none' },
+  scroller: {
+    overflowY: 'auto',
+    overflowX: 'hidden',
+    minHeight: 0,
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineOffset: '-2px',
+    outlineColor: t.focus,
+  },
+  list: { padding: t.sp2, outlineStyle: 'none' },
   header: { paddingBlock: t.sp3, paddingInline: t.sp5, fontSize: t.fs0, fontWeight: t.fwEmph, color: t.fg3, textTransform: 'uppercase', letterSpacing: t.trackCaps },
   item: {
     display: 'flex',
@@ -134,6 +144,17 @@ export type CommandPaletteProps = {
 };
 
 const idle: PaletteSearchState = { status: 'idle', query: '', sections: [] };
+
+// The rows scroll inside the palette. Focus stays in the search field (virtual focus), so the list has no tab stop of its
+// own; while it overflows, this named region joins the tab order so the keyboard can still reach and scroll it.
+function RowScroller({ label, children }: { label: string; children: ReactNode }) {
+  const scroll = useScrollFocus<HTMLElement>();
+  return (
+    <section {...scroll} aria-label={label} {...stylex.props(s.scroller)}>
+      {children}
+    </section>
+  );
+}
 
 export function CommandPalette({ isOpen, onOpenChange, sections, recent, search, debounceMs, emptyLimit, onSelect, platform = 'other', labels }: CommandPaletteProps) {
   const l = { ...defaultPaletteLabels, recent: 'Recent', move: 'move', open: 'open', keyEnter: 'Enter', keyEscape: 'Esc', ...labels };
@@ -193,37 +214,39 @@ export function CommandPalette({ isOpen, onOpenChange, sections, recent, search,
                 <IconGlyph name="i-search" size={16} tone="muted" />
                 <Input placeholder={l.placeholder} className={stylex.props(s.input).className ?? ''} />
               </SearchField>
-              <ListBox
-                aria-label={l.title}
-                aria-busy={searching || undefined}
-                className={stylex.props(s.list).className ?? ''}
-                onAction={(key) => {
-                  const item = byId.get(String(key));
-                  if (!item) return;
-                  close();
-                  onSelect(item);
-                }}
-              >
-                {arranged.map((section) => (
-                  <ListBoxSection key={section.id} id={section.id}>
-                    <Header className={stylex.props(s.header).className ?? ''}>{section.title}</Header>
-                    {section.items.map((item) => (
-                      <ListBoxItem
-                        key={item.id}
-                        id={item.id}
-                        textValue={item.label}
-                        className={({ isFocused, isHovered }) => stylex.props(s.item, (isFocused || isHovered) && s.itemOn).className ?? ''}
-                      >
-                        <span {...stylex.props(s.text)}>
-                          <span {...stylex.props(s.label)}>{item.label}</span>
-                          {item.description ? <span {...stylex.props(s.desc)}>{item.description}</span> : null}
-                        </span>
-                        {item.hint ? <Kbd>{formatShortcut(item.hint, platform)}</Kbd> : null}
-                      </ListBoxItem>
-                    ))}
-                  </ListBoxSection>
-                ))}
-              </ListBox>
+              <RowScroller label={l.title}>
+                <ListBox
+                  aria-label={l.title}
+                  aria-busy={searching || undefined}
+                  className={stylex.props(s.list).className ?? ''}
+                  onAction={(key) => {
+                    const item = byId.get(String(key));
+                    if (!item) return;
+                    close();
+                    onSelect(item);
+                  }}
+                >
+                  {arranged.map((section) => (
+                    <ListBoxSection key={section.id} id={section.id}>
+                      <Header className={stylex.props(s.header).className ?? ''}>{section.title}</Header>
+                      {section.items.map((item) => (
+                        <ListBoxItem
+                          key={item.id}
+                          id={item.id}
+                          textValue={item.label}
+                          className={({ isFocused, isHovered }) => stylex.props(s.item, (isFocused || isHovered) && s.itemOn).className ?? ''}
+                        >
+                          <span {...stylex.props(s.text)}>
+                            <span {...stylex.props(s.label)}>{item.label}</span>
+                            {item.description ? <span {...stylex.props(s.desc)}>{item.description}</span> : null}
+                          </span>
+                          {item.hint ? <Kbd>{formatShortcut(item.hint, platform)}</Kbd> : null}
+                        </ListBoxItem>
+                      ))}
+                    </ListBoxSection>
+                  ))}
+                </ListBox>
+              </RowScroller>
             </Autocomplete>
           </div>
           {failed ? (
