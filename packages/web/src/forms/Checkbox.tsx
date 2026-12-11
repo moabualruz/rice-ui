@@ -20,9 +20,17 @@ export type CheckboxProps = Omit<AriaCheckboxProps, 'className' | 'style' | 'chi
 export function Checkbox({ children, ...rest }: CheckboxProps) {
   return (
     <AriaCheckbox {...rest} className={({ isDisabled }) => stylex.props(f.control, isDisabled && f.disabled).className ?? ''}>
-      {({ isSelected, isIndeterminate, isFocusVisible, isInvalid }) => (
+      {({ isSelected, isIndeterminate, isHovered, isFocusVisible, isInvalid, isDisabled }) => (
         <>
-          <span {...stylex.props(f.box, (isSelected || isIndeterminate) && f.boxOn, isFocusVisible && f.focused, isInvalid && f.invalid)}>
+          <span
+            {...stylex.props(
+              f.box,
+              isHovered && !isDisabled && !(isSelected || isIndeterminate) && f.boxHovered,
+              (isSelected || isIndeterminate) && f.boxOn,
+              isFocusVisible && f.focused,
+              isInvalid && f.invalid,
+            )}
+          >
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               {isIndeterminate ? <path d="M2.5 6h7" /> : isSelected ? <path d="M2.5 6.5l2.5 2.5 4.5-5.5" /> : null}
             </svg>

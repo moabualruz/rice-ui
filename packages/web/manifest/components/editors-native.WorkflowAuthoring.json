@@ -36,7 +36,7 @@
     },
     {
       "name": "@moabualruz/rice-ui-native",
-      "version": "2.0.6",
+      "version": "2.0.9",
       "license": "Apache-2.0",
       "scope": "runtime"
     },

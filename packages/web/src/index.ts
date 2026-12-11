@@ -58,8 +58,20 @@ export {
   RecoveryCodes,
   UserProfileForm,
 } from './auth';
-export type { BarChartProps, HistogramProps, LineChartProps, RatioSegment, StackedRatioBarProps } from './charts';
-export { BarChart, Histogram, LineChart, StackedRatioBar } from './charts';
+export type {
+  BarChartProps,
+  HistogramProps,
+  LineChartProps,
+  RatioSegment,
+  SankeyChartLabels,
+  SankeyChartLink,
+  SankeyChartNode,
+  SankeyChartPlot,
+  SankeyChartProps,
+  SankeyChartSelection,
+  StackedRatioBarProps,
+} from './charts';
+export { BarChart, Histogram, LineChart, SankeyChart, StackedRatioBar } from './charts';
 export type { ConfigFormProps, ConfigPreviewContext, SecretFieldProps, WizardProps } from './config';
 export { ConfigForm, SecretField, Wizard } from './config';
 export type {

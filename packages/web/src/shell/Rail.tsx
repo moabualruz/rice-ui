@@ -26,16 +26,28 @@ const s = stylex.create({
     borderRadius: t.rMd,
     color: { default: t.fg2, [bp.hover]: { default: t.fg2, ':hover': t.fg } },
     backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface2 } },
+    boxShadow: { default: 'none', [bp.hover]: { default: 'none', ':hover': `inset 0 0 0 1px ${t.border}` } },
     textDecorationLine: 'none',
     cursor: 'pointer',
     outlineStyle: { default: 'none', ':focus-visible': 'solid' },
     outlineWidth: '2px',
     outlineOffset: '-2px',
     outlineColor: t.focus,
+    transitionProperty: 'background-color, color, box-shadow',
+    transitionDuration: t.durFast,
   },
-  on: { color: t.fg, backgroundColor: t.surface2, fontWeight: t.fwEmph, boxShadow: `inset 0 0 0 1px ${t.borderStrong}` },
+  on: {
+    color: t.fg,
+    backgroundColor: t.accentSoft,
+    fontWeight: t.fwEmph,
+    borderInlineStartWidth: '3px',
+    borderInlineStartStyle: 'solid',
+    borderInlineStartColor: t.accent,
+    boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.borderStrong}`,
+  },
   name: { flexGrow: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   icon: { color: t.fg3 },
+  iconOn: { color: t.accentText },
 });
 
 export type RailItem = { id: string; label: string; icon?: string; count?: number | string; href?: string };
@@ -84,7 +96,7 @@ export function RailNav({ groups, currentId, onNavigate, header }: RailNavProps)
                   }}
                   {...stylex.props(s.link, currentId === item.id && s.on)}
                 >
-                  {item.icon ? <IconGlyph name={item.icon} size={15} xstyle={s.icon} /> : null}
+                  {item.icon ? <IconGlyph name={item.icon} size={15} xstyle={currentId === item.id ? s.iconOn : s.icon} /> : null}
                   <span {...stylex.props(s.name)}>{item.label}</span>
                   {item.count !== undefined ? <span {...stylex.props(x.n)}>{item.count}</span> : null}
                 </a>

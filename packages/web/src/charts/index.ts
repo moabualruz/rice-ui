@@ -5,5 +5,7 @@ export { Histogram } from './Histogram';
 export type { LineChartProps } from './LineChart';
 export { LineChart } from './LineChart';
 export type { ChartSeriesInput } from './parts';
+export type { SankeyChartLabels, SankeyChartLink, SankeyChartNode, SankeyChartPlot, SankeyChartProps, SankeyChartSelection } from './SankeyChart';
+export { SankeyChart } from './SankeyChart';
 export type { RatioSegment, StackedRatioBarProps } from './StackedRatioBar';
 export { StackedRatioBar } from './StackedRatioBar';

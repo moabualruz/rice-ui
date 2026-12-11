@@ -3,6 +3,8 @@ import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { bp } from '../ui/media.stylex';
+
 // PageNavigation selects one of a page's named views with a toolbar of toggle buttons; the caller keeps its single
 // visible content owner, so there are no tab panels (Tabs owns panels; Seg filters a list). One tab stop, Arrow Left and
 // Arrow Right (mirrored in right-to-left), Home and End move focus without changing the view; Enter or Space picks it.
@@ -12,19 +14,30 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 export type { PageNavigationProps, PageView } from '@moabualruz/rice-ui-core/contracts';
 
 const s = stylex.create({
-  toolbar: { display: 'flex', flexWrap: 'wrap', gap: t.sp2 },
+  toolbar: {
+    display: 'inline-flex',
+    width: 'fit-content',
+    maxWidth: '100%',
+    flexWrap: 'wrap',
+    gap: t.sp1,
+    padding: '3px',
+    borderRadius: t.rMd,
+    backgroundColor: t.surfaceSunk,
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
+  },
   view: {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    minBlockSize: t.controlMd,
+    gap: t.sp2,
+    minBlockSize: '32px',
     minInlineSize: t.targetMin,
     paddingInline: t.sp5,
     borderWidth: 0,
-    borderRadius: t.rAction,
-    backgroundColor: 'transparent',
-    boxShadow: `inset 0 0 0 1px ${t.border}`,
-    color: t.fg2,
+    borderRadius: t.rSm,
+    backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface2 } },
+    boxShadow: { default: 'none', [bp.hover]: { default: 'none', ':hover': `inset 0 0 0 1px ${t.border}` } },
+    color: { default: t.fg2, [bp.hover]: { default: t.fg2, ':hover': t.fg } },
     fontFamily: 'inherit',
     fontSize: 'inherit',
     fontWeight: t.fwEmph,
@@ -34,8 +47,14 @@ const s = stylex.create({
     outlineWidth: '2px',
     outlineOffset: '2px',
     outlineColor: t.focus,
+    transitionProperty: 'background-color, color, box-shadow',
+    transitionDuration: t.durFast,
   },
-  selected: { backgroundColor: t.accentSoft, boxShadow: `inset 0 0 0 1px ${t.accent}`, color: t.fg },
+  selected: {
+    backgroundColor: { default: t.surface, [bp.hover]: { default: t.surface, ':hover': t.surface } },
+    boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.borderStrong}, inset 0 -2px 0 0 ${t.accent}`,
+    color: t.fg,
+  },
 });
 
 export function PageNavigation({ label, value, views, onChange, focusOnMount = false }: PageNavigationProps) {

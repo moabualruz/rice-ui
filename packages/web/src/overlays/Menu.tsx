@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Menu as AriaMenu, MenuItem as AriaMenuItem, MenuSection as AriaMenuSection, Header, type Key, MenuTrigger, type Placement, Separator } from 'react-aria-components';
 import { pressableTrigger } from '../aria/TriggerButton';
 import { Popover as Surface } from '../forms/Popover';
+import { IconGlyph } from '../ui/Icon';
 import { o } from './styles';
 
 // Menu is the action menu: a trigger button that opens a list of commands. React Aria supplies role menu and menuitem,
@@ -13,6 +14,7 @@ import { o } from './styles';
 export type MenuItem = {
   id: string;
   label: string;
+  icon?: string;
   isDisabled?: boolean;
   /** A destructive command; drawn in the danger color. */
   tone?: 'danger';
@@ -48,7 +50,10 @@ export function Menu({ trigger, sections, onAction, placement = 'bottom start', 
               {section.title ? <Header className={stylex.props(o.menuHeader).className ?? ''}>{section.title}</Header> : null}
               {section.items.map((item) => (
                 <AriaMenuItem key={item.id} id={item.id} textValue={item.label} isDisabled={item.isDisabled} className={(state) => itemClass(state, item.tone === 'danger')}>
-                  <span>{item.label}</span>
+                  <span {...stylex.props(o.itemLead)}>
+                    {item.icon ? <IconGlyph name={item.icon} size={15} xstyle={o.itemIcon} /> : null}
+                    <span>{item.label}</span>
+                  </span>
                   {item.shortcut ? <kbd {...stylex.props(o.itemShortcut)}>{item.shortcut}</kbd> : null}
                 </AriaMenuItem>
               ))}

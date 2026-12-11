@@ -7,6 +7,7 @@ import { ActionButton } from '../aria/ActionButton';
 import { TextField } from '../forms/TextField';
 import { Notice } from '../overlays/Notice';
 import { Popover } from '../overlays/Popover';
+import { IconGlyph } from '../ui/Icon';
 import { Skeleton } from '../ui/kit';
 
 // SavedViewMenu keeps the named views of a table (carrier for CB-13): the filters, sort, columns and density a person set,
@@ -19,7 +20,7 @@ const s = stylex.create({
   row: { display: 'flex', alignItems: 'center', gap: t.sp3, justifyContent: 'space-between' },
   rowName: { flex: 1, minWidth: 0, textAlign: 'start', overflowWrap: 'anywhere' },
   empty: { color: t.fg3, fontSize: t.fs1, margin: 0 },
-  save: { display: 'grid', gap: t.sp4 },
+  save: { display: 'grid', gap: t.sp4, paddingBlockStart: t.sp4, borderBlockStartWidth: '1px', borderBlockStartStyle: 'solid', borderBlockStartColor: t.border },
 });
 
 export type SavedViewLabels = {
@@ -111,7 +112,18 @@ export function SavedViewMenu({ savedViews, view, columnIds, onApply, labels }: 
 
   const shown = loaded.state === 'failed' ? loaded.error : problem;
   return (
-    <Popover trigger={<ActionButton>{l.trigger}</ActionButton>} aria-label={l.panel} isOpen={open} onOpenChange={setOpen}>
+    <Popover
+      trigger={
+        <ActionButton>
+          <IconGlyph name="list" size={14} />
+          <span>{l.trigger}</span>
+          <IconGlyph name="chevron-down" size={14} />
+        </ActionButton>
+      }
+      aria-label={l.panel}
+      isOpen={open}
+      onOpenChange={setOpen}
+    >
       <div {...stylex.props(s.panel)}>
         {shown ? (
           <Notice title={message(shown)} tone="warn" live={false}>
@@ -137,7 +149,8 @@ export function SavedViewMenu({ savedViews, view, columnIds, onApply, labels }: 
                 >
                   <span {...stylex.props(s.rowName)}>{v.name}</span>
                 </ActionButton>
-                <ActionButton variant="ghost" small aria-label={l.remove(v.name)} onPress={() => void remove(v.id)}>
+                <ActionButton variant="danger" small aria-label={l.remove(v.name)} onPress={() => void remove(v.id)}>
+                  <IconGlyph name="delete" size={14} />
                   {l.removeShort}
                 </ActionButton>
               </li>

@@ -19,8 +19,28 @@ export const dateSegmentClass = ({ type, isPlaceholder, isFocused }: { type: str
   stylex.props(f.segment, type === 'literal' && f.segmentLiteral, isPlaceholder && f.segmentPlaceholder, isFocused && f.segmentFocused).className ?? '';
 
 export function dateGroupClass(readOnly: boolean | undefined) {
-  return ({ isFocusVisible, isInvalid, isDisabled }: { isFocusVisible: boolean; isInvalid: boolean; isDisabled: boolean }) =>
-    stylex.props(f.input, f.segments, isFocusVisible && f.focused, isInvalid && f.invalid, readOnly && f.readOnly, isDisabled && f.disabled).className ?? '';
+  return ({
+    isHovered,
+    isFocusWithin,
+    isFocusVisible,
+    isInvalid,
+    isDisabled,
+  }: {
+    isHovered: boolean;
+    isFocusWithin: boolean;
+    isFocusVisible: boolean;
+    isInvalid: boolean;
+    isDisabled: boolean;
+  }) =>
+    stylex.props(
+      f.input,
+      f.segments,
+      isHovered && !isDisabled && !readOnly && f.inputHovered,
+      (isFocusWithin || isFocusVisible) && f.focused,
+      isInvalid && f.invalid,
+      readOnly && f.readOnly,
+      isDisabled && f.disabled,
+    ).className ?? '';
 }
 
 export function DateField(props: DateFieldProps) {

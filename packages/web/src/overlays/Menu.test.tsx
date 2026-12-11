@@ -67,3 +67,21 @@ test('the section title names its group and axe finds no violations', async () =
   expect(screen.getByText('Danger zone')).toBeInTheDocument();
   expect(await a11yViolations()).toEqual([]);
 });
+
+test('menu items render optional leading icons cleanly', async () => {
+  render(
+    <Menu
+      trigger={<ActionButton>Account</ActionButton>}
+      sections={[
+        {
+          id: 'acct',
+          items: [{ id: 'profile', label: 'Profile', icon: 'profile' }],
+        },
+      ]}
+      onAction={() => {}}
+      defaultOpen
+    />,
+  );
+  const item = await screen.findByRole('menuitem', { name: 'Profile' });
+  expect(item.querySelector('svg[data-icon="profile"]')).not.toBeNull();
+});

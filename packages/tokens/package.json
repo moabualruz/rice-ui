@@ -1,6 +1,6 @@
 {
   "name": "@moabualruz/rice-ui-tokens",
-  "version": "2.0.6",
+  "version": "2.0.9",
   "description": "Rice design tokens from one W3C DTCG 2025.10 source: three themes, light, dark and forced colors, two densities and product brand overlays, as CSS, StyleX variables and themes, and plain values for React Native.",
   "license": "Apache-2.0",
   "repository": {

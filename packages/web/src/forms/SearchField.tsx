@@ -1,7 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
-import { SearchField as AriaSearchField, type SearchFieldProps as AriaSearchFieldProps, Button, Input } from 'react-aria-components';
+import { SearchField as AriaSearchField, type SearchFieldProps as AriaSearchFieldProps, Button, Group, Input } from 'react-aria-components';
 
+import { IconGlyph } from '../ui/Icon';
 import { Description, type ErrorMessage, FieldError, Label } from './Chrome';
 import { defaultFormLabels, type FormLabels } from './labels';
 import { f } from './styles';
@@ -22,27 +23,32 @@ export function SearchField({ label, description, errorMessage, placeholder, lab
   const l = { ...defaultFormLabels, ...labels };
   return (
     <AriaSearchField {...rest} validationBehavior={validationBehavior} className={stylex.props(f.field).className ?? ''}>
-      <Label required={rest.isRequired} requiredLabel={l.required}>
-        {label}
-      </Label>
-      <div {...stylex.props(f.row)}>
-        <Input
-          placeholder={placeholder}
-          className={({ isFocusVisible, isInvalid, isDisabled }) =>
-            stylex.props(f.input, isFocusVisible && f.focused, isInvalid && f.invalid, isDisabled && f.disabled).className ?? ''
-          }
-        />
-        <Button
-          aria-label={l.clear}
-          className={({ isHovered, isFocusVisible }) => stylex.props(f.iconButton, isHovered && f.iconButtonHovered, isFocusVisible && f.focused).className ?? ''}
-        >
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <path d="M2 2l8 8M10 2l-8 8" />
-          </svg>
-        </Button>
-      </div>
-      <Description>{description}</Description>
-      <FieldError>{errorMessage}</FieldError>
+      {({ isEmpty, isInvalid, isDisabled }) => (
+        <>
+          <Label required={rest.isRequired} requiredLabel={l.required}>
+            {label}
+          </Label>
+          <Group
+            className={({ isHovered, isFocusWithin }) =>
+              stylex.props(f.input, f.inputGroup, isHovered && !isDisabled && f.inputHovered, isFocusWithin && f.focused, isInvalid && f.invalid, isDisabled && f.disabled)
+                .className ?? ''
+            }
+          >
+            <IconGlyph name="i-search" size={15} tone="muted" />
+            <Input placeholder={placeholder} className={({ isDisabled: off }) => stylex.props(f.inputBare, off && f.disabled).className ?? ''} />
+            {!isEmpty ? (
+              <Button
+                aria-label={l.clear}
+                className={({ isHovered, isFocusVisible }) => stylex.props(f.iconButton, isHovered && f.iconButtonHovered, isFocusVisible && f.focused).className ?? ''}
+              >
+                <IconGlyph name="i-x" size={12} />
+              </Button>
+            ) : null}
+          </Group>
+          <Description>{description}</Description>
+          <FieldError>{errorMessage}</FieldError>
+        </>
+      )}
     </AriaSearchField>
   );
 }

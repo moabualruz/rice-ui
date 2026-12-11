@@ -49,3 +49,20 @@ test('inside an Arabic provider the buttons speak the catalog and the toolbar is
   expect(screen.getByRole('button', { name: 'إعادة' })).toBeDisabled();
   expect(bar.closest('[dir]')).toHaveAttribute('dir', 'rtl');
 });
+
+test('overriding visible labels without named templates still satisfies WCAG 2.5.3 label-in-name', async () => {
+  const { container } = render(
+    <EditHistoryControls
+      canUndo
+      canRedo
+      onUndo={() => {}}
+      onRedo={() => {}}
+      undoAction="Rename the route"
+      redoAction="Change the pickup date"
+      labels={{ undo: 'Undo the last change to this record', redo: 'Redo the change you just undid' }}
+    />,
+  );
+  expect(screen.getByRole('button', { name: 'Undo the last change to this record: Rename the route' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Redo the change you just undid: Change the pickup date' })).toBeInTheDocument();
+  expect(await a11yViolations(container)).toEqual([]);
+});

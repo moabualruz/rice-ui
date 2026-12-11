@@ -3,6 +3,8 @@ import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Tabs as AriaTabs, Tab, TabList, TabPanel } from 'react-aria-components';
 
+import { IconGlyph } from '../ui/Icon';
+
 // Tabs are React Aria tabs on the tokens: a tablist of tab buttons over one panel. Arrow keys move between tabs (left and
 // right, or up and down when vertical; mirrored in right-to-left), Home and End jump to the ends, and a disabled tab is
 // skipped. Automatic activation selects the tab that gets focus; manual activation waits for Enter or Space. The selected
@@ -15,34 +17,34 @@ const s = stylex.create({
   root: { display: 'flex', flexDirection: 'column', gap: t.sp5, minWidth: 0, color: t.fg },
   rootVertical: { flexDirection: 'row' },
   list: {
-    display: 'flex',
-    gap: t.sp2,
-    minWidth: 0,
-    // Tabs wrap to a second row instead of scrolling, so a narrow screen has no scroll region to name and reach.
+    display: 'inline-flex',
+    width: 'fit-content',
+    maxWidth: '100%',
     flexWrap: 'wrap',
-    borderBlockEndWidth: '1px',
-    borderBlockEndStyle: 'solid',
-    borderBlockEndColor: t.border,
+    gap: t.sp1,
+    padding: '3px',
+    borderRadius: t.rMd,
+    backgroundColor: t.surfaceSunk,
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
   },
   listVertical: {
     flexDirection: 'column',
     flexWrap: 'nowrap',
-    borderBlockEndWidth: 0,
-    borderInlineEndWidth: '1px',
-    borderInlineEndStyle: 'solid',
-    borderInlineEndColor: t.border,
+    padding: '4px',
     flexShrink: 0,
+    alignSelf: 'flex-start',
   },
   tab: {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
     gap: t.sp3,
-    minHeight: t.controlSm,
+    minHeight: '32px',
     minInlineSize: t.targetMin,
-    paddingBlock: t.sp3,
+    paddingBlock: t.sp2,
     paddingInline: t.sp5,
     borderRadius: t.rSm,
+    backgroundColor: 'transparent',
     color: t.fg2,
     fontWeight: t.fwEmph,
     // A long label wraps inside its tab, so a narrow screen never scrolls sideways.
@@ -51,12 +53,34 @@ const s = stylex.create({
     cursor: 'pointer',
     outlineStyle: 'none',
     position: 'relative',
-    boxShadow: 'inset 0 -2px 0 0 transparent',
+    boxShadow: 'none',
+    transitionProperty: 'background-color, color, box-shadow',
+    transitionDuration: t.durFast,
+    transitionTimingFunction: t.easeOut,
   },
-  tabVertical: { boxShadow: 'none', borderInlineEndWidth: '2px', borderInlineEndStyle: 'solid', borderInlineEndColor: 'transparent' },
-  hovered: { color: t.fg, backgroundColor: t.surface2 },
-  selected: { color: t.fg, boxShadow: `inset 0 -2px 0 0 ${t.accent}` },
-  selectedVertical: { boxShadow: 'none', borderInlineEndColor: t.accent },
+  tabVertical: {
+    justifyContent: 'flex-start',
+    width: '100%',
+    borderInlineStartWidth: '3px',
+    borderInlineStartStyle: 'solid',
+    borderInlineStartColor: 'transparent',
+  },
+  hovered: {
+    color: t.fg,
+    backgroundColor: t.surface2,
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
+  },
+  selected: {
+    color: t.fg,
+    backgroundColor: t.surface,
+    boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.borderStrong}, inset 0 -2px 0 0 ${t.accent}`,
+  },
+  selectedVertical: {
+    boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.borderStrong}`,
+    borderInlineStartWidth: '3px',
+    borderInlineStartStyle: 'solid',
+    borderInlineStartColor: t.accent,
+  },
   focused: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '-2px', outlineColor: t.focus, borderRadius: t.rAction },
   disabled: { opacity: 0.55, cursor: 'not-allowed' },
   // The panel is a focus stop, so it is at least a 24 px target even when its content is one short line.
@@ -112,6 +136,7 @@ export function Tabs({
               ).className ?? ''
             }
           >
+            {item.icon ? <IconGlyph name={item.icon} size={15} /> : null}
             {item.label}
             {item.addon}
           </Tab>

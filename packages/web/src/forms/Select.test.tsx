@@ -141,3 +141,11 @@ test('Select: multiple selection toggles options, keeps the list open, lists the
   await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
   expect(screen.getByRole('button', { name: /Report formats/ })).toHaveTextContent(/JSON.*HTML/);
 });
+
+test('Select: with no items, disables the trigger, shows the localized empty label and stays accessible', async () => {
+  render(<Select label="Category" items={[]} labels={{ noResults: 'Nothing available' }} />);
+  const trigger = screen.getByRole('button', { name: /Category/ });
+  expect(trigger).toBeDisabled();
+  expect(trigger).toHaveTextContent('Nothing available');
+  expect(await a11yViolations()).toEqual([]);
+});

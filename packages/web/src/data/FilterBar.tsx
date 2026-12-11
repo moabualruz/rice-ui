@@ -7,6 +7,7 @@ import { ActionButton } from '../aria/ActionButton';
 import { Checkbox, CheckboxGroup } from '../forms/Checkbox';
 import { SearchField } from '../forms/SearchField';
 import { Popover } from '../overlays/Popover';
+import { IconGlyph } from '../ui/Icon';
 import { Seg } from '../ui/kit';
 
 // FilterBar is the toolbar above a table or a list: a search field, the product's own filter controls, which columns
@@ -14,9 +15,17 @@ import { Seg } from '../ui/kit';
 // @moabualruz/rice-ui-core/data, which serializes and restores them) and passes them in. The region is a search landmark.
 
 const s = stylex.create({
-  bar: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: t.sp5, paddingBlock: t.sp4 },
+  bar: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
+    gap: t.sp5,
+    paddingBlock: t.sp4,
+    borderBlockEndWidth: '1px',
+    borderBlockEndStyle: 'solid',
+    borderBlockEndColor: t.border,
+  },
   grow: { flex: '1 1 16rem', minWidth: 0 },
-  panel: { display: 'grid', gap: t.sp4, minWidth: '14rem' },
 });
 
 export type FilterBarLabels = {
@@ -81,7 +90,16 @@ export function FilterBar({
       </div>
       {children}
       {columns && onHiddenColumnsChange ? (
-        <Popover trigger={<ActionButton>{l.columns}</ActionButton>} aria-label={l.columnsPanel}>
+        <Popover
+          trigger={
+            <ActionButton>
+              <IconGlyph name="align" size={14} />
+              <span>{l.columns}</span>
+              <IconGlyph name="chevron-down" size={14} />
+            </ActionButton>
+          }
+          aria-label={l.columnsPanel}
+        >
           <CheckboxGroup
             label={l.columnsPanel}
             value={visible}
@@ -111,6 +129,7 @@ export function FilterBar({
       ) : null}
       {hasFilters && onClear ? (
         <ActionButton variant="ghost" onPress={onClear}>
+          <IconGlyph name="i-x" size={14} />
           {l.clear}
         </ActionButton>
       ) : null}

@@ -25,6 +25,9 @@ import { defaultWorkflowAuthoringLabels } from './contracts/WorkflowAuthoringLab
 import { defaultControlStatusLabels } from './controlStatus.js';
 import { defaultDecisionAuthoringLabels } from './decisionAuthoringLabels.js';
 import { formatMessage } from './messageFormat.js';
+import { defaultSankeyChartLabels } from './SankeyChartLabels.js';
+
+export type { SankeyChartLabels } from './SankeyChartLabels.js';
 
 // The kit-level i18n and RTL contract (docs/i18n.md). Components read their words through useMessages, keyed by typed
 // message keys whose English defaults live in the component contracts; a product supplies its own catalog for its
@@ -84,6 +87,7 @@ export const defaultMessages = {
   ...scoped('otpSetup', defaultOtpSetupLabels),
   ...scoped('recoveryCodes', defaultRecoveryCodesLabels),
   ...scoped('authenticatorList', defaultAuthenticatorListLabels),
+  ...scoped('sankeyChart', defaultSankeyChartLabels),
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof defaultMessages;

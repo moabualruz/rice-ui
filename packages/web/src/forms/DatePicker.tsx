@@ -16,6 +16,7 @@ import {
   Heading,
 } from 'react-aria-components';
 
+import { IconGlyph } from '../ui/Icon';
 import { Description, type ErrorMessage, FieldError, Label } from './Chrome';
 import { defaultFormLabels, type FormLabels } from './labels';
 import { Popover } from './Popover';
@@ -36,10 +37,12 @@ const s = stylex.create({
   segmentPlaceholder: { color: t.fg3 },
   segmentFocused: { backgroundColor: t.accent, color: t.accentFg },
   literal: { color: t.fg3 },
-  calendar: { display: 'grid', gap: t.sp3, padding: t.sp3 },
+  calendar: { display: 'grid', gap: t.sp3, padding: t.sp2 },
+  dialog: { outlineStyle: 'none' },
   header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: t.sp3 },
   heading: { margin: 0, fontSize: t.fs2, fontWeight: t.fwEmph },
   grid: { borderCollapse: 'collapse' },
+  weekday: { color: t.fg3, fontSize: t.fs0, fontWeight: t.fwEmph, paddingBlockEnd: t.sp2 },
   cell: {
     display: 'grid',
     placeItems: 'center',
@@ -53,6 +56,7 @@ const s = stylex.create({
     fontVariantNumeric: 'tabular-nums',
   },
   cellHovered: { backgroundColor: t.surface2 },
+  cellToday: { boxShadow: `inset 0 0 0 1px ${t.accent}` },
   cellSelected: { backgroundColor: t.accent, color: t.accentFg, fontWeight: t.fwEmph },
   cellOutside: { color: t.fg3 },
   cellUnavailable: { opacity: 0.45, cursor: 'not-allowed', textDecorationLine: 'line-through' },
@@ -103,7 +107,12 @@ export function DatePicker({ label, granularity = 'day', description, errorMessa
           <Label required={rest.isRequired} requiredLabel={l.required}>
             {label}
           </Label>
-          <Group className={({ isFocusWithin }) => stylex.props(f.input, s.group, isFocusWithin && f.focused, isInvalid && f.invalid, isDisabled && f.disabled).className ?? ''}>
+          <Group
+            className={({ isHovered, isFocusWithin }) =>
+              stylex.props(f.input, s.group, isHovered && !isDisabled && f.inputHovered, isFocusWithin && f.focused, isInvalid && f.invalid, isDisabled && f.disabled).className ??
+              ''
+            }
+          >
             <DateInput className={stylex.props(s.input).className ?? ''}>
               {(segment) => (
                 <DateSegment
@@ -122,25 +131,26 @@ export function DatePicker({ label, granularity = 'day', description, errorMessa
           <Description>{description}</Description>
           <FieldError>{errorMessage}</FieldError>
           <Popover>
-            <Dialog aria-label={l.calendar} className={stylex.props(s.calendar).className ?? ''}>
+            <Dialog aria-label={l.calendar} className={stylex.props(s.dialog).className ?? ''}>
               <Calendar className={stylex.props(s.calendar).className ?? ''}>
                 <header {...stylex.props(s.header)}>
                   <Button slot="previous" aria-label={l.previousMonth} className={iconButton}>
-                    <span aria-hidden="true">‹</span>
+                    <IconGlyph name="previous" size={14} />
                   </Button>
                   <Heading {...stylex.props(s.heading)} />
                   <Button slot="next" aria-label={l.nextMonth} className={iconButton}>
-                    <span aria-hidden="true">›</span>
+                    <IconGlyph name="next" size={14} />
                   </Button>
                 </header>
                 <CalendarGrid className={stylex.props(s.grid).className ?? ''}>
                   {(date) => (
                     <CalendarCell
                       date={date}
-                      className={({ isSelected, isHovered, isFocusVisible, isOutsideMonth, isUnavailable, isDisabled: off }) =>
+                      className={({ isSelected, isHovered, isFocusVisible, isOutsideMonth, isUnavailable, isDisabled: off, isToday }) =>
                         stylex.props(
                           s.cell,
                           isHovered && !off && s.cellHovered,
+                          isToday && !isSelected && s.cellToday,
                           isSelected && s.cellSelected,
                           isOutsideMonth && s.cellOutside,
                           (isUnavailable || off) && s.cellUnavailable,

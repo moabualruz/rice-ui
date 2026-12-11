@@ -4,6 +4,7 @@ import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
 import { ActionButton } from '../aria/ActionButton';
+import { IconGlyph } from '../ui/Icon';
 
 // Pagination and LoadMore are the two ways through a cursor paged list (api/v1 pagination: an opaque next cursor, a total
 // that is a number or unknown). Pagination replaces the rows with the previous or next page and says where the person is
@@ -11,7 +12,18 @@ import { ActionButton } from '../aria/ActionButton';
 // there is nothing more. Both stay inside their own region so a screen reader hears the status once.
 
 const s = stylex.create({
-  nav: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: t.sp5, paddingBlock: t.sp4, color: t.fg2 },
+  nav: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: t.sp5,
+    paddingBlock: t.sp4,
+    borderBlockStartWidth: '1px',
+    borderBlockStartStyle: 'solid',
+    borderBlockStartColor: t.border,
+    color: t.fg2,
+  },
   status: { fontVariantNumeric: 'tabular-nums' },
   buttons: { display: 'flex', gap: t.sp4 },
   more: { display: 'grid', justifyItems: 'center', gap: t.sp3, paddingBlock: t.sp5 },
@@ -32,10 +44,12 @@ export function Pagination({ window: page, onPrevious, onNext, isLoading, labels
       </span>
       <span {...stylex.props(s.buttons)}>
         <ActionButton small isDisabled={!page.hasPrevious || isLoading} onPress={onPrevious}>
+          <IconGlyph name="previous" size={14} />
           {l.previous}
         </ActionButton>
         <ActionButton small isDisabled={!page.hasNext || isLoading} onPress={onNext}>
           {l.next}
+          <IconGlyph name="next" size={14} />
         </ActionButton>
       </span>
     </nav>

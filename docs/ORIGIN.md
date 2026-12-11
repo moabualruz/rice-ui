@@ -77,6 +77,7 @@ The table below lists every contribution with its source; the manifest entry is 
 | PasswordField | rice-ai-gateway S00-07 | adapted (visual design, interaction) from new-api@04dfcbb `web/src/components/password-input.tsx` (AGPL-3.0-or-later) |
 | PasswordStrength | rice-ai-gateway S00-07 | adapted (visual design, logic) from new-api@04dfcbb `web/src/components/password-strength.tsx`, `password-strength-utils.ts` (AGPL-3.0-or-later); scoring in core `passwordStrength` (`packages/core/src/password.ts`) |
 | ProgressBar | rice-ai-gateway S00-07 | adapted (visual design) from new-api@04dfcbb `web/src/components/ui/progress.tsx`, `ui/spinner.tsx`, `navigation-progress.tsx` (AGPL-3.0-or-later) |
+| SankeyChart | rice-ai-gateway S00-06 | Written in Rice UI after checking VisActor React VChart 2.1.7 (MIT, already used by the gateway, web and Tauri) for weighted layout and pointer events. Rice UI uses its existing React Aria controls for keyboard access and takes the renderer from the consumer. |
 | Select (multiple selection) | rice-ai-gateway S00-07 | written on React Aria Select; the need came from new-api@04dfcbb `web/src/components/multi-select.tsx` |
 | Separator | rice-ai-gateway S00-07 | adapted (visual design) from new-api@04dfcbb `web/src/components/ui/separator.tsx` (AGPL-3.0-or-later) |
 | TagField | rice-ai-gateway S00-07 | adapted (visual design, interaction) from new-api@04dfcbb `web/src/components/tag-input.tsx` (AGPL-3.0-or-later); tag rules in core `addTags` |

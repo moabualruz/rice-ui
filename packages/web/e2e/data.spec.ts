@@ -88,6 +88,19 @@ test.describe('DataTable', () => {
     await expect(header).toBeInViewport();
     expect(Math.abs(((await header.boundingBox())?.y ?? 0) - top)).toBeLessThan(2);
   });
+
+  test('RowActions: action labels stay single-line and standard headers avoid horizontal clipping at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openStory(page, 'aria-datatable--row-actions');
+    const grid = page.getByRole('grid', { name: 'Pipeline runs' });
+    const actionsWrap = grid.getByRole('button', { name: 'Retry' }).first().locator('xpath=../..');
+    expect(await actionsWrap.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe('nowrap');
+    const firstCell = grid.getByRole('gridcell').first();
+    expect(await firstCell.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe('nowrap');
+    const durationHeader = grid.getByRole('columnheader', { name: 'Duration (ms)' });
+    expect(await durationHeader.evaluate((el) => el.scrollWidth <= Math.ceil(el.getBoundingClientRect().width) + 1)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  });
 });
 
 test('FilterBar: a search landmark with a search field and the Columns panel', async ({ page }) => {

@@ -43,8 +43,11 @@ import {
 import { Pagination } from '../data/Pagination';
 import { ErrorState, PartialBanner } from '../data/states';
 import { Checkbox as Box } from '../forms/Checkbox';
+import { useScrollFocus } from '../overlays/useScrollFocus';
 import { FreshnessBadge } from '../status/FreshnessBadge';
+import { IconGlyph } from '../ui/Icon';
 import { Skeleton } from '../ui/kit';
+import { bp } from '../ui/media.stylex';
 import { ActionButton } from './ActionButton';
 
 // DataTable pairs TanStack Table (the headless model: columns, sorted and searched rows) with React Aria Components' Table
@@ -82,20 +85,27 @@ const ROW_HEIGHT = { comfortable: 40, compact: 30 } as const;
 const PHONE_QUERY = '(max-width: 599.98px)';
 
 const s = stylex.create({
-  scroller: { overflow: 'auto', maxWidth: '100%', outlineStyle: 'none' },
+  scroller: {
+    overflow: 'auto',
+    maxWidth: '100%',
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineOffset: '2px',
+    outlineColor: t.focus,
+  },
   table: { width: '100%', borderCollapse: 'collapse', color: t.fg, fontVariantNumeric: 'tabular-nums', outlineStyle: 'none' },
   th: {
     position: 'sticky',
-    top: 0,
+    insetBlockStart: 0,
     zIndex: 1,
-    backgroundColor: t.bg,
+    backgroundColor: t.surfaceSunk,
     textAlign: 'start',
     height: `${HEADING_HEIGHT}px`,
     paddingBlock: 0,
     paddingInline: t.sp4,
-    borderBottomWidth: '1px',
-    borderBottomStyle: 'solid',
-    borderBottomColor: t.borderStrong,
+    borderBlockEndWidth: '1px',
+    borderBlockEndStyle: 'solid',
+    borderBlockEndColor: t.borderStrong,
     fontSize: t.fs1,
     letterSpacing: t.trackCaps,
     textTransform: 'uppercase',
@@ -105,31 +115,40 @@ const s = stylex.create({
     outlineStyle: 'none',
     boxSizing: 'border-box',
   },
+  thSortable: {
+    cursor: 'pointer',
+    backgroundColor: { default: t.surfaceSunk, [bp.hover]: { default: t.surfaceSunk, ':hover': t.surface2 } },
+    color: { default: t.fg3, [bp.hover]: { default: t.fg3, ':hover': t.fg } },
+  },
+  thSorted: { color: t.fg },
   thFocus: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '-2px', outlineColor: t.focus },
   td: {
     padding: t.sp4,
-    borderBottomWidth: '1px',
-    borderBottomStyle: 'solid',
-    borderBottomColor: t.border,
+    borderBlockEndWidth: '1px',
+    borderBlockEndStyle: 'solid',
+    borderBlockEndColor: t.border,
     outlineStyle: 'none',
     boxSizing: 'border-box',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
   },
+  tdTable: { whiteSpace: 'nowrap' },
   tdCompact: { paddingBlock: t.sp2 },
   tdFocus: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '-2px', outlineColor: t.focus },
   select: { width: '44px', textAlign: 'center' },
   selectControl: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '24px', minHeight: '24px' },
   row: { outlineStyle: 'none', backgroundColor: 'transparent' },
   rowAction: { cursor: 'pointer' },
-  rowHovered: { backgroundColor: t.surface },
+  rowHovered: { backgroundColor: t.surface2 },
   rowSelected: { backgroundColor: t.accentSoft },
   rowFocus: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '-2px', outlineColor: t.focus },
   refreshing: { display: 'block', paddingBlock: t.sp2, color: t.fg3, fontSize: t.fs1 },
   empty: { padding: t.sp8, color: t.fg3, textAlign: 'center' },
-  arrow: { marginInlineStart: t.sp3 },
-  headInner: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: t.sp3, minWidth: 0 },
-  headText: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
+  arrow: { display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle', marginInlineStart: t.sp2 },
+  headInner: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: t.sp3 },
+  headInnerResizable: { minWidth: 0 },
+  headText: {},
+  headTextResizable: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
   resizer: {
     position: 'absolute',
     insetBlock: 0,
@@ -157,6 +176,7 @@ const s = stylex.create({
     backgroundColor: t.surfaceSunk,
     color: t.accentFg,
   },
+  boxHovered: { borderColor: t.accent, backgroundColor: t.surface2 },
   boxOn: { backgroundColor: t.accent, borderColor: t.accent },
   boxFocus: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px', outlineColor: t.focus },
   // Cards: the same grid, restyled. Every row is a card, every cell a line with its column name. The header row stays: its
@@ -165,6 +185,7 @@ const s = stylex.create({
   line: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: t.sp3, paddingBlock: t.sp2 },
   toggles: { display: 'flex', flexWrap: 'wrap', gap: t.sp4, paddingBlock: t.sp3 },
   actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: t.sp3 },
+  actionsTable: { whiteSpace: 'nowrap' },
   action: { display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: t.sp1 },
   denied: { color: t.fg3, fontSize: t.fs1 },
   cardTable: { display: 'block' },
@@ -179,16 +200,16 @@ const s = stylex.create({
     marginInlineEnd: t.sp3,
     marginBlockEnd: t.sp3,
     whiteSpace: 'normal',
-    borderTopWidth: '1px',
-    borderBottomWidth: '1px',
+    borderBlockStartWidth: '1px',
+    borderBlockEndWidth: '1px',
     borderInlineStartWidth: '1px',
     borderInlineEndWidth: '1px',
-    borderTopStyle: 'solid',
-    borderBottomStyle: 'solid',
+    borderBlockStartStyle: 'solid',
+    borderBlockEndStyle: 'solid',
     borderInlineStartStyle: 'solid',
     borderInlineEndStyle: 'solid',
-    borderTopColor: t.border,
-    borderBottomColor: t.border,
+    borderBlockStartColor: t.border,
+    borderBlockEndColor: t.border,
     borderInlineStartColor: t.border,
     borderInlineEndColor: t.border,
     borderRadius: t.rMd,
@@ -207,6 +228,8 @@ const s = stylex.create({
     display: 'grid',
     gap: t.sp2,
     padding: t.sp4,
+    backgroundColor: t.surface,
+    boxShadow: t.shadow1,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: t.border,
@@ -218,7 +241,7 @@ const s = stylex.create({
     alignItems: 'baseline',
     gap: t.sp4,
     padding: 0,
-    borderBottomWidth: 0,
+    borderBlockEndWidth: 0,
     overflow: 'visible',
     overflowWrap: 'anywhere',
   },
@@ -229,9 +252,9 @@ const s = stylex.create({
 
 // RowActions: one button per action. A denied action stays visible and disabled, and its reason is shown next to it and
 // tied to it with aria-describedby, so a person learns why instead of meeting a missing button.
-function RowActions({ rowId, actions }: { rowId: string; actions: DataTableRowAction[] }) {
+function RowActions({ rowId, actions, cards }: { rowId: string; actions: DataTableRowAction[]; cards: boolean }) {
   return (
-    <span {...stylex.props(s.actions)}>
+    <span {...stylex.props(s.actions, !cards && s.actionsTable)}>
       {actions.map((action) => {
         const reasonId = `data-table-${rowId}-${action.id}-reason`.replace(/[^\w-]/g, '_');
         return (
@@ -254,8 +277,8 @@ function RowActions({ rowId, actions }: { rowId: string; actions: DataTableRowAc
 function SelectBox() {
   return (
     <Checkbox slot="selection" className={stylex.props(s.selectControl).className ?? ''}>
-      {({ isSelected, isIndeterminate, isFocusVisible }) => (
-        <span {...stylex.props(s.box, (isSelected || isIndeterminate) && s.boxOn, isFocusVisible && s.boxFocus)}>
+      {({ isSelected, isIndeterminate, isFocusVisible, isHovered }) => (
+        <span {...stylex.props(s.box, isHovered && !(isSelected || isIndeterminate) && s.boxHovered, (isSelected || isIndeterminate) && s.boxOn, isFocusVisible && s.boxFocus)}>
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             {isIndeterminate ? <path d="M2.5 6h7" /> : isSelected ? <path d="M2.5 6.5l2.5 2.5 4.5-5.5" /> : null}
           </svg>
@@ -373,6 +396,7 @@ export function DataTable<T extends RowData>({
   const selected = selectedIds ?? ownSelected;
   const phone = usePhone(layout === 'auto');
   const cards = !virtualized && (layout === 'cards' || (layout === 'auto' && phone));
+  const scrollFocus = useScrollFocus<HTMLDivElement>();
 
   const remote = processing === 'remote';
   const sorting: SortingState = view.sort.map(({ id, desc }) => ({ id, desc }));
@@ -516,16 +540,23 @@ export function DataTable<T extends RowData>({
               allowsSorting={header.column.getCanSort()}
               {...(widthOf(header.column.id) !== undefined ? { width: widthOf(header.column.id) } : {})}
               className={({ isFocusVisible }) =>
-                stylex.props(s.th, cards && s.cardTh, cards && !header.column.getCanSort() && s.visuallyHidden, isFocusVisible && s.thFocus).className ?? ''
+                stylex.props(
+                  s.th,
+                  header.column.getCanSort() && s.thSortable,
+                  header.column.getIsSorted() && s.thSorted,
+                  cards && s.cardTh,
+                  cards && !header.column.getCanSort() && s.visuallyHidden,
+                  isFocusVisible && s.thFocus,
+                ).className ?? ''
               }
             >
               {({ sortDirection }) => (
-                <div {...stylex.props(s.headInner)}>
-                  <span {...stylex.props(s.headText)}>
+                <div {...stylex.props(s.headInner, isResizable && !cards && s.headInnerResizable)}>
+                  <span {...stylex.props(s.headText, isResizable && !cards && s.headTextResizable)}>
                     {flexRender(header.column.columnDef.header, header.getContext())}
                     {sortDirection ? (
                       <span aria-hidden="true" {...stylex.props(s.arrow)}>
-                        {sortDirection === 'ascending' ? '▲' : '▼'}
+                        <IconGlyph name={sortDirection === 'ascending' ? 'sort-ascending' : 'sort-descending'} size={14} tone="accent" />
                       </span>
                     ) : null}
                   </span>
@@ -554,7 +585,14 @@ export function DataTable<T extends RowData>({
                     <Cell
                       id={`${row.id}:${columnId}`}
                       className={({ isFocusVisible }) =>
-                        stylex.props(s.td, compact && s.tdCompact, cards && s.cardCell, cards && title && s.cardTitle, isFocusVisible && s.tdFocus).className ?? ''
+                        stylex.props(
+                          s.td,
+                          !cards && !isResizable && s.tdTable,
+                          compact && s.tdCompact,
+                          cards && s.cardCell,
+                          cards && title && s.cardTitle,
+                          isFocusVisible && s.tdFocus,
+                        ).className ?? ''
                       }
                     >
                       {cards && !title ? (
@@ -568,8 +606,8 @@ export function DataTable<T extends RowData>({
                 }}
               </Collection>
               {rowActions ? (
-                <Cell id={`${row.id}:__actions`} className={stylex.props(s.td, compact && s.tdCompact, cards && s.cardCell).className ?? ''}>
-                  <RowActions rowId={row.id} actions={rowActions(row.original)} />
+                <Cell id={`${row.id}:__actions`} className={stylex.props(s.td, !cards && !isResizable && s.tdTable, compact && s.tdCompact, cards && s.cardCell).className ?? ''}>
+                  <RowActions rowId={row.id} actions={rowActions(row.original)} cards={cards} />
                 </Cell>
               ) : null}
             </RowWithSelection>
@@ -613,7 +651,7 @@ export function DataTable<T extends RowData>({
   // When not cards, resizable or virtualized, that same wrapper bounds horizontal table overflow in a named region.
   const scrollable = !isResizable && !virtualized && !cards;
   const withStatus = (node: ReactNode) => (
-    <div aria-busy={isRefreshing || undefined} {...(scrollable ? { role: 'region', 'aria-label': rest['aria-label'], ...stylex.props(s.scroller) } : {})}>
+    <div aria-busy={isRefreshing || undefined} {...(scrollable ? { ...scrollFocus, role: 'region', 'aria-label': rest['aria-label'], ...stylex.props(s.scroller) } : {})}>
       {freshness ? (
         <div {...stylex.props(s.line)}>
           <FreshnessBadge {...freshness} />

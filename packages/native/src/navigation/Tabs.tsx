@@ -47,7 +47,16 @@ export function Tabs({
       <Primitive.List
         testID={testID}
         accessibilityLabel={label}
-        style={{ flexDirection: vertical ? 'column' : 'row', flexWrap: vertical ? 'nowrap' : 'wrap', gap: t.sp2, borderBottomWidth: 1, borderBottomColor: t.border }}
+        style={{
+          flexDirection: vertical ? 'column' : 'row',
+          flexWrap: vertical ? 'nowrap' : 'wrap',
+          gap: t.sp1,
+          padding: 3,
+          borderRadius: t.rMd,
+          backgroundColor: t.surfaceSunk,
+          borderWidth: 1,
+          borderColor: t.border,
+        }}
       >
         {items.map((item) => {
           const selected = item.id === active;
@@ -65,6 +74,10 @@ export function Tabs({
                 minWidth: Math.max(t.controlMd, t.targetMin),
                 justifyContent: 'center',
                 paddingHorizontal: t.sp5,
+                borderRadius: t.rSm,
+                backgroundColor: selected ? t.surface : 'transparent',
+                borderWidth: 1,
+                borderColor: selected ? t.borderStrong : 'transparent',
                 borderBottomWidth: 2,
                 borderBottomColor: selected ? t.accent : 'transparent',
                 opacity: disabled ? 0.55 : 1,

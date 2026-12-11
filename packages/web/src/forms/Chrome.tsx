@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 import { FieldError as AriaFieldError, Label as AriaLabel, Text, type ValidationResult } from 'react-aria-components';
 
+import { IconGlyph } from '../ui/Icon';
 import { f } from './styles';
 
 // The shared parts of a field: the label (with the required marker), the description and the error. They sit inside
@@ -35,9 +36,7 @@ export function FieldError({ children }: { children?: ErrorMessage }) {
         const message = typeof children === 'function' ? children(validation) : (children ?? validation.validationErrors);
         return (
           <>
-            <span aria-hidden="true" {...stylex.props(f.errorGlyph)}>
-              !
-            </span>
+            <IconGlyph name="i-alert" size={14} tone="danger" />
             <span>{Array.isArray(message) ? message.join(' ') : message}</span>
           </>
         );

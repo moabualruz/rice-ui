@@ -13,7 +13,7 @@ const freshnessTone: Record<Freshness, ToneName> = { fresh: 'neutral', stale: 's
 
 const s = stylex.create({
   root: { display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: t.sp3, maxWidth: '100%' },
-  relative: { color: t.fg3, fontSize: t.fs1 },
+  relative: { color: t.fg3, fontSize: t.fs1, fontVariantNumeric: 'tabular-nums' },
 });
 
 export type FreshnessBadgeProps = Omit<FreshnessInput, 'now'> & {

@@ -19,16 +19,23 @@ export const x = stylex.create({
   n: { fontSize: t.fs0, color: t.fg3, fontVariantNumeric: 'tabular-nums', letterSpacing: 0, textTransform: 'none', fontWeight: t.fwRead },
   sr: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
   select: {
-    height: '34px',
+    minHeight: t.controlMd,
     paddingBlock: 0,
     paddingInline: t.sp4,
+    cursor: 'pointer',
     borderWidth: 0,
     borderRadius: t.rMd,
     backgroundColor: t.surfaceSunk,
-    boxShadow: `inset 0 0 0 1px ${t.borderStrong}`,
+    boxShadow: { default: `inset 0 0 0 1px ${t.borderStrong}`, [bp.hover]: { default: `inset 0 0 0 1px ${t.borderStrong}`, ':hover': `inset 0 0 0 1px ${t.accent}` } },
     color: t.fg,
     fontFamily: 'inherit',
     fontSize: 'inherit',
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineOffset: '1px',
+    outlineColor: t.focus,
+    transitionProperty: 'box-shadow, background-color',
+    transitionDuration: t.durFast,
   },
   input: {
     height: '34px',
@@ -37,11 +44,17 @@ export const x = stylex.create({
     borderWidth: 0,
     borderRadius: t.rMd,
     backgroundColor: t.surfaceSunk,
-    boxShadow: `inset 0 0 0 1px ${t.borderStrong}`,
+    boxShadow: { default: `inset 0 0 0 1px ${t.borderStrong}`, [bp.hover]: { default: `inset 0 0 0 1px ${t.borderStrong}`, ':hover': `inset 0 0 0 1px ${t.accent}` } },
     color: t.fg,
     fontFamily: 'inherit',
     fontSize: 'inherit',
     minWidth: 0,
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineOffset: '1px',
+    outlineColor: t.focus,
+    transitionProperty: 'box-shadow, background-color',
+    transitionDuration: t.durFast,
   },
   frame: { backgroundColor: t.surface, borderRadius: t.rLg, boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.border}`, padding: t.sp5 },
   truncate: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
@@ -53,16 +66,16 @@ export const tb = stylex.create({
   table: { width: '100%', borderCollapse: 'collapse' },
   th: {
     position: 'sticky',
-    top: 0,
+    insetBlockStart: 0,
     zIndex: 1,
-    backgroundColor: t.bg,
+    backgroundColor: t.surfaceSunk,
     textAlign: 'start',
     height: '34px',
     paddingBlock: 0,
     paddingInline: t.sp4,
-    borderBottomWidth: '1px',
-    borderBottomStyle: 'solid',
-    borderBottomColor: t.borderStrong,
+    borderBlockEndWidth: '1px',
+    borderBlockEndStyle: 'solid',
+    borderBlockEndColor: t.borderStrong,
     fontSize: t.fs1,
     letterSpacing: t.trackCaps,
     textTransform: 'uppercase',
@@ -70,7 +83,7 @@ export const tb = stylex.create({
     color: t.fg3,
     whiteSpace: 'nowrap',
   },
-  td: { padding: t.sp4, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: t.border, verticalAlign: 'middle', position: 'relative' },
+  td: { padding: t.sp4, borderBlockEndWidth: '1px', borderBlockEndStyle: 'solid', borderBlockEndColor: t.border, verticalAlign: 'middle', position: 'relative' },
   r: { textAlign: 'end' },
   row: {
     cursor: 'pointer',
@@ -78,7 +91,7 @@ export const tb = stylex.create({
     outlineWidth: '2px',
     outlineColor: t.focus,
     outlineOffset: '-2px',
-    backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface } },
+    backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface2 } },
   },
   on: { backgroundColor: { default: t.accentSoft, [bp.hover]: { default: t.accentSoft, ':hover': t.accentSoft } } },
   hideMd: { display: { default: null, [bp.narrow]: 'none' } },
@@ -112,22 +125,37 @@ const sg = stylex.create({
     boxShadow: `inset 0 0 0 1px ${t.border}`,
   },
   opt: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: t.sp2,
     minHeight: '28px',
     maxWidth: '100%',
     paddingBlock: 0,
     paddingInline: t.sp5,
     borderWidth: 0,
     borderRadius: t.rSm,
-    backgroundColor: 'transparent',
     fontFamily: 'inherit',
     fontSize: t.fs1,
     fontWeight: t.fwEmph,
     textAlign: 'center',
     overflowWrap: 'anywhere',
     cursor: 'pointer',
+    outlineStyle: { default: 'none', ':focus-visible': 'solid' },
+    outlineWidth: '2px',
+    outlineOffset: '-2px',
+    outlineColor: t.focus,
     color: { default: t.fg2, [bp.hover]: { default: t.fg2, ':hover': t.fg } },
+    backgroundColor: { default: 'transparent', [bp.hover]: { default: 'transparent', ':hover': t.surface2 } },
+    boxShadow: { default: 'none', [bp.hover]: { default: 'none', ':hover': `inset 0 0 0 1px ${t.border}` } },
+    transitionProperty: 'background-color, color, box-shadow',
+    transitionDuration: t.durFast,
   },
-  on: { backgroundColor: t.surface2, color: t.fg, boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.borderStrong}` },
+  on: {
+    backgroundColor: { default: t.surface, [bp.hover]: { default: t.surface, ':hover': t.surface } },
+    color: t.fg,
+    boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.borderStrong}, inset 0 -2px 0 0 ${t.accent}`,
+  },
 });
 
 export type SegOption<V extends string> = { value: V; label: string; count?: number };
@@ -139,7 +167,7 @@ export function Seg<V extends string>({ label, options, value, onChange }: { lab
     <div role="group" aria-label={label} {...stylex.props(sg.seg)}>
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)} {...stylex.props(sg.opt, o.value === value && sg.on)}>
-          {o.label}
+          <span>{o.label}</span>
           {o.count !== undefined && <span {...stylex.props(x.n)}> {o.count}</span>}
         </button>
       ))}
@@ -154,7 +182,7 @@ const st = stylex.create({
     gap: t.sp3,
     minHeight: '22px',
     maxWidth: '100%',
-    paddingBlock: 0,
+    paddingBlock: '2px',
     paddingInlineStart: t.sp3,
     paddingInlineEnd: t.sp4,
     borderRadius: t.rSm,
@@ -241,7 +269,17 @@ export function Status({ tone, word, wordStyle, why }: { tone: Tone; word: strin
 const pulse = stylex.keyframes({ '0%': { opacity: 0.5 }, '50%': { opacity: 1 }, '100%': { opacity: 0.5 } });
 
 const e = stylex.create({
-  empty: { display: 'grid', justifyItems: 'start', gap: t.sp3, paddingBlock: t.sp10, paddingInline: t.sp6, color: t.fg2 },
+  empty: {
+    display: 'grid',
+    justifyItems: 'start',
+    gap: t.sp3,
+    paddingBlock: t.sp10,
+    paddingInline: t.sp6,
+    borderRadius: t.rLg,
+    backgroundColor: t.surfaceSunk,
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
+    color: t.fg2,
+  },
   icon: { color: t.fg3 },
   bad: { color: t.danger },
   title: { color: t.fg, fontWeight: t.fwAnnounce, fontSize: t.fs3 },
@@ -251,10 +289,11 @@ const e = stylex.create({
     height: '14px',
     borderRadius: t.rSm,
     backgroundColor: t.surface2,
-    animationName: pulse,
+    animationName: { default: pulse, '@media (prefers-reduced-motion: reduce)': 'none' },
     animationDuration: '1.4s',
     animationIterationCount: 'infinite',
   },
+  barWidth: (width: string) => ({ width }),
 });
 
 // Empty is the design's .empty state: an icon, a title, a scoped explanation and an optional action.
@@ -286,7 +325,7 @@ export function Skeleton({ rows = 6, label = 'Loading' }: { rows?: number; label
     <div {...stylex.props(e.skel)} role="status" aria-label={label}>
       {Array.from({ length: rows }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: placeholder bars have no identity, only a position
-        <span key={i} {...stylex.props(e.bar)} style={{ width: `${90 - ((i * 17) % 40)}%` }} />
+        <span key={i} {...stylex.props(e.bar, e.barWidth(`${90 - ((i * 17) % 40)}%`))} />
       ))}
     </div>
   );

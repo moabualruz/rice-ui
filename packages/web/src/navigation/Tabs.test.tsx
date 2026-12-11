@@ -60,3 +60,19 @@ test('a read-only list shows its reason and ignores a selection; a disabled list
   rerender(<Tabs label="Views" value="runs" onChange={change} items={items} isDisabled />);
   for (const tab of screen.getAllByRole('tab')) expect(tab).toHaveAttribute('aria-disabled', 'true');
 });
+
+test('tabs render optional leading icons inside each tab button', () => {
+  render(
+    <Tabs
+      label="Sections"
+      value="a"
+      onChange={() => {}}
+      items={[
+        { id: 'a', label: 'Keys', icon: 'lock', content: <p>Keys</p> },
+        { id: 'b', label: 'Activity', icon: 'i-activity', content: <p>Activity</p> },
+      ]}
+    />,
+  );
+  expect(screen.getByRole('tab', { name: 'Keys' }).querySelector('svg[data-icon="lock"]')).not.toBeNull();
+  expect(screen.getByRole('tab', { name: 'Activity' }).querySelector('svg[data-icon="i-activity"]')).not.toBeNull();
+});

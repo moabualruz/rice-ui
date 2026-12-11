@@ -11,7 +11,17 @@ import { Badge } from '../ui/kit';
 
 const s = stylex.create({
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))', gap: t.sp5, margin: 0 },
-  cell: { display: 'grid', alignContent: 'start', gap: t.sp3, minWidth: 0, margin: 0 },
+  cell: {
+    display: 'grid',
+    alignContent: 'start',
+    gap: t.sp3,
+    minWidth: 0,
+    margin: 0,
+    padding: t.sp4,
+    borderRadius: t.rMd,
+    backgroundColor: t.surface,
+    boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.border}`,
+  },
   term: { fontSize: t.fs1, color: t.fg3, letterSpacing: t.trackCaps, textTransform: 'uppercase', fontWeight: t.fwEmph, overflowWrap: 'anywhere' },
   def: { margin: 0, display: 'grid', gap: t.sp3, justifyItems: 'start', minWidth: 0 },
   detail: { color: t.fg2, fontSize: t.fs1, overflowWrap: 'anywhere' },

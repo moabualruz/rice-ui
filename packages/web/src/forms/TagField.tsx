@@ -4,7 +4,9 @@ import * as stylex from '@stylexjs/stylex';
 import { type ClipboardEvent, type KeyboardEvent, type ReactNode, useId, useState } from 'react';
 import { Button, Tag, TagGroup, TagList } from 'react-aria-components';
 
+import { IconGlyph } from '../ui/Icon';
 import { x } from '../ui/kit';
+import { bp } from '../ui/media.stylex';
 import { defaultFormLabels, type FormLabels } from './labels';
 import { f } from './styles';
 
@@ -20,16 +22,22 @@ const s = stylex.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: t.sp2,
-    minHeight: '34px',
+    minHeight: t.controlMd,
     boxSizing: 'border-box',
     paddingBlock: t.sp2,
     paddingInline: t.sp3,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: t.borderStrong,
-    borderRadius: t.rMd,
+    borderColor: { default: t.borderStrong, [bp.hover]: { default: t.borderStrong, ':hover': t.accent } },
+    borderRadius: t.rField,
     backgroundColor: t.surfaceSunk,
     minWidth: 0,
+    outlineStyle: { default: 'none', ':focus-within': 'solid' },
+    outlineWidth: '2px',
+    outlineOffset: '1px',
+    outlineColor: t.focus,
+    transitionProperty: 'border-color, box-shadow',
+    transitionDuration: t.durFast,
   },
   list: { display: 'contents' },
   tag: {
@@ -42,6 +50,7 @@ const s = stylex.create({
     paddingInlineEnd: t.sp1,
     borderRadius: t.rSm,
     backgroundColor: t.surface2,
+    boxShadow: `inset 0 0 0 1px ${t.border}`,
     color: t.fg,
     fontSize: t.fs1,
     overflowWrap: 'anywhere',
@@ -183,8 +192,12 @@ export function TagField({
                   <>
                     {item.id}
                     {allowsRemoving && (
-                      <Button slot="remove" aria-label={l.remove} className={({ isHovered }) => stylex.props(s.remove, isHovered && s.removeHovered).className ?? ''}>
-                        <span aria-hidden="true">×</span>
+                      <Button
+                        slot="remove"
+                        aria-label={l.remove}
+                        className={({ isHovered, isFocusVisible }) => stylex.props(s.remove, isHovered && s.removeHovered, isFocusVisible && s.tagFocused).className ?? ''}
+                      >
+                        <IconGlyph name="i-x" size={12} />
                       </Button>
                     )}
                   </>

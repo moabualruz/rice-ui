@@ -23,7 +23,7 @@ test('an invalid field announces its message through aria-describedby and aria-e
   const input = screen.getByRole('textbox', { name: 'Name' });
   expect(input).toHaveAttribute('aria-invalid', 'true');
   expect(input).toHaveAccessibleDescription('Use at least 2 characters.');
-  expect(screen.getByText('!')).toHaveAttribute('aria-hidden', 'true');
+  expect(document.querySelector('[data-icon="i-alert"]')).toHaveAttribute('aria-hidden', 'true');
 });
 
 test('validate runs as the value changes and the error clears when the value is fixed', async () => {
