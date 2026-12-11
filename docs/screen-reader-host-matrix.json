@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "statement": "Host-by-host screen-reader qualification. A row is real-run only when a named assistive technology was actually run on that host and its output retained. Audit-only rows (axe, XCUITest audit) are never promoted to a screen-reader result. Missing hosts stay not-qualified; no support is inferred from source or props.",
+  "hosts": [
+    {
+      "id": "web-browser-engines",
+      "host": "Chromium, Firefox, Linux WebKit browsers",
+      "renderer": "Blink, Gecko, WebKit (Playwright)",
+      "assistiveTechnology": "none run",
+      "flows": ["Button", "Dialog", "DataTable"],
+      "mode": "audit-only",
+      "result": "not-qualified",
+      "scope": "Axe and keyboard at the recorded revision only. No web screen-reader support is claimed.",
+      "evidence": [{ "path": "docs/prototype-evidence/web/linux-browser-originals-d15f221-engines.spec.ts", "sha256": "41b233f2d4516acda4e2b44c0b5b60b25d1092c3a0c45a5bcd13556f39f928c8" }],
+      "owner": null
+    },
+    {
+      "id": "macos-wkwebview",
+      "host": "macOS arm64 Tauri",
+      "renderer": "WKWebView",
+      "assistiveTechnology": "VoiceOver",
+      "flows": ["Aria and Docs stories"],
+      "mode": "audit-only",
+      "result": "not-qualified",
+      "scope": "Embedded same-origin axe receipt only. A VoiceOver run takes over the live desktop and needs an interactive session with Accessibility permission, so it was not run unattended.",
+      "evidence": [{ "path": "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe-0c7aa04.json", "sha256": "ba27baa43dab102229828fa8c7712257db39226a0c00fa3ed19bf4a149f639c2" }],
+      "owner": "mkh (interactive macOS session)"
+    },
+    {
+      "id": "linux-webkitgtk",
+      "host": "Linux arm64 Tauri",
+      "renderer": "WebKitGTK",
+      "assistiveTechnology": "Orca",
+      "flows": ["Aria and Docs stories"],
+      "mode": "audit-only",
+      "result": "not-qualified",
+      "scope": "WebKitWebDriver axe in an Xvfb Docker VM. No Orca and no AT-SPI session was run.",
+      "evidence": [{ "path": "docs/prototype-evidence/platform-matrix/evidence-DSK-linux-arm64.json", "sha256": "09f0bc3eb2f8156a03bf7930cb44d773bf5f36458a899617efe3d6984f469ad5" }],
+      "owner": "mkh (Linux desktop with Orca)"
+    },
+    {
+      "id": "windows-webview2",
+      "host": "Windows amd64 and arm64 Tauri",
+      "renderer": "WebView2",
+      "assistiveTechnology": "NVDA, Narrator",
+      "flows": [],
+      "mode": "none",
+      "result": "not-qualified",
+      "scope": "No Windows host run exists. The CDP axe script is a harness only and has no retained receipt.",
+      "evidence": [{ "path": "apps/desktop/scripts/axe-webview2-cdp.mjs", "sha256": "5b9aa6316f4767842c168a86b253f631e6c35a77d3336f04d8fc0477d0ca9d3e" }],
+      "owner": "mkh (Windows host with NVDA)"
+    },
+    {
+      "id": "ios-simulator",
+      "host": "iPhone 17 simulator, iOS 27.0",
+      "renderer": "native UIKit",
+      "assistiveTechnology": "VoiceOver",
+      "flows": ["Button", "Dialog", "DataList", "LineChart"],
+      "mode": "real-run",
+      "result": "qualified-limited",
+      "scope": "Simulator only. Focus order, label and frame were captured; spoken text, role and hint wording, activation and focus return were not observable. Physical device is not qualified.",
+      "evidence": [
+        { "path": "docs/prototype-evidence/a11y-fixed/ios-s1-walk.tsv", "sha256": "5393d83081c41fbc60fe97640abefdd8a33367671c7887daae2a40c9df2922c0" },
+        { "path": "docs/prototype-evidence/a11y-fixed/ios-run.tsv", "sha256": "59e79c25da19f3b958d85668ffd0c0bec22ae5ab1f139215f549bf46045ab8a1" }
+      ],
+      "owner": null
+    },
+    {
+      "id": "android-emulator",
+      "host": "Pixel 7 emulator, API 36 arm64",
+      "renderer": "native Android views",
+      "assistiveTechnology": "TalkBack 16.0.0.738667889",
+      "flows": ["Button", "Dialog", "DataList", "LineChart"],
+      "mode": "real-run",
+      "result": "qualified-limited",
+      "scope": "Emulator only; nine scoped fixtures with TalkBack speech from its own log. Physical device is not qualified.",
+      "evidence": [
+        { "path": "docs/prototype-evidence/platform-matrix/native-scoped-0c7aa04.json", "sha256": "0378bd2d638fb3422651eacc722a3be4ee03cb0859d7a3976e231c834cb0656c" },
+        { "path": "docs/prototype-evidence/a11y-fixed/android-scenarios.log", "sha256": "1a251127929211d9e49bee9d419ba97413994d4ec013cf32d63e260925007401" }
+      ],
+      "owner": null
+    }
+  ]
+}

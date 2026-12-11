@@ -234,3 +234,13 @@ The runner starts a loopback-only reporter, launches its own native binary, vali
 render and all axe severities, then reaps the owned app and closes the reporter. No simulator,
 Maestro, Apple device driver or private harness modification is needed. This prepared embedded
 route is macOS-only; Linux uses the existing WebKitWebDriver route.
+
+## Screen-reader qualification per host
+
+[`screen-reader-host-matrix.json`](screen-reader-host-matrix.json) records, per UI host, the
+renderer, assistive technology, flows, retained evidence digests, result and scope.
+`apps/desktop/test/accessibility-host-matrix.test.mjs` validates every required host row, its
+evidence digest and its real-run versus audit-only label. Only the iOS simulator (VoiceOver) and
+Android emulator (TalkBack) rows are real runs, and both are limited to the simulator or emulator.
+Browser engines, macOS WKWebView (VoiceOver), Linux WebKitGTK (Orca) and Windows WebView2 (NVDA,
+Narrator) stay not qualified until a real run on that host is retained.
