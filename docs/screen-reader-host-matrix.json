@@ -11,7 +11,9 @@
       "mode": "audit-only",
       "result": "not-qualified",
       "scope": "Axe and keyboard at the recorded revision only. No web screen-reader support is claimed.",
-      "evidence": [{ "path": "docs/prototype-evidence/web/linux-browser-originals-d15f221-engines.spec.ts", "sha256": "41b233f2d4516acda4e2b44c0b5b60b25d1092c3a0c45a5bcd13556f39f928c8" }],
+      "evidence": [
+        { "path": "docs/prototype-evidence/web/linux-browser-originals-d15f221-engines.spec.ts", "sha256": "41b233f2d4516acda4e2b44c0b5b60b25d1092c3a0c45a5bcd13556f39f928c8" }
+      ],
       "owner": null
     },
     {
@@ -23,7 +25,9 @@
       "mode": "audit-only",
       "result": "not-qualified",
       "scope": "Embedded same-origin axe receipt only. A VoiceOver run takes over the live desktop and needs an interactive session with Accessibility permission, so it was not run unattended.",
-      "evidence": [{ "path": "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe-0c7aa04.json", "sha256": "ba27baa43dab102229828fa8c7712257db39226a0c00fa3ed19bf4a149f639c2" }],
+      "evidence": [
+        { "path": "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe-0c7aa04.json", "sha256": "ba27baa43dab102229828fa8c7712257db39226a0c00fa3ed19bf4a149f639c2" }
+      ],
       "owner": "mkh (interactive macOS session)"
     },
     {
@@ -35,7 +39,9 @@
       "mode": "audit-only",
       "result": "not-qualified",
       "scope": "WebKitWebDriver axe in an Xvfb Docker VM. No Orca and no AT-SPI session was run.",
-      "evidence": [{ "path": "docs/prototype-evidence/platform-matrix/evidence-DSK-linux-arm64.json", "sha256": "09f0bc3eb2f8156a03bf7930cb44d773bf5f36458a899617efe3d6984f469ad5" }],
+      "evidence": [
+        { "path": "docs/prototype-evidence/platform-matrix/evidence-DSK-linux-arm64.json", "sha256": "09f0bc3eb2f8156a03bf7930cb44d773bf5f36458a899617efe3d6984f469ad5" }
+      ],
       "owner": "mkh (Linux desktop with Orca)"
     },
     {

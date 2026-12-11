@@ -7,14 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const matrix = JSON.parse(readFileSync(join(root, 'docs/screen-reader-host-matrix.json'), 'utf8'));
-const required = [
-  'web-browser-engines',
-  'macos-wkwebview',
-  'linux-webkitgtk',
-  'windows-webview2',
-  'ios-simulator',
-  'android-emulator',
-];
+const required = ['web-browser-engines', 'macos-wkwebview', 'linux-webkitgtk', 'windows-webview2', 'ios-simulator', 'android-emulator'];
 
 test('every required host row exists exactly once', () => {
   assert.deepEqual(matrix.hosts.map((row) => row.id).sort(), [...required].sort());
@@ -56,7 +49,7 @@ test('only a real run can be qualified; audit-only and absent runs stay not-qual
 
 test('unqualified hosts that need a human carry a named owner', () => {
   for (const row of matrix.hosts) {
-    if (row.id !== "web-browser-engines" && row.result === "not-qualified") assert.ok(row.owner, `${row.id} needs an owner`);
+    if (row.id !== 'web-browser-engines' && row.result === 'not-qualified') assert.ok(row.owner, `${row.id} needs an owner`);
   }
   assert.ok(matrix.hosts.find((row) => row.id === 'windows-webview2').owner);
 });
