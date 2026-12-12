@@ -11,9 +11,9 @@ Owner decision of 2026-11-28. The decision record with its rationale and the opt
 2. **Two renderers behind the contract.** Web and Tauri: React Aria Components for behavior, StyleX for styling
    (`packages/web`). iOS and Android: React Native core accessibility props first, then the native code paths of
    `@rn-primitives/*`, then `@expo/ui` where a platform control is the better answer (`packages/native`).
-3. **One token source.** The decided target is W3C Design Tokens Format Module 2025.10 JSON as the single token source,
-   from which the generator emits the CSS variables, the StyleX constants and the React Native values. The token lane
-   delivers that move; until it lands, `packages/tokens/design/tokens.css` is the source (see its README).
+3. **One token source.** W3C Design Tokens Format Module 2025.10 JSON is the single token source,
+   from which the generator emits the CSS variables, the StyleX constants and the React Native values. The source is
+   `packages/tokens/design/rice.resolver.json` (see `packages/tokens/README.md`).
 4. **React Strict DOM is not the base.** It is not a public dependency of any package. It may appear later only inside a
    private primitive implementation, and only with the StyleX version the kit pins.
 5. **Kit-level i18n and RTL.** Components take user-visible words from a small message provider contract with English

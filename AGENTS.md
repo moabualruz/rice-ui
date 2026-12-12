@@ -3,8 +3,8 @@
 ## Purpose
 
 rice-ui is the private shared UI foundation for the Rice product family: design tokens, React web
-primitives on StyleX, a headless client core (typed API client factory and a data-loading hook) and,
-later, React Native components. It was seeded from the Rice Observe `web/` directory (see
+primitives on StyleX, a headless client core (typed API client factory and a data-loading hook), React Native
+components and headless authoring editors. It was seeded from the Rice Observe `web/` directory (see
 `docs/ORIGIN.md`).
 
 Packages (npm workspaces, scope `@moabualruz`):
@@ -31,15 +31,18 @@ Packages (npm workspaces, scope `@moabualruz`):
 ## Tracking and planning
 
 - Rice Observe is the tracker. Planning, tickets, specs and research live in the rice-kb source, effort
-  `wayfinder-rice-products` (`.scratch/wayfinder-rice-products/`). Use the Rice MCP tools or `rice-client`
+  `wayfinder-rice-products` (Rice document paths under `.scratch/wayfinder-rice-products/`; they are identities, not
+  local files). Use the Rice MCP tools or `rice-client`
   (`search`, `context`, `document_read`, `document_write` with the exact expected revision).
-- Do not create local planning, scratch or tracker files in this repository.
+- Planning, scratch and tracker files belong in Rice, not in this repository.
 
 ## Working rules
 
-- Work on `main`. No git worktrees. Commit normally; the pre-commit hook runs the dash check.
+- Changes land through a pull request from a feature branch into `main`; branch protection requires the CI
+  checks and refuses force pushes. The pre-commit hook runs the dash check.
   Enable it once per clone: `git config core.hooksPath .githooks`.
-- npm and Node 24 (`.nvmrc`, `engines`). No other package manager. Each clone owns its `node_modules`.
+- npm and Node 24 (`.node-version` through mise, `engines`; npm pinned by `packageManager`). No other package
+  manager. Each clone or worktree owns its `node_modules`.
 - No Python, in any form. Use Bash, Node or TypeScript.
 - No em dash or en dash in any file, commit message or Rice text (`scripts/check-no-dashes.sh`, enforced
   by the hook and CI). Use a hyphen, comma, semicolon, colon or parentheses.
@@ -49,17 +52,17 @@ Packages (npm workspaces, scope `@moabualruz`):
   record the check in the PR or ticket.
 - Packages never become a runtime service. They are libraries; products pin exact versions.
 - No proprietary CuraOS UI is copied here.
-- Never commit credentials. Nexus auth stays in the user-level `~/.npmrc` or the environment. The
+- Credentials stay out of the tree. Nexus auth stays in the user-level `~/.npmrc` or the environment. The
   repository `.npmrc` names no registry: the operator or runner environment selects it (`NPM_CONFIG_REGISTRY`), CI reads it from repository variables, and
   no tracked file, tracked archive or packed manifest may carry a private address, hostname, vault path or home path (`npm run check:private-endpoints`).
-  Nothing is published from this repository until a ticket authorizes it: packing, the guard, the consumer fixtures and the CI `pack` job (dry run only) are described in `docs/publishing.md`. The four packages are versioned in lockstep (`node scripts/set-version.mjs X.Y.Z --lock`); `@moabualruz/rice-ui-native` ships compiled `dist`, so build before running Metro or the playground.
+  Nothing is published from this repository until a ticket authorizes it: packing, the guard, the consumer fixtures and the CI `pack` job (dry run only) are described in `docs/publishing.md`. The five packages are versioned in lockstep (`node scripts/set-version.mjs X.Y.Z --lock`); `@moabualruz/rice-ui-native` ships compiled `dist`, so build before running Metro or the playground.
 
 ## Component contract
 
 The standard is `docs/STANDARD.md`: one public name and one props contract per component on every platform, a web
 renderer (React Aria Components and StyleX) and a native renderer (React Native, then `@rn-primitives/*` native paths,
-then `@expo/ui`) behind it, W3C design tokens (2025.10 format) as the decided single token source (delivered by the
-token lane; `design/tokens.css` until then), and no React Strict DOM as a base. A component offered by both packages has `packages/core/src/contracts/X.contract.ts` (the `XProps` type, label
+then `@expo/ui`) behind it, W3C design tokens (2025.10 format) as the single token source (in
+`packages/tokens`), and no React Strict DOM as a base. A component offered by both packages has `packages/core/src/contracts/X.contract.ts` (the `XProps` type, label
 types and English defaults, exported through `@moabualruz/rice-ui-core/contracts`); the web and native files each
 export `function X(props: XProps)` with exactly that type. Never give the same capability another name on one platform;
 mark the platform `unavailable` and name the alternative in the reason. Components not converted yet are listed in
@@ -130,7 +133,8 @@ Bump procedure: change `TOOLCHAIN` in `scripts/check-toolchain.mjs` together wit
 
 ## Delivery checks
 
-Run before a push (CI runs the same on a self-hosted runner, Node 24):
+`npm run gate` is the merge gate; the pre-push hook runs it and CI runs the same on a self-hosted runner (Node 24).
+Its `ci` phase is these steps, useful one at a time while working:
 
 ```
 npm ci
@@ -145,7 +149,7 @@ npm run check:private-endpoints   # after the build: it packs each package and s
 bash scripts/check-no-dashes.sh
 ```
 
-`npm run check:ready` (`scripts/readiness.mjs`) proves the checkout can run the gate: NVM Node and the pinned npm, `git`, `bash`, `cargo` and
+`npm run check:ready` (`scripts/readiness.mjs`) proves the checkout can run the gate: mise Node matching `.node-version` and the pinned npm, `git`, `bash`, `cargo` and
 `rustc` on PATH, active committed hooks, generated inputs present. The committed `.githooks/pre-push` runs it and then the full
 `npm run gate` (the `ci` and `pack` phases, including `npm ci`, the isolated consumer fixtures and the Tauri build), so a push takes
 several minutes; run the push as a job you watch, and do not run other npm commands in the checkout while it runs, because
