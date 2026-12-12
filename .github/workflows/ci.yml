@@ -417,3 +417,39 @@ jobs:
         if: always()
         shell: bash
         run: rm -rf "${{ github.workspace }}/.pack" "${{ github.workspace }}/.csp-proof"
+  required:
+    # The one check branch protection requires. The `changes` filter skips heavy jobs on docs-only pushes, so their names
+    # (catalog shards and the rest) never report and a required list of them blocks such PRs forever. This job always runs,
+    # fails when any needed job failed or was cancelled, and passes when the rest succeeded or were skipped. `changes` and
+    # `ci` are never path-filtered, so they must succeed (a fork PR, which skips them, cannot pass).
+    if: always()
+    needs: [changes, ci, catalog-build, catalog, catalog-negative, pack, desktop-linux, desktop-linux-launch]
+    runs-on: [self-hosted, linux, x64, generic]
+    timeout-minutes: 5
+    steps:
+      - name: Every needed job succeeded or was skipped
+        shell: bash
+        env:
+          RESULTS: >-
+            changes=${{ needs.changes.result }}
+            ci=${{ needs.ci.result }}
+            catalog-build=${{ needs.catalog-build.result }}
+            catalog=${{ needs.catalog.result }}
+            catalog-negative=${{ needs.catalog-negative.result }}
+            pack=${{ needs.pack.result }}
+            desktop-linux=${{ needs.desktop-linux.result }}
+            desktop-linux-launch=${{ needs.desktop-linux-launch.result }}
+        run: |
+          set -euo pipefail
+          bad=0
+          for pair in $RESULTS; do
+            job="${pair%%=*}"; result="${pair#*=}"
+            echo "$job: $result"
+            case "$job:$result" in
+              changes:success | ci:success) ;;
+              changes:* | ci:*) bad=1 ;;
+              *:success | *:skipped) ;;
+              *) bad=1 ;;
+            esac
+          done
+          if [ "$bad" -ne 0 ]; then echo "a required job did not pass"; exit 1; fi
