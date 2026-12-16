@@ -26,12 +26,13 @@ BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, OFL-1.1, BlueOak-1.0.0, CC0-1.0, Unlicens
 ## Commands
 
 ```sh
-npm run build                         # all packages
-node scripts/pack-check.mjs           # pack, allow-list, dry-run publish, publint, attw, SBOMs -> .pack/
-node scripts/fixtures.mjs             # web, Expo and Node consumers from the tarballs (needs the pack first)
-node scripts/set-version.mjs 0.1.0 --lock   # lockstep version for all packages, every sibling dependency and the base library version recorded in the component manifest files (entries and generated bundle)
-node scripts/set-version.mjs --check        # verify lockstep
-npm run test:scripts                  # includes the guard, lockstep, allow-list and policy tests
+npm run build                              # all packages
+node scripts/pack-check.mjs                # pack, allow-list, publint, attw, SBOMs -> .pack/ (public CI)
+just release-nexus-check                   # pre-publish Nexus dry-run + private adoption check (publishing machine, fails closed without Nexus env vars)
+node scripts/fixtures.mjs                  # web, Expo and Node consumers from the tarballs (needs the pack first)
+node scripts/set-version.mjs 0.1.0 --lock  # lockstep version for all packages, every sibling dependency and the base library version recorded in the component manifest files (entries and generated bundle)
+node scripts/set-version.mjs --check       # verify lockstep
+npm run test:scripts                       # includes the guard, lockstep, allow-list and policy tests
 ```
 
 Use the approved native npm 11 toolchain on Node 24. Public registry dependencies in portable locks
@@ -104,11 +105,10 @@ extensionless relative imports (unresolvable under `node16`), now written with e
 ## The publish target
 
 A private address does not belong in a published artifact or in the tree, so neither `publishConfig` nor any tracked file names the registry.
-The operator supplies it when publishing, as `RICE_UI_PUBLISH_REGISTRY` (the private npm-hosted registry), through `npm run publish:package -- <tokens|core|web|native> [--dry-run]`
-(`scripts/publish-package.mjs`). That wrapper takes no npm flags and pins both `--registry` and `--@moabualruz:registry` to that registry itself, because npm
+The operator supplies it when publishing, as `RICE_UI_PUBLISH_REGISTRY` (the private npm-hosted registry), through `npm run publish:package -- <tokens|core|web|native|editors> [--dry-run]`
+(`scripts/publish-package.mjs`). Before any publish, the publishing machine must run `just release-nexus-check` (`node scripts/pack-check.mjs --nexus-dry-run` and `node scripts/adoption.mjs`), which fails closed if `RICE_UI_PUBLISH_REGISTRY` or `NPM_CONFIG_REGISTRY` (npm-group) is missing. Public CI runs on GitHub-hosted `ubuntu-latest` against `https://registry.npmjs.org/` with no Nexus access and does not execute those two Nexus-only checks. That wrapper takes no npm flags and pins both `--registry` and `--@moabualruz:registry` to that registry itself, because npm
 sends a scoped package to the scope mapping before any other setting and hands a lifecycle script neither that flag nor `NPM_CONFIG_REGISTRY`: nothing the
-ambient npmrc, environment or an extra flag says can redirect it. CI reads the registries from the repository variables `RICE_NPM_GROUP_REGISTRY` (installs,
-becomes `NPM_CONFIG_REGISTRY`) and `RICE_NPM_HOSTED_REGISTRY` (the `pack-check` dry run, becomes `RICE_UI_PUBLISH_REGISTRY`). `scripts/publish-target.mjs` is the one
+ambient npmrc, environment or an extra flag says can redirect it. `scripts/publish-target.mjs` is the one
 rule for a target: the private npm-hosted repository only, never npmjs, an unset registry, the group, or a URL with credentials, a query or a fragment.
 `scripts/pack-check.mjs` fails when a packed manifest carries
 `publishConfig.registry`. The group registry is never a publish target.

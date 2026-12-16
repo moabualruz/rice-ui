@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -9,19 +9,22 @@ import { fileURLToPath } from 'node:url';
 const script = fileURLToPath(new URL('./prepare-container-node.sh', import.meta.url));
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const version = readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim();
-const nodeRoot = dirname(dirname(dirname(realpathSync(process.execPath))));
+const nodeInstall = dirname(dirname(realpathSync(process.execPath)));
 
 test('container bootstrap selects the approved preinstalled mise runtime before later job commands', { skip: process.platform === 'win32' }, () => {
   const directory = mkdtempSync(join(tmpdir(), 'rice-container-node-'));
   try {
+    const miseRoot = join(directory, 'mise-node');
+    mkdirSync(miseRoot);
+    symlinkSync(nodeInstall, join(miseRoot, version));
     const output = join(directory, 'github-path');
     const result = spawnSync('bash', [script, '--container'], {
       cwd: repo,
-      env: { ...process.env, RICE_UI_MISE_NODE_ROOT: nodeRoot, GITHUB_PATH: output, npm_config_prefix: '/foreign/node' },
+      env: { ...process.env, RICE_UI_MISE_NODE_ROOT: miseRoot, GITHUB_PATH: output, npm_config_prefix: '/foreign/node' },
       encoding: 'utf8',
     });
     assert.equal(result.status, 0, result.stdout + result.stderr);
-    const bin = join(nodeRoot, version, 'bin');
+    const bin = join(miseRoot, version, 'bin');
     assert.equal(readFileSync(output, 'utf8'), `${bin}\n`);
     assert.match(result.stdout, /mise Node v24\.18\.0 and npm 11\.16\.0 verified/);
     const next = spawnSync('node', ['-p', 'process.execPath'], {
@@ -45,7 +48,7 @@ test('container bootstrap fails before Node or npm when the qualified mount or j
     for (const [root, output] of [
       [join(directory, 'missing-mise-node'), join(directory, 'github-path')],
       ['', join(directory, 'github-path')],
-      [nodeRoot, ''],
+      [dirname(nodeInstall), ''],
     ]) {
       const result = spawnSync('bash', [script, '--container'], {
         cwd: repo,

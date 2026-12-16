@@ -2,7 +2,7 @@
   "name": "rice-ui",
   "version": "0.0.0",
   "private": true,
-  "description": "Private shared React and React Native UI foundation for the Rice product family.",
+  "description": "Shared React and React Native UI foundation for the Rice product family.",
   "license": "Apache-2.0",
   "type": "module",
   "packageManager": "npm@11.16.0",

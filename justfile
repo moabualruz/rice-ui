@@ -5,3 +5,10 @@ desktop-build:
 
 api-standard-check:
     node scripts/api-standard.mjs
+
+# Pre-publish Nexus verification: must be run on the publishing machine before any publish.
+# Fails closed if RICE_UI_PUBLISH_REGISTRY (npm-hosted) or NPM_CONFIG_REGISTRY (npm-group) is missing.
+release-nexus-check:
+    npm run build
+    node scripts/pack-check.mjs --nexus-dry-run
+    node scripts/adoption.mjs
