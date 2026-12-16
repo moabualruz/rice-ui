@@ -92,6 +92,9 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Install ripgrep for api-standard OpenAPI inventory
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
       - name: Canonical install, contracts, build, typecheck, lint and coverage gate
         shell: bash
         run: npm run gate -- --phase ci
