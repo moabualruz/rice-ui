@@ -370,7 +370,7 @@ jobs:
             xdotool \
             x11-utils \
             imagemagick \
-            webkit2gtk-driver
+            webkitgtk-webdriver
       - name: Install
         shell: bash
         run: npm ci
