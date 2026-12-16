@@ -37,7 +37,6 @@ export const phases = {
     ['npm', ['exec', '--', 'playwright', 'install', 'chromium'], 'packages/web'],
     ['node', ['scripts/fixtures.mjs']],
     ['node', ['scripts/csp-fixture.mjs']],
-    ['node', ['scripts/adoption.mjs']],
     ['node', ['scripts/gate-tauri.mjs']],
     ['node', ['scripts/fixtures.mjs', '--only', 'tauri']],
     ['node', ['scripts/gate-tauri.mjs', '--check-binary']],

@@ -47,13 +47,13 @@ The shared `.npmrc` sets `replace-registry-host=npmjs` so public lock URLs use t
 Select the reachable registry in the operator or runner environment:
 
 ```sh
-# Mac and Linux over NetBird
-NPM_CONFIG_REGISTRY=<private npm-group registry> npm run gate
-# Windows portable-install lane only
-NPM_CONFIG_REGISTRY=https://registry.npmjs.org/ npm run gate -- --phase install
+# Public CI and default public installs
+NPM_CONFIG_REGISTRY=https://registry.npmjs.org/ npm run gate
+# Publishing machine pre-publish Nexus checks (fails closed without Nexus env vars)
+NPM_CONFIG_REGISTRY=<private npm-group registry> RICE_UI_PUBLISH_REGISTRY=<private npm-hosted registry> just release-nexus-check
 ```
 
-The registry address itself lives in the environment only (a repository variable in CI); `npm run check:private-endpoints` fails the gate
+Public CI runs on GitHub-hosted `ubuntu-latest` against `https://registry.npmjs.org/` with no self-hosted runners, secrets or Nexus access. The private registry address itself lives in the publishing environment only; `npm run check:private-endpoints` fails the gate
 when a tracked file, a tracked archive or a packed tarball carries a private address (`docs/publishing.md`).
 
 Public registry dependency URLs use `https://registry.npmjs.org/` in committed and generated locks;
@@ -73,10 +73,10 @@ an unreachable or missing package. See [adoption](docs/ADOPTION.md) for private/
 ## Linux browser gate
 
 The `engines` job in `.github/workflows/ci.yml` (pushes to main only; pull requests run the Chromium shards) runs Firefox and WebKit keyboard specs and axe over
-12 original stories on a self-hosted Linux runner, inside the official Playwright Noble image:
+12 original stories on GitHub-hosted `ubuntu-latest`, inside the official Playwright Noble image:
 
 ```yaml
-runs-on: [self-hosted, linux, x64, generic]
+runs-on: ubuntu-latest
 container:
   image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
   options: --init --shm-size=1g

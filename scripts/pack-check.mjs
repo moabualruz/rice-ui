@@ -1,7 +1,7 @@
 // pack-check.mjs: pack the published packages, check what is inside, run the registry dry run and the package linters
 // (ticket rice-ui-v1/06). Nothing is published and nothing is written to a registry.
 //
-//   node scripts/pack-check.mjs [--skip-lint] [--skip-sbom]
+//   node scripts/pack-check.mjs [--nexus-dry-run] [--skip-lint] [--skip-sbom]
 //   RICE_UI_PACK_DIR  where tarballs and the report go (default <repo>/.pack, on the runner-owned work disk; a RAM-backed
 //                     directory such as /tmp or /dev/shm is refused)
 //
@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkFileList, extractJson, packEntries, redactRegistry } from './pack-lib.mjs';
+import { publishTargetError } from './publish-target.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // The publish target is the operator's: the private npm-hosted registry comes from the environment (a repository variable in CI), never from a tracked file.
@@ -244,18 +245,19 @@ for (const { name } of PACKAGES) {
   note(`packed ${name}@${entry.version}: ${info.fileCount} files, ${info.size} bytes, sha256 ${info.sha256}`);
 }
 
-// 4. registry dry run, no credential
+// 4. credential hygiene, plus optional pre-publish Nexus dry run (--nexus-dry-run, run via `just release-nexus-check`)
 const credentialVars = Object.keys(process.env).filter((k) => /^(NPM_TOKEN|NODE_AUTH_TOKEN)$/.test(k) || /^npm_config_.*(authtoken|_auth)/i.test(k));
 if (credentialVars.length > 0) fail(`a credential variable is set in the environment (${credentialVars.join(', ')}); the dry run needs none`);
 const repoNpmrc = readFileSync(join(repo, '.npmrc'), 'utf8');
 if (/_auth|:_authToken|_password/i.test(repoNpmrc.replace(/^#.*$/gm, ''))) fail('the repository .npmrc holds a credential key');
 const cleanEnv = { ...process.env };
 delete cleanEnv.RICE_UI_PUBLISH;
-if (!REGISTRY) {
-  if (process.env.CI) fail('RICE_UI_PUBLISH_REGISTRY is unset: set the repository variable RICE_NPM_HOSTED_REGISTRY for the registry dry run');
-  else note('registry dry run skipped: set RICE_UI_PUBLISH_REGISTRY to the private npm-hosted registry to run it');
+const runNexusDryRun = flags.has('--nexus-dry-run');
+if (runNexusDryRun) {
+  const targetProblem = publishTargetError(REGISTRY);
+  if (targetProblem) fail(`--nexus-dry-run requires RICE_UI_PUBLISH_REGISTRY (${targetProblem})`);
 }
-for (const info of REGISTRY ? report.packages : []) {
+for (const info of runNexusDryRun && !publishTargetError(REGISTRY) ? report.packages : []) {
   const r = run('npm', ['publish', join(out, info.filename), '--dry-run', '--registry', REGISTRY], { env: cleanEnv });
   const text = `${r.stdout}\n${r.stderr}`;
   // Once the version is on the registry (first publish of 0.1.0, ticket rice-ui-v1/12) npm refuses even a dry run with a conflict. The
