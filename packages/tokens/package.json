@@ -19,7 +19,7 @@
     "./src/themes.css"
   ],
   "bin": {
-    "rice-tokens": "./dist/cli.js"
+    "rice-tokens": "dist/cli.js"
   },
   "exports": {
     ".": {
