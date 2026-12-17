@@ -1,6 +1,6 @@
 # Changelog
 
-All four packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`) are versioned in lockstep and published
+All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
