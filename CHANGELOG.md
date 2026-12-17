@@ -28,6 +28,12 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 - config: `ConfigForm` and `Wizard` take one contract on web and native; both accept the name as `aria-label` or `accessibilityLabel` (`AccessibleName`, also behind `SearchResultsName`). `Wizard` `onDirtyChange` is documented as native only and ignored on web. `ConfigPreviewContext` moved to `/contracts`; both packages re-export it.
 - federation: `FederationPanel` takes one contract on web and native; props are unchanged.
 
+## 2.0.10
+
+- web: selects surface their empty state, popovers stack above their surroundings, and table scroll regions are focusable.
+- web: `CommandPalette` rows and the `Drawer` body join the tab order while they overflow, and `SearchResults` and `EvidencePanel` links keep accent text contrast on hover (underline marks the hover).
+- This version is prepared for local Rice AI Gateway packages.
+
 ## 2.0.8
 
 - web: `EditHistoryControls` preserves visible button text in named Undo and Redo `aria-label` values when callers customize only visible labels, and non-resizable `DataTable` headers, cells, and row actions keep single-line scroll layout inside scrollable regions instead of crushing columns or wrapping actions mid-word.
