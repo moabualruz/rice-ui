@@ -212,10 +212,49 @@ jobs:
           echo "negative control failed on button-name as required (playwright exit $rc)"
           echo "### Negative control: failed on button-name as required" >> "$GITHUB_STEP_SUMMARY"
 
+  engines-smoke:
+    # Pull requests only: the keyboard and overlay specs in Firefox and WebKit, in the same container and HOME as the full
+    # `engines` shards (over an hour each), so an engine that cannot start or drive the catalog fails the PR, not main.
+    needs: [changes, catalog-build]
+    if: github.event_name == 'pull_request' && needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
+      options: --init --shm-size=1g --memory=5g --memory-swap=5g --oom-score-adj=1000
+    env:
+      RICE_UI_CATALOG_TEST_TIMEOUT_MS: 450000
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+      - name: Install
+        shell: bash
+        run: npm ci
+      - name: Download the catalog build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: storybook-static
+          path: packages/web/storybook-static
+      - name: Run the ${{ matrix.engine }} smoke specs
+        shell: bash
+        env:
+          # See the engines job: Firefox refuses to launch as root with a HOME that another user owns.
+          HOME: /root
+        run: |
+          set -euo pipefail
+          cd packages/web
+          PW_ENGINES=${{ matrix.engine }} CATALOG_PORT=6007 CI=1 npx playwright test --project=${{ matrix.engine }} keyboard.spec.ts overlays.spec.ts --reporter=list
+
   engines:
     # Match the image to @playwright/test; Noble supplies WebKit's system libraries independently of the runner OS.
     # Firefox and WebKit run the same full catalog and family interaction specs as Chromium, split into five native shards with a bounded setup and execution allowance.
-    # They run on pushes to main only (never on a pull request): a PR keeps the four Chromium catalog shards, and a main
+    # They run on pushes to main only: a PR runs the four Chromium catalog shards and `engines-smoke`, and a main
     # push that changed the web paths runs all ten engine shards over the catalog-build output.
     needs: [changes, catalog-build]
     if: github.event_name != 'pull_request' && needs.changes.outputs.web == 'true'
@@ -479,7 +518,7 @@ jobs:
     # fails when any needed job failed or was cancelled, and passes when the rest succeeded or were skipped. `changes` and
     # `ci` are never path-filtered, so they must succeed.
     if: always()
-    needs: [changes, ci, catalog-build, catalog, catalog-negative, pack, desktop-linux, desktop-linux-launch]
+    needs: [changes, ci, catalog-build, catalog, catalog-negative, engines-smoke, pack, desktop-linux, desktop-linux-launch]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -492,6 +531,7 @@ jobs:
             catalog-build=${{ needs.catalog-build.result }}
             catalog=${{ needs.catalog.result }}
             catalog-negative=${{ needs.catalog-negative.result }}
+            engines-smoke=${{ needs.engines-smoke.result }}
             pack=${{ needs.pack.result }}
             desktop-linux=${{ needs.desktop-linux.result }}
             desktop-linux-launch=${{ needs.desktop-linux-launch.result }}

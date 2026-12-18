@@ -82,6 +82,19 @@ test('engine cache wiring retains every native install, audit and browser shard'
   assert.doesNotMatch(engines, /--no-audit|--ignore-scripts|--offline|restore-keys:|node_modules\/|\.npmrc|_logs|self-hosted|\/opt\/mise/);
 });
 
+test('pull requests smoke both other engines in the container the main shards use, and the required check waits for it', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const smoke = workflow.slice(workflow.indexOf('\n  engines-smoke:'), workflow.indexOf('\n  engines:'));
+  const engines = workflow.slice(workflow.indexOf('\n  engines:'), workflow.indexOf('\n  desktop-linux:'));
+  const container = /\n {6}image: \S+\n {6}options: [^\n]+\n/;
+  assert.match(smoke, container);
+  assert.equal(smoke.match(container)[0], engines.match(container)[0]);
+  assert.match(smoke, /\n {4}if: github\.event_name == 'pull_request' && needs\.changes\.outputs\.web == 'true'\n/);
+  assert.match(smoke, /engine: \[firefox, webkit\]/);
+  assert.match(smoke, /\n {10}HOME: \/root\n/);
+  assert.match(workflow, /engines-smoke=\$\{\{ needs\.engines-smoke\.result \}\}/);
+});
+
 test('public CI workflow uses ubuntu-latest, public npmjs registry, and zero self-hosted labels, secrets, or Nexus vars', () => {
   const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /NPM_CONFIG_REGISTRY: https:\/\/registry\.npmjs\.org\//);
@@ -111,7 +124,7 @@ test('the catalog is built once per run and every catalog consumer downloads it'
   assert.match(build, /run: npm run build-storybook -w @moabualruz\/rice-ui-web/);
   assert.match(build, /if-no-files-found: error/);
   assert.ok(build.indexOf('npm run build-storybook') < build.indexOf('actions/upload-artifact@'));
-  for (const name of ['catalog', 'catalog-negative', 'engines', 'desktop-linux', 'desktop-linux-launch']) {
+  for (const name of ['catalog', 'catalog-negative', 'engines-smoke', 'engines', 'desktop-linux', 'desktop-linux-launch']) {
     const job = block(name);
     assert.match(job, /needs: \[changes, catalog-build\]/, name);
     assert.match(job, /actions\/download-artifact@[0-9a-f]{40}\n {8}with:\n {10}name: storybook-static\n {10}path: packages\/web\/storybook-static\n/, name);
