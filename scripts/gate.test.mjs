@@ -65,6 +65,7 @@ test('engine cache wiring retains every native install, audit and browser shard'
   assert.ok(engines.indexOf('actions/setup-node@') < engines.indexOf('node scripts/npm-download-cache.mjs prepare'));
   assert.match(engines, /max-parallel: 4/);
   assert.match(engines, /fail-fast: false/);
+  assert.match(engines, /catalog shard [^\n]+\n {8}shell: bash\n {8}env:\n(?: {10}#[^\n]*\n)* {10}HOME: \/root\n/);
   assert.match(engines, /node scripts\/npm-download-cache\.mjs prepare/);
   assert.equal((engines.match(/node scripts\/npm-download-cache\.mjs check/g) ?? []).length, 2);
   assert.equal((engines.match(/path: \$\{\{ steps\.npm-cache\.outputs\.path \}\}/g) ?? []).length, 2);

@@ -281,6 +281,9 @@ jobs:
           path: packages/web/storybook-static
       - name: Run ${{ matrix.engine }} catalog shard ${{ matrix.shard }} of ${{ matrix.total }}
         shell: bash
+        env:
+          # The container runs as root with a HOME that another user owns, and Firefox refuses to launch there.
+          HOME: /root
         run: |
           set -euo pipefail
           cd packages/web
