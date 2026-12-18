@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -94,6 +94,16 @@ test('release-nexus-check recipe enforces Nexus dry-run and private adoption out
   const windows = readFileSync(new URL('../.github/workflows/windows-eval.yml', import.meta.url), 'utf8');
   assert.match(windows, /\non:\n {2}workflow_dispatch:/);
   assert.doesNotMatch(windows, /\n {2}pull_request:/);
+});
+
+test('no workflow of this public repository targets a self-hosted runner', () => {
+  const directory = new URL('../.github/workflows/', import.meta.url);
+  const files = readdirSync(directory).filter((name) => /\.ya?ml$/.test(name));
+  assert.ok(files.length > 0);
+  for (const name of files) {
+    const runners = readFileSync(new URL(name, directory), 'utf8').match(/^\s*runs-on:.*$/gm) ?? [];
+    for (const runner of runners) assert.match(runner, /runs-on: (?:ubuntu|windows|macos)-latest$/, name);
+  }
 });
 
 test('the catalog is built once per run and every catalog consumer downloads it', () => {

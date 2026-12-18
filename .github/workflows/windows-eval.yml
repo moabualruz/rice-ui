@@ -1,18 +1,13 @@
-name: Windows evaluation VM catalog (manual)
+name: Windows catalog (manual)
 
-# One bounded job on the self-hosted Windows 11 evaluation VM runner (label windows-x64, KVM; any future bare-metal Windows machine carries the same label).
-# It builds the Tauri catalog shell, launches it in the interactive session (the runner is an auto-logon console
-# session, not a service in session 0), captures a screenshot with a not-blank assertion, attaches Playwright to
+# One bounded job on the hosted windows-latest runner: this repository is public, so it never reaches a self-hosted one.
+# It builds the Tauri catalog shell, launches it in the interactive session, captures a screenshot with a not-blank assertion, attaches Playwright to
 # the shell's own WebView2 over the DevTools protocol (connectOverCDP) to run axe-core over every catalog story in
-# 3 themes x 2 modes, and emits a qualification-evidence/v1 record that carries the Windows build, the WebView2
-# runtime version and the VM evaluation expiry. No hosted runner is used (T11).
+# 3 themes x 2 modes, and emits a qualification-evidence/v1 record that carries the Windows build and the WebView2
+# runtime version.
 on:
   workflow_dispatch:
     inputs:
-      reuse-build:
-        description: Keep the previous workspace and reuse its node_modules and release binary (diagnostic reruns only; the record then says so)
-        type: boolean
-        default: false
       install-only:
         description: Qualify the portable public lockfile without building or launching a native app
         type: boolean
@@ -31,7 +26,7 @@ env:
 jobs:
   portable-install:
     if: inputs.install-only
-    runs-on: [self-hosted, windows-x64]
+    runs-on: windows-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -55,8 +50,8 @@ jobs:
 
   desktop-windows-eval:
     if: ${{ !inputs.install-only }}
-    runs-on: [self-hosted, windows-x64]
-    timeout-minutes: 40
+    runs-on: windows-latest
+    timeout-minutes: 120
     steps:
       - name: Record start time
         shell: powershell
@@ -64,21 +59,14 @@ jobs:
           Add-Content -Encoding ascii -Path $env:GITHUB_ENV -Value ("STARTED_AT=" + (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"))
           Add-Content -Path $env:GITHUB_PATH -Value "$env:USERPROFILE\.cargo\bin"
           Add-Content -Path $env:GITHUB_PATH -Value "C:\Program Files\Git\bin"
-      - name: Drop stale evidence files from an earlier run
-        shell: powershell
-        run: Remove-Item evidence\launch.json, evidence\webview2-*, evidence\cdp-*, evidence\evidence-DSK-windows-amd64.json -ErrorAction SilentlyContinue
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          clean: ${{ !inputs.reuse-build }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.18.0
       - name: Install
-        if: ${{ !inputs.reuse-build }}
         shell: bash
         run: npm ci
       - name: Build the catalog and the Tauri shell (binary only)
-        if: ${{ !inputs.reuse-build }}
         shell: bash
         run: |
           set -euo pipefail
@@ -96,8 +84,6 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $os = Get-ComputerInfo -Property OsName, OsVersion, OsBuildNumber
           "OS: $($os.OsName) $($os.OsVersion) build $($os.OsBuildNumber)"
-          "runner channel: $env:RICE_RUNNER_CHANNEL; evaluation expires: $env:RICE_WINDOWS_EVAL_EXPIRES"
-          if (-not $env:RICE_WINDOWS_EVAL_EXPIRES) { throw 'RICE_WINDOWS_EVAL_EXPIRES is not set on this runner' }
           $session = [System.Diagnostics.Process]::GetCurrentProcess().SessionId
           "job session id: $session; user interactive: $([Environment]::UserInteractive); user: $(whoami)"
           if ($session -eq 0 -or -not [Environment]::UserInteractive) { throw "the job is not in an interactive desktop session (session $session)" }
@@ -154,7 +140,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          # The runner is an elevated (High integrity) console session. WebView2 ignores
+          # The runner session is elevated (High integrity). WebView2 ignores
           # WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS for an elevated host (measured: the browser command line had no
           # --remote-debugging-port although bash and a child saw the variable), so the shell is started through a
           # scheduled task of the same interactive user at the limited run level, with the variable set in its cmd.
@@ -209,8 +195,7 @@ jobs:
             playwright  = $(if ($axe) { "playwright-core $($axe.playwrightVersion) connectOverCDP" } else { 'not run' })
             axeRenders  = $(if ($axe) { "$($axe.checked) of $($axe.stories * 6) story renders ($($axe.stories) stories x 3 themes x 2 modes), $($axe.violations.Count) serious or critical" } else { 'not run' })
             screenshot  = "sha256 $($l.screenshotSha256); $($l.windowDistinctColors) distinct colors in the window region"
-            session     = "interactive auto-logon session $($l.sessionId)"
-            build       = $(if ($env:REUSE_BUILD -eq 'true') { 'reused from an earlier run (reuse-build)' } else { 'built in this run' })
+            session     = "interactive session $($l.sessionId)"
           }
           $record = [ordered]@{
             schema           = 'qualification-evidence/v1'
@@ -218,7 +203,7 @@ jobs:
             product          = 'rice-ui'
             version          = $version
             artifactSha256   = $l.artifactSha256
-            channel          = 'windows-x64-eval'
+            channel          = 'windows-latest'
             state            = 'hosted'
             execution        = 'native'
             toolVersions     = $tools
@@ -228,13 +213,11 @@ jobs:
             exitStatus       = $(if ($ok) { 0 } else { 1 })
             logDigest        = (Get-FileHash -Algorithm SHA256 evidence\build.log).Hash.ToLower()
             retainedLocation = "github-actions-artifact:windows-eval-smoke/run-$env:GITHUB_RUN_ID"
-            vmExpiry         = $env:RICE_WINDOWS_EVAL_EXPIRES.Substring(0, 10)
           }
           $record | ConvertTo-Json -Depth 4 | Set-Content -Encoding ascii evidence\evidence-DSK-windows-amd64.json
           Get-Content evidence\evidence-DSK-windows-amd64.json
         env:
           JOB_STATUS: ${{ job.status }}
-          REUSE_BUILD: ${{ inputs.reuse-build }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
