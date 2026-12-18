@@ -133,7 +133,7 @@ Bump procedure: change `TOOLCHAIN` in `scripts/check-toolchain.mjs` together wit
 
 ## Delivery checks
 
-`npm run gate` is the merge gate; the pre-push hook runs it and CI runs the same on a self-hosted runner (Node 24).
+`npm run gate` is the merge gate; the pre-push hook runs it and CI runs the same on GitHub-hosted `ubuntu-latest` (Node 24).
 Its `ci` phase is these steps, useful one at a time while working:
 
 ```

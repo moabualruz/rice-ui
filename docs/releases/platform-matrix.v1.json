@@ -116,7 +116,7 @@
       "family": "DSK",
       "target": "Tauri desktop app, windows/amd64",
       "execution": "native",
-      "channels": ["windows-x64-eval"],
+      "channels": ["windows-latest"],
       "prerequisites": [],
       "artifactFrom": [],
       "minimumState": "locally-tested",
@@ -125,7 +125,7 @@
         "ticket": "20",
         "ref": "rice-kb:.scratch/rice-release-v1/issues/20-windows-evaluation-vm-fallback.md"
       },
-      "notes": "Same evaluation VM channel as BIN-windows-amd64 (started on demand, labelled VM); bare metal is a future preferred channel."
+      "notes": "GitHub-hosted Windows runner, allowed because this repository is public (owner decision D18). The evaluation VM record of 2026-10-12 stays as dated evidence."
     },
     {
       "id": "DSK-windows-arm64",
