@@ -10,6 +10,7 @@
     "bundle": "tauri build --ci --no-bundle",
     "bundle:app": "tauri build --ci --bundles app",
     "test": "node --test test/config.test.mjs test/accessibility-host-matrix.test.mjs",
+    "test:coverage": "npm run test",
     "probe": "npm run build -w @moabualruz/rice-ui-core && node scripts/build-probe.mjs"
   },
   "devDependencies": {

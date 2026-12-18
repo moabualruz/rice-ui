@@ -239,8 +239,11 @@ route is macOS-only; Linux uses the existing WebKitWebDriver route.
 
 [`screen-reader-host-matrix.json`](screen-reader-host-matrix.json) records, per UI host, the
 renderer, assistive technology, flows, retained evidence digests, result and scope.
-`apps/desktop/test/accessibility-host-matrix.test.mjs` validates every required host row, its
-evidence digest and its real-run versus audit-only label. Only the iOS simulator (VoiceOver) and
-Android emulator (TalkBack) rows are real runs, and both are limited to the simulator or emulator.
-Browser engines, macOS WKWebView (VoiceOver), Linux WebKitGTK (Orca) and Windows WebView2 (NVDA,
-Narrator) stay not qualified until a real run on that host is retained.
+`apps/desktop/test/accessibility-host-matrix.test.mjs` runs in the merge gate. It checks every required
+row and its evidence digests, and it holds the list of hosts that had a real run, with the one result
+each may claim. Promoting another host therefore needs a reviewed change to that list, not only new text.
+It cannot judge what an evidence file proves; the reviewer does.
+
+Only the iOS simulator (VoiceOver, focus order only) and the Android emulator (TalkBack, limited speech)
+are real runs. Browser engines, macOS WKWebView (VoiceOver), Linux WebKitGTK (Orca) and Windows WebView2
+(NVDA, Narrator) stay not qualified until a real run on that host is retained.
