@@ -3,6 +3,8 @@
 // wrapper takes no npm flags: it pins the registry and the scope mapping itself, from RICE_UI_PUBLISH_REGISTRY (the private npm-hosted registry),
 // and hands the same value to publish-guard.mjs, which refuses a publish that did not come from here.
 //
+// Run `just release-nexus-check` on the publishing machine before publishing any package.
+//
 //   RICE_UI_PUBLISH=1 RICE_UI_PUBLISH_REGISTRY=<private npm-hosted registry> node scripts/publish-package.mjs <tokens|core|web|native|editors> [--dry-run]
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';

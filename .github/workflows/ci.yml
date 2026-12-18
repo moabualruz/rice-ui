@@ -10,10 +10,9 @@ permissions:
   contents: read
 
 env:
-  NPM_CONFIG_REGISTRY: ${{ vars.RICE_NPM_GROUP_REGISTRY }}
-  RICE_UI_PUBLISH_REGISTRY: ${{ vars.RICE_NPM_HOSTED_REGISTRY }}
+  NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
 
-# One run per pull request: a newer push to a PR cancels the run it supersedes (the pool host is shared and saturated).
+# One run per pull request: a newer push to a PR cancels the run it supersedes.
 # A main push is never cancelled, neither in progress nor pending: its group is unique per run, because main is the only
 # place the Firefox and WebKit shards run and the `changes` diff is per push, so a dropped run would leave paths untested.
 concurrency:
@@ -24,8 +23,7 @@ jobs:
   changes:
     # Heavy jobs (browser shards, Tauri/Rust builds, pack and fixtures) run only when their paths changed; the fast ci job
     # runs on every push. A push with an unknown base (new ref, unreachable commit) runs everything.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, linux, x64, generic]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       web: ${{ steps.paths.outputs.web }}
@@ -35,7 +33,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-          clean: false
       - name: Select the heavy jobs from the changed paths
         id: paths
         shell: bash
@@ -60,14 +57,18 @@ jobs:
     # to every job that serves or embeds it: the catalog shards, the negative control, the engine shards and both desktop
     # jobs. Those jobs keep their own canonical install, because Playwright, axe and the Tauri CLI live in node_modules.
     needs: changes
-    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (needs.changes.outputs.web == 'true' || needs.changes.outputs.desktop == 'true')
-    runs-on: [self-hosted, linux, x64, generic]
+    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.desktop == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Prepare Node 24 and install
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install
         shell: bash
-        run: bash scripts/prepare-container-node.sh --install
+        run: npm ci
       - name: Build the catalog
         shell: bash
         run: npm run build-storybook -w @moabualruz/rice-ui-web
@@ -77,25 +78,23 @@ jobs:
           name: storybook-static
           path: packages/web/storybook-static
           if-no-files-found: error
-          # Longer than the runner queue, so a late shard or a re-run of failed jobs still finds the catalog; a full
-          # re-run rebuilds and replaces it.
           retention-days: 7
           overwrite: true
 
   ci:
-    # Fork code never reaches the persistent self-hosted runner.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, linux, x64, generic]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-
-      - name: Prepare Node 24
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install ripgrep for api-standard OpenAPI inventory
         shell: bash
-        run: bash scripts/prepare-container-node.sh
-
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
       - name: Canonical install, contracts, build, typecheck, lint and coverage gate
         shell: bash
         run: npm run gate -- --phase ci
@@ -106,13 +105,12 @@ jobs:
     # and reduced motion. Four shards deal tests round-robin within each spec, so every shard shares the costly all-story
     # scans instead of the first receiving the contiguous axe block. The plan, elapsed time and axe-race retries reach the job summary.
     needs: [changes, catalog-build]
-    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
-    runs-on: [self-hosted, linux, x64, generic]
-    # Allow the 90-minute Playwright budget plus catalog build and dependency setup.
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
         include:
           - { shard: 1, total: 4 }
@@ -124,9 +122,13 @@ jobs:
       - name: Start the shard clock
         shell: bash
         run: echo "CATALOG_T0=$(date +%s)" >> "$GITHUB_ENV"
-      - name: Prepare Node 24 and install
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install
         shell: bash
-        run: bash scripts/prepare-container-node.sh --install
+        run: npm ci
       - name: Download the catalog build
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -140,7 +142,6 @@ jobs:
           set -euo pipefail
           cd packages/web
           npx playwright install chromium
-          # A free port of this host: slots of other repositories (and a cancelled run's leftover) share it.
           for _ in $(seq 1 50); do
             port=$((20000 + RANDOM % 20000))
             if ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then break; fi
@@ -173,16 +174,18 @@ jobs:
     # FAIL and the failure must name axe's button-name rule; the job passes only then. A catalog gate that cannot fail
     # is not a gate.
     needs: [changes, catalog-build]
-    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.web == 'true'
-    runs-on: [self-hosted, linux, x64, generic]
-    # The previous 15-minute job expired in npm ci before the negative control ran.
-    # This is a bounded setup allowance; the control's Playwright limits stay unchanged.
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Prepare Node 24 and install
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install
         shell: bash
-        run: bash scripts/prepare-container-node.sh --install
+        run: npm ci
       - name: Download the catalog build
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -210,29 +213,22 @@ jobs:
           echo "### Negative control: failed on button-name as required" >> "$GITHUB_STEP_SUMMARY"
 
   engines:
-    # Match the image to @playwright/test; Noble supplies WebKit's system libraries independently of the pool host OS.
+    # Match the image to @playwright/test; Noble supplies WebKit's system libraries independently of the runner OS.
     # Firefox and WebKit run the same full catalog and family interaction specs as Chromium, split into five native shards with a bounded setup and execution allowance.
     # They run on pushes to main only (never on a pull request): a PR keeps the four Chromium catalog shards, and a main
     # push that changed the web paths runs all ten engine shards over the catalog-build output.
     needs: [changes, catalog-build]
     if: github.event_name != 'pull_request' && needs.changes.outputs.web == 'true'
-    runs-on: [self-hosted, linux, x64, generic]
-    # The container runs outside the runner service's memory cap, so it carries its own: a runaway shard is OOM-killed
-    # inside its container (first in line, no swap headroom) instead of pressuring the shared host.
+    runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
       options: --init --shm-size=1g --memory=5g --memory-swap=5g --oom-score-adj=1000
-      volumes:
-        - /opt/mise/installs/node:/opt/runner-node:ro
     env:
-      RICE_UI_MISE_NODE_ROOT: /opt/runner-node
-      # WebKit axe catalog chunks on shared runners can exceed the 300s default when two workers overlap.
       RICE_UI_CATALOG_TEST_TIMEOUT_MS: 450000
-    # Allow the 90-minute Playwright budget plus catalog build and dependency setup.
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
         include:
           - { engine: firefox, shard: 1, total: 5 }
@@ -247,9 +243,9 @@ jobs:
           - { engine: webkit, shard: 5, total: 5 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Prepare and verify the preprovisioned mise runtime
-        shell: bash
-        run: bash scripts/prepare-container-node.sh --container
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
       - name: Configure isolated npm download cache
         id: npm-cache
         run: node scripts/npm-download-cache.mjs prepare
@@ -293,16 +289,36 @@ jobs:
           PW_ENGINES=${{ matrix.engine }} CATALOG_PORT=6007 CI=1 npx playwright test --project=${{ matrix.engine }} --test-list "$list" --reporter=list
 
   desktop-linux:
-    # The Tauri 2 shell around the catalog-build output, compiled on the Linux runner (webkit2gtk-4.1 is on the host).
+    # The Tauri 2 shell around the catalog-build output, compiled on ubuntu-latest.
     needs: [changes, catalog-build]
-    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.desktop == 'true'
-    runs-on: [self-hosted, linux, x64, generic]
+    if: needs.changes.outputs.desktop == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Prepare Node 24 and install
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install Linux Tauri dependencies
         shell: bash
-        run: bash scripts/prepare-container-node.sh --install
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf
+      - name: Install
+        shell: bash
+        run: npm ci
       - name: Download the catalog build
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -324,21 +340,43 @@ jobs:
         run: rm -rf apps/desktop/src-tauri/target
 
   desktop-linux-launch:
-    # Launch the Tauri shell under a virtual display (Xvfb when present, else weston headless plus rootful Xwayland,
-    # both already on the pool host), assert the window title, hold 30 s, screenshot with a not-blank check, then run
-    # axe-core 4.14.0 inside the real WebKitGTK webview over every catalog story in 3 themes x 2 modes. The catalog comes
-    # from catalog-build; the probe pages are added to it and the binary is built in-job (it embeds the probe pages, so the
-    # desktop-linux binary cannot be reused); tauri-driver is compiled into the job's own temp directory, so nothing
-    # is installed on the host. The screenshot is not uploaded as an artifact; only its SHA-256 is printed.
+    # Launch the Tauri shell under a virtual display (Xvfb), assert the window title, hold 30 s, screenshot with a
+    # not-blank check, then run axe-core 4.14.0 inside the real WebKitGTK webview over every catalog story in 3 themes
+    # x 2 modes. The screenshot is not uploaded as an artifact; only its SHA-256 is printed.
     needs: [changes, catalog-build]
-    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.desktop == 'true'
-    runs-on: [self-hosted, linux, x64, generic]
+    if: needs.changes.outputs.desktop == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Prepare Node 24 and install
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install Linux Tauri and virtual display dependencies
         shell: bash
-        run: bash scripts/prepare-container-node.sh --install
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            xvfb \
+            xdotool \
+            x11-utils \
+            imagemagick \
+            webkitgtk-webdriver
+      - name: Install
+        shell: bash
+        run: npm ci
       - name: Host tools (read-only record)
         shell: bash
         run: |
@@ -387,26 +425,40 @@ jobs:
         if: always()
         shell: bash
         run: rm -rf apps/desktop/src-tauri/target
+
   pack:
-    # Pack the four packages, check the tarballs against the allow-list, dry-run publish to the Nexus npm-hosted repository
-    # (no write, no credential), run publint and attw, write CycloneDX SBOMs, then install the tarballs into the web, Expo and
-    # Node consumer fixtures. Nothing is uploaded to Actions or to a registry; no provenance (ticket rice-ui-v1/06).
+    # Pack the five packages, check the tarballs against the allow-list, run publint and attw, write CycloneDX SBOMs,
+    # then install the tarballs into the web, Expo, Node and Tauri consumer fixtures. Nothing is uploaded to Actions or
+    # to a registry; no provenance (ticket rice-ui-v1/06). Pre-publish Nexus dry-run and private adoption checks live
+    # in `just release-nexus-check` on the publishing machine.
     needs: changes
-    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && needs.changes.outputs.pack == 'true'
-    runs-on: [self-hosted, linux, x64, generic]
-    # The prior run completed adoption but reached Tauri only at minute 39 after installs.
-    # Allow native compilation within a bounded job; fixture acceptance limits are unchanged.
+    if: needs.changes.outputs.pack == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      - name: Prepare Node 24
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install Linux Tauri dependencies
         shell: bash
         run: |
           set -euo pipefail
-          bash scripts/prepare-container-node.sh
-          printf '%s\n' "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf
       - name: Canonical pack, SBOM and isolated consumer gate
         shell: bash
         env:
@@ -417,3 +469,40 @@ jobs:
         if: always()
         shell: bash
         run: rm -rf "${{ github.workspace }}/.pack" "${{ github.workspace }}/.csp-proof"
+
+  required:
+    # The one check branch protection requires. The `changes` filter skips heavy jobs on docs-only pushes, so their names
+    # (catalog shards and the rest) never report and a required list of them blocks such PRs forever. This job always runs,
+    # fails when any needed job failed or was cancelled, and passes when the rest succeeded or were skipped. `changes` and
+    # `ci` are never path-filtered, so they must succeed.
+    if: always()
+    needs: [changes, ci, catalog-build, catalog, catalog-negative, pack, desktop-linux, desktop-linux-launch]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every needed job succeeded or was skipped
+        shell: bash
+        env:
+          RESULTS: >-
+            changes=${{ needs.changes.result }}
+            ci=${{ needs.ci.result }}
+            catalog-build=${{ needs.catalog-build.result }}
+            catalog=${{ needs.catalog.result }}
+            catalog-negative=${{ needs.catalog-negative.result }}
+            pack=${{ needs.pack.result }}
+            desktop-linux=${{ needs.desktop-linux.result }}
+            desktop-linux-launch=${{ needs.desktop-linux-launch.result }}
+        run: |
+          set -euo pipefail
+          bad=0
+          for pair in $RESULTS; do
+            job="${pair%%=*}"; result="${pair#*=}"
+            echo "$job: $result"
+            case "$job:$result" in
+              changes:success | ci:success) ;;
+              changes:* | ci:*) bad=1 ;;
+              *:success | *:skipped) ;;
+              *) bad=1 ;;
+            esac
+          done
+          if [ "$bad" -ne 0 ]; then echo "a required job did not pass"; exit 1; fi

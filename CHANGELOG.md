@@ -1,6 +1,6 @@
 # Changelog
 
-All four packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`) are versioned in lockstep and published
+All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
@@ -27,6 +27,12 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 - core: `ChartLabels` gains `value` ("Value") and `step` ("Step"), the series name and x title of the deprecated LineChart input.
 - config: `ConfigForm` and `Wizard` take one contract on web and native; both accept the name as `aria-label` or `accessibilityLabel` (`AccessibleName`, also behind `SearchResultsName`). `Wizard` `onDirtyChange` is documented as native only and ignored on web. `ConfigPreviewContext` moved to `/contracts`; both packages re-export it.
 - federation: `FederationPanel` takes one contract on web and native; props are unchanged.
+
+## 2.0.10
+
+- web: selects surface their empty state, popovers stack above their surroundings, and table scroll regions are focusable.
+- web: `CommandPalette` rows and the `Drawer` body join the tab order while they overflow, and `SearchResults` and `EvidencePanel` links keep accent text contrast on hover (underline marks the hover).
+- This version is prepared for local Rice AI Gateway packages.
 
 ## 2.0.8
 

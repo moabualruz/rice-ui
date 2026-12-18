@@ -40,10 +40,10 @@ function job(name) {
   return next === -1 ? rest : rest.slice(0, next + 1);
 }
 
-test('the pack job runs on the pool and has no credential, no artifact upload and no registry write', () => {
+test('the pack job runs on ubuntu-latest and has no credential, no artifact upload and no registry write', () => {
   const block = job('pack');
-  assert.match(block, /runs-on: \[self-hosted, linux, x64, generic\]/);
-  assert.doesNotMatch(block, /upload-artifact/);
+  assert.match(block, /runs-on: ubuntu-latest/);
+  assert.doesNotMatch(block, /self-hosted|upload-artifact/);
   assert.doesNotMatch(block, /NODE_AUTH_TOKEN|NPM_TOKEN|secrets\.|_authToken/);
   assert.match(block, /run: npm run gate -- --phase pack/);
   for (const script of ['scripts/pack-check.mjs', 'scripts/fixtures.mjs'])

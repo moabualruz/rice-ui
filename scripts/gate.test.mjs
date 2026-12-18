@@ -36,7 +36,6 @@ test('canonical CI order builds before dependent checks and retains all native s
     'npm exec -- playwright install chromium',
     'node scripts/fixtures.mjs',
     'node scripts/csp-fixture.mjs',
-    'node scripts/adoption.mjs',
     'node scripts/gate-tauri.mjs',
     'node scripts/fixtures.mjs --only tauri',
     'node scripts/gate-tauri.mjs --check-binary',
@@ -61,11 +60,10 @@ test('engine cache wiring retains every native install, audit and browser shard'
   assert.equal((engines.match(/engine: firefox/g) ?? []).length, 5);
   assert.equal((engines.match(/engine: webkit/g) ?? []).length, 5);
   assert.equal((engines.match(/\bnpm ci\b/g) ?? []).length, 1);
-  assert.match(engines, /\/opt\/mise\/installs\/node:\/opt\/runner-node:ro/);
+  assert.match(engines, /runs-on: ubuntu-latest/);
   assert.match(engines, /\n {6}options: --init --shm-size=1g --memory=5g --memory-swap=5g --oom-score-adj=1000\n/);
-  assert.match(engines, /RICE_UI_MISE_NODE_ROOT: \/opt\/runner-node/);
-  assert.ok(engines.indexOf('bash scripts/prepare-container-node.sh') < engines.indexOf('node scripts/npm-download-cache.mjs prepare'));
-  assert.match(engines, /max-parallel: 2/);
+  assert.ok(engines.indexOf('actions/setup-node@') < engines.indexOf('node scripts/npm-download-cache.mjs prepare'));
+  assert.match(engines, /max-parallel: 4/);
   assert.match(engines, /fail-fast: false/);
   assert.match(engines, /node scripts\/npm-download-cache\.mjs prepare/);
   assert.equal((engines.match(/node scripts\/npm-download-cache\.mjs check/g) ?? []).length, 2);
@@ -80,7 +78,22 @@ test('engine cache wiring retains every native install, audit and browser shard'
   assert.match(engines, /\n {4}if: github\.event_name != 'pull_request' && needs\.changes\.outputs\.web == 'true'\n/);
   assert.match(engines, /PW_ENGINES=\$\{\{ matrix\.engine \}\}/);
   assert.match(engines, /--shard=\$\{\{ matrix\.shard \}\}\/\$\{\{ matrix\.total \}\}/);
-  assert.doesNotMatch(engines, /--no-audit|--ignore-scripts|--offline|restore-keys:|node_modules\/|\.npmrc|_logs/);
+  assert.doesNotMatch(engines, /--no-audit|--ignore-scripts|--offline|restore-keys:|node_modules\/|\.npmrc|_logs|self-hosted|\/opt\/mise/);
+});
+
+test('public CI workflow uses ubuntu-latest, public npmjs registry, and zero self-hosted labels, secrets, or Nexus vars', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /NPM_CONFIG_REGISTRY: https:\/\/registry\.npmjs\.org\//);
+  assert.doesNotMatch(workflow, /self-hosted|secrets\.|RICE_NPM_GROUP_REGISTRY|RICE_NPM_HOSTED_REGISTRY|RICE_UI_PUBLISH_REGISTRY/);
+  assert.match(workflow, /\n {2}required:\n/);
+});
+
+test('release-nexus-check recipe enforces Nexus dry-run and private adoption outside public CI', () => {
+  const justfile = readFileSync(new URL('../justfile', import.meta.url), 'utf8');
+  assert.match(justfile, /release-nexus-check:\n[\s\S]*node scripts\/pack-check\.mjs --nexus-dry-run\n[\s\S]*node scripts\/adoption\.mjs/);
+  const windows = readFileSync(new URL('../.github/workflows/windows-eval.yml', import.meta.url), 'utf8');
+  assert.match(windows, /\non:\n {2}workflow_dispatch:/);
+  assert.doesNotMatch(windows, /\n {2}pull_request:/);
 });
 
 test('the catalog is built once per run and every catalog consumer downloads it', () => {
