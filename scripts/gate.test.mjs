@@ -101,8 +101,10 @@ test('no workflow of this public repository targets a self-hosted runner', () =>
   const files = readdirSync(directory).filter((name) => /\.ya?ml$/.test(name));
   assert.ok(files.length > 0);
   for (const name of files) {
-    const runners = readFileSync(new URL(name, directory), 'utf8').match(/^\s*runs-on:.*$/gm) ?? [];
-    for (const runner of runners) assert.match(runner, /runs-on: (?:ubuntu|windows|macos)-latest$/, name);
+    const workflow = readFileSync(new URL(name, directory), 'utf8');
+    // Any spelling of the key (quoted, flow style) must be the plain hosted form.
+    const runners = workflow.match(/^.*runs-on.*$/gm) ?? [];
+    for (const runner of runners) assert.match(runner, /^ {4}runs-on: (?:ubuntu|windows|macos)-latest$/, name);
   }
 });
 

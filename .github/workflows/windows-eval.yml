@@ -140,20 +140,16 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          # The runner session is elevated (High integrity). WebView2 ignores
-          # WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS for an elevated host (measured: the browser command line had no
-          # --remote-debugging-port although bash and a child saw the variable), so the shell is started through a
-          # scheduled task of the same interactive user at the limited run level, with the variable set in its cmd.
+          # The hosted runner session is elevated, and WebView2 ignores WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS for an
+          # elevated host. The documented machine-wide registry override is used instead, for this exe only.
           "integrity: $((whoami /groups | Select-String 'Mandatory Label').ToString().Trim())"
           $exe = (Resolve-Path 'apps\desktop\src-tauri\target\release\rice-ui-desktop.exe').Path
-          $launcher = "$PWD\evidence\launch-devtools.cmd"
-          Set-Content -Encoding ascii $launcher ("@echo off`r`nset WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`r`nstart `"`" `"$exe`"")
-          $task = 'rice-ui-devtools'
-          $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
-          Register-ScheduledTask -TaskName $task -Action (New-ScheduledTaskAction -Execute $launcher) -Principal $principal -Force | Out-Null
+          $key = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name 'rice-ui-desktop.exe' -Value '--remote-debugging-port=9222' -PropertyType String -Force | Out-Null
           $rc = 1
           try {
-            Start-ScheduledTask -TaskName $task
+            Start-Process -FilePath $exe
             $up = $false
             for ($i = 0; $i -lt 60 -and -not $up; $i++) {
               try { $r = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:9222/json/version -TimeoutSec 2; $r.Content | Set-Content -Encoding ascii evidence\cdp-version.json; $up = $true } catch { Start-Sleep -Seconds 1 }
@@ -171,7 +167,7 @@ jobs:
             }
           } finally {
             Get-Process rice-ui-desktop -ErrorAction SilentlyContinue | Stop-Process -Force
-            Unregister-ScheduledTask -TaskName $task -Confirm:$false -ErrorAction SilentlyContinue
+            Remove-ItemProperty -Path $key -Name 'rice-ui-desktop.exe' -ErrorAction SilentlyContinue
           }
           if ($rc -ne 0) { throw "the WebView2 accessibility run failed (exit $rc)" }
       - name: Evidence record
