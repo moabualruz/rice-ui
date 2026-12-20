@@ -10,8 +10,12 @@ cd "$root"
 say() { printf 'pre-push: %s\n' "$*"; }
 base="$(git merge-base HEAD origin/main)" || { say 'no merge base with origin/main; run git fetch origin' >&2; exit 1; }
 
+# Through a file, so that a failing git stops the push instead of looking like an empty change.
+list="$(mktemp)"
+trap 'rm -f "$list"' EXIT
+git diff --name-only -z --no-renames --diff-filter=ACMR "$base" HEAD >"$list"
 changed=()
-while IFS= read -r -d '' path; do changed+=("$path"); done < <(git diff --name-only -z --no-renames --diff-filter=ACMR "$base" HEAD)
+while IFS= read -r -d '' path; do changed+=("$path"); done <"$list"
 [ "${#changed[@]}" -gt 0 ] || { say 'nothing changed since origin/main'; exit 0; }
 
 budgeted() { # LABEL COMMAND...
