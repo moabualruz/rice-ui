@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -62,7 +62,10 @@ test('a long list, a name that git would quote and a file that moved away all se
       encoding: 'utf8',
     }).trim();
   git('init', '-q');
-  git('commit', '-q', '--allow-empty', '-m', 'base');
+  mkdirSync(join(root, 'scripts'));
+  copyFileSync(new URL('./changed-stories.mjs', import.meta.url), join(root, 'scripts/changed-stories.mjs'));
+  git('add', '-A');
+  git('commit', '-q', '-m', 'base');
   const base = git('rev-parse', 'HEAD');
   mkdirSync(join(root, 'apps/desktop'), { recursive: true });
   mkdirSync(join(root, 'docs'));
@@ -89,4 +92,6 @@ test('a long list, a name that git would quote and a file that moved away all se
   git('mv', 'packages/web/a"b.ts', 'docs/moved.ts');
   git('commit', '-q', '-m', 'move');
   assert.equal(select(quoted), 'web=true\ndesktop=true\npack=true\n');
+  assert.equal(select(''), 'web=true\ndesktop=true\npack=true\n');
+  assert.equal(select('0'.repeat(40)), 'web=true\ndesktop=true\npack=true\n');
 });

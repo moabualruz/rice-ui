@@ -73,6 +73,7 @@ try {
   const violations = [];
   const nonBlocking = [];
   // Themes and modes are attributes on <html> and no component reads them, so one load per story is checked in all six looks.
+  // The first look has to come from the page itself, so a preview that ignores its globals fails.
   for (const s of chosen) {
     await call('POST', `${base}/url`, { url: `${prefix}/iframe.html?id=${s.id}&viewMode=story&globals=theme:${THEMES[0]};mode:${MODES[0]}` });
     for (const theme of THEMES) {
@@ -81,8 +82,8 @@ try {
         for (let i = 0; i < 100 && !ready; i++) {
           ready = await call('POST', `${base}/execute/sync`, {
             script:
-              "const root = document.documentElement; if (root.dataset.storyRendered === arguments[0]) { root.dataset.theme = arguments[1]; root.dataset.mode = arguments[2]; } return document.body.classList.contains('sb-show-main') && document.documentElement.dataset.storyRendered === arguments[0] && document.documentElement.dataset.theme === arguments[1] && document.documentElement.dataset.mode === arguments[2] && document.readyState === 'complete' && document.fonts.status === 'loaded' && !document.getAnimations().some(a => (a.playState === 'running' || a.pending) && Number.isFinite(a.effect.getComputedTiming().endTime))",
-            args: [s.id, theme, mode],
+              "const root = document.documentElement; if (arguments[3] && root.dataset.storyRendered === arguments[0]) { root.dataset.theme = arguments[1]; root.dataset.mode = arguments[2]; } return document.body.classList.contains('sb-show-main') && document.documentElement.dataset.storyRendered === arguments[0] && document.documentElement.dataset.theme === arguments[1] && document.documentElement.dataset.mode === arguments[2] && document.readyState === 'complete' && document.fonts.status === 'loaded' && !document.getAnimations().some(a => (a.playState === 'running' || a.pending) && Number.isFinite(a.effect.getComputedTiming().endTime))",
+            args: [s.id, theme, mode, theme !== THEMES[0] || mode !== MODES[0]],
           });
           if (!ready) await new Promise((r) => setTimeout(r, 100));
         }

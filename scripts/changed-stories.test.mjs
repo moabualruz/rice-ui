@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fewestStops, selectedStories } from '../packages/web/e2e/selection.ts';
-import { changedStories, shardCount } from './changed-stories.mjs';
+import { changedStories, jobs, shardCount } from './changed-stories.mjs';
 
 const ENTRY = '/virtual:/@storybook/builder-vite/storybook-stories.js';
 const module = (name, ...importers) => ({ name, reasons: importers.map((moduleName) => ({ moduleName })) });
@@ -27,6 +28,14 @@ const stats = {
     module('./../core/dist/toast.js', './src/viewers/Diff.tsx'),
     module('./dist/index.js', './../editors/src/web/Flow.stories.tsx'),
     module('./src/theme.ts', '/virtual:/@storybook/builder-vite/vite-app.js'),
+    // Storybook names the preview only as an importer.
+    module('./../tokens/src/themes.css', './.storybook/preview.tsx'),
+    module('./src/ui/Icon.tsx', './src/ui/Button.tsx', './.storybook/preview.tsx'),
+    module('./../tokens/dist/tones.js', './src/ui/Button.tsx'),
+    module('./src/loop-a.ts', './src/loop-b.ts'),
+    module('./src/loop-b.ts', './src/loop-a.ts'),
+    { name: './src/alone.ts' },
+    module('./node_modules/flow/base.css', './src/viewers/Diff.tsx'),
   ],
 };
 const ids = (...changed) => changedStories(changed, stats, index).ids;
@@ -34,7 +43,8 @@ const ids = (...changed) => changedStories(changed, stats, index).ids;
 test('a change selects the stories that import it, through compiled packages and the web bundle', () => {
   assert.deepEqual(ids('packages/web/src/viewers/Diff.tsx'), ['diff--one', 'flow--one']);
   assert.deepEqual(ids('packages/web/src/ui/Button.tsx'), ['button--one', 'button--two', 'flow--one']);
-  assert.deepEqual(ids('packages/core/src/toast.ts'), ['diff--one']);
+  assert.deepEqual(ids('packages/core/src/toast.ts'), ['diff--one', 'flow--one']);
+  assert.deepEqual(ids('packages/tokens/src/tones.ts'), ['button--one', 'button--two', 'flow--one']);
   assert.deepEqual(ids('packages/editors/src/web/Flow.stories.tsx'), ['flow--one']);
   assert.deepEqual(ids('docs/a.md', 'packages/web/src/ui/Button.test.tsx', 'manifest/components/Button.json', '.github/workflows/other.yml'), []);
 });
@@ -47,6 +57,13 @@ test('whatever the module graph cannot place selects every story', () => {
     'packages/web/e2e/catalog.ts',
     'packages/web/src/removed.tsx',
     'packages/web/src/theme.ts',
+    'packages/tokens/src/themes.css',
+    'packages/web/src/ui/Icon.tsx',
+    'packages/web/src/loop-a.ts',
+    'packages/web/src/alone.ts',
+    'tsconfig.base.json',
+    '.node-version',
+    'scripts/test-timeouts.ts',
     'packages/core/src/types.ts',
     'scripts/changed-stories.mjs',
     '.github/workflows/ci.yml',
@@ -56,6 +73,24 @@ test('whatever the module graph cannot place selects every story', () => {
   assert.equal(changedStories(['docs/a.md'], stats, { entries: {} }).all, true);
   const missing = { modules: stats.modules.filter(({ name }) => !name.includes('Diff.stories')) };
   assert.equal(changedStories(['docs/a.md'], missing, index).all, true);
+});
+
+test('a file that names a style sheet before or after the change selects every story', () => {
+  const styled = (path) => path === 'packages/editors/src/web/Flow.stories.tsx';
+  assert.equal(changedStories(['packages/editors/src/web/Flow.stories.tsx'], stats, index, styled).all, true);
+  // A style sheet that one story imports styles the others too, unnoticed until that import goes.
+  const imports = execFileSync('git', ['grep', '-lE', "^import '[^']+\\.css'", '--', ':(glob)packages/**/src/**', 'packages/web/.storybook'], {
+    cwd: new URL('..', import.meta.url),
+    encoding: 'utf8',
+  });
+  assert.deepEqual(imports.trim().split('\n'), ['packages/web/.storybook/preview.tsx']);
+});
+
+test('the catalog jobs start for every path that is not known to stay outside', () => {
+  for (const path of ['packages/editors/src/a.ts', 'tsconfig.base.json', '.node-version', 'scripts/test-timeouts.ts', 'anything/new'])
+    assert.deepEqual(jobs(['docs/a.md', path]), { web: true, desktop: true }, path);
+  assert.deepEqual(jobs(['apps/desktop/src-tauri/tauri.conf.json']), { web: false, desktop: true });
+  assert.deepEqual(jobs(['docs/a.md', 'packages/native/src/a.ts', 'scripts/adoption.mjs']), { web: false, desktop: false });
 });
 
 test('shards follow the share of selected stories, one at least', () => {
@@ -70,10 +105,10 @@ test('the specs take the selection and refuse one that does not fit the catalog'
   assert.deepEqual([...selectedStories(known, undefined)], known);
   assert.deepEqual([...selectedStories(known, '{"all":true}')], known);
   assert.deepEqual([...selectedStories(known, '{"all":false,"ids":["b"]}')], ['b']);
-  assert.deepEqual([...selectedStories(known, '{"all":false,"ids":[]}')], []);
   assert.deepEqual(
-    [undefined, '{"all":true}', '{"all":false,"ids":[]}'].map((answer) => fewestStops(answer)),
+    [undefined, '{"all":true}', '{"all":false,"ids":["a"]}'].map((answer) => fewestStops(answer)),
     [11, 11, 0],
   );
-  for (const answer of ['', '{}', '{"all":false}', '{"all":false,"ids":["c"]}']) assert.throws(() => selectedStories(known, answer), answer);
+  for (const answer of ['', '{}', '{"all":false}', '{"all":false,"ids":[]}', '{"all":false,"ids":["a","a"]}', '{"all":false,"ids":["c"]}'])
+    assert.throws(() => selectedStories(known, answer), answer);
 });

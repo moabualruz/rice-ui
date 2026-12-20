@@ -41,16 +41,16 @@ jobs:
         run: |
           set -euo pipefail
           all=false
-          if [ -z "${BASE:-}" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then all=true; fi
+          if [ -z "${BASE:-}" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then all=true BASE=""; fi
+          # Web and desktop come from the list that also selects the stories: whatever it does not know starts them.
+          node scripts/changed-stories.mjs --base "$BASE"
           changed=""
           # With -z git quotes no name, and without rename detection a file that moved away still shows its old path.
           if [ "$all" = false ]; then changed="$(git diff --name-only -z --no-renames "$BASE" "$GITHUB_SHA" | tr '\0' '\n')"; fi
           echo "changed files: $(printf '%s' "$changed" | grep -c . || true) (all=$all)"
           pick() { if [ "$all" = true ] || grep -Eq "$2" <<< "$changed"; then echo "$1=true"; else echo "$1=false"; fi; }
           {
-            pick web '^(packages/(web|tokens|core|editors)/|scripts/(catalog|changed-stories|fix-dts)|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'
-            pick desktop '^(apps/desktop/|packages/(web|tokens|core|editors)/|scripts/(desktop|virtual-display)|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'
-            pick pack '^(packages/|fixtures/|scripts/|package(-lock)?\.json$|CHANGELOG\.md$|\.github/workflows/ci\.yml$)'
+            pick pack '^(packages/|fixtures/|scripts/|contracts/|package(-lock)?\.json$|tsconfig\.base\.json$|\.node-version$|\.npmrc$|CHANGELOG\.md$|\.github/workflows/ci\.yml$)'
           } | tee -a "$GITHUB_OUTPUT"
 
   catalog-build:
@@ -64,6 +64,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       stories: ${{ steps.stories.outputs.stories }}
+      webview: ${{ steps.stories.outputs.webview }}
       shards: ${{ steps.stories.outputs.shards }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -526,7 +527,7 @@ jobs:
       - name: axe-core in the real webview (tauri-driver, else WebKitWebDriver alone)
         shell: bash
         env:
-          CATALOG_STORIES: ${{ needs.catalog-build.outputs.stories }}
+          CATALOG_STORIES: ${{ needs.catalog-build.outputs.webview }}
         run: bash scripts/desktop-linux-axe.sh
       - name: CORS, cookie and SSE streaming probe from inside the webview (stub on loopback)
         shell: bash

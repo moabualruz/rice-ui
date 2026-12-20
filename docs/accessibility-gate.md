@@ -185,4 +185,4 @@ shards run on pushes to main only; a pull request runs the Chromium catalog shar
 
 ## Narrowing a local run
 
-Set `STORY_FILTER` (a regular expression on the story id) to run the all-stories specs over the stories being worked on, for example `STORY_FILTER='^overlays-' CATALOG_PORT=6107 npx playwright test e2e`. CI never sets it. On a pull request CI sets `CATALOG_STORIES` instead: the stories the change reaches, which `scripts/changed-stories.mjs` reads from the module graph of the catalog build. A change it cannot place there selects every story, and main checks every story after each merge.
+Set `STORY_FILTER` (a regular expression on the story id) to run the all-stories specs over the stories being worked on, for example `STORY_FILTER='^overlays-' CATALOG_PORT=6107 npx playwright test e2e`. CI never sets it. On a pull request CI sets `CATALOG_STORIES` instead: the stories the change reaches, which `scripts/changed-stories.mjs` reads from the module graph of the catalog build. A change it cannot place there, or one to a style sheet or the preview, selects every story, and main checks every story after each merge.

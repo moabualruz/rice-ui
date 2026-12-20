@@ -153,7 +153,9 @@ test('the catalog is built once per run and every catalog consumer downloads it'
   assert.match(catalog, /shard: \$\{\{ fromJSON\(needs\.catalog-build\.outputs\.shards \|\| '\[1\]'\) \}\}\n/);
   assert.match(catalog, /--shard=\$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\} /);
   assert.match(catalog, /CATALOG_STORIES: \$\{\{ needs\.catalog-build\.outputs\.stories \}\}\n/);
-  assert.match(block('changes'), /pick web '\^\(packages\/\(web\|tokens\|core\|editors\)\//);
+  assert.match(block('changes'), /node scripts\/changed-stories\.mjs --base "\$BASE"\n/);
+  assert.match(block('desktop-linux-launch'), /CATALOG_STORIES: \$\{\{ needs\.catalog-build\.outputs\.webview \}\}\n/);
+  assert.match(block('unit'), /part: \[web, rest\]\n[\s\S]*--phase unit-\$\{\{ matrix\.part \}\}\n/);
   assert.match(build, /if-no-files-found: error/);
   assert.ok(build.indexOf('npm run build-storybook') < build.indexOf('actions/upload-artifact@'));
   for (const name of ['catalog', 'catalog-negative', 'engines-smoke', 'engines', 'desktop-linux', 'desktop-linux-launch']) {
