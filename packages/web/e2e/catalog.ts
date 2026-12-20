@@ -1,6 +1,7 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { type APIRequestContext, type Browser, type BrowserContext, test as base, type Page, type Request, type Response } from '@playwright/test';
+import { selectedStories } from './selection';
 import { catalogBudgets, NETWORK_CHANGED, retryStorySetup, storySetupDelay } from './timeouts';
 
 // Shared worker browser for Chromium and WebKit; Firefox recycles per test because its parent process retains memory across suites.
@@ -93,7 +94,9 @@ export async function loadIndex(request: APIRequestContext): Promise<Entry[]> {
 export async function stories(request: APIRequestContext, { negative = false }: { negative?: boolean } = {}): Promise<Entry[]> {
   // STORY_FILTER (a regular expression on the story id) narrows a local run to the stories being worked on; CI never sets it.
   const only = process.env.STORY_FILTER ? new RegExp(process.env.STORY_FILTER) : null;
-  const all = (await loadIndex(request)).filter((e) => e.type === 'story' && (!only || only.test(e.id)));
+  const every = (await loadIndex(request)).filter((e) => e.type === 'story');
+  const selected = selectedStories(every.map((e) => e.id));
+  const all = every.filter((e) => selected.has(e.id) && (!only || only.test(e.id)));
   return all.filter((e) => Boolean(e.tags?.includes('negative')) === negative && !e.tags?.includes('bench'));
 }
 
@@ -272,5 +275,5 @@ export async function withAxeRetry<T>(label: string, fn: () => Promise<T>): Prom
 
 // The all-stories specs are cut into CHUNKS tests, each taking every CHUNKS-th story, so one test stays well inside its
 // timeout on a slow shared runner and Playwright can spread the chunks over workers and CI shards.
-export const CHUNKS = 24;
+export const CHUNKS = 48;
 export const inChunk = <T>(list: readonly T[], chunk: number): T[] => list.filter((_, i) => i % CHUNKS === chunk);

@@ -1,4 +1,3 @@
-import '@moabualruz/rice-ui-web/stylex.css';
 import { I18nProvider } from '@moabualruz/rice-ui-web';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

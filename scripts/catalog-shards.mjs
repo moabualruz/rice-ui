@@ -25,10 +25,13 @@ export function catalogShards(output, total, engine) {
   }
   const shards = Array.from({ length: total }, () => []);
   for (const tests of files.values()) {
-    const first = shards.reduce((best, shard, index) => (shard.length < shards[best].length ? index : best), 0);
+    const lightest = shards.reduce((best, shard, index) => (shard.length < shards[best].length ? index : best), 0);
     // Round-robin inside every spec, not across the contiguous all-tests list: the expensive story scans are clustered by file.
+    // Each round starts one shard later: a spec repeats its story groups per width, and a heavy group must not meet itself.
+    // The last, incomplete round starts at the lightest shard.
+    const rounds = Math.floor(tests.length / total);
     tests.forEach((line, index) => {
-      shards[(first + index) % total].push(line);
+      shards[(lightest + (total - 1) * rounds + index + Math.floor(index / total)) % total].push(line);
     });
   }
   return { shards, files: [...files.keys()], count };

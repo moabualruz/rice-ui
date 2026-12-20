@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { CHUNKS, DENSITIES, inChunk, MODES, openStory, stories, THEMES, test, withStoryPage } from './catalog';
+import { fewestStops } from './selection';
 import { catalogBudgets } from './timeouts';
 
 // WCAG 2.2 success criterion 2.5.8 (Target Size, Minimum, AA): a pointer target is at least 24 by 24 CSS px,
@@ -67,7 +68,7 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
           }
         }
       });
-    expect(stops).toBeGreaterThan(10);
+    expect(stops).toBeGreaterThanOrEqual(fewestStops());
     expect(failures).toEqual([]);
   });
 }

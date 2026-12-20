@@ -24,7 +24,7 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
       if (only && !only.test(s.id)) continue;
       await withStoryPage(context, async (page) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        await openStory(page, s.id);
+        await openStory(page, s.id, THEMES.at(-1), MODES.at(-1));
         const target = page.locator('#storybook-root').locator('button:not([disabled]), a[href], [role="switch"], [role="checkbox"], [role="radio"]').first();
         if ((await target.count()) === 0) return;
         await hover(page, target);

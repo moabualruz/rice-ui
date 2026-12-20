@@ -1,6 +1,8 @@
 import type { Preview } from '@storybook/react-vite';
 import { type ReactNode, useLayoutEffect } from 'react';
 import '@moabualruz/rice-ui-tokens/themes.css';
+// The editor stories use the built web package. The catalog has one style sheet, so its styles load here, for every story.
+import '@moabualruz/rice-ui-web/stylex.css';
 import { ThemeRoot } from '../src/theme/ThemeRoot';
 import { IconSprite } from '../src/ui/Icon';
 // The example brand is the AirFVR overlay test fixture (packages/tokens/fixtures/brands), generated with

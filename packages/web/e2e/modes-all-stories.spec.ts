@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { CHUNKS, inChunk, openStory, stories, test, withStoryPage } from './catalog';
+import { fewestStops } from './selection';
 import { catalogBudgets } from './timeouts';
 
 // The ticket 08 emulations over every story: reduced motion (nothing animates or transitions) and forced colors
@@ -72,7 +73,7 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
         }
       });
     }
-    expect(stops).toBeGreaterThan(10);
+    expect(stops).toBeGreaterThanOrEqual(fewestStops());
     expect(failures).toEqual([]);
   });
 }

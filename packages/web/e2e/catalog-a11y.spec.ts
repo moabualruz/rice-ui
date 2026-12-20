@@ -15,7 +15,7 @@ test('the catalog is enumerated from index.json: components, docs and a tagged n
     expect(titles.has(title), title).toBe(true);
   const negatives = all.filter((e) => e.tags?.includes('negative'));
   expect(negatives.map((e) => e.id)).toEqual(['docs-negative-control--unnamed-button']);
-  expect((await stories(request)).length).toBeGreaterThanOrEqual(80);
+  expect(all.filter((e) => e.type === 'story' && !e.tags?.includes('negative') && !e.tags?.includes('bench')).length).toBeGreaterThanOrEqual(80);
 });
 
 // Themes and modes are attributes on <html> and no component reads them, so one load per story and width is checked in all
@@ -30,7 +30,8 @@ for (const width of WIDTHS) {
         await withStoryPage(context, async (page) => {
           await page.emulateMedia({ reducedMotion: 'reduce' });
           await page.setViewportSize({ width, height: 800 });
-          await openStory(page, s.id, THEMES[0], MODES[0]);
+          // Not the defaults of the preview: a story that ignores the requested look never gets ready.
+          await openStory(page, s.id, THEMES.at(-1), MODES.at(-1));
           for (const theme of THEMES) {
             for (const mode of MODES) {
               await test.step(`${s.id} ${theme} ${mode} ${width}px`, async () => {

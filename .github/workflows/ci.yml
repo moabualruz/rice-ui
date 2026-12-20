@@ -41,28 +41,35 @@ jobs:
         run: |
           set -euo pipefail
           all=false
-          if [ -z "${BASE:-}" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then all=true; fi
+          if [ -z "${BASE:-}" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then all=true BASE=""; fi
+          # Web and desktop come from the list that also selects the stories: whatever it does not know starts them.
+          node scripts/changed-stories.mjs --base "$BASE"
           changed=""
           # With -z git quotes no name, and without rename detection a file that moved away still shows its old path.
           if [ "$all" = false ]; then changed="$(git diff --name-only -z --no-renames "$BASE" "$GITHUB_SHA" | tr '\0' '\n')"; fi
           echo "changed files: $(printf '%s' "$changed" | grep -c . || true) (all=$all)"
           pick() { if [ "$all" = true ] || grep -Eq "$2" <<< "$changed"; then echo "$1=true"; else echo "$1=false"; fi; }
           {
-            pick web '^(packages/(web|tokens|core)/|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'
-            pick desktop '^(apps/desktop/|packages/(web|tokens)/|scripts/(desktop|virtual-display)|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'
-            pick pack '^(packages/|fixtures/|scripts/|package(-lock)?\.json$|CHANGELOG\.md$|\.github/workflows/ci\.yml$)'
+            pick pack '^(packages/|fixtures/|scripts/|contracts/|package(-lock)?\.json$|tsconfig\.base\.json$|\.node-version$|\.npmrc$|CHANGELOG\.md$|\.github/workflows/ci\.yml$)'
           } | tee -a "$GITHUB_OUTPUT"
 
   catalog-build:
     # Build the Storybook catalog once per run (its prebuild step builds tokens and core first) and hand the static output
     # to every job that serves or embeds it: the catalog shards, the negative control, the engine shards and both desktop
     # jobs. Those jobs keep their own canonical install, because Playwright, axe and the Tauri CLI live in node_modules.
+    # The build's module graph then tells which stories a pull request reaches; main checks every story after the merge.
     needs: changes
     if: needs.changes.outputs.web == 'true' || needs.changes.outputs.desktop == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      stories: ${{ steps.stories.outputs.stories }}
+      webview: ${{ steps.stories.outputs.webview }}
+      shards: ${{ steps.stories.outputs.shards }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version-file: .node-version
@@ -72,7 +79,15 @@ jobs:
         run: npm ci
       - name: Build the catalog
         shell: bash
-        run: npm run build-storybook -w @moabualruz/rice-ui-web
+        run: |
+          mkdir -p "$RUNNER_TEMP/catalog-stats"
+          npm run build-storybook -w @moabualruz/rice-ui-web -- --stats-json "$RUNNER_TEMP/catalog-stats"
+      - name: Select the stories that the change reaches
+        id: stories
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/changed-stories.mjs --base "$BASE" --stats "$RUNNER_TEMP/catalog-stats/preview-stats.json" --index packages/web/storybook-static/index.json
       - name: Upload the catalog build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -111,6 +126,10 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [web, rest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -122,12 +141,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
       - name: Build and the unit tests with their coverage gate
         shell: bash
-        run: npm run gate -- --phase unit
+        run: npm run gate -- --phase unit-${{ matrix.part }}
 
   catalog:
-    # The Storybook 10 catalog from catalog-build, then the full gate in Chromium over every story the catalog index lists: axe-core in
+    # The Storybook 10 catalog from catalog-build, then the full gate in Chromium over every selected story: axe-core in
     # 3 themes x 2 modes at 320, 768 and 1280 px, keyboard specs, reflow and 200 percent zoom, target size, forced colors
-    # and reduced motion. Eight shards deal tests round-robin within each spec, so every shard shares the costly all-story
+    # and reduced motion. The shards (16 for every story, fewer for a selection) deal tests round-robin within each spec, so every shard shares the costly all-story
     # scans instead of the first receiving the contiguous axe block. The plan, elapsed time and axe-race retries reach the job summary.
     needs: [changes, catalog-build]
     if: needs.changes.outputs.web == 'true'
@@ -136,15 +155,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { shard: 1, total: 8 }
-          - { shard: 2, total: 8 }
-          - { shard: 3, total: 8 }
-          - { shard: 4, total: 8 }
-          - { shard: 5, total: 8 }
-          - { shard: 6, total: 8 }
-          - { shard: 7, total: 8 }
-          - { shard: 8, total: 8 }
+        shard: ${{ fromJSON(needs.catalog-build.outputs.shards || '[1]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Start the shard clock
@@ -162,9 +173,10 @@ jobs:
         with:
           name: storybook-static
           path: packages/web/storybook-static
-      - name: Install Chromium (user space) and run the catalog gate (shard ${{ matrix.shard }} of ${{ matrix.total }})
+      - name: Install Chromium (user space) and run the catalog gate (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
         shell: bash
         env:
+          CATALOG_STORIES: ${{ needs.catalog-build.outputs.stories }}
           AXE_RETRY_LOG: ${{ github.workspace }}/packages/web/test-results/axe-retries.jsonl
         run: |
           set -euo pipefail
@@ -176,7 +188,7 @@ jobs:
           done
           echo "catalog port $port"
           list="$RUNNER_TEMP/catalog-shard-${{ matrix.shard }}.txt"
-          node ../../scripts/catalog-shards.mjs --engine=chromium --shard=${{ matrix.shard }}/${{ matrix.total }} --out "$list" | tee "$RUNNER_TEMP/catalog-plan-${{ matrix.shard }}.json"
+          node ../../scripts/catalog-shards.mjs --engine=chromium --shard=${{ matrix.shard }}/${{ strategy.job-total }} --out "$list" | tee "$RUNNER_TEMP/catalog-plan-${{ matrix.shard }}.json"
           CATALOG_PORT=$port CI=1 PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/catalog-result-${{ matrix.shard }}.json" npx playwright test --test-list "$list" --reporter=list,json
       - name: Job summary (elapsed time, axe-race retries)
         if: always()
@@ -187,7 +199,7 @@ jobs:
           log=packages/web/test-results/axe-retries.jsonl
           if [ -f "$log" ]; then retries=$(wc -l < "$log" | tr -d ' '); fi
           {
-            echo "### Catalog gate, shard ${{ matrix.shard }} of ${{ matrix.total }}"
+            echo "### Catalog gate, shard ${{ matrix.shard }} of ${{ strategy.job-total }}"
             echo "- elapsed: ${elapsed} s (budget 2700 s per job)"
             plan="$RUNNER_TEMP/catalog-plan-${{ matrix.shard }}.json"
             if [ -f "$plan" ]; then cat "$plan"; fi
@@ -282,7 +294,7 @@ jobs:
   engines:
     # Match the image to @playwright/test; Noble supplies WebKit's system libraries independently of the runner OS.
     # Firefox and WebKit run the same full catalog and family interaction specs as Chromium, split into eight native shards each with a bounded setup and execution allowance.
-    # They run on pushes to main only: a PR runs the eight Chromium catalog shards and `engines-smoke`, and a main
+    # They run on pushes to main only: a PR runs the Chromium catalog shards and `engines-smoke`, and a main
     # push that changed the web paths runs all sixteen engine shards over the catalog-build output.
     needs: [changes, catalog-build]
     if: github.event_name != 'pull_request' && needs.changes.outputs.web == 'true'
@@ -295,6 +307,8 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
+      # The account runs about 20 hosted jobs at once; the rest stays free for pull requests.
+      max-parallel: 6
       matrix:
         include:
           - { engine: firefox, shard: 1, total: 8 }
@@ -512,6 +526,8 @@ jobs:
           fi
       - name: axe-core in the real webview (tauri-driver, else WebKitWebDriver alone)
         shell: bash
+        env:
+          CATALOG_STORIES: ${{ needs.catalog-build.outputs.webview }}
         run: bash scripts/desktop-linux-axe.sh
       - name: CORS, cookie and SSE streaming probe from inside the webview (stub on loopback)
         shell: bash

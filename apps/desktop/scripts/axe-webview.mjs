@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { selectedStories } from '../../../packages/web/e2e/selection.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
@@ -24,8 +25,8 @@ const index = JSON.parse(readFileSync(join(root, 'packages/web/storybook-static/
 const stories = Object.values(index.entries).filter(
   (e) => e.type === 'story' && !e.tags?.includes('negative') && (e.title.startsWith('Aria/') || e.title.startsWith('Docs/Platform')),
 );
-const THEMES = ['observatory', 'atelier', 'terminal'];
-const MODES = ['dark', 'light'];
+const THEMES = ['terminal', 'atelier', 'observatory'];
+const MODES = ['light', 'dark'];
 const DISABLED = ['landmark-one-main', 'page-has-heading-one', 'region'];
 
 async function call(method, path, body) {
@@ -49,6 +50,10 @@ const capabilities =
 console.log(`axe-core ${axeVersion}; driver ${kind} at ${driver}; ${stories.length} stories x ${THEMES.length} themes x ${MODES.length} modes`);
 if (axeVersion !== '4.14.0') throw new Error(`expected axe-core 4.14.0, found ${axeVersion}`);
 if (stories.length < 12) throw new Error(`expected at least 12 stories, found ${stories.length}`);
+// One story stays in every run, so the webview itself is always checked.
+const selected = selectedStories(Object.keys(index.entries));
+const chosen = stories.filter((s, i) => i === 0 || selected.has(s.id));
+console.log(`${chosen.length} of them selected`);
 
 const session = (await call('POST', '/session', { capabilities })).sessionId;
 const base = `/session/${session}`;
@@ -67,16 +72,18 @@ try {
   const axeVersions = new Set();
   const violations = [];
   const nonBlocking = [];
-  for (const theme of THEMES) {
-    for (const mode of MODES) {
-      for (const s of stories) {
-        await call('POST', `${base}/url`, { url: `${prefix}/iframe.html?id=${s.id}&viewMode=story&globals=theme:${theme};mode:${mode}` });
+  // Themes and modes are attributes on <html> and no component reads them, so one load per story is checked in all six looks.
+  // The first look has to come from the page itself and is not the preview's default, so a preview that ignores its globals fails.
+  for (const s of chosen) {
+    await call('POST', `${base}/url`, { url: `${prefix}/iframe.html?id=${s.id}&viewMode=story&globals=theme:${THEMES[0]};mode:${MODES[0]}` });
+    for (const theme of THEMES) {
+      for (const mode of MODES) {
         let ready = false;
         for (let i = 0; i < 100 && !ready; i++) {
           ready = await call('POST', `${base}/execute/sync`, {
             script:
-              "return document.body.classList.contains('sb-show-main') && document.documentElement.dataset.storyRendered === arguments[0] && document.documentElement.dataset.theme === arguments[1] && document.documentElement.dataset.mode === arguments[2] && document.readyState === 'complete' && document.fonts.status === 'loaded' && !document.getAnimations().some(a => (a.playState === 'running' || a.pending) && Number.isFinite(a.effect.getComputedTiming().endTime))",
-            args: [s.id, theme, mode],
+              "const root = document.documentElement; if (arguments[3] && root.dataset.storyRendered === arguments[0]) { root.dataset.theme = arguments[1]; root.dataset.mode = arguments[2]; } return document.body.classList.contains('sb-show-main') && document.documentElement.dataset.storyRendered === arguments[0] && document.documentElement.dataset.theme === arguments[1] && document.documentElement.dataset.mode === arguments[2] && document.readyState === 'complete' && document.fonts.status === 'loaded' && !document.getAnimations().some(a => (a.playState === 'running' || a.pending) && Number.isFinite(a.effect.getComputedTiming().endTime))",
+            args: [s.id, theme, mode, theme !== THEMES[0] || mode !== MODES[0]],
           });
           if (!ready) await new Promise((r) => setTimeout(r, 100));
         }
@@ -116,7 +123,7 @@ try {
   for (const v of violations) console.log(`  ${v}`);
   console.log(`minor or moderate violations: ${nonBlocking.length}`);
   for (const v of nonBlocking) console.log(`  ${v}`);
-  if (violations.length > 0 || checked !== stories.length * THEMES.length * MODES.length) exitCode = 1;
+  if (violations.length > 0 || checked !== chosen.length * THEMES.length * MODES.length) exitCode = 1;
 } catch (e) {
   console.error(`axe-webview failed: ${e instanceof Error ? e.message : String(e)}`);
   exitCode = 1;

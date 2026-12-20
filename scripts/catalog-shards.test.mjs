@@ -58,3 +58,12 @@ test('planner enables the requested Playwright engine even when the caller did n
   }
   assert.equal(plannerEnvironment('webkit', { PW_ENGINES: 'chromium' }).PW_ENGINES, 'webkit');
 });
+
+test('a story group that a spec repeats per width lands in a different shard each time', () => {
+  const lines = ['320px', '768px', '1280px'].flatMap((width, at) => Array.from({ length: 48 }, (_, chunk) => `[chromium] › a.spec.ts:${at + 1}:1 › ${width} chunk ${chunk}`));
+  const { shards } = catalogShards(`${lines.join('\n')}\nTotal: ${lines.length} tests in 1 file`, 16, 'chromium');
+  for (const shard of shards) {
+    assert.equal(shard.length, 9);
+    assert.equal(new Set(shard.map((line) => line.match(/chunk \d+/)[0])).size, 9);
+  }
+});
