@@ -1,0 +1,19 @@
+# Reviewed false positives: file checksums, test scope keys and the password of throwaway realms in a local Keycloak.
+18ccd3d8932a93e3db40eb6c2d94c12b6fa68d7c:packages/editors/test/decision-editor.test.mjs:generic-api-key:18
+6867e4a1826a596e2b1eb4e11ff945e85a77e5bc:docs/prototype-evidence/platform-matrix/adoption-ios-evidence.json:generic-api-key:24
+6867e4a1826a596e2b1eb4e11ff945e85a77e5bc:fixtures/adoption/mobile/template/rice-ui-template.lock:generic-api-key:10
+6867e4a1826a596e2b1eb4e11ff945e85a77e5bc:fixtures/adoption/mobile/template/rice-ui-template.lock:generic-api-key:14
+83689a9a2e4d4180eda720e760e840290832db08:packages/editors/test/decision-editor.test.mjs:generic-api-key:18
+9abe370a2245582b28bae317df455ef652dde389:packages/editors/test/decisionFixture.ts:generic-api-key:15
+9df90ff225a6e299a72e3031935ae43d0a7a75a0:packages/editors/test/decisionFixture.ts:generic-api-key:15
+b2a1095011ad6986f391f3bf8e08a54981c16093:apps/keycloak-theme/e2e/realms.ts:generic-api-key:13
+e41b4171437813154ad38fd4644077cf31f2a5d9:docs/prototype-evidence/platform-matrix/manual-family-review.json:generic-api-key:136
+e41b4171437813154ad38fd4644077cf31f2a5d9:docs/prototype-evidence/platform-matrix/manual-family-review.json:generic-api-key:137
+e41b4171437813154ad38fd4644077cf31f2a5d9:docs/prototype-evidence/platform-matrix/manual-family-review.json:generic-api-key:46
+e41b4171437813154ad38fd4644077cf31f2a5d9:docs/prototype-evidence/platform-matrix/manual-family-review.json:generic-api-key:47
+e41b4171437813154ad38fd4644077cf31f2a5d9:docs/prototype-evidence/platform-matrix/manual-family-review.json:generic-api-key:6
+e41b4171437813154ad38fd4644077cf31f2a5d9:docs/prototype-evidence/platform-matrix/manual-family-review.json:generic-api-key:85
+e41b4171437813154ad38fd4644077cf31f2a5d9:docs/prototype-evidence/platform-matrix/manual-family-review.json:generic-api-key:86
+e41b4171437813154ad38fd4644077cf31f2a5d9:docs/prototype-evidence/platform-matrix/manual-family-review.json:sentry-access-token:10
+e41b4171437813154ad38fd4644077cf31f2a5d9:docs/prototype-evidence/platform-matrix/manual-family-review.json:sentry-access-token:76
+fa1022bde4e4900f2dbe8186ab3266d8a4e6bc34:apps/keycloak-theme/e2e/realms.ts:generic-api-key:13

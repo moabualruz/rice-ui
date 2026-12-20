@@ -133,7 +133,7 @@ Bump procedure: change `TOOLCHAIN` in `scripts/check-toolchain.mjs` together wit
 
 ## Delivery checks
 
-`npm run gate` is the merge gate; the pre-push hook runs it and CI runs the same on a self-hosted runner (Node 24).
+`npm run gate` is the merge gate. CI runs its phases on GitHub-hosted runners, and the required check `required` is what a merge waits for.
 Its `ci` phase is these steps, useful one at a time while working:
 
 ```
@@ -150,9 +150,8 @@ bash scripts/check-no-dashes.sh
 ```
 
 `npm run check:ready` (`scripts/readiness.mjs`) proves the checkout can run the gate: mise Node matching `.node-version` and the pinned npm, `git`, `bash`, `cargo` and
-`rustc` on PATH, active committed hooks, generated inputs present. The committed `.githooks/pre-push` runs it and then the full
-`npm run gate` (the `ci` and `pack` phases, including `npm ci`, the isolated consumer fixtures and the Tauri build), so a push takes
-several minutes; run the push as a job you watch, and do not run other npm commands in the checkout while it runs, because
-the gate reinstalls `node_modules`.
+`rustc` on PATH, active committed hooks, generated inputs present. The committed `.githooks/pre-push` runs it and then
+`scripts/pre-push-fast.sh` (shared tool: secrets, dashes, shell syntax) and `scripts/pre-push-web.sh` (biome, pins, boundaries,
+types and related tests) for what the branch changes.
 
 Biome runs the accessibility lint group; do not disable a rule without a comment that says why.

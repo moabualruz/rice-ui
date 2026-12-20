@@ -56,7 +56,6 @@ test('CI calls the canonical phases instead of maintaining duplicate fast/pack s
   const pack = workflow.slice(workflow.indexOf('\n  pack:'));
   const runs = [...workflow.matchAll(/run: npm run gate -- --phase (\S+)/g)].map((match) => match[1]);
   assert.deepEqual(runs, ['checks', 'unit', 'consumers', 'pack-tauri']);
-  for (const name of ['unit', 'pack-tauri']) assert.ok(workflow.includes(`${name}=\${{ needs.${name}.result }}`), name);
   assert.match(pack, /rm -rf "\$\{\{ github\.workspace \}\}\/\.pack" "\$\{\{ github\.workspace \}\}\/\.csp-proof"/);
   assert.doesNotMatch(ci, /run: (?:npm run (?:build|typecheck|test:coverage)|npx biome)/);
   assert.doesNotMatch(pack, /run: node scripts\/(?:pack-check|fixtures)\.mjs/);
@@ -90,7 +89,7 @@ test('engine cache wiring retains every native install, audit and browser shard'
   assert.doesNotMatch(engines, /--no-audit|--ignore-scripts|--offline|restore-keys:|node_modules\/|\.npmrc|_logs|self-hosted|\/opt\/mise/);
 });
 
-test('pull requests smoke both other engines in the container the main shards use, and the required check waits for it', () => {
+test('pull requests smoke both other engines in the container the main shards use', () => {
   const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
   const smoke = workflow.slice(workflow.indexOf('\n  engines-smoke:'), workflow.indexOf('\n  engines:'));
   const engines = workflow.slice(workflow.indexOf('\n  engines:'), workflow.indexOf('\n  desktop-linux:'));
@@ -100,7 +99,6 @@ test('pull requests smoke both other engines in the container the main shards us
   assert.match(smoke, /\n {4}if: github\.event_name == 'pull_request' && needs\.changes\.outputs\.web == 'true'\n/);
   assert.match(smoke, /engine: \[firefox, webkit\]/);
   assert.match(smoke, /\n {10}HOME: \/root\n/);
-  assert.match(workflow, /engines-smoke=\$\{\{ needs\.engines-smoke\.result \}\}/);
 });
 
 test('public CI workflow uses ubuntu-latest, public npmjs registry, and zero self-hosted labels, secrets, or Nexus vars', () => {

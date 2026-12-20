@@ -98,6 +98,14 @@ jobs:
       - name: Canonical install, contracts, build, typecheck and lint
         shell: bash
         run: npm run gate -- --phase checks
+      - name: Shell syntax, vendored helpers unchanged, secrets in the whole history
+        shell: bash
+        run: |
+          set -euo pipefail
+          scripts/pre-push-fast.sh --tree
+          sha256sum -c .agent-dry/SHA256SUMS
+          GOBIN="$RUNNER_TEMP/gitleaks" go install github.com/zricethezav/gitleaks/v8@v8.30.0
+          PATH="$RUNNER_TEMP/gitleaks:$PATH" scripts/pre-push-fast.sh --history
 
   unit:
     runs-on: ubuntu-latest
