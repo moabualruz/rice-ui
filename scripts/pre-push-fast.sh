@@ -51,6 +51,20 @@ for path in "${changed[@]}"; do
 done
 if [ "${#script_tests[@]}" -gt 0 ]; then budgeted 'script tests' node --test "${script_tests[@]}"; fi
 
+# Types and tests read the built output of the packages below them.
+builds=''
+for path in "${changed[@]}"; do
+  case "$path" in
+    packages/editors/*.ts | packages/editors/*.tsx | apps/*.ts | apps/*.tsx) builds='tokens core web native'; break ;;
+    packages/*.ts | packages/*.tsx) builds='tokens core' ;;
+  esac
+done
+for package in $builds; do
+  log="$(mktemp)"
+  npm run --silent build -w "packages/$package" >"$log" 2>&1 || { cat "$log" >&2; say "build of $package failed" >&2; exit 1; }
+  rm -f "$log"
+done
+
 for workspace in packages/* apps/*; do
   [ -f "$workspace/package.json" ] || continue
   sources=()
