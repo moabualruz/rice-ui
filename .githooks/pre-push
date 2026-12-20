@@ -14,14 +14,8 @@ if ! command -v node >/dev/null 2>&1; then
   printf '%s\n' 'pre-push: Node unavailable; select the .node-version pin with mise' >&2
   exit 1
 fi
-node scripts/readiness.mjs
-if git config --local --get rice.canonicalGateRoot >/dev/null 2>&1; then
-  exec "$ROOT/scripts/git-canonical-gate"
-else
-  status=$?
-  if [ "$status" -ne 1 ]; then
-    printf '%s\n' 'pre-push: canonical gate configuration lookup failed' >&2
-    exit "$status"
-  fi
-fi
-npm run gate
+# Git names the pushed commits on standard input, which belongs to the shared checks.
+node scripts/readiness.mjs </dev/null
+# The merge gate is the required GitHub check `required`; `npm run gate` runs the same steps here on request.
+"$ROOT/scripts/pre-push-fast.sh" --hook
+exec "$ROOT/scripts/pre-push-web.sh"

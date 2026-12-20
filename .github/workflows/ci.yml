@@ -22,7 +22,7 @@ concurrency:
 jobs:
   changes:
     # Heavy jobs (browser shards, Tauri/Rust builds, pack and fixtures) run only when their paths changed; the fast ci job
-    # runs on every push. A push with an unknown base (new ref, unreachable commit) runs everything.
+    # runs on every push. Main runs everything after each merge.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -37,15 +37,16 @@ jobs:
         id: paths
         shell: bash
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
           all=false
-          if [ -z "${BASE:-}" ] || [ "$BASE" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then all=true; fi
+          if [ -z "${BASE:-}" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then all=true; fi
           changed=""
-          if [ "$all" = false ]; then changed="$(git diff --name-only "$BASE" "$GITHUB_SHA")"; fi
+          # With -z git quotes no name, and without rename detection a file that moved away still shows its old path.
+          if [ "$all" = false ]; then changed="$(git diff --name-only -z --no-renames "$BASE" "$GITHUB_SHA" | tr '\0' '\n')"; fi
           echo "changed files: $(printf '%s' "$changed" | grep -c . || true) (all=$all)"
-          pick() { if [ "$all" = true ] || printf '%s\n' "$changed" | grep -Eq "$2"; then echo "$1=true"; else echo "$1=false"; fi; }
+          pick() { if [ "$all" = true ] || grep -Eq "$2" <<< "$changed"; then echo "$1=true"; else echo "$1=false"; fi; }
           {
             pick web '^(packages/(web|tokens|core)/|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'
             pick desktop '^(apps/desktop/|packages/(web|tokens)/|scripts/(desktop|virtual-display)|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'
@@ -95,14 +96,38 @@ jobs:
       - name: Install ripgrep for api-standard OpenAPI inventory
         shell: bash
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
-      - name: Canonical install, contracts, build, typecheck, lint and coverage gate
+      - name: Canonical install, contracts, build, typecheck and lint
         shell: bash
-        run: npm run gate -- --phase ci
+        run: npm run gate -- --phase checks
+      - name: Shell syntax, vendored helpers unchanged, secrets in the whole history
+        shell: bash
+        run: |
+          set -euo pipefail
+          scripts/pre-push-fast.sh --tree
+          sha256sum -c .agent-dry/SHA256SUMS
+          GOBIN="$RUNNER_TEMP/gitleaks" go install github.com/zricethezav/gitleaks/v8@v8.30.0
+          PATH="$RUNNER_TEMP/gitleaks:$PATH" scripts/pre-push-fast.sh --history
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install ripgrep for api-standard OpenAPI inventory
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
+      - name: Build and the unit tests with their coverage gate
+        shell: bash
+        run: npm run gate -- --phase unit
 
   catalog:
     # The Storybook 10 catalog from catalog-build, then the full gate in Chromium over every story the catalog index lists: axe-core in
     # 3 themes x 2 modes at 320, 768 and 1280 px, keyboard specs, reflow and 200 percent zoom, target size, forced colors
-    # and reduced motion. Four shards deal tests round-robin within each spec, so every shard shares the costly all-story
+    # and reduced motion. Eight shards deal tests round-robin within each spec, so every shard shares the costly all-story
     # scans instead of the first receiving the contiguous axe block. The plan, elapsed time and axe-race retries reach the job summary.
     needs: [changes, catalog-build]
     if: needs.changes.outputs.web == 'true'
@@ -110,13 +135,16 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 4
       matrix:
         include:
-          - { shard: 1, total: 4 }
-          - { shard: 2, total: 4 }
-          - { shard: 3, total: 4 }
-          - { shard: 4, total: 4 }
+          - { shard: 1, total: 8 }
+          - { shard: 2, total: 8 }
+          - { shard: 3, total: 8 }
+          - { shard: 4, total: 8 }
+          - { shard: 5, total: 8 }
+          - { shard: 6, total: 8 }
+          - { shard: 7, total: 8 }
+          - { shard: 8, total: 8 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Start the shard clock
@@ -220,7 +248,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
-      options: --init --shm-size=1g --memory=5g --memory-swap=5g --oom-score-adj=1000
+      options: --init --shm-size=1g --memory=14g --memory-swap=14g --oom-score-adj=1000
     env:
       RICE_UI_CATALOG_TEST_TIMEOUT_MS: 450000
     timeout-minutes: 45
@@ -253,33 +281,38 @@ jobs:
 
   engines:
     # Match the image to @playwright/test; Noble supplies WebKit's system libraries independently of the runner OS.
-    # Firefox and WebKit run the same full catalog and family interaction specs as Chromium, split into five native shards with a bounded setup and execution allowance.
-    # They run on pushes to main only: a PR runs the four Chromium catalog shards and `engines-smoke`, and a main
-    # push that changed the web paths runs all ten engine shards over the catalog-build output.
+    # Firefox and WebKit run the same full catalog and family interaction specs as Chromium, split into eight native shards each with a bounded setup and execution allowance.
+    # They run on pushes to main only: a PR runs the eight Chromium catalog shards and `engines-smoke`, and a main
+    # push that changed the web paths runs all sixteen engine shards over the catalog-build output.
     needs: [changes, catalog-build]
     if: github.event_name != 'pull_request' && needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
-      options: --init --shm-size=1g --memory=5g --memory-swap=5g --oom-score-adj=1000
+      options: --init --shm-size=1g --memory=14g --memory-swap=14g --oom-score-adj=1000
     env:
       RICE_UI_CATALOG_TEST_TIMEOUT_MS: 450000
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 4
       matrix:
         include:
-          - { engine: firefox, shard: 1, total: 5 }
-          - { engine: firefox, shard: 2, total: 5 }
-          - { engine: firefox, shard: 3, total: 5 }
-          - { engine: firefox, shard: 4, total: 5 }
-          - { engine: firefox, shard: 5, total: 5 }
-          - { engine: webkit, shard: 1, total: 5 }
-          - { engine: webkit, shard: 2, total: 5 }
-          - { engine: webkit, shard: 3, total: 5 }
-          - { engine: webkit, shard: 4, total: 5 }
-          - { engine: webkit, shard: 5, total: 5 }
+          - { engine: firefox, shard: 1, total: 8 }
+          - { engine: firefox, shard: 2, total: 8 }
+          - { engine: firefox, shard: 3, total: 8 }
+          - { engine: firefox, shard: 4, total: 8 }
+          - { engine: firefox, shard: 5, total: 8 }
+          - { engine: firefox, shard: 6, total: 8 }
+          - { engine: firefox, shard: 7, total: 8 }
+          - { engine: firefox, shard: 8, total: 8 }
+          - { engine: webkit, shard: 1, total: 8 }
+          - { engine: webkit, shard: 2, total: 8 }
+          - { engine: webkit, shard: 3, total: 8 }
+          - { engine: webkit, shard: 4, total: 8 }
+          - { engine: webkit, shard: 5, total: 8 }
+          - { engine: webkit, shard: 6, total: 8 }
+          - { engine: webkit, shard: 7, total: 8 }
+          - { engine: webkit, shard: 8, total: 8 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -366,6 +399,17 @@ jobs:
         with:
           name: storybook-static
           path: packages/web/storybook-static
+      - name: Rust toolchain version for the cache key
+        id: rust
+        shell: bash
+        run: echo "version=$(rustc --version | tr -c 'a-zA-Z0-9.\n' '-')" >> "$GITHUB_OUTPUT"
+      - name: Reuse compiled Rust dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry
+            apps/desktop/src-tauri/target
+          key: tauri-desktop-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
       - name: Build the shell around the catalog (binary only)
         shell: bash
         run: |
@@ -376,10 +420,6 @@ jobs:
           npm run bundle -w @moabualruz/rice-ui-desktop
           ls -la apps/desktop/src-tauri/target/release/rice-ui-desktop
           file apps/desktop/src-tauri/target/release/rice-ui-desktop
-      - name: Clean up desktop build artifacts
-        if: always()
-        shell: bash
-        run: rm -rf apps/desktop/src-tauri/target
 
   desktop-linux-launch:
     # Launch the Tauri shell under a virtual display (Xvfb), assert the window title, hold 30 s, screenshot with a
@@ -433,6 +473,17 @@ jobs:
         with:
           name: storybook-static
           path: packages/web/storybook-static
+      - name: Rust toolchain version for the cache key
+        id: rust
+        shell: bash
+        run: echo "version=$(rustc --version | tr -c 'a-zA-Z0-9.\n' '-')" >> "$GITHUB_OUTPUT"
+      - name: Reuse compiled Rust dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry
+            apps/desktop/src-tauri/target
+          key: tauri-desktop-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
       - name: Add the probe pages to the catalog and build the shell
         shell: bash
         run: |
@@ -444,13 +495,21 @@ jobs:
       - name: Launch under a virtual display, assert title, hold 30 s, screenshot
         shell: bash
         run: bash scripts/desktop-linux-launch.sh
-      - name: Compile tauri-driver into the job temp directory (best effort)
+      - name: Reuse the compiled tauri-driver
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/tauri-driver
+          key: tauri-driver-2.1.0-${{ runner.os }}-${{ steps.rust.outputs.version }}
+      - name: Compile tauri-driver when the cache has none (best effort)
         shell: bash
         run: |
           export PATH="$HOME/.cargo/bin:$PATH"
-          CARGO_TARGET_DIR="$RUNNER_TEMP/tauri-driver-target" cargo install tauri-driver --locked --version 2.1.0 --root "$RUNNER_TEMP/tauri-driver" \
-            && echo "TAURI_DRIVER=$RUNNER_TEMP/tauri-driver/bin/tauri-driver" >> "$GITHUB_ENV" \
-            || echo "tauri-driver install failed; the accessibility step falls back to WebKitWebDriver alone"
+          root="$HOME/.cache/tauri-driver"
+          if [ -x "$root/bin/tauri-driver" ] || CARGO_TARGET_DIR="$RUNNER_TEMP/tauri-driver-target" cargo install tauri-driver --locked --version 2.1.0 --root "$root"; then
+            echo "TAURI_DRIVER=$root/bin/tauri-driver" >> "$GITHUB_ENV"
+          else
+            echo "tauri-driver install failed; the accessibility step falls back to WebKitWebDriver alone"
+          fi
       - name: axe-core in the real webview (tauri-driver, else WebKitWebDriver alone)
         shell: bash
         run: bash scripts/desktop-linux-axe.sh
@@ -463,14 +522,10 @@ jobs:
         run: |
           if pgrep -f "^$GITHUB_WORKSPACE/apps/desktop/src-tauri/target/release/rice-ui-desktop"; then echo "leftover app process"; exit 1; fi
           echo "no app process from this job remains"
-      - name: Clean up desktop build artifacts
-        if: always()
-        shell: bash
-        run: rm -rf apps/desktop/src-tauri/target
 
   pack:
     # Pack the five packages, check the tarballs against the allow-list, run publint and attw, write CycloneDX SBOMs,
-    # then install the tarballs into the web, Expo, Node and Tauri consumer fixtures. Nothing is uploaded to Actions or
+    # then install the tarballs into the web, Expo and Node consumer fixtures (pack-tauri has the Tauri one). Nothing is uploaded to Actions or
     # to a registry; no provenance (ticket rice-ui-v1/06). Pre-publish Nexus dry-run and private adoption checks live
     # in `just release-nexus-check` on the publishing machine.
     needs: changes
@@ -481,6 +536,29 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Canonical pack, SBOM and isolated consumer gate
+        shell: bash
+        env:
+          RICE_UI_PACK_DIR: ${{ github.workspace }}/.pack
+          RICE_UI_CSP_PROOF_DIR: ${{ github.workspace }}/.csp-proof
+        run: npm run gate -- --phase consumers
+      - name: Clean up pack and CSP proof outputs
+        if: always()
+        shell: bash
+        run: rm -rf "${{ github.workspace }}/.pack" "${{ github.workspace }}/.csp-proof"
+
+  pack-tauri:
+    # The packed tarballs in the Tauri consumer fixture: template tests, then a native Release build.
+    needs: changes
+    if: needs.changes.outputs.pack == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version-file: .node-version
@@ -501,51 +579,58 @@ jobs:
             libayatana-appindicator3-dev \
             librsvg2-dev \
             patchelf
-      - name: Canonical pack, SBOM and isolated consumer gate
+      - name: Rust toolchain version for the cache key
+        id: rust
+        shell: bash
+        run: echo "version=$(rustc --version | tr -c 'a-zA-Z0-9.\n' '-')" >> "$GITHUB_OUTPUT"
+      - name: Reuse compiled Rust dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry
+            .tauri-target
+          key: tauri-fixture-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('templates/tauri-shell/src-tauri/Cargo.lock') }}
+      - name: Pack and build the Tauri consumer
         shell: bash
         env:
           RICE_UI_PACK_DIR: ${{ github.workspace }}/.pack
-          RICE_UI_CSP_PROOF_DIR: ${{ github.workspace }}/.csp-proof
-        run: npm run gate -- --phase pack
-      - name: Clean up pack and CSP proof outputs
-        if: always()
-        shell: bash
-        run: rm -rf "${{ github.workspace }}/.pack" "${{ github.workspace }}/.csp-proof"
+          CARGO_TARGET_DIR: ${{ github.workspace }}/.tauri-target
+        run: npm run gate -- --phase pack-tauri
 
   required:
-    # The one check branch protection requires. The `changes` filter skips heavy jobs on docs-only pushes, so their names
-    # (catalog shards and the rest) never report and a required list of them blocks such PRs forever. This job always runs,
-    # fails when any needed job failed or was cancelled, and passes when the rest succeeded or were skipped. `changes` and
-    # `ci` are never path-filtered, so they must succeed.
+    # The one check branch protection requires. The `changes` filter and the event skip some jobs, and GitHub counts a
+    # skipped check as passed, so this job always runs and compares every result with what the selection asks for: a
+    # selected job has to succeed, the others have to be skipped.
     if: always()
-    needs: [changes, ci, catalog-build, catalog, catalog-negative, engines-smoke, pack, desktop-linux, desktop-linux-launch]
+    needs: [changes, ci, unit, catalog-build, catalog, catalog-negative, engines-smoke, engines, pack, pack-tauri, desktop-linux, desktop-linux-launch]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every needed job succeeded or was skipped
+      - name: Every selected job succeeded and only the others were skipped
         shell: bash
         env:
-          RESULTS: >-
-            changes=${{ needs.changes.result }}
-            ci=${{ needs.ci.result }}
-            catalog-build=${{ needs.catalog-build.result }}
-            catalog=${{ needs.catalog.result }}
-            catalog-negative=${{ needs.catalog-negative.result }}
-            engines-smoke=${{ needs.engines-smoke.result }}
-            pack=${{ needs.pack.result }}
-            desktop-linux=${{ needs.desktop-linux.result }}
-            desktop-linux-launch=${{ needs.desktop-linux-launch.result }}
+          RESULTS: ${{ toJSON(needs) }}
         run: |
           set -euo pipefail
-          bad=0
-          for pair in $RESULTS; do
-            job="${pair%%=*}"; result="${pair#*=}"
-            echo "$job: $result"
-            case "$job:$result" in
-              changes:success | ci:success) ;;
-              changes:* | ci:*) bad=1 ;;
-              *:success | *:skipped) ;;
-              *) bad=1 ;;
-            esac
-          done
-          if [ "$bad" -ne 0 ]; then echo "a required job did not pass"; exit 1; fi
+          jq -er '
+            .changes.outputs as $o
+            | def on($name): $o[$name] | if . == "true" then true elif . == "false" then false else error("changes gave no \($name)") end;
+            (if env.GITHUB_EVENT_NAME == "pull_request" then true elif env.GITHUB_EVENT_NAME == "push" then false else error("unknown event") end) as $pull
+            | {
+              "changes": true,
+              "ci": true,
+              "unit": true,
+              "catalog-build": (on("web") or on("desktop")),
+              "catalog": on("web"),
+              "catalog-negative": on("web"),
+              "engines-smoke": (on("web") and $pull),
+              "engines": (on("web") and ($pull | not)),
+              "pack": on("pack"),
+              "pack-tauri": on("pack"),
+              "desktop-linux": on("desktop"),
+              "desktop-linux-launch": on("desktop")
+            } as $selected
+            | [to_entries[] | {job: .key, got: .value.result, want: (if $selected[.key] then "success" else "skipped" end)}] as $jobs
+            | ($jobs[] | "\(.job): \(.got)" + (if .got == .want then "" else ", expected \(.want)" end)),
+              (if ($selected | keys) == keys and all($jobs[]; .got == .want) then empty else error("a job did not end as expected") end)
+          ' <<<"$RESULTS"
