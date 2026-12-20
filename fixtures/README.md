@@ -39,7 +39,7 @@ Nexus URLs and require reachable private-scope configuration; they do not exist 
 The canonical `npm run gate -- --phase pack` builds, packs, installs Chromium, runs the default
 Node/web/Expo/embed consumers, then the independent CSP proof, published adoption reference and
 Tauri native binary fixture.
-The complete local entry is `npm run gate`; CI calls its maintained `ci` and `pack` phases.
+The complete local entry is `npm run gate`; CI runs the same steps as its `checks`, `unit`, `consumers` and `pack-tauri` phases.
 See [repository prerequisites and registry policy](../README.md).
 
 For a narrower consumer check after building and packing:

@@ -11,13 +11,12 @@ export function catalogTimeouts(env: NodeJS.ProcessEnv = process.env) {
   return { wait, test, global, diagnostic };
 }
 
-// One catalog-a11y chunk runs every story in the chunk across dark and light. A single heavy story (for example a dense
+// One catalog-a11y chunk runs every story in the chunk across every look it checks. A single heavy story (for example a dense
 // graph on WebKit) can consume a full test budget, so the chunk timeout scales with the story count and caps at the test
 // budget maximum.
-export function chunkTestTimeout(storyCount: number, env: NodeJS.ProcessEnv = process.env): number {
+export function chunkTestTimeout(storyCount: number, looks = 2, env: NodeJS.ProcessEnv = process.env): number {
   const { test: testBudget, wait } = catalogTimeouts(env);
-  const modes = 2;
-  const slots = Math.max(1, storyCount) * modes;
+  const slots = Math.max(1, storyCount) * looks;
   return Math.min(1_800_000, Math.max(testBudget, testBudget + wait * slots));
 }
 
@@ -27,10 +26,10 @@ export function catalogEngines(env: NodeJS.ProcessEnv = process.env): CatalogEng
   return (env.PW_ENGINES ?? 'chromium').split(',').map((e) => e.trim()) as CatalogEngine[];
 }
 
-// The engines CI job runs inside a 5 GiB cgroup memory cap; two parallel Firefox workers exceed 5 GiB and OOM-kill.
+// Hosted runners have 4 CPUs and 16 GB. A Firefox worker can pass 2.5 GiB, so the engines container (14 GiB) gets three.
 export function catalogWorkers(env: NodeJS.ProcessEnv = process.env): number | undefined {
   if (!env.CI) return undefined;
-  return catalogEngines(env).some((engine) => engine !== 'chromium') ? 1 : 2;
+  return catalogEngines(env).some((engine) => engine !== 'chromium') ? 3 : 4;
 }
 
 export const catalogBudgets = catalogTimeouts();
