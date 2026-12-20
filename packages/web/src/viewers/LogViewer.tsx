@@ -25,7 +25,7 @@ import { v } from './parts';
 // stop; the browser scrolls it with the arrow keys, PageUp, PageDown, Home and End.
 //
 //  - Follow and pause. While the view is at the end, new lines keep it there ("following"). Scrolling up pauses; scrolling to
-//    the end, End, or the Follow button resumes. The toolbar says which it is, in words.
+//    the end, End, or the Follow button resumes. The toolbar names the state in words.
 //  - Announcements are off by default (`aria-live="off"`; the implicit live value of role=log is polite, which would read out
 //    a busy log). The "Announce new lines" toggle turns them on, and then only while following, so scrolling back through
 //    history is never read as news.
