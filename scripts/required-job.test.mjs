@@ -53,7 +53,7 @@ test('only the result that the selection asks for passes', () => {
   }
 });
 
-test('a hit at the start of a long list of changed files selects its jobs', (t) => {
+test('a long list, a name that git would quote and a file that moved away all select their jobs', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'required-job-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const git = (...args) =>
@@ -71,8 +71,22 @@ test('a hit at the start of a long list of changed files selects its jobs', (t) 
   git('add', '-A');
   git('commit', '-q', '-m', 'change');
   const step = jobs.changes.steps.find(({ id }) => id === 'paths');
-  const output = join(root, 'output');
-  const run = bash(step.run, { BASE: base, GITHUB_SHA: 'HEAD', GITHUB_OUTPUT: output }, root);
-  assert.equal(run.status, 0, run.stderr);
-  assert.equal(readFileSync(output, 'utf8'), 'web=false\ndesktop=true\npack=false\n');
+  const output = join(root, '.git/output');
+  const select = (since) => {
+    writeFileSync(output, '');
+    const run = bash(step.run, { BASE: since, GITHUB_SHA: 'HEAD', GITHUB_OUTPUT: output }, root);
+    assert.equal(run.status, 0, run.stderr);
+    return readFileSync(output, 'utf8');
+  };
+  assert.equal(select(base), 'web=false\ndesktop=true\npack=false\n');
+  const listed = git('rev-parse', 'HEAD');
+  mkdirSync(join(root, 'packages/web'), { recursive: true });
+  writeFileSync(join(root, 'packages/web/a"b.ts'), 'a file that moves\n');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'quote');
+  assert.equal(select(listed), 'web=true\ndesktop=true\npack=true\n');
+  const quoted = git('rev-parse', 'HEAD');
+  git('mv', 'packages/web/a"b.ts', 'docs/moved.ts');
+  git('commit', '-q', '-m', 'move');
+  assert.equal(select(quoted), 'web=true\ndesktop=true\npack=true\n');
 });

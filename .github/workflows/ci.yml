@@ -43,7 +43,8 @@ jobs:
           all=false
           if [ -z "${BASE:-}" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then all=true; fi
           changed=""
-          if [ "$all" = false ]; then changed="$(git diff --name-only "$BASE" "$GITHUB_SHA")"; fi
+          # With -z git quotes no name, and without rename detection a file that moved away still shows its old path.
+          if [ "$all" = false ]; then changed="$(git diff --name-only -z --no-renames "$BASE" "$GITHUB_SHA" | tr '\0' '\n')"; fi
           echo "changed files: $(printf '%s' "$changed" | grep -c . || true) (all=$all)"
           pick() { if [ "$all" = true ] || grep -Eq "$2" <<< "$changed"; then echo "$1=true"; else echo "$1=false"; fi; }
           {
