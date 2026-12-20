@@ -22,7 +22,7 @@ concurrency:
 jobs:
   changes:
     # Heavy jobs (browser shards, Tauri/Rust builds, pack and fixtures) run only when their paths changed; the fast ci job
-    # runs on every push. A push with an unknown base (new ref, unreachable commit) runs everything.
+    # runs on every push. Main runs everything after each merge.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -37,11 +37,11 @@ jobs:
         id: paths
         shell: bash
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
           all=false
-          if [ -z "${BASE:-}" ] || [ "$BASE" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then all=true; fi
+          if [ -z "${BASE:-}" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then all=true; fi
           changed=""
           if [ "$all" = false ]; then changed="$(git diff --name-only "$BASE" "$GITHUB_SHA")"; fi
           echo "changed files: $(printf '%s' "$changed" | grep -c . || true) (all=$all)"
