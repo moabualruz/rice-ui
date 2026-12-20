@@ -25,6 +25,7 @@ const selected = (job, event, outputs) => {
 
 test('the required job waits for every other job and always runs', () => {
   assert.equal(jobs.required.if, 'always()');
+  assert.equal(jobs.required.steps[0].env.RESULTS, '${{ toJSON(needs) }}');
   assert.deepEqual([...jobs.required.needs].sort(), [...names].sort());
 });
 
