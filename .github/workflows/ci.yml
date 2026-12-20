@@ -98,6 +98,12 @@ jobs:
       - name: Canonical install, contracts, build, typecheck, lint and coverage gate
         shell: bash
         run: npm run gate -- --phase ci
+      - name: Secret scan (gitleaks)
+        shell: bash
+        run: |
+          set -euo pipefail
+          GOBIN="$RUNNER_TEMP/gitleaks" go install github.com/zricethezav/gitleaks/v8@v8.30.0
+          "$RUNNER_TEMP/gitleaks/gitleaks" git --no-banner --redact
 
   catalog:
     # The Storybook 10 catalog from catalog-build, then the full gate in Chromium over every story the catalog index lists: axe-core in
