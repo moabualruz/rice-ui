@@ -250,12 +250,13 @@ test('Bun parent preserves the native npm command instead of executing its binar
 }, () => {
   const directory = mkdtempSync(join(tmpdir(), 'rice-gate-bun-'));
   try {
-    writeFileSync(join(directory, 'package.json'), JSON.stringify({ scripts: { ci: 'npm run gate', gate: 'node gate.mjs' } }));
+    writeFileSync(join(directory, 'package.json'), JSON.stringify({ scripts: { ci: 'npm run gate', gate: 'node gate.mjs', version: 'npm --version' } }));
     writeFileSync(
       join(directory, 'gate.mjs'),
       `import { runGate } from ${JSON.stringify(new URL('./gate.mjs', import.meta.url).href)}; process.exitCode = runGate([['npm', ['--version']]]);\n`,
     );
-    const npm = spawnSync('npm', ['--version'], { encoding: 'utf8' });
+    // Asked through Bun in the same directory: a version manager can select another npm there than in this repository.
+    const npm = spawnSync('bun', ['run', 'version'], { cwd: directory, encoding: 'utf8', timeout: 10000 });
     assert.equal(npm.status, 0);
     const result = spawnSync('bun', ['run', 'ci'], { cwd: directory, encoding: 'utf8', timeout: 10000 });
     assert.equal(result.error, undefined);
