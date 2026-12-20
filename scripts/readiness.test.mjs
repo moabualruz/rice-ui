@@ -65,6 +65,7 @@ esac
     join(root, 'scripts/pre-push-fast.sh'),
     '#!/bin/sh\nprintf "fast checks\\n" >> "$READINESS_TRACE"\nprintf "git-env %s\\n" "${GIT_DIR-unset}|${GIT_WORK_TREE-unset}|${GIT_INDEX_FILE-unset}|${GIT_COMMON_DIR-unset}|${GIT_PREFIX-unset}" >> "$READINESS_TRACE"\nexit "$READINESS_FAST_EXIT"\n',
   );
+  executable(join(root, 'scripts/pre-push-web.sh'), '#!/bin/sh\nprintf "web checks\\n" >> "$READINESS_TRACE"\nexit 29\n');
   executable(join(root, 'scripts/gate.mjs'), "import { appendFileSync } from 'node:fs'; appendFileSync(process.env.READINESS_TRACE, 'nested-gate');\n");
   assert.equal(spawnSync(process.execPath, ['--check', join(root, 'scripts/gate.mjs')]).status, 0);
   for (const command of ['npm', 'git']) assert.equal(spawnSync('/bin/bash', ['-n', join(bin, command)]).status, 0);
@@ -227,6 +228,9 @@ test('pre-push runs readiness first, then the fast checks with a clean Git envir
   assert.equal((commands.match(/fast checks/g) ?? []).length, 1);
   assert.ok(commands.includes('git-env unset|unset|unset|unset|unset'));
   assert.doesNotMatch(commands, /npm (ci|install|run gate)|nested-gate/);
+  assert.doesNotMatch(commands, /web checks/);
+  assert.equal(invoke({ READINESS_FAST_EXIT: '0' }).status, 29);
+  assert.equal((owned.commands().match(/web checks/g) ?? []).length, 1);
   rmSync(join(owned.root, 'scripts/pre-push-fast.sh'));
   assert.notEqual(invoke().status, 0);
 });

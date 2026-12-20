@@ -151,6 +151,7 @@ bash scripts/check-no-dashes.sh
 
 `npm run check:ready` (`scripts/readiness.mjs`) proves the checkout can run the gate: mise Node matching `.node-version` and the pinned npm, `git`, `bash`, `cargo` and
 `rustc` on PATH, active committed hooks, generated inputs present. The committed `.githooks/pre-push` runs it and then
-`scripts/pre-push-fast.sh`: dashes, secrets, biome, pins, boundaries, types and related tests for what the branch changes.
+`scripts/pre-push-fast.sh` (shared tool: secrets, dashes, shell syntax) and `scripts/pre-push-web.sh` (biome, pins, boundaries,
+types and related tests) for what the branch changes.
 
 Biome runs the accessibility lint group; do not disable a rule without a comment that says why.
