@@ -45,7 +45,7 @@ jobs:
           changed=""
           if [ "$all" = false ]; then changed="$(git diff --name-only "$BASE" "$GITHUB_SHA")"; fi
           echo "changed files: $(printf '%s' "$changed" | grep -c . || true) (all=$all)"
-          pick() { if [ "$all" = true ] || printf '%s\n' "$changed" | grep -Eq "$2"; then echo "$1=true"; else echo "$1=false"; fi; }
+          pick() { if [ "$all" = true ] || grep -Eq "$2" <<< "$changed"; then echo "$1=true"; else echo "$1=false"; fi; }
           {
             pick web '^(packages/(web|tokens|core)/|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'
             pick desktop '^(apps/desktop/|packages/(web|tokens)/|scripts/(desktop|virtual-display)|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'
@@ -589,41 +589,39 @@ jobs:
         run: npm run gate -- --phase pack-tauri
 
   required:
-    # The one check branch protection requires. The `changes` filter skips heavy jobs on docs-only pushes, so their names
-    # (catalog shards and the rest) never report and a required list of them blocks such PRs forever. This job always runs,
-    # fails when any needed job failed or was cancelled, and passes when the rest succeeded or were skipped. `changes`,
-    # `ci` and `unit` are never path-filtered, so they must succeed.
+    # The one check branch protection requires. The `changes` filter and the event skip some jobs, and GitHub counts a
+    # skipped check as passed, so this job always runs and compares every result with what the selection asks for: a
+    # selected job has to succeed, the others have to be skipped.
     if: always()
-    needs: [changes, ci, unit, catalog-build, catalog, catalog-negative, engines-smoke, pack, pack-tauri, desktop-linux, desktop-linux-launch]
+    needs: [changes, ci, unit, catalog-build, catalog, catalog-negative, engines-smoke, engines, pack, pack-tauri, desktop-linux, desktop-linux-launch]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every needed job succeeded or was skipped
+      - name: Every selected job succeeded and only the others were skipped
         shell: bash
         env:
-          RESULTS: >-
-            changes=${{ needs.changes.result }}
-            ci=${{ needs.ci.result }}
-            unit=${{ needs.unit.result }}
-            catalog-build=${{ needs.catalog-build.result }}
-            catalog=${{ needs.catalog.result }}
-            catalog-negative=${{ needs.catalog-negative.result }}
-            engines-smoke=${{ needs.engines-smoke.result }}
-            pack=${{ needs.pack.result }}
-            pack-tauri=${{ needs.pack-tauri.result }}
-            desktop-linux=${{ needs.desktop-linux.result }}
-            desktop-linux-launch=${{ needs.desktop-linux-launch.result }}
+          RESULTS: ${{ toJSON(needs) }}
         run: |
           set -euo pipefail
-          bad=0
-          for pair in $RESULTS; do
-            job="${pair%%=*}"; result="${pair#*=}"
-            echo "$job: $result"
-            case "$job:$result" in
-              changes:success | ci:success | unit:success) ;;
-              changes:* | ci:* | unit:*) bad=1 ;;
-              *:success | *:skipped) ;;
-              *) bad=1 ;;
-            esac
-          done
-          if [ "$bad" -ne 0 ]; then echo "a required job did not pass"; exit 1; fi
+          jq -er '
+            .changes.outputs as $o
+            | def on($name): $o[$name] | if . == "true" then true elif . == "false" then false else error("changes gave no \($name)") end;
+            (if env.GITHUB_EVENT_NAME == "pull_request" then true elif env.GITHUB_EVENT_NAME == "push" then false else error("unknown event") end) as $pull
+            | {
+              "changes": true,
+              "ci": true,
+              "unit": true,
+              "catalog-build": (on("web") or on("desktop")),
+              "catalog": on("web"),
+              "catalog-negative": on("web"),
+              "engines-smoke": (on("web") and $pull),
+              "engines": (on("web") and ($pull | not)),
+              "pack": on("pack"),
+              "pack-tauri": on("pack"),
+              "desktop-linux": on("desktop"),
+              "desktop-linux-launch": on("desktop")
+            } as $selected
+            | [to_entries[] | {job: .key, got: .value.result, want: (if $selected[.key] then "success" else "skipped" end)}] as $jobs
+            | ($jobs[] | "\(.job): \(.got)" + (if .got == .want then "" else ", expected \(.want)" end)),
+              (if ($selected | keys) == keys and all($jobs[]; .got == .want) then empty else error("a job did not end as expected") end)
+          ' <<<"$RESULTS"

@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { parse } from 'yaml';
+
+// GitHub counts a skipped check as passed, and `required` is the only check that branch protection looks at.
+const { jobs } = parse(readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'));
+const names = Object.keys(jobs).filter((name) => name !== 'required');
+const filters = ['web', 'desktop', 'pack'];
+const bash = (script, env, cwd) => spawnSync('bash', ['-c', script], { cwd, env: { ...process.env, ...env }, encoding: 'utf8' });
+
+// What the condition of a job says for this event and selection.
+const selected = (job, event, outputs) => {
+  const condition = jobs[job].if;
+  if (!condition) return true;
+  const value = condition
+    .replaceAll(/needs\.changes\.outputs\.(\w+) == 'true'/g, (_, name) => String(outputs[name] === 'true'))
+    .replaceAll(/github\.event_name (==|!=) 'pull_request'/g, (_, operator) => String((event === 'pull_request') === (operator === '==')));
+  assert.match(value, /^(true|false)( (&&|\|\|) (true|false))*$/, `${job}: ${condition}`);
+  return value.split(' || ').some((part) => part.split(' && ').every((word) => word === 'true'));
+};
+
+test('the required job waits for every other job and always runs', () => {
+  assert.equal(jobs.required.if, 'always()');
+  assert.deepEqual([...jobs.required.needs].sort(), [...names].sort());
+});
+
+test('only the result that the selection asks for passes', () => {
+  const passes = (event, results) => bash(jobs.required.steps[0].run, { GITHUB_EVENT_NAME: event, RESULTS: JSON.stringify(results) }).status === 0;
+  for (const event of ['pull_request', 'push']) {
+    for (const on of [[], ['web'], ['desktop'], ['pack'], filters]) {
+      const outputs = Object.fromEntries(filters.map((name) => [name, String(on.includes(name))]));
+      const good = Object.fromEntries(names.map((job) => [job, { result: selected(job, event, outputs) ? 'success' : 'skipped', outputs: {} }]));
+      good.changes.outputs = outputs;
+      const label = `${event} with ${on.join(', ') || 'nothing'}`;
+      assert.ok(passes(event, good), label);
+      for (const job of names) {
+        for (const result of ['success', 'skipped', 'failure', 'cancelled']) {
+          if (result !== good[job].result) assert.ok(!passes(event, { ...good, [job]: { ...good[job], result } }), `${label}: ${job} ${result}`);
+        }
+      }
+      for (const name of filters) {
+        const partial = { ...good, changes: { result: 'success', outputs: { ...outputs, [name]: '' } } };
+        assert.ok(!passes(event, partial), `${label}: no output ${name}`);
+      }
+      assert.ok(!passes(event, { ...good, added: { result: 'skipped', outputs: {} } }), `${label}: unknown job`);
+      assert.ok(!passes('schedule', good), `${label}: unknown event`);
+    }
+  }
+});
+
+test('a hit at the start of a long list of changed files selects its jobs', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'required-job-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], {
+      cwd: root,
+      encoding: 'utf8',
+    }).trim();
+  git('init', '-q');
+  git('commit', '-q', '--allow-empty', '-m', 'base');
+  const base = git('rev-parse', 'HEAD');
+  mkdirSync(join(root, 'apps/desktop'), { recursive: true });
+  mkdirSync(join(root, 'docs'));
+  writeFileSync(join(root, 'apps/desktop/a'), '');
+  for (let index = 0; index < 3000; index += 1) writeFileSync(join(root, `docs/${index}-${'x'.repeat(90)}`), '');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'change');
+  const step = jobs.changes.steps.find(({ id }) => id === 'paths');
+  const output = join(root, 'output');
+  const run = bash(step.run, { BASE: base, GITHUB_SHA: 'HEAD', GITHUB_OUTPUT: output }, root);
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(readFileSync(output, 'utf8'), 'web=false\ndesktop=true\npack=false\n');
+});
