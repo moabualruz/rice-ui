@@ -15,7 +15,7 @@ test('the catalog is enumerated from index.json: components, docs and a tagged n
     expect(titles.has(title), title).toBe(true);
   const negatives = all.filter((e) => e.tags?.includes('negative'));
   expect(negatives.map((e) => e.id)).toEqual(['docs-negative-control--unnamed-button']);
-  expect((await stories(request)).length).toBeGreaterThanOrEqual(80);
+  expect(all.filter((e) => e.type === 'story' && !e.tags?.includes('negative') && !e.tags?.includes('bench')).length).toBeGreaterThanOrEqual(80);
 });
 
 // Themes and modes are attributes on <html> and no component reads them, so one load per story and width is checked in all

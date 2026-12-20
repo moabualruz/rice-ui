@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { phases, runGate } from './gate.mjs';
+import { coveredWorkspaces, phases, runGate } from './gate.mjs';
 
 const labels = (phase) => phases[phase].map(([command, args]) => `${command} ${args.join(' ')}`);
 
@@ -44,9 +44,16 @@ test('canonical CI order builds before dependent checks and retains all native s
 });
 
 test('the phases CI runs side by side hold exactly the steps of the whole gate and each starts from a clean install', () => {
-  const parts = ['checks', 'unit', 'consumers', 'pack-tauri'];
-  const steps = (names) => [...new Set(names.flatMap(labels))].sort();
+  const parts = ['checks', 'unit-web', 'unit-rest', 'consumers', 'pack-tauri'];
+  const steps = (names) => [...new Set(names.flatMap(labels).filter((label) => !label.startsWith('npm run test:coverage')))].sort();
   assert.deepEqual(steps(parts), steps(['ci', 'pack']));
+  const root = new URL('../', import.meta.url);
+  const covered = ['packages', 'apps']
+    .flatMap((directory) => readdirSync(new URL(directory, root)).map((name) => `${directory}/${name}`))
+    .filter((path) => existsSync(new URL(`${path}/package.json`, root)) && readFileSync(new URL(`${path}/package.json`, root), 'utf8').includes('"test:coverage"'));
+  const split = [...phases['unit-web'][2][1], ...phases['unit-rest'][2][1]].filter((argument) => argument.includes('/'));
+  assert.deepEqual(split.sort(), covered.sort());
+  assert.deepEqual(coveredWorkspaces.toSorted(), covered);
   for (const name of parts) assert.equal(labels(name)[0], 'npm ci', name);
 });
 
@@ -55,7 +62,7 @@ test('CI calls the canonical phases instead of maintaining duplicate fast/pack s
   const ci = workflow.slice(workflow.indexOf('\n  ci:'), workflow.indexOf('\n  catalog:'));
   const pack = workflow.slice(workflow.indexOf('\n  pack:'));
   const runs = [...workflow.matchAll(/run: npm run gate -- --phase (\S+)/g)].map((match) => match[1]);
-  assert.deepEqual(runs, ['checks', 'unit', 'consumers', 'pack-tauri']);
+  assert.deepEqual(runs, ['checks', 'unit-${{', 'consumers', 'pack-tauri']);
   assert.match(pack, /rm -rf "\$\{\{ github\.workspace \}\}\/\.pack" "\$\{\{ github\.workspace \}\}\/\.csp-proof"/);
   assert.doesNotMatch(ci, /run: (?:npm run (?:build|typecheck|test:coverage)|npx biome)/);
   assert.doesNotMatch(pack, /run: node scripts\/(?:pack-check|fixtures)\.mjs/);
@@ -70,7 +77,7 @@ test('engine cache wiring retains every native install, audit and browser shard'
   assert.match(engines, /runs-on: ubuntu-latest/);
   assert.match(engines, /\n {6}options: --init --shm-size=1g --memory=14g --memory-swap=14g --oom-score-adj=1000\n/);
   assert.ok(engines.indexOf('actions/setup-node@') < engines.indexOf('node scripts/npm-download-cache.mjs prepare'));
-  assert.doesNotMatch(engines, /max-parallel/);
+  assert.match(engines, /\n {6}max-parallel: 6\n/);
   assert.match(engines, /fail-fast: false/);
   assert.match(engines, /catalog shard [^\n]+\n {8}shell: bash\n {8}env:\n(?: {10}#[^\n]*\n)* {10}HOME: \/root\n/);
   assert.match(engines, /node scripts\/npm-download-cache\.mjs prepare/);
@@ -139,7 +146,14 @@ test('the catalog is built once per run and every catalog consumer downloads it'
   };
   assert.equal((workflow.match(/npm run build-storybook/g) ?? []).length, 1);
   const build = block('catalog-build');
-  assert.match(build, /run: npm run build-storybook -w @moabualruz\/rice-ui-web/);
+  assert.match(build, /npm run build-storybook -w @moabualruz\/rice-ui-web -- --stats-json "\$RUNNER_TEMP\/catalog-stats"\n/);
+  // The graph names every story a pull request reaches; main has no base and checks them all.
+  assert.match(build, /BASE: \$\{\{ github\.event\.pull_request\.base\.sha \}\}\n {8}run: node scripts\/changed-stories\.mjs --base "\$BASE" /);
+  const catalog = block('catalog');
+  assert.match(catalog, /shard: \$\{\{ fromJSON\(needs\.catalog-build\.outputs\.shards \|\| '\[1\]'\) \}\}\n/);
+  assert.match(catalog, /--shard=\$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\} /);
+  assert.match(catalog, /CATALOG_STORIES: \$\{\{ needs\.catalog-build\.outputs\.stories \}\}\n/);
+  assert.match(block('changes'), /pick web '\^\(packages\/\(web\|tokens\|core\|editors\)\//);
   assert.match(build, /if-no-files-found: error/);
   assert.ok(build.indexOf('npm run build-storybook') < build.indexOf('actions/upload-artifact@'));
   for (const name of ['catalog', 'catalog-negative', 'engines-smoke', 'engines', 'desktop-linux', 'desktop-linux-launch']) {
@@ -263,10 +277,12 @@ test('Bun parent preserves the native npm command instead of executing its binar
       join(directory, 'gate.mjs'),
       `import { runGate } from ${JSON.stringify(new URL('./gate.mjs', import.meta.url).href)}; process.exitCode = runGate([['npm', ['--version']]]);\n`,
     );
+    // Bun has to be the outermost parent: `npm run test:scripts` would hand its own npm down to the gate.
+    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^npm_/i.test(name)));
     // Asked through Bun in the same directory: a version manager can select another npm there than in this repository.
-    const npm = spawnSync('bun', ['run', 'version'], { cwd: directory, encoding: 'utf8', timeout: 10000 });
+    const npm = spawnSync('bun', ['run', 'version'], { cwd: directory, env, encoding: 'utf8', timeout: 10000 });
     assert.equal(npm.status, 0);
-    const result = spawnSync('bun', ['run', 'ci'], { cwd: directory, encoding: 'utf8', timeout: 10000 });
+    const result = spawnSync('bun', ['run', 'ci'], { cwd: directory, env, encoding: 'utf8', timeout: 10000 });
     assert.equal(result.error, undefined);
     assert.equal(result.status, 0, result.stderr);
     assert.ok(result.stdout.split(/\r?\n/).includes(npm.stdout.trim()));

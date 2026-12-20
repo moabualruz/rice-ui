@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withCargoPath } from './readiness.mjs';
@@ -25,6 +26,16 @@ const checks = [
   ['npm', ['exec', '--', 'biome', 'check']],
 ];
 const coverage = ['npm', ['run', 'test:coverage']];
+// The web package takes as long as all the others together, so CI tests it beside them.
+export const coveredWorkspaces = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  .workspaces.map((pattern) => pattern.replace(/\/\*$/, ''))
+  .flatMap((directory) => readdirSync(join(root, directory)).map((name) => `${directory}/${name}`))
+  .filter((path) => existsSync(join(root, path, 'package.json')) && JSON.parse(readFileSync(join(root, path, 'package.json'), 'utf8')).scripts?.['test:coverage']);
+const coverageOf = (paths) => [
+  ['npm', ['ci']],
+  ['npm', ['run', 'build']],
+  ['npm', ['run', 'test:coverage', ...paths.flatMap((path) => ['-w', path])]],
+];
 const packed = [
   ['npm', ['ci']],
   ['npm', ['run', 'build']],
@@ -50,7 +61,8 @@ export const phases = {
   ci: [...checks, coverage],
   pack: [...packed, ...consumers, ...tauri],
   checks,
-  unit: [['npm', ['ci']], ['npm', ['run', 'build']], coverage],
+  'unit-web': coverageOf(['packages/web']),
+  'unit-rest': coverageOf(coveredWorkspaces.filter((path) => path !== 'packages/web')),
   consumers: [...packed, ...consumers],
   'pack-tauri': [...packed, ...tauri],
 };
