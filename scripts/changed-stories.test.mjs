@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fewestStops, selectedStories } from '../packages/web/e2e/selection.ts';
 import { changedStories, jobs, shardCount } from './changed-stories.mjs';
@@ -91,6 +92,30 @@ test('the catalog jobs start for every path that is not known to stay outside', 
     assert.deepEqual(jobs(['docs/a.md', path]), { web: true, desktop: true }, path);
   assert.deepEqual(jobs(['apps/desktop/src-tauri/tauri.conf.json']), { web: false, desktop: true });
   assert.deepEqual(jobs(['docs/a.md', 'packages/native/src/a.ts', 'scripts/adoption.mjs']), { web: false, desktop: false });
+});
+
+test('a lost edge selects every story, also beside a path that is intact', () => {
+  const without = (name, edge) => ({
+    modules: stats.modules.flatMap((entry) => (entry.name !== name ? [entry] : edge ? [{ name, reasons: entry.reasons.filter(({ moduleName }) => moduleName !== edge) }] : [])),
+  });
+  const button = ['packages/web/src/ui/Button.tsx'];
+  assert.equal(changedStories(button, stats, index).all, false);
+  assert.equal(changedStories(button, without('./dist/index.js'), index).all, true);
+  assert.equal(changedStories(button, without('./dist/index.js', './../editors/src/web/Flow.stories.tsx'), index).all, true);
+  const branch = {
+    modules: [...stats.modules.filter(({ name }) => name !== './src/ui/Button.tsx'), module('./src/ui/Button.tsx', './src/ui/Button.stories.tsx', './src/loop-a.ts')],
+  };
+  assert.equal(changedStories(button, branch, index).all, true);
+});
+
+test('each axe check opens a story in a look that is not the default of the preview', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const [, theme, mode] = read('packages/web/.storybook/preview.tsx').match(/initialGlobals: \{ theme: '(\w+)', mode: '(\w+)'/);
+  const webview = read('apps/desktop/scripts/axe-webview.mjs');
+  assert.ok(!webview.includes(`const THEMES = ['${theme}'`) && !webview.includes(`const MODES = ['${mode}'`));
+  const catalog = read('packages/web/e2e/catalog.ts');
+  assert.ok(!catalog.match(/THEMES = \[.*'(\w+)'\]/)[1].includes(theme) && !catalog.match(/MODES = \[.*'(\w+)'\]/)[1].includes(mode));
+  for (const spec of ['catalog-a11y', 'hover-contrast']) assert.match(read(`packages/web/e2e/${spec}.spec.ts`), /openStory\(page, s\.id, THEMES\.at\(-1\), MODES\.at\(-1\)\)/);
 });
 
 test('shards follow the share of selected stories, one at least', () => {

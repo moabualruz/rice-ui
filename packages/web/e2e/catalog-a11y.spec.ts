@@ -30,7 +30,8 @@ for (const width of WIDTHS) {
         await withStoryPage(context, async (page) => {
           await page.emulateMedia({ reducedMotion: 'reduce' });
           await page.setViewportSize({ width, height: 800 });
-          await openStory(page, s.id, THEMES[0], MODES[0]);
+          // Not the defaults of the preview: a story that ignores the requested look never gets ready.
+          await openStory(page, s.id, THEMES.at(-1), MODES.at(-1));
           for (const theme of THEMES) {
             for (const mode of MODES) {
               await test.step(`${s.id} ${theme} ${mode} ${width}px`, async () => {

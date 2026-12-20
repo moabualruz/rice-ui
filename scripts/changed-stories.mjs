@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const CATALOG = 'packages/web';
+const BUNDLE = 'packages/web/dist/index.js';
 const ENTRY = '/virtual:/@storybook/builder-vite/storybook-stories.js';
 // Paths that feed neither the catalog build nor its checks. The first CI job asks the same list whether to start them.
 const OUTSIDE = [
@@ -45,43 +46,43 @@ export function changedStories(changed, stats, index, styled = () => false) {
   const files = new Set(entries.map(({ importPath }) => fromCatalog(importPath)));
   if (entries.length === 0 || !importers.has(ENTRY)) return everything('the module graph holds no stories');
   for (const file of files) if (!importers.has(file)) return everything(`${file} is not in the module graph`);
-  const bundle = [...importers.keys()].filter((name) => name.startsWith(`${CATALOG}/dist/`) && name.endsWith('.js'));
+  // The modules that some story loads. A changed module may only lead through these, so no lost edge hides behind a good one.
+  const loads = new Map();
+  for (const [name, users] of importers) for (const user of users) loads.set(user, [...(loads.get(user) ?? []), name]);
+  const loaded = new Set(files);
+  for (const name of loaded) for (const dependency of loads.get(name) ?? []) loaded.add(dependency);
 
   const selected = new Set();
+  const everyone = (name) => {
+    if (!loaded.has(name)) return `${name} reaches no story`;
+    for (const importer of importers.get(name)) {
+      if (importer === ENTRY ? !files.has(name) : !importers.has(importer) || importer.startsWith('/virtual:') || importer.endsWith('.html')) {
+        // The preview and Storybook's own entries surround every story; the graph names them only as importers.
+        return `${name} is part of the catalog itself, through ${importer}`;
+      }
+    }
+    return null;
+  };
   for (const path of changed) {
     // Every package but web is compiled file by file.
     const compiled = path.replace(/^(packages\/[^/]+)\/src\/(.*)\.tsx?$/, '$1/dist/$2.js');
-    const queue = [path, compiled].filter((name) => importers.has(name));
-    if (queue.length === 0) {
+    const reached = new Set([path, compiled].filter((name) => importers.has(name)));
+    if (reached.size === 0) {
       if (isOutside(path)) continue;
       return everything(`${path} is not in the module graph`);
     }
     if (path.endsWith('.css') || styled(path)) return everything(`${path} changes the one style sheet of the catalog`);
-    const reached = new Set();
-    let bundled = false;
-    let stories = 0;
-    while (queue.length > 0) {
-      const name = queue.pop();
-      if (!reached.has(name)) {
-        reached.add(name);
-        for (const importer of importers.get(name)) {
-          if (importer === ENTRY) {
-            if (!files.has(name)) return everything(`${name} is loaded like a story but has none`);
-            selected.add(name);
-            stories++;
-          } else if (importers.has(importer) && !importer.startsWith('/virtual:') && !importer.endsWith('.html')) {
-            queue.push(importer);
-          } else {
-            // The preview and Storybook's own entries surround every story; the graph names them only as importers.
-            return everything(`${name} is part of the catalog itself, through ${importer}`);
-          }
-        }
-      }
-      if (queue.length > 0 || bundled) continue;
-      if (stories === 0) return everything(`${path} reaches no story`);
+    // A set also visits what is added while it is read.
+    for (const name of reached) {
       // The editor stories import the bundle of the web package, which its source reaches without an edge in this graph.
-      bundled = true;
-      if ([...reached].some((module) => module.startsWith(`${CATALOG}/src/`))) queue.push(...bundle);
+      if (name.startsWith(`${CATALOG}/src/`)) {
+        if (!importers.has(BUNDLE)) return everything(`${BUNDLE} is not in the module graph`);
+        reached.add(BUNDLE);
+      }
+      const reason = everyone(name);
+      if (reason) return everything(reason);
+      if (files.has(name)) selected.add(name);
+      for (const importer of importers.get(name)) if (importer !== ENTRY) reached.add(importer);
     }
   }
   return { all: false, ids: entries.filter(({ importPath }) => selected.has(fromCatalog(importPath))).map(({ id }) => id) };

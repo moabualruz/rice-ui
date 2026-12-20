@@ -25,8 +25,8 @@ const index = JSON.parse(readFileSync(join(root, 'packages/web/storybook-static/
 const stories = Object.values(index.entries).filter(
   (e) => e.type === 'story' && !e.tags?.includes('negative') && (e.title.startsWith('Aria/') || e.title.startsWith('Docs/Platform')),
 );
-const THEMES = ['observatory', 'atelier', 'terminal'];
-const MODES = ['dark', 'light'];
+const THEMES = ['terminal', 'atelier', 'observatory'];
+const MODES = ['light', 'dark'];
 const DISABLED = ['landmark-one-main', 'page-has-heading-one', 'region'];
 
 async function call(method, path, body) {
@@ -73,7 +73,7 @@ try {
   const violations = [];
   const nonBlocking = [];
   // Themes and modes are attributes on <html> and no component reads them, so one load per story is checked in all six looks.
-  // The first look has to come from the page itself, so a preview that ignores its globals fails.
+  // The first look has to come from the page itself and is not the preview's default, so a preview that ignores its globals fails.
   for (const s of chosen) {
     await call('POST', `${base}/url`, { url: `${prefix}/iframe.html?id=${s.id}&viewMode=story&globals=theme:${THEMES[0]};mode:${MODES[0]}` });
     for (const theme of THEMES) {
