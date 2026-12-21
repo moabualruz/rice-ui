@@ -62,11 +62,15 @@
       "targets": ["WEB-firefox", "WEB-webkit"],
       "components": ["@moabualruz/rice-ui-web:Button", "@moabualruz/rice-ui-web:Dialog", "@moabualruz/rice-ui-web:DataTable"],
       "scope": "Self-hosted Linux pinned Playwright Noble container: 12 original stories in observatory dark/light, keyboard at desktop and 200 percent zoom. Eight specs per engine passed in CI 38362130273. This is Linux WebKit, not physical Safari or a web screen-reader run; it is not all current stories.",
-      "references": ["docs/release-0.3.0.md", "docs/prototype-evidence/web/linux-browser-originals-d15f221-engines.spec.ts", "packages/web/e2e/keyboard.spec.ts"],
+      "references": [
+        "docs/release-0.3.0.md",
+        "docs/prototype-evidence/web/linux-browser-originals-d15f221-engines.spec.ts",
+        "docs/prototype-evidence/web/linux-browser-originals-d15f221-keyboard.spec.ts"
+      ],
       "sha256": {
         "docs/release-0.3.0.md": "b64e96af89d13002863f95eaea89dc36d6eb729098106ad1e284d7244e496ccc",
         "docs/prototype-evidence/web/linux-browser-originals-d15f221-engines.spec.ts": "41b233f2d4516acda4e2b44c0b5b60b25d1092c3a0c45a5bcd13556f39f928c8",
-        "packages/web/e2e/keyboard.spec.ts": "24e66d9e21d90aabab32ce02e699563e0be6c819f50c825a5e6b773fecaca9bd"
+        "docs/prototype-evidence/web/linux-browser-originals-d15f221-keyboard.spec.ts": "24e66d9e21d90aabab32ce02e699563e0be6c819f50c825a5e6b773fecaca9bd"
       }
     },
     {
