@@ -121,8 +121,12 @@ test('runAxe matches AxeBuilder violation ids and targets across stories, repeat
   expect(contrastFast).toEqual(contrastRef);
   expect(contrastFast.map((v) => v.id)).toEqual(['color-contrast']);
 
-  // 3. Static single-frame page: prove window.axe is preserved verbatim across runAxe injection and execution.
+  // 3. Fresh static single-frame window: prove PRIVATE_AXE_LOADER runs on a clean window (no __riceAxe yet)
+  // and preserves a pre-existing window.axe verbatim across injection and execution.
+  await page.goto('about:blank');
   await page.setContent('<!doctype html><html lang="en"><head><title>Isolated</title></head><body><main><button></button></main></body></html>');
+  const freshBeforeLoad = await page.evaluate(() => (window as unknown as { __riceAxe?: unknown }).__riceAxe === undefined);
+  expect(freshBeforeLoad).toBe(true);
   await page.evaluate(axe.source);
   await page.evaluate(() => {
     const foreign = (window as unknown as { axe: typeof axe }).axe;
@@ -132,7 +136,7 @@ test('runAxe matches AxeBuilder violation ids and targets across stories, repeat
   const staticFast = summarize((await runAxe(page, { disableRules: PAGE_RULES })).violations);
   const foreignPreserved = await page.evaluate(() => {
     const w = window as unknown as { axe?: unknown; __foreignAxe?: unknown; __riceAxe?: unknown };
-    return w.axe === w.__foreignAxe && w.__riceAxe !== w.__foreignAxe;
+    return Boolean(w.__riceAxe) && w.axe === w.__foreignAxe && w.__riceAxe !== w.__foreignAxe;
   });
   expect(foreignPreserved).toBe(true);
   expect(staticFast.some((v) => v.id === 'button-name')).toBe(true);
