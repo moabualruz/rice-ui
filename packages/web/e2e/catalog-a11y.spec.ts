@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
-import { CHUNKS, inChunk, loadIndex, MODES, openStory, stories, switchMode, THEMES, test, WIDTHS, withAxeRetry, withStoryPage } from './catalog';
+import { CHUNKS, inChunk, loadIndex, MODES, openStory, runAxe, stories, switchMode, THEMES, test, WIDTHS, withAxeRetry, withStoryPage } from './catalog';
 import { chunkTestTimeout } from './timeouts';
 
 // Every story of the built Storybook catalog, in a real Chromium, in 3 themes x 2 modes at 320, 768 and 1280 px,
@@ -37,7 +36,7 @@ for (const width of WIDTHS) {
               await test.step(`${s.id} ${theme} ${mode} ${width}px`, async () => {
                 await switchMode(page, theme, mode);
                 // The whole page, not #storybook-root: a modal story renders in a portal outside it.
-                const result = await withAxeRetry(`${s.id} ${theme} ${mode} ${width}`, () => new AxeBuilder({ page }).disableRules(PAGE_RULES).analyze());
+                const result = await withAxeRetry(`${s.id} ${theme} ${mode} ${width}`, () => runAxe(page, { disableRules: PAGE_RULES }));
                 for (const v of result.violations) {
                   if (v.impact === 'serious' || v.impact === 'critical') failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} ${v.help} (${v.nodes.length})`);
                   else failures.push(`${s.id} [${theme} ${mode} ${width}px]: ${v.id} (${v.impact}) ${v.help} (${v.nodes.length})`);
@@ -56,9 +55,27 @@ for (const width of WIDTHS) {
 // job (negative-control.spec.ts) proves the same thing the other way, by failing.
 test('axe reports the negative control story (the gate can fail)', async ({ page }) => {
   await openStory(page, 'docs-negative-control--unnamed-button');
-  const result = await withAxeRetry('negative', () => new AxeBuilder({ page }).disableRules(PAGE_RULES).analyze());
+  const result = await withAxeRetry('negative', () => runAxe(page, { disableRules: PAGE_RULES }));
   const rule = result.violations.find((v) => v.id === 'button-name');
   expect(rule?.impact).toBe('critical');
+});
+
+test('runAxe catches violations across repeated runs on the same page and inside child iframes', async ({ page }) => {
+  await page.setContent('<!doctype html><html lang="en"><head><title>Fixture</title></head><body><main><button id="ctrl">Save</button></main></body></html>');
+  expect((await runAxe(page, { disableRules: PAGE_RULES })).violations).toEqual([]);
+  await page.evaluate(() => {
+    const button = document.getElementById('ctrl');
+    if (button) button.textContent = '';
+  });
+  const second = await runAxe(page, { disableRules: PAGE_RULES });
+  expect(second.violations.some((v) => v.id === 'button-name')).toBe(true);
+
+  await page.setContent(
+    '<!doctype html><html lang="en"><head><title>Framed</title></head><body><main><iframe title="nested" srcdoc="<!doctype html><html lang=en><head><title>Inner</title></head><body><button></button></body></html>"></iframe></main></body></html>',
+  );
+  await page.waitForFunction(() => Boolean(document.querySelector('iframe')?.contentDocument?.querySelector('button')));
+  const framed = await runAxe(page, { disableRules: PAGE_RULES });
+  expect(framed.violations.some((v) => v.id === 'button-name')).toBe(true);
 });
 
 // Screenshots for docs/prototype-evidence, taken only when EVIDENCE_DIR is set.

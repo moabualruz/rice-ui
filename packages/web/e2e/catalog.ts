@@ -1,6 +1,8 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
 import { type APIRequestContext, type Browser, type BrowserContext, test as base, type Page, type Request, type Response } from '@playwright/test';
+import axe from 'axe-core';
 import { selectedStories } from './selection';
 import { catalogBudgets, NETWORK_CHANGED, retryStorySetup, storySetupDelay } from './timeouts';
 
@@ -271,6 +273,27 @@ export async function withAxeRetry<T>(label: string, fn: () => Promise<T>): Prom
     appendFileSync(RETRY_LOG, `${JSON.stringify({ label, at: new Date().toISOString() })}\n`);
     return await fn();
   }
+}
+
+// runAxe evaluates axe-core against the whole document with violations-only output. For single-frame stories it
+// injects axe-core once per page load and calls window.axe.run() directly, avoiding @axe-core/playwright's per-call
+// blank-page spawn and duplicate 500 KB script injection (which only merge cross-origin frames). Stories with child
+// frames fall back to AxeBuilder.
+export async function runAxe(
+  page: Page,
+  { disableRules, withRules }: { disableRules?: readonly string[]; withRules?: readonly string[] } = {},
+): Promise<Pick<axe.AxeResults, 'violations'>> {
+  const options: axe.RunOptions = { resultTypes: ['violations'] };
+  if (disableRules?.length) options.rules = Object.fromEntries(disableRules.map((id) => [id, { enabled: false }]));
+  if (withRules?.length) options.runOnly = { type: 'rule', values: [...withRules] };
+  if (page.frames().length > 1) return new AxeBuilder({ page }).options(options).analyze();
+  const loaded = await page.evaluate(() => typeof (window as unknown as { axe?: { run?: unknown } }).axe?.run === 'function');
+  if (!loaded) await page.evaluate(axe.source);
+  return page.evaluate(async (runOptions) => {
+    const runner = (window as unknown as { axe: typeof axe }).axe;
+    const result = await runner.run(document, runOptions);
+    return { violations: result.violations };
+  }, options);
 }
 
 // The all-stories specs are cut into CHUNKS tests, each taking every CHUNKS-th story, so one test stays well inside its
