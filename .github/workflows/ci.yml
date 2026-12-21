@@ -55,8 +55,9 @@ jobs:
 
   catalog-build:
     # Build the Storybook catalog once per run (its prebuild step builds tokens and core first) and hand the static output
-    # to every job that serves or embeds it: the catalog shards, the negative control, the engine shards and both desktop
-    # jobs. Those jobs keep their own canonical install, because Playwright, axe and the Tauri CLI live in node_modules.
+    # to every job that serves or embeds it: the catalog shards (shard 1 also runs the negative control), the engine
+    # shards and the Linux desktop launch job. Those jobs keep their own canonical install, because Playwright, axe and
+    # the Tauri CLI live in node_modules.
     # The build's module graph then tells which stories a pull request reaches; main checks every story after the merge.
     needs: changes
     if: needs.changes.outputs.web == 'true' || needs.changes.outputs.desktop == 'true'
@@ -146,8 +147,11 @@ jobs:
   catalog:
     # The Storybook 10 catalog from catalog-build, then the full gate in Chromium over every selected story: axe-core in
     # 3 themes x 2 modes at 320, 768 and 1280 px, keyboard specs, reflow and 200 percent zoom, target size, forced colors
-    # and reduced motion. The shards (16 for every story, fewer for a selection) deal tests round-robin within each spec, so every shard shares the costly all-story
-    # scans instead of the first receiving the contiguous axe block. The plan, elapsed time and axe-race retries reach the job summary.
+    # and reduced motion. The shards (12 for every story so peak PR concurrency stays at 20 hosted slots, fewer for a
+    # selection) deal tests round-robin within each spec, so every shard shares the costly all-story scans instead of
+    # the first receiving the contiguous axe block. Shard 1 also runs the negative control (`e2e/negative-control.spec.ts`
+    # with AXE_NEGATIVE=1, which must fail on axe's button-name rule). The plan, elapsed time and axe-race retries reach
+    # the job summary.
     needs: [changes, catalog-build]
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
@@ -173,12 +177,39 @@ jobs:
         with:
           name: storybook-static
           path: packages/web/storybook-static
+      - name: Reuse Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Chromium (user space)
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
           cd packages/web
           npx playwright install chromium
+      - name: The negative control must fail on button-name
+        if: matrix.shard == 1
+        shell: bash
+        run: |
+          # The runner's bash is -e; the run below is EXPECTED to fail, so its status is read with -e off.
+          set +e
+          set -uo pipefail
+          cd packages/web
+          for _ in $(seq 1 50); do
+            port=$((20000 + RANDOM % 20000))
+            if ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then break; fi
+          done
+          log="$RUNNER_TEMP/negative-control.log"
+          CATALOG_PORT=$port CI=1 AXE_NEGATIVE=1 npx playwright test e2e/negative-control.spec.ts >"$log" 2>&1
+          rc=$?
+          cat "$log"
+          if [ "$rc" -eq 0 ]; then echo "FAIL: the negative control passed, so the gate cannot fail"; exit 1; fi
+          if ! grep -q "button-name" "$log"; then echo "FAIL: the run failed, but not on axe's button-name rule"; exit 1; fi
+          echo "negative control failed on button-name as required (playwright exit $rc)"
+          echo "### Negative control: failed on button-name as required" >> "$GITHUB_STEP_SUMMARY"
       - name: Run the catalog gate (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
         shell: bash
         env:
@@ -213,54 +244,6 @@ jobs:
             echo "- axe 'Axe is already running' retries: ${retries}"
             if [ -f "$log" ]; then sed 's/^/  - /' "$log"; fi
           } >> "$GITHUB_STEP_SUMMARY"
-
-  catalog-negative:
-    # The negative control: the story tagged `negative` (a control with no accessible name) is run alone. The run must
-    # FAIL and the failure must name axe's button-name rule; the job passes only then. A catalog gate that cannot fail
-    # is not a gate.
-    needs: [changes, catalog-build]
-    if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - name: Install
-        shell: bash
-        run: npm ci
-      - name: Download the catalog build
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: storybook-static
-          path: packages/web/storybook-static
-      - name: Install Chromium (user space)
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd packages/web
-          npx playwright install chromium
-      - name: The negative control must fail on button-name
-        shell: bash
-        run: |
-          # The runner's bash is -e; the run below is EXPECTED to fail, so its status is read with -e off.
-          set +e
-          set -uo pipefail
-          cd packages/web
-          for _ in $(seq 1 50); do
-            port=$((20000 + RANDOM % 20000))
-            if ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then break; fi
-          done
-          log="$RUNNER_TEMP/negative-control.log"
-          CATALOG_PORT=$port CI=1 AXE_NEGATIVE=1 npx playwright test e2e/negative-control.spec.ts >"$log" 2>&1
-          rc=$?
-          cat "$log"
-          if [ "$rc" -eq 0 ]; then echo "FAIL: the negative control passed, so the gate cannot fail"; exit 1; fi
-          if ! grep -q "button-name" "$log"; then echo "FAIL: the run failed, but not on axe's button-name rule"; exit 1; fi
-          echo "negative control failed on button-name as required (playwright exit $rc)"
-          echo "### Negative control: failed on button-name as required" >> "$GITHUB_STEP_SUMMARY"
 
   engines-smoke:
     # Pull requests only: the keyboard and overlay specs in Firefox and WebKit, in the same container and HOME as the full
@@ -387,68 +370,11 @@ jobs:
           node ../../scripts/catalog-shards.mjs --engine=${{ matrix.engine }} --shard=${{ matrix.shard }}/${{ matrix.total }} --out "$list"
           PW_ENGINES=${{ matrix.engine }} CATALOG_PORT=6007 CI=1 npx playwright test --project=${{ matrix.engine }} --test-list "$list" --reporter=list
 
-  desktop-linux:
-    # The Tauri 2 shell around the catalog-build output, compiled on ubuntu-latest.
-    needs: [changes, catalog-build]
-    if: needs.changes.outputs.desktop == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - name: Install Linux Tauri dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libwebkit2gtk-4.1-dev \
-            build-essential \
-            curl \
-            wget \
-            file \
-            libxdo-dev \
-            libssl-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            patchelf
-      - name: Install
-        shell: bash
-        run: npm ci
-      - name: Download the catalog build
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: storybook-static
-          path: packages/web/storybook-static
-      - name: Rust toolchain version for the cache key
-        id: rust
-        shell: bash
-        run: echo "version=$(rustc --version | tr -c 'a-zA-Z0-9.\n' '-')" >> "$GITHUB_OUTPUT"
-      - name: Reuse compiled Rust dependencies
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
-        with:
-          path: |
-            ~/.cargo/registry
-            apps/desktop/src-tauri/target
-          key: tauri-desktop-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
-      - name: Build the shell around the catalog (binary only)
-        shell: bash
-        run: |
-          set -euo pipefail
-          export PATH="$HOME/.cargo/bin:$PATH"
-          rustc --version
-          pkg-config --modversion webkit2gtk-4.1
-          npm run bundle -w @moabualruz/rice-ui-desktop
-          ls -la apps/desktop/src-tauri/target/release/rice-ui-desktop
-          file apps/desktop/src-tauri/target/release/rice-ui-desktop
-
   desktop-linux-launch:
-    # Launch the Tauri shell under a virtual display (Xvfb), assert the window title, hold 30 s, screenshot with a
-    # not-blank check, then run axe-core 4.14.0 inside the real WebKitGTK webview over every catalog story in 3 themes
-    # x 2 modes. The screenshot is not uploaded as an artifact; only its SHA-256 is printed.
+    # Build the Tauri 2 shell around the catalog-build output, launch it under a virtual display (Xvfb), assert the
+    # window title, hold 30 s, screenshot with a not-blank check, then run axe-core 4.14.0 inside the real WebKitGTK
+    # webview over every catalog story in 3 themes x 2 modes. The screenshot is not uploaded as an artifact; only its
+    # SHA-256 is printed.
     needs: [changes, catalog-build]
     if: needs.changes.outputs.desktop == 'true'
     runs-on: ubuntu-latest
@@ -508,13 +434,17 @@ jobs:
             ~/.cargo/registry
             apps/desktop/src-tauri/target
           key: tauri-desktop-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
+          restore-keys: |
+            tauri-desktop-${{ runner.os }}-${{ steps.rust.outputs.version }}-
       - name: Add the probe pages to the catalog and build the shell
         shell: bash
         run: |
           set -euo pipefail
           npm run probe -w @moabualruz/rice-ui-desktop
           export PATH="$HOME/.cargo/bin:$PATH"
+          rustc --version
           npm run bundle -w @moabualruz/rice-ui-desktop
+          ls -la apps/desktop/src-tauri/target/release/rice-ui-desktop
           file apps/desktop/src-tauri/target/release/rice-ui-desktop
       - name: Launch under a virtual display, assert title, hold 30 s, screenshot
         shell: bash
@@ -616,6 +546,8 @@ jobs:
             ~/.cargo/registry
             .tauri-target
           key: tauri-fixture-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('templates/tauri-shell/src-tauri/Cargo.lock') }}
+          restore-keys: |
+            tauri-fixture-${{ runner.os }}-${{ steps.rust.outputs.version }}-
       - name: Pack and build the Tauri consumer
         shell: bash
         env:
@@ -628,7 +560,7 @@ jobs:
     # skipped check as passed, so this job always runs and compares every result with what the selection asks for: a
     # selected job has to succeed, the others have to be skipped.
     if: always()
-    needs: [changes, ci, unit, catalog-build, catalog, catalog-negative, engines-smoke, engines, pack, pack-tauri, desktop-linux, desktop-linux-launch]
+    needs: [changes, ci, unit, catalog-build, catalog, engines-smoke, engines, pack, pack-tauri, desktop-linux-launch]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -648,12 +580,10 @@ jobs:
               "unit": true,
               "catalog-build": (on("web") or on("desktop")),
               "catalog": on("web"),
-              "catalog-negative": on("web"),
               "engines-smoke": (on("web") and $pull),
               "engines": (on("web") and ($pull | not)),
               "pack": on("pack"),
               "pack-tauri": on("pack"),
-              "desktop-linux": on("desktop"),
               "desktop-linux-launch": on("desktop")
             } as $selected
             | [to_entries[] | {job: .key, got: .value.result, want: (if $selected[.key] then "success" else "skipped" end)}] as $jobs

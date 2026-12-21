@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { shardCount } from './changed-stories.mjs';
 import { coveredWorkspaces, phases, runGate } from './gate.mjs';
 
 const labels = (phase) => phases[phase].map(([command, args]) => `${command} ${args.join(' ')}`);
@@ -70,7 +71,7 @@ test('CI calls the canonical phases instead of maintaining duplicate fast/pack s
 
 test('engine cache wiring retains every native install, audit and browser shard', () => {
   const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
-  const engines = workflow.slice(workflow.indexOf('\n  engines:'), workflow.indexOf('\n  desktop-linux:'));
+  const engines = workflow.slice(workflow.indexOf('\n  engines:'), workflow.indexOf('\n  desktop-linux-launch:'));
   assert.equal((engines.match(/engine: firefox/g) ?? []).length, 8);
   assert.equal((engines.match(/engine: webkit/g) ?? []).length, 8);
   assert.equal((engines.match(/\bnpm ci\b/g) ?? []).length, 1);
@@ -99,7 +100,7 @@ test('engine cache wiring retains every native install, audit and browser shard'
 test('pull requests smoke both other engines in the container the main shards use', () => {
   const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
   const smoke = workflow.slice(workflow.indexOf('\n  engines-smoke:'), workflow.indexOf('\n  engines:'));
-  const engines = workflow.slice(workflow.indexOf('\n  engines:'), workflow.indexOf('\n  desktop-linux:'));
+  const engines = workflow.slice(workflow.indexOf('\n  engines:'), workflow.indexOf('\n  desktop-linux-launch:'));
   const container = /\n {6}image: \S+\n {6}options: [^\n]+\n/;
   assert.match(smoke, container);
   assert.equal(smoke.match(container)[0], engines.match(container)[0]);
@@ -160,7 +161,7 @@ test('the catalog is built once per run and every catalog consumer downloads it'
   assert.match(block('unit'), /part: \[web, rest\]\n[\s\S]*--phase unit-\$\{\{ matrix\.part \}\}\n/);
   assert.match(build, /if-no-files-found: error/);
   assert.ok(build.indexOf('npm run build-storybook') < build.indexOf('actions/upload-artifact@'));
-  for (const name of ['catalog', 'catalog-negative', 'engines-smoke', 'engines', 'desktop-linux', 'desktop-linux-launch']) {
+  for (const name of ['catalog', 'engines-smoke', 'engines', 'desktop-linux-launch']) {
     const job = block(name);
     assert.match(job, /needs: \[changes, catalog-build\]/, name);
     assert.match(job, /actions\/download-artifact@[0-9a-f]{40}\n {8}with:\n {10}name: storybook-static\n {10}path: packages\/web\/storybook-static\n/, name);
@@ -169,11 +170,32 @@ test('the catalog is built once per run and every catalog consumer downloads it'
   assert.ok(launch.indexOf('actions/download-artifact@') < launch.indexOf('npm run probe'));
   assert.ok(launch.indexOf('npm run probe') < launch.indexOf('npm run bundle'));
   assert.match(launch, /timeout-minutes:\s*30/);
-  for (const name of ['desktop-linux', 'desktop-linux-launch']) {
-    // The cache is saved after the last step, so the job must leave the target directory in place.
-    assert.match(block(name), /key: tauri-desktop-[^\n]*hashFiles\('apps\/desktop\/src-tauri\/Cargo\.lock'\)/, name);
-    assert.doesNotMatch(block(name), /rm -rf apps\/desktop\/src-tauri\/target/, name);
-  }
+  // The cache is saved after the last step, so the job must leave the target directory in place.
+  assert.match(launch, /key: tauri-desktop-[^\n]*hashFiles\('apps\/desktop\/src-tauri\/Cargo\.lock'\)/);
+  assert.doesNotMatch(launch, /rm -rf apps\/desktop\/src-tauri\/target/);
+});
+
+test('pull request CI stays within 20 hosted concurrent jobs, folds duplicates, and caches Playwright and Cargo', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const block = (name) => {
+    const start = workflow.indexOf(`\n  ${name}:\n`);
+    assert.notEqual(start, -1, `job ${name} not found`);
+    const rest = workflow.slice(start + 1);
+    const next = rest.slice(1).search(/\n {2}[a-z][a-z0-9-]*:\n/);
+    return next === -1 ? rest : rest.slice(0, next + 1);
+  };
+  assert.equal(workflow.indexOf('\n  desktop-linux:\n'), -1, 'desktop-linux is folded into desktop-linux-launch');
+  assert.equal(workflow.indexOf('\n  catalog-negative:\n'), -1, 'catalog-negative is folded into catalog shard 1');
+  const runners = workflow.match(/^ {4}runs-on:.*$/gm) ?? [];
+  assert.ok(runners.length > 0);
+  for (const runner of runners) assert.equal(runner, '    runs-on: ubuntu-latest');
+  const fullPrCatalogShards = shardCount({ all: true }, { entries: {} }, true);
+  assert.ok(fullPrCatalogShards + 8 <= 20, `peak PR concurrency ${fullPrCatalogShards + 8} exceeds 20`);
+  const catalog = block('catalog');
+  assert.match(catalog, /if: matrix\.shard == 1\n[\s\S]*?AXE_NEGATIVE=1 npx playwright test e2e\/negative-control\.spec\.ts[\s\S]*?button-name/);
+  assert.match(catalog, /path: ~\/\.cache\/ms-playwright\n {10}key: playwright-chromium-\$\{\{ runner\.os \}\}-\$\{\{ hashFiles\('package-lock\.json'\) \}\}/);
+  assert.match(block('desktop-linux-launch'), /restore-keys: \|\n {12}tauri-desktop-\$\{\{ runner\.os \}\}-\$\{\{ steps\.rust\.outputs\.version \}\}-/);
+  assert.match(block('pack-tauri'), /restore-keys: \|\n {12}tauri-fixture-\$\{\{ runner\.os \}\}-\$\{\{ steps\.rust\.outputs\.version \}\}-/);
 });
 
 test('concurrency cancels superseded pull request runs and never a main push', () => {
