@@ -1,13 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 import axe from 'axe-core';
-import { CHUNKS, inChunk, loadIndex, MODES, openStory, runAxe, stories, switchMode, THEMES, test, WIDTHS, withAxeRetry, withStoryPage } from './catalog';
+import { CHUNKS, inChunk, loadIndex, MODES, openStory, PAGE_RULES, runAxe, stories, switchMode, THEMES, test, WIDTHS, withAxeRetry, withStoryPage } from './catalog';
 import { chunkTestTimeout } from './timeouts';
 
 // Every story of the built Storybook catalog, in a real Chromium, in 3 themes x 2 modes at 320, 768 and 1280 px,
 // checked by axe-core including color contrast (which jsdom cannot measure). The story list is the catalog's
-// index.json. Page-level rules (main landmark, h1, regions) do not apply to an isolated component.
-const PAGE_RULES = ['landmark-one-main', 'page-has-heading-one', 'region'];
+// index.json.
 
 test('the catalog is enumerated from index.json: components, docs and a tagged negative control', async ({ request }) => {
   const all = await loadIndex(request);
@@ -69,7 +68,7 @@ test('runAxe matches AxeBuilder violation ids and targets across stories, repeat
   // 1. Real negative-control story from the built catalog.
   await openStory(page, 'docs-negative-control--unnamed-button');
   const negFast = summarize((await runAxe(page, { disableRules: PAGE_RULES })).violations);
-  const negRef = summarize((await new AxeBuilder({ page, axeSource: axe.source }).disableRules(PAGE_RULES).analyze()).violations);
+  const negRef = summarize((await withAxeRetry('parity-neg', () => new AxeBuilder({ page, axeSource: axe.source }).disableRules([...PAGE_RULES]).analyze())).violations);
   expect(negFast).toEqual(negRef);
   expect(negFast.some((v) => v.id === 'button-name')).toBe(true);
 
@@ -83,8 +82,26 @@ test('runAxe matches AxeBuilder violation ids and targets across stories, repeat
       '<button id="bad-btn"></button><input id="bad-input" type="text"><p id="bad-contrast" style="background:#ffffff;color:#eeeeee">Low contrast</p><div id="bad-role" role="not-a-real-role">x</div>';
     document.querySelector('#storybook-root')?.append(box);
   });
+  // Simulate Storybook's addon-a11y pre-populating and configuring window.axe with rules disabled: runAxe must
+  // isolate its own instance under window.__riceAxe, leave window.axe untouched, and still report every violation.
+  await page.evaluate(axe.source);
+  await page.evaluate(() => {
+    const foreign = (window as unknown as { axe: typeof axe }).axe;
+    foreign.configure({
+      rules: [
+        { id: 'color-contrast', enabled: false },
+        { id: 'button-name', enabled: false },
+      ],
+    });
+    (window as unknown as { __foreignAxe?: unknown }).__foreignAxe = foreign;
+  });
   const fullFast = summarize((await runAxe(page, { disableRules: PAGE_RULES })).violations);
-  const fullRef = summarize((await new AxeBuilder({ page, axeSource: axe.source }).disableRules(PAGE_RULES).analyze()).violations);
+  const foreignPreserved = await page.evaluate(() => {
+    const w = window as unknown as { axe?: unknown; __foreignAxe?: unknown; __riceAxe?: unknown };
+    return w.axe === w.__foreignAxe && w.__riceAxe !== w.__foreignAxe;
+  });
+  expect(foreignPreserved).toBe(true);
+  const fullRef = summarize((await withAxeRetry('parity-full', () => new AxeBuilder({ page, axeSource: axe.source }).disableRules([...PAGE_RULES]).analyze())).violations);
   expect(fullFast).toEqual(fullRef);
   for (const id of ['aria-roles', 'button-name', 'color-contrast', 'label'])
     expect(
@@ -92,14 +109,14 @@ test('runAxe matches AxeBuilder violation ids and targets across stories, repeat
       id,
     ).toBe(true);
 
-  // Repeat on the same page after switchMode (window.axe already injected) for both full rules and withRules(['color-contrast']).
+  // Repeat on the same page after switchMode (window.__riceAxe already injected) for both full rules and withRules(['color-contrast']).
   await switchMode(page, THEMES[1], MODES[1]);
   const repeatFast = summarize((await runAxe(page, { disableRules: PAGE_RULES })).violations);
-  const repeatRef = summarize((await new AxeBuilder({ page, axeSource: axe.source }).disableRules(PAGE_RULES).analyze()).violations);
+  const repeatRef = summarize((await withAxeRetry('parity-repeat', () => new AxeBuilder({ page, axeSource: axe.source }).disableRules([...PAGE_RULES]).analyze())).violations);
   expect(repeatFast).toEqual(repeatRef);
 
   const contrastFast = summarize((await runAxe(page, { withRules: ['color-contrast'] })).violations);
-  const contrastRef = summarize((await new AxeBuilder({ page, axeSource: axe.source }).withRules(['color-contrast']).analyze()).violations);
+  const contrastRef = summarize((await withAxeRetry('parity-contrast', () => new AxeBuilder({ page, axeSource: axe.source }).withRules(['color-contrast']).analyze())).violations);
   expect(contrastFast).toEqual(contrastRef);
   expect(contrastFast.map((v) => v.id)).toEqual(['color-contrast']);
 
@@ -109,7 +126,7 @@ test('runAxe matches AxeBuilder violation ids and targets across stories, repeat
   );
   await page.waitForFunction(() => Boolean(document.querySelector('iframe')?.contentDocument?.querySelector('button')));
   const framedFast = summarize((await runAxe(page, { disableRules: PAGE_RULES })).violations);
-  const framedRef = summarize((await new AxeBuilder({ page, axeSource: axe.source }).disableRules(PAGE_RULES).analyze()).violations);
+  const framedRef = summarize((await withAxeRetry('parity-framed', () => new AxeBuilder({ page, axeSource: axe.source }).disableRules([...PAGE_RULES]).analyze())).violations);
   expect(framedFast).toEqual(framedRef);
   expect(framedFast.some((v) => v.id === 'button-name')).toBe(true);
 });
