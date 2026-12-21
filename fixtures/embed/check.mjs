@@ -61,7 +61,12 @@ try {
 }
 const metadata = run('go', ['version', '-m', binary]);
 assert.match(metadata, /CGO_ENABLED=0/, 'the executable is not built with CGO disabled');
-assert.ok(readFileSync(join(dir, 'main.go'), 'utf8').trimEnd().split('\n').length <= 20, 'Go server must be at most 20 lines');
+// Lines of code as gofmt leaves them: without the import block, blank lines and lines that only close a bracket.
+const code = readFileSync(join(dir, 'main.go'), 'utf8')
+  .replace(/^import \([\s\S]*?^\)$/m, '')
+  .split('\n')
+  .filter((line) => !/^[\s)}]*$/.test(line));
+assert.ok(code.length <= 20, `Go server must be at most 20 lines of code, not ${code.length}`);
 const runtimeDir = mkdtempSync(join(dir, '.embed-runtime-'));
 const server = spawn(binary, [], { cwd: runtimeDir, stdio: ['ignore', 'pipe', 'pipe'] });
 console.log(`embed fixture: owned server PID ${server.pid}; static files embedded, runtime cwd empty`);

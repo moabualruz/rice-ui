@@ -1,46 +1,70 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withCargoPath } from './readiness.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const seed = '599cb92babf740259d41b4fb4727b07c1fbee031...HEAD';
+const checks = [
+  ['npm', ['ci']],
+  ['bash', ['scripts/check-no-dashes.sh', seed]],
+  ['npm', ['run', 'check:pins']],
+  ['npm', ['run', 'check:toolchain']],
+  ['npm', ['run', 'test:scripts']],
+  ['npm', ['run', 'check:manifest']],
+  ['npm', ['run', 'check:competitive']],
+  ['npm', ['run', 'check:a11y-matrix']],
+  ['npm', ['run', 'check:adoption']],
+  ['npm', ['run', 'check:conventions']],
+  ['npm', ['run', 'check:boundaries']],
+  ['node', ['scripts/api-standard.mjs']],
+  ['node', ['scripts/portable-lock.mjs', '--check', 'package-lock.json']],
+  ['npm', ['run', 'build']],
+  ['npm', ['run', 'check:private-endpoints']],
+  ['npm', ['run', 'typecheck']],
+  ['npm', ['exec', '--', 'biome', 'check']],
+];
+const coverage = ['npm', ['run', 'test:coverage']];
+// The web package takes as long as all the others together, so CI tests it beside them.
+export const coveredWorkspaces = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  .workspaces.map((pattern) => pattern.replace(/\/\*$/, ''))
+  .flatMap((directory) => readdirSync(join(root, directory)).map((name) => `${directory}/${name}`))
+  .filter((path) => existsSync(join(root, path, 'package.json')) && JSON.parse(readFileSync(join(root, path, 'package.json'), 'utf8')).scripts?.['test:coverage']);
+const coverageOf = (paths) => [
+  ['npm', ['ci']],
+  ['npm', ['run', 'build']],
+  ['npm', ['run', 'test:coverage', ...paths.flatMap((path) => ['-w', path])]],
+];
+const packed = [
+  ['npm', ['ci']],
+  ['npm', ['run', 'build']],
+  ['node', ['scripts/pack-check.mjs']],
+];
+const consumers = [
+  ['npm', ['exec', '--', 'playwright', 'install', 'chromium'], 'packages/web'],
+  ['node', ['scripts/fixtures.mjs']],
+  ['node', ['scripts/csp-fixture.mjs']],
+];
+const tauri = [
+  ['node', ['scripts/gate-tauri.mjs']],
+  ['node', ['scripts/fixtures.mjs', '--only', 'tauri']],
+  ['node', ['scripts/gate-tauri.mjs', '--check-binary']],
+];
+// `ci` and `pack` are the whole gate. The phases after them are the parts CI runs side by side; each starts from a clean
+// install, and together they hold every step.
 export const phases = {
   install: [
     ['npm', ['ci']],
     ['node', ['scripts/portable-lock.mjs', '--check', 'package-lock.json']],
   ],
-  ci: [
-    ['npm', ['ci']],
-    ['bash', ['scripts/check-no-dashes.sh', seed]],
-    ['npm', ['run', 'check:pins']],
-    ['npm', ['run', 'check:toolchain']],
-    ['npm', ['run', 'test:scripts']],
-    ['npm', ['run', 'check:manifest']],
-    ['npm', ['run', 'check:competitive']],
-    ['npm', ['run', 'check:a11y-matrix']],
-    ['npm', ['run', 'check:adoption']],
-    ['npm', ['run', 'check:conventions']],
-    ['npm', ['run', 'check:boundaries']],
-    ['node', ['scripts/api-standard.mjs']],
-    ['node', ['scripts/portable-lock.mjs', '--check', 'package-lock.json']],
-    ['npm', ['run', 'build']],
-    ['npm', ['run', 'check:private-endpoints']],
-    ['npm', ['run', 'typecheck']],
-    ['npm', ['exec', '--', 'biome', 'check']],
-    ['npm', ['run', 'test:coverage']],
-  ],
-  pack: [
-    ['npm', ['ci']],
-    ['npm', ['run', 'build']],
-    ['node', ['scripts/pack-check.mjs']],
-    ['npm', ['exec', '--', 'playwright', 'install', 'chromium'], 'packages/web'],
-    ['node', ['scripts/fixtures.mjs']],
-    ['node', ['scripts/csp-fixture.mjs']],
-    ['node', ['scripts/gate-tauri.mjs']],
-    ['node', ['scripts/fixtures.mjs', '--only', 'tauri']],
-    ['node', ['scripts/gate-tauri.mjs', '--check-binary']],
-  ],
+  ci: [...checks, coverage],
+  pack: [...packed, ...consumers, ...tauri],
+  checks,
+  'unit-web': coverageOf(['packages/web']),
+  'unit-rest': coverageOf(coveredWorkspaces.filter((path) => path !== 'packages/web')),
+  consumers: [...packed, ...consumers],
+  'pack-tauri': [...packed, ...tauri],
 };
 
 export function runGate(steps, { cwd = root, env = process.env, spawn = spawnSync } = {}) {
@@ -69,7 +93,7 @@ export function runGate(steps, { cwd = root, env = process.env, spawn = spawnSyn
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.length && (args.length !== 2 || args[0] !== '--phase' || !Object.hasOwn(phases, args[1]))) {
-    console.error('usage: npm run gate [-- --phase ci|pack|install]');
+    console.error(`usage: npm run gate [-- --phase ${Object.keys(phases).join('|')}]`);
     process.exit(2);
   }
   const selected = args.length ? phases[args[1]] : [...phases.ci, ...phases.pack];

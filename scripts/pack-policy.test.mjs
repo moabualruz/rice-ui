@@ -45,7 +45,7 @@ test('the pack job runs on ubuntu-latest and has no credential, no artifact uplo
   assert.match(block, /runs-on: ubuntu-latest/);
   assert.doesNotMatch(block, /self-hosted|upload-artifact/);
   assert.doesNotMatch(block, /NODE_AUTH_TOKEN|NPM_TOKEN|secrets\.|_authToken/);
-  assert.match(block, /run: npm run gate -- --phase pack/);
+  assert.match(block, /run: npm run gate -- --phase consumers/);
   for (const script of ['scripts/pack-check.mjs', 'scripts/fixtures.mjs'])
     assert.ok(
       phases.pack.some(([command, args]) => command === 'node' && args.length === 1 && args[0] === script),

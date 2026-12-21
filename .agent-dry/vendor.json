@@ -1,7 +1,7 @@
 {
   "schema": "vendor/v1",
-  "source": "moabualruz/agent-dry",
-  "ref": "v0.5.1-9-gc7d0578",
+  "source": "moabualruz/rice-agent",
+  "ref": "v0.5.2-12-g7cded28",
   "files": [
     {
       "path": "scripts/check-no-dashes.sh",
@@ -12,6 +12,11 @@
       "path": "scripts/git-canonical-gate",
       "tool": "git-canonical-gate",
       "sha256": "582dfc5cfd821a328b8aa5512e3e2e66da9670942281bb2b6afd21a5557883f0"
+    },
+    {
+      "path": "scripts/pre-push-fast.sh",
+      "tool": "pre-push-fast",
+      "sha256": "7a7b40b8e4e76753408d0a61aff99325a8e2d56b860a895ed6addae079d9e051"
     }
   ]
 }

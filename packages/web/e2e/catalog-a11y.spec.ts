@@ -15,24 +15,27 @@ test('the catalog is enumerated from index.json: components, docs and a tagged n
     expect(titles.has(title), title).toBe(true);
   const negatives = all.filter((e) => e.tags?.includes('negative'));
   expect(negatives.map((e) => e.id)).toEqual(['docs-negative-control--unnamed-button']);
-  expect((await stories(request)).length).toBeGreaterThanOrEqual(80);
+  expect(all.filter((e) => e.type === 'story' && !e.tags?.includes('negative') && !e.tags?.includes('bench')).length).toBeGreaterThanOrEqual(80);
 });
 
+// Themes and modes are attributes on <html> and no component reads them, so one load per story and width is checked in all
+// six looks. The width changes what a component mounts, so every width gets its own load.
 for (const width of WIDTHS) {
-  for (const theme of THEMES) {
-    for (let chunk = 0; chunk < CHUNKS; chunk++) {
-      test(`axe finds no violations in any story: ${theme}, both modes, ${width}px [chunk ${chunk + 1}/${CHUNKS}]`, async ({ context, request }) => {
-        const chunkStories = inChunk(await stories(request), chunk);
-        test.setTimeout(chunkTestTimeout(chunkStories.length));
-        const failures: string[] = [];
-        for (const s of chunkStories) {
-          await withStoryPage(context, async (page) => {
-            await page.emulateMedia({ reducedMotion: 'reduce' });
-            await page.setViewportSize({ width, height: 800 });
+  for (let chunk = 0; chunk < CHUNKS; chunk++) {
+    test(`axe finds no violations in any story: every theme, both modes, ${width}px [chunk ${chunk + 1}/${CHUNKS}]`, async ({ context, request }) => {
+      const chunkStories = inChunk(await stories(request), chunk);
+      test.setTimeout(chunkTestTimeout(chunkStories.length, THEMES.length * MODES.length));
+      const failures: string[] = [];
+      for (const s of chunkStories) {
+        await withStoryPage(context, async (page) => {
+          await page.emulateMedia({ reducedMotion: 'reduce' });
+          await page.setViewportSize({ width, height: 800 });
+          // Not the defaults of the preview: a story that ignores the requested look never gets ready.
+          await openStory(page, s.id, THEMES.at(-1), MODES.at(-1));
+          for (const theme of THEMES) {
             for (const mode of MODES) {
               await test.step(`${s.id} ${theme} ${mode} ${width}px`, async () => {
-                if (mode === MODES[0]) await openStory(page, s.id, theme, mode);
-                else await switchMode(page, theme, mode);
+                await switchMode(page, theme, mode);
                 // The whole page, not #storybook-root: a modal story renders in a portal outside it.
                 const result = await withAxeRetry(`${s.id} ${theme} ${mode} ${width}`, () => new AxeBuilder({ page }).disableRules(PAGE_RULES).analyze());
                 for (const v of result.violations) {
@@ -41,11 +44,11 @@ for (const width of WIDTHS) {
                 }
               });
             }
-          });
-        }
-        expect(failures).toEqual([]);
-      });
-    }
+          }
+        });
+      }
+      expect(failures).toEqual([]);
+    });
   }
 }
 

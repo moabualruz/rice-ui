@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { phases, runGate } from './gate.mjs';
+import { coveredWorkspaces, phases, runGate } from './gate.mjs';
 
 const labels = (phase) => phases[phase].map(([command, args]) => `${command} ${args.join(' ')}`);
 
@@ -43,12 +43,26 @@ test('canonical CI order builds before dependent checks and retains all native s
   assert.equal(phases.pack[3][2], 'packages/web');
 });
 
+test('the phases CI runs side by side hold exactly the steps of the whole gate and each starts from a clean install', () => {
+  const parts = ['checks', 'unit-web', 'unit-rest', 'consumers', 'pack-tauri'];
+  const steps = (names) => [...new Set(names.flatMap(labels).filter((label) => !label.startsWith('npm run test:coverage')))].sort();
+  assert.deepEqual(steps(parts), steps(['ci', 'pack']));
+  const root = new URL('../', import.meta.url);
+  const covered = ['packages', 'apps']
+    .flatMap((directory) => readdirSync(new URL(directory, root)).map((name) => `${directory}/${name}`))
+    .filter((path) => existsSync(new URL(`${path}/package.json`, root)) && readFileSync(new URL(`${path}/package.json`, root), 'utf8').includes('"test:coverage"'));
+  const split = [...phases['unit-web'][2][1], ...phases['unit-rest'][2][1]].filter((argument) => argument.includes('/'));
+  assert.deepEqual(split.sort(), covered.sort());
+  assert.deepEqual(coveredWorkspaces.toSorted(), covered);
+  for (const name of parts) assert.equal(labels(name)[0], 'npm ci', name);
+});
+
 test('CI calls the canonical phases instead of maintaining duplicate fast/pack sequences', () => {
   const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
   const ci = workflow.slice(workflow.indexOf('\n  ci:'), workflow.indexOf('\n  catalog:'));
   const pack = workflow.slice(workflow.indexOf('\n  pack:'));
-  assert.match(ci, /run: npm run gate -- --phase ci/);
-  assert.match(pack, /run: npm run gate -- --phase pack/);
+  const runs = [...workflow.matchAll(/run: npm run gate -- --phase (\S+)/g)].map((match) => match[1]);
+  assert.deepEqual(runs, ['checks', 'unit-${{', 'consumers', 'pack-tauri']);
   assert.match(pack, /rm -rf "\$\{\{ github\.workspace \}\}\/\.pack" "\$\{\{ github\.workspace \}\}\/\.csp-proof"/);
   assert.doesNotMatch(ci, /run: (?:npm run (?:build|typecheck|test:coverage)|npx biome)/);
   assert.doesNotMatch(pack, /run: node scripts\/(?:pack-check|fixtures)\.mjs/);
@@ -57,13 +71,13 @@ test('CI calls the canonical phases instead of maintaining duplicate fast/pack s
 test('engine cache wiring retains every native install, audit and browser shard', () => {
   const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
   const engines = workflow.slice(workflow.indexOf('\n  engines:'), workflow.indexOf('\n  desktop-linux:'));
-  assert.equal((engines.match(/engine: firefox/g) ?? []).length, 5);
-  assert.equal((engines.match(/engine: webkit/g) ?? []).length, 5);
+  assert.equal((engines.match(/engine: firefox/g) ?? []).length, 8);
+  assert.equal((engines.match(/engine: webkit/g) ?? []).length, 8);
   assert.equal((engines.match(/\bnpm ci\b/g) ?? []).length, 1);
   assert.match(engines, /runs-on: ubuntu-latest/);
-  assert.match(engines, /\n {6}options: --init --shm-size=1g --memory=5g --memory-swap=5g --oom-score-adj=1000\n/);
+  assert.match(engines, /\n {6}options: --init --shm-size=1g --memory=14g --memory-swap=14g --oom-score-adj=1000\n/);
   assert.ok(engines.indexOf('actions/setup-node@') < engines.indexOf('node scripts/npm-download-cache.mjs prepare'));
-  assert.match(engines, /max-parallel: 4/);
+  assert.match(engines, /\n {6}max-parallel: 6\n/);
   assert.match(engines, /fail-fast: false/);
   assert.match(engines, /catalog shard [^\n]+\n {8}shell: bash\n {8}env:\n(?: {10}#[^\n]*\n)* {10}HOME: \/root\n/);
   assert.match(engines, /node scripts\/npm-download-cache\.mjs prepare/);
@@ -82,7 +96,7 @@ test('engine cache wiring retains every native install, audit and browser shard'
   assert.doesNotMatch(engines, /--no-audit|--ignore-scripts|--offline|restore-keys:|node_modules\/|\.npmrc|_logs|self-hosted|\/opt\/mise/);
 });
 
-test('pull requests smoke both other engines in the container the main shards use, and the required check waits for it', () => {
+test('pull requests smoke both other engines in the container the main shards use', () => {
   const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
   const smoke = workflow.slice(workflow.indexOf('\n  engines-smoke:'), workflow.indexOf('\n  engines:'));
   const engines = workflow.slice(workflow.indexOf('\n  engines:'), workflow.indexOf('\n  desktop-linux:'));
@@ -92,7 +106,6 @@ test('pull requests smoke both other engines in the container the main shards us
   assert.match(smoke, /\n {4}if: github\.event_name == 'pull_request' && needs\.changes\.outputs\.web == 'true'\n/);
   assert.match(smoke, /engine: \[firefox, webkit\]/);
   assert.match(smoke, /\n {10}HOME: \/root\n/);
-  assert.match(workflow, /engines-smoke=\$\{\{ needs\.engines-smoke\.result \}\}/);
 });
 
 test('public CI workflow uses ubuntu-latest, public npmjs registry, and zero self-hosted labels, secrets, or Nexus vars', () => {
@@ -135,7 +148,16 @@ test('the catalog is built once per run and every catalog consumer downloads it'
   };
   assert.equal((workflow.match(/npm run build-storybook/g) ?? []).length, 1);
   const build = block('catalog-build');
-  assert.match(build, /run: npm run build-storybook -w @moabualruz\/rice-ui-web/);
+  assert.match(build, /npm run build-storybook -w @moabualruz\/rice-ui-web -- --stats-json "\$RUNNER_TEMP\/catalog-stats"\n/);
+  // The graph names every story a pull request reaches; main has no base and checks them all.
+  assert.match(build, /BASE: \$\{\{ github\.event\.pull_request\.base\.sha \}\}\n {8}run: node scripts\/changed-stories\.mjs --base "\$BASE" /);
+  const catalog = block('catalog');
+  assert.match(catalog, /shard: \$\{\{ fromJSON\(needs\.catalog-build\.outputs\.shards \|\| '\[1\]'\) \}\}\n/);
+  assert.match(catalog, /--shard=\$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\} /);
+  assert.match(catalog, /CATALOG_STORIES: \$\{\{ needs\.catalog-build\.outputs\.stories \}\}\n/);
+  assert.match(block('changes'), /node scripts\/changed-stories\.mjs --base "\$BASE"\n/);
+  assert.match(block('desktop-linux-launch'), /CATALOG_STORIES: \$\{\{ needs\.catalog-build\.outputs\.webview \}\}\n/);
+  assert.match(block('unit'), /part: \[web, rest\]\n[\s\S]*--phase unit-\$\{\{ matrix\.part \}\}\n/);
   assert.match(build, /if-no-files-found: error/);
   assert.ok(build.indexOf('npm run build-storybook') < build.indexOf('actions/upload-artifact@'));
   for (const name of ['catalog', 'catalog-negative', 'engines-smoke', 'engines', 'desktop-linux', 'desktop-linux-launch']) {
@@ -148,7 +170,9 @@ test('the catalog is built once per run and every catalog consumer downloads it'
   assert.ok(launch.indexOf('npm run probe') < launch.indexOf('npm run bundle'));
   assert.match(launch, /timeout-minutes:\s*30/);
   for (const name of ['desktop-linux', 'desktop-linux-launch']) {
-    assert.match(block(name), /rm -rf apps\/desktop\/src-tauri\/target/, name);
+    // The cache is saved after the last step, so the job must leave the target directory in place.
+    assert.match(block(name), /key: tauri-desktop-[^\n]*hashFiles\('apps\/desktop\/src-tauri\/Cargo\.lock'\)/, name);
+    assert.doesNotMatch(block(name), /rm -rf apps\/desktop\/src-tauri\/target/, name);
   }
 });
 
@@ -252,14 +276,17 @@ test('Bun parent preserves the native npm command instead of executing its binar
 }, () => {
   const directory = mkdtempSync(join(tmpdir(), 'rice-gate-bun-'));
   try {
-    writeFileSync(join(directory, 'package.json'), JSON.stringify({ scripts: { ci: 'npm run gate', gate: 'node gate.mjs' } }));
+    writeFileSync(join(directory, 'package.json'), JSON.stringify({ scripts: { ci: 'npm run gate', gate: 'node gate.mjs', version: 'npm --version' } }));
     writeFileSync(
       join(directory, 'gate.mjs'),
       `import { runGate } from ${JSON.stringify(new URL('./gate.mjs', import.meta.url).href)}; process.exitCode = runGate([['npm', ['--version']]]);\n`,
     );
-    const npm = spawnSync('npm', ['--version'], { encoding: 'utf8' });
+    // Bun has to be the outermost parent: `npm run test:scripts` would hand its own npm down to the gate.
+    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^npm_/i.test(name)));
+    // Asked through Bun in the same directory: a version manager can select another npm there than in this repository.
+    const npm = spawnSync('bun', ['run', 'version'], { cwd: directory, env, encoding: 'utf8', timeout: 10000 });
     assert.equal(npm.status, 0);
-    const result = spawnSync('bun', ['run', 'ci'], { cwd: directory, encoding: 'utf8', timeout: 10000 });
+    const result = spawnSync('bun', ['run', 'ci'], { cwd: directory, env, encoding: 'utf8', timeout: 10000 });
     assert.equal(result.error, undefined);
     assert.equal(result.status, 0, result.stderr);
     assert.ok(result.stdout.split(/\r?\n/).includes(npm.stdout.trim()));

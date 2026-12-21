@@ -50,7 +50,8 @@ test('catalog budgets have load-tolerant defaults and bounded finite overrides',
 test('chunk axe tests scale with story count inside the test-timeout envelope', () => {
   assert.equal(chunkTestTimeout(1), 540_000);
   assert.equal(chunkTestTimeout(23), 1_800_000);
-  assert.equal(chunkTestTimeout(1, { RICE_UI_CATALOG_WAIT_MS: '150000', RICE_UI_CATALOG_TEST_TIMEOUT_MS: '450000' }), 750_000);
+  assert.equal(chunkTestTimeout(1, 6), 1_020_000);
+  assert.equal(chunkTestTimeout(1, 2, { RICE_UI_CATALOG_WAIT_MS: '150000', RICE_UI_CATALOG_TEST_TIMEOUT_MS: '450000' }), 750_000);
 });
 
 test('a story setup is retried only after a network change, and only a bounded number of times', () => {
@@ -63,12 +64,12 @@ test('a story setup is retried only after a network change, and only a bounded n
   assert.deepEqual([1, 2, 3, 4, 5].map(storySetupDelay), [1_000, 2_000, 4_000, 8_000, 16_000]);
 });
 
-test('non-Chromium CI engine shards use one worker to fit the container memory cap', () => {
+test('CI workers fit a hosted runner, and the engine shards fit their container memory cap', () => {
   assert.equal(catalogWorkers({}), undefined);
   assert.equal(catalogWorkers({ PW_ENGINES: 'firefox' }), undefined);
-  assert.equal(catalogWorkers({ CI: '1' }), 2);
-  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'chromium' }), 2);
-  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'firefox' }), 1);
-  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'webkit' }), 1);
-  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'chromium,firefox' }), 1);
+  assert.equal(catalogWorkers({ CI: '1' }), 4);
+  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'chromium' }), 4);
+  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'firefox' }), 3);
+  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'webkit' }), 3);
+  assert.equal(catalogWorkers({ CI: '1', PW_ENGINES: 'chromium,firefox' }), 3);
 });

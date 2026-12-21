@@ -11,7 +11,8 @@ if (process.argv.length > 2 && !checkBinary) {
   process.exit(2);
 }
 const packDirectory = resolve(process.env.RICE_UI_PACK_DIR ?? '.pack');
-const binary = join(packDirectory, 'fixtures', 'tauri', 'src-tauri', 'target', 'release', 'replace-me-desktop');
+const target = process.env.CARGO_TARGET_DIR ?? join(packDirectory, 'fixtures', 'tauri', 'src-tauri', 'target');
+const binary = join(target, 'release', 'replace-me-desktop');
 if (checkBinary) {
   try {
     if (!statSync(binary).isFile()) throw new Error('not-a-file');
