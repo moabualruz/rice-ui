@@ -21,7 +21,9 @@ const OUTSIDE = [
   /^packages\/[^/]+\/.*\.test\.tsx?$/,
 ];
 // Nobody waits for main, so its full run leaves hosted runners free for pull requests.
-const FULL_SHARDS = 16;
+// On pull requests, 12 shards + 8 other concurrent jobs (ci, 2 unit, 2 engines-smoke, desktop-linux-launch, pack, pack-tauri)
+// keeps peak concurrency at 20 hosted slots.
+const FULL_SHARDS = 12;
 const MAIN_SHARDS = 6;
 
 // An import for its effect only; `?inline` gives a string and leaves the style sheet of the catalog alone.

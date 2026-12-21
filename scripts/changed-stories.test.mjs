@@ -119,10 +119,10 @@ test('each axe check opens a story in a look that is not the default of the prev
 });
 
 test('shards follow the share of selected stories, one at least', () => {
-  assert.equal(shardCount({ all: true }, index), 16);
+  assert.equal(shardCount({ all: true }, index), 12);
   assert.equal(shardCount({ all: true }, index, false), 6);
   assert.equal(shardCount({ all: false, ids: [] }, index), 1);
-  assert.equal(shardCount({ all: false, ids: ['diff--one'] }, index), 4);
+  assert.equal(shardCount({ all: false, ids: ['diff--one'] }, index), 3);
 });
 
 test('the specs take the selection and refuse one that does not fit the catalog', () => {
