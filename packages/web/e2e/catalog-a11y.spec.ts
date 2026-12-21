@@ -83,7 +83,8 @@ test('runAxe matches AxeBuilder violation ids and targets across stories, repeat
     document.querySelector('#storybook-root')?.append(box);
   });
   // Simulate Storybook's addon-a11y pre-populating and configuring window.axe with rules disabled: runAxe must
-  // isolate its own instance under window.__riceAxe, leave window.axe untouched, and still report every violation.
+  // isolate its own instance under window.__riceAxe and still report every violation (Storybook itself may also
+  // lazily overwrite window.axe in the background, so exact window.axe preservation is asserted below on a static page).
   await page.evaluate(axe.source);
   await page.evaluate(() => {
     const foreign = (window as unknown as { axe: typeof axe }).axe;
@@ -96,11 +97,11 @@ test('runAxe matches AxeBuilder violation ids and targets across stories, repeat
     (window as unknown as { __foreignAxe?: unknown }).__foreignAxe = foreign;
   });
   const fullFast = summarize((await runAxe(page, { disableRules: PAGE_RULES })).violations);
-  const foreignPreserved = await page.evaluate(() => {
+  const isolatedOnStory = await page.evaluate(() => {
     const w = window as unknown as { axe?: unknown; __foreignAxe?: unknown; __riceAxe?: unknown };
-    return w.axe === w.__foreignAxe && w.__riceAxe !== w.__foreignAxe;
+    return Boolean(w.__riceAxe) && w.__riceAxe !== w.__foreignAxe && w.__riceAxe !== w.axe;
   });
-  expect(foreignPreserved).toBe(true);
+  expect(isolatedOnStory).toBe(true);
   const fullRef = summarize((await withAxeRetry('parity-full', () => new AxeBuilder({ page, axeSource: axe.source }).disableRules([...PAGE_RULES]).analyze())).violations);
   expect(fullFast).toEqual(fullRef);
   for (const id of ['aria-roles', 'button-name', 'color-contrast', 'label'])
@@ -120,7 +121,23 @@ test('runAxe matches AxeBuilder violation ids and targets across stories, repeat
   expect(contrastFast).toEqual(contrastRef);
   expect(contrastFast.map((v) => v.id)).toEqual(['color-contrast']);
 
-  // 3. Child iframe fallback (page.frames().length > 1).
+  // 3. Static single-frame page: prove window.axe is preserved verbatim across runAxe injection and execution.
+  await page.setContent('<!doctype html><html lang="en"><head><title>Isolated</title></head><body><main><button></button></main></body></html>');
+  await page.evaluate(axe.source);
+  await page.evaluate(() => {
+    const foreign = (window as unknown as { axe: typeof axe }).axe;
+    foreign.configure({ rules: [{ id: 'button-name', enabled: false }] });
+    (window as unknown as { __foreignAxe?: unknown }).__foreignAxe = foreign;
+  });
+  const staticFast = summarize((await runAxe(page, { disableRules: PAGE_RULES })).violations);
+  const foreignPreserved = await page.evaluate(() => {
+    const w = window as unknown as { axe?: unknown; __foreignAxe?: unknown; __riceAxe?: unknown };
+    return w.axe === w.__foreignAxe && w.__riceAxe !== w.__foreignAxe;
+  });
+  expect(foreignPreserved).toBe(true);
+  expect(staticFast.some((v) => v.id === 'button-name')).toBe(true);
+
+  // 4. Child iframe fallback (page.frames().length > 1).
   await page.setContent(
     '<!doctype html><html lang="en"><head><title>Framed</title></head><body><main><iframe title="nested" srcdoc="<!doctype html><html lang=en><head><title>Inner</title></head><body><button></button></body></html>"></iframe></main></body></html>',
   );
