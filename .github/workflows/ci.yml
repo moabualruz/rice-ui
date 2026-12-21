@@ -173,7 +173,13 @@ jobs:
         with:
           name: storybook-static
           path: packages/web/storybook-static
-      - name: Install Chromium (user space) and run the catalog gate (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
+      - name: Install Chromium (user space)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd packages/web
+          npx playwright install chromium
+      - name: Run the catalog gate (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
         shell: bash
         env:
           CATALOG_STORIES: ${{ needs.catalog-build.outputs.stories }}
@@ -181,7 +187,6 @@ jobs:
         run: |
           set -euo pipefail
           cd packages/web
-          npx playwright install chromium
           for _ in $(seq 1 50); do
             port=$((20000 + RANDOM % 20000))
             if ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then break; fi
@@ -231,6 +236,12 @@ jobs:
         with:
           name: storybook-static
           path: packages/web/storybook-static
+      - name: Install Chromium (user space)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd packages/web
+          npx playwright install chromium
       - name: The negative control must fail on button-name
         shell: bash
         run: |
@@ -238,7 +249,6 @@ jobs:
           set +e
           set -uo pipefail
           cd packages/web
-          npx playwright install chromium || exit 1
           for _ in $(seq 1 50); do
             port=$((20000 + RANDOM % 20000))
             if ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then break; fi

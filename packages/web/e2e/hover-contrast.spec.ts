@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page } from '@playwright/test';
-import { CHUNKS, inChunk, MODES, openStory, stories, switchMode, THEMES, test, withAxeRetry, withStoryPage } from './catalog';
+import { CHUNKS, inChunk, MODES, openStory, runAxe, stories, switchMode, THEMES, test, withAxeRetry, withStoryPage } from './catalog';
 import { chunkTestTimeout } from './timeouts';
 
 // Contrast with the pointer over the control. A button keeps its text color on a hover face; a webview whose pointer
@@ -32,7 +31,7 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
           for (const mode of MODES) {
             await switchMode(page, theme, mode);
             await hover(page, target);
-            const result = await withAxeRetry(`hover ${s.id} ${theme} ${mode}`, () => new AxeBuilder({ page }).withRules(['color-contrast']).analyze());
+            const result = await withAxeRetry(`hover ${s.id} ${theme} ${mode}`, () => runAxe(page, { withRules: ['color-contrast'] }));
             for (const v of result.violations) failures.push(`${s.id} [${theme} ${mode}] hovered: ${v.id} (${v.nodes.length})`);
           }
         }

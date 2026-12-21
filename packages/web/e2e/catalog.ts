@@ -1,6 +1,8 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
 import { type APIRequestContext, type Browser, type BrowserContext, test as base, type Page, type Request, type Response } from '@playwright/test';
+import axe from 'axe-core';
 import { selectedStories } from './selection';
 import { catalogBudgets, NETWORK_CHANGED, retryStorySetup, storySetupDelay } from './timeouts';
 
@@ -271,6 +273,54 @@ export async function withAxeRetry<T>(label: string, fn: () => Promise<T>): Prom
     appendFileSync(RETRY_LOG, `${JSON.stringify({ label, at: new Date().toISOString() })}\n`);
     return await fn();
   }
+}
+
+// Page-level rules (main landmark, h1, regions) do not apply to an isolated component story.
+export const PAGE_RULES = ['landmark-one-main', 'page-has-heading-one', 'region'] as const;
+
+const PRIVATE_AXE_KEY = '__riceAxe';
+const PRIVATE_AXE_LOADER = `(() => {
+  const prev = Object.getOwnPropertyDescriptor(window, 'axe');
+  try {
+    delete window.axe;
+    ${axe.source}
+    if (typeof window.axe?.run !== 'function' || (prev && window.axe === prev.value)) {
+      throw new Error('failed to isolate private axe-core instance');
+    }
+    Object.defineProperty(window, ${JSON.stringify(PRIVATE_AXE_KEY)}, {
+      value: window.axe,
+      configurable: true,
+      writable: false,
+    });
+  } finally {
+    if (prev) Object.defineProperty(window, 'axe', prev);
+    else delete window.axe;
+  }
+})();`;
+
+// runAxe evaluates axe-core against the whole document with violations-only output. For single-frame stories it
+// injects its own isolated axe-core instance once per page load under window.__riceAxe (never reading or sharing
+// Storybook's window.axe, which addon-a11y configures and runs concurrently), avoiding @axe-core/playwright's
+// per-call blank-page spawn and duplicate 500 KB script injection (which only merge cross-origin frames). Stories
+// with child frames fall back to AxeBuilder.
+export async function runAxe(
+  page: Page,
+  { disableRules, withRules }: { disableRules?: readonly string[]; withRules?: readonly string[] } = {},
+): Promise<Pick<axe.AxeResults, 'violations'>> {
+  const options: axe.RunOptions = { resultTypes: ['violations'] };
+  if (disableRules?.length) options.rules = Object.fromEntries(disableRules.map((id) => [id, { enabled: false }]));
+  if (withRules?.length) options.runOnly = { type: 'rule', values: [...withRules] };
+  if (page.frames().length > 1) return new AxeBuilder({ page, axeSource: axe.source }).options(options).analyze();
+  const loaded = await page.evaluate((key) => typeof (window as unknown as Record<string, { run?: unknown }>)[key]?.run === 'function', PRIVATE_AXE_KEY);
+  if (!loaded) await page.evaluate(PRIVATE_AXE_LOADER);
+  return page.evaluate(
+    async ([key, runOptions]) => {
+      const runner = (window as unknown as Record<string, typeof axe>)[key];
+      const result = await runner.run(document, runOptions);
+      return { violations: result.violations };
+    },
+    [PRIVATE_AXE_KEY, options] as const,
+  );
 }
 
 // The all-stories specs are cut into CHUNKS tests, each taking every CHUNKS-th story, so one test stays well inside its
