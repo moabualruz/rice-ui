@@ -6,7 +6,7 @@
       "family": "WEB",
       "target": "Rice UI Storybook catalog in Chromium",
       "execution": "native",
-      "channels": ["mkh-pc-pool", "mkh-pc-local"],
+      "channels": ["ubuntu-latest"],
       "prerequisites": [],
       "artifactFrom": [],
       "minimumState": "locally-tested",
@@ -22,7 +22,7 @@
       "family": "WEB",
       "target": "Rice UI Storybook catalog in Firefox",
       "execution": "native",
-      "channels": ["mkh-pc-pool", "mkh-pc-local"],
+      "channels": ["ubuntu-latest"],
       "prerequisites": [],
       "artifactFrom": [],
       "minimumState": "locally-tested",
@@ -38,7 +38,7 @@
       "family": "WEB",
       "target": "Rice UI Storybook catalog in WebKit",
       "execution": "native",
-      "channels": ["mkh-pc-pool", "mkh-pc-local"],
+      "channels": ["ubuntu-latest"],
       "prerequisites": [],
       "artifactFrom": [],
       "minimumState": "locally-tested",
@@ -85,7 +85,7 @@
       "family": "DSK",
       "target": "Tauri desktop app, linux/amd64",
       "execution": "native",
-      "channels": ["mkh-pc-local", "mkh-pc-pool"],
+      "channels": ["ubuntu-latest"],
       "prerequisites": [],
       "artifactFrom": [],
       "minimumState": "locally-tested",
@@ -93,7 +93,8 @@
         "state": "recorded",
         "ticket": "05",
         "ref": "rice-kb:.scratch/rice-release-v1/issues/05-inventory-real-test-targets.md"
-      }
+      },
+      "notes": "GitHub-hosted Linux runner, allowed because this repository is public (owner decision D18)."
     },
     {
       "id": "DSK-linux-arm64",
@@ -179,7 +180,7 @@
       "family": "MOB",
       "target": "Expo 57 Release APK on a Pixel 7 AVD, API 36 (arm64 or x86_64 emulator)",
       "execution": "emulated",
-      "channels": ["mkh-pc-local", "macbook-local"],
+      "channels": ["macbook-local"],
       "prerequisites": [],
       "artifactFrom": [],
       "minimumState": "locally-tested",
@@ -188,7 +189,7 @@
         "ticket": "05",
         "ref": "rice-kb:.scratch/rice-release-v1/issues/05-inventory-real-test-targets.md"
       },
-      "notes": "Android emulator under KVM on mkh-pc."
+      "notes": "Android emulator on the MacBook."
     }
   ]
 }

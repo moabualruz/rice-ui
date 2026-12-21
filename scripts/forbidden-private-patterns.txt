@@ -17,6 +17,5 @@ vault-path	(?<![a-z0-9])kv/homelab
 local-user-path	(?:/Users/mkh|/home/mkh|[a-z]:\\+Users\\+mkh)(?![a-z0-9_-])
 exempt	scripts/forbidden-private-patterns.txt	names the patterns it forbids
 exempt	docs/prototype-evidence/**	immutable measured evidence records; the paths and hosts are those of the measuring machines
-exempt	docs/releases/platform-matrix.v1.json	channel identifiers pinned to the shared release matrix schema
 exempt	packages/core/test/fixtures/contracts-v1.2.0/invalid/**	vendored contract negative fixtures that plant a private path on purpose
 exempt	fixtures/adoption/mobile/template/README.md	byte-locked vendored copy of the published 0.5.0 template (rice-ui-template.lock); the current template README is clean
