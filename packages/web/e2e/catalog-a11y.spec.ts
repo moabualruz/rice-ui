@@ -1,4 +1,6 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
+import axe from 'axe-core';
 import { CHUNKS, inChunk, loadIndex, MODES, openStory, runAxe, stories, switchMode, THEMES, test, WIDTHS, withAxeRetry, withStoryPage } from './catalog';
 import { chunkTestTimeout } from './timeouts';
 
@@ -60,22 +62,56 @@ test('axe reports the negative control story (the gate can fail)', async ({ page
   expect(rule?.impact).toBe('critical');
 });
 
-test('runAxe catches violations across repeated runs on the same page and inside child iframes', async ({ page }) => {
-  await page.setContent('<!doctype html><html lang="en"><head><title>Fixture</title></head><body><main><button id="ctrl">Save</button></main></body></html>');
-  expect((await runAxe(page, { disableRules: PAGE_RULES })).violations).toEqual([]);
-  await page.evaluate(() => {
-    const button = document.getElementById('ctrl');
-    if (button) button.textContent = '';
-  });
-  const second = await runAxe(page, { disableRules: PAGE_RULES });
-  expect(second.violations.some((v) => v.id === 'button-name')).toBe(true);
+test('runAxe matches AxeBuilder violation ids and targets across stories, repeated runs and child iframes', async ({ page }) => {
+  const summarize = (violations: { id: string; nodes: { target: unknown }[] }[]) =>
+    violations.map((v) => ({ id: v.id, targets: v.nodes.map((n) => JSON.stringify(n.target)).sort() })).sort((a, b) => a.id.localeCompare(b.id));
 
+  // 1. Real negative-control story from the built catalog.
+  await openStory(page, 'docs-negative-control--unnamed-button');
+  const negFast = summarize((await runAxe(page, { disableRules: PAGE_RULES })).violations);
+  const negRef = summarize((await new AxeBuilder({ page, axeSource: axe.source }).disableRules(PAGE_RULES).analyze()).violations);
+  expect(negFast).toEqual(negRef);
+  expect(negFast.some((v) => v.id === 'button-name')).toBe(true);
+
+  // 2. Real catalog story with injected multi-rule violations (contrast, label, button-name, ARIA) and second look after switchMode.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openStory(page, 'aria-actionbutton--primary', THEMES[0], MODES[0]);
+  await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.id = 'parity-violations';
+    box.innerHTML =
+      '<button id="bad-btn"></button><input id="bad-input" type="text"><p id="bad-contrast" style="background:#ffffff;color:#eeeeee">Low contrast</p><div id="bad-role" role="not-a-real-role">x</div>';
+    document.querySelector('#storybook-root')?.append(box);
+  });
+  const fullFast = summarize((await runAxe(page, { disableRules: PAGE_RULES })).violations);
+  const fullRef = summarize((await new AxeBuilder({ page, axeSource: axe.source }).disableRules(PAGE_RULES).analyze()).violations);
+  expect(fullFast).toEqual(fullRef);
+  for (const id of ['aria-roles', 'button-name', 'color-contrast', 'label'])
+    expect(
+      fullFast.some((v) => v.id === id),
+      id,
+    ).toBe(true);
+
+  // Repeat on the same page after switchMode (window.axe already injected) for both full rules and withRules(['color-contrast']).
+  await switchMode(page, THEMES[1], MODES[1]);
+  const repeatFast = summarize((await runAxe(page, { disableRules: PAGE_RULES })).violations);
+  const repeatRef = summarize((await new AxeBuilder({ page, axeSource: axe.source }).disableRules(PAGE_RULES).analyze()).violations);
+  expect(repeatFast).toEqual(repeatRef);
+
+  const contrastFast = summarize((await runAxe(page, { withRules: ['color-contrast'] })).violations);
+  const contrastRef = summarize((await new AxeBuilder({ page, axeSource: axe.source }).withRules(['color-contrast']).analyze()).violations);
+  expect(contrastFast).toEqual(contrastRef);
+  expect(contrastFast.map((v) => v.id)).toEqual(['color-contrast']);
+
+  // 3. Child iframe fallback (page.frames().length > 1).
   await page.setContent(
     '<!doctype html><html lang="en"><head><title>Framed</title></head><body><main><iframe title="nested" srcdoc="<!doctype html><html lang=en><head><title>Inner</title></head><body><button></button></body></html>"></iframe></main></body></html>',
   );
   await page.waitForFunction(() => Boolean(document.querySelector('iframe')?.contentDocument?.querySelector('button')));
-  const framed = await runAxe(page, { disableRules: PAGE_RULES });
-  expect(framed.violations.some((v) => v.id === 'button-name')).toBe(true);
+  const framedFast = summarize((await runAxe(page, { disableRules: PAGE_RULES })).violations);
+  const framedRef = summarize((await new AxeBuilder({ page, axeSource: axe.source }).disableRules(PAGE_RULES).analyze()).violations);
+  expect(framedFast).toEqual(framedRef);
+  expect(framedFast.some((v) => v.id === 'button-name')).toBe(true);
 });
 
 // Screenshots for docs/prototype-evidence, taken only when EVIDENCE_DIR is set.

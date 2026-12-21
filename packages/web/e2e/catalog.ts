@@ -286,7 +286,7 @@ export async function runAxe(
   const options: axe.RunOptions = { resultTypes: ['violations'] };
   if (disableRules?.length) options.rules = Object.fromEntries(disableRules.map((id) => [id, { enabled: false }]));
   if (withRules?.length) options.runOnly = { type: 'rule', values: [...withRules] };
-  if (page.frames().length > 1) return new AxeBuilder({ page }).options(options).analyze();
+  if (page.frames().length > 1) return new AxeBuilder({ page, axeSource: axe.source }).options(options).analyze();
   const loaded = await page.evaluate(() => typeof (window as unknown as { axe?: { run?: unknown } }).axe?.run === 'function');
   if (!loaded) await page.evaluate(axe.source);
   return page.evaluate(async (runOptions) => {
