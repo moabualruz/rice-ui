@@ -125,11 +125,13 @@ test('release-nexus-check recipe enforces Nexus dry-run and private adoption out
 
 test('no workflow of this public repository targets a self-hosted runner', () => {
   const directory = new URL('../.github/workflows/', import.meta.url);
-  const files = readdirSync(directory).filter((name) => /\.ya?ml$/.test(name));
+  const files = readdirSync(directory).filter((name) => /\.ya?ml$/i.test(name));
   assert.ok(files.length > 0);
   for (const name of files) {
     const workflow = readFileSync(new URL(name, directory), 'utf8');
-    // Any spelling of the key (quoted, flow style) must be the plain hosted form.
+    // Any spelling of the key (quoted, flow style) must be the plain hosted form. Escapes, explicit keys and reusable
+    // workflows could hide a runner from this check, so they are refused.
+    assert.doesNotMatch(workflow, /^[^#\n]*"[^"\n]*\\[xuU][0-9a-fA-F]{2,8}[^"\n]*"\s*:|^\s*\?\s|^ {4}["']?uses["']?\s*:/m, name);
     const runners = workflow.match(/^.*runs-on.*$/gm) ?? [];
     for (const runner of runners) assert.match(runner, /^ {4}runs-on: (?:ubuntu|windows|macos)-latest$/, name);
   }

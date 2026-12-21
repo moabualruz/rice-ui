@@ -77,7 +77,7 @@ A product copies the story, the tag filter in `e2e/catalog.ts` and the job.
 2. Copy `packages/web/e2e/catalog.ts`, the specs above, `scripts/serve-static.mjs` and `playwright.config.ts` (port from
    `CATALOG_PORT`, `retries: 0`, two workers in CI).
 3. Copy the `catalog` job (three shards, each with its own port, a job summary step) and the `catalog-negative` job from
-   `.github/workflows/ci.yml`. `runs-on: [self-hosted, linux, x64, generic]`.
+   `.github/workflows/ci.yml`. A private product changes `runs-on` to its self-hosted labels.
 4. Add `storyConventions` to each manifest entry (see below) and run `npm run check:manifest` in CI.
 
 ### Story conventions

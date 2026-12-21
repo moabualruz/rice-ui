@@ -32,8 +32,8 @@
       "scope": "Embedded same-origin axe receipt only. A VoiceOver run takes over the live desktop and needs an interactive session with Accessibility permission, so it was not run unattended.",
       "evidence": [
         {
-          "path": "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe.json",
-          "sha256": "8ce493a202461184a7c37836a8bd39ef6cef15ace25ab7dd420c174ed9c21e55"
+          "path": "docs/prototype-evidence/platform-matrix/macos-arm64-embedded-axe-0c7aa04.json",
+          "sha256": "ba27baa43dab102229828fa8c7712257db39226a0c00fa3ed19bf4a149f639c2"
         }
       ],
       "owner": "maintainer with an interactive macOS session"

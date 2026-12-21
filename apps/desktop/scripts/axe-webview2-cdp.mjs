@@ -1,6 +1,6 @@
 // axe-webview2-cdp.mjs: run axe-core 4.14.0 inside the real Tauri/WebView2 window on Windows over every catalog
-// story, in 3 themes x 2 modes. The shell is started by the caller with
-// WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=<port>; this script attaches Playwright with
+// story, in 3 themes x 2 modes. The caller starts the shell with
+// --remote-debugging-port=<port> among its WebView2 browser arguments (windows-eval.yml sets them); this script attaches Playwright with
 // chromium.connectOverCDP and navigates the shell's own window. Nothing is installed (playwright-core and axe-core
 // are repo dependencies; no browser download is needed because the browser is the shell's WebView2 runtime).
 //
