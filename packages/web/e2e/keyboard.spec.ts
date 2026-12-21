@@ -93,27 +93,29 @@ for (const setup of SETUPS) {
       await openStory(page, 'aria-datatable--default');
       const grid = page.getByRole('grid', { name: 'Pipeline runs' });
       await page.keyboard.press('Tab');
-      expect(await grid.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+      await expect.poll(() => grid.evaluate((el) => el.contains(document.activeElement))).toBe(true);
       const cell = () =>
         page.evaluate(() => {
-          const el = document.activeElement as HTMLElement;
-          return { role: el.getAttribute('role'), text: el.textContent?.trim().replace(/[^\p{L}\p{N} ()]/gu, '') ?? '' };
+          const el = document.activeElement as HTMLElement | null;
+          return { role: el?.getAttribute('role') ?? null, text: el?.textContent?.trim().replace(/[^\p{L}\p{N} ()]/gu, '') ?? '' };
         });
-      // Tab lands on the first body row (the header row is reached with the arrows), ArrowDown moves row to row,
-      // ArrowRight enters the cells, ArrowUp climbs back to the column headers.
-      expect(await cell()).toMatchObject({ role: 'row', text: 'buildsuccess420' });
+      // Tab focuses the grid and React Aria delegates focus to the first body row (the header row is reached with the
+      // arrows); ArrowDown moves row to row, ArrowRight enters the cells, ArrowUp climbs back to the column headers.
+      // Poll focus because React Aria transfers focus from role="grid" to the target row/cell asynchronously, which
+      // WebKit can observe mid-transfer on a one-shot evaluate.
+      await expect.poll(cell).toMatchObject({ role: 'row', text: 'buildsuccess420' });
       await page.keyboard.press('ArrowDown');
-      expect(await cell()).toMatchObject({ role: 'row', text: 'lintdanger90' });
+      await expect.poll(cell).toMatchObject({ role: 'row', text: 'lintdanger90' });
       await page.keyboard.press('ArrowRight');
-      expect(await cell()).toMatchObject({ role: 'rowheader', text: 'lint' });
+      await expect.poll(cell).toMatchObject({ role: 'rowheader', text: 'lint' });
       await page.keyboard.press('ArrowRight');
-      expect(await cell()).toMatchObject({ role: 'gridcell', text: 'danger' });
+      await expect.poll(cell).toMatchObject({ role: 'gridcell', text: 'danger' });
       await page.keyboard.press('ArrowUp');
-      expect(await cell()).toMatchObject({ role: 'gridcell', text: 'success' });
+      await expect.poll(cell).toMatchObject({ role: 'gridcell', text: 'success' });
       await page.keyboard.press('ArrowUp');
-      expect(await cell()).toMatchObject({ role: 'columnheader', text: 'Status' });
+      await expect.poll(cell).toMatchObject({ role: 'columnheader', text: 'Status' });
       await page.keyboard.press('ArrowLeft');
-      expect(await cell()).toMatchObject({ role: 'columnheader', text: 'Name' });
+      await expect.poll(cell).toMatchObject({ role: 'columnheader', text: 'Name' });
 
       // Sort by keyboard: Enter on the Name header sorts ascending, then descending; Space does the same.
       const name = grid.getByRole('columnheader', { name: /Name/ });
