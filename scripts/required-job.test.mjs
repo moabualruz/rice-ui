@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
+import { shardCount } from './changed-stories.mjs';
 
 // GitHub counts a skipped check as passed, and `required` is the only check that branch protection looks at.
 const { jobs } = parse(readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'));
@@ -27,6 +28,24 @@ test('the required job waits for every other job and always runs', () => {
   assert.equal(jobs.required.if, 'always()');
   assert.equal(jobs.required.steps[0].env.RESULTS, '${{ toJSON(needs) }}');
   assert.deepEqual([...jobs.required.needs].sort(), [...names].sort());
+});
+
+test('pull request peak concurrent hosted jobs stay within 20', () => {
+  const allOn = Object.fromEntries(filters.map((name) => [name, 'true']));
+  const prJobs = names.filter((job) => selected(job, 'pull_request', allOn));
+  const predecessors = new Set(prJobs.flatMap((job) => [jobs[job].needs ?? []].flat()));
+  const concurrent = prJobs.filter((job) => !predecessors.has(job));
+  const size = (job) => {
+    if (job === 'catalog') return shardCount({ all: true }, { entries: {} }, true);
+    const matrix = jobs[job].strategy?.matrix;
+    if (!matrix) return 1;
+    if (Array.isArray(matrix.include)) return matrix.include.length;
+    return Object.values(matrix).reduce((total, values) => total * (Array.isArray(values) ? values.length : 1), 1);
+  };
+  // Counts every PR job that is not a predecessor of another PR job (ci, unit, pack, pack-tauri, catalog, engines-smoke, desktop-linux-launch).
+  const peak = concurrent.reduce((total, job) => total + size(job), 0);
+  assert.ok(peak <= 20, `peak PR concurrency ${peak} (${concurrent.map((j) => `${j}:${size(j)}`).join(', ')}) exceeds 20`);
+  assert.equal(peak, 20);
 });
 
 test('only the result that the selection asks for passes', () => {
