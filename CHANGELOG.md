@@ -5,9 +5,11 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## 3.0.0
 
-The components of this version are those of 2.0.10. That package was packed on 2026-12-17 from a source that already held every change below, and its entry did not name them. They break the 1.0.x and 2.0.8 contracts, hence the major version. New since 2.0.10 are the first three entries. Upgrade guide: `docs/upgrade-3.0.0.md`.
+The components of this version are those of 2.0.10. That package was packed on 2026-12-17 from a source that already held every change below, and its entry did not name them. They break the 1.0.x and 2.0.8 contracts, hence the major version. New since 2.0.10 are the `IconButton`, packages and workspace entries. Upgrade guide: `docs/upgrade-3.0.0.md`.
 
 - web and native: `IconButton` takes `aria-pressed` and `aria-expanded` again, as deprecated aliases of `isPressed` and `isExpanded`, and `aria-controls` on web. 2.0.10 dropped them without a type error, because TypeScript does not check an unknown JSX attribute with a hyphen.
+- native: `ExplainTree` takes `expandedKeys` instead of `expandedIds` (already in 2.0.10, not named until now).
+- web and native: the press, focus and blur handlers of `Button`, `IconButton` and `ActionButton` get no event argument (already in 2.0.10).
 - packages: `rice-tokens` names its program as `dist/cli.js`, and the web and editors packages are built with Vite 8.3.8.
 - workspace dependencies: parse5 8.1.1, plist 5.2.2, css-select 7.0.0 for react-native-svg, glob 14.0.9 and minimatch 11.0.22 clear every high npm advisory. The moderate ones left are glob and minimatch inside the Jest tools; the packages do not ship them.
 - auth: Keycloak before 26.1 registers through the `registrations` endpoint (`keycloakRequest` uses `prompt=create` only when discovery lists it; the Tauri template opens that sibling too); the user profile `locale` attribute is hidden and the theme sets it to the page language; `projectPublicLoginSettings` also drops a Keycloak 25 provider hidden through `config.hideOnLoginPage`. The real-Keycloak proof passes on Keycloak 26.8.2 and 25.0.6 (`docs/auth.md`).

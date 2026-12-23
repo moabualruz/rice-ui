@@ -15,7 +15,8 @@ Compared by the exported names of every typed entry point:
 | 1.0.3 | nothing gone | nothing gone | nothing gone | 18 names gone, see below | new package |
 | 2.0.10 | same | same | same | same | same |
 
-A name that stays can still have changed props. The sections below list those.
+A name that stays can still have changed props. Sections 3 to 7 list the changes that a comparison of the typed props
+of 1.0.3 and 3.0.0 found.
 
 ## 1. Versions and peers
 
@@ -23,7 +24,8 @@ A name that stays can still have changed props. The sections below list those.
 - `@internationalized/date` 3.12.4, `marked` 18.1.2 and `react-aria` 3.53.1 come along with the web package. A strict
   bundle allow-list has to name them.
 - A native product installs one new peer, `@react-native-community/datetimepicker` 9.1.0. `@rn-primitives/tabs` 1.5.2
-  comes along.
+  comes along and ships JSX: a Jest setup with `transformIgnorePatterns` adds `@rn-primitives` to the packages it
+  transforms, or every test that imports the native package stops with `Unexpected token`.
 
 ## 2. Native names
 
@@ -46,8 +48,8 @@ Rename the import. The types follow the component (`SheetProps` is `DrawerProps`
 
 `Icon` takes `name`, `size`, `tone` and `testID`. It has no `xstyle`, and `name` is the type `IconName`.
 
-- A color is a `tone` (`muted`, `accent`, `success`, `warn`, `danger`, `info`). Any other style goes on an element around
-  the icon; the glyph inherits its color.
+- A color is a `tone`: `current` (the default), `fg`, `muted`, `accent`, `success`, `warn`, `danger` or `info`. Any other
+  style goes on an element around the icon; the glyph inherits its color.
 - A product's own symbols still draw from `IconSprite`. For the type checker, declare the names:
 
   ```ts
@@ -67,17 +69,25 @@ stays.
 
 ## 4. Buttons
 
-Web `Button` has no `xstyle`, no `className` and no arbitrary HTML attributes; put layout on the parent. `onClick`,
-`disabled`, `type` and `title` still work. `ActionButton` stays as a deprecated alias. A native press handler gets no
-event argument.
+- **No event argument, on web and native.** `Button`, `IconButton` and `ActionButton` call `onPress` and the deprecated
+  `onClick` with nothing, and `onFocus` and `onBlur` of `Button` get nothing either. In 1.0.3 they got the event.
+  `onClick={(e) => e.stopPropagation()}` is a type error now, and in a file with `any` it fails when the button is
+  pressed. Handle the event on an element around the button.
+- Web `Button` has no `xstyle`, no `className` and no arbitrary HTML attributes; put layout on the parent. The names
+  `onClick`, `disabled`, `type` and `title` still work.
+- `aria-pressed` and `aria-expanded` take only `true` and `false`, not `"mixed"` and not the text forms.
+- `ActionButton` stays as a deprecated alias.
 
 ## 5. Text fields
 
 | Before | Now |
 | --- | --- |
 | web `errorMessage` | `error`, a string; a function goes to `validate` |
+| web `validate` that returns `true` or a list | returns a string, or nothing when the value is valid |
+| web `description` as any node | a string |
+| web `autoCorrect="off"` | `autoCorrect={false}` |
 | web `type="password"` | `isMasked` |
-| web `TextArea` with `multiline` | `TextArea` without it |
+| web `type="email"`, `"tel"`, `"url"` | `inputMode` with the same word |
 | native `onChangeText` | `onChange` |
 | native `keyboardType` | `inputMode` |
 | native `secureTextEntry` | `isMasked` |
@@ -90,7 +100,11 @@ Other props of React Aria or of the native `TextInput` are no longer passed thro
 Native `LineChart` and `BarChart` need `yTitle` and `xTitle`, and `Histogram` needs `xTitle`. The native `LineChart` input
 `values` with `accessibilityLabel` still works and is deprecated.
 
-## 7. Check the result
+## 7. Explain tree
+
+Native `ExplainTree` takes `expandedKeys` instead of `expandedIds`.
+
+## 8. Check the result
 
 1. Type check. Changed props show up there, with two exceptions: files with `any`, and attributes with a hyphen. TypeScript
    does not report an unknown `aria-*` or `data-*` attribute on a component, and the component drops it. Search for them on
