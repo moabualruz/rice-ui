@@ -3,8 +3,13 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
-## Unreleased
+## 3.0.0
 
+The components of this version are those of 2.0.10. That package was packed on 2026-12-17 from a source that already held every change below, and its entry did not name them. They break the 1.0.x and 2.0.8 contracts, hence the major version. New since 2.0.10 are the first three entries. Upgrade guide: `docs/upgrade-3.0.0.md`.
+
+- web and native: `IconButton` takes `aria-pressed` and `aria-expanded` again, as deprecated aliases of `isPressed` and `isExpanded`, and `aria-controls` on web. 2.0.10 dropped them without a type error, because TypeScript does not check an unknown JSX attribute with a hyphen.
+- packages: `rice-tokens` names its program as `dist/cli.js`, and the web and editors packages are built with Vite 8.3.8.
+- workspace dependencies: parse5 8.1.1, plist 5.2.2, css-select 7.0.0 for react-native-svg, glob 14.0.9 and minimatch 11.0.22 clear every high npm advisory. The moderate ones left are glob and minimatch inside the Jest tools; the packages do not ship them.
 - auth: Keycloak before 26.1 registers through the `registrations` endpoint (`keycloakRequest` uses `prompt=create` only when discovery lists it; the Tauri template opens that sibling too); the user profile `locale` attribute is hidden and the theme sets it to the page language; `projectPublicLoginSettings` also drops a Keycloak 25 provider hidden through `config.hideOnLoginPage`. The real-Keycloak proof passes on Keycloak 26.8.2 and 25.0.6 (`docs/auth.md`).
 - web auth (`docs/auth.md`): web renderers of the eleven authentication contracts in `@moabualruz/rice-ui-web`: `AuthLayout`, `LoginForm`, `IdentityProviderList`, `LocaleSwitcher`, `UserProfileForm`, `AuthNotice`, `PasswordUpdateForm`, `AuthCodeForm`, `OtpSetup`, `RecoveryCodes` and `AuthenticatorList`, with their `default*Labels`. With a `formAction` each form is a real HTML form (method post, the hidden fields, Keycloak's field names, named submit buttons) that turns busy after the post and refuses a second one without disabling any posted field; without one it calls `onSubmit` or `onSelect`. `UserProfileForm` renders every declarative user profile input type, multivalued values with add and remove, validation on blur through `validateProfileField` with server errors winning, and the password policy hints in words.
 - native auth (`docs/auth.md`): `AuthLayout`, `LoginForm`, `IdentityProviderList`, `LocaleSwitcher`, `UserProfileForm` and `AuthNotice` renderers on the shared contracts, composed from the kit controls, for the in-app sign-in entry, profile and notice screens. Native never posts to Keycloak: `formAction`, `hiddenFields` and an action `name` and `value` are accepted and ignored; an action runs `onPress`, else opens its `href` with `Linking`. Core adds the `@moabualruz/rice-ui-core/auth/profile` subpath (the user profile model without the OIDC code, so a native Jest consumer does not load `oauth4webapi`).
@@ -32,7 +37,7 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 - web: selects surface their empty state, popovers stack above their surroundings, and table scroll regions are focusable.
 - web: `CommandPalette` rows and the `Drawer` body join the tab order while they overflow, and `SearchResults` and `EvidencePanel` links keep accent text contrast on hover (underline marks the hover).
-- This version is prepared for local Rice AI Gateway packages.
+- This version is prepared for local Rice AI Gateway packages. It also holds the changes listed under 3.0.0.
 
 ## 2.0.8
 

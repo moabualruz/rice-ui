@@ -197,5 +197,5 @@ exit 1 and name that row with `missing-record`. Keep the original set and both n
 the committed matrix nor an unsupported reason replaces actual evidence for a claimed row.
 
 Only a passing exact-version gate, the normal source delivery, the lockstep package checks and the
-authorized private publication procedure can promote the four packages to `1.0.0`. The release tag is
-`rice-ui-v1.0.0`; no earlier version's tarball, digest, SBOM or runtime record is a substitute.
+authorized private publication procedure can publish a version. Its release tag is
+`rice-ui-v<version>`; no earlier version's tarball, digest, SBOM or runtime record is a substitute.

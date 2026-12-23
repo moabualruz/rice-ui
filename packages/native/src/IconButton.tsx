@@ -12,7 +12,8 @@ import { useTheme } from './theme.tsx';
 // IconButton takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
 export type { IconButtonProps } from '@moabualruz/rice-ui-core/contracts';
 
-export function IconButton({ icon, label, onPress, onClick, isDisabled, disabled, isPressed, isExpanded, tone, testID }: IconButtonProps) {
+export function IconButton({ icon, label, onPress, onClick, isDisabled, disabled, isPressed: checked, isExpanded, tone, testID, ...aria }: IconButtonProps) {
+  const isPressed = checked ?? aria['aria-pressed'];
   const t = useTheme();
   const off = !!(isDisabled ?? disabled);
   const direction = useI18n().direction ?? 'inherit';
@@ -22,7 +23,7 @@ export function IconButton({ icon, label, onPress, onClick, isDisabled, disabled
       testID={testID}
       accessibilityRole={isPressed === undefined ? 'button' : 'togglebutton'}
       accessibilityLabel={label}
-      accessibilityState={{ disabled: off, checked: isPressed, expanded: isExpanded }}
+      accessibilityState={{ disabled: off, checked: isPressed, expanded: isExpanded ?? aria['aria-expanded'] }}
       disabled={off}
       onPress={() => (onPress ?? onClick)?.()}
       style={({ pressed }) => ({

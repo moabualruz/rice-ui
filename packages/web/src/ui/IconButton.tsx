@@ -45,7 +45,8 @@ const s = stylex.create({
   disabled: { opacity: 0.55, cursor: 'not-allowed', transform: 'none' },
 });
 
-export function IconButton({ icon, label, onPress, onClick, isDisabled, disabled, isPressed, isExpanded, tone, testID }: IconButtonProps) {
+export function IconButton({ icon, label, onPress, onClick, isDisabled, disabled, isPressed: pressed, isExpanded, tone, testID, ...aria }: IconButtonProps) {
+  const isPressed = pressed ?? aria['aria-pressed'];
   const off = !!(isDisabled ?? disabled);
   return (
     <button
@@ -53,7 +54,8 @@ export function IconButton({ icon, label, onPress, onClick, isDisabled, disabled
       aria-label={label}
       title={label}
       aria-pressed={isPressed}
-      aria-expanded={isExpanded}
+      aria-expanded={isExpanded ?? aria['aria-expanded']}
+      aria-controls={aria['aria-controls']}
       disabled={off}
       data-testid={testID}
       onClick={() => (onPress ?? onClick)?.()}

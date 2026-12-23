@@ -40,6 +40,17 @@ test('the renderers take exactly the shared contract props', () => {
 });
 
 describe('IconButton', () => {
+  test('the ARIA attributes of the former web button report the same states', async () => {
+    await render(
+      <>
+        <IconButton icon="eye" label="Show hidden" aria-pressed testID="toggle" />
+        <IconButton icon="menu" label="Open navigation" aria-expanded={false} testID="menu" />
+      </>,
+    );
+    expect(screen.getByTestId('toggle').props.accessibilityState).toMatchObject({ checked: true });
+    expect(screen.getByTestId('menu').props.accessibilityState).toMatchObject({ expanded: false });
+  });
+
   test('named by its label; onPress wins over onClick; disabled does not fire; a toggle reports checked', async () => {
     const press = jest.fn();
     const click = jest.fn();

@@ -20,6 +20,12 @@ export type IconButtonProps = {
   isPressed?: boolean;
   /** For a button that opens a menu or a disclosure. */
   isExpanded?: boolean;
+  /** @deprecated Use isPressed. Kept for the former web HTML button: the type checker does not report a dropped name with a hyphen. */
+  'aria-pressed'?: boolean;
+  /** @deprecated Use isExpanded. */
+  'aria-expanded'?: boolean;
+  /** Web only. Ignored on native. */
+  'aria-controls'?: string;
   /** The token role of the glyph. Default: the button's own quiet color (fg2, fg on hover). */
   tone?: IconTone;
   testID?: string;
