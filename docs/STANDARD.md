@@ -90,11 +90,11 @@ Coordinator decision of 2026-11-28. Web `Button` and `ActionButton` are one `But
   `onLongPress`, `accessibilityLabel`, `accessibilityHint`, `accessibilityState`, `testID`, `ref`). A prop only one
   platform can honour is documented in the contract and ignored by the other renderer.
 - `ActionButton` and `ActionButtonProps` are deprecated aliases of `Button` and `ButtonProps`, kept because products
-  import them; they go in the next major version.
+  import them. 3.0.0 still has them; they go in a later major version.
 
 Migration for a product: rename the native imports per the table; props and behavior are unchanged. Historical evidence
 records under `docs/prototype-evidence/` keep the names they were recorded with. Removing six native exports is a
-breaking change, so the next release is a major version.
+breaking change; they went with 2.0.10, and 3.0.0 is the major version that names them (docs/upgrade-3.0.0.md).
 
 Migration notes per affected product (checked on 2026-11-28 against the main checkouts of the product repositories):
 

@@ -51,3 +51,14 @@ test('inside an Arabic provider a logical icon mirrors', () => {
   );
   expect(screen.getByTestId('back').querySelector('svg')).toHaveAttribute('data-mirrored', 'true');
 });
+
+test('the ARIA attributes of the former HTML button still work, as on Button', () => {
+  const { rerender } = render(<IconButton icon="menu" label="Open navigation" aria-expanded={false} aria-controls="rail" />);
+  const button = screen.getByRole('button', { name: 'Open navigation' });
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  expect(button).toHaveAttribute('aria-controls', 'rail');
+  rerender(<IconButton icon="menu" label="Open navigation" aria-pressed />);
+  expect(button).toHaveAttribute('aria-pressed', 'true');
+  rerender(<IconButton icon="menu" label="Open navigation" aria-pressed isPressed={false} />);
+  expect(button).toHaveAttribute('aria-pressed', 'false');
+});
