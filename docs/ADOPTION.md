@@ -62,7 +62,7 @@ registry policy. Public dependency lock normalization must exempt these private 
 
 ### Offline release tarballs (UIF-7)
 
-The same `.tgz` bytes are assets of the private GitHub Release `rice-ui-v3.0.1`. Obtain its
+The same `.tgz` bytes are assets of the GitHub Release `rice-ui-v3.0.1`. Obtain its
 [published SHA256SUMS.txt](https://github.com/moabualruz/rice-ui/releases/download/rice-ui-v3.0.1/SHA256SUMS.txt)
 and trusted release receipt for that exact tag, then copy the required assets into the
 product's `vendor/rice-ui/3.0.1/`. Offline here means no mandatory homelab Nexus for Rice packages;

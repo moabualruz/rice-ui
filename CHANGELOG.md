@@ -7,7 +7,16 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## 3.0.1
 
-Products on 3.0.0 move to this version. It changes no contract.
+**Security: products on 2.0.10 or 3.0.0 move to this version.** A masked field (a password or a token) of those versions could
+show its text:
+
+- on iPhone and Android, when the system text size is enlarged;
+- on Android also at the normal text size, when the field asks for the e-mail, web address or phone keyboard;
+- on web, when a product sets `isMasked` and `multiline` together.
+
+Versions 1.0.3 and older do not change the field with the text size. But there too a product must not
+set `secureTextEntry` together with `multiline`, nor on Android with one of those keyboards: the text is then readable.
+This version changes no contract.
 
 - web and native: a masked `TextField` always has one line. It stays on one line at every system text size, `multiline` is ignored on it, and on phones it uses only the keyboards that have a masked form (`text`, `numeric`, `decimal`). `LoginForm` and `UserProfileForm` use this field.
 - build: the program of `rice-ui-tokens` is always executable after a build. Until now that depended on whether the checkout had been built before, so two builds of one commit could give two different archives.
