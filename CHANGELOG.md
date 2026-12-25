@@ -5,6 +5,8 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+- web: a `Dialog` whose `actions` render nothing has no action row; 3.0.1 left an empty one with a line above it.
+
 ## 3.0.1
 
 **Security: products on 2.0.10 or 3.0.0 move to this version.** A masked field (a password or a token) of those versions could
