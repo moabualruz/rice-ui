@@ -17,7 +17,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkFileList, extractJson, packEntries, redactRegistry } from './pack-lib.mjs';
+import { checkFileList, extractJson, LOCAL_PATH, packEntries, portableSbom, redactRegistry } from './pack-lib.mjs';
 import { publishTargetError } from './publish-target.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -214,7 +214,7 @@ for (const { name } of PACKAGES) {
       if (statSync(p).isDirectory()) scan(p);
       else if (/\.(js|mjs|cjs|ts|tsx|json|css|md|txt)$/.test(n)) {
         const text = readFileSync(p, 'utf8');
-        if (/\/(Users|home)\/[A-Za-z0-9._-]+\//.test(text)) fail(`${name}: ${p.slice(dir.length + 1)} contains a local absolute path`);
+        if (LOCAL_PATH.test(text)) fail(`${name}: ${p.slice(dir.length + 1)} contains a local absolute path`);
         if (/(_authToken|npm_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/.test(text)) fail(`${name}: ${p.slice(dir.length + 1)} looks like it holds a credential`);
       }
     }
@@ -326,7 +326,12 @@ if (!flags.has('--skip-sbom')) {
       continue;
     }
     const sbomFile = join(out, `${basename}.sbom.cdx.json`);
-    writeFileSync(sbomFile, `${JSON.stringify(normalized.document, null, 2)}\n`);
+    try {
+      writeFileSync(sbomFile, `${portableSbom(normalized.document, repo)}\n`);
+    } catch (error) {
+      fail(`${p.name}: ${error.message}`);
+      continue;
+    }
     info.sbom = {
       file: sbomFile.slice(out.length + 1),
       rawFile: rawSbomFile.slice(out.length + 1),

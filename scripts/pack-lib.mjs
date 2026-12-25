@@ -1,5 +1,7 @@
 // pack-lib.mjs: the pure parts of scripts/pack-check.mjs, so they can be tested without packing anything.
 
+export const LOCAL_PATH = /\/(Users|home)\/[A-Za-z0-9._-]+\//;
+
 export function consumerRegistryMode(registryOnly = false) {
   return registryOnly ? 'always' : 'npmjs';
 }
@@ -80,4 +82,15 @@ export function packEntries(value) {
   if (Array.isArray(value)) for (const e of value) map.set(e.name, e);
   else if (value && typeof value === 'object') for (const [k, e] of Object.entries(value)) map.set(e?.name ?? k, e);
   return map;
+}
+
+// The SBOM text for a release: npm names a vendored archive by its full path on this machine, which becomes a path inside the repository.
+// Every other file address and every other mention of the checkout is refused, because an SBOM is attached to a public release. The raw
+// output of npm (`.sbom.raw.cdx.json`) keeps the full paths and never belongs into a release.
+export function portableSbom(document, root) {
+  const text = JSON.stringify(document, null, 2).replaceAll(`file:${root}/vendor/`, 'file:vendor/');
+  const files = text.match(/\bfile:[^"\s]*/gi) ?? [];
+  const local = files.find((address) => !address.startsWith('file:vendor/') || address.includes('..')) ?? (text.includes(root) ? root : text.match(LOCAL_PATH)?.[0]);
+  if (local) throw new Error(`the SBOM contains a local path (${local})`);
+  return text;
 }

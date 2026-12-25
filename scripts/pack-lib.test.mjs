@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { checkFileList, consumerInstallArgs, globToRegExp, redactRegistry } from './pack-lib.mjs';
+import { checkFileList, consumerInstallArgs, globToRegExp, portableSbom, redactRegistry } from './pack-lib.mjs';
 
 const allow = JSON.parse(readFileSync(new URL('./pack-allowlist.json', import.meta.url), 'utf8'));
 const web = allow['@moabualruz/rice-ui-web'];
@@ -94,4 +94,26 @@ test('a registry address is redacted, whole URL and bare host, from text that tr
   assert.equal(redactRegistry(line, registry), 'Publishing to <RICE_UI_PUBLISH_REGISTRY> with tag latest (dry-run); mirror <RICE_UI_PUBLISH_REGISTRY> ok');
   assert.equal(redactRegistry(line, ''), line);
   assert.equal(redactRegistry(null, registry), null);
+});
+
+test('the SBOM names a vendored archive by its path in the repository and refuses every other local path', () => {
+  const sbom = (url) => ({ components: [{ externalReferences: [{ url }] }] });
+  for (const root of ['/Users/someone/rice-ui', '/srv/gh-runners/s9/_work/rice-ui/rice-ui']) {
+    const url = (value) => JSON.parse(portableSbom(sbom(value), root)).components[0].externalReferences[0].url;
+    assert.equal(url(`file:${root}/vendor/a.tgz`), 'file:vendor/a.tgz');
+    assert.equal(url('https://example.org/profile:1/a.tgz'), 'https://example.org/profile:1/a.tgz');
+    const local = [
+      'file:/srv/gh-runners/s9/_work/_temp/a.tgz',
+      'file:/var/tmp/x/a.tgz',
+      'file:/root/.npm/a.tgz',
+      'file:///srv/x/a.tgz',
+      'file:C:\\Users\\x\\a.tgz',
+      'file:../a.tgz',
+      'file:vendor/../../a.tgz',
+      `file:${root}/packages/a.tgz`,
+      `${root}/vendor/a.tgz`,
+      '/home/someone/a.tgz',
+    ];
+    for (const value of local) assert.throws(() => url(value), /local path/, value);
+  }
 });
