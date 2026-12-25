@@ -6,6 +6,7 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 ## Unreleased
 
 - build: the program of `rice-ui-tokens` is always executable after a build. Until now that depended on whether the checkout had been built before, so two builds of one commit could give two different archives.
+- pack: the SBOM of a package names a vendored archive by its path in the repository. A local path of the build machine stops the pack check.
 
 ## 3.0.0
 
