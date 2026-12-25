@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { checkFileList, consumerInstallArgs, globToRegExp, portableSbom, redactRegistry } from './pack-lib.mjs';
+import { checkFileList, consumerInstallArgs, globToRegExp, portableSbom, redactRegistry, styleSheetProblems } from './pack-lib.mjs';
 
 const allow = JSON.parse(readFileSync(new URL('./pack-allowlist.json', import.meta.url), 'utf8'));
 const web = allow['@moabualruz/rice-ui-web'];
@@ -116,4 +116,13 @@ test('the SBOM names a vendored archive by its path in the repository and refuse
     ];
     for (const value of local) assert.throws(() => url(value), /local path/, value);
   }
+});
+
+test('a style sheet keeps its class and layer names apart from those of a product', () => {
+  const kit = { prefix: 'rui', layer: 'rice-ui' };
+  const css = '@layer rice-ui-1, rice-ui-2;\n@layer rice-ui-2 {\n.rui1abc{opacity:.5}.rui2def:hover{color:red}\n@media (width>=900px){.rui3ghi.rui3ghi{margin:0}}\n}';
+  assert.deepEqual(styleSheetProblems('web', css, kit), []);
+  assert.match(styleSheetProblems('web', css.replace('.rui2def', '.x2def'), kit).join(), /without the prefix rui: x2def/);
+  assert.match(styleSheetProblems('web', css.replaceAll('rice-ui-', 'rice-ui.priority'), kit).join(), /layers outside rice-ui: rice-ui\.priority1, rice-ui\.priority2/);
+  assert.match(styleSheetProblems('web', '', kit).join(), /no class of its own/);
 });

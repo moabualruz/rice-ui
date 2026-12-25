@@ -44,6 +44,30 @@ export function checkFileList(name, files, rules) {
   return problems;
 }
 
+// The compiled style sheets, each with the class prefix and the cascade layer of its Vite configuration.
+export const STYLE_SHEETS = {
+  '@moabualruz/rice-ui-web': { file: 'dist/assets/stylex.css', prefix: 'rui', layer: 'rice-ui' },
+  '@moabualruz/rice-ui-editors': { file: 'dist/web/assets/stylex.css', prefix: 'rue', layer: 'rice-ui-editors' },
+};
+
+// StyleX names a class after its declaration and numbers its layers by counting the ones in use. With the default names a
+// product that compiles its own styles shares both with the kit, and as soon as the two counts differ, one class stands in
+// two layers and the wrong rule wins (a product lost its wide layout that way). So everything here carries a name of its own.
+// The layers are flat (see style-layers.ts).
+export function styleSheetProblems(name, css, { prefix, layer }) {
+  const selectors = css.replace(/\{[^{}]*\}/g, '{}');
+  const classes = [...selectors.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((match) => match[1]);
+  const names = [...css.matchAll(/@layer\s+([^{;]+)[{;]/g)].flatMap((match) => match[1].split(',').map((part) => part.trim()));
+  const own = selectors.replace(/@layer\s+[^{;]+/g, '');
+  const foreign = new Set(classes.filter((item) => own.includes(`.${item}`) && !new RegExp(`^${prefix}[a-z0-9]+(-[A-Z])?$`).test(item)));
+  const problems = [];
+  if (!classes.some((item) => item.startsWith(prefix))) problems.push(`${name}: the style sheet holds no class of its own (${prefix}...)`);
+  if (foreign.size > 0) problems.push(`${name}: classes without the prefix ${prefix}: ${[...foreign].slice(0, 5).join(', ')}`);
+  const others = [...new Set(names.filter((item) => !new RegExp(`^${layer}-\\d+$`).test(item)))];
+  if (names.length === 0 || others.length > 0) problems.push(`${name}: layers outside ${layer}: ${others.slice(0, 5).join(', ') || 'no layer at all'}`);
+  return problems;
+}
+
 // extractJson returns the first complete top-level JSON object or array in text that npm printed. `npm pack --json`
 // shares stdout with lifecycle script output (`> pkg postpack` banners in some npm versions), so the whole stream is not
 // always valid JSON. Returns undefined when no complete value is found.

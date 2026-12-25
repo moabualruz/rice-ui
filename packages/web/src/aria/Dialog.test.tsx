@@ -72,3 +72,10 @@ test('controlled open state renders the dialog without a click and axe finds no 
   await screen.findByRole('dialog', { name: 'Delete item' });
   expect(await a11yViolations()).toEqual([]);
 });
+
+test.each([null, undefined, false])('actions that render %s leave no empty row below the content', async (nothing) => {
+  open({ isOpen: true, actions: () => nothing });
+  const dialog = await screen.findByRole('dialog', { name: 'Delete item' });
+  expect(dialog.lastElementChild).toHaveTextContent('This cannot be undone.');
+  expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+});

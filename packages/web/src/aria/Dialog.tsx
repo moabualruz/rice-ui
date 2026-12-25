@@ -49,7 +49,7 @@ export type DialogProps = {
   trigger?: ReactNode;
   title: string;
   children: ReactNode;
-  /** Renders the action buttons; call close() to dismiss. Defaults to a single Close button. */
+  /** Renders the action buttons; call close() to dismiss. Defaults to a single Close button; when it renders nothing, there is no action row. */
   actions?: (close: () => void) => ReactNode;
   /** alertdialog for a destructive or blocking confirmation; dialog otherwise. */
   role?: 'dialog' | 'alertdialog';
@@ -69,23 +69,24 @@ export function Dialog({ trigger, title, children, actions, role = 'dialog', clo
     >
       <Modal className={stylex.props(s.modal).className ?? ''}>
         <AriaDialog role={role} className={stylex.props(s.dialog).className ?? ''}>
-          {({ close }) => (
-            <>
-              <Heading slot="title" className={stylex.props(s.title).className ?? ''}>
-                {title}
-              </Heading>
-              <div {...stylex.props(s.body)}>{children}</div>
-              <div {...stylex.props(s.actions)}>
-                {actions ? (
-                  actions(close)
-                ) : (
-                  <ActionButton variant="primary" onPress={close}>
-                    {closeLabel}
-                  </ActionButton>
-                )}
-              </div>
-            </>
-          )}
+          {({ close }) => {
+            const row = actions ? (
+              actions(close)
+            ) : (
+              <ActionButton variant="primary" onPress={close}>
+                {closeLabel}
+              </ActionButton>
+            );
+            return (
+              <>
+                <Heading slot="title" className={stylex.props(s.title).className ?? ''}>
+                  {title}
+                </Heading>
+                <div {...stylex.props(s.body)}>{children}</div>
+                {row !== null && row !== undefined && row !== false && <div {...stylex.props(s.actions)}>{row}</div>}
+              </>
+            );
+          }}
         </AriaDialog>
       </Modal>
     </ModalOverlay>

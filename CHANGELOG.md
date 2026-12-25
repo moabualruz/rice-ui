@@ -5,6 +5,17 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+## 3.1.0
+
+Compare screenshots when you move to this version: your own styles now always beat those of the kit, so a rule of yours that
+had no effect before can take effect.
+
+- web and editors: the compiled classes and cascade layers have names of their own (`rui…` in `rice-ui-1` to `-8`,
+  `rue…` in `rice-ui-editors-1` to `-8`). Before, a product that compiles its own StyleX styles shared the names with the kit; when the two
+  numbered their layers differently, the kit's rules could beat the product's, for example a layout for wide screens.
+  Import the kit's `stylex.css` before your own styles, as the adoption guide shows. Do not select kit classes by name.
+- web: a `Dialog` whose `actions` render nothing has no action row; 3.0.1 left an empty one with a line above it.
+
 ## 3.0.1
 
 **Security: products on 2.0.10 or 3.0.0 move to this version.** A masked field (a password or a token) of those versions could

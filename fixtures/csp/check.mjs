@@ -38,7 +38,7 @@ const css = assetNames
   .map((name) => readFileSync(join(dist, 'assets', name), 'utf8'))
   .join('\n');
 assert.match(css, /data-theme/, 'token theme CSS missing');
-assert.match(css, /\.x[a-z0-9]{3,}/, 'extracted StyleX CSS missing');
+assert.match(css, /\.rui[a-z0-9]{3,}/, 'extracted StyleX CSS of the kit missing');
 assert.doesNotMatch(css, /url\(["']?data:/, 'font/data assets must not be inlined');
 const probe = Buffer.from(`window.__csp = { violations: [], styles: [], collecting: true };
 document.addEventListener('securitypolicyviolation', (event) => window.__csp.violations.push({ directive: event.effectiveDirective, blocked: event.blockedURI, policy: event.originalPolicy, disposition: event.disposition }));

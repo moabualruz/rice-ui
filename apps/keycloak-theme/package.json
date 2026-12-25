@@ -15,9 +15,9 @@
     "proof:keycloak": "node e2e/run.ts"
   },
   "dependencies": {
-    "@moabualruz/rice-ui-core": "3.0.1",
-    "@moabualruz/rice-ui-tokens": "3.0.1",
-    "@moabualruz/rice-ui-web": "3.0.1",
+    "@moabualruz/rice-ui-core": "3.1.0",
+    "@moabualruz/rice-ui-tokens": "3.1.0",
+    "@moabualruz/rice-ui-web": "3.1.0",
     "keycloakify": "11.16.4",
     "react": "19.2.3",
     "react-dom": "19.2.3"
