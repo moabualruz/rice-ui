@@ -44,9 +44,6 @@ export function checkFileList(name, files, rules) {
   return problems;
 }
 
-// extractJson returns the first complete top-level JSON object or array in text that npm printed. `npm pack --json`
-// shares stdout with lifecycle script output (`> pkg postpack` banners in some npm versions), so the whole stream is not
-// always valid JSON. Returns undefined when no complete value is found.
 // The compiled style sheets, each with the class prefix and the cascade layer of its Vite configuration.
 export const STYLE_SHEETS = {
   '@moabualruz/rice-ui-web': { file: 'dist/assets/stylex.css', prefix: 'rui', layer: 'rice-ui' },
@@ -71,6 +68,9 @@ export function styleSheetProblems(name, css, { prefix, layer }) {
   return problems;
 }
 
+// extractJson returns the first complete top-level JSON object or array in text that npm printed. `npm pack --json`
+// shares stdout with lifecycle script output (`> pkg postpack` banners in some npm versions), so the whole stream is not
+// always valid JSON. Returns undefined when no complete value is found.
 export function extractJson(text) {
   for (let start = 0; start < text.length; start++) {
     const open = text[start];

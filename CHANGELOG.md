@@ -5,6 +5,11 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+## 3.1.0
+
+Compare screenshots when you move to this version: your own styles now always beat those of the kit, so a rule of yours that
+had no effect before can take effect.
+
 - web and editors: the compiled classes and cascade layers have names of their own (`rui…` in `rice-ui-1` to `-8`,
   `rue…` in `rice-ui-editors-1` to `-8`). Before, a product that compiles its own StyleX styles shared the names with the kit; when the two
   numbered their layers differently, the kit's rules could beat the product's, for example a layout for wide screens.
