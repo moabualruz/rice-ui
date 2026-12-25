@@ -30,7 +30,7 @@ export type TextFieldProps = FieldProps &
     autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
     /** False turns off autocorrect and spelling suggestions. */
     autoCorrect?: boolean;
-    /** Hides the characters (web password input, native secure entry). */
+    /** Hides the characters (web password input, native secure entry). A masked field has one line: `multiline` is ignored. */
     isMasked?: boolean;
     maxLength?: number;
     /** Marks the field invalid without a message of its own (a form that shows the reason elsewhere). */

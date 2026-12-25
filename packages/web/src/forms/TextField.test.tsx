@@ -61,6 +61,13 @@ test('masking, input hints and the form name reach the input', () => {
   expect(input).toHaveAttribute('maxlength', '6');
 });
 
+test('a masked field is a password input even when it is asked to be multi-line', () => {
+  render(<TextField label="Token" isMasked multiline defaultValue="abc" testID="token" />);
+  const input = screen.getByTestId('token');
+  expect(input.tagName).toBe('INPUT');
+  expect(input).toHaveAttribute('type', 'password');
+});
+
 test('disabled and read-only fields cannot be edited', async () => {
   const user = userEvent.setup();
   render(
