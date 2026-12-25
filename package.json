@@ -19,7 +19,7 @@
     "lint": "biome check",
     "test": "npm run test --workspaces --if-present",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
-    "build": "npm run build -w @moabualruz/rice-ui-tokens && npm run build -w @moabualruz/rice-ui-core -w @moabualruz/rice-ui-web -w @moabualruz/rice-ui-native -w @moabualruz/rice-ui-editors",
+    "build": "npm run build -w @moabualruz/rice-ui-tokens && npm run build -w @moabualruz/rice-ui-core -w @moabualruz/rice-ui-web -w @moabualruz/rice-ui-native -w @moabualruz/rice-ui-editors && node scripts/bin-modes.mjs",
     "check:dashes": "bash scripts/check-no-dashes.sh HEAD~1...HEAD",
     "gate": "node scripts/gate.mjs",
     "ci": "npm run gate",
