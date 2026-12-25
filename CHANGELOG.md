@@ -5,6 +5,11 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+## 3.0.1
+
+Products on 3.0.0 move to this version. It changes no contract.
+
+- web and native: a masked `TextField` always has one line. It stays on one line at every system text size, `multiline` is ignored on it, and on phones it uses only the keyboards that have a masked form (`text`, `numeric`, `decimal`). `LoginForm` and `UserProfileForm` use this field.
 - build: the program of `rice-ui-tokens` is always executable after a build. Until now that depended on whether the checkout had been built before, so two builds of one commit could give two different archives.
 - pack: the SBOM of a package names a vendored archive by its path in the repository. Every other local path stops the pack check.
 

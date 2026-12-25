@@ -7,20 +7,20 @@ web, Tauri and Expo consumers; platform support is component-specific, not a bla
 
 ## 1. Select an immutable release and commit the locks
 
-The adoption baseline is [rice-ui-v3.0.0](https://github.com/moabualruz/rice-ui/releases/tag/rice-ui-v3.0.0). A product
+The adoption baseline is [rice-ui-v3.0.1](https://github.com/moabualruz/rice-ui/releases/tag/rice-ui-v3.0.1). A product
 on an older version follows the [upgrade guide](upgrade-3.0.0.md). The packages are versioned in lockstep:
 
 ```json
 {
   "dependencies": {
-    "@moabualruz/rice-ui-tokens": "3.0.0",
-    "@moabualruz/rice-ui-core": "3.0.0",
-    "@moabualruz/rice-ui-web": "3.0.0"
+    "@moabualruz/rice-ui-tokens": "3.0.1",
+    "@moabualruz/rice-ui-core": "3.0.1",
+    "@moabualruz/rice-ui-web": "3.0.1"
   }
 }
 ```
 
-An Expo product uses `@moabualruz/rice-ui-native: "3.0.0"` instead of web. Install only the platforms
+An Expo product uses `@moabualruz/rice-ui-native: "3.0.1"` instead of web. Install only the platforms
 you need, but never mix Rice UI versions. No caret, tilde, `latest`, workspace link, checkout alias or
 prerelease in a product release. Below 1.0 a minor release can break; from 1.0 a breaking change needs a
 major version. A release candidate is for qualification fixtures, not production adoption.
@@ -62,20 +62,20 @@ registry policy. Public dependency lock normalization must exempt these private 
 
 ### Offline release tarballs (UIF-7)
 
-The same `.tgz` bytes are assets of the private GitHub Release `rice-ui-v3.0.0`. Obtain its
-[published SHA256SUMS.txt](https://github.com/moabualruz/rice-ui/releases/download/rice-ui-v3.0.0/SHA256SUMS.txt)
+The same `.tgz` bytes are assets of the private GitHub Release `rice-ui-v3.0.1`. Obtain its
+[published SHA256SUMS.txt](https://github.com/moabualruz/rice-ui/releases/download/rice-ui-v3.0.1/SHA256SUMS.txt)
 and trusted release receipt for that exact tag, then copy the required assets into the
-product's `vendor/rice-ui/3.0.0/`. Offline here means no mandatory homelab Nexus for Rice packages;
+product's `vendor/rice-ui/3.0.1/`. Offline here means no mandatory homelab Nexus for Rice packages;
 third-party dependencies still need their own package cache or approved registry access.
 
 1. Check the tag, package names, versions and SHA256 of every archive against the published receipt.
    SHA256 is exactly 64 lowercase hexadecimal characters. On macOS use `shasum -a 256`; on Linux use
    `sha256sum`. A digest freshly computed from an untrusted download is not its own authenticity proof.
-2. Commit a product digest lock (for example `vendor/rice-ui/3.0.0/SHA256SUMS.txt`) containing the
+2. Commit a product digest lock (for example `vendor/rice-ui/3.0.1/SHA256SUMS.txt`) containing the
    verified published digest and relative filename for every archive. Retain the trusted release
    reference with it. Never use a mutable branch archive or a newly packed checkout as release bytes.
 3. Set each used Rice UI dependency to its exact versioned local `.tgz`, for example
-   `file:vendor/rice-ui/3.0.0/moabualruz-rice-ui-core-3.0.0.tgz`. Set matching npm `overrides` for **all**
+   `file:vendor/rice-ui/3.0.1/moabualruz-rice-ui-core-3.0.1.tgz`. Set matching npm `overrides` for **all**
    Rice UI sibling dependencies to the same archives, so web/native cannot silently fetch a sibling
    from Nexus. Use explicit archive paths, not an order-dependent `npm install vendor/*.tgz` command.
 4. Generate and commit `package-lock.json`. It must retain archive paths and npm's SHA512 integrity;
