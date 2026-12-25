@@ -24,6 +24,8 @@ export type { TextFieldProps };
 
 export function TextField(props: TextFieldProps) {
   const field = useLabels('field', props.labels);
+  // Only a single-line input can be masked, so isMasked wins over multiline.
+  const multiline = !!props.multiline && !props.isMasked;
   const input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   useFocusTarget(props.focusId, () => input.current?.focus());
   const locked = props.isReadOnly || props.isDisabled;
@@ -40,12 +42,12 @@ export function TextField(props: TextFieldProps) {
   const words = { id: useId(), description: props.description, reason: props.isReadOnly ? props.readOnlyReason : undefined };
   const error = control.commitError ?? props.error;
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Enter' && !props.multiline && !event.nativeEvent.isComposing) control.commit();
+    if (event.key === 'Enter' && !multiline && !event.nativeEvent.isComposing) control.commit();
   };
   const look = ({ isHovered, isFocusVisible, isInvalid, isDisabled }: { isHovered: boolean; isFocusVisible: boolean; isInvalid: boolean; isDisabled: boolean }) =>
     stylex.props(
       f.input,
-      props.multiline && f.textarea,
+      multiline && f.textarea,
       isHovered && !isDisabled && !props.isReadOnly && f.inputHovered,
       isFocusVisible && f.focused,
       isInvalid && f.invalid,
@@ -83,7 +85,7 @@ export function TextField(props: TextFieldProps) {
       <Label required={props.isRequired} requiredLabel={field.required}>
         {props.label}
       </Label>
-      {props.multiline ? <AriaTextArea {...shared} rows={props.rows ?? 4} /> : <Input {...shared} onKeyDown={onKeyDown} />}
+      {multiline ? <AriaTextArea {...shared} rows={props.rows ?? 4} /> : <Input {...shared} onKeyDown={onKeyDown} />}
       <Words {...words} />
       <FieldError>{error}</FieldError>
     </AriaTextField>

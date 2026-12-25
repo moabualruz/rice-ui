@@ -48,6 +48,35 @@ test('enlarged text wraps a single-line field, but only after editing ends', asy
   await act(() => RN.Dimensions.set(window(1)));
 });
 
+test.each(['ios', 'android'] as const)('a masked field stays masked on one line at every text size (%s)', async (os) => {
+  Platform.OS = os;
+  for (const fontScale of [1, 1.3, 3]) {
+    const size = { width: 390, height: 844, scale: 3, fontScale };
+    await act(() => RN.Dimensions.set({ window: size, screen: size }));
+    for (const multiline of [undefined, true])
+      for (const inputMode of [undefined, 'text', 'numeric', 'decimal', 'email', 'tel', 'url', 'search'] as const) {
+        const { unmount } = await render(<TextField label="Token" isMasked multiline={multiline} inputMode={inputMode} defaultValue="abc" />);
+        const { props } = screen.getByLabelText('Token');
+        expect(props).toMatchObject({ secureTextEntry: true, multiline: false, submitBehavior: 'blurAndSubmit' });
+        expect(['default', 'number-pad', 'decimal-pad']).toContain(props.keyboardType);
+        await unmount();
+      }
+  }
+  const size = { width: 390, height: 844, scale: 3, fontScale: 1 };
+  await act(() => RN.Dimensions.set({ window: size, screen: size }));
+});
+
+test('a masked field stays on one line when the text size changes while it is shown', async () => {
+  const size = (fontScale: number) => ({ window: { width: 390, height: 844, scale: 3, fontScale }, screen: { width: 390, height: 844, scale: 3, fontScale } });
+  await act(() => RN.Dimensions.set(size(1)));
+  await render(<TextField label="Token" isMasked defaultValue="abc" />);
+  await fireEvent(screen.getByLabelText('Token'), 'focus');
+  await act(() => RN.Dimensions.set(size(2)));
+  await fireEvent(screen.getByLabelText('Token'), 'blur');
+  expect(screen.getByLabelText('Token').props).toMatchObject({ secureTextEntry: true, multiline: false, value: 'abc' });
+  await act(() => RN.Dimensions.set(size(1)));
+});
+
 test('a multiline field inserts a newline on Return', async () => {
   await render(<TextField label="Notes" multiline />);
   expect(screen.getByLabelText('Notes').props.submitBehavior).toBe('newline');

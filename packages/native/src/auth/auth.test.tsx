@@ -1,7 +1,7 @@
 import type { AuthLayoutProps, AuthNoticeProps, IdentityProviderListProps, LocaleSwitcherProps, LoginFormProps, UserProfileFormProps } from '@moabualruz/rice-ui-core/contracts';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
-import { AccessibilityInfo, Linking, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, Dimensions, Linking, StyleSheet, Text } from 'react-native';
 
 import { I18nProvider } from '../I18nProvider';
 import { AuthLayout, AuthNotice, IdentityProviderList, LocaleSwitcher, LoginForm, type UserProfileForm } from './index';
@@ -89,6 +89,14 @@ describe('AuthLayout', () => {
 });
 
 describe('LoginForm', () => {
+  test('the password stays masked on one line with enlarged system text', async () => {
+    const size = (fontScale: number) => ({ window: { width: 390, height: 844, scale: 3, fontScale }, screen: { width: 390, height: 844, scale: 3, fontScale } });
+    await act(() => Dimensions.set(size(1.3)));
+    await render(<LoginForm identifier="usernameOrEmail" password onSubmit={() => {}} />);
+    expect(screen.getByLabelText('Password').props).toMatchObject({ secureTextEntry: true, multiline: false });
+    await act(() => Dimensions.set(size(1)));
+  });
+
   test('submits the identifier, password and remember me; the form target is ignored', async () => {
     const onSubmit = jest.fn();
     await render(<LoginForm identifier="usernameOrEmail" password rememberMe formAction="https://id.example.invalid/login" hiddenFields={{ a: 'b' }} onSubmit={onSubmit} />);
