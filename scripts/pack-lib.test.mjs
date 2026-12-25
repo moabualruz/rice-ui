@@ -96,11 +96,24 @@ test('a registry address is redacted, whole URL and bare host, from text that tr
   assert.equal(redactRegistry(null, registry), null);
 });
 
-test('the SBOM names a vendored archive by its path in the repository and refuses any other local path', () => {
+test('the SBOM names a vendored archive by its path in the repository and refuses every other local path', () => {
   const sbom = (url) => ({ components: [{ externalReferences: [{ url }] }] });
-  const url = (document) => JSON.parse(portableSbom(document, '/Users/someone/rice-ui')).components[0].externalReferences[0].url;
-  assert.equal(url(sbom('file:/Users/someone/rice-ui/vendor/a.tgz')), 'file:vendor/a.tgz');
-  assert.equal(url(sbom('https://example.org/a.tgz')), 'https://example.org/a.tgz');
-  assert.throws(() => portableSbom(sbom('file:/Users/someone/elsewhere/a.tgz'), '/Users/someone/rice-ui'), /local absolute path/);
-  assert.throws(() => portableSbom(sbom('file:/home/runner/a.tgz'), '/Users/someone/rice-ui'), /local absolute path/);
+  for (const root of ['/Users/someone/rice-ui', '/srv/gh-runners/s9/_work/rice-ui/rice-ui']) {
+    const url = (value) => JSON.parse(portableSbom(sbom(value), root)).components[0].externalReferences[0].url;
+    assert.equal(url(`file:${root}/vendor/a.tgz`), 'file:vendor/a.tgz');
+    assert.equal(url('https://example.org/profile:1/a.tgz'), 'https://example.org/profile:1/a.tgz');
+    const local = [
+      'file:/srv/gh-runners/s9/_work/_temp/a.tgz',
+      'file:/var/tmp/x/a.tgz',
+      'file:/root/.npm/a.tgz',
+      'file:///srv/x/a.tgz',
+      'file:C:\\Users\\x\\a.tgz',
+      'file:../a.tgz',
+      'file:vendor/../../a.tgz',
+      `file:${root}/packages/a.tgz`,
+      `${root}/vendor/a.tgz`,
+      '/home/someone/a.tgz',
+    ];
+    for (const value of local) assert.throws(() => url(value), /local path/, value);
+  }
 });

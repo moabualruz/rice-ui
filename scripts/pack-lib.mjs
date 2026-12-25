@@ -85,10 +85,12 @@ export function packEntries(value) {
 }
 
 // The SBOM text for a release: npm names a vendored archive by its full path on this machine, which becomes a path inside the repository.
-// Any other local path is refused, because an SBOM is attached to a public release.
+// Every other file address and every other mention of the checkout is refused, because an SBOM is attached to a public release. The raw
+// output of npm (`.sbom.raw.cdx.json`) keeps the full paths and never belongs into a release.
 export function portableSbom(document, root) {
-  const text = JSON.stringify(document, null, 2).replaceAll(`file:${root}/`, 'file:');
-  const local = text.match(LOCAL_PATH);
-  if (local) throw new Error(`the SBOM contains a local absolute path (${local[0]})`);
+  const text = JSON.stringify(document, null, 2).replaceAll(`file:${root}/vendor/`, 'file:vendor/');
+  const files = text.match(/\bfile:[^"\s]*/gi) ?? [];
+  const local = files.find((address) => !address.startsWith('file:vendor/') || address.includes('..')) ?? (text.includes(root) ? root : text.match(LOCAL_PATH)?.[0]);
+  if (local) throw new Error(`the SBOM contains a local path (${local})`);
   return text;
 }
