@@ -17,7 +17,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkFileList, extractJson, LOCAL_PATH, packEntries, portableSbom, redactRegistry } from './pack-lib.mjs';
+import { checkFileList, extractJson, LOCAL_PATH, packEntries, portableSbom, redactRegistry, STYLE_SHEETS, styleSheetProblems } from './pack-lib.mjs';
 import { publishTargetError } from './publish-target.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -220,6 +220,10 @@ for (const { name } of PACKAGES) {
     }
   };
   scan(dir);
+  if (STYLE_SHEETS[name]) {
+    const css = readFileSync(join(dir, 'package', STYLE_SHEETS[name].file), 'utf8');
+    for (const problem of styleSheetProblems(name, css, STYLE_SHEETS[name])) fail(problem);
+  }
   try {
     const manifest = JSON.parse(readFileSync(join(dir, 'package', 'package.json'), 'utf8'));
     if (manifest.publishConfig && 'registry' in manifest.publishConfig) fail(`${name}: package.json carries publishConfig.registry; the publish target comes from the environment`);

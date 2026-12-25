@@ -1,10 +1,13 @@
 import stylex from '@stylexjs/unplugin';
 import react from '@vitejs/plugin-react';
 import { configDefaults, coverageConfigDefaults, defineConfig } from 'vitest/config';
+import { flatLayers } from '../../scripts/style-layers.ts';
 import { testTimeouts, testWorkers } from '../../scripts/test-timeouts.ts';
 
 const stylexPlugin = stylex.vite({
-  useCSSLayers: true,
+  // Names of our own, so that no class or layer is shared with a product (styleSheetProblems in scripts/pack-lib.mjs).
+  useCSSLayers: { prefix: 'rice-ui' },
+  classNamePrefix: 'rui',
   dev: process.env.NODE_ENV === 'development',
   runtimeInjection: false,
   // StyleX runs Babel without `sourceMaps` and hands Vite `map: null`, which Vite reads as "positions
@@ -30,7 +33,7 @@ if (process.env.VITEST) delete stylexPlugin.configureServer;
 
 // StyleX first, React after (to preserve Fast Refresh). See rice-kb:docs/research/06-frontend-stylex.md.
 export default defineConfig({
-  plugins: [stylexPlugin, react()],
+  plugins: [stylexPlugin, react(), flatLayers('rice-ui')],
   // Library build: ES modules plus assets/stylex.css holding the compiled StyleX rules. React and StyleX's
   // runtime stay external; the token constants are inlined at compile time.
   build: {
