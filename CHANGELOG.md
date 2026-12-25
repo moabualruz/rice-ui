@@ -3,6 +3,10 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## Unreleased
+
+- build: the program of `rice-ui-tokens` is always executable after a build. Until now that depended on whether the checkout had been built before, so two builds of one commit could give two different archives.
+
 ## 3.0.0
 
 The components of this version are those of 2.0.10. That package was packed on 2026-12-17 from a source that already held every change below, and its entry did not name them. They break the 1.0.x and 2.0.8 contracts, hence the major version. New since 2.0.10 are the `IconButton`, packages and workspace entries. Upgrade guide: `docs/upgrade-3.0.0.md`.
