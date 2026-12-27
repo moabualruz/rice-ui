@@ -29,7 +29,8 @@ The pack phase needs Chromium, Go, Rust/Cargo and the platform's Tauri build pre
 this includes `webkit2gtk-4.1` via pkg-config. The gate installs the pinned Playwright Chromium and
 adds `$HOME/.cargo/bin` to child PATH. `RICE_UI_PACK_DIR` selects a disposable pack output directory;
 pack-check replaces it, so never point it at approved release packs. `RICE_UI_CSP_PROOF_DIR` must be
-a new directory outside the pack output; when unset, the gate creates a unique `.csp-proof-*` path.
+a new directory outside the pack output; when unset, the gate creates a unique `.csp-proof-*` path
+and keeps only its `csp-report.json` after a good run. A folder you name yourself, and one of a failed run, stays whole.
 See [consumer fixtures](fixtures/README.md) and the [bounded CSP contract](docs/CSP.md).
 
 For a logged run, use an explicit shell with failure propagation:

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withCargoPath } from './readiness.mjs';
@@ -90,6 +90,14 @@ export function runGate(steps, { cwd = root, env = process.env, spawn = spawnSyn
   return 0;
 }
 
+// A CSP proof holds an installed app of about 300 MB. After a good run only its report is worth keeping.
+export function keepProofReport(proofDir) {
+  if (!existsSync(join(proofDir, 'csp-report.json'))) return;
+  for (const name of readdirSync(proofDir)) {
+    if (name !== 'csp-report.json') rmSync(join(proofDir, name), { recursive: true, force: true });
+  }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.length && (args.length !== 2 || args[0] !== '--phase' || !Object.hasOwn(phases, args[1]))) {
@@ -97,9 +105,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(2);
   }
   const selected = args.length ? phases[args[1]] : [...phases.ci, ...phases.pack];
-  const env = {
-    ...withCargoPath(process.env),
-    RICE_UI_CSP_PROOF_DIR: process.env.RICE_UI_CSP_PROOF_DIR ?? join(root, `.csp-proof-${Date.now()}-${process.pid}`),
-  };
+  const proofDir = join(root, `.csp-proof-${Date.now()}-${process.pid}`);
+  const env = { ...withCargoPath(process.env), RICE_UI_CSP_PROOF_DIR: process.env.RICE_UI_CSP_PROOF_DIR ?? proofDir };
   process.exitCode = runGate(selected, { env });
+  if (process.exitCode === 0) keepProofReport(proofDir);
 }
