@@ -15,6 +15,10 @@ Forms with an optional date and time: check that saving is off while the date is
   `resolveDateTime` answers with `incomplete` and `committedDateTime` with `undefined`. The typed parts stay, and the
   field says what is missing once focus leaves it. Disable saving while `committedDateTime` is `undefined`, and do not
   read `localDate` as a date without `isLocalDate`.
+- web: `DatePicker` calls `onChange(null)` as soon as its segments show no whole date, and leaves a named field out of its
+  form meanwhile. The new label `incomplete` says so once focus leaves it. For an optional date `null` alone is not
+  enough: do not save while the new `onPartialChange` is true.
+- web: the words about a partial date appear after the mouse button is up, so the click on a button below still arrives.
 - web: a re-render of the form no longer brings back a part that was just cleared.
 
 ## 3.1.0

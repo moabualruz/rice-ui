@@ -1,6 +1,6 @@
 import { toCalendar } from '@internationalized/date';
-import { useContext, useLayoutEffect, useRef, useState } from 'react';
-import { DateFieldStateContext } from 'react-aria-components';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { DateFieldStateContext, DateSegment, type DateSegmentProps } from 'react-aria-components';
 
 // React Aria keeps a date that is not complete, or that does not exist, inside its segments: it calls onChange only with
 // a whole value or null. A form that listens to onChange alone would keep the last whole value, or none, while something
@@ -31,6 +31,56 @@ export function EntryProbe({ onEntry }: { onEntry: (partial: boolean) => void })
   return null;
 }
 
+/** A DateSegment that carries the EntryProbe, for a DateInput that keeps its field state to itself (in a DatePicker). */
+export function ProbedSegment({ onEntry, ...props }: DateSegmentProps & { onEntry: (partial: boolean) => void }) {
+  const first = useContext(DateFieldStateContext)?.segments[0] === props.segment;
+  return (
+    <>
+      {first ? <EntryProbe onEntry={onEntry} /> : null}
+      <DateSegment {...props} />
+    </>
+  );
+}
+
+/**
+ * True while the person is still in the field. A press elsewhere takes the focus before its click arrives; words that
+ * appear in between would move the button away from under the pointer, so the field counts as left once the press ends.
+ */
+export function useInField(onFocusChange: ((focused: boolean) => void) | undefined) {
+  const [inField, setInField] = useState(false);
+  const pressed = useRef(false);
+  const left = useRef(false);
+  useEffect(() => {
+    if (!inField) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const down = () => {
+      pressed.current = true;
+    };
+    const up = () => {
+      pressed.current = false;
+      // The click follows in the same task as the end of the press.
+      if (left.current) timer = setTimeout(() => left.current && setInField(false), 0);
+    };
+    const starts = ['pointerdown', 'mousedown'] as const;
+    const ends = ['pointerup', 'pointercancel', 'mouseup', 'dragend'] as const;
+    for (const type of starts) document.addEventListener(type, down, true);
+    for (const type of ends) document.addEventListener(type, up, true);
+    return () => {
+      clearTimeout(timer);
+      pressed.current = false;
+      for (const type of starts) document.removeEventListener(type, down, true);
+      for (const type of ends) document.removeEventListener(type, up, true);
+    };
+  }, [inField]);
+  const change = (focused: boolean) => {
+    left.current = !focused;
+    if (focused) setInField(true);
+    else if (!pressed.current) setInField(false);
+    onFocusChange?.(focused);
+  };
+  return [inField, change] as const;
+}
+
 /**
  * The value React Aria gets, apart from the value of the form. While the entry is partial the form holds `whilePartial`
  * and React Aria keeps the value it had, because any other value would overwrite the typed segments.
@@ -38,22 +88,26 @@ export function EntryProbe({ onEntry }: { onEntry: (partial: boolean) => void })
 export function useDateEntry(value: string, whilePartial: string, emit: (value: string) => void) {
   const [held, setHeld] = useState<string | null>(null);
   const [seen, setSeen] = useState(value);
-  const [epoch, setEpoch] = useState(0);
+  const [mount, setMount] = useState(0);
+  const [refresh, setRefresh] = useState(0);
   if (value !== seen) {
     setSeen(value);
-    // A value from outside (a reset, a restored draft) replaces the partial entry. The value React Aria still holds would
-    // change nothing, so that one mounts the segments again.
+    // A value from outside (a reset, a restored draft) replaces the partial entry.
     if (held !== null && value !== whilePartial) {
       setHeld(null);
-      if (value === held) setEpoch(epoch + 1);
+      if (value === held) setRefresh(refresh + 1);
     }
   }
   return {
-    key: epoch,
+    /** Changes when the segments have to be mounted anew. */
+    key: mount,
+    /** Changes when React Aria needs a new object for a value it already holds, so that it fills the segments again. */
+    refresh,
     shown: held ?? value,
     partial: held !== null,
     /** A whole value, or '' when the segments were cleared. */
     take: (next: string) => {
+      if (next === held) setRefresh(refresh + 1);
       setHeld(null);
       emit(next);
     },
@@ -70,7 +124,7 @@ export function useDateEntry(value: string, whilePartial: string, emit: (value: 
     /** Empties the segments, also when the form's value was empty before. */
     clear: () => {
       setHeld(null);
-      setEpoch(epoch + 1);
+      setMount(mount + 1);
     },
   };
 }

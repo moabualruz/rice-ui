@@ -94,6 +94,24 @@ test('a half typed date says what is missing, and erasing it leaves an empty fie
   expect(onValue).not.toHaveBeenCalled();
 });
 
+test('the words about a partial date wait until a click on a button below has arrived', async () => {
+  const user = userEvent.setup();
+  const seen = vi.fn();
+  render(
+    <>
+      <Controlled value="2027-01-05" />
+      <button type="button" onClick={() => seen(screen.queryByText(missing))}>
+        Cancel
+      </button>
+    </>,
+  );
+  await user.click(month());
+  await user.keyboard('{Backspace}');
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(seen).toHaveBeenCalledWith(null);
+  expect(await screen.findByText(missing)).toBeInTheDocument();
+});
+
 test('a date that does not exist empties the value until the field corrects it on blur', async () => {
   const user = userEvent.setup();
   const onValue = vi.fn();

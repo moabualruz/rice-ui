@@ -3,13 +3,13 @@ import type { DateTimeFieldProps } from '@moabualruz/rice-ui-core/contracts';
 import { committedDateTime, type DateTimeDraft, INCOMPLETE_DATE, isLocalDate, isWallTime, resolveDateTime, useFocusTarget } from '@moabualruz/rice-ui-core/fields';
 import { formatMessage, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import * as stylex from '@stylexjs/stylex';
-import { useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import { DateField as AriaDateField, DateInput, DateSegment } from 'react-aria-components';
 
 import { ActionButton } from '../aria/ActionButton';
 import { FieldError, Label, Words } from './Chrome';
 import { dateGroupClass, dateSegmentClass } from './DateField';
-import { EntryProbe, useDateEntry } from './dateEntry';
+import { EntryProbe, useDateEntry, useInField } from './dateEntry';
 import { Select } from './Select';
 import { f } from './styles';
 
@@ -41,7 +41,13 @@ export function DateTimeField(props: DateTimeFieldProps) {
   const resolution = resolveDateTime(props.value);
   const named = (template: string) => formatMessage(template, { label: props.label });
   const ownError = resolution.kind === 'error' ? { incomplete: l.incomplete, zone: l.zoneInvalid, unavailable: l.unavailable }[resolution.code] : undefined;
-  const [focused, setFocused] = useState(false);
+  const [inField, onFocusChange] = useInField((next) => {
+    if (!next && !locked) {
+      const value = committedDateTime(resolveDateTime(draft.current));
+      if (value !== undefined) props.onCommit?.(value);
+    }
+    props.onFocusChange?.(next);
+  });
   // A wall-time edit drops an earlier transition choice.
   const entry = useDateEntry(wallOf(props.value), INCOMPLETE_DATE, (wall) => {
     if (locked) return;
@@ -49,9 +55,10 @@ export function DateTimeField(props: DateTimeFieldProps) {
     props.onChange(draft.current);
   });
   // React Aria resets its segments for every new date object, also for the same minute.
-  const wall: CalendarDateTime | null = useMemo(() => (entry.shown && entry.shown !== INCOMPLETE_DATE ? parseDateTime(`${entry.shown}:00`) : null), [entry.shown]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refresh asks for a new object for the same minute
+  const wall: CalendarDateTime | null = useMemo(() => (entry.shown && entry.shown !== INCOMPLETE_DATE ? parseDateTime(`${entry.shown}:00`) : null), [entry.shown, entry.refresh]);
   // Nobody is told that an entry is incomplete while still typing it.
-  const error = props.error || (entry.partial && focused ? undefined : ownError);
+  const error = props.error || (entry.partial && inField ? undefined : ownError);
   const emit = (next: DateTimeDraft) => {
     draft.current = next;
     props.onChange(next);
@@ -71,14 +78,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
         isRequired={props.isRequired}
         validationBehavior="aria"
         aria-describedby={words.description || words.reason ? words.id : undefined}
-        onFocusChange={(next) => {
-          setFocused(next);
-          if (!next && !locked) {
-            const value = committedDateTime(resolveDateTime(draft.current));
-            if (value !== undefined) props.onCommit?.(value);
-          }
-          props.onFocusChange?.(next);
-        }}
+        onFocusChange={onFocusChange}
         onChange={(next) => entry.take(next ? `${String(next.year).padStart(4, '0')}-${pad(next.month)}-${pad(next.day)}T${pad(next.hour)}:${pad(next.minute)}` : '')}
         className={stylex.props(f.field).className ?? ''}
       >

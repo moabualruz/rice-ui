@@ -81,8 +81,8 @@ Ported from the AirFVR kit (fields and draft store), on the shared contracts of 
   instant, and `onCommit` receives `{ instant, zone }` only when the draft is complete and decided, `null` when cleared.
   While the date is typed in part only, `localDate` is `INCOMPLETE_DATE`, so `resolveDateTime` answers `incomplete` and never
   `empty`. A form with an optional time must not save while `committedDateTime` is `undefined`.
-- **DatePicker** (web) passes React Aria's own values through: `onChange` says nothing about a partial entry. Use DateField or
-  DateTimeField where a form saves the value.
+- **DatePicker** (web) works on `@internationalized/date` values: `onChange` receives `null` when cleared and also while the
+  entry is not a whole date. `onPartialChange` tells the two apart: a form with an optional date must not save while it is true.
 - **MoneyField**: generic `currencies`, `minorUnits` (a table that overrides the runtime's ISO 4217 digits) and
   `maxMinorUnits` (default `Number.MAX_SAFE_INTEGER`). The text is parsed at commit into an `ExactMoney` with exactly the
   currency's decimals through bigint; grouping, a decimal comma, Arabic-Indic digits and a leading or trailing code are read,

@@ -3,11 +3,11 @@ import type { DateFieldProps } from '@moabualruz/rice-ui-core/contracts';
 import { isLocalDate, useFocusTarget } from '@moabualruz/rice-ui-core/fields';
 import { useLabels } from '@moabualruz/rice-ui-core/i18n';
 import * as stylex from '@stylexjs/stylex';
-import { useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import { DateField as AriaDateField, DateInput, DateSegment } from 'react-aria-components';
 
 import { FieldError, Label, Words } from './Chrome';
-import { EntryProbe, useDateEntry } from './dateEntry';
+import { EntryProbe, useDateEntry, useInField } from './dateEntry';
 import { f } from './styles';
 
 // DateField on web is the React Aria date field: locale-ordered year, month and day segments, each a spin button that
@@ -51,14 +51,15 @@ export function DateField(props: DateFieldProps) {
   const words = { id: useId(), description: props.description, reason: props.isReadOnly ? props.readOnlyReason : undefined };
   const group = useRef<HTMLDivElement>(null);
   useFocusTarget(props.focusId, () => group.current?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus());
-  const [focused, setFocused] = useState(false);
+  const [inField, onFocusChange] = useInField(props.onFocusChange);
   const locked = props.isReadOnly || props.isDisabled;
   const entry = useDateEntry(props.value, '', (next) => {
     if (!locked && next !== props.value) props.onChange(next);
   });
   // React Aria resets its segments for every new date object, also for the same day.
-  const value: CalendarDate | null = useMemo(() => (isLocalDate(entry.shown) ? parseDate(entry.shown) : null), [entry.shown]);
-  const error = props.error || (entry.partial && !focused ? l.incomplete : undefined);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refresh asks for a new object for the same day
+  const value: CalendarDate | null = useMemo(() => (isLocalDate(entry.shown) ? parseDate(entry.shown) : null), [entry.shown, entry.refresh]);
+  const error = props.error || (entry.partial && !inField ? l.incomplete : undefined);
   return (
     <AriaDateField
       key={entry.key}
@@ -69,10 +70,7 @@ export function DateField(props: DateFieldProps) {
       isReadOnly={props.isReadOnly}
       isDisabled={props.isDisabled}
       isRequired={props.isRequired}
-      onFocusChange={(next) => {
-        setFocused(next);
-        props.onFocusChange?.(next);
-      }}
+      onFocusChange={onFocusChange}
       validationBehavior="aria"
       aria-describedby={words.description || words.reason ? words.id : undefined}
       className={stylex.props(f.field).className ?? ''}
