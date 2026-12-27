@@ -18,7 +18,9 @@ export const x = stylex.create({
   num: { fontVariantNumeric: 'tabular-nums' },
   n: { fontSize: t.fs0, color: t.fg3, fontVariantNumeric: 'tabular-nums', letterSpacing: 0, textTransform: 'none', fontWeight: t.fwRead },
   sr: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
+  // A native select is as wide as its longest option: hold it to its container.
   select: {
+    maxWidth: '100%',
     minHeight: t.controlMd,
     paddingBlock: 0,
     paddingInline: t.sp4,
