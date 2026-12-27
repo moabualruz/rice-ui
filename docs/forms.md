@@ -74,10 +74,15 @@ Ported from the AirFVR kit (fields and draft store), on the shared contracts of 
 - **DateField**: an ISO local date string; no Date object or zone crosses the field. Web: React Aria date segments. Native: a
   calendar button that opens `@react-native-community/datetimepicker` 9.1.0 (MIT, Expo SDK 57 bundles it, so it is an SDK-bound
   pin in `npm run check:pins`) and labelled year, month and day boxes for typing. The picker Date is transport only, fixed to
-  UTC noon.
+  UTC noon. A date that is not complete is `""` for the form from the first edit on; its parts stay in the field, and the
+  `incomplete` words appear once focus leaves it.
 - **DateTimeField**: a wall-clock draft with an explicit IANA zone, resolved by `resolveDateTime` (`@internationalized/date`
   3.12.4, Apache-2.0). A daylight saving gap or overlap is never resolved silently: a second Select asks for the earlier or later
   instant, and `onCommit` receives `{ instant, zone }` only when the draft is complete and decided, `null` when cleared.
+  While the date is typed in part only, `localDate` is `INCOMPLETE_DATE`, so `resolveDateTime` answers `incomplete` and never
+  `empty`. A form with an optional time must not save while `committedDateTime` is `undefined`.
+- **DatePicker** (web) works on `@internationalized/date` values: `onChange` receives `null` when cleared and also while the
+  entry is not a whole date. `onPartialChange` tells the two apart: a form with an optional date must not save while it is true.
 - **MoneyField**: generic `currencies`, `minorUnits` (a table that overrides the runtime's ISO 4217 digits) and
   `maxMinorUnits` (default `Number.MAX_SAFE_INTEGER`). The text is parsed at commit into an `ExactMoney` with exactly the
   currency's decimals through bigint; grouping, a decimal comma, Arabic-Indic digits and a leading or trailing code are read,

@@ -3,7 +3,7 @@
 export type { DateErrorCode, DateParse, DateParts } from './fieldDate.js';
 export { isLocalDate, localDateOfPicker, parseDateParts, pickerDateOf, splitLocalDate, todayOf } from './fieldDate.js';
 export type { DateTimeDraft, DateTimeErrorCode, DateTimeOption, DateTimeResolution, ZonedInstant } from './fieldDateTime.js';
-export { committedDateTime, isTimeZone, isWallTime, resolveDateTime } from './fieldDateTime.js';
+export { committedDateTime, INCOMPLETE_DATE, isTimeZone, isWallTime, resolveDateTime } from './fieldDateTime.js';
 export type { ExactMoney, MinorUnitTable, MoneyErrorCode, MoneyOptions, MoneyParse } from './fieldMoney.js';
 export { formatMoney, ISO_4217_MINOR_UNITS, minorUnitsOf, minorUnitsToMoney, moneyToMinorUnits, parseMoneyInput } from './fieldMoney.js';
 export type { TextCommit } from './fieldText.js';

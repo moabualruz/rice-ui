@@ -50,6 +50,107 @@ test('typing a full date emits the ISO local date; a partial entry emits nothing
   expect(onValue).toHaveBeenLastCalledWith('2026-03-08');
 });
 
+const month = () => screen.getByRole('spinbutton', { name: /month/i });
+const missing = 'Enter a year, a month and a day.';
+
+test('clearing one part of a date empties the value at once, and says what is missing after focus leaves', async () => {
+  const user = userEvent.setup();
+  const onValue = vi.fn();
+  render(<Controlled value="2027-01-05" onValue={onValue} />);
+  await user.click(month());
+  await user.keyboard('{Backspace}');
+  expect(onValue.mock.calls).toEqual([['']]);
+  expect(screen.getByRole('spinbutton', { name: /year/i })).toHaveAttribute('aria-valuenow', '2027');
+  expect(month()).not.toHaveAttribute('aria-valuenow');
+  expect(screen.queryByText(missing)).toBeNull();
+  await user.click(document.body);
+  expect(month()).toHaveAttribute('aria-invalid', 'true');
+  expect(month()).toHaveAccessibleDescription(new RegExp(missing));
+});
+
+test('typing the cleared part back gives the same date again', async () => {
+  const user = userEvent.setup();
+  const onValue = vi.fn();
+  render(<Controlled value="2027-01-05" onValue={onValue} />);
+  await user.click(month());
+  await user.keyboard('{Backspace}01');
+  await user.click(document.body);
+  expect(onValue.mock.calls).toEqual([[''], ['2027-01-05']]);
+  expect(screen.queryByText(missing)).toBeNull();
+});
+
+test('a half typed date says what is missing, and erasing it leaves an empty field without an error', async () => {
+  const user = userEvent.setup();
+  const onValue = vi.fn();
+  render(<Controlled onValue={onValue} />);
+  await user.click(month());
+  await user.keyboard('03');
+  await user.click(document.body);
+  expect(screen.getByText(missing)).toBeInTheDocument();
+  await user.click(month());
+  await user.keyboard('{Backspace}');
+  await user.click(document.body);
+  expect(screen.queryByText(missing)).toBeNull();
+  expect(onValue).not.toHaveBeenCalled();
+});
+
+test('the words about a partial date wait until a click on a button below has arrived', async () => {
+  const user = userEvent.setup();
+  const seen = vi.fn();
+  render(
+    <>
+      <Controlled value="2027-01-05" />
+      <button type="button" onClick={() => seen(screen.queryByText(missing))}>
+        Cancel
+      </button>
+    </>,
+  );
+  await user.click(month());
+  await user.keyboard('{Backspace}');
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(seen).toHaveBeenCalledWith(null);
+  expect(await screen.findByText(missing)).toBeInTheDocument();
+});
+
+test('a date that does not exist empties the value until the field corrects it on blur', async () => {
+  const user = userEvent.setup();
+  const onValue = vi.fn();
+  render(<Controlled value="2027-02-28" onValue={onValue} />);
+  await user.click(screen.getByRole('spinbutton', { name: /day/i }));
+  await user.keyboard('30');
+  expect(onValue).toHaveBeenLastCalledWith('');
+  await user.click(document.body);
+  expect(onValue).toHaveBeenLastCalledWith('2027-02-28');
+  expect(screen.getByRole('spinbutton', { name: /day/i })).toHaveAttribute('aria-valuenow', '28');
+});
+
+test('a reset to the same date fills the cleared part again; a re-render does not', async () => {
+  const user = userEvent.setup();
+  function Resettable() {
+    const [value, setValue] = useState('2027-01-05');
+    const [count, setCount] = useState(0);
+    return (
+      <>
+        <DateField label="Departure" value={value} onChange={setValue} />
+        <button type="button" onClick={() => setCount(count + 1)}>
+          Count
+        </button>
+        <button type="button" onClick={() => setValue('2027-01-05')}>
+          Reset
+        </button>
+      </>
+    );
+  }
+  render(<Resettable />);
+  await user.click(month());
+  await user.keyboard('{Backspace}');
+  await user.click(screen.getByRole('button', { name: 'Count' }));
+  expect(month()).not.toHaveAttribute('aria-valuenow');
+  await user.click(screen.getByRole('button', { name: 'Reset' }));
+  expect(month()).toHaveAttribute('aria-valuenow', '1');
+  expect(screen.queryByText(missing)).toBeNull();
+});
+
 test('an error marks the field invalid and is announced through its description', () => {
   render(<DateField label="Departure" value="" error="Choose a day after today." onChange={() => {}} />);
   const month = screen.getByRole('spinbutton', { name: /month/i });

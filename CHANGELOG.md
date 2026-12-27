@@ -5,6 +5,22 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+## 3.2.0
+
+Forms with an optional date and time: check that saving is off while the date is not complete (first point).
+
+- web and native: `DateField` and `DateTimeField` report a date that is not complete. Before, a form kept the last whole
+  date, or no date at all, while part of another one stood on the screen. `DateField` now gives `""`, and
+  `DateTimeField` gives a draft with `localDate: INCOMPLETE_DATE` (new in `@moabualruz/rice-ui-core/fields`), which
+  `resolveDateTime` answers with `incomplete` and `committedDateTime` with `undefined`. The typed parts stay, and the
+  field says what is missing once focus leaves it. Disable saving while `committedDateTime` is `undefined`, and do not
+  read `localDate` as a date without `isLocalDate`.
+- web: `DatePicker` calls `onChange(null)` as soon as its segments show no whole date, and leaves a named field out of its
+  form meanwhile. The new label `incomplete` says so once focus leaves it. For an optional date `null` alone is not
+  enough: do not save while the new `onPartialChange` is true.
+- web: the words about a partial date appear after the mouse button is up, so the click on a button below still arrives.
+- web: a re-render of the form no longer brings back a part that was just cleared.
+
 ## 3.1.0
 
 Compare screenshots when you move to this version: your own styles now always beat those of the kit, so a rule of yours that

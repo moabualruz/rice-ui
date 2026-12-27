@@ -37,7 +37,7 @@ export const defaultDateFieldLabels: DateFieldLabels = {
 export type DateFieldProps = FieldProps & {
   /** ISO local date YYYY-MM-DD, or "" when empty. */
   value: string;
-  /** Called with a complete valid local date, or "" when cleared; a partial entry stays inside the field. */
+  /** Called with a complete valid local date, or "" when cleared or while the entry is not a complete date; the typed parts stay in the field. */
   onChange: (value: string) => void;
   labels?: Partial<DateFieldLabels & FieldLabels>;
 };

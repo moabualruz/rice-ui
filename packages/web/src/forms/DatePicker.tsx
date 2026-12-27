@@ -1,6 +1,6 @@
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
-import type { ReactNode } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import {
   DatePicker as AriaDatePicker,
   type DatePickerProps as AriaDatePickerProps,
@@ -9,7 +9,6 @@ import {
   CalendarCell,
   CalendarGrid,
   DateInput,
-  DateSegment,
   type DateValue,
   Dialog,
   Group,
@@ -18,6 +17,7 @@ import {
 
 import { IconGlyph } from '../ui/Icon';
 import { Description, type ErrorMessage, FieldError, Label } from './Chrome';
+import { ProbedSegment, useDateEntry, useInField } from './dateEntry';
 import { defaultFormLabels, type FormLabels } from './labels';
 import { Popover } from './Popover';
 import { f } from './styles';
@@ -27,6 +27,8 @@ import { f } from './styles';
 // arrow keys move by day and week, Page Up and Page Down by month, Enter chooses, Escape closes and returns focus to the
 // button. granularity 'minute' adds the hour and minute segments, so one name covers a date and a date with a time.
 // Values are @internationalized/date objects; minValue and maxValue bound both the input and the calendar.
+// While the segments show something that is not a whole date, onChange has given null and a named field is left out of its
+// form; the typed parts stay, and the field says so once focus leaves it.
 
 const s = stylex.create({
   group: { display: 'flex', alignItems: 'center', gap: t.sp2, paddingInlineEnd: t.sp1 },
@@ -69,6 +71,8 @@ export type DatePickerLabels = Pick<FormLabels, 'required'> & {
   calendar: string;
   previousMonth: string;
   nextMonth: string;
+  /** Shown after focus leaves an entry that is not a whole date. */
+  incomplete: string;
 };
 
 export const defaultDatePickerLabels: DatePickerLabels = {
@@ -77,6 +81,7 @@ export const defaultDatePickerLabels: DatePickerLabels = {
   calendar: 'Calendar',
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
+  incomplete: 'Fill in every part, or clear them all.',
 };
 
 export type DatePickerProps = Omit<AriaDatePickerProps<DateValue>, 'className' | 'style' | 'children' | 'granularity'> & {
@@ -86,7 +91,11 @@ export type DatePickerProps = Omit<AriaDatePickerProps<DateValue>, 'className' |
   description?: ReactNode;
   errorMessage?: ErrorMessage;
   labels?: Partial<DatePickerLabels>;
+  /** True while the segments show something that is not a whole date; onChange has given null then, as for an empty field. */
+  onPartialChange?: (partial: boolean) => void;
 };
+
+const keyOf = (value: DateValue | null) => (value ? `${value.calendar.identifier} ${value}` : '');
 
 const Icon = () => (
   <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -98,10 +107,58 @@ const Icon = () => (
 const iconButton = ({ isFocusVisible, isHovered, isDisabled }: { isFocusVisible: boolean; isHovered: boolean; isDisabled: boolean }) =>
   stylex.props(f.iconButton, isHovered && f.iconButtonHovered, isFocusVisible && f.focused, isDisabled && f.disabled).className ?? '';
 
-export function DatePicker({ label, granularity = 'day', description, errorMessage, labels, validationBehavior = 'aria', ...rest }: DatePickerProps) {
+export function DatePicker({
+  label,
+  granularity = 'day',
+  description,
+  errorMessage,
+  labels,
+  validationBehavior = 'aria',
+  value: controlled,
+  onChange,
+  onFocusChange,
+  onPartialChange,
+  name,
+  ...rest
+}: DatePickerProps) {
   const l = { ...defaultDatePickerLabels, ...labels };
+  const [own, setOwn] = useState<DateValue | null>(rest.defaultValue ?? null);
+  const value = controlled === undefined ? own : controlled;
+  // useDateEntry works on texts; the last chosen object and the one React Aria holds stand behind them.
+  const chosen = useRef<DateValue | null>(null);
+  const entry = useDateEntry(keyOf(value), '', (key) => {
+    const next = key === '' ? null : keyOf(chosen.current) === key ? chosen.current : shown.current.value;
+    if (keyOf(next) === keyOf(value)) return;
+    setOwn(next);
+    onChange?.(next);
+  });
+  // The same object for the same date: React Aria resets its segments for every new one.
+  const shown = useRef({ key: keyOf(value), refresh: entry.refresh, value });
+  if (shown.current.key !== entry.shown) shown.current = { key: entry.shown, refresh: entry.refresh, value };
+  else if (shown.current.refresh !== entry.refresh) shown.current = { ...shown.current, refresh: entry.refresh, value: shown.current.value?.copy() ?? null };
+  const reported = useRef(false);
+  useLayoutEffect(() => {
+    if (reported.current === entry.partial) return;
+    reported.current = entry.partial;
+    onPartialChange?.(entry.partial);
+  }, [entry.partial, onPartialChange]);
+  const [inField, focusChanged] = useInField(onFocusChange);
+  const incomplete = entry.partial && !inField;
   return (
-    <AriaDatePicker {...rest} granularity={granularity} validationBehavior={validationBehavior} className={stylex.props(f.field).className ?? ''}>
+    <AriaDatePicker
+      {...rest}
+      value={shown.current.value}
+      onChange={(next) => {
+        chosen.current = next;
+        entry.take(keyOf(next));
+      }}
+      onFocusChange={focusChanged}
+      name={entry.partial ? undefined : name}
+      isInvalid={rest.isInvalid || incomplete || undefined}
+      granularity={granularity}
+      validationBehavior={validationBehavior}
+      className={stylex.props(f.field).className ?? ''}
+    >
       {({ isInvalid, isDisabled }) => (
         <>
           <Label required={rest.isRequired} requiredLabel={l.required}>
@@ -115,7 +172,8 @@ export function DatePicker({ label, granularity = 'day', description, errorMessa
           >
             <DateInput className={stylex.props(s.input).className ?? ''}>
               {(segment) => (
-                <DateSegment
+                <ProbedSegment
+                  onEntry={entry.onEntry}
                   segment={segment}
                   className={({ isPlaceholder, isFocused }) =>
                     stylex.props(s.segment, segment.type === 'literal' ? s.literal : s.editable, isPlaceholder && s.segmentPlaceholder, isFocused && s.segmentFocused).className ??
@@ -129,7 +187,7 @@ export function DatePicker({ label, granularity = 'day', description, errorMessa
             </Button>
           </Group>
           <Description>{description}</Description>
-          <FieldError>{errorMessage}</FieldError>
+          <FieldError>{incomplete && !(rest.isInvalid && errorMessage) ? l.incomplete : errorMessage}</FieldError>
           <Popover>
             <Dialog aria-label={l.calendar} className={stylex.props(s.dialog).className ?? ''}>
               <Calendar className={stylex.props(s.calendar).className ?? ''}>

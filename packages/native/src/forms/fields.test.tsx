@@ -1,5 +1,5 @@
 import type { DateFieldProps, DateTimeFieldProps, MoneyFieldProps, TextFieldProps } from '@moabualruz/rice-ui-core/contracts';
-import type { DateTimeDraft } from '@moabualruz/rice-ui-core/fields';
+import { committedDateTime, type DateTimeDraft, resolveDateTime } from '@moabualruz/rice-ui-core/fields';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { type ComponentProps, useState } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
@@ -152,6 +152,22 @@ describe('DateField', () => {
     expect(onValue).not.toHaveBeenCalled();
   });
 
+  test('clearing one part of a date empties the value at once and keeps the other parts', async () => {
+    jest.useFakeTimers();
+    const onValue = jest.fn();
+    await render(<DateHarness value="2027-01-05" onValue={onValue} />);
+    await fireEvent.changeText(screen.getByLabelText('Departure, Month'), '');
+    expect(onValue.mock.calls).toEqual([['']]);
+    expect(screen.getByLabelText('Departure, Year').props.value).toBe('2027');
+    await fireEvent(screen.getByLabelText('Departure, Month'), 'blur');
+    await act(() => jest.runAllTimers());
+    expect(screen.getByTestId('field-error-text')).toHaveTextContent('Enter a year, a month and a day.');
+    await fireEvent.changeText(screen.getByLabelText('Departure, Month'), '1');
+    await fireEvent(screen.getByLabelText('Departure, Month'), 'blur');
+    await act(() => jest.runAllTimers());
+    expect(onValue.mock.calls).toEqual([[''], ['2027-01-05']]);
+  });
+
   test('the calendar sheet sets the day on Done and leaves it when the sheet closes (iOS)', async () => {
     const onValue = jest.fn();
     await render(<DateHarness value="2026-03-08" onValue={onValue} />);
@@ -236,6 +252,35 @@ describe('DateTimeField', () => {
     await fireEvent.press(ask);
     await fireEvent.press(screen.getByRole('radio', { name: '2026-11-01 01:30 (UTC-05:00)' }));
     expect(onCommit).toHaveBeenCalledWith({ instant: '2026-11-01T06:30:00.000Z', zone: 'America/Toronto' });
+  });
+
+  test('a day typed in part is incomplete, not empty, and Clear empties the boxes', async () => {
+    jest.useFakeTimers();
+    let draft: DateTimeDraft = { localDate: '', localTime: '', zone: 'UTC' };
+    const saved = () => committedDateTime(resolveDateTime(draft));
+    function Harness() {
+      const [value, setValue] = useState(draft);
+      draft = value;
+      return <DateTimeField label="Expires" value={value} zones={[{ id: 'UTC', label: 'UTC' }]} onChange={setValue} />;
+    }
+    await render(<Harness />);
+    expect(saved()).toBeNull();
+    const month = () => screen.getByLabelText('Expires date, Month');
+    await fireEvent(month(), 'focus');
+    await fireEvent.changeText(month(), '1');
+    expect(saved()).toBeUndefined();
+    expect(screen.queryByText('Enter a full date and time.')).toBeNull();
+    await fireEvent(month(), 'blur');
+    await act(() => jest.runAllTimers());
+    expect(saved()).toBeUndefined();
+    expect(month().props.value).toBe('1');
+    expect(screen.getByText('Enter a full date and time.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Choose Expires date on a calendar, Choose a date/ })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear Expires' }));
+    expect(saved()).toBeNull();
+    expect(month().props.value).toBe('');
+    expect(screen.queryByText('Enter a year, a month and a day.')).toBeNull();
+    expect(screen.queryByText('Enter a full date and time.')).toBeNull();
   });
 
   test('clear empties the draft and commits null; an incomplete draft explains itself', async () => {

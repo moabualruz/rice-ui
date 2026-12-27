@@ -1,5 +1,5 @@
 import type { DateTimeFieldProps } from '@moabualruz/rice-ui-core/contracts';
-import { committedDateTime, type DateTimeDraft, isWallTime, pickerDateOf, resolveDateTime, todayOf } from '@moabualruz/rice-ui-core/fields';
+import { committedDateTime, type DateTimeDraft, INCOMPLETE_DATE, isWallTime, pickerDateOf, resolveDateTime, todayOf } from '@moabualruz/rice-ui-core/fields';
 import { formatMessage, useI18n, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -8,12 +8,13 @@ import { Button } from '../Button.tsx';
 import { useTheme } from '../theme.tsx';
 import { useAnnounceError } from './announce.ts';
 import { FieldDescription, FieldErrorText, FieldLabel, hintOf } from './Chrome.tsx';
-import { DateField, PickerSheet } from './DateField.tsx';
+import { DateEntry, PickerSheet } from './DateField.tsx';
 import { Select } from './Select.tsx';
 
 // DateTimeField on native: the kit DateField for the day, a time button that opens the platform time picker (24-hour,
 // in a fixed transport zone so the device zone never moves it), the kit Select for the IANA zone and, at a daylight
-// saving transition, a second Select that asks for the earlier or the later instant. Every edit reaches onChange; onCommit
+// saving transition, a second Select that asks for the earlier or the later instant. Every edit reaches onChange, with
+// INCOMPLETE_DATE for a day typed in part, which resolves as incomplete and never as empty; onCommit
 // receives an instant only when the draft is complete and decided, and null when the field is cleared.
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -24,11 +25,13 @@ export function DateTimeField(props: DateTimeFieldProps) {
   const l = useLabels('dateTimeField', props.labels);
   const direction = useI18n().direction ?? 'inherit';
   const [open, setOpen] = useState(false);
+  const [typing, setTyping] = useState(false);
   const locked = !!(props.isReadOnly || props.isDisabled);
   const resolution = resolveDateTime(props.value);
   const named = (template: string) => formatMessage(template, { label: props.label });
   const ownError = resolution.kind === 'error' ? { incomplete: l.incomplete, zone: l.zoneInvalid, unavailable: l.unavailable }[resolution.code] : undefined;
-  const error = props.error || ownError;
+  // Nobody is told that a day is incomplete while still typing it.
+  const error = props.error || (typing && props.value.localDate === INCOMPLETE_DATE ? undefined : ownError);
   useAnnounceError(error, field.errorPrefix);
   const suffix = props.isReadOnly ? `, ${field.readOnly}` : '';
   const emit = (next: DateTimeDraft) => {
@@ -46,14 +49,18 @@ export function DateTimeField(props: DateTimeFieldProps) {
   const time = props.value.localTime || l.chooseTime;
   return (
     <View style={{ direction, gap: t.sp4 }} testID={props.testID ?? 'date-time-field'}>
-      <DateField
+      <DateEntry
+        whilePartial={INCOMPLETE_DATE}
         label={named(l.date)}
         value={props.value.localDate}
         isRequired={props.isRequired}
         isDisabled={props.isDisabled}
         isReadOnly={props.isReadOnly}
         readOnlyReason={props.readOnlyReason}
-        onFocusChange={props.onFocusChange}
+        onFocusChange={(next) => {
+          setTyping(next);
+          props.onFocusChange?.(next);
+        }}
         labels={props.labels}
         focusId={props.focusId}
         testID={props.testID ? `${props.testID}-date` : undefined}

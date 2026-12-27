@@ -1,5 +1,15 @@
 import type { DateFieldProps } from '@moabualruz/rice-ui-core/contracts';
-import { asciiDigits, type DateParts, localDateOfPicker, parseDateParts, pickerDateOf, splitLocalDate, todayOf, useFocusTarget } from '@moabualruz/rice-ui-core/fields';
+import {
+  asciiDigits,
+  type DateParts,
+  isLocalDate,
+  localDateOfPicker,
+  parseDateParts,
+  pickerDateOf,
+  splitLocalDate,
+  todayOf,
+  useFocusTarget,
+} from '@moabualruz/rice-ui-core/fields';
 import { formatMessage, useI18n, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -15,8 +25,8 @@ import { DoneAccessory, doneAccessoryId } from './DoneAccessory.tsx';
 // DateField on native: a calendar button that opens the platform date picker (@react-native-community/datetimepicker,
 // MIT, the version Expo SDK 57 bundles), and labelled year, month and day boxes for a keyboard and for screen reader
 // users who prefer typing. The picker Date is only transport for calendar parts, fixed to UTC noon, so a device zone
-// change cannot move the day. The boxes commit when focus leaves all three; only a complete valid date, or "" when all
-// are empty, reaches onChange. On iOS the picker sits in a sheet with Done and a Cancel close button; on Android it is the system dialog.
+// change cannot move the day. The boxes commit when focus leaves all three: a complete valid date, or "" when all are
+// empty. As soon as an edit leaves no such date, the form gets "" instead of the date it had. On iOS the picker sits in a sheet with Done and a Cancel close button; on Android it is the system dialog.
 
 type Part = keyof DateParts;
 const PARTS: ReadonlyArray<{ part: Part; max: number }> = [
@@ -91,6 +101,11 @@ export function PickerSheet({
 }
 
 export function DateField(props: DateFieldProps) {
+  return <DateEntry {...props} whilePartial="" />;
+}
+
+/** DateField with a word of its own for a partial entry, so that DateTimeField can tell it from an empty one. */
+export function DateEntry({ whilePartial, ...props }: DateFieldProps & { whilePartial: string }) {
   const t = useTheme();
   const field = useLabels('field', props.labels);
   const l = useLabels('dateField', props.labels);
@@ -112,12 +127,13 @@ export function DateField(props: DateFieldProps) {
     const next = splitLocalDate(props.value);
     const now = partsRef.current;
     if (next.year !== now.year || next.month !== now.month || next.day !== now.day) {
-      if (props.value !== '' || parseDateParts(now).kind === 'ok') {
+      if (props.value !== whilePartial || parseDateParts(now).kind === 'ok') {
         partsRef.current = next;
         setParts(next);
+        setOwnError(undefined);
       }
     }
-  }, [props.value]);
+  }, [props.value, whilePartial]);
   useEffect(() => () => void (leaving.current && clearTimeout(leaving.current)), []);
   useEffect(() => {
     if (locked) setOpen(false);
@@ -125,17 +141,26 @@ export function DateField(props: DateFieldProps) {
 
   const error = props.error || (ownError ? l[ownError] : undefined);
   useAnnounceError(error, field.errorPrefix);
+  const shown = isLocalDate(props.value) ? props.value : '';
   const suffix = props.isReadOnly ? `, ${field.readOnly}` : '';
   const words = [props.description, props.isReadOnly ? props.readOnlyReason : undefined].filter(Boolean).join('. ') || undefined;
   const hint = hintOf(words, error, field.errorPrefix);
 
+  // The boxes commit a tick after the blur, when the form may already hold another value than the render of the blur.
+  const current = useRef(props.value);
+  current.current = props.value;
+  const report = (value: string) => {
+    if (value !== current.current) props.onChange(value);
+  };
   const commit = (next: DateParts) => {
     if (locked) return;
     const parsed = parseDateParts(next);
-    if (parsed.kind === 'error') return setOwnError(parsed.code);
+    if (parsed.kind === 'error') {
+      setOwnError(parsed.code);
+      return report(whilePartial);
+    }
     setOwnError(undefined);
-    const value = parsed.kind === 'ok' ? parsed.value : '';
-    if (value !== props.value) props.onChange(value);
+    report(parsed.kind === 'ok' ? parsed.value : '');
   };
   const leave = () => {
     if (leaving.current) clearTimeout(leaving.current);
@@ -158,7 +183,7 @@ export function DateField(props: DateFieldProps) {
     partsRef.current = next;
     setParts(next);
     setOwnError(undefined);
-    if (value !== props.value) props.onChange(value);
+    report(value);
   };
   const close = () => {
     setOpen(false);
@@ -184,7 +209,7 @@ export function DateField(props: DateFieldProps) {
       </FieldLabel>
       <Pressable
         role="button"
-        accessibilityLabel={`${formatMessage(l.calendar, { label: props.label })}, ${props.value || l.chooseDate}${suffix}`}
+        accessibilityLabel={`${formatMessage(l.calendar, { label: props.label })}, ${shown || l.chooseDate}${suffix}`}
         accessibilityHint={hint}
         accessibilityState={{ disabled: !!props.isDisabled, expanded: open }}
         disabled={props.isDisabled}
@@ -196,8 +221,8 @@ export function DateField(props: DateFieldProps) {
         style={{ ...box({ on: open }), justifyContent: 'center' }}
         testID={props.testID ? `${props.testID}-calendar` : 'date-field-calendar'}
       >
-        <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: props.value ? t.fg : t.fg3, fontSize: t.fs2 }}>
-          {props.value || l.chooseDate}
+        <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: shown ? t.fg : t.fg3, fontSize: t.fs2 }}>
+          {shown || l.chooseDate}
         </Text>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: t.sp3 }}>
@@ -240,6 +265,7 @@ export function DateField(props: DateFieldProps) {
                   partsRef.current = next;
                   setParts(next);
                   setOwnError(undefined);
+                  if (parseDateParts(next).kind === 'error') report(whilePartial);
                   const following = PARTS[index + 1];
                   if (next[part].length === max && following) inputs.current[following.part]?.focus();
                 }}
