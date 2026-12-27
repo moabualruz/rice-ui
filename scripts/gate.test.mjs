@@ -1,12 +1,29 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { coveredWorkspaces, phases, runGate } from './gate.mjs';
+import { coveredWorkspaces, keepProofReport, phases, runGate } from './gate.mjs';
 
 const labels = (phase) => phases[phase].map(([command, args]) => `${command} ${args.join(' ')}`);
+
+test('a finished CSP proof keeps its report and nothing else; one without a report stays whole', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rice-ui-proof-'));
+  try {
+    mkdirSync(join(dir, 'node_modules/react'), { recursive: true });
+    writeFileSync(join(dir, 'node_modules/react/index.js'), '');
+    writeFileSync(join(dir, 'install.log'), '');
+    keepProofReport(dir);
+    assert.deepEqual(readdirSync(dir).sort(), ['install.log', 'node_modules']);
+    writeFileSync(join(dir, 'csp-report.json'), '{}');
+    keepProofReport(dir);
+    assert.deepEqual(readdirSync(dir), ['csp-report.json']);
+    keepProofReport(join(dir, 'missing'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test('canonical CI order builds before dependent checks and retains all native steps', () => {
   assert.deepEqual(labels('ci'), [
