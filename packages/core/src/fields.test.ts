@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'vitest';
 
 import { isLocalDate, localDateOfPicker, parseDateParts, pickerDateOf, splitLocalDate, todayOf } from './fieldDate';
-import { committedDateTime, isTimeZone, isWallTime, resolveDateTime } from './fieldDateTime';
+import { committedDateTime, INCOMPLETE_DATE, isTimeZone, isWallTime, resolveDateTime } from './fieldDateTime';
 import { formatMoney, ISO_4217_MINOR_UNITS, minorUnitsOf, minorUnitsToMoney, moneyToMinorUnits, parseMoneyInput } from './fieldMoney';
 import { asciiDigits, graphemeLength, multiLine, singleLine } from './fieldText';
 
@@ -185,6 +185,8 @@ describe('zoned date-time', () => {
       [{ localDate: '2026-02-29', localTime: '10:00', zone: 'UTC' }, 'incomplete'],
       [{ localDate: '2026-02-01', localTime: '24:00', zone: 'UTC' }, 'incomplete'],
       [{ localDate: '2026-02-01', localTime: '', zone: 'UTC' }, 'incomplete'],
+      [{ localDate: INCOMPLETE_DATE, localTime: '', zone: 'UTC' }, 'incomplete'],
+      [{ localDate: INCOMPLETE_DATE, localTime: '10:00', zone: 'UTC' }, 'incomplete'],
       [{ localDate: '2026-02-01', localTime: '10:00', zone: 'America/Not_a_zone' }, 'zone'],
       [{ localDate: '2026-02-01', localTime: '10:00', zone: '+03:00' }, 'zone'],
     ] as const) {

@@ -7,8 +7,14 @@ import { isLocalDate } from './fieldDate.js';
 // picks the earlier or the later instant. @internationalized/date (Apache-2.0, the date library under React Aria)
 // computes the transitions; its default disambiguation is never used. Headless.
 
+/**
+ * The localDate of a draft whose date is typed in part only. It is not a date, so resolveDateTime answers 'incomplete',
+ * where '' would mean that the person left the field empty.
+ */
+export const INCOMPLETE_DATE = 'incomplete';
+
 export type DateTimeDraft = {
-  /** ISO local date YYYY-MM-DD, or '' while empty. */
+  /** ISO local date YYYY-MM-DD, '' while empty, or INCOMPLETE_DATE while it is typed in part only. */
   readonly localDate: string;
   /** 24-hour HH:MM, or '' while empty. */
   readonly localTime: string;

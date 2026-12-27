@@ -5,6 +5,14 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+- web and native: `DateField` and `DateTimeField` report a date that is not complete. Before, a form kept the last whole
+  date, or no date at all, while part of another one stood on the screen. `DateField` now gives `""`, and
+  `DateTimeField` gives a draft with `localDate: INCOMPLETE_DATE` (new in `@moabualruz/rice-ui-core/fields`), which
+  `resolveDateTime` answers with `incomplete` and `committedDateTime` with `undefined`. The typed parts stay, and the
+  field says what is missing once focus leaves it. Disable saving while `committedDateTime` is `undefined`, and do not
+  read `localDate` as a date without `isLocalDate`.
+- web: a re-render of the form no longer brings back a part that was just cleared.
+
 ## 3.1.0
 
 Compare screenshots when you move to this version: your own styles now always beat those of the kit, so a rule of yours that

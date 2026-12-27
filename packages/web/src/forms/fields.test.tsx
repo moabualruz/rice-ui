@@ -1,5 +1,5 @@
 import type { DateTimeFieldProps, MoneyFieldProps, TextFieldProps } from '@moabualruz/rice-ui-core/contracts';
-import type { DateTimeDraft } from '@moabualruz/rice-ui-core/fields';
+import { committedDateTime, type DateTimeDraft, resolveDateTime } from '@moabualruz/rice-ui-core/fields';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ComponentProps, useState } from 'react';
@@ -189,6 +189,58 @@ test('DateTimeField builds the draft from typed segments and drops an earlier tr
   await user.keyboard('1030');
   await user.tab();
   expect(onCommit).toHaveBeenLastCalledWith({ instant: '2026-02-01T15:30:00.000Z', zone: 'America/Toronto' });
+});
+
+function DraftHarness({ initial, onCommit }: { initial: DateTimeDraft; onCommit?: DateTimeFieldProps['onCommit'] }) {
+  const [value, setValue] = useState(initial);
+  const saved = committedDateTime(resolveDateTime(value));
+  return (
+    <>
+      <DateTimeField label="Expires" value={value} zones={zones} onChange={setValue} onCommit={onCommit} />
+      <output>{saved === undefined ? 'cannot be saved' : saved === null ? 'never' : saved.instant}</output>
+    </>
+  );
+}
+const incomplete = 'Enter a full date and time.';
+
+test('DateTimeField with a date but no time is incomplete, not empty, and Clear empties it', async () => {
+  const user = userEvent.setup();
+  const onCommit = vi.fn();
+  render(<DraftHarness initial={{ localDate: '', localTime: '', zone: 'UTC' }} onCommit={onCommit} />);
+  const saved = screen.getByRole('status');
+  expect(saved).toHaveTextContent('never');
+  await user.click(screen.getByRole('spinbutton', { name: /month/i }));
+  await user.keyboard('01');
+  expect(saved).toHaveTextContent('cannot be saved');
+  expect(screen.queryByText(incomplete)).toBeNull();
+  await user.keyboard('052027');
+  await user.click(document.body);
+  expect(saved).toHaveTextContent('cannot be saved');
+  expect(screen.getByText(incomplete)).toBeInTheDocument();
+  expect(screen.getByRole('spinbutton', { name: /year/i })).toHaveAttribute('aria-valuenow', '2027');
+  expect(onCommit).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Clear Expires' }));
+  expect(saved).toHaveTextContent('never');
+  expect(screen.getByRole('spinbutton', { name: /year/i })).not.toHaveAttribute('aria-valuenow');
+  expect(screen.queryByText(incomplete)).toBeNull();
+});
+
+test('DateTimeField drops the instant while a part is cleared, also over a zone change, and takes it back when typed again', async () => {
+  const user = userEvent.setup();
+  render(<DraftHarness initial={{ localDate: '2027-01-05', localTime: '10:30', zone: 'UTC' }} />);
+  const saved = screen.getByRole('status');
+  expect(saved).toHaveTextContent('2027-01-05T10:30:00.000Z');
+  await user.click(screen.getByRole('spinbutton', { name: /month/i }));
+  await user.keyboard('{Backspace}');
+  expect(saved).toHaveTextContent('cannot be saved');
+  await user.click(screen.getByRole('button', { name: /Expires time zone/ }));
+  await user.click(screen.getByRole('option', { name: 'Toronto' }));
+  expect(saved).toHaveTextContent('cannot be saved');
+  expect(screen.getByText(incomplete)).toBeInTheDocument();
+  await user.click(screen.getByRole('spinbutton', { name: /month/i }));
+  await user.keyboard('01');
+  expect(saved).toHaveTextContent('2027-01-05T15:30:00.000Z');
+  expect(screen.queryByText(incomplete)).toBeNull();
 });
 
 test('a read-only reason that appears after mount is read with the field', async () => {

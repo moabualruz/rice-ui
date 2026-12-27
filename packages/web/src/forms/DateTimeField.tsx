@@ -1,14 +1,15 @@
 import { type CalendarDateTime, parseDateTime } from '@internationalized/date';
 import type { DateTimeFieldProps } from '@moabualruz/rice-ui-core/contracts';
-import { committedDateTime, type DateTimeDraft, resolveDateTime, useFocusTarget } from '@moabualruz/rice-ui-core/fields';
+import { committedDateTime, type DateTimeDraft, INCOMPLETE_DATE, isLocalDate, isWallTime, resolveDateTime, useFocusTarget } from '@moabualruz/rice-ui-core/fields';
 import { formatMessage, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import * as stylex from '@stylexjs/stylex';
-import { useId, useRef } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { DateField as AriaDateField, DateInput, DateSegment } from 'react-aria-components';
 
 import { ActionButton } from '../aria/ActionButton';
 import { FieldError, Label, Words } from './Chrome';
 import { dateGroupClass, dateSegmentClass } from './DateField';
+import { EntryProbe, useDateEntry } from './dateEntry';
 import { Select } from './Select';
 import { f } from './styles';
 
@@ -16,14 +17,15 @@ import { f } from './styles';
 // the zone, and, at a daylight saving transition, a second Select that asks for the earlier or the later instant. React
 // Aria never applies its own transition choice: the draft is resolved by the core model with the explicit zone, and
 // onCommit receives an instant only when it is complete and decided (on blur of the wall clock, or on a zone or
-// transition choice).
+// transition choice). While the wall clock is only partly filled the draft holds INCOMPLETE_DATE, so it resolves as
+// incomplete and never as empty.
 
-const wallOf = (draft: DateTimeDraft): CalendarDateTime | null => {
-  try {
-    return draft.localDate && draft.localTime ? parseDateTime(`${draft.localDate}T${draft.localTime}:00`) : null;
-  } catch {
-    return null;
-  }
+// The wall clock as one text: YYYY-MM-DDTHH:MM, '' while empty, INCOMPLETE_DATE while partial.
+const wallOf = ({ localDate, localTime }: DateTimeDraft): string =>
+  isLocalDate(localDate) && isWallTime(localTime) ? `${localDate}T${localTime}` : localDate === INCOMPLETE_DATE ? INCOMPLETE_DATE : '';
+const draftOf = (wall: string, zone: string): DateTimeDraft => {
+  const [localDate = '', localTime = ''] = wall.split('T');
+  return { localDate, localTime, zone };
 };
 const pad = (value: number) => String(value).padStart(2, '0');
 
@@ -39,7 +41,17 @@ export function DateTimeField(props: DateTimeFieldProps) {
   const resolution = resolveDateTime(props.value);
   const named = (template: string) => formatMessage(template, { label: props.label });
   const ownError = resolution.kind === 'error' ? { incomplete: l.incomplete, zone: l.zoneInvalid, unavailable: l.unavailable }[resolution.code] : undefined;
-  const error = props.error || ownError;
+  const [focused, setFocused] = useState(false);
+  // A wall-time edit drops an earlier transition choice.
+  const entry = useDateEntry(wallOf(props.value), INCOMPLETE_DATE, (wall) => {
+    if (locked) return;
+    draft.current = draftOf(wall, props.value.zone);
+    props.onChange(draft.current);
+  });
+  // React Aria resets its segments for every new date object, also for the same minute.
+  const wall: CalendarDateTime | null = useMemo(() => (entry.shown && entry.shown !== INCOMPLETE_DATE ? parseDateTime(`${entry.shown}:00`) : null), [entry.shown]);
+  // Nobody is told that an entry is incomplete while still typing it.
+  const error = props.error || (entry.partial && focused ? undefined : ownError);
   const emit = (next: DateTimeDraft) => {
     draft.current = next;
     props.onChange(next);
@@ -49,7 +61,8 @@ export function DateTimeField(props: DateTimeFieldProps) {
   return (
     <div {...stylex.props(f.stack)} data-testid={props.testID}>
       <AriaDateField
-        value={wallOf(props.value)}
+        key={entry.key}
+        value={wall}
         granularity="minute"
         hourCycle={24}
         isInvalid={error ? true : undefined}
@@ -58,24 +71,15 @@ export function DateTimeField(props: DateTimeFieldProps) {
         isRequired={props.isRequired}
         validationBehavior="aria"
         aria-describedby={words.description || words.reason ? words.id : undefined}
-        onFocusChange={(focused) => {
-          if (!focused && !locked) {
+        onFocusChange={(next) => {
+          setFocused(next);
+          if (!next && !locked) {
             const value = committedDateTime(resolveDateTime(draft.current));
             if (value !== undefined) props.onCommit?.(value);
           }
-          props.onFocusChange?.(focused);
+          props.onFocusChange?.(next);
         }}
-        onChange={(next) => {
-          if (locked) return;
-          // A wall-time edit drops an earlier transition choice.
-          const value: DateTimeDraft = {
-            localDate: next ? `${String(next.year).padStart(4, '0')}-${pad(next.month)}-${pad(next.day)}` : '',
-            localTime: next ? `${pad(next.hour)}:${pad(next.minute)}` : '',
-            zone: props.value.zone,
-          };
-          draft.current = value;
-          props.onChange(value);
-        }}
+        onChange={(next) => entry.take(next ? `${String(next.year).padStart(4, '0')}-${pad(next.month)}-${pad(next.day)}T${pad(next.hour)}:${pad(next.minute)}` : '')}
         className={stylex.props(f.field).className ?? ''}
       >
         <Label required={props.isRequired} requiredLabel={field.required}>
@@ -84,6 +88,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
         <DateInput ref={group} data-testid={props.testID ? `${props.testID}-wall` : undefined} className={dateGroupClass(props.isReadOnly)}>
           {(segment) => <DateSegment segment={segment} className={dateSegmentClass} />}
         </DateInput>
+        <EntryProbe onEntry={entry.onEntry} />
         <Words {...words} />
         <FieldError>{error}</FieldError>
       </AriaDateField>
@@ -117,6 +122,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
             variant="ghost"
             small
             onPress={() => {
+              entry.clear();
               draft.current = { localDate: '', localTime: '', zone: props.value.zone };
               props.onChange(draft.current);
               props.onCommit?.(null);
