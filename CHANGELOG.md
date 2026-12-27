@@ -5,6 +5,10 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+## 3.2.0
+
+Forms with an optional date and time: check that saving is off while the date is not complete (first point).
+
 - web and native: `DateField` and `DateTimeField` report a date that is not complete. Before, a form kept the last whole
   date, or no date at all, while part of another one stood on the screen. `DateField` now gives `""`, and
   `DateTimeField` gives a draft with `localDate: INCOMPLETE_DATE` (new in `@moabualruz/rice-ui-core/fields`), which
