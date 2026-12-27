@@ -5,6 +5,9 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+- web: the shared style `x.select` holds a native select to its container. Before, it was as wide as its longest option and could
+  push a page off a phone.
+
 ## 3.2.0
 
 Forms with an optional date and time: check that saving is off while the date is not complete (first point).
