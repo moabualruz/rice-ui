@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
@@ -74,7 +75,7 @@ func Check(root string) error {
 }
 
 func readJSON(path string) ([]byte, error) {
-	b, err := os.ReadFile(path)
+	b, err := os.ReadFile(path) // #nosec G304 -- a JSON file in the checkout that the caller names
 	if err != nil {
 		return nil, fmt.Errorf("api-standard: required file unavailable: %s", filepath.Base(path))
 	}
@@ -98,6 +99,9 @@ type problemType struct {
 	Headers []string `json:"headers"`
 }
 
+// Match api-standard/v1/schemas/problem.schema.json before using codes as filenames.
+var problemCode = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+
 func readProblemRegistry(root string) (string, []problemType, error) {
 	b, err := readJSON(filepath.Join(root, "api-standard/v1/problems.json"))
 	if err != nil {
@@ -113,7 +117,7 @@ func readProblemRegistry(root string) (string, []problemType, error) {
 	}
 	seen := map[string]bool{}
 	for _, p := range registry.Types {
-		if p.Code == "" || p.Title == "" || p.Detail == "" || p.Status < 400 || p.Status > 599 || seen[p.Code] {
+		if !problemCode.MatchString(p.Code) || p.Title == "" || p.Detail == "" || p.Status < 400 || p.Status > 599 || seen[p.Code] {
 			return "", nil, errors.New("api-standard: invalid or duplicate problem type")
 		}
 		seen[p.Code] = true
@@ -134,13 +138,18 @@ func WriteProblemDocs(root string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	dir := filepath.Join(root, "docs/api/problems")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	repo, err := os.OpenRoot(root)
+	if err != nil {
+		return 0, err
+	}
+	defer repo.Close()
+	const dir = "docs/api/problems"
+	if err := repo.MkdirAll(dir, 0o755); err != nil {
 		return 0, fmt.Errorf("api-standard: create problem documentation directory: %w", err)
 	}
 	for _, problem := range problems {
 		path := filepath.Join(dir, problem.Code+".md")
-		if err := os.WriteFile(path, problemDocument(baseType, problem), 0o644); err != nil {
+		if err := repo.WriteFile(path, problemDocument(baseType, problem), 0o644); err != nil {
 			return 0, fmt.Errorf("api-standard: write problem documentation: %s", problem.Code)
 		}
 	}
@@ -152,9 +161,14 @@ func checkProblems(root string) error {
 	if err != nil {
 		return err
 	}
+	repo, err := os.OpenRoot(root)
+	if err != nil {
+		return err
+	}
+	defer repo.Close()
 	for _, problem := range problems {
-		path := filepath.Join(root, "docs/api/problems", problem.Code+".md")
-		actual, err := os.ReadFile(path)
+		path := filepath.Join("docs/api/problems", problem.Code+".md")
+		actual, err := repo.ReadFile(path)
 		if err != nil || !bytes.Equal(actual, problemDocument(baseType, problem)) {
 			return fmt.Errorf("api-standard: problem documentation is missing or stale: %s", problem.Code)
 		}
@@ -198,7 +212,7 @@ func checkToolLock(root string) error {
 			return err
 		}
 	}
-	b, _ := os.ReadFile(filepath.Join(root, "api-standard/v1/package-lock.json"))
+	b, _ := os.ReadFile(filepath.Join(root, "api-standard/v1/package-lock.json")) // #nosec G304 -- a file with a fixed name in the checkout that the caller names
 	var lock struct {
 		Packages map[string]struct {
 			DevDependencies map[string]string `json:"devDependencies"`
@@ -233,7 +247,7 @@ func checkSchemas(root string) error {
 			return fmt.Errorf("api-standard: invalid %s fixture accepted", tc.schema)
 		}
 	}
-	manifest, err := os.ReadFile(filepath.Join(root, "api-standard/v1/route-manifest.json"))
+	manifest, err := os.ReadFile(filepath.Join(root, "api-standard/v1/route-manifest.json")) // #nosec G304 -- a file with a fixed name in the checkout that the caller names
 	if err != nil {
 		return errors.New("api-standard: route manifest is unavailable")
 	}
@@ -335,7 +349,7 @@ func checkRouteManifest(root string) error {
 	if json.Unmarshal(manifest, &doc) != nil || doc.ProfileVersion != profileVersion || len(doc.ProfileDigest) != 64 || len(doc.Routes) == 0 {
 		return errors.New("api-standard: route manifest is missing profile binding or routes")
 	}
-	sums, err := os.ReadFile(filepath.Join(root, "api-standard/v1/SHA256SUMS"))
+	sums, err := os.ReadFile(filepath.Join(root, "api-standard/v1/SHA256SUMS")) // #nosec G304 -- a file with a fixed name in the checkout that the caller names
 	if err != nil {
 		return errors.New("api-standard: integrity manifest is unavailable")
 	}
@@ -627,46 +641,65 @@ func equalStrings(a, b []string) bool {
 	return true
 }
 
-func WriteIntegrity(root string) (string, error) {
-	profileRoot := filepath.Join(root, "api-standard/v1")
-	entries := make([]string, 0)
-	err := filepath.Walk(profileRoot, func(path string, info os.FileInfo, err error) error {
+func profileDigests(root string) (map[string]string, error) {
+	repo, err := os.OpenRoot(root)
+	if err != nil {
+		return nil, err
+	}
+	defer repo.Close()
+	profile, err := repo.OpenRoot("api-standard/v1")
+	if err != nil {
+		return nil, err
+	}
+	defer profile.Close()
+
+	files := make(map[string]string)
+	err = fs.WalkDir(profile.FS(), ".", func(name string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if info.IsDir() {
-			if info.Name() == "node_modules" {
-				return filepath.SkipDir
+		if entry.IsDir() {
+			if entry.Name() == "node_modules" {
+				return fs.SkipDir
 			}
 			return nil
 		}
-		switch info.Name() {
+		if !entry.Type().IsRegular() {
+			return errors.New("api-standard: expected a regular profile file")
+		}
+		switch entry.Name() {
 		case "SHA256SUMS", "route-manifest.json", "route-manifest.sha256":
 			return nil
 		}
-		data, err := os.ReadFile(path)
+		data, err := profile.ReadFile(filepath.FromSlash(name))
 		if err != nil {
 			return err
 		}
 		digest := sha256.Sum256(data)
-		rel, err := filepath.Rel(root, path)
-		if err != nil {
-			return err
-		}
-		entries = append(entries, hex.EncodeToString(digest[:])+"  "+filepath.ToSlash(rel))
+		files["api-standard/v1/"+name] = hex.EncodeToString(digest[:])
 		return nil
 	})
+	return files, err
+}
+
+func WriteIntegrity(root string) (string, error) {
+	profileRoot := filepath.Join(root, "api-standard/v1")
+	files, err := profileDigests(root)
 	if err != nil {
 		return "", fmt.Errorf("api-standard: enumerate profile files: %w", err)
 	}
+	entries := make([]string, 0, len(files))
+	for name, digest := range files {
+		entries = append(entries, digest+"  "+name)
+	}
 	sort.Strings(entries)
 	sums := []byte(strings.Join(entries, "\n") + "\n")
-	if err := os.WriteFile(filepath.Join(profileRoot, "SHA256SUMS"), sums, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(profileRoot, "SHA256SUMS"), sums, 0o644); err != nil { // #nosec G306 -- a file of the published profile, everybody may read it
 		return "", fmt.Errorf("api-standard: write integrity manifest: %w", err)
 	}
 	profileDigest := sha256.Sum256(sums)
 	routePath := filepath.Join(profileRoot, "route-manifest.json")
-	data, err := os.ReadFile(routePath)
+	data, err := os.ReadFile(routePath) // #nosec G304 -- a file with a fixed name in the checkout that the caller names
 	if err != nil {
 		return "", fmt.Errorf("api-standard: read route manifest: %w", err)
 	}
@@ -680,12 +713,12 @@ func WriteIntegrity(root string) (string, error) {
 		return "", fmt.Errorf("api-standard: encode route manifest: %w", err)
 	}
 	routeBytes = append(routeBytes, '\n')
-	if err := os.WriteFile(routePath, routeBytes, 0o644); err != nil {
+	if err := os.WriteFile(routePath, routeBytes, 0o644); err != nil { // #nosec G306 -- a file of the published profile, everybody may read it
 		return "", fmt.Errorf("api-standard: write route manifest: %w", err)
 	}
 	routeDigest := sha256.Sum256(routeBytes)
 	routeHash := fmt.Sprintf("%s  api-standard/v1/route-manifest.json\n", hex.EncodeToString(routeDigest[:]))
-	if err := os.WriteFile(filepath.Join(profileRoot, "route-manifest.sha256"), []byte(routeHash), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(profileRoot, "route-manifest.sha256"), []byte(routeHash), 0o644); err != nil { // #nosec G306 -- a file of the published profile, everybody may read it
 		return "", fmt.Errorf("api-standard: write route manifest digest: %w", err)
 	}
 	return hex.EncodeToString(profileDigest[:]), nil

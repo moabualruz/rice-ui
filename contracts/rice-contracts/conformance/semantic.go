@@ -37,12 +37,18 @@ var semantics = map[string]semanticFunc{
 	"scope-epoch":              checkScopeEpoch,
 	"freshness":                checkFreshness,
 	"feed-sequence":            checkFeedSequence,
+	"receipt-page":             checkReceiptPage,
 	"compat-selection":         checkCompatSelection,
 	"operation-outcome":        checkOperationOutcome,
 	"operation-profile":        checkOperationProfile,
 	"references-result":        checkReferencesResult,
+	"recall-trace":             checkRecallTrace,
 	"explanation-record":       checkExplanationRecord,
 	"explanation-display":      checkExplanationDisplay,
+	"relevance-label":          checkRelevanceLabel,
+	"relevance-dataset":        checkRelevanceDataset,
+	"relevance-evaluation":     checkRelevanceEvaluation,
+	"install-receipt-fixture":  checkInstallReceiptFixture,
 }
 
 // CheckSemantic runs the named semantic check. It returns the violations (empty when the document
@@ -199,13 +205,14 @@ func checkPluginManifest(doc []byte) ([]Violation, error) {
 		APIRange     versionRange `json:"apiRange"`
 		ReceiptRange versionRange `json:"receiptRange"`
 		ProjectScope struct {
-			Projects []string `json:"projects"`
+			Projects  []string `json:"projects"`
+			Selection string   `json:"selection"`
 		} `json:"projectScope"`
 		ReadScopes []struct {
-			Project string `json:"project"`
+			Project *string `json:"project"`
 		} `json:"readScopes"`
 		WriteScopes []struct {
-			Project string `json:"project"`
+			Project *string `json:"project"`
 		} `json:"writeScopes"`
 		Dependencies []struct {
 			Range versionRange `json:"range"`
@@ -234,14 +241,33 @@ func checkPluginManifest(doc []byte) ([]Violation, error) {
 	for _, p := range m.ProjectScope.Projects {
 		declared[p] = true
 	}
-	for i, s := range m.ReadScopes {
-		if !declared[s.Project] {
-			bad(fmt.Sprintf("/readScopes/%d/project", i))
+	if m.ProjectScope.Selection == "install-target" {
+		if len(m.ProjectScope.Projects) != 0 {
+			bad("/projectScope")
 		}
-	}
-	for i, s := range m.WriteScopes {
-		if !declared[s.Project] {
-			bad(fmt.Sprintf("/writeScopes/%d/project", i))
+		for i, s := range m.ReadScopes {
+			if s.Project != nil {
+				bad(fmt.Sprintf("/readScopes/%d/project", i))
+			}
+		}
+		for i, s := range m.WriteScopes {
+			if s.Project != nil {
+				bad(fmt.Sprintf("/writeScopes/%d/project", i))
+			}
+		}
+	} else {
+		if len(m.ProjectScope.Projects) == 0 {
+			bad("/projectScope")
+		}
+		for i, s := range m.ReadScopes {
+			if s.Project == nil || !declared[*s.Project] {
+				bad(fmt.Sprintf("/readScopes/%d/project", i))
+			}
+		}
+		for i, s := range m.WriteScopes {
+			if s.Project == nil || !declared[*s.Project] {
+				bad(fmt.Sprintf("/writeScopes/%d/project", i))
+			}
 		}
 	}
 	return out, nil
@@ -337,6 +363,31 @@ func checkFeedSequence(doc []byte) ([]Violation, error) {
 			prev = it.Sequence
 		}
 		if it.OriginInstance != p.Source.Instance {
+			out = append(out, Violation{Location: fmt.Sprintf("/items/%d/originInstance", i), Keyword: "semantic"})
+		}
+	}
+	return out, nil
+}
+
+// checkReceiptPage checks a federation/v2/feed page in its default order: sequences strictly increase and every
+// receipt comes from one instance. The page does not name its source, so the reader compares that instance with
+// the source it asked.
+func checkReceiptPage(doc []byte) ([]Violation, error) {
+	var p struct {
+		Items []struct {
+			OriginInstance string `json:"originInstance"`
+			Sequence       int64  `json:"sequence"`
+		} `json:"items"`
+	}
+	if err := decode(doc, &p); err != nil {
+		return nil, err
+	}
+	var out []Violation
+	for i := 1; i < len(p.Items); i++ {
+		if p.Items[i].Sequence <= p.Items[i-1].Sequence {
+			out = append(out, Violation{Location: fmt.Sprintf("/items/%d/sequence", i), Keyword: "semantic"})
+		}
+		if p.Items[i].OriginInstance != p.Items[0].OriginInstance {
 			out = append(out, Violation{Location: fmt.Sprintf("/items/%d/originInstance", i), Keyword: "semantic"})
 		}
 	}

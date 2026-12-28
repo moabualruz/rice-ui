@@ -16,38 +16,12 @@ import (
 
 func checkProfileIntegrity(root string) error {
 	profileRoot := filepath.Join(root, "api-standard/v1")
-	files := make(map[string]string)
-	err := filepath.Walk(profileRoot, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-		if info.IsDir() {
-			if info.Name() == "node_modules" {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		switch info.Name() {
-		case "SHA256SUMS", "route-manifest.json", "route-manifest.sha256":
-			return nil
-		}
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		digest := sha256.Sum256(data)
-		rel, err := filepath.Rel(root, path)
-		if err != nil {
-			return err
-		}
-		files[filepath.ToSlash(rel)] = hex.EncodeToString(digest[:])
-		return nil
-	})
+	files, err := profileDigests(root)
 	if err != nil {
 		return errors.New("api-standard: cannot enumerate profile files")
 	}
 	sumsPath := filepath.Join(profileRoot, "SHA256SUMS")
-	sums, err := os.ReadFile(sumsPath)
+	sums, err := os.ReadFile(sumsPath) // #nosec G304 -- a file with a fixed name in the checkout that the caller names
 	if err != nil {
 		return errors.New("api-standard: integrity manifest is unavailable")
 	}
@@ -80,7 +54,7 @@ func checkProfileIntegrity(root string) error {
 	routeDigest := sha256.Sum256(manifest)
 	wantRouteDigest := fmt.Sprintf("%s  api-standard/v1/route-manifest.json\n", hex.EncodeToString(routeDigest[:]))
 	routeDigestPath := filepath.Join(profileRoot, "route-manifest.sha256")
-	routeDigestContents, err := os.ReadFile(routeDigestPath)
+	routeDigestContents, err := os.ReadFile(routeDigestPath) // #nosec G304 -- a file with a fixed name in the checkout that the caller names
 	if err != nil || string(routeDigestContents) != wantRouteDigest {
 		return errors.New("api-standard: route manifest checksum differs")
 	}
@@ -199,6 +173,9 @@ func checkOpenAPIFixtures(root string) error {
 		return cmd.CombinedOutput()
 	}
 	if _, err := lint(positive...); err != nil {
+		if _, ran := errors.AsType[*exec.ExitError](err); !ran {
+			return fmt.Errorf("api-standard: Spectral did not start, install it with npm --prefix api-standard/v1 ci --ignore-scripts: %w", err)
+		}
 		return errors.New("api-standard: Spectral rejected a positive OpenAPI artifact")
 	}
 	for _, path := range negative {

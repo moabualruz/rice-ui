@@ -99,7 +99,7 @@ func (r Report) Table(w io.Writer) {
 		}
 		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", res, row.Expected, row.Actual, row.File, row.Schema, row.Detail)
 	}
-	tw.Flush()
+	_ = tw.Flush()
 	for _, p := range r.Problems {
 		fmt.Fprintln(w, "PROBLEM:", p)
 	}

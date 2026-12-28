@@ -16,17 +16,24 @@ type explanationParty struct {
 }
 
 type explanationRecord struct {
+	Kind      string           `json:"kind"`
 	Owner     explanationParty `json:"owner"`
 	Authority struct {
 		Before string `json:"before"`
 		After  string `json:"after"`
 	} `json:"authority"`
-	SourceReceipts []string `json:"sourceReceipts"`
+	SourceReceipts []string        `json:"sourceReceipts"`
+	Evidence       json.RawMessage `json:"evidence"`
 	Claims         []struct {
 		ID       string   `json:"id"`
 		State    string   `json:"state"`
 		Receipts []string `json:"receipts"`
-		Cause    *struct {
+		Effect   *struct {
+			Type   string `json:"type"`
+			Action string `json:"action"`
+		} `json:"effect"`
+		UnknownEffect *string `json:"unknownEffect"`
+		Cause         *struct {
 			ComputedBy explanationParty `json:"computedBy"`
 		} `json:"cause"`
 		Test *struct {
@@ -61,6 +68,11 @@ func recordViolations(r explanationRecord, prefix string) []Violation {
 	if r.Authority.Before != r.Authority.After {
 		bad("/authority/after")
 	}
+	// A record without a source receipt says so, and only such a record does. It cannot hold a claim: every claim cites
+	// an examined receipt, which the closure below refuses here.
+	if (len(r.SourceReceipts) == 0) != (len(r.Evidence) != 0) {
+		bad("/evidence")
+	}
 	examined := map[string]bool{}
 	for _, d := range r.SourceReceipts {
 		examined[d] = true
@@ -81,6 +93,12 @@ func recordViolations(r explanationRecord, prefix string) []Violation {
 		}
 		if c.Cause != nil && c.Cause.ComputedBy != r.Owner {
 			bad("/claims/%d/cause/computedBy", i)
+		}
+		if c.Effect != nil && (c.Effect.Action == "disable") != (c.Effect.Type == "downstream-processing") {
+			bad("/claims/%d/effect/action", i)
+		}
+		if c.UnknownEffect != nil && (c.State != "unknown" || r.Kind != "retention-deletion") {
+			bad("/claims/%d/unknownEffect", i)
 		}
 		if c.Test != nil {
 			if c.Test.Rank.Cmp(&lastRank) <= 0 {
@@ -117,7 +135,8 @@ func recordViolations(r explanationRecord, prefix string) []Violation {
 // checkExplanationRecord verifies an explanation/v1 record: every cause was computed by the record
 // owner (a product never computes another product's cause), claim ids are unique, counts equal the
 // claims in each state, every cited receipt was examined, the authoritative state digest is
-// unchanged by the call, relevance ranks strictly ascend with their path receipts cited, and held-out
+// unchanged by the call, a record without a source receipt says so and claims nothing, disabling downstream
+// processing is neither a deletion nor a retention, relevance ranks strictly ascend with their path receipts cited, and held-out
 // denominators sum to the incident count.
 func checkExplanationRecord(doc []byte) ([]Violation, error) {
 	var r explanationRecord

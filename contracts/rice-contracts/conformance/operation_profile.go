@@ -111,6 +111,7 @@ func CompareOperationProfile(required OperationProfile, producer OperationCatalo
 		operations[op.Name] = op
 	}
 	seen := map[string]bool{}
+	schemas := newSuppliedSchemas(documents)
 	for _, want := range required.Operations {
 		if seen[want.Name] || want.Name == "" {
 			issue("unknown", "invalid-required-operation", want.Name, "")
@@ -140,7 +141,7 @@ func CompareOperationProfile(required OperationProfile, producer OperationCatalo
 				fail("incompatible", "schema-identity-mismatch")
 				continue
 			}
-			schema, ok := suppliedSchema(side.have.Ref, documents)
+			schema, ok := schemas.resolve(side.have.Ref)
 			if !ok {
 				fail("unknown", "schema-unresolved")
 				continue
@@ -205,16 +206,45 @@ func checkOperationProfile(doc []byte) ([]Violation, error) {
 	return out, nil
 }
 
-// suppliedSchema resolves only explicit JSON Pointers into supplied JSON, never a URI loader.
-func suppliedSchema(ref string, documents map[string]json.RawMessage) (json.RawMessage, bool) {
+// suppliedSchemas resolves only explicit JSON Pointers into supplied JSON, never a URI loader. A catalog points
+// into one document hundreds of times, so a document is checked once and an object on the way is parsed once.
+type suppliedSchemas struct {
+	documents map[string]json.RawMessage
+	valid     map[string]bool
+	objects   map[string]map[string]json.RawMessage // by document and pointer; nil for what is not an object
+}
+
+func newSuppliedSchemas(documents map[string]json.RawMessage) *suppliedSchemas {
+	return &suppliedSchemas{documents: documents, valid: map[string]bool{}, objects: map[string]map[string]json.RawMessage{}}
+}
+
+func (s *suppliedSchemas) object(at string, raw json.RawMessage) map[string]json.RawMessage {
+	object, parsed := s.objects[at]
+	if !parsed {
+		if json.Unmarshal(raw, &object) != nil {
+			object = nil
+		}
+		s.objects[at] = object
+	}
+	return object
+}
+
+func (s *suppliedSchemas) resolve(ref string) (json.RawMessage, bool) {
 	document, fragment, _ := strings.Cut(ref, "#")
-	raw, ok := documents[document]
+	raw, ok := s.documents[document]
 	if !ok {
 		return nil, false
 	}
-	if _, err := Digest(raw); err != nil {
+	valid, checked := s.valid[document]
+	if !checked {
+		_, err := Digest(raw)
+		valid = err == nil
+		s.valid[document] = valid
+	}
+	if !valid {
 		return nil, false
 	}
+	at := document + "#"
 	fragment, err := url.PathUnescape(fragment)
 	if err != nil || (fragment != "" && !strings.HasPrefix(fragment, "/")) {
 		return nil, false
@@ -229,9 +259,10 @@ func suppliedSchema(ref string, documents map[string]json.RawMessage) (json.RawM
 					i++
 				}
 			}
+			object := s.object(at, raw)
+			at += "/" + token
 			token = strings.ReplaceAll(strings.ReplaceAll(token, "~1", "/"), "~0", "~")
-			var object map[string]json.RawMessage
-			if json.Unmarshal(raw, &object) == nil && object != nil {
+			if object != nil {
 				raw, ok = object[token]
 			} else {
 				var array []json.RawMessage

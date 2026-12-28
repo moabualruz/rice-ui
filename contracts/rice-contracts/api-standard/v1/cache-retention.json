@@ -1,0 +1,14 @@
+{
+  "schema": "cache-retention/v1",
+  "version": "1.0.0",
+  "jitterMaxPercent": 20,
+  "maxObjectBytes": 262144,
+  "classes": {
+    "mutable-authorized": { "l1Seconds": 5, "l2Seconds": 30 },
+    "mutable-public": { "l1Seconds": 10, "l2Seconds": 60 },
+    "public-immutable": { "l1Seconds": 300, "l2Seconds": 86400 },
+    "protected-immutable": { "l1Seconds": 60, "l2Seconds": 3600 },
+    "public-metadata": { "l1Seconds": 60, "l2Seconds": 300 },
+    "no-store": { "l1Seconds": 0, "l2Seconds": 0 }
+  }
+}
