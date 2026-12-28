@@ -5,6 +5,10 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+- web: the line of `Timeline`, the lines under the headers of `Diff` and `ExplainTree`, and the indent guide of `GraphOutline`
+  are drawn. StyleX dropped their `border` shorthands without a word, so they never showed. `check:conventions` refuses such
+  a shorthand now.
+
 ## 3.3.0
 
 Products on 3.2.0: take this version if a page searches on the server through the command palette (first point).
