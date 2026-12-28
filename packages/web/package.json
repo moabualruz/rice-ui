@@ -25,8 +25,12 @@
     "./components.json": "./src/manifest/components.json",
     "./media.stylex": "./src/ui/media.stylex.ts"
   },
+  "bin": {
+    "rice-ui-serve-static": "scripts/serve-static.mjs"
+  },
   "files": [
     "dist",
+    "scripts/serve-static.mjs",
     "src/manifest/components.json",
     "src/ui/media.stylex.ts",
     "LICENSE",

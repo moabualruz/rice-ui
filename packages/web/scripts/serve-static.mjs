@@ -1,4 +1,6 @@
+#!/usr/bin/env node
 // serve-static: a dependency-free static file server for the built catalog (Playwright's webServer).
+// Products run it as `rice-ui-serve-static FOLDER PORT`; port 0 takes a free one and prints it.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
