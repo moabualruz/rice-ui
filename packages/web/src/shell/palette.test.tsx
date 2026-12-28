@@ -1,7 +1,7 @@
 import type { PaletteSection } from '@moabualruz/rice-ui-core/shell';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { StrictMode, useState } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { a11yViolations } from '../test/axe';
@@ -189,4 +189,63 @@ test('a second registration of the same keys throws a shortcut-conflict', () => 
   const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
   expect(() => render(<Twice />)).toThrow(/conflicts/);
   spy.mockRestore();
+});
+
+const answer = async (q: string): Promise<PaletteSection[]> => [{ id: 'items', title: 'Items', items: [{ id: `x-${q}`, label: `Item about ${q}`, section: 'items' }] }];
+
+test('a render with a new search function neither loses the running search nor its rows', async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<Host search={(q) => answer(q)} debounceMs={50} />);
+  const dialog = await open(user);
+  await user.type(within(dialog).getByRole('searchbox'), 'zz');
+  rerender(<Host search={(q) => answer(q)} debounceMs={50} />);
+  expect(await within(dialog).findByRole('option', { name: /Item about zz/ })).toBeInTheDocument();
+  rerender(<Host search={(q) => answer(q)} debounceMs={50} />);
+  expect(within(dialog).getByRole('option', { name: /Item about zz/ })).toBeInTheDocument();
+});
+
+test('the newest search function answers the next key', async () => {
+  const user = userEvent.setup();
+  const first = vi.fn(answer);
+  const second = vi.fn(answer);
+  const { rerender } = render(<Host search={first} debounceMs={0} />);
+  const dialog = await open(user);
+  await user.type(within(dialog).getByRole('searchbox'), 'a');
+  await within(dialog).findByRole('option', { name: /Item about a/ });
+  rerender(<Host search={second} debounceMs={0} />);
+  await user.type(within(dialog).getByRole('searchbox'), 'b');
+  await within(dialog).findByRole('option', { name: /Item about ab/ });
+  expect(second).toHaveBeenCalledWith('ab', expect.any(AbortSignal));
+  expect(first).toHaveBeenCalledTimes(1);
+});
+
+test('a server search works in StrictMode', async () => {
+  const user = userEvent.setup();
+  render(
+    <StrictMode>
+      <Host search={answer} debounceMs={0} />
+    </StrictMode>,
+  );
+  const dialog = await open(user);
+  await user.type(within(dialog).getByRole('searchbox'), 'zz');
+  expect(await within(dialog).findByRole('option', { name: /Item about zz/ })).toBeInTheDocument();
+});
+
+test('a palette that goes away aborts its search', async () => {
+  const user = userEvent.setup();
+  let signal: AbortSignal | undefined;
+  const { unmount } = render(
+    <Host
+      search={(_q, s) => {
+        signal = s;
+        return new Promise(() => {});
+      }}
+      debounceMs={0}
+    />,
+  );
+  const dialog = await open(user);
+  await user.type(within(dialog).getByRole('searchbox'), 'z');
+  await waitFor(() => expect(signal).toBeDefined());
+  unmount();
+  expect(signal?.aborted).toBe(true);
 });
