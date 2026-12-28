@@ -15,7 +15,7 @@ test('color literals are found, token references and transparent are not', () =>
   for (const bad of [
     "color: '#fff'",
     "color: '#1a2B3c'",
-    "background: 'rgb(0, 0, 0)'",
+    "backgroundColor: 'rgb(0, 0, 0)'",
     "fill: 'rgba(1,2,3,0.5)'",
     "color: 'oklch(0.5 0 0)'",
     "color: 'white'",
@@ -26,6 +26,21 @@ test('color literals are found, token references and transparent are not', () =>
   for (const ok of ['color: t.fg', "color: 'transparent'", "href: '#i-check'", "color: 'currentColor'"]) assert.deepEqual(rules(ok), [], ok);
   // A known limit: a sprite id that happens to be valid hex reads as a color; exempt it with a reason.
   assert.deepEqual(rules("href: '#add'"), ['color-literal']);
+});
+
+test('shorthands that StyleX drops are found, their longhands are not', () => {
+  for (const bad of [
+    'border: 0',
+    "border: '1px solid'",
+    'list: { gap: 0, borderInlineStart: `2px solid ${t.border}`, margin: 0 }',
+    "borderBlockEnd: 'none'",
+    "background: 'none'",
+    "animation: 'x 1s'",
+  ]) {
+    assert.deepEqual(rules(bad), ['dropped-shorthand'], bad);
+  }
+  for (const ok of ["borderBlockEndWidth: '1px'", 'borderColor: t.border', 'backgroundColor: t.surface', "animationName: 'x'", "font: 'inherit'", 'border: string;'])
+    assert.deepEqual(rules(ok), [], ok);
 });
 
 test('dangerouslySetInnerHTML is found', () => {

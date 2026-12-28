@@ -9,6 +9,8 @@
 //   physical-property   a physical style key where a logical one exists: marginLeft, marginRight,
 //                       paddingLeft, paddingRight, borderLeft*, borderRight*, left, right, a textAlign of
 //                       left or right, a physical corner radius, float (use the inline-start/end forms);
+//   dropped-shorthand   border, a border of one side, background or animation as one value. The StyleX compiler drops them
+//                       without a word (0.19.1), so nothing is drawn; write the width, style and color;
 //   hard-coded-label    a JSX text node with words, or a string literal on aria-label, accessibilityLabel,
 //                       title, alt, placeholder, accessibilityHint, that is not a prop or a default value.
 //                       User-visible strings arrive through props (a `labels` prop) with English defaults.
@@ -48,6 +50,11 @@ const RULES = [
       /\bborder(?:Top|Bottom)(?:Left|Right)Radius\b/.test(line) ||
       /\bfloat\s*:/.test(line),
     message: 'physical style property; use the logical (inline-start/end) form',
+  },
+  {
+    id: 'dropped-shorthand',
+    test: (line) => /\b(?:border(?:Top|Bottom|Block|Inline|BlockStart|BlockEnd|InlineStart|InlineEnd)?|background|animation)\s*:\s*[`'"\d]/.test(line),
+    message: 'StyleX drops this shorthand; write the longhands, such as borderInlineStartWidth, ...Style and ...Color',
   },
   {
     id: 'hard-coded-label',
