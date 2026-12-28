@@ -42,6 +42,11 @@ for (const setup of SETUPS) {
             const result = await measure(page);
             if (result.page) failures.push(`${s.id}: the page scrolls horizontally`);
             for (const u of result.unlabelled) failures.push(`${s.id}: scroll region without a name or keyboard stop: ${u}`);
+            // The same page mirrored, as docs/i18n.md promises: only the direction changes, so this costs no second load.
+            await page.evaluate(() => {
+              document.documentElement.dir = document.documentElement.dir === 'rtl' ? 'ltr' : 'rtl';
+            });
+            if ((await measure(page)).page) failures.push(`${s.id}: the page scrolls horizontally when it is mirrored`);
           });
         }
         expect(failures).toEqual([]);

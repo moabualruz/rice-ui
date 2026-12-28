@@ -23,14 +23,17 @@ const s = stylex.create({
     gap: t.sp3,
     margin: 0,
     paddingBlock: t.sp5,
-    paddingInlineStart: t.sp8,
+    // Room for a number of two digits, its dot and the space after it ("10. ").
+    paddingInlineStart: `calc(4ch + ${t.sp4})`,
     paddingInlineEnd: t.sp5,
     borderRadius: t.rMd,
     backgroundColor: t.surface,
     fontFamily: t.fontMono,
     fontVariantNumeric: 'tabular-nums',
+    // On the list and not on each code: the numbers stand in the start padding, so both have to agree on the side.
+    direction: 'ltr',
   },
-  code: { overflowWrap: 'anywhere', direction: 'ltr', unicodeBidi: 'isolate' },
+  code: { overflowWrap: 'anywhere', unicodeBidi: 'isolate' },
   tools: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: t.sp4 },
 });
 

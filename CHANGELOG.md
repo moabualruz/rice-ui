@@ -5,6 +5,9 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+- web: `RecoveryCodes` shows its numbers inside the box, also right to left, where they were cut and the page scrolled
+  sideways. `StatusLine` folds a long readout instead of cutting the key hints; it can now be higher than one line.
+
 - web: the line of `Timeline`, the lines under the headers of `Diff` and `ExplainTree`, and the indent guide of `GraphOutline`
   are drawn. StyleX dropped their `border` shorthands without a word, so they never showed. `check:conventions` refuses such
   a shorthand now.
