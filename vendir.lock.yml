@@ -2,10 +2,10 @@ apiVersion: vendir.k14s.io/v1alpha1
 directories:
 - contents:
   - git:
-      commitTitle: 'fix(api-standard): enforce page and response policies'
-      sha: 65d457d6389804abe72659868f05739607d4643a
+      commitTitle: 'Merge pull request #68 from moabualruz/fix/spectral-not-installed...'
+      sha: 3eca41221d50fcefbd4cfb30b28afc0fa4e01b00
       tags:
-      - v1.4.1
+      - v1.8.0-rc.6
     path: .
   path: contracts/rice-contracts
 kind: LockConfig

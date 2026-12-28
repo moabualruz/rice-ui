@@ -150,6 +150,13 @@ export function checkOwnedRoutes() {
   });
 }
 
+// The vendored contracts name the Go version they need, so that an update of them moves it here too.
+export function goToolchain(goMod) {
+  const version = /^go (\d+\.\d+\.\d+)$/m.exec(goMod)?.[1];
+  if (!version) throw new Error('api-standard: go.mod of the vendored contracts names no exact Go version');
+  return `go${version}`;
+}
+
 export function runApiStandard({ spawn = spawnSync } = {}) {
   checkOwnedRoutes();
   const npmInstall = spawn('npm', ['ci', '--prefix', profilePath, '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: root, stdio: 'inherit' });
@@ -157,7 +164,7 @@ export function runApiStandard({ spawn = spawnSync } = {}) {
     console.error(`api-standard: npm install failed (${npmInstall.error?.code ?? npmInstall.signal ?? npmInstall.status ?? 'unknown'})`);
     return npmInstall.status ?? 1;
   }
-  const env = { ...process.env, GOMAXPROCS: '2', GOTOOLCHAIN: 'go1.27.2' };
+  const env = { ...process.env, GOMAXPROCS: '2', GOTOOLCHAIN: goToolchain(readFileSync(join(contractRoot, 'go.mod'), 'utf8')) };
   delete env.GOFLAGS;
   const profileCheck = spawn('go', ['run', './tools/apistandardcheck', '--root', '.'], { cwd: contractRoot, env, stdio: 'inherit' });
   if (profileCheck.error || profileCheck.status !== 0) {

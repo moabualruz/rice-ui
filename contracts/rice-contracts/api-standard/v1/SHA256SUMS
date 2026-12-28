@@ -1,4 +1,5 @@
 00d58aaeefa0508ef48eefed1fe299da8e82f824240a8db1fc0e1a309542b463  api-standard/v1/fixtures/invalid/dynamic-ref-list-page-token.openapi.json
+016844e864a9478018c75bc0a3d8efa61b92e6ed0b1d6a3994a4ba6d33ddf59c  api-standard/v1/.npmrc
 016c7b8219e19b4499eaa847584941838ed463c8723acf811b4cf6611f2039aa  api-standard/v1/fixtures/invalid/constrained-page-size.openapi.json
 0178c1f44740544f374253c97f3e97199ee81237eb03121e6401077d9a582f7c  api-standard/v1/fixtures/invalid/formatted-page-token.openapi.json
 020b98222b451c809c0b488edc20c1a31fb39e781c228ad5d564c78fd90316f2  api-standard/v1/schemas/route-manifest.schema.json
@@ -32,6 +33,7 @@
 81d8087f4cc0a002d09762f1266221ae4e4c874a5715aa95b9ead5da36456dd9  api-standard/v1/cache-classes.json
 82197add2817a9632022f66b4a001fc3a5f8c7f5020a86f414255ac7f2f04f45  api-standard/v1/functions/problemResponses.js
 85f0443c6fcc607d479be49b48cb2b230dec41eea6f7439bdd7b6b3d89ef72ac  api-standard/v1/fixtures/invalid/constant-page-token.openapi.json
+88adb403202b586f150addaa71910a4710917f6c183e5499370812060865aa50  api-standard/v1/cache-retention.json
 9b020dfcf28674979bc1dd4b93ac8b13d5deb2a3ece4dcfb6c1a4834fe456e54  api-standard/v1/functions/cachePolicy.js
 9ea59859fd945b1147f46c0b707f0f9c1bcc49a4ad3c28a2016a04549ea9f127  api-standard/v1/fixtures/invalid/const-list-page-value.openapi.json
 a83fa9ab5a63bd1dfa1ffc4801ab671adde639fa84d708d02e301562303185d5  api-standard/v1/fixtures/invalid/nonempty-list-page-items.openapi.json

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parse } from 'yaml';
-import { ownedFixtureMounts, validateOwnedRoutes } from './api-standard.mjs';
+import { goToolchain, ownedFixtureMounts, validateOwnedRoutes } from './api-standard.mjs';
 
 const contractRoot = new URL('../contracts/rice-contracts/', import.meta.url);
 const profileRoot = new URL('../contracts/rice-contracts/api-standard/v1/', import.meta.url);
@@ -116,4 +116,10 @@ test('the vendored contracts source is pinned before profile conformance runs', 
   const candidate = input();
   candidate.revision = 'unreviewed';
   assert.throws(() => validateOwnedRoutes(candidate), /revision is not pinned/);
+});
+
+test('the checker runs with the Go version of the vendored contracts', () => {
+  assert.equal(goToolchain('module example.test/m\n\ngo 1.27.5\n\nrequire (\n'), 'go1.27.5');
+  assert.match(goToolchain(readFileSync(new URL('go.mod', contractRoot), 'utf8')), /^go\d+\.\d+\.\d+$/);
+  assert.throws(() => goToolchain('module example.test/m\n\ngo 1.27\n'), /no exact Go version/);
 });

@@ -6,7 +6,7 @@ directories:
       - path: .
         git:
           url: https://github.com/moabualruz/rice-contracts.git
-          ref: v1.4.1
+          ref: v1.8.0-rc.6
         includePaths:
           - LICENSE
           - api-standard/**
@@ -17,6 +17,9 @@ directories:
           - conformance/operation_profile.go
           - conformance/semantic.go
           - conformance/semantic_explanation.go
+          - conformance/semantic_install_receipt.go
+          - conformance/semantic_recall.go
+          - conformance/semantic_relevance.go
           - conformance/semantic_v12.go
           - go.mod
           - go.sum
