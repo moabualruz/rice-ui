@@ -120,6 +120,7 @@ test.describe('CommandPalette', () => {
     const dialog = page.getByRole('dialog', { name: 'Command palette' });
     await page.keyboard.press('ControlOrMeta+k');
     await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('searchbox')).toBeFocused();
     await page.keyboard.type('front');
     await expect(dialog.getByRole('option')).toHaveCount(1);
     await page.keyboard.press('Escape');
@@ -133,7 +134,10 @@ test.describe('CommandPalette', () => {
   test('a server search shows its rows after the local ones', async ({ page }) => {
     await openStory(page, 'shell-commandpalette--found-on-server');
     const dialog = page.getByRole('dialog', { name: 'Command palette' });
+    const input = dialog.getByRole('searchbox');
+    await expect(input).toBeFocused();
     await page.keyboard.type('zzzq');
+    await expect(input).toHaveValue('zzzq');
     await expect(dialog.getByRole('option', { name: /Item about zzzq/ })).toBeVisible();
   });
 });

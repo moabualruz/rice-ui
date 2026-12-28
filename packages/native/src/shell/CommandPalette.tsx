@@ -1,14 +1,5 @@
-import {
-  arrangePalette,
-  createPaletteSearch,
-  defaultPaletteLabels,
-  type PaletteItem,
-  type PaletteLabels,
-  type PaletteSearchState,
-  type PaletteSection,
-  paletteRowCount,
-} from '@moabualruz/rice-ui-core/shell';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { arrangePalette, defaultPaletteLabels, type PaletteItem, type PaletteLabels, type PaletteSection, paletteRowCount, usePaletteSearch } from '@moabualruz/rice-ui-core/shell';
+import { useMemo, useState } from 'react';
 import { Pressable, SectionList, Text, TextInput, View } from 'react-native';
 
 import { useTheme } from '../theme.tsx';
@@ -22,6 +13,7 @@ import { useTheme } from '../theme.tsx';
 export type CommandPaletteProps = {
   sections: PaletteSection[];
   recent?: PaletteItem[];
+  /** May be a new function on every render; when its scope changes, give the palette a new `key`. */
   search?: (query: string, signal: AbortSignal) => Promise<readonly PaletteSection[]>;
   debounceMs?: number;
   emptyLimit?: number;
@@ -30,19 +22,11 @@ export type CommandPaletteProps = {
   labels?: Partial<PaletteLabels> & { recent?: string };
 };
 
-const idle: PaletteSearchState = { status: 'idle', query: '', sections: [] };
-
 export function CommandPalette({ sections, recent, search, debounceMs, emptyLimit, onSelect, autoFocus = true, labels }: CommandPaletteProps) {
   const t = useTheme();
   const l = { ...defaultPaletteLabels, recent: 'Recent', ...labels };
   const [query, setQuery] = useState('');
-  const engine = useMemo(() => (search ? createPaletteSearch({ search, debounceMs }) : null), [search, debounceMs]);
-  useEffect(() => () => engine?.dispose(), [engine]);
-  const found = useSyncExternalStore(
-    (listener) => engine?.subscribe(listener) ?? (() => {}),
-    () => engine?.getState() ?? idle,
-    () => idle,
-  );
+  const found = usePaletteSearch(query, search, debounceMs);
   const arranged = useMemo(
     () => arrangePalette({ query, sections, recent, recentTitle: l.recent, emptyLimit, found: found.status === 'idle' ? [] : found.sections }),
     [query, sections, recent, l.recent, emptyLimit, found],
@@ -64,10 +48,7 @@ export function CommandPalette({ sections, recent, search, debounceMs, emptyLimi
         autoCorrect={false}
         returnKeyType="search"
         value={query}
-        onChangeText={(value) => {
-          setQuery(value);
-          engine?.setQuery(value);
-        }}
+        onChangeText={setQuery}
         style={{
           minHeight: 48,
           margin: t.sp5,

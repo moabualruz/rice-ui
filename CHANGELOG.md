@@ -5,6 +5,9 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+- web and native: `CommandPalette` keeps a server search when it renders with a new `search` function, for example an inline
+  one while the page around it updates. Before, the running search and its rows were lost and the typed text stayed. The
+  search now also works in React's StrictMode. Both use the new hook `usePaletteSearch` in `@moabualruz/rice-ui-core/shell`.
 - web: the shared style `x.select` holds a native select to its container. Before, it was as wide as its longest option and could
   push a page off a phone.
 

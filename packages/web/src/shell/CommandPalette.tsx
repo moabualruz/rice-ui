@@ -1,18 +1,17 @@
 import {
   arrangePalette,
-  createPaletteSearch,
   defaultPaletteLabels,
   formatShortcut,
   type PaletteItem,
   type PaletteLabels,
-  type PaletteSearchState,
   type PaletteSection,
   type Platform,
   paletteRowCount,
+  usePaletteSearch,
 } from '@moabualruz/rice-ui-core/shell';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
-import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Autocomplete, Dialog, Header, Input, ListBox, ListBoxItem, ListBoxSection, Modal, ModalOverlay, SearchField } from 'react-aria-components';
 import { useScrollFocus } from '../overlays/useScrollFocus';
 import { IconGlyph } from '../ui/Icon';
@@ -132,7 +131,7 @@ export type CommandPaletteProps = {
   sections: PaletteSection[];
   /** Rows the person chose lately, shown first while the query is empty. */
   recent?: PaletteItem[];
-  /** Finds rows on the server for the typed query. Omit it for a palette of local rows only. */
+  /** Finds rows on the server for the typed query. Omit it for a palette of local rows only. May be a new function on every render; when its scope changes, give the palette a new `key`. */
   search?: (query: string, signal: AbortSignal) => Promise<readonly PaletteSection[]>;
   debounceMs?: number;
   /** At most this many rows per section while the query is empty. Default 8. */
@@ -142,8 +141,6 @@ export type CommandPaletteProps = {
   platform?: Platform;
   labels?: Partial<PaletteLabels> & { recent?: string; move?: string; open?: string; keyEnter?: string; keyEscape?: string };
 };
-
-const idle: PaletteSearchState = { status: 'idle', query: '', sections: [] };
 
 // The rows scroll inside the palette. Focus stays in the search field (virtual focus), so the list has no tab stop of its
 // own; while it overflows, this named region joins the tab order so the keyboard can still reach and scroll it.
@@ -159,25 +156,16 @@ function RowScroller({ label, children }: { label: string; children: ReactNode }
 export function CommandPalette({ isOpen, onOpenChange, sections, recent, search, debounceMs, emptyLimit, onSelect, platform = 'other', labels }: CommandPaletteProps) {
   const l = { ...defaultPaletteLabels, recent: 'Recent', move: 'move', open: 'open', keyEnter: 'Enter', keyEscape: 'Esc', ...labels };
   const [query, setQuery] = useState('');
-  const engine = useMemo(() => (search ? createPaletteSearch({ search, debounceMs }) : null), [search, debounceMs]);
-  useEffect(() => () => engine?.dispose(), [engine]);
-  const found = useSyncExternalStore(
-    (listener) => engine?.subscribe(listener) ?? (() => {}),
-    () => engine?.getState() ?? idle,
-    () => idle,
-  );
+  const found = usePaletteSearch(query, search, debounceMs);
   const close = () => {
     onOpenChange(false);
   };
   // A closed palette forgets its query, so it opens clean next time.
   const wasOpen = useRef(isOpen);
   useEffect(() => {
-    if (wasOpen.current && !isOpen) {
-      setQuery('');
-      engine?.setQuery('');
-    }
+    if (wasOpen.current && !isOpen) setQuery('');
     wasOpen.current = isOpen;
-  }, [isOpen, engine]);
+  }, [isOpen]);
 
   const arranged = useMemo(
     () => arrangePalette({ query, sections, recent, recentTitle: l.recent, emptyLimit, found: found.status === 'idle' ? [] : found.sections }),
@@ -203,13 +191,7 @@ export function CommandPalette({ isOpen, onOpenChange, sections, recent, search,
               close();
             }}
           >
-            <Autocomplete
-              inputValue={query}
-              onInputChange={(value) => {
-                setQuery(value);
-                engine?.setQuery(value);
-              }}
-            >
+            <Autocomplete inputValue={query} onInputChange={setQuery}>
               <SearchField aria-label={l.title} autoFocus className={stylex.props(s.field).className ?? ''}>
                 <IconGlyph name="i-search" size={16} tone="muted" />
                 <Input placeholder={l.placeholder} className={stylex.props(s.input).className ?? ''} />

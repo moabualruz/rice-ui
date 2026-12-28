@@ -25,10 +25,13 @@ The ticket asked for a prototype on React Aria Components `Autocomplete` with a 
 | --- | --- |
 | The input keeps focus while the arrows mark a row; Enter runs it; Escape closes at once and focus returns to the opener | `e2e/shell.spec.ts` (Chromium) and `palette.test.tsx`; the marked row is `aria-activedescendant` |
 | Sections, recent items first, a per-section limit with no query | `arrangePalette` (core, table tests) |
-| Async server results with loading, empty and error states, the newest request winning | `createPaletteSearch` (core) and the status line of the palette: Searching, N results, No match, an alert |
+| Async server results with loading, empty and error states, the newest request winning | `createPaletteSearch` with `usePaletteSearch` (core; a new `search` function keeps the running search) and the status line of the palette: Searching, N results, No match, an alert |
 | Mod+K, conflict detection, the keyboard hint of the product on each row | `createShortcutRegistry`: identical keys, or a single key that is the first chord of a sequence, in one scope throw `shortcut-conflict` |
 | axe clean in 3 themes x 2 modes at 320, 768 and 1280 px | the all-stories gate over the `shell-*` stories (Open, Closed, WithRecent, Searching, FoundOnServer, LongText, Dense) |
 | No new dependency | React Aria Components is already pinned; cmdk brings four Radix packages (`@radix-ui/react-dialog`, `-id`, `-primitive`, `-compose-refs`) |
+
+A new `search` function does not search again, because an inline one is new on every render; the next query asks the newest one. When
+the scope of the search changes, for example another team, give the palette a new `key`, or the rows of the old scope stay.
 
 Two behaviors needed code on top of the library: Escape in a React Aria search field first clears its text, so the palette captures
 Escape and closes at once (as cmdk's dialog does), and an empty `ListBox` renders an unnamed `role="option"` when given

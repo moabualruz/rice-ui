@@ -118,4 +118,26 @@ describe('CommandPalette', () => {
     expect(screen.getByRole('alert')).toBeOnTheScreen();
     jest.useRealTimers();
   });
+
+  test('a render with a new search function neither loses the running search nor its rows', async () => {
+    jest.useFakeTimers();
+    const palette = () => (
+      <CommandPalette
+        sections={sections}
+        search={async (q) => [{ id: 'items', title: 'Items', items: [{ id: q, label: `Item about ${q}`, section: 'items' }] }]}
+        debounceMs={50}
+        onSelect={() => {}}
+      />
+    );
+    const view = await render(palette());
+    await fireEvent.changeText(screen.getByLabelText('Command palette'), 'zz');
+    await view.rerender(palette());
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(60);
+    });
+    expect(screen.getByRole('button', { name: 'Item about zz' })).toBeOnTheScreen();
+    await view.rerender(palette());
+    expect(screen.getByRole('button', { name: 'Item about zz' })).toBeOnTheScreen();
+    jest.useRealTimers();
+  });
 });
