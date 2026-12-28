@@ -1,7 +1,7 @@
 {
   "schema": "vendor/v1",
   "source": "moabualruz/rice-agent",
-  "ref": "v0.5.2-12-g7cded28",
+  "ref": "v0.5.2-96-g2b3d0a6",
   "files": [
     {
       "path": "scripts/check-no-dashes.sh",
@@ -12,6 +12,11 @@
       "path": "scripts/git-canonical-gate",
       "tool": "git-canonical-gate",
       "sha256": "582dfc5cfd821a328b8aa5512e3e2e66da9670942281bb2b6afd21a5557883f0"
+    },
+    {
+      "path": "scripts/npm-audit.sh",
+      "tool": "npm-audit",
+      "sha256": "08e3c7a82a6dc9c681bad66e55bf62cb055ecda45235ce0501a6bd5d3815cabe"
     },
     {
       "path": "scripts/pre-push-fast.sh",
