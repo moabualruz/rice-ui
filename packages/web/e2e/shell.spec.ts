@@ -141,3 +141,13 @@ test.describe('CommandPalette', () => {
     await expect(dialog.getByRole('option', { name: /Item about zzzq/ })).toBeVisible();
   });
 });
+
+// Text spacing (WCAG 1.4.12): with the letter and word spacing a reader sets, no part of the line is cut.
+test('a status line with a long readout keeps every key hint in view, also with wide text spacing', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openStory(page, 'shell-statusline--long-text');
+  const hint = page.getByText('close', { exact: true });
+  await expect(hint).toBeInViewport({ ratio: 1 });
+  await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }' });
+  await expect(hint).toBeInViewport({ ratio: 1 });
+});
