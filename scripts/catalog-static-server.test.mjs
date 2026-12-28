@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { fork } from 'node:child_process';
+import { fork, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -69,4 +69,30 @@ test('aborting catalog asset responses closes their actual file descriptors', { 
   assert.equal(opened.size, 16, 'all requests opened a real asset stream');
   assert.ok([...opened.values()].every(Number.isInteger), 'native open events bound file descriptors');
   assert.deepEqual(closed, opened, 'aborted response streams retained file descriptors');
+});
+
+test('a product starts the server by its command name', { timeout: 10_000, skip: process.platform === 'win32' }, async (t) => {
+  const web = new URL('../packages/web/', import.meta.url);
+  const { bin, files } = JSON.parse(await readFile(new URL('package.json', web), 'utf8'));
+  const target = bin['rice-ui-serve-static'];
+  assert.ok(files.includes(target), 'the package ships the file behind its command');
+  const product = await mkdtemp(join(tmpdir(), 'rice-catalog-command-'));
+  t.after(() => rm(product, { recursive: true, force: true }));
+  await writeFile(join(product, 'index.html'), 'the catalog');
+  await symlink(new URL(target, web), join(product, 'rice-ui-serve-static'));
+  const server = spawn('./rice-ui-serve-static', ['.', '0'], { cwd: product, stdio: ['ignore', 'pipe', 'inherit'] });
+  const exited = once(server, 'exit');
+  t.after(async () => {
+    server.kill('SIGTERM');
+    await exited;
+  });
+  const [output] = await Promise.race([
+    once(server.stdout, 'data'),
+    exited.then(([code, signal]) => {
+      throw new Error(`the command ended before it was ready (${signal ?? code})`);
+    }),
+  ]);
+  const response = await fetch(String(output).match(/http:\/\/127\.0\.0\.1:\d+/)[0]);
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), 'the catalog');
 });

@@ -74,8 +74,8 @@ A product copies the story, the tag filter in `e2e/catalog.ts` and the negative-
    which keeps the shared atomic CSS in one stylesheet). `node scripts/check-toolchain.mjs --recipe <product .storybook/main.ts>`
    prints any other difference. Pin the toolchain it was verified with: Storybook 10.6.1, vitest and @vitest/coverage-v8 5.0.3,
    @testing-library/react 16.3.3 (AGENTS.md, "Toolchain pins").
-2. Copy `packages/web/e2e/catalog.ts`, the specs above, `scripts/serve-static.mjs` and `playwright.config.ts` (port from
-   `CATALOG_PORT`, `retries: 0`, two workers in CI).
+2. Copy `packages/web/e2e/catalog.ts`, the specs above and `playwright.config.ts` (port from `CATALOG_PORT`, `retries: 0`, two
+   workers in CI). Do not copy the static server: `rice-ui-serve-static storybook-static PORT` comes with the web package.
 3. Copy the `catalog` job (including the `if: matrix.shard == 1` negative-control step, Playwright Chromium cache, per-shard port, and job summary step) from
    `.github/workflows/ci.yml`. A private product changes `runs-on` to its self-hosted labels.
 4. Add `storyConventions` to each manifest entry (see below) and run `npm run check:manifest` in CI.

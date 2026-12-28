@@ -8,6 +8,8 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 - web: the line of `Timeline`, the lines under the headers of `Diff` and `ExplainTree`, and the indent guide of `GraphOutline`
   are drawn. StyleX dropped their `border` shorthands without a word, so they never showed. `check:conventions` refuses such
   a shorthand now.
+- web: the static server for a built catalog comes with the package as `rice-ui-serve-static FOLDER PORT`. A product can delete
+  its copy of `serve-static.mjs`; the older copies end at a malformed address and keep files of aborted requests open.
 
 ## 3.3.0
 

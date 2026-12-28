@@ -15,6 +15,7 @@ const good = [
   'dist/assets/stylex.css',
   'dist/types/index.d.ts',
   'dist/types/ui/Button.d.ts',
+  'scripts/serve-static.mjs',
   'src/manifest/components.json',
   'src/ui/media.stylex.ts',
 ];
