@@ -249,3 +249,23 @@ test('a palette that goes away aborts its search', async () => {
   unmount();
   expect(signal?.aborted).toBe(true);
 });
+
+test('the status never says No match for a search that has not answered', async () => {
+  const user = userEvent.setup();
+  render(<Host sections={[]} search={answer} debounceMs={20} />);
+  const status = within(await open(user)).getByRole('status');
+  const said: string[] = [];
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.oldValue) said.push(record.oldValue);
+      for (const node of record.addedNodes) said.push(node.textContent ?? '');
+    }
+    said.push(status.textContent ?? '');
+  });
+  observer.observe(status, { childList: true, characterData: true, characterDataOldValue: true, subtree: true });
+  await user.type(screen.getByRole('searchbox'), 'z');
+  await screen.findByRole('option', { name: /Item about z/ });
+  observer.disconnect();
+  expect(said).toContain('Searching');
+  expect(said).not.toContain('No match');
+});

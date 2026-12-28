@@ -79,3 +79,20 @@ test('another debounce asks again for the query on the screen', async () => {
   expect(result.current.status).toBe('ready');
   expect(search).toHaveBeenCalledTimes(1);
 });
+
+test('no render with a new query shows the state of the old one', async () => {
+  const seen: string[] = [];
+  const { rerender } = renderHook(
+    ({ query }: Props) => {
+      const found = usePaletteSearch(query, async (q) => rows(q), 50);
+      seen.push(`${query}:${found.status}:${found.query}`);
+    },
+    { initialProps: { query: '' } as Props },
+  );
+  rerender({ query: 'a' });
+  await wait(60);
+  rerender({ query: 'ab ' });
+  await wait(60);
+  rerender({ query: '' });
+  expect([...new Set(seen)]).toEqual([':idle:', 'a:loading:a', 'a:ready:a', 'ab :loading:ab', 'ab :ready:ab']);
+});

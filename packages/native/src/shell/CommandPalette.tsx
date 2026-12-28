@@ -13,6 +13,7 @@ import { useTheme } from '../theme.tsx';
 export type CommandPaletteProps = {
   sections: PaletteSection[];
   recent?: PaletteItem[];
+  /** May be a new function on every render; when its scope changes, give the palette a new `key`. */
   search?: (query: string, signal: AbortSignal) => Promise<readonly PaletteSection[]>;
   debounceMs?: number;
   emptyLimit?: number;

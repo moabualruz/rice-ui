@@ -30,6 +30,9 @@ The ticket asked for a prototype on React Aria Components `Autocomplete` with a 
 | axe clean in 3 themes x 2 modes at 320, 768 and 1280 px | the all-stories gate over the `shell-*` stories (Open, Closed, WithRecent, Searching, FoundOnServer, LongText, Dense) |
 | No new dependency | React Aria Components is already pinned; cmdk brings four Radix packages (`@radix-ui/react-dialog`, `-id`, `-primitive`, `-compose-refs`) |
 
+A new `search` function does not search again, because an inline one is new on every render; the next query asks the newest one. When
+the scope of the search changes, for example another team, give the palette a new `key`, or the rows of the old scope stay.
+
 Two behaviors needed code on top of the library: Escape in a React Aria search field first clears its text, so the palette captures
 Escape and closes at once (as cmdk's dialog does), and an empty `ListBox` renders an unnamed `role="option"` when given
 `renderEmptyState`, so the palette renders its own status line instead. The decision is recorded here; `cmdk` is not installed.
