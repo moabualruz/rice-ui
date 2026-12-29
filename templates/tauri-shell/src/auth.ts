@@ -40,6 +40,7 @@ export async function signIn(intent: KeycloakIntent = { kind: 'sign-in' }, local
   if (active) throw new Error('product-login-busy');
   const current = requireConnection(product);
   active = true;
+  const epoch = session.getSnapshot().epoch;
   try {
     const options = { fetch: boundedFetch(current) };
     const provider = await discoverOidc(current.issuer, options);
@@ -62,6 +63,7 @@ export async function signIn(intent: KeycloakIntent = { kind: 'sign-in' }, local
       allowLoopbackHttp: false,
     });
     const tokens = await exchangeCode(provider, { ...options, ...callback, clientId: current.clientId, pkce });
+    if (session.getSnapshot().epoch !== epoch) throw new Error('auth-cancelled');
     await session.authenticate(tokens.accessToken);
   } finally {
     active = false;

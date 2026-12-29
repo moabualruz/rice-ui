@@ -183,7 +183,13 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
     if (queryClient.isFetching({ queryKey, exact: true }) > 0 && query.isFetchingNextPage) return undefined;
     nextPagePending.current = true;
     try {
-      if (queryClient.isFetching({ queryKey, exact: true }) > 0) await query.refetch({ cancelRefetch: false });
+      if (queryClient.isFetching({ queryKey, exact: true }) > 0) {
+        const refreshed = await query.refetch({ cancelRefetch: false });
+        if (refreshed.isError) return undefined;
+      }
+      // A later click must not append to a chain whose refresh failed. Failed appends can still retry.
+      const state = queryClient.getQueryState(queryKey);
+      if (state?.status === 'error' && state.fetchMeta?.fetchMore?.direction !== 'forward') return undefined;
       const data = queryClient.getQueryData<PagedQueryData<T>>(queryKey);
       if (!data?.pages.at(-1)?.next_page_token) return undefined;
       return await query.fetchNextPage({ cancelRefetch: false });

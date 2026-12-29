@@ -32,6 +32,9 @@ repository.
   `dependencies`), separate semantic and layout undo, selection, presentation and source mappings, import and export
   (`options.packageFormat` names the exported package format, default `rice-ui.workflow-authoring/1`), structural
   diff, private draft recovery, save with lookup of an unknown outcome, simulation and runtime inspection.
+  Semantic undo and redo preserve later layout edits, including saved changes. They reverse a move made by
+  the operation itself if the node still has that position. A returning node regains its previous layout.
+  Use `undoLayout()` and `redoLayout()` for separate layout edits.
   `snapshot()` and `subscribe()` fit `useSyncExternalStore`.
 - `DecisionEditor(context, newId, ports?)` (also under the `decision` namespace): table, rule, input and output edits,
   proposals, presentation (labels, hidden columns, display sort), source mappings, validation receipts, simulation and

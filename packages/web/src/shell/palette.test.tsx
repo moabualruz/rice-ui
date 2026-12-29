@@ -269,3 +269,18 @@ test('the status never says No match for a search that has not answered', async 
   expect(said).toContain('Searching');
   expect(said).not.toContain('No match');
 });
+
+test.each([{ isComposing: true }, { keyCode: 229 }])('Escape during composition leaves the query intact (%o)', async (composition) => {
+  const user = userEvent.setup();
+  render(<Host />);
+  const dialog = await open(user);
+  const input = within(dialog).getByRole('searchbox');
+  await user.type(input, 're');
+  const escapeKey = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...composition });
+  await act(async () => {
+    input.dispatchEvent(escapeKey);
+  });
+  expect(escapeKey.defaultPrevented).toBe(false);
+  expect(dialog).toBeInTheDocument();
+  expect(input).toHaveValue('re');
+});

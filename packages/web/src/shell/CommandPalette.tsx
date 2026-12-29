@@ -21,8 +21,8 @@ import { Kbd, x } from '../ui/kit';
 // over a list of rows in sections, opened with Mod+K (the shortcut registry binds it; see useCommandPalette).
 //
 // Built on React Aria Components' Autocomplete with a ListBox (the prototype of the ticket): the input keeps focus while
-// the arrows move through the rows (virtual focus), Enter runs the marked row, Escape closes and the focus returns to what
-// opened it. cmdk 1.1.1 was the fallback "only if the prototype fails a stated criterion"; it did not (see docs/shell.md).
+// the arrows move through the rows (virtual focus), Enter runs the marked row, and Escape outside input
+// composition closes the palette and returns focus to its opener. cmdk 1.1.1 was the fallback "only if the prototype fails a stated criterion"; it did not (see docs/shell.md).
 //
 // What the palette itself does, on top of React Aria:
 // - sections and ranking come from the headless model (@moabualruz/rice-ui-core/shell: arrangePalette), so web and native
@@ -181,13 +181,15 @@ export function CommandPalette({ isOpen, onOpenChange, sections, recent, search,
     <ModalOverlay isOpen={isOpen} onOpenChange={onOpenChange} isDismissable className={stylex.props(s.overlay).className ?? ''}>
       <Modal className={stylex.props(s.modal).className ?? ''}>
         <Dialog aria-label={l.title} className={stylex.props(s.dialog).className ?? ''}>
-          {/* Escape closes the palette at once; the search field alone would clear its text first. */}
+          {/* Handle Escape before the search field clears the query. */}
           <div
             {...stylex.props(s.body)}
             onKeyDownCapture={(e) => {
               if (e.key !== 'Escape') return;
-              e.preventDefault();
+              // Keep the search field from clearing the query but leave the input method its default action.
               e.stopPropagation();
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+              e.preventDefault();
               close();
             }}
           >

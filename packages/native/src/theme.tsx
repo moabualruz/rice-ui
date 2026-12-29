@@ -1,7 +1,9 @@
 import { type BrandValues, NATIVE_TARGET_MIN, type NativeTheme, nativeTheme } from '@moabualruz/rice-ui-tokens/native';
 import { type DensityName, densities, platforms, type ThemeMode, type ThemeName } from '@moabualruz/rice-ui-tokens/values';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { Platform } from 'react-native';
+
+import { watchAccessibilitySetting } from './accessibilitySetting.ts';
 
 // The native theme is the plain style object generated from the same token source as the web StyleX
 // variables (packages/tokens). Components read it with useTheme(); a ThemeProvider picks the theme, mode and density,
@@ -35,17 +37,7 @@ export function ThemeProvider({
   children: ReactNode;
 }) {
   const [system, setSystem] = useState(false);
-  useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((on) => {
-      if (live) setSystem(on);
-    });
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setSystem);
-    return () => {
-      live = false;
-      subscription.remove();
-    };
-  }, []);
+  useEffect(() => watchAccessibilitySetting('reduceMotionChanged', setSystem), []);
   const reduce = reduceMotion ?? system;
   const value = useMemo(() => {
     // The native touch floor follows the platform: 44 pt on iOS, 48 dp on Android (NATIVE_TARGET_MIN in the tokens).

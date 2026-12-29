@@ -30,6 +30,8 @@ One module per platform wraps the toast engine; both obey `@moabualruz/rice-ui-c
 - at most three show at once (the `limit` option), newest first;
 - entrance motion follows `--dur-base`, which is 0 under `prefers-reduced-motion` (web) and under reduce motion (native).
 
+For reduced motion and screen reader support, a setting change takes precedence over a delayed initial read.
+
 The web module is `packages/web/src/overlays/toast.tsx`, the only file that imports React Aria's `UNSTABLE_Toast*`
 exports (present in 1.22.1 with the prefix). `toast.contract.test.tsx` fails when the installed
 `react-aria-components` is not the exact pin (`1.22.1`, now an exact dependency) or an export the module needs

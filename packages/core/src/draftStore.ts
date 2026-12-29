@@ -29,16 +29,17 @@ type TextSlot = {
 function createSlot(key: string, resolve: () => DraftStorage | undefined, fail: () => void): TextSlot {
   let memory: string | null = null;
   let localRevision = 0;
+  let persistedRevision = 0;
   let pending = Promise.resolve();
   return {
     async read() {
-      if (localRevision > 0) return memory;
+      const revision = localRevision;
+      if (persistedRevision !== revision) return memory;
       const s = resolve();
       if (s) {
         try {
           const text = await s.getItem(key);
-          if (localRevision > 0) return memory;
-          if (text !== null && text !== undefined) return text;
+          if (revision === localRevision) memory = text;
         } catch {
           fail();
         }
@@ -47,9 +48,16 @@ function createSlot(key: string, resolve: () => DraftStorage | undefined, fail: 
     },
     async write(text) {
       memory = text;
-      localRevision++;
+      const revision = ++localRevision;
       const s = resolve();
-      pending = pending.then(() => (text === null ? s?.removeItem(key) : s?.setItem(key, text))).catch(fail);
+      pending = pending
+        .then(async () => {
+          if (!s) return;
+          if (text === null) await s.removeItem(key);
+          else await s.setItem(key, text);
+          persistedRevision = revision;
+        })
+        .catch(fail);
       await pending;
     },
   };
@@ -70,9 +78,17 @@ export type DraftStore = {
   load(): Promise<WizardDraft | undefined>;
   save(draft: WizardDraft): Promise<void>;
   clear(): Promise<void>;
-  /** True after any storage call failed; the draft is then held in memory only. */
+  /** True after a storage failure. A failed write stays in memory until a later write succeeds. */
   readonly degraded: boolean;
 };
+
+// A wizard can receive a new wrapper for the same storage and key on every render.
+const draftSlots = new WeakMap<DraftStore, { key: string; resolve: () => DraftStorage | undefined }>();
+
+export function draftSlot(store?: DraftStore) {
+  const slot = store && draftSlots.get(store);
+  return { store, key: slot?.key, storage: slot ? slot.resolve() : store };
+}
 
 /** createDraftStore keeps one draft under `key`. A missing storage means memory only, and that is not an error. */
 export function createDraftStore(key: string, storage?: DraftStorageSource): DraftStore {
@@ -80,8 +96,9 @@ export function createDraftStore(key: string, storage?: DraftStorageSource): Dra
   const fail = () => {
     degraded = true;
   };
-  const slot = createSlot(key, resolver(storage, fail), fail);
-  return {
+  const resolve = resolver(storage, fail);
+  const slot = createSlot(key, resolve, fail);
+  const store: DraftStore = {
     get degraded() {
       return degraded;
     },
@@ -89,6 +106,8 @@ export function createDraftStore(key: string, storage?: DraftStorageSource): Dra
     save: (draft) => slot.write(JSON.stringify(draft)),
     clear: () => slot.write(null),
   };
+  draftSlots.set(store, { key, resolve });
+  return store;
 }
 
 export type DraftKey = {
@@ -235,6 +254,11 @@ export type DraftSession = {
  * the next operation.
  */
 export function createDraftSession(store: KeyedDraftStore, key: DraftKey, initial: DraftValues): DraftSession {
+  return createRecoverySession(store, key, initial).session;
+}
+
+// An acceptance during conflict review changes the baseline without discarding the undecided draft.
+export function createRecoverySession(store: KeyedDraftStore, key: DraftKey, initial: DraftValues) {
   let baseline = snapshot(initial);
   let generation = 0;
   let writes: Promise<void> = Promise.resolve();
@@ -247,7 +271,11 @@ export function createDraftSession(store: KeyedDraftStore, key: DraftKey, initia
     return result;
   };
   const changed = (values: DraftValues) => snapshot(values) !== baseline;
-  return {
+  const accept = (values: DraftValues) => {
+    generation += 1;
+    baseline = snapshot(values);
+  };
+  const session: DraftSession = {
     changed,
     save(values, options) {
       if (!changed(values)) return Promise.resolve(null);
@@ -255,8 +283,7 @@ export function createDraftSession(store: KeyedDraftStore, key: DraftKey, initia
       return enqueue(() => (scheduled === generation ? store.save(key, values, options) : Promise.resolve(null)));
     },
     clear(values) {
-      generation += 1;
-      baseline = snapshot(values);
+      accept(values);
       return enqueue(() => store.discard(key));
     },
     discard() {
@@ -264,4 +291,5 @@ export function createDraftSession(store: KeyedDraftStore, key: DraftKey, initia
       return enqueue(() => store.discard(key));
     },
   };
+  return { session, accept };
 }

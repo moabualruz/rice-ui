@@ -2,6 +2,7 @@ import { createToastStore, type ToastContent, type ToastStore, toastAnnouncement
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Animated, Platform, Pressable, Text, View } from 'react-native';
 
+import { watchAccessibilitySetting } from '../accessibilitySetting.ts';
 import { toneColors } from '../status/tone.ts';
 import { useTheme } from '../theme.tsx';
 
@@ -143,20 +144,10 @@ export function ToastRegion({ queue, labels, bottomInset = Platform.OS === 'ios'
   }, [apply]);
 
   useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isScreenReaderEnabled().then((on) => {
-      if (!live) return;
+    return watchAccessibilitySetting('screenReaderChanged', (on) => {
       reader.current = on;
       apply();
     });
-    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', (on) => {
-      reader.current = on;
-      apply();
-    });
-    return () => {
-      live = false;
-      sub.remove();
-    };
   }, [apply]);
 
   const announced = useRef(new Set<string>());

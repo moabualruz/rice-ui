@@ -28,6 +28,8 @@ product binds its own generated `paths`.
   backoff, server `retry:`, heartbeat timeout, abort and a terminal state for 401, 403 and other 4xx.
 - `useLive(load, deps, options)`: `useLoad` that refetches on events, coalesced to one refetch in flight,
   paused while inactive, polling when the platform cannot stream, with a `stale` flag.
+  After a pause or disconnection, displayed data stays stale until a read started on resume or reconnect succeeds.
+  Polling and loads without a stream URL keep their usual behavior.
 - `usePagedQuery(options)`: TanStack Query `useInfiniteQuery` for the api/v1 page shape (`items`, `next_page_token`),
   with `page_size` default 50 and cap 200, `page_token`, `filter`, `order_by`, abort propagation, stable-ID deduplication
   through the required `getItemId`, 10 retained pages by default and no auth-error retry. Include `origin`, `principal`, `scope`, `resource`, the current
@@ -37,6 +39,7 @@ product binds its own generated `paths`.
   While mounted, the hook cancels and removes the previous query when origin, principal, session instance/epoch/revision, scope,
   page size, filter or ordering changes. On route unmount, TanStack Query retains pages for its configured `gcTime`; navigating back
   within that time resumes them, and after expiry the route starts at the first page. A session change uses a distinct query identity.
+  If a refresh fails, `loadNextPage()` waits for a successful refetch before using a cursor again. Call `refetch()` to retry.
   Keep `useLoad` for independent single-resource reads; do not cache one resource in both hooks.
 - `normalizeProblem(value)` recognizes Problem Details `type`, optional canonical `code`, and standard detail fields without
   fetching the `type` URI.
@@ -80,7 +83,8 @@ with `state` (`anonymous`, `authenticated`, `expired`, `revoked`, `denied`) and 
 `revision`. Restore a secure-store credential with `await session.authenticate(await store.get() ?? undefined)`;
 restore a cookie session only after the product's session endpoint confirms it with `session.authenticate()`.
 `refresh` returns a fresh access token or null; concurrent refreshes share one promise. Storage writes are
-ordered and a late refresh cannot resurrect a revoked session. `session.invalidate('anonymous')` logs out.
+ordered within a session. A refresh checks that the stored credential still matches before writing.
+See [shared session storage](../../docs/auth.md#shared-session-storage) for the limits across processes. `session.invalidate('anonymous')` logs out.
 A storage refusal throws a sanitized `SessionError` and never falls back to a less secure store.
 
 ```ts

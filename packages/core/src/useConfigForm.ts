@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ConfigField, ConfigProblem, PlannedChange, ProblemWords, SchemaValidator } from './config.js';
 import { diffValues, initialValues, valueMap } from './config.js';
-import type { DraftStore } from './draftStore.js';
+import { type DraftStore, draftSlot } from './draftStore.js';
 import { validateConfig } from './standardSchema.js';
 import {
   canAdvance,
@@ -13,6 +13,7 @@ import {
   shouldConfirmLeave,
   toDraft,
   valuesDiffer,
+  type WizardAction,
   type WizardState,
   type WizardStatus,
   type WizardStep,
@@ -102,7 +103,7 @@ export function useConfigForm({ fields, validator, words, serverProblems = [], i
 
 export type WizardOptions = ConfigFormOptions & {
   steps: readonly WizardStep[];
-  /** Where the draft is kept; without it the wizard does not persist (and does not resume). */
+  /** A new storage or key starts a new wizard. Without a store the wizard does not persist or resume. */
   draft?: DraftStore;
   onFinish?: (typed: Record<string, unknown>, changes: PlannedChange[]) => void;
 };
@@ -128,14 +129,30 @@ export type WizardApi = ConfigFormApi & {
   confirmLeave: boolean;
 };
 
+function reduceWizard(state: WizardState, action: WizardAction | { type: 'start'; initial: Record<string, unknown> }) {
+  return action.type === 'start' ? createWizardState(action.initial) : wizardReducer(state, action);
+}
+
 export function useWizard(options: WizardOptions): WizardApi {
   const { fields, steps, draft, onFinish, validator, words, serverProblems = [], initial } = options;
   const start = useMemo(() => initial ?? initialValues(fields), [fields, initial]);
-  const [state, dispatch] = useReducer(wizardReducer, start, createWizardState);
+  const [previous, dispatch] = useReducer(reduceWizard, start, createWizardState);
   const [touched, setTouched] = useTouched(serverProblems);
   const [loadingDraft, setLoadingDraft] = useState(draft !== undefined);
   const [resumed, setResumed] = useState(false);
   const [degraded, setDegraded] = useState(false);
+  const slot = draftSlot(draft);
+  const [mounted, setMounted] = useState(slot);
+  const switched = mounted.key !== slot.key || mounted.storage !== slot.storage;
+  const state = switched ? createWizardState(start) : previous;
+  if (switched) {
+    setMounted(slot);
+    dispatch({ type: 'start', initial: start });
+    setTouched(new Set());
+    setLoadingDraft(draft !== undefined);
+    setResumed(false);
+    setDegraded(false);
+  }
 
   const { typed, problems } = useMemo(() => {
     const result = validateConfig(fields, state.values, validator, words);
@@ -143,16 +160,12 @@ export function useWizard(options: WizardOptions): WizardApi {
   }, [fields, state.values, validator, words, serverProblems, touched]);
   const changes = useMemo(() => diffValues(fields, start, typed), [fields, start, typed]);
 
-  // The draft store and the steps are read through refs: a caller that builds the store inline gets a new identity on
-  // every render, and the wizard must read the draft once and save to the store it was given, not restart on each render.
-  const draftRef = useRef(draft);
-  draftRef.current = draft;
   const stepsRef = useRef(steps);
   stepsRef.current = steps;
 
-  // Resume: read the draft once.
+  // Resume once per storage and key.
   useEffect(() => {
-    const store = draftRef.current;
+    const { store } = mounted;
     if (!store) return;
     let live = true;
     store.load().then((d) => {
@@ -167,11 +180,11 @@ export function useWizard(options: WizardOptions): WizardApi {
     return () => {
       live = false;
     };
-  }, []);
+  }, [mounted]);
 
   // Save after every change; clear once finished or back at a pristine start.
   useEffect(() => {
-    const store = draftRef.current;
+    const { store } = mounted;
     if (!store || loadingDraft) return;
     let live = true;
     const run = async () => {
@@ -184,7 +197,7 @@ export function useWizard(options: WizardOptions): WizardApi {
     return () => {
       live = false;
     };
-  }, [state, fields, loadingDraft]);
+  }, [mounted, state, fields, loadingDraft]);
 
   const finishedRef = useRef(false);
   useEffect(() => {

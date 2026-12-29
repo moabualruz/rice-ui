@@ -3,6 +3,23 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## Unreleased
+
+- A refresh drops its result if another window cleared or replaced the stored credential. The final read and write
+  are separate operations. See [shared session storage](docs/auth.md#shared-session-storage).
+- Both app templates ignore account actions that finish after sign-out. A replacement session loads its own profile,
+  and a late profile save cannot replace the sign-out message.
+- Wizards reset when the draft key or backing storage changes. A store that you implement yourself must be one stable
+  object per draft: a new object on every render restarts the wizard. Stores from `createDraftStore` are compared by key and storage. After a successful write, loading a draft sees
+  later saves and removals from other windows.
+- Capture the draft recovery callback `clear` at submission. Acceptance keeps later edits. Conflict review preserves
+  unrelated typing and asks again when a reviewed value changes.
+- Pagination stops after a failed refresh until the retained pages refresh successfully.
+- Workflow undo and redo keep independent layout changes and restore the layout of returning nodes.
+- After a pause or disconnection, live data stays stale until a new read succeeds.
+- Escape during text composition keeps the command palette open and preserves the query.
+- Changes to reduced motion and screen reader settings take precedence over delayed initial reads on native devices.
+
 ## 3.5.0
 
 Take this version if your product shows times without a zone, pages through tables or keeps an event stream open. No peer version changes.

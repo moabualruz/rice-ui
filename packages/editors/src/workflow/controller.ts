@@ -26,6 +26,32 @@ function freeze<T>(value: T): T {
 }
 const emptyPresentation: Presentation = { positions: {}, labels: {}, viewport: { x: 0, y: 0, zoom: 1 }, collapsed: [] };
 type Frame = { model: WorkflowModel; presentation: Presentation; sources: readonly SourceMapping[] };
+type HistoryEntry<T> = { target: T; expected: Presentation };
+
+// Reverse only fields still at the value the operation left behind. A returning
+// node has no current or expected fields, so it gets its historical layout.
+function restoreLayout(model: WorkflowModel, current: Presentation, expected: Presentation, target: Presentation): Presentation {
+  const ids = new Set(model.nodes.map((node) => node.id));
+  const restore = <T>(now: T, after: T, before: T) => (now === after || canonicalJson(now ?? null) === canonicalJson(after ?? null) ? before : now);
+  function fields<T>(now: Record<string, T>, after: Record<string, T>, before: Record<string, T>) {
+    const read = (values: Record<string, T>, id: string) => (Object.hasOwn(values, id) ? values[id] : undefined);
+    const result = new Map<string, T>();
+    for (const id of ids) {
+      const value = restore(read(now, id), read(after, id), read(before, id));
+      if (value !== undefined) result.set(id, value);
+    }
+    return Object.fromEntries(result);
+  }
+  return {
+    positions: fields(current.positions, expected.positions, target.positions),
+    labels: fields(current.labels, expected.labels, target.labels),
+    collapsed: [...new Set([...target.collapsed, ...current.collapsed])].filter(
+      (id) => ids.has(id) && restore(current.collapsed.includes(id), expected.collapsed.includes(id), target.collapsed.includes(id)),
+    ),
+    viewport: restore(current.viewport, expected.viewport, target.viewport),
+  };
+}
+
 const initial: EditorSnapshot = {
   context: null,
   current: null,
@@ -50,10 +76,10 @@ export class WorkflowEditor {
   #snapshot: EditorSnapshot = freeze(copy(initial));
   readonly #listeners = new Set<() => void>();
   readonly #used = new Set<string>();
-  #undo: Frame[] = [];
-  #redo: Frame[] = [];
-  #layoutUndo: Presentation[] = [];
-  #layoutRedo: Presentation[] = [];
+  #undo: HistoryEntry<Frame>[] = [];
+  #redo: HistoryEntry<Frame>[] = [];
+  #layoutUndo: HistoryEntry<Presentation>[] = [];
+  #layoutRedo: HistoryEntry<Presentation>[] = [];
   #generation = 0;
   #request: AbortController | null = null;
   #persist = Promise.resolve();
@@ -166,9 +192,9 @@ export class WorkflowEditor {
   }
   #frame(): Frame {
     if (!this.#snapshot.model) throw new Error('authoring.unavailable');
-    return copy({ model: this.#snapshot.model, presentation: this.#snapshot.presentation, sources: this.#snapshot.sources });
+    return { model: this.#snapshot.model, presentation: this.#snapshot.presentation, sources: this.#snapshot.sources };
   }
-  #changed(frame: Frame) {
+  #changed(frame: Frame, inverse?: HistoryEntry<Frame>[]) {
     this.#generation++;
     this.#request?.abort();
     const ids = new Set(frame.model.nodes.map((node) => node.id)),
@@ -178,6 +204,10 @@ export class WorkflowEditor {
         labels: Object.fromEntries(Object.entries(frame.presentation.labels).filter(([id]) => ids.has(id))),
         collapsed: frame.presentation.collapsed.filter((id) => ids.has(id)),
       };
+    if (!inverse) this.#redo = [];
+    const stack = inverse ?? this.#undo;
+    stack.push({ target: this.#frame(), expected: presentation });
+    if (stack.length > 64) stack.shift();
     this.#set({
       model: frame.model,
       presentation,
@@ -204,28 +234,25 @@ export class WorkflowEditor {
       this.#set({ diagnostics: result.diagnostics, error: 'authoring.invalid-edit' });
       return false;
     }
-    this.#undo.push(this.#frame());
-    if (this.#undo.length > 64) this.#undo.shift();
-    this.#redo = [];
     for (const id of [...result.introduced, ...result.retired]) this.#used.add(id);
     this.#changed({ ...this.#frame(), model: result.model });
     return true;
   }
-  #history(frame: Frame) {
-    if (!this.#snapshot.context || !this.#snapshot.model) return;
-    const model = { ...frame.model, baseRevision: this.#snapshot.context.serverRevision, revision: this.#snapshot.model.revision + 1 };
+  #history(stack: HistoryEntry<Frame>[], inverse: HistoryEntry<Frame>[]) {
+    if (!this.allowed('edit') || !this.#snapshot.context || !this.#snapshot.model) return;
+    const entry = stack.pop();
+    if (!entry) return;
+    const { target, expected } = entry;
+    const model = { ...target.model, baseRevision: this.#snapshot.context.serverRevision, revision: this.#snapshot.model.revision + 1 };
     delete model.semanticHash;
-    this.#changed({ ...frame, model });
+    const presentation = restoreLayout(model, this.#snapshot.presentation, expected, target.presentation);
+    this.#changed({ ...target, model, presentation }, inverse);
   }
   undo() {
-    if (!this.allowed('edit') || !this.#undo.length) return;
-    this.#redo.push(this.#frame());
-    this.#history(this.#undo.pop()!);
+    this.#history(this.#undo, this.#redo);
   }
   redo() {
-    if (!this.allowed('edit') || !this.#redo.length) return;
-    this.#undo.push(this.#frame());
-    this.#history(this.#redo.pop()!);
+    this.#history(this.#redo, this.#undo);
   }
   layout(presentation: Presentation) {
     if (!this.#snapshot.model || !this.allowed('edit')) return;
@@ -235,31 +262,28 @@ export class WorkflowEditor {
     }
     this.#generation++;
     this.#request?.abort();
-    this.#layoutUndo.push(this.#snapshot.presentation);
+    this.#layoutUndo.push({ target: this.#snapshot.presentation, expected: copy(presentation) });
     if (this.#layoutUndo.length > 64) this.#layoutUndo.shift();
     this.#layoutRedo = [];
     this.#set({ presentation, dirty: true, error: null });
     this.#queueDraft();
   }
-  undoLayout() {
-    if (!this.allowed('edit')) return;
+  #layoutHistory(stack: HistoryEntry<Presentation>[], inverse: HistoryEntry<Presentation>[]) {
+    if (!this.allowed('edit') || !this.#snapshot.model) return;
+    const entry = stack.pop();
+    if (!entry) return;
     this.#generation++;
     this.#request?.abort();
-    const previous = this.#layoutUndo.pop();
-    if (!previous) return;
-    this.#layoutRedo.push(this.#snapshot.presentation);
-    this.#set({ presentation: previous, dirty: true });
+    const presentation = restoreLayout(this.#snapshot.model, this.#snapshot.presentation, entry.expected, entry.target);
+    inverse.push({ target: this.#snapshot.presentation, expected: presentation });
+    this.#set({ presentation, dirty: true });
     this.#queueDraft();
   }
+  undoLayout() {
+    this.#layoutHistory(this.#layoutUndo, this.#layoutRedo);
+  }
   redoLayout() {
-    if (!this.allowed('edit')) return;
-    this.#generation++;
-    this.#request?.abort();
-    const next = this.#layoutRedo.pop();
-    if (!next) return;
-    this.#layoutUndo.push(this.#snapshot.presentation);
-    this.#set({ presentation: next, dirty: true });
-    this.#queueDraft();
+    this.#layoutHistory(this.#layoutRedo, this.#layoutUndo);
   }
   connect(from: string, to: string, route: string) {
     const model = this.#snapshot.model,
@@ -343,8 +367,6 @@ export class WorkflowEditor {
       this.#set({ error: 'authoring.invalid-source-mapping' });
       return false;
     }
-    this.#undo.push(this.#frame());
-    this.#redo = [];
     this.#changed({ ...this.#frame(), sources });
     return true;
   }
@@ -517,8 +539,6 @@ export class WorkflowEditor {
         this.#set({ error: 'authoring.reused-id' });
         return false;
       }
-    this.#undo.push(this.#frame());
-    this.#redo = [];
     for (const node of model.nodes) this.#used.add(node.id);
     for (const edge of model.edges) this.#used.add(edge.id);
     this.#changed({ model, presentation: decoded.presentation ?? this.#snapshot.presentation, sources: decoded.sources ?? this.#snapshot.sources });
@@ -609,10 +629,14 @@ export class WorkflowEditor {
   restoreRecovery() {
     const recovery = this.#snapshot.recovery;
     if (!recovery || this.#recoveryConflict() || !this.allowed('edit')) return false;
-    const restored = this.importModel(canonicalJson(recovery));
+    const frame = this.#recoveryFrame;
+    const restored = this.importModel(
+      canonicalJson(
+        frame ? { format: this.options.packageFormat ?? WORKFLOW_PACKAGE_FORMAT, model: recovery, presentation: frame.presentation, sources: frame.sources } : recovery,
+      ),
+    );
     if (restored) {
       for (const id of this.#recoveryLedger) this.#used.add(id);
-      if (this.#recoveryFrame) this.#set({ presentation: this.#recoveryFrame.presentation, sources: this.#recoveryFrame.sources });
       this.#set({ recovery: null, draftStatus: 'ready' });
       this.#queueDraft();
     }
@@ -912,8 +936,6 @@ export class WorkflowEditor {
           return false;
         }
       }
-    this.#undo.push(this.#frame());
-    this.#redo = [];
     for (const node of valid.model.nodes) this.#used.add(node.id);
     for (const edge of valid.model.edges) this.#used.add(edge.id);
     this.#saveTarget = null;

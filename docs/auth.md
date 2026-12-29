@@ -8,6 +8,14 @@ presentational components.
 - **B. In-app screens** (web, Tauri, Expo): read the realm settings at runtime and show or hide the same parts, then run the
   authorization code flow with PKCE. Every step that takes a credential redirects to the theme of A.
 
+## Shared session storage
+
+Before saving a refresh result, the session reads the store again. If the original credential was cleared or
+replaced, the window drops the result and disconnects from that sign-in. The check and write are separate.
+Another process can still change the store between them. The adapter cannot detect a change back to the same
+value or notify other windows of sign-out. Two windows of one person that refresh at the same moment look like a
+replacement too: the slower one disconnects and has to sign in or load the page again. Coordinate access across processes when those guarantees are needed.
+
 ## Adopted libraries
 
 | Library | Version | License | Use |
@@ -61,6 +69,9 @@ detection and required actions) and no posting to Keycloak's `login-actions` fro
 | Profile | embedded | Account REST GET and POST with the token | Authenticated, validated by the same user profile |
 | Linked accounts | embedded (list) | Account REST `linked-accounts`; linking redirects with `kc_action=idp_link:<alias>` | Listing needs only the token |
 | Sign out | embedded | Clear the local session; end the Keycloak session at `end_session_endpoint` | No credential |
+
+In both app templates, sign-out cancels pending account actions locally. A replacement session loads its own profile.
+A save from an earlier session cannot change the current message or field errors.
 
 ## Pieces
 
