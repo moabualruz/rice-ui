@@ -8,6 +8,9 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 - core: `subscribe` loses no event when `onEvent` fails: the ones that arrived together with it come again. Before, the whole
   packet counted as seen. A 401 on the stream first renews the credential once, as the product client does, when the session
   can; before, it signed the person out.
+- editors: a request the person stops says "cancelled" in both authoring editors, and a stopped refresh no longer locks the
+  document. Before, it said that validation, simulation or authority was unavailable. In the workflow editor a simulation or
+  an inspection that works clears the error of the one before.
 - web: `RecoveryCodes` shows its numbers inside the box, also right to left, where they were cut and the page scrolled
   sideways. `StatusLine` folds a long readout instead of cutting the key hints; it can now be higher than one line.
 

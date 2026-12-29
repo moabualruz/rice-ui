@@ -539,3 +539,34 @@ test('current authority refresh, resolution and revocation', async () => {
   assert.equal(e.snapshot().error, 'decision.authority-unavailable');
   assert.equal(e.snapshot().model, null);
 });
+
+test('a stopped request says so, takes no authority away, and only a deadline counts as unavailable', async () => {
+  const never = () => new Promise(() => {});
+  const runs = {
+    validate: [(e) => e.validate(), 'decision.validation-unavailable'],
+    simulate: [(e) => e.simulate({}, { id: 's', version: '1', sha256: 'a'.repeat(64) }), 'decision.simulation-unavailable'],
+    inspect: [(e) => e.inspect('run-1'), 'decision.inspection-unavailable'],
+    current: [(e) => e.refreshCurrent(), 'decision.current-unavailable'],
+  };
+  for (const [port, [run, unavailable]] of Object.entries(runs)) {
+    const stopped = editor({ [port]: never });
+    const first = run(stopped);
+    stopped.cancel();
+    await first;
+    assert.equal(stopped.snapshot().error, 'decision.cancelled', port);
+    assert.equal(stopped.snapshot().context.capability.status, 'current', port);
+
+    const late = editor({ [port]: never, requestTimeoutMs: 10 });
+    await run(late);
+    assert.equal(late.snapshot().error, unavailable, port);
+  }
+  // A second request replaces the first; the first one's end is no news.
+  const busy = editor({ current: never });
+  const first = busy.refreshCurrent();
+  const second = busy.refreshCurrent();
+  await first;
+  assert.equal(busy.snapshot().error, null);
+  assert.equal(busy.snapshot().context.capability.status, 'current');
+  busy.cancel();
+  await second;
+});

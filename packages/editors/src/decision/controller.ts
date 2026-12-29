@@ -1,4 +1,5 @@
 import { canonicalJson, isActivatableEvaluator, MODEL_BOUNDS, validateAuthoringArtifact } from '@moabualruz/rice-flow-model';
+import { Interrupted } from '../interrupted.js';
 import { applyDecisionIntents, semanticIds } from './commands.js';
 import type {
   DecisionAction,
@@ -498,17 +499,22 @@ export class DecisionEditor {
     this.#request = controller;
     this.#set({ busy });
     let aborted = () => {},
+      late = false,
       settled = false;
     const milliseconds = Math.min(120000, Math.max(10, this.ports.requestTimeoutMs ?? 30000)),
       cancelled = new Promise<never>((_resolve, reject) => {
-        aborted = () => reject(new Error('decision.cancelled'));
+        aborted = () => reject(late ? new Error('decision.cancelled') : new Interrupted('decision.cancelled'));
         controller.signal.addEventListener('abort', aborted, { once: true });
       });
-    let timer = setTimeout(() => controller.abort(), milliseconds);
+    const expire = () => {
+      late = true;
+      controller.abort();
+    };
+    let timer = setTimeout(expire, milliseconds);
     const dispatched = () => {
       if (settled || controller.signal.aborted) return;
       clearTimeout(timer);
-      timer = setTimeout(() => controller.abort(), milliseconds);
+      timer = setTimeout(expire, milliseconds);
     };
     try {
       return await Promise.race([
@@ -669,7 +675,8 @@ export class DecisionEditor {
         return this.ports.lookup!(c.scopeKey, target.operationId, signal);
       });
       if (this.#state.context?.scopeKey === c.scopeKey) await this.#acceptOperation(result, target);
-    } catch {
+    } catch (error) {
+      if (error instanceof Interrupted) return;
       this.#set({ error: 'decision.lookup-unavailable' });
     }
   }
@@ -687,7 +694,8 @@ export class DecisionEditor {
       if (!sameBinding(result.binding, binding) || !result.reference || result.diagnostics.length > MODEL_BOUNDS['validation.report.maxDiagnostics'])
         throw new Error('decision.validation-binding');
       this.#set({ validation: result, diagnostics: result.diagnostics, error: null });
-    } catch {
+    } catch (error) {
+      if (error instanceof Interrupted) return;
       if (generation === this.#generation) this.#set({ error: 'decision.validation-unavailable' });
     }
   }
@@ -719,7 +727,8 @@ export class DecisionEditor {
       )
         throw new Error('decision.simulation-binding');
       this.#set({ simulation: result, error: null });
-    } catch {
+    } catch (error) {
+      if (error instanceof Interrupted) return;
       if (generation === this.#generation) this.#set({ error: 'decision.simulation-unavailable' });
     }
   }
@@ -848,6 +857,7 @@ export class DecisionEditor {
         }
       }
     } catch (error) {
+      if (error instanceof Interrupted) return;
       if (generation === this.#generation)
         this.#set({ error: error instanceof Error && error.message.startsWith('decision.') ? error.message : 'decision.governance-unavailable' });
     }
@@ -876,7 +886,8 @@ export class DecisionEditor {
       )
         throw new Error('decision.inspection-binding');
       this.#set({ inspection: result, error: null });
-    } catch {
+    } catch (error) {
+      if (error instanceof Interrupted) return;
       if (generation === this.#generation) this.#set({ error: 'decision.inspection-unavailable' });
     }
   }
@@ -910,7 +921,8 @@ export class DecisionEditor {
         preparation: null,
         preparedRequest: null,
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof Interrupted) return;
       if (generation === this.#generation) this.#set({ error: 'decision.current-unavailable', context: { ...c, capability: { ...c.capability, status: 'unavailable' } } });
     }
   }
