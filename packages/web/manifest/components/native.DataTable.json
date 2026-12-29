@@ -39,7 +39,7 @@
     },
     {
       "name": "@tanstack/react-table",
-      "version": "9.2.8",
+      "version": "9.3.7",
       "license": "MIT",
       "scope": "runtime"
     }

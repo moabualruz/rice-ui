@@ -1,4 +1,4 @@
-// axe-webview2-cdp.mjs: run axe-core 4.14.0 inside the real Tauri/WebView2 window on Windows over every catalog
+// axe-webview2-cdp.mjs: run axe-core inside the real Tauri/WebView2 window on Windows over every catalog
 // story, in 3 themes x 2 modes. The caller starts the shell with
 // --remote-debugging-port=<port> among its WebView2 browser arguments (windows-eval.yml sets them); this script attaches Playwright with
 // chromium.connectOverCDP and navigates the shell's own window. Nothing is installed (playwright-core and axe-core
@@ -31,7 +31,6 @@ const MODES = ['dark', 'light'];
 const DISABLED = ['landmark-one-main', 'page-has-heading-one', 'region'];
 
 console.log(`axe-core ${axeVersion}; playwright-core ${playwrightVersion}; CDP ${cdp}; ${stories.length} stories x ${THEMES.length} themes x ${MODES.length} modes`);
-if (axeVersion !== '4.14.0') throw new Error(`expected axe-core 4.14.0, found ${axeVersion}`);
 if (stories.length < 12) throw new Error(`expected at least 12 stories, found ${stories.length}`);
 
 const summary = { route: 'playwright connectOverCDP', axeVersion, playwrightVersion, stories: stories.length, checked: 0, violations: [], nonBlocking: [] };
@@ -100,6 +99,7 @@ try {
           }
         }, DISABLED);
         summary.checked++;
+        if (result.version !== axeVersion) throw new Error(`axe-core ${result.version} ran, ${axeVersion} is installed`);
         axeVersions.add(result.version);
         for (const v of result.violations) {
           const line = `${s.id} ${theme} ${mode}: ${v.id} [${v.impact}] ${v.help} (${v.nodes})`;

@@ -73,19 +73,19 @@
       "base": [
         {
           "name": "react-aria-components",
-          "version": "1.22.1",
+          "version": "1.23.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
         {
           "name": "react-aria",
-          "version": "3.53.1",
+          "version": "3.54.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
         {
           "name": "@stylexjs/stylex",
-          "version": "0.19.1",
+          "version": "0.19.2",
           "license": "MIT",
           "scope": "runtime"
         }

@@ -48,7 +48,7 @@
         },
         {
           "name": "anser",
-          "version": "2.3.5",
+          "version": "2.4.0",
           "license": "MIT",
           "scope": "runtime"
         }
@@ -81,7 +81,7 @@
       "base": [
         {
           "name": "@stylexjs/stylex",
-          "version": "0.19.1",
+          "version": "0.19.2",
           "license": "MIT",
           "scope": "runtime"
         },
@@ -93,19 +93,19 @@
         },
         {
           "name": "react-aria-components",
-          "version": "1.22.1",
+          "version": "1.23.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
         {
           "name": "anser",
-          "version": "2.3.5",
+          "version": "2.4.0",
           "license": "MIT",
           "scope": "runtime"
         },
         {
           "name": "axe-core",
-          "version": "4.14.0",
+          "version": "4.14.1",
           "license": "MPL-2.0",
           "scope": "dev"
         }

@@ -3,10 +3,10 @@ import { expect, test } from 'vitest';
 import racPkg from '../../../../node_modules/react-aria-components/package.json' with { type: 'json' };
 import pkg from '../../package.json' with { type: 'json' };
 
-// The contract of ./toast.tsx with React Aria Components. The toast exports are UNSTABLE_ in 1.22.1; this test fails
+// The contract of ./toast.tsx with React Aria Components. The toast exports are UNSTABLE_ in 1.23.0; this test fails
 // when the package version moves off the pin or an export the module needs disappears or changes shape, so the
 // break shows up here, in one place, before any product sees it.
-const PINNED = '1.22.1';
+const PINNED = '1.23.0';
 
 test('react-aria-components is pinned exactly and the installed copy is the pinned version', () => {
   expect(pkg.dependencies['react-aria-components']).toBe(PINNED);

@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 
+import pkg from '../../package.json' with { type: 'json' };
 import manifest from '../manifest/components.json';
 import { PlatformAvailability } from './PlatformAvailability';
 
@@ -11,7 +12,7 @@ test('the table has a row per manifest entry with the availability of every plat
   const row = screen.getByRole('rowheader', { name: /^Dialog web/ }).closest('tr') as HTMLElement;
   expect(within(row).getAllByText(/available|fallback|unavailable/).length).toBeGreaterThanOrEqual(3);
   expect(within(row).getByText('use Dialog')).toBeInTheDocument();
-  expect(within(row).getByText(/react-aria-components 1\.22\.1 \(Apache-2\.0\)/)).toBeInTheDocument();
+  expect(within(row).getByText(`react-aria-components ${pkg.dependencies['react-aria-components']} (Apache-2.0)`, { exact: false })).toBeInTheDocument();
 });
 
 test('a status is a word and a glyph, never color alone; the glyph is hidden from assistive tech', () => {

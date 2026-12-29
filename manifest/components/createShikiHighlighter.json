@@ -24,7 +24,7 @@
       "base": [
         {
           "name": "shiki",
-          "version": "4.5.0",
+          "version": "4.8.2",
           "license": "MIT",
           "scope": "runtime"
         }
