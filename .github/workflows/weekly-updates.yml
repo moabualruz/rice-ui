@@ -2,9 +2,9 @@
 #
 # resolve runs programs from outside (Renovate, npm) and may only read. push runs nothing from outside: it takes the
 # difference as data, lets scripts/dep-updates.mjs judge it and pushes the branch deps/weekly. That push starts no workflow.
-# A session runs "npm run gen:manifest-versions", commits it on top and opens the pull request, which starts the normal gate. The message of the commit goes into its text: it lists what
-# nobody can judge from the difference, install scripts first, and whoever reviews has to read that list. After the merge the
-# branch is deleted.
+# A session runs "npm run gen:manifest-versions", commits it on top and opens the pull request, which starts the normal gate.
+# The message of the first commit goes into its text: it lists what nobody can judge from the difference, install scripts
+# first, and whoever reviews has to read that list. After the merge the branch is deleted.
 name: Weekly updates
 
 on:
