@@ -80,6 +80,8 @@ export function isRetryableLoadError(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   if ('retryable' in error && typeof error.retryable === 'boolean') return error.retryable;
   if (error.name === 'TimeoutError') return true;
+  // expo/fetch reports a lost network as a plain Error, not as a TypeError.
+  if (!('status' in error) && /^fetch failed: (?!.*(abort|cancel))/i.test(error.message)) return true;
   const status = 'status' in error && typeof error.status === 'number' ? error.status : 0;
   return status === 408 || status === 429 || status >= 500;
 }

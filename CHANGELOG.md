@@ -8,6 +8,8 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 - core: `subscribe` loses no event when `onEvent` fails: the ones that arrived together with it come again. Before, the whole
   packet counted as seen. A 401 on the stream first renews the credential once, as the product client does, when the session
   can; before, it signed the person out.
+- core: a lost network is retried on a phone too. `expo/fetch` reports it as a plain `Error`, and the default retry rule only
+  knew the `TypeError` of a browser.
 - editors: a request the person stops says "cancelled" in both authoring editors, and a stopped refresh no longer locks the
   document. Before, it said that validation, simulation or authority was unavailable. In the workflow editor a simulation or
   an inspection that works clears the error of the one before.

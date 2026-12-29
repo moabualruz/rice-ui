@@ -187,6 +187,11 @@ test('the default rule retries network failures and 408, 429 and 5xx, never othe
   for (const status of [408, 429, 500, 503]) expect(isRetryableLoadError(new ApiError(status)), String(status)).toBe(true);
   for (const status of [400, 401, 403, 404]) expect(isRetryableLoadError(new ApiError(status)), String(status)).toBe(false);
   expect(isRetryableLoadError(new Error('plain'))).toBe(false);
+  // expo/fetch: a lost network is a plain Error with this prefix, and so is a request that was stopped.
+  expect(isRetryableLoadError(new Error('fetch failed: The Internet connection appears to be offline.'))).toBe(true);
+  expect(isRetryableLoadError(new Error('fetch failed: The operation was aborted.'))).toBe(false);
+  expect(isRetryableLoadError(new Error('fetch failed: Canceled'))).toBe(false);
+  expect(isRetryableLoadError(new ApiError(400, undefined, 'fetch failed: upstream'))).toBe(false);
   expect(isRetryableLoadError('503')).toBe(false);
   expect(isRetryableLoadError(Object.assign(new ApiError(503), { retryable: false }))).toBe(false);
   expect(isRetryableLoadError(new DOMException('The operation was aborted', 'AbortError'))).toBe(false);
