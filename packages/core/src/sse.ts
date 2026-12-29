@@ -99,6 +99,8 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
   let lastEventId = options.lastEventId;
   let serverRetryMs: number | undefined;
   let attempt = 0;
+  // One renewal per refusal: a server that refuses the new credential too has the last word.
+  let renewed = false;
   let attemptController: AbortController | undefined;
   let wake: (() => void) | undefined;
   let closed = false;
@@ -179,6 +181,11 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
         credentials: options.session?.credentials ?? options.credentials,
       });
       if (closed) return 'ended';
+      if (response.status === 401 && options.session && !renewed && revision === options.session.getSnapshot().revision && (await options.session.refresh())) {
+        renewed = true;
+        throw new Error('the credential was renewed');
+      }
+      if (closed) return 'ended';
       if (response.status === 401 || response.status === 403) {
         if (options.session && revision === options.session.getSnapshot().revision) {
           // This is an HTTP error body, not an event stream. Close subscriptions now, but keep this
@@ -214,14 +221,16 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
       const reader = response.body?.getReader?.();
       if (!reader) throw new TerminalError({ reason: 'unsupported', message: 'this fetch cannot stream a response body' });
 
+      renewed = false;
       setState('open');
       const decoder = new TextDecoder('utf-8');
       let pending: SseEvent[] = [];
+      let parsedId = lastEventId;
       let bytes = false;
       const parser = createParser({
         onEvent: (event) => {
-          if (event.id !== undefined) lastEventId = event.id;
-          pending.push({ id: lastEventId, event: event.event ?? 'message', data: event.data });
+          if (event.id !== undefined) parsedId = event.id;
+          pending.push({ id: parsedId, event: event.event ?? 'message', data: event.data });
         },
         onRetry: (ms) => {
           serverRetryMs = ms;
@@ -240,6 +249,8 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
         pending = [];
         for (const event of batch) {
           if (closed) return 'ended';
+          // Counted when it is handed over, not when it is read: the ones behind it must come again after a failure.
+          lastEventId = event.id;
           await options.onEvent(event);
         }
       }

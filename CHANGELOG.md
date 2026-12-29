@@ -5,6 +5,9 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+- core: `subscribe` loses no event when `onEvent` fails: the ones that arrived together with it come again. Before, the whole
+  packet counted as seen. A 401 on the stream first renews the credential once, as the product client does, when the session
+  can; before, it signed the person out.
 - web: `RecoveryCodes` shows its numbers inside the box, also right to left, where they were cut and the page scrolled
   sideways. `StatusLine` folds a long readout instead of cutting the key hints; it can now be higher than one line.
 

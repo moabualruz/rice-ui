@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-
+import { createMemoryTokenStore, createSession } from '../src/session';
 import { backoffDelay, type SseEvent, type SseState, subscribe } from '../src/sse';
 import { type StubServer, startStub, VALID_TOKEN } from './stub-server';
 
@@ -216,6 +216,61 @@ test('a network failure retries until the server is back', async () => {
   await stub.start(port);
   await until(() => handle.state === 'open', 5000);
   handle.close();
+});
+
+const streamOf = (text: string) => new Response(text, { headers: { 'content-type': 'text/event-stream' } });
+const quick = { initialMs: 1, maxMs: 2, jitter: 0 };
+
+test('a consumer that fails on one event still gets the ones that came with it', async () => {
+  const log = [1, 2, 3, 4];
+  const asked: Array<string | null> = [];
+  const seen: string[] = [];
+  const errors: unknown[] = [];
+  const handle = subscribe('http://x.test/watch', {
+    backoff: quick,
+    fetch: async (_, init) => {
+      const last = new Headers(init?.headers).get('last-event-id');
+      asked.push(last);
+      return streamOf(
+        log
+          .filter((id) => id > Number(last))
+          .map((id) => `id: ${id}\ndata: ${id}\n\n`)
+          .join(''),
+      );
+    },
+    onEvent: (event) => {
+      seen.push(event.data);
+      if (event.data === '2') throw new Error('the consumer failed');
+    },
+    onError: (error) => errors.push(error),
+  });
+  await until(() => asked.length >= 3);
+  handle.close();
+  expect(seen).toEqual(['1', '2', '3', '4']);
+  expect(asked.slice(0, 3)).toEqual([null, '2', '4']);
+  expect(errors).toHaveLength(1);
+});
+
+test('a 401 renews the credential once before it ends the session, as a request does', async () => {
+  for (const renewed of ['good', 'still-refused']) {
+    const refresh = vi.fn(() => renewed);
+    const session = createSession({ store: createMemoryTokenStore(), refresh });
+    await session.authenticate('old');
+    const used: Array<string | null> = [];
+    const handle = subscribe('http://x.test/watch', {
+      session,
+      backoff: quick,
+      fetch: async (_, init) => {
+        used.push(new Headers(init?.headers).get('authorization'));
+        return used.at(-1) === 'Bearer good' ? streamOf('id: 1\ndata: hello\n\n') : new Response('{}', { status: 401 });
+      },
+      onEvent: () => handle.close(),
+    });
+    await until(() => handle.state === 'closed' || handle.state === 'failed');
+    expect(used).toEqual(['Bearer old', `Bearer ${renewed}`]);
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(session.getSnapshot().state).toBe(renewed === 'good' ? 'authenticated' : 'expired');
+  }
 });
 
 test('a response that is not an event stream, and a 204, end the subscription instead of looping', async () => {
