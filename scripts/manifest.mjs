@@ -397,7 +397,7 @@ export function checkManifest(root, { exports = {}, committed, entries: given, l
         continue;
       }
       if (installed.version !== lib.version) fail(file, `base library ${lib.name} is ${installed.version} when installed, the manifest says ${lib.version}`);
-      const license = typeof installed.license === 'string' ? installed.license : (installed.license?.type ?? 'UNKNOWN');
+      const license = licenseOf(installed);
       if (license !== lib.license) fail(file, `base library ${lib.name} declares license ${license}, the manifest says ${lib.license}`);
       const allowed = ALLOWED_LICENSES.includes(license) || (lib.scope === 'dev' && DEV_ONLY_LICENSES.includes(license));
       if (!allowed)
@@ -414,10 +414,30 @@ export function checkManifest(root, { exports = {}, committed, entries: given, l
   return problems;
 }
 
+const licenseOf = (installed) => (typeof installed.license === 'string' ? installed.license : (installed.license?.type ?? 'UNKNOWN'));
+
+// installedVersions writes the installed version of every base library into the text of one component file. A library
+// that is missing or whose license changed keeps its old line, so the check still asks a person.
+export function installedVersions(text, lookup) {
+  return text.replace(/("name": ("[^"]+"),\s*"version": )"[^"]+"(,\s*"license": ("[^"]+"))/g, (whole, start, name, end, license) => {
+    const installed = lookup(JSON.parse(name));
+    return installed && licenseOf(installed) === JSON.parse(license) ? `${start}"${installed.version}"${end}` : whole;
+  });
+}
+
 function main(argv) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const command = argv[0];
-  if (command === 'gen') {
+  if (command === 'versions') {
+    for (const dir of [COMPONENTS_DIR, LEGACY_DIR])
+      for (const name of jsonFiles(join(root, dir))) {
+        const file = join(root, dir, name);
+        const text = readFileSync(file, 'utf8');
+        const next = installedVersions(text, (lib) => installedPackage(root, lib));
+        if (next !== text) writeFileSync(file, next);
+      }
+  }
+  if (command === 'gen' || command === 'versions') {
     const manifest = buildManifest(loadEntries(root));
     const problems = checkManifest(root, { committed: render(manifest) }).filter((p) => !p.startsWith(`${OUTPUT_PATH}:`));
     if (problems.length > 0) {
@@ -435,7 +455,7 @@ function main(argv) {
     console.log(problems.length === 0 ? `manifest: ok (${entries.length} entries)` : `manifest: ${problems.length} problem(s)`);
     return problems.length === 0 ? 0 : 1;
   }
-  console.error('usage: node scripts/manifest.mjs gen|check');
+  console.error('usage: node scripts/manifest.mjs gen|versions|check');
   return 2;
 }
 

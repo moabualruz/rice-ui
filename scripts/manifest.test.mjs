@@ -15,6 +15,7 @@ import {
   expandComponent,
   exportedNames,
   exportedValues,
+  installedVersions,
   LEGACY_DIR,
   layoutProblems,
   loadEntries,
@@ -102,7 +103,7 @@ test('a declared version or license that differs from the installed package fail
   const entries = (e) => named(e, 'Dialog').base;
   const wrongVersion = check((e) => (entries(e)[0].version = '9.9.9'));
   assert.ok(
-    wrongVersion.some((p) => p.includes('is 1.22.1 when installed, the manifest says 9.9.9')),
+    wrongVersion.some((p) => p.includes(`is ${named(real, 'Dialog').base[0].version} when installed, the manifest says 9.9.9`)),
     wrongVersion.join('\n'),
   );
   const wrongLicense = check((e) => (entries(e)[0].license = 'MIT'));
@@ -280,6 +281,35 @@ test('the CLI: check passes on this checkout, an unknown command exits 2', () =>
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /manifest: ok \(\d+ entries\)/);
   assert.equal(spawnSync(process.execPath, [script, 'nonsense'], { encoding: 'utf8' }).status, 2);
+});
+
+test('installed versions go into a component file, a changed license or a missing package does not', () => {
+  const text = (a, b, c) =>
+    JSON.stringify(
+      {
+        name: 'X',
+        base: [
+          ['a', a, 'MIT'],
+          ['b', b, 'MIT'],
+          ['c', c, 'MIT'],
+        ].map(([name, version, license]) => ({ name, version, license, scope: 'runtime' })),
+      },
+      null,
+      2,
+    );
+  const installed = { a: { version: '1.1.0', license: 'MIT' }, b: { version: '1.1.0', license: 'BUSL-1.1' } };
+  assert.equal(
+    installedVersions(text('1.0.0', '1.0.0', '1.0.0'), (name) => installed[name]),
+    text('1.1.0', '1.0.0', '1.0.0'),
+  );
+  // Every base library in the repository is written in the form that this finds.
+  const libraries = real.flatMap((e) => e.entry.base.map((lib) => lib.name));
+  const found = new Set();
+  for (const { file } of real) installedVersions(readFileSync(join(root, file), 'utf8'), (name) => void found.add(name));
+  assert.deepEqual(
+    [...new Set(libraries)].filter((name) => !found.has(name)),
+    [],
+  );
 });
 
 test('story conventions: every web component names its seven cases, and a missing or unexported story fails', () => {

@@ -32,6 +32,7 @@
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "probe:uiscene": "bash scripts/probe-uiscene.sh",
     "gen:manifest": "node scripts/manifest.mjs gen",
+    "gen:manifest-versions": "node scripts/manifest.mjs versions",
     "check:manifest": "node scripts/manifest.mjs check",
     "check:competitive": "node scripts/competitive.mjs check",
     "gen:a11y-matrix": "node scripts/accessibility-matrix.mjs gen",
@@ -63,5 +64,19 @@
     "minimatch@^10.0.0": "11.0.22",
     "glob@^10.0.0": "14.0.9",
     "minimatch@^9.0.0": "11.0.22"
+  },
+  "depUpdates": {
+    "alone": {
+      "@playwright/test": "the same version as the browser image in .github/workflows/ci.yml",
+      "@shopify/react-native-skia": "moves with Expo, node_modules/expo/bundledNativeModules.json",
+      "@storybook/*": "one toolchain with the products, scripts/check-toolchain.mjs",
+      "@tauri-apps/*": "the same minor version as the tauri crate in Cargo.toml",
+      "@testing-library/react": "one toolchain with the products, scripts/check-toolchain.mjs",
+      "@vitest/*": "one toolchain with the products, scripts/check-toolchain.mjs",
+      "playwright": "the same version as the browser image in .github/workflows/ci.yml",
+      "playwright-core": "the same version as the browser image in .github/workflows/ci.yml",
+      "storybook": "one toolchain with the products, scripts/check-toolchain.mjs",
+      "vitest": "one toolchain with the products, scripts/check-toolchain.mjs"
+    }
   }
 }
