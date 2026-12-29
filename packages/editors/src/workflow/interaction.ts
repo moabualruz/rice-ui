@@ -1,4 +1,5 @@
 import { canonicalJson } from '@moabualruz/rice-flow-model';
+import { viewListeners } from '../shared/view-listeners.js';
 import type { WorkflowEditor } from './controller.js';
 import { constructForm } from './forms.js';
 import type { Presentation, SourceMapping, WorkflowNode } from './types.js';
@@ -63,8 +64,12 @@ const proposalValid = (value: unknown) =>
 /** A native interaction adapter only. Semantic editing, rights, revision and history remain owned by WorkflowEditor. */
 export class NativeWorkflowInteraction {
   #state: NativeInteractionSnapshot;
-  readonly #listeners = new Set<() => void>();
-  readonly #unsubscribe: () => void;
+  readonly #listeners = viewListeners(
+    (follow) => this.editor.subscribe(follow),
+    () => this.#follow(),
+  );
+  #presentation: Presentation;
+  #hasCurrent: boolean;
   #persist = Promise.resolve();
   #pendingWrite: { key: string; value: string; epoch: number } | null = null;
   #writing = false;
@@ -81,6 +86,8 @@ export class NativeWorkflowInteraction {
   } | null = null;
   constructor(readonly editor: WorkflowEditor) {
     const snapshot = editor.snapshot();
+    this.#presentation = snapshot.presentation;
+    this.#hasCurrent = !!snapshot.current;
     this.#state = {
       pane: 'outline',
       mode: 'select',
@@ -94,29 +101,41 @@ export class NativeWorkflowInteraction {
       inputs: {},
       inputRevisions: {},
     };
-    this.#unsubscribe = editor.subscribe(() => {
-      const current = editor.snapshot();
-      if (!current.model) {
-        this.#epoch++;
-        this.#pendingWrite = null;
-        this.#gesture = null;
-        this.#set({ proposal: null, recoverable: null, inputs: {}, inputRevisions: {}, gesture: false, error: 'native.authority-unavailable' });
-        return;
-      }
-      if (this.#gesture && this.#gesture.hash !== current.semanticHash) this.cancelGesture();
-      if (!this.#gesture) this.#set({ viewport: copy(current.presentation.viewport), positions: copy(current.presentation.positions) });
-    });
   }
-  snapshot = () => this.#state;
-  subscribe = (listener: () => void) => {
-    this.#listeners.add(listener);
-    return () => {
-      this.#listeners.delete(listener);
-    };
+  #follow() {
+    const current = this.editor.snapshot();
+    const resolved = this.#hasCurrent && !current.current;
+    this.#hasCurrent = !!current.current;
+    if (!current.model) {
+      this.#epoch++;
+      this.#pendingWrite = null;
+      this.#gesture = null;
+      this.#set({ proposal: null, recoverable: null, inputs: {}, inputRevisions: {}, gesture: false, error: 'native.authority-unavailable' });
+      return;
+    }
+    if (resolved && this.#state.storage === 'conflict') {
+      this.#set({ storage: 'ready', recoverable: null, error: null });
+      // resolveCurrent publishes the resolved model immediately after clearing current.
+      const epoch = this.#epoch;
+      void Promise.resolve().then(() => {
+        if (epoch === this.#epoch) this.#saveInput();
+      });
+    }
+    if (this.#gesture && this.#gesture.hash !== current.semanticHash) this.cancelGesture();
+    if (!this.#gesture && this.#presentation !== current.presentation) {
+      this.#presentation = current.presentation;
+      this.#set({ viewport: copy(current.presentation.viewport), positions: copy(current.presentation.positions) });
+    }
+  }
+  snapshot = () => {
+    // Headless callers may read after revocation without ever subscribing.
+    if (!this.editor.snapshot().model && this.#state.error !== 'native.authority-unavailable') this.#follow();
+    return this.#state;
   };
+  subscribe = this.#listeners.subscribe;
   #set(patch: Partial<NativeInteractionSnapshot>) {
     this.#state = Object.freeze({ ...this.#state, ...patch });
-    for (const listener of this.#listeners) listener();
+    this.#listeners.notify();
   }
   input(key: string, value: string) {
     const revision = this.editor.snapshot().model?.revision;
@@ -334,6 +353,7 @@ export class NativeWorkflowInteraction {
     return false;
   }
   #saveInput() {
+    if (this.#state.storage === 'conflict') return;
     const snapshot = this.editor.snapshot(),
       context = snapshot.context;
     if (!context || !snapshot.model || !this.editor.ports.storage) return;
@@ -366,7 +386,7 @@ export class NativeWorkflowInteraction {
         while (this.#pendingWrite) {
           const next = this.#pendingWrite;
           this.#pendingWrite = null;
-          if (next.epoch !== this.#epoch) continue;
+          if (next.epoch !== this.#epoch || !this.editor.snapshot().model || this.#state.storage === 'conflict') continue;
           try {
             await this.editor.ports.storage!.setItem(next.key, next.value);
             if (next.epoch === this.#epoch) this.#set({ storage: 'ready' });
@@ -380,12 +400,16 @@ export class NativeWorkflowInteraction {
         if (this.#pendingWrite) this.#drainInput();
       });
   }
-  async recoverInput() {
+  recoverInput() {
+    const epoch = this.#epoch;
+    this.#persist = this.#persist.then(() => this.#readInput(epoch));
+    return this.#persist;
+  }
+  async #readInput(epoch: number) {
     const snapshot = this.editor.snapshot(),
       context = snapshot.context;
     if (!context || !snapshot.model || !this.editor.ports.storage) return;
-    const epoch = this.#epoch;
-    await this.#persist;
+    if (epoch !== this.#epoch) return;
     try {
       const text = await this.editor.ports.storage.getItem(context.namespace + '.native-input.v1');
       if (!text) return;
@@ -415,11 +439,13 @@ export class NativeWorkflowInteraction {
       const conflict = raw.revision !== current.model.revision;
       this.#set({
         recoverable: raw.proposal as NativeProposal | null,
-        inputs: raw.inputs as Record<string, string>,
-        inputRevisions: raw.inputRevisions as Record<string, number>,
+        inputs: { ...raw.inputs, ...this.#state.inputs } as Record<string, string>,
+        inputRevisions: { ...raw.inputRevisions, ...this.#state.inputRevisions } as Record<string, number>,
         storage: conflict ? 'conflict' : 'ready',
         error: conflict ? 'native.stale-proposal' : null,
       });
+      // A write queued during this read was serialized before the stored fields were merged.
+      if (!conflict && this.#pendingWrite) this.#saveInput();
     } catch {
       if (epoch === this.#epoch) this.#set({ error: 'native.storage-unavailable' });
     }
@@ -432,7 +458,6 @@ export class NativeWorkflowInteraction {
   dispose() {
     this.#epoch++;
     this.cancelGesture();
-    this.#unsubscribe();
-    this.#listeners.clear();
+    this.#listeners.disconnect();
   }
 }

@@ -293,3 +293,16 @@ describe('actions and forms', () => {
     expect(formatMessage(en.addEntry, { field: 'Rules' })).toBe('Add Rules');
   });
 });
+
+test('panes follow a form opened between cleanup and resubscription', () => {
+  const editor = decisionEditor();
+  const panes = new DecisionPanes(editor);
+  const stop = panes.subscribe(() => {});
+  stop();
+  panes.dispose();
+  editor.propose({ kind: 'inputs', value: editor.snapshot().model?.inputs });
+  expect(panes.snapshot().pane).toBe('order');
+  const reconnect = panes.subscribe(() => {});
+  expect(panes.snapshot().pane).toBe('inspector');
+  reconnect();
+});

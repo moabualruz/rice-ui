@@ -54,12 +54,14 @@ const s = stylex.create({
     backgroundColor: { default: t.surface, [bp.hover]: { default: t.surface, ':hover': t.surface } },
     boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.borderStrong}, inset 0 -2px 0 0 ${t.accent}`,
     color: t.fg,
+    textDecorationLine: { default: 'none', '@media (forced-colors: active)': 'underline' },
   },
 });
 
 export function PageNavigation({ label, value, views, onChange, focusOnMount = false }: PageNavigationProps) {
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const [tabStop, setTabStop] = useState(value);
+  const tab = views.some((view) => view.id === tabStop) ? tabStop : (views.find((view) => view.id === value)?.id ?? views[0]?.id);
   const initial = useRef(focusOnMount ? value : null);
   // Focus once on mount only, to the value it mounted with.
   useLayoutEffect(() => {
@@ -79,7 +81,7 @@ export function PageNavigation({ label, value, views, onChange, focusOnMount = f
             }}
             data-testid={view.testID}
             aria-pressed={value === view.id}
-            tabIndex={tabStop === view.id ? 0 : -1}
+            tabIndex={tab === view.id ? 0 : -1}
             onFocus={() => setTabStop(view.id)}
             onClick={() => onChange(view.id)}
             onKeyDown={(event) => {

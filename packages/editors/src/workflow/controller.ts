@@ -58,7 +58,7 @@ export class WorkflowEditor {
   #request: AbortController | null = null;
   #persist = Promise.resolve();
   #saveTarget: { scopeKey: string; hash: string; operationId: string; presentation: string; sources: string } | null = null;
-  #recoveryFrame: Frame | null = null;
+  #recoveryFrame: (Frame & { serverRevision: number }) | null = null;
   #recoveryLedger: readonly string[] = [];
   #saveDispatched = false;
   #saveStarted = false;
@@ -527,7 +527,11 @@ export class WorkflowEditor {
   diff(model: WorkflowModel) {
     return this.#snapshot.model ? workflowDiff(model, this.#snapshot.model) : null;
   }
+  #recoveryConflict() {
+    return !!this.#snapshot.recovery && this.#recoveryFrame?.serverRevision !== this.#snapshot.context?.serverRevision;
+  }
   #queueDraft(signal?: AbortSignal) {
+    if (this.#recoveryConflict()) return;
     const s = this.#snapshot;
     if (!s.context || !s.model || !this.ports.storage) {
       this.#set({ draftStatus: 'unavailable' });
@@ -546,18 +550,22 @@ export class WorkflowEditor {
       });
     this.#set({ draftStatus: 'saving' });
     this.#persist = this.#persist
-      .then(() => this.ports.storage!.setItem(namespace, value, signal))
-      .then(() => {
+      .then(async () => {
+        if (this.#snapshot.context?.namespace !== namespace || this.#recoveryConflict()) return;
+        await this.ports.storage!.setItem(namespace, value, signal);
         if (this.#snapshot.context?.namespace === namespace) this.#set({ draftStatus: 'ready' });
       })
       .catch(() => {
         if (this.#snapshot.context?.namespace === namespace) this.#set({ draftStatus: 'unavailable', ...(signal?.aborted ? {} : { error: 'authoring.storage-unavailable' }) });
       });
   }
-  async recover() {
+  recover() {
+    this.#persist = this.#persist.then(() => this.#readDraft());
+    return this.#persist;
+  }
+  async #readDraft() {
     const context = this.#snapshot.context;
     if (!context || !this.ports.storage) return;
-    await this.#persist;
     try {
       const text = await this.ports.storage.getItem(context.namespace);
       if (!text) return;
@@ -574,7 +582,7 @@ export class WorkflowEditor {
         !sourcesValid(raw.sources, model.model)
       )
         throw new Error('draft metadata');
-      this.#recoveryFrame = { model: model.model, presentation: raw.presentation, sources: raw.sources };
+      this.#recoveryFrame = { serverRevision: raw.serverRevision, model: model.model, presentation: raw.presentation, sources: raw.sources };
       this.#recoveryLedger = raw.usedIds;
       if (
         raw.saveTarget &&
@@ -600,7 +608,7 @@ export class WorkflowEditor {
   }
   restoreRecovery() {
     const recovery = this.#snapshot.recovery;
-    if (!recovery || this.#snapshot.draftStatus === 'conflict' || !this.allowed('edit')) return false;
+    if (!recovery || this.#recoveryConflict() || !this.allowed('edit')) return false;
     const restored = this.importModel(canonicalJson(recovery));
     if (restored) {
       for (const id of this.#recoveryLedger) this.#used.add(id);

@@ -184,3 +184,26 @@ test('the real adoption hook clears a stale request error after SSE recovery', a
     wire.finish();
   }
 });
+
+test.each(['41', ''])('a completed ID-only block "%s" changes replay after earlier events', async (id) => {
+  const wire = transport();
+  const seen: (string | undefined)[] = [];
+  const handle = subscribe('https://product.test/events', {
+    fetch: wire.fetch,
+    lastEventId: '40',
+    backoff: { initialMs: 0 },
+    onEvent() {
+      seen.push(handle.lastEventId);
+    },
+  });
+  try {
+    await vi.waitFor(() => expect(wire.connections).toHaveLength(1));
+    wire.push(0, `data: old\n\nid: ${id}\n\nid: incomplete\n`);
+    wire.connections[0].controller.close();
+    await vi.waitFor(() => expect(wire.connections).toHaveLength(2));
+    expect(seen).toEqual(['40']);
+    expect(wire.connections[1].headers.get('Last-Event-ID')).toBe(id || null);
+  } finally {
+    handle.close();
+  }
+});

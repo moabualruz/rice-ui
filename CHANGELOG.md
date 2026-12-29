@@ -3,6 +3,22 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## 3.4.1
+
+Take this version if people change the account in your product, or if your clients renew their sign-in. No peer version changes.
+
+- core: a session keeps its account. A late renewal of an earlier sign-in could store its token after the next person had signed in,
+  and a refused renewal could sign that person out. Both belong to their own sign-in now, also with a slow token store.
+- core: a stream that was refused while another request renewed the sign-in connects again. Before, live updates stopped for good.
+- core: `invalidatePagedQueries` during the first load reads once more after the change. Before, the old answer stayed. A list whose
+  server repeats a cursor ends with an error; its `hasNextPage` is false then.
+- core: `subscribe` takes an `id` without data, and an empty one resets it.
+- editors: typing does not replace a stored draft that is in conflict, and a draft of another revision cannot be restored. In Strict
+  Mode an opened rule comes into view on a phone.
+- web, native: `ConfirmDialog` asks again when it was closed from outside and opens for something else.
+- native: the return of the screen reader focus is dropped when the overlay opened again or is gone.
+- web: `PageNavigation` stays reachable with Tab when the focused view is removed, and forced colors underline the selected view.
+
 ## 3.4.0
 
 Products on 3.3.0: raise the exact peers together with this version, npm refuses the others: `@tanstack/react-query` 5.108.9,

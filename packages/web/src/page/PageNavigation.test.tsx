@@ -87,3 +87,18 @@ test('PageDiagnostics is a named section in the compact density with its label a
   expect(section).toHaveAttribute('data-density', 'compact');
   expect(section).toHaveTextContent('Fixture controls');
 });
+
+test('removing the tab stop falls back to the selected view, then the first remaining view', async () => {
+  const user = userEvent.setup();
+  const view = (items: typeof views) => <PageNavigation label="Run views" value="runs" views={items} onChange={() => {}} />;
+  const { rerender } = render(view(views));
+  await user.tab();
+  await user.keyboard('{ArrowRight}');
+  expect(screen.getByTestId('v-logs')).toHaveFocus();
+  await user.tab();
+  const stops = () => screen.getAllByRole('button').filter((button) => button.tabIndex === 0);
+  rerender(view(views.filter((v) => v.id !== 'logs').reverse()));
+  expect(stops()).toEqual([screen.getByTestId('v-runs')]);
+  rerender(view(views.slice(2)));
+  expect(stops()).toEqual([screen.getByTestId('v-alerts')]);
+});

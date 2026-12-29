@@ -1,7 +1,7 @@
 import type { DecisionAuthoringProps } from '@moabualruz/rice-ui-editors/contracts';
 import { I18nProvider } from '@moabualruz/rice-ui-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, StrictMode } from 'react';
 import { BackHandler, Keyboard, StyleSheet } from 'react-native';
 
 import { arabicDecisionMessages, decisionContext, decisionEditor, newIds } from '../../test/decisionFixture';
@@ -66,6 +66,32 @@ test('a tablet shows every section; rules, actions, undo and redo work', async (
   await press('Redo display change');
   await act(() => fireEvent.press(screen.getAllByRole('button', { name: 'Remove with dependency validation' })[2]));
   await press('Cancel observation');
+});
+
+test('a phone under Strict Mode opens the rule inspector and releases all editor listeners on unmount', async () => {
+  setWindow(dims);
+  const editor = decisionEditor();
+  const subscribe = editor.subscribe;
+  const active = new Set<() => void>();
+  jest.spyOn(editor, 'subscribe').mockImplementation((listener) => {
+    const stop = subscribe(listener);
+    active.add(listener);
+    return () => {
+      active.delete(listener);
+      stop();
+    };
+  });
+  const view = await render(
+    <StrictMode>
+      <DecisionAuthoring editor={editor} />
+    </StrictMode>,
+  );
+  await act(() => fireEvent.press(screen.getAllByRole('button', { name: 'Select rules' })[0]));
+  await press('Edit every rule field: r1');
+  expect(shownSection('inspector')).toBe('flex');
+  expect(active.size).toBe(2); // The renderer and its pane model.
+  await view.unmount();
+  expect(active.size).toBe(0);
 });
 
 test('a phone shows one section; forms move to the inspector, a reveal and Back return to the order section', async () => {

@@ -50,12 +50,29 @@ export function createMemoryTokenStore(): TokenStore {
   };
 }
 
+export function retryUnauthorized(session: Session, epoch: number | undefined, revision: number | undefined) {
+  const current = session.getSnapshot();
+  return current.epoch === epoch && current.state === 'authenticated' && (current.revision !== revision || session.refresh());
+}
+
+// Response failures belong to the request's revision. Explicit revocations still take effect immediately.
+const signingIn = new WeakMap<Session, Promise<unknown>>();
+export async function invalidateResponse(session: Session, revision: number, status: number) {
+  while (signingIn.has(session) && session.getSnapshot().revision === revision) await signingIn.get(session);
+  if (session.getSnapshot().revision !== revision) return undefined;
+  const clearing = session.invalidate(status === 403 ? 'denied' : 'expired', { status, body: undefined });
+  const failureRevision = session.getSnapshot().revision;
+  await clearing;
+  return failureRevision;
+}
+
 export function createSession(options: SessionOptions): Session {
   let snapshot: SessionSnapshot = { state: 'anonymous', revision: 0, epoch: 0 };
   let credentialEligible = true;
   const listeners = new Set<() => void>();
   let queue: Promise<unknown> = Promise.resolve();
-  let refreshing: Promise<boolean> | undefined;
+  let invalidations = 0;
+  let refreshing: { epoch: number; promise: Promise<boolean> } | undefined;
   const cookieOrigin = options.cookie ? new URL(options.cookie.origin).origin : undefined;
   const publish = (state: SessionState, failure?: SessionFailure, refreshed = false) => {
     snapshot = { state, revision: snapshot.revision + 1, epoch: snapshot.epoch + (refreshed ? 0 : 1), ...(failure ? { failure } : {}) };
@@ -85,16 +102,28 @@ export function createSession(options: SessionOptions): Session {
     },
     async authenticate(token) {
       if (!options.cookie && !token) throw new SessionError('session-inactive');
-      const revision = snapshot.revision;
-      if (token) await storage(() => options.store.set(token));
-      if (revision !== snapshot.revision) return;
-      credentialEligible = true;
-      publish('authenticated');
+      const generation = invalidations;
+      const login = storage(async () => {
+        if (generation !== invalidations) return;
+        if (token) await options.store.set(token);
+        if (generation !== invalidations) return;
+        credentialEligible = true;
+        publish('authenticated');
+      });
+      const pending = queue;
+      signingIn.set(session, pending);
+      try {
+        await login;
+      } finally {
+        if (signingIn.get(session) === pending) signingIn.delete(session);
+      }
     },
     async invalidate(state, failure) {
       credentialEligible = false;
+      invalidations++;
+      const clearing = storage(() => options.store.clear());
       publish(state, failure);
-      await storage(() => options.store.clear());
+      await clearing;
     },
     recordFailure(failure, revision, state) {
       if (snapshot.revision !== revision || !sessionBlocked(session)) return;
@@ -104,26 +133,31 @@ export function createSession(options: SessionOptions): Session {
     },
     refresh() {
       if (snapshot.state !== 'authenticated') return Promise.resolve(false);
-      if (refreshing) return refreshing;
+      const { revision, epoch } = snapshot;
+      if (refreshing?.epoch === epoch) return refreshing.promise;
       if (!options.refresh) return Promise.resolve(false);
-      const revision = snapshot.revision;
-      refreshing = (async () => {
+      const promise = (async () => {
         try {
           const token = await options.refresh?.();
           if (!token || revision !== snapshot.revision) return false;
-          await storage(() => options.store.set(token));
-          if (revision !== snapshot.revision) return false;
-          publish('authenticated', undefined, true);
-          return true;
+          return await storage(async () => {
+            if (revision !== snapshot.revision) return false;
+            await options.store.set(token);
+            if (revision !== snapshot.revision) return false;
+            publish('authenticated', undefined, true);
+            return true;
+          });
         } catch {
           return false;
         }
       })().finally(() => {
-        refreshing = undefined;
+        if (refreshing?.promise === promise) refreshing = undefined;
       });
-      return refreshing;
+      refreshing = { epoch, promise };
+      return promise;
     },
     async authorize(request) {
+      const epoch = snapshot.epoch;
       if (sessionBlocked(session)) throw new SessionError('session-inactive');
       request.headers.delete('Authorization');
       if (options.cookie) {
@@ -137,7 +171,7 @@ export function createSession(options: SessionOptions): Session {
         const token = await session.getToken();
         if (token) request.headers.set('Authorization', `Bearer ${token}`);
       }
-      if (sessionBlocked(session)) throw new SessionError('session-inactive');
+      if (epoch !== snapshot.epoch || sessionBlocked(session)) throw new SessionError('session-inactive');
     },
   };
   return session;

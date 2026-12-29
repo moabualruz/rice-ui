@@ -41,6 +41,10 @@ const frozen = <T>(value: T): T => {
 };
 type Frame = { model: DecisionModel; presentation: DecisionPresentation; sources: DecisionContext['sources'] };
 type OperationTarget = DecisionOperationTarget;
+function recoveryConflict({ recovery, context }: DecisionSnapshot) {
+  const draft = recovery as Pick<DecisionContext, 'serverRevision' | 'configurationRevision'> | null;
+  return !!draft && (draft.serverRevision !== context?.serverRevision || draft.configurationRevision !== context?.configurationRevision);
+}
 const initial: DecisionSnapshot = {
   context: null,
   current: null,
@@ -110,7 +114,9 @@ export class DecisionEditor {
     };
   };
   #set(patch: Partial<DecisionSnapshot>) {
-    this.#state = frozen({ ...this.#state, ...copy(patch) });
+    const next = { ...this.#state, ...copy(patch) };
+    if (recoveryConflict(next)) next.storage = 'conflict';
+    this.#state = frozen(next);
     for (const listener of this.#listeners) listener();
   }
   allowed(action: DecisionAction) {
@@ -394,6 +400,7 @@ export class DecisionEditor {
   }
   #queueDraft() {
     const s = this.#state;
+    if (recoveryConflict(s)) return;
     if (!s.context || !s.model || !this.ports.storage) {
       this.#set({ storage: 'unavailable' });
       return;
@@ -420,19 +427,24 @@ export class DecisionEditor {
     }
     this.#set({ storage: 'saving' });
     this.#persist = this.#persist
-      .then(() => this.ports.storage!.setItem(namespace, value))
-      .then(() => {
+      .then(async () => {
+        if (this.#state.context?.scopeKey !== scope || recoveryConflict(this.#state)) return;
+        await this.ports.storage!.setItem(namespace, value);
         if (this.#state.context?.scopeKey === scope) this.#set({ storage: 'ready' });
       })
       .catch(() => {
         if (this.#state.context?.scopeKey === scope) this.#set({ storage: 'unavailable', error: 'decision.storage-unavailable' });
       });
   }
-  async recover() {
+  recover() {
+    // Queue edits made while the protected read is pending behind its conflict check.
+    const generation = this.#generation;
+    this.#persist = this.#persist.then(() => this.#readDraft(generation));
+    return this.#persist;
+  }
+  async #readDraft(generation: number) {
     const c = this.#state.context;
     if (!c || !this.ports.storage) return;
-    const generation = this.#generation;
-    await this.#persist;
     try {
       const text = await this.ports.storage.getItem(c.namespace);
       if (!text) return;
@@ -455,7 +467,11 @@ export class DecisionEditor {
         Object.values(raw.raw).some((value) => typeof value !== 'string')
       )
         throw new Error('scope');
-      if (generation !== this.#generation || this.#state.context?.scopeKey !== c.scopeKey) return;
+      if (this.#state.context?.scopeKey !== c.scopeKey) return;
+      if (generation !== this.#generation) {
+        if (recoveryConflict({ ...this.#state, recovery: raw })) this.#set({ recovery: raw });
+        return;
+      }
       if (raw.pending) {
         if (
           raw.pending.binding?.scopeKey !== c.scopeKey ||
@@ -468,7 +484,7 @@ export class DecisionEditor {
         this.#restorePending = true;
         this.#set({ operation: { status: 'unknown', operationId: raw.pending.operationId, binding: raw.pending.binding } });
       }
-      this.#set({ recovery: raw, storage: raw.serverRevision === c.serverRevision && raw.configurationRevision === c.configurationRevision ? 'recoverable' : 'conflict' });
+      this.#set({ recovery: raw, storage: 'recoverable' });
     } catch {
       if (generation === this.#generation) this.#set({ storage: 'unavailable', error: 'decision.invalid-private-draft' });
     }
@@ -483,11 +499,11 @@ export class DecisionEditor {
         raw: Readonly<Record<string, string>>;
         usedIds: string[];
       } | null;
-    if (!raw || s.storage === 'conflict' || !this.allowed('edit')) return false;
+    if (!raw || recoveryConflict(s) || !this.allowed('edit')) return false;
     const restored = this.importModel(canonicalJson(raw.model));
     if (restored) {
       for (const id of raw.usedIds) this.#used.add(id);
-      this.#set({ presentation: raw.presentation, sources: raw.sources, proposal: raw.proposal, raw: raw.raw, recovery: null, storage: 'ready' });
+      this.#set({ presentation: raw.presentation, sources: raw.sources, proposal: raw.proposal, raw: { ...raw.raw, ...s.raw }, recovery: null, storage: 'ready' });
       this.#queueDraft();
     }
     return restored;
@@ -940,7 +956,7 @@ export class DecisionEditor {
     }
     this.#undo.push(this.#frame());
     this.#redo = [];
-    this.#set({ context: current, current: null });
+    this.#set({ context: current, current: null, recovery: null });
     this.#changed({
       model: checked.model,
       presentation: keepLocal ? s.presentation : (current.presentation ?? emptyDecisionPresentation),

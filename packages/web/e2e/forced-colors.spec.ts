@@ -39,6 +39,17 @@ test.describe('forced colors', () => {
     await page.emulateMedia({ forcedColors: 'active' });
   });
 
+  test('PageNavigation keeps selection visible when focus moves away', async ({ page }) => {
+    await open(page, 'page-pagenavigation--default');
+    const runs = page.getByRole('button', { name: 'Runs' });
+    const logs = page.getByRole('button', { name: 'Logs' });
+    await runs.press('ArrowRight');
+    await expect(logs).toBeFocused();
+    await expect(runs).toHaveAttribute('aria-pressed', 'true');
+    await expect(runs).toHaveCSS('text-decoration-line', 'underline');
+    await expect(logs).toHaveCSS('text-decoration-line', 'none');
+  });
+
   test('the emulation is on and the shipped CSS maps the focus tokens to system colors', async ({ page }) => {
     await open(page, 'aria-actionbutton--primary');
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);

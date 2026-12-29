@@ -29,6 +29,8 @@ export type PagedQueryOptions<T> = {
 
 const sessionIds = new WeakMap<Session, number>();
 const recoveredCursorErrors = new WeakSet<Error>();
+class CursorCycleError extends Error {}
+const cursorsByFetch = new WeakMap<AbortSignal, Set<string | undefined>>();
 let nextSessionId = 0;
 const sessionIdentity = (session?: Session) => {
   if (!session) return 0;
@@ -117,15 +119,27 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
   const query = useInfiniteQuery({
     queryKey,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam, signal }) => {
+    queryFn: async ({ pageParam, signal }) => {
       if (session && session.getSnapshot().state !== 'authenticated') throw new ApiError(401, undefined, 'Session is not authenticated.');
-      return fetchPage({
+      // A refetch rebuilds its own chain under one signal. Only an append extends the retained chain.
+      let cursors = cursorsByFetch.get(signal);
+      if (!cursors) {
+        const state = queryClient.getQueryState<PagedQueryData<T>>(queryKey);
+        const append = state?.fetchMeta?.fetchMore?.direction === 'forward';
+        if (append && state.error instanceof CursorCycleError) throw state.error;
+        cursors = new Set(append ? state.data?.pageParams : undefined);
+        cursorsByFetch.set(signal, cursors);
+      }
+      cursors.add(pageParam);
+      const page = await fetchPage({
         page_size: pageSize,
         ...(pageParam ? { page_token: pageParam } : {}),
         ...(options.filter ? { filter: options.filter } : {}),
         ...(options.orderBy ? { order_by: options.orderBy } : {}),
         signal,
       });
+      if (page.next_page_token && cursors.has(page.next_page_token)) throw new CursorCycleError('Repeated pagination cursor.');
+      return page;
     },
     getNextPageParam: (page) => page.next_page_token || undefined,
     maxPages: retainedPages,
@@ -157,8 +171,9 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
       }
     return rows;
   }, [options.getItemId, query.data]);
+  const hasNextPage = query.hasNextPage && !(query.error instanceof CursorCycleError);
   const loadNextPage = async () => {
-    if (!query.hasNextPage || nextPagePending.current) return undefined;
+    if (!hasNextPage || nextPagePending.current) return undefined;
     if (queryClient.isFetching({ queryKey, exact: true }) > 0 && query.isFetchingNextPage) return undefined;
     nextPagePending.current = true;
     try {
@@ -172,6 +187,7 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
   };
   return {
     ...query,
+    hasNextPage,
     ...(sessionError
       ? {
           status: 'error' as const,
@@ -197,6 +213,8 @@ export async function invalidatePagedQueries(queryClient: ReturnType<typeof useQ
       .getQueryCache()
       .findAll({ queryKey })
       .filter((query) => {
+        // Ordinary invalidation joins an in-flight first read, which can predate the change.
+        if (query.state.data === undefined && query.state.fetchStatus !== 'idle') return true;
         const pageParams = (query.state.data as { pageParams?: unknown[] } | undefined)?.pageParams;
         return Array.isArray(pageParams) && pageParams.length > 0 && pageParams[0] !== undefined;
       }),

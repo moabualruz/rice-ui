@@ -54,6 +54,7 @@ export function ConfirmDialog({ children, preview, destructive, confirmText, onC
   // biome-ignore lint/correctness/useExhaustiveDependencies: each open starts a new review of the current revision.
   useEffect(() => {
     if (rest.visible) setReviewed(revision);
+    else setTyped('');
   }, [rest.visible]);
   const changed = revision !== reviewed;
   const blocked = confirmText !== undefined && typed !== confirmText;
