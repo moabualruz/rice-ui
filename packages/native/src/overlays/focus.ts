@@ -8,17 +8,19 @@ const RETURN_DELAY_MS = 400;
 
 export function restoreFocus(target: RefObject<View | null> | undefined) {
   if (!target) return;
-  setTimeout(() => {
+  const timer = setTimeout(() => {
     const tag = target.current ? findNodeHandle(target.current) : null;
     if (tag) AccessibilityInfo.setAccessibilityFocus(tag);
   }, RETURN_DELAY_MS);
+  return () => clearTimeout(timer);
 }
 
 /** Calls restoreFocus when `visible` turns from true to false. */
 export function useRestoreFocusOnClose(visible: boolean, target: RefObject<View | null> | undefined) {
   const was = useRef(visible);
   useEffect(() => {
-    if (was.current && !visible) restoreFocus(target);
+    const closed = was.current && !visible;
     was.current = visible;
+    if (closed) return restoreFocus(target);
   }, [visible, target]);
 }

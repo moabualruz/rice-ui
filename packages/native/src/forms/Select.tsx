@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { AccessibilityInfo, findNodeHandle, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Drawer } from '../overlays/Drawer.tsx';
 import { useTheme } from '../theme.tsx';
 import { useAnnounceError } from './announce.ts';
@@ -32,14 +32,7 @@ export function Select({ label, items, selectedKey, onSelectionChange, descripti
   useAnnounceError(error, l.errorPrefix);
   const selected = items.find((i) => i.id === selectedKey);
   const value = selected?.label ?? placeholder ?? l.selectPlaceholder;
-  const close = () => {
-    setOpen(false);
-    // Give the modal a moment to leave, then put screen reader focus back where it was.
-    setTimeout(() => {
-      const tag = trigger.current ? findNodeHandle(trigger.current) : null;
-      if (tag) AccessibilityInfo.setAccessibilityFocus(tag);
-    }, 400);
-  };
+  const close = () => setOpen(false);
   return (
     <View style={{ gap: t.sp2 }} testID="select">
       <FieldLabel required={isRequired} requiredLabel={l.required}>
@@ -77,7 +70,7 @@ export function Select({ label, items, selectedKey, onSelectionChange, descripti
       </Pressable>
       <FieldDescription>{description}</FieldDescription>
       <FieldErrorText>{error}</FieldErrorText>
-      <Drawer visible={open} title={label} closeLabel={l.close} onClose={close}>
+      <Drawer visible={open} title={label} closeLabel={l.close} onClose={close} returnFocusRef={trigger}>
         <View role="radiogroup" accessibilityLabel={label} style={{ gap: t.sp1 }} testID="select-options">
           {items.map((item) => {
             const on = item.id === selectedKey;

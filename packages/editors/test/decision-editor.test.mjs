@@ -585,21 +585,48 @@ test('a server revision advanced under an open draft is a conflict: stale refuse
   await unsupported.refreshCurrent();
   assert.equal(unsupported.resolveCurrent(false), false);
 });
+test('an import edit during recovery cannot replace an older configuration draft', async () => {
+  const saved = storage();
+  const first = new DecisionEditor(context(), newIds(), { storage: saved.port });
+  first.raw('import', 'original');
+  await tick();
+  const resumed = new DecisionEditor({ ...context(), configurationRevision: 9 }, newIds(), { storage: saved.port });
+  const read = resumed.recover();
+  resumed.raw('import', 'x');
+  await read;
+  await tick();
+  assert.equal(JSON.parse(saved.rows.get(context().namespace)).raw.import, 'original');
+  assert.equal(resumed.restoreRecovery(), false);
+  assert.equal(resumed.snapshot().raw.import, 'x');
+});
 test('a protected draft recovered under a newer server or configuration revision is a conflict that cannot be restored over it', async () => {
   for (const patch of [
-    { serverRevision: decisionModel.revision + 1, model: { ...clone(decisionModel), revision: decisionModel.revision + 1, baseRevision: decisionModel.revision } },
     { configurationRevision: 9 },
+    { serverRevision: decisionModel.revision + 1, model: { ...clone(decisionModel), revision: decisionModel.revision + 1, baseRevision: decisionModel.revision } },
   ]) {
     const saved = storage(),
       editor = new DecisionEditor(context(), newIds(), { storage: saved.port });
     editor.propose({ kind: 'table', tableId: decisionModel.decisions[0].id, value: { ...clone(decisionModel.decisions[0]), name: 'draft under older revision' } });
     await tick();
-    const resumed = new DecisionEditor({ ...context(), ...patch }, newIds(), { storage: saved.port });
+    const resumed = new DecisionEditor({ ...context(), ...patch }, newIds(), { storage: saved.port, current: async () => ({ ...context(), ...patch }) });
     await resumed.recover();
     assert.equal(resumed.snapshot().storage, 'conflict');
     assert.notEqual(resumed.snapshot().recovery, null, 'the older draft is retained for explicit handling');
     assert.equal(resumed.restoreRecovery(), false);
     assert.equal(resumed.snapshot().proposal, null, 'nothing is restored over the newer revision');
+    const before = saved.rows.get(context().namespace);
+    resumed.raw('import', 'x');
+    await tick();
+    assert.equal(resumed.restoreRecovery(), false);
+    assert.equal(saved.rows.get(context().namespace), before);
+    assert.equal(resumed.snapshot().storage, 'conflict');
+    assert.equal(resumed.snapshot().raw.import, 'x');
+    await resumed.refreshCurrent();
+    assert.equal(resumed.resolveCurrent('configurationRevision' in patch), true);
+    await tick();
+    assert.equal(resumed.snapshot().recovery, null);
+    assert.equal(resumed.snapshot().raw.import, 'x');
+    assert.equal(JSON.parse(saved.rows.get(context().namespace)).raw.import, 'x');
   }
 });
 test('an evaluator hold is a recorded SIMULATED preview that never grants release or activation authority', async () => {
@@ -881,4 +908,19 @@ test('a decision save confirmed by lookup clears the stale operation-unknown err
   await editor.lookup();
   assert.equal(editor.snapshot().operation.status, 'completed');
   assert.equal(editor.snapshot().error, null);
+});
+
+test('restoring a compatible draft keeps newer input alongside untouched fields', async () => {
+  const saved = storage();
+  const first = new DecisionEditor(context(), newIds(), { storage: saved.port });
+  first.raw('import', 'old');
+  first.raw('facts', 'retained');
+  await tick();
+  const resumed = new DecisionEditor(context(), newIds(), { storage: saved.port });
+  await resumed.recover();
+  resumed.raw('import', 'x');
+  assert.equal(resumed.restoreRecovery(), true);
+  await tick();
+  assert.equal(resumed.snapshot().raw.import, 'x');
+  assert.equal(JSON.parse(saved.rows.get(context().namespace)).raw.facts, 'retained');
 });

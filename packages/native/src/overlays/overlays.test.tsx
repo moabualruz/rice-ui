@@ -3,6 +3,7 @@ import { createRef } from 'react';
 import { AccessibilityInfo, Platform, Pressable, Text, type View } from 'react-native';
 
 import { Button } from '../Button';
+import { Select } from '../forms/Select';
 import { ThemeProvider } from '../theme';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Drawer } from './Drawer';
@@ -29,6 +30,37 @@ afterEach(() => {
 });
 
 describe('Drawer', () => {
+  test.each(['reopen', 'unmount', 'replace target'])('cancels pending focus return on %s', async (action) => {
+    jest.useFakeTimers();
+    const ref = createRef<View>();
+    const view = (visible: boolean, superseded = false) => (
+      <>
+        <Pressable ref={ref} role="button" accessibilityLabel="Open filters" />
+        {!(superseded && action === 'unmount') && (
+          <Drawer visible={visible} title="Filters" onClose={() => {}} returnFocusRef={superseded && action === 'replace target' ? undefined : ref}>
+            <Text>x</Text>
+          </Drawer>
+        )}
+      </>
+    );
+    const { rerender } = await render(view(true));
+    await rerender(view(false));
+    jest.advanceTimersByTime(100);
+    await rerender(view(action === 'reopen', true));
+    jest.advanceTimersByTime(400);
+    expect(setFocus).not.toHaveBeenCalled();
+  });
+
+  test('reopening a Select sheet cancels its pending focus return', async () => {
+    jest.useFakeTimers();
+    await render(<Select label="Report" selectedKey={null} items={[]} onSelectionChange={() => {}} />);
+    await fireEvent.press(screen.getByTestId('select-trigger'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    await fireEvent.press(screen.getByTestId('select-trigger'));
+    jest.advanceTimersByTime(500);
+    expect(setFocus).not.toHaveBeenCalled();
+  });
+
   test('it is a modal with a heading, content and a close button; Back and the escape gesture close it', async () => {
     const close = jest.fn();
     await render(
@@ -109,6 +141,22 @@ describe('Menu', () => {
 });
 
 describe('ConfirmDialog', () => {
+  test('a controlled close clears confirmation before reopening for a different record', async () => {
+    const view = (visible: boolean, revision: string) => (
+      <ConfirmDialog visible={visible} title="Delete" revision={revision} confirmText="DELETE" onConfirm={() => {}} onRequestClose={() => {}}>
+        {`Delete ${revision}?`}
+      </ConfirmDialog>
+    );
+    const { rerender } = await render(view(true, 'A'));
+    await fireEvent.changeText(screen.getByLabelText('Type DELETE to confirm'), 'DELETE');
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled();
+    await rerender(view(false, 'A'));
+    await rerender(view(false, 'B'));
+    await rerender(view(true, 'B'));
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+    expect(screen.getByLabelText('Type DELETE to confirm').props.value).toBe('');
+  });
+
   test('it is an alertdialog named by its title with the question and the preview; Confirm and Cancel call back', async () => {
     const confirm = jest.fn();
     const close = jest.fn();

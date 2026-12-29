@@ -5,7 +5,7 @@
 // caching of reads.
 import createClient, { type Client } from 'openapi-fetch';
 import { type ApiProblem, normalizeProblem } from './problem.js';
-import type { Session } from './session.js';
+import { invalidateResponse, retryUnauthorized, type Session, SessionError } from './session.js';
 
 const responseTokens = new WeakMap<Response, string[]>();
 const safeMessage = (message: string, tokens: string[]) => tokens.reduce((text, token) => (token ? text.split(token).join('[redacted]') : text), message);
@@ -52,7 +52,8 @@ export function createProductClient<Paths extends object>(options: ProductClient
   const { session, getToken, onUnauthorized, timeoutMs, fetch: custom } = options;
   if (session && (getToken || onUnauthorized)) throw new TypeError('session owns getToken and onUnauthorized');
 
-  async function send(request: Request): Promise<Response> {
+  async function send(request: Request, epoch: number | undefined): Promise<Response> {
+    if (session && session.getSnapshot().epoch !== epoch) throw new SessionError('session-inactive');
     const init: RequestInit = {};
     if (request.method === 'GET' && bypassCache(request.url)) init.cache = 'no-store';
     if (session?.credentials) init.credentials = session.credentials;
@@ -77,22 +78,19 @@ export function createProductClient<Paths extends object>(options: ProductClient
       let revision = session?.getSnapshot().revision;
       const epoch = session?.getSnapshot().epoch;
       const tokens = [await authorize(request)];
-      let response = await send(request);
+      let response = await send(request, epoch);
       if (response.status === 401 && spare) {
-        const retry = session
-          ? session.getSnapshot().epoch === epoch && session.getSnapshot().state === 'authenticated' && (session.getSnapshot().revision !== revision || (await session.refresh()))
-          : (await onUnauthorized?.()) !== false;
+        const retry = session ? await retryUnauthorized(session, epoch, revision) : (await onUnauthorized?.()) !== false;
         if (retry && (!session || (session.getSnapshot().epoch === epoch && session.getSnapshot().state === 'authenticated'))) {
           revision = session?.getSnapshot().revision;
           tokens.push(await authorize(spare));
-          response = await send(spare);
+          response = await send(spare, epoch);
         }
       }
       responseTokens.set(response, tokens);
-      if (session && (response.status === 401 || response.status === 403) && revision === session.getSnapshot().revision) {
-        const clearing = session.invalidate(response.status === 403 ? 'denied' : 'expired', { status: response.status, body: undefined });
-        const failureRevision = session.getSnapshot().revision;
-        await clearing;
+      if (session && (response.status === 401 || response.status === 403) && revision !== undefined) {
+        const failureRevision = await invalidateResponse(session, revision, response.status);
+        if (failureRevision === undefined) return response;
         const body: unknown = await response
           .clone()
           .json()

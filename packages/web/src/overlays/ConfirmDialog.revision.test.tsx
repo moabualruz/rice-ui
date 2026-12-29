@@ -32,3 +32,19 @@ test('without a revision the dialog behaves as before, and the review words are 
   );
   expect(screen.getByRole('button', { name: 'Confirm' })).toBeInTheDocument();
 });
+
+test('a controlled close clears confirmation before reopening for a different record', async () => {
+  const view = (isOpen: boolean, revision: string) => (
+    <ConfirmDialog isOpen={isOpen} title="Delete" revision={revision} confirmText="DELETE" onConfirm={() => {}}>
+      Delete {revision}?
+    </ConfirmDialog>
+  );
+  const { rerender } = render(view(true, 'A'));
+  await userEvent.setup().type(screen.getByRole('textbox'), 'DELETE');
+  expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled();
+  rerender(view(false, 'A'));
+  rerender(view(false, 'B'));
+  rerender(view(true, 'B'));
+  expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+  expect(screen.getByRole('textbox')).toHaveValue('');
+});

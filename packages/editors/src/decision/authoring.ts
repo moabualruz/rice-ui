@@ -3,6 +3,7 @@
 // platforms offer the same actions with the same rules. Words come from DecisionAuthoringLabels (English defaults in
 // @moabualruz/rice-ui-core/i18n); nothing here renders.
 import { type DecisionAuthoringLabels, formatMessage } from '@moabualruz/rice-ui-core/i18n';
+import { viewListeners } from '../shared/view-listeners.js';
 import type { DecisionEditor } from './controller.js';
 import type { DecisionContext, DecisionModel, DecisionSnapshot, DecisionTable, GovernanceAction, GovernanceInput } from './types.js';
 import { decisionChoices, decisionNumeric } from './values.js';
@@ -26,28 +27,24 @@ const selection = (s: Pick<DecisionSnapshot, 'selectedTable' | 'selectedRule'>) 
 export class DecisionPanes {
   #pane: DecisionSectionId = 'order';
   #snapshot = Object.freeze({ pane: this.#pane });
-  readonly #listeners = new Set<() => void>();
-  readonly #unsubscribe: () => void;
+  readonly #listeners = viewListeners(
+    (follow) => this.editor.subscribe(follow),
+    () => this.#follow(),
+  );
   #proposal: unknown;
   #selection: string;
   constructor(readonly editor: Pick<DecisionEditorApi, 'snapshot' | 'subscribe'>) {
     const s = editor.snapshot();
     this.#proposal = s.proposal;
     this.#selection = selection(s);
-    this.#unsubscribe = editor.subscribe(() => this.#follow());
   }
   snapshot = () => this.#snapshot;
-  subscribe = (listener: () => void) => {
-    this.#listeners.add(listener);
-    return () => {
-      this.#listeners.delete(listener);
-    };
-  };
+  subscribe = this.#listeners.subscribe;
   pane(pane: DecisionSectionId) {
     if (pane === this.#pane) return;
     this.#pane = pane;
     this.#snapshot = Object.freeze({ pane });
-    for (const listener of this.#listeners) listener();
+    this.#listeners.notify();
   }
   back() {
     if (this.#pane === 'order') return false;
@@ -65,8 +62,7 @@ export class DecisionPanes {
     else if (moved) this.pane('order');
   }
   dispose() {
-    this.#unsubscribe();
-    this.#listeners.clear();
+    this.#listeners.disconnect();
   }
 }
 

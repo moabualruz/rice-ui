@@ -199,6 +199,18 @@ test('protected draft recovery retains exact model/layout/source proposals and r
   assert.equal(e.proposeNode({ id: 'local-end', kind: 'end', disposition: 'held' }, []), true);
   e.layout({ ...presentation, labels: { reroute: 'Retained input' } });
   await settled();
+  const before = saved.rows.get(context().namespace);
+  saved.rows.set(context().namespace, JSON.stringify({ ...JSON.parse(before), serverRevision: 3 }));
+  const conflicting = editor({ storage: saved.port });
+  const read = conflicting.recover();
+  conflicting.layout({ ...presentation, labels: { reroute: 'New input' } });
+  await read;
+  assert.equal(conflicting.snapshot().draftStatus, 'conflict');
+  await settled();
+  assert.equal(conflicting.restoreRecovery(), false);
+  assert.equal(conflicting.snapshot().presentation.labels.reroute, 'New input');
+  assert.equal(JSON.parse(saved.rows.get(context().namespace)).serverRevision, 3);
+  saved.rows.set(context().namespace, before);
   const restarted = editor({ storage: saved.port });
   await restarted.recover();
   assert.equal(restarted.snapshot().draftStatus, 'recoverable');

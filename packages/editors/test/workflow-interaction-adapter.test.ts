@@ -139,9 +139,14 @@ test('incomplete input is written to protected storage and read back only for th
   const raw = JSON.parse(storage.rows.get(key) as string);
   storage.rows.set(key, JSON.stringify({ ...raw, revision: 3 }));
   const conflicted = new NativeWorkflowInteraction(make({ storage: storage.port }));
-  await conflicted.recoverInput();
+  const read = conflicted.recoverInput();
+  conflicted.input('facts', 'x');
+  await read;
   expect(conflicted.snapshot().storage).toBe('conflict');
+  await flush();
   conflicted.restoreInput();
+  expect(conflicted.snapshot().inputs.facts).toBe('x');
+  expect(JSON.parse(storage.rows.get(key) as string).revision).toBe(3);
   expect(conflicted.snapshot().proposal).toBeNull();
 
   storage.rows.set(key, JSON.stringify({ ...raw, scope: 'another' }));
@@ -174,4 +179,66 @@ test('a failing storage write says storage is unavailable; dispose stops listeni
   interaction.subscribe(seen);
   editor.select('reroute');
   expect(seen).not.toHaveBeenCalled();
+});
+
+test('the view connects once across listeners and follows changes on reconnect', () => {
+  const editor = make();
+  const subscribe = editor.subscribe;
+  let active = 0;
+  vi.spyOn(editor, 'subscribe').mockImplementation((listener) => {
+    const off = subscribe(listener);
+    active++;
+    return () => {
+      off();
+      active--;
+    };
+  });
+  const view = new NativeWorkflowInteraction(editor);
+  expect(active).toBe(0);
+  const stop = view.subscribe(() => {});
+  const other = view.subscribe(() => {});
+  expect(active).toBe(1);
+  stop();
+  expect(active).toBe(1);
+  other();
+  expect(active).toBe(0);
+  editor.layout({ ...editor.snapshot().presentation, viewport: { x: 10, y: 10, zoom: 2 } });
+  const reconnect = view.subscribe(() => {});
+  expect(active).toBe(1);
+  expect(view.snapshot().viewport.zoom).toBe(2);
+  reconnect();
+  expect(active).toBe(0);
+});
+
+test('input entered during recovery persists alongside the other stored fields', async () => {
+  const storage = memoryStorage();
+  const create = () => new NativeWorkflowInteraction(make({ storage: storage.port }));
+  create().input('facts', 'retained');
+  await flush();
+  const resumed = create();
+  const read = resumed.recoverInput();
+  resumed.input('import', 'x');
+  await read;
+  await flush();
+  const reopened = create();
+  await reopened.recoverInput();
+  expect(reopened.snapshot().inputs).toEqual({ facts: 'retained', import: 'x' });
+});
+
+test('resolving current resumes native input storage after a conflict', async () => {
+  const storage = memoryStorage();
+  const editor = make({ storage: storage.port, current: async () => workflowContext() });
+  new NativeWorkflowInteraction(editor).input('import', 'old');
+  await flush();
+  const [key] = storage.rows.keys();
+  storage.rows.set(key, JSON.stringify({ ...JSON.parse(storage.rows.get(key)!), revision: 3 }));
+  const resumed = new NativeWorkflowInteraction(editor);
+  const stop = resumed.subscribe(() => {});
+  await resumed.recoverInput();
+  resumed.input('import', 'x');
+  await editor.refreshCurrent();
+  expect(editor.resolveCurrent(true)).toBe(true);
+  await flush();
+  expect(JSON.parse(storage.rows.get(key)!).inputs.import).toBe('x');
+  stop();
 });

@@ -62,6 +62,66 @@ test('bounded page query loads on demand, deduplicates stable IDs and evicts old
   expect(result.current.hasNextPage).toBe(false);
 });
 
+test('invalidation during the first load reads the changed state even if the old request ignores cancellation', async () => {
+  const queryClient = new QueryClient();
+  let finish!: () => void;
+  const pending = new Promise<void>((resolve) => (finish = resolve));
+  let value = 'old';
+  const fetchPage = vi.fn(async () => {
+    const row = value;
+    if (row === 'old') await pending;
+    return { items: [row], next_page_token: '' };
+  });
+  const { result } = renderHook(
+    () => usePagedQuery({ origin: 'https://api.example.test', principal: 'user-1', scope: 'items:read', resource: 'items', fetchPage, getItemId: (row) => row }),
+    { wrapper: wrapperFor(queryClient) },
+  );
+  expect(fetchPage).toHaveBeenCalledOnce();
+  value = 'new';
+  await act(async () => {
+    const invalidation = invalidatePagedQueries(queryClient, 'items');
+    await Promise.resolve();
+    finish();
+    await invalidation;
+  });
+  expect(fetchPage).toHaveBeenCalledTimes(2);
+  await waitFor(() => expect(result.current.items).toEqual(['new']));
+});
+
+test.each([{ tokens: ['c1'] }, { tokens: ['c1', 'c2'] }])('a repeated cursor stops pagination after $tokens', async ({ tokens }) => {
+  const queryClient = new QueryClient();
+  const fetchPage = vi.fn(async ({ page_token }: { page_token?: string }) => ({
+    items: [page_token ?? 'first'],
+    next_page_token: page_token === 'c1' && tokens.length === 2 ? 'c2' : 'c1',
+  }));
+  const { result } = renderHook(
+    () =>
+      usePagedQuery({
+        origin: 'https://api.example.test',
+        principal: 'user-1',
+        scope: 'items:read',
+        resource: 'items',
+        fetchPage,
+        getItemId: (row) => row,
+        retainedPages: tokens.length,
+      }),
+    { wrapper: wrapperFor(queryClient) },
+  );
+  await waitFor(() => expect(result.current.hasNextPage).toBe(true));
+  for (const token of tokens) {
+    await act(async () => {
+      await result.current.loadNextPage();
+    });
+    expect(fetchPage.mock.calls.at(-1)?.[0].page_token).toBe(token);
+  }
+  await waitFor(() => expect(result.current.hasNextPage).toBe(false));
+  expect(result.current.isFetchNextPageError).toBe(true);
+  expect(result.current.error?.message).toMatch(/cursor/i);
+  expect(result.current.items).toContain('first');
+  await result.current.loadNextPage();
+  expect(fetchPage).toHaveBeenCalledTimes(tokens.length + 1);
+});
+
 test('loadNextPage waits for an active refresh before loading the next page', async () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   let refresh: ((page: { items: { id: string }[]; next_page_token: string }) => void) | undefined;

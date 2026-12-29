@@ -9,7 +9,7 @@
 import { createParser } from 'eventsource-parser';
 
 import { bypassCache, parseApiErrorObject, parseRetryAfter } from './client.js';
-import { type Session, sessionBlocked } from './session.js';
+import { invalidateResponse, retryUnauthorized, type Session, sessionBlocked } from './session.js';
 
 export type SseEvent = {
   // id is the last event id the server has set at or before this event, if any.
@@ -163,7 +163,8 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
       if (closed) return 'ended';
       const headers: Record<string, string> = { Accept: 'text/event-stream', ...options.headers };
       if (token) headers.Authorization = `Bearer ${token}`;
-      if (lastEventId !== undefined) headers['Last-Event-ID'] = lastEventId;
+      if (lastEventId) headers['Last-Event-ID'] = lastEventId;
+      const revision = options.session?.getSnapshot().revision;
       if (options.session) {
         const request = new Request(url, { headers });
         await options.session.authorize(request);
@@ -171,7 +172,6 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
         for (const [key, value] of request.headers) headers[key] = value;
       }
       if (closed) return 'ended';
-      const revision = options.session?.getSnapshot().revision;
       arm();
       const response = await (custom ?? globalThis.fetch)(url, {
         method: 'GET',
@@ -181,7 +181,7 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
         credentials: options.session?.credentials ?? options.credentials,
       });
       if (closed) return 'ended';
-      if (response.status === 401 && options.session && !renewed && revision === options.session.getSnapshot().revision && (await options.session.refresh())) {
+      if (response.status === 401 && options.session && !renewed && (await retryUnauthorized(options.session, sessionEpoch, revision))) {
         renewed = true;
         throw new Error('the credential was renewed');
       }
@@ -192,9 +192,8 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
           // bounded read long enough to retain the product error without aborting it in close().
           attemptController = undefined;
           if (!heartbeatTimeoutMs) timer = setTimeout(() => controller.abort(), DEFAULT_HEARTBEAT_MS);
-          const clearing = options.session.invalidate(response.status === 403 ? 'denied' : 'expired', { status: response.status, body: undefined });
-          const failureRevision = options.session.getSnapshot().revision;
-          await clearing;
+          const failureRevision = await invalidateResponse(options.session, revision, response.status);
+          if (failureRevision === undefined) return 'ended';
           const body: unknown = await response.json().catch(() => undefined);
           const code = parseApiErrorObject(body)?.code ?? '';
           options.session.recordFailure({ status: response.status, body }, failureRevision, response.status === 403 ? 'denied' : code.includes('revoked') ? 'revoked' : 'expired');
@@ -224,13 +223,12 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
       renewed = false;
       setState('open');
       const decoder = new TextDecoder('utf-8');
-      let pending: SseEvent[] = [];
-      let parsedId = lastEventId;
+      let pending: (string | Omit<SseEvent, 'id'>)[] = [];
       let bytes = false;
       const parser = createParser({
+        onId: (id) => pending.push(id),
         onEvent: (event) => {
-          if (event.id !== undefined) parsedId = event.id;
-          pending.push({ id: parsedId, event: event.event ?? 'message', data: event.data });
+          pending.push({ event: event.event ?? 'message', data: event.data });
         },
         onRetry: (ms) => {
           serverRetryMs = ms;
@@ -250,8 +248,8 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
         for (const event of batch) {
           if (closed) return 'ended';
           // Counted when it is handed over, not when it is read: the ones behind it must come again after a failure.
-          lastEventId = event.id;
-          await options.onEvent(event);
+          if (typeof event === 'string') lastEventId = event;
+          else await options.onEvent({ ...event, id: lastEventId });
         }
       }
     } catch (error) {
