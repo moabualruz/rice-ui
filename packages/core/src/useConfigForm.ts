@@ -25,7 +25,10 @@ export type ConfigFormOptions = {
   /** The product's JSON Schema validator (ajvValidator or cfworkerValidator); without it only coercion and the secret rules run. */
   validator?: SchemaValidator;
   words?: ProblemWords;
-  /** Problems the server returned for the last validate or plan call; they clear when the field they name changes. */
+  /**
+   * Problems the server returned for the last validate or plan call; they clear when the field they name changes, and a new
+   * answer shows again. Pass an empty list while a call runs, or the same answer twice in a row counts as one.
+   */
   serverProblems?: readonly ConfigProblem[];
   /** Start from these values instead of the effective ones. */
   initial?: Record<string, unknown>;
@@ -51,18 +54,34 @@ function mergeProblems(local: ConfigProblem[], server: readonly ConfigProblem[],
   return [...local, ...keep.filter((p) => !seen.has(`${p.code}|${p.key ?? ''}`))];
 }
 
+// useTouched holds the fields edited since the last answer of the server. An answer is new when it says something else, not
+// when it is another array: a page may build the list on every render.
+function useTouched(serverProblems: readonly ConfigProblem[]) {
+  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
+  const answer = JSON.stringify(serverProblems.map((p) => [p.code, p.key, p.message]));
+  const [seen, setSeen] = useState(answer);
+  if (seen !== answer) {
+    setSeen(answer);
+    setTouched(new Set());
+  }
+  return [touched, setTouched] as const;
+}
+
 export function useConfigForm({ fields, validator, words, serverProblems = [], initial }: ConfigFormOptions): ConfigFormApi {
   const start = useMemo(() => initial ?? initialValues(fields), [fields, initial]);
   const [values, setValues] = useState<Record<string, unknown>>(start);
-  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
-  const set = useCallback((key: string, value: unknown) => {
-    setValues((v) => (v[key] === value ? v : { ...v, [key]: value }));
-    setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
-  }, []);
+  const [touched, setTouched] = useTouched(serverProblems);
+  const set = useCallback(
+    (key: string, value: unknown) => {
+      setValues((v) => (v[key] === value ? v : { ...v, [key]: value }));
+      setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
+    },
+    [setTouched],
+  );
   const reset = useCallback(() => {
     setValues(start);
     setTouched(new Set());
-  }, [start]);
+  }, [start, setTouched]);
   const { typed, problems } = useMemo(() => {
     const result = validateConfig(fields, values, validator, words);
     return { typed: result.values, problems: mergeProblems(result.problems, serverProblems, touched) };
@@ -113,7 +132,7 @@ export function useWizard(options: WizardOptions): WizardApi {
   const { fields, steps, draft, onFinish, validator, words, serverProblems = [], initial } = options;
   const start = useMemo(() => initial ?? initialValues(fields), [fields, initial]);
   const [state, dispatch] = useReducer(wizardReducer, start, createWizardState);
-  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
+  const [touched, setTouched] = useTouched(serverProblems);
   const [loadingDraft, setLoadingDraft] = useState(draft !== undefined);
   const [resumed, setResumed] = useState(false);
   const [degraded, setDegraded] = useState(false);
@@ -176,10 +195,13 @@ export function useWizard(options: WizardOptions): WizardApi {
     if (!state.finished) finishedRef.current = false;
   }, [state.finished, onFinish, typed, changes]);
 
-  const set = useCallback((key: string, value: unknown) => {
-    dispatch({ type: 'set', key, value });
-    setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
-  }, []);
+  const set = useCallback(
+    (key: string, value: unknown) => {
+      dispatch({ type: 'set', key, value });
+      setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
+    },
+    [setTouched],
+  );
 
   const step = steps[state.index] as WizardStep;
   return {

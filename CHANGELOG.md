@@ -10,6 +10,8 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
   can; before, it signed the person out.
 - core: a lost network is retried on a phone too. `expo/fetch` reports it as a plain `Error`, and the default retry rule only
   knew the `TypeError` of a browser.
+- core: `useConfigForm` and `useWizard` show a new problem of the server on a field that was edited before. Until now only a
+  field nobody had touched could show one.
 - editors: a request the person stops says "cancelled" in both authoring editors, and a stopped refresh no longer locks the
   document. Before, it said that validation, simulation or authority was unavailable. In the workflow editor a simulation or
   an inspection that works clears the error of the one before.

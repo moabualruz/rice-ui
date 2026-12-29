@@ -43,6 +43,23 @@ describe('useConfigForm', () => {
     act(() => result.current.set('server.listen', '0.0.0.0:1'));
     expect(result.current.problemsFor('server.listen')).toEqual([]);
   });
+  test.each([
+    ['form', (server: ConfigProblem[]) => useConfigForm({ fields, validator, serverProblems: server })],
+    ['wizard', (server: ConfigProblem[]) => useWizard({ fields, steps, validator, serverProblems: server })],
+  ])('a new answer of the server counts for a field that was edited before (%s)', (_name, use) => {
+    const answer = (message: string): ConfigProblem[] => [{ code: 'bad-address', key: 'server.listen', message, severity: 'error' }];
+    const { result, rerender } = renderHook(({ server }) => use(server), { initialProps: { server: [] as ConfigProblem[] } });
+    act(() => result.current.set('server.listen', '0.0.0.0:1'));
+    rerender({ server: answer('Port 1 is taken.') });
+    expect(result.current.problemsFor('server.listen').map((p) => p.message)).toEqual(['Port 1 is taken.']);
+    act(() => result.current.set('server.listen', '0.0.0.0:2'));
+    expect(result.current.problemsFor('server.listen')).toEqual([]);
+    // The same answer in a new array is no new answer: the page only rendered again.
+    rerender({ server: answer('Port 1 is taken.') });
+    expect(result.current.problemsFor('server.listen')).toEqual([]);
+    rerender({ server: answer('Port 2 is taken.') });
+    expect(result.current.problemsFor('server.listen').map((p) => p.message)).toEqual(['Port 2 is taken.']);
+  });
   test('the same server problem and local problem are not shown twice', () => {
     const server: ConfigProblem[] = [{ code: 'schema-minimum', key: 'retention.reportsDays', message: 'Server says no.', severity: 'error' }];
     const { result } = renderHook(() => useConfigForm({ fields, validator, serverProblems: server, initial: { 'retention.reportsDays': '0' } }));
