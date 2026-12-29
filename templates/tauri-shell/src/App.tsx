@@ -1,7 +1,7 @@
 import { AccountError, type AccountProfile, type AuthRealmSettings, createAccountClient, keycloakText, signInEntryView, useRealmSettings } from '@moabualruz/rice-ui-core/auth';
 import type { AuthMessage } from '@moabualruz/rice-ui-core/contracts';
 import { AuthLayout, AuthNotice, Button, IdentityProviderList, LocaleSwitcher, LoginForm, UserProfileForm } from '@moabualruz/rice-ui-web';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import product from '../product.config.json';
 import { connection, type KeycloakIntent, session, signIn, signOut, trustedAccountUrl } from './auth';
 import { boundedFetch, type Connection } from './product';
@@ -22,6 +22,7 @@ function codeOf(error: unknown, fallback: string): string {
 export function App() {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const realm = useRealmSettings(realmOptions);
+  const logoutGeneration = useRef(0);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<AuthMessage | null>(null);
   const [locale, setLocale] = useState<string | undefined>(undefined);
@@ -31,22 +32,26 @@ export function App() {
   const currentLocale = locale ?? realm.settings?.locales?.defaultTag ?? view?.locales[0]?.tag;
 
   async function run(intent: KeycloakIntent) {
+    const generation = logoutGeneration.current;
     setPending(true);
     try {
       await signIn(intent, currentLocale);
+      if (generation !== logoutGeneration.current) return;
       setMessage(
         intent.kind === 'action'
           ? { tone: 'success', text: 'Done. Your session was renewed.' }
           : { tone: 'success', text: 'Signed in. Product data is not loaded by this template.' },
       );
     } catch (error) {
+      if (generation !== logoutGeneration.current) return;
       setMessage({ tone: 'error', text: `Sign-in did not finish (${codeOf(error, 'product-login')}). No cached product data is displayed.` });
     } finally {
-      setPending(false);
+      if (generation === logoutGeneration.current) setPending(false);
     }
   }
 
   async function logout() {
+    logoutGeneration.current++;
     setPending(true);
     try {
       await signOut();
@@ -94,6 +99,8 @@ export function App() {
     >
       {authenticated && configured ? (
         <Profile
+          key={snapshot.epoch}
+          epoch={snapshot.epoch}
           current={configured}
           settings={realm.settings}
           locale={currentLocale}
@@ -128,6 +135,7 @@ export function App() {
 }
 
 function Profile(props: {
+  epoch: number;
   current: Connection;
   settings: AuthRealmSettings | null;
   locale?: string;
@@ -175,20 +183,22 @@ function Profile(props: {
   }, [client]);
 
   async function save(attributes: Record<string, string[]>) {
-    if (!client) return;
+    if (!client || props.epoch !== session.getSnapshot().epoch) return;
     setSaving(true);
     setErrors({});
     try {
       await client.updateProfile(attributes);
+      if (props.epoch !== session.getSnapshot().epoch) return;
       notify({ tone: 'success', text: 'Profile saved.' });
     } catch (error) {
+      if (props.epoch !== session.getSnapshot().epoch) return;
       const code = codeOf(error, 'account-unavailable');
       const fieldErrors = error instanceof AccountError ? error.fieldErrors : [];
       setErrors(Object.fromEntries(fieldErrors.filter((item) => item.field).map((item) => [item.field, `Not accepted (${item.messageKey}).`])));
       const general = fieldErrors.filter((item) => !item.field).map((item) => item.messageKey);
       notify({ tone: 'error', text: `The profile was not saved (${[code, ...general].join(', ')}).` });
     } finally {
-      setSaving(false);
+      if (props.epoch === session.getSnapshot().epoch) setSaving(false);
     }
   }
 

@@ -629,3 +629,36 @@ test('page size defaults zero and omitted values to 50, caps at 200 and rejects 
   expect(() => boundedPageSize(-1)).toThrow(RangeError);
   expect(() => boundedPageSize(1.5)).toThrow(RangeError);
 });
+
+test('pagination preserves a failed invalidation until the retained pages refresh', async () => {
+  const client = new QueryClient();
+  let reject!: (error: Error) => void;
+  const pending = new Promise<void>((_, fail) => (reject = fail));
+  let version = 'old';
+  const fetchPage = vi.fn(async ({ page_token }: { page_token?: string }) => {
+    if (!page_token && version === 'pending') await pending;
+    return { items: [page_token ?? version], next_page_token: page_token ? '' : version };
+  });
+  const { result } = renderHook(() => usePagedQuery({ origin: '/api', principal: 'one', scope: 'read', resource: 'items', fetchPage, getItemId: (row) => row }), {
+    wrapper: wrapperFor(client),
+  });
+  await waitFor(() => expect(result.current.hasNextPage).toBe(true));
+  version = 'pending';
+  const failure = new ApiError(400, undefined, 'Refresh failed');
+  await act(async () => {
+    const invalidation = invalidatePagedQueries(client, 'items');
+    await Promise.resolve();
+    expect(fetchPage).toHaveBeenCalledTimes(2);
+    const append = result.current.loadNextPage();
+    reject(failure);
+    await Promise.all([invalidation, append]);
+  });
+  expect(fetchPage).toHaveBeenCalledTimes(2);
+  await waitFor(() => expect(result.current.error).toBe(failure));
+  await result.current.loadNextPage();
+  expect(fetchPage.mock.calls.every(([request]) => !request.page_token)).toBe(true);
+  version = 'new';
+  await result.current.refetch();
+  await result.current.loadNextPage();
+  expect(fetchPage.mock.calls.at(-1)?.[0].page_token).toBe('new');
+});

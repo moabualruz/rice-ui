@@ -36,11 +36,13 @@ function inventory(held = false) {
   };
 }
 
-function heldStream() {
+const eventUrl = new URL('/events', window.location.origin).href;
+
+function heldStream(expected?: string) {
   const attempts: { resolve: (value: Response) => void; signal: AbortSignal; headers: Headers; controller?: ReadableStreamDefaultController<Uint8Array> }[] = [];
   const bodies = new Set<ReadableStreamDefaultController<Uint8Array>>();
   const fetch = vi.fn((url: string, init: RequestInit) => {
-    expect(url).toBe('https://product.test/events');
+    expect(url).toBe(expected ?? 'https://product.test/events');
     return new Promise<Response>((resolve, reject) => {
       const signal = init.signal as AbortSignal;
       attempts.push({ resolve, signal, headers: new Headers(init.headers) });
@@ -275,4 +277,93 @@ test('source correction: a held old read cannot beat local mutation and later qu
   expect(parseDraft(backing.persisted())).toEqual(draft('C'));
   expect(await createDraftStore('draft', backing.storage).load()).toEqual(draft('C'));
   expect(store.degraded).toBe(true);
+});
+
+function deviceActivity() {
+  let active = true;
+  let notify!: () => void;
+  return {
+    isActive: () => active,
+    subscribe(listener: () => void) {
+      notify = listener;
+      return () => undefined;
+    },
+    set(value: boolean) {
+      active = value;
+      notify();
+    },
+  };
+}
+
+test('waking keeps the old snapshot stale until a new read succeeds', async () => {
+  const wire = heldStream(eventUrl);
+  const activity = deviceActivity();
+  let finish!: (value: string) => void;
+  const pending = new Promise<string>((resolve) => (finish = resolve));
+  const load = vi.fn(async () => 'old');
+  const hook = renderHook(() => useLive(load, [], { url: eventUrl, activity, stream: streamOptions(wire) }));
+  try {
+    expect(hook.result.current.stale).toBe(false);
+    await waitFor(() => expect(wire.attempts).toHaveLength(1));
+    await act(async () => wire.open(0));
+    expect(hook.result.current.stale).toBe(false);
+    act(() => activity.set(false));
+    expect(hook.result.current.stale).toBe(true);
+    load.mockImplementation(() => pending);
+    await act(async () => activity.set(true));
+    await act(async () => wire.open(1));
+    expect(hook.result.current.state).toBe('open');
+    expect(hook.result.current.data).toBe('old');
+    expect(hook.result.current.stale).toBe(true);
+    await act(async () => finish('new'));
+    expect(hook.result.current.data).toBe('new');
+    expect(hook.result.current.stale).toBe(false);
+  } finally {
+    hook.unmount();
+    wire.finish();
+  }
+});
+
+test('a read started before disconnection cannot finish recovery on reconnect', async () => {
+  const wire = heldStream(eventUrl);
+  const load = vi.fn(async () => 'initial');
+  const stream = { ...streamOptions(wire), backoff: { initialMs: 1 } };
+  const hook = renderHook(() => useLive(load, [], { url: eventUrl, stream }));
+  try {
+    await waitFor(() => expect(wire.attempts).toHaveLength(1));
+    await act(async () => wire.open(0));
+    let finish!: (value: string) => void;
+    load.mockImplementation(() => new Promise<string>((resolve) => (finish = resolve)));
+    act(() => hook.result.current.refresh());
+    await act(async () => wire.finish());
+    await waitFor(() => expect(wire.attempts).toHaveLength(2));
+    await act(async () => wire.open(1));
+    expect(hook.result.current.stale).toBe(true);
+    await act(async () => finish('earlier'));
+    expect(hook.result.current.stale).toBe(true);
+    await act(async () => finish('later'));
+    expect(hook.result.current.data).toBe('later');
+    expect(hook.result.current.stale).toBe(false);
+  } finally {
+    hook.unmount();
+    wire.finish();
+  }
+});
+
+test.each([undefined, '/events'])('waking without live events leaves normal loading unchanged (%s)', async (url) => {
+  const activity = deviceActivity();
+  const load = vi.fn(async () => 'current');
+  const hook = renderHook(() => useLive(load, [], { url, activity, polling: 'always' }));
+  try {
+    await waitFor(() => expect(hook.result.current.data).toBe('current'));
+    act(() => activity.set(false));
+    let finish!: (value: string) => void;
+    load.mockImplementation(() => new Promise<string>((resolve) => (finish = resolve)));
+    act(() => activity.set(true));
+    expect(hook.result.current.stale).toBe(false);
+    await act(async () => finish('new'));
+    expect(hook.result.current.data).toBe('new');
+  } finally {
+    hook.unmount();
+  }
 });

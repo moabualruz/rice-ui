@@ -17,6 +17,17 @@ function memory(): DraftStorage & { entries: Map<string, string> } {
 }
 
 describe('createKeyedDraftStore', () => {
+  test('a settled store sees another store save and discard', async () => {
+    const storage = memory();
+    const first = createKeyedDraftStore({ storage });
+    const second = createKeyedDraftStore({ storage });
+    await first.save(key, { note: 'first' });
+    await second.save(key, { note: 'second' });
+    expect((await first.load(key))?.values.note).toBe('second');
+    await second.discard(key);
+    expect(await first.load(key)).toBeNull();
+  });
+
   test('sensitive and empty fields are never written; a foreign key reads nothing', async () => {
     const storage = memory();
     const store = createKeyedDraftStore({ storage, clock: () => '2026-10-10T12:00:00.000Z' });
@@ -169,6 +180,97 @@ describe('useDraftRecovery', () => {
     );
     return { ...hook, storage, fresh, applied };
   };
+
+  test('accepting a submission preserves later typing on leave', async () => {
+    const { result, rerender, fresh, unmount } = await setup(null);
+    rerender({ values: { note: 'submitted', title: 'Server' } });
+    await waitFor(() => expect(result.current.savedAt).toBe('T2'));
+    const accepted = result.current.clear;
+    rerender({ values: { note: 'later', title: 'Server' } });
+    await act(accepted);
+    unmount();
+    await settle();
+    expect((await fresh.load(key))?.values.note).toBe('later');
+  });
+
+  test('a late local write does not report a draft after acceptance', async () => {
+    const { result, rerender, storage, fresh } = await setup(null);
+    const write = storage.setItem;
+    let finish: (() => void) | undefined;
+    storage.setItem = async (name, value) => {
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      await write(name, value);
+    };
+    rerender({ values: { note: 'submitted', title: 'Server' } });
+    await waitFor(() => expect(finish).toBeDefined());
+    await act(async () => {
+      const accepted = result.current.clear();
+      finish?.();
+      await accepted;
+    });
+    expect(await fresh.load(key)).toBeNull();
+    expect(result.current.savedAt).toBeNull();
+  });
+
+  test('leaving after acceptance during review keeps both the undecided value and later typing', async () => {
+    const { result, rerender, fresh, unmount } = await setup({ note: 'mine' }, { currentRevision: 2 });
+    await waitFor(() => expect(result.current.plan.kind).toBe('conflict'));
+    const accepted = result.current.clear;
+    act(() => result.current.restore());
+    rerender({ values: { note: '', title: 'later' } });
+    await act(accepted);
+    expect((await fresh.load(key))?.values).toEqual({ note: 'mine', title: 'later' });
+    rerender({ values: { note: '', title: 'last' } });
+    unmount();
+    await settle();
+    expect((await fresh.load(key))?.values).toEqual({ note: 'mine', title: 'last' });
+  });
+
+  test('a save accepted during review keeps the review and unrelated typing', async () => {
+    const { result, rerender, fresh, applied, unmount } = await setup({ note: 'mine' }, { currentRevision: 2 });
+    await waitFor(() => expect(result.current.plan.kind).toBe('conflict'));
+    const accepted = result.current.clear;
+    act(() => result.current.restore());
+    rerender({ values: { note: '', title: 'later' } });
+    await act(accepted);
+    expect(result.current.review?.items[0]?.field).toBe('note');
+    act(() => result.current.resolve('note', 'mine'));
+    expect(applied).toEqual([{ note: 'mine', title: 'later' }]);
+    rerender({ values: applied[0] });
+    unmount();
+    await settle();
+    expect((await fresh.load(key))?.values).toEqual({ note: 'mine', title: 'later' });
+  });
+
+  test('a resolved conflict keeps unrelated typing when an earlier save finishes', async () => {
+    const { result, rerender, fresh, applied, unmount } = await setup({ note: 'mine' }, { currentRevision: 2 });
+    await waitFor(() => expect(result.current.plan.kind).toBe('conflict'));
+    const accepted = result.current.clear;
+    act(() => result.current.restore());
+    rerender({ values: { note: '', title: 'later' } });
+    act(() => result.current.resolve('note', 'mine'));
+    expect(applied).toEqual([{ note: 'mine', title: 'later' }]);
+    rerender({ values: applied[0] });
+    await act(accepted);
+    unmount();
+    await settle();
+    expect((await fresh.load(key))?.values).toEqual({ note: 'mine', title: 'later' });
+  });
+
+  test('typing in a reviewed field reopens its choice', async () => {
+    const { result, rerender, applied } = await setup({ note: 'mine', title: 'old' }, { currentRevision: 2 });
+    await waitFor(() => expect(result.current.plan.kind).toBe('conflict'));
+    act(() => result.current.restore());
+    act(() => result.current.resolve('note', 'mine'));
+    rerender({ values: { note: 'latest', title: 'Server' } });
+    act(() => result.current.resolve('title', 'mine'));
+    expect(applied).toEqual([]);
+    expect(result.current.review?.items[0]?.current).toBe('latest');
+    act(() => result.current.resolve('note', 'current'));
+    expect(applied).toEqual([{ note: 'latest', title: 'old' }]);
+  });
 
   test('offers a stored draft and applies it on restore', async () => {
     const { result, applied } = await setup({ note: 'mine', title: 'Server' });

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
-  createDraftSession,
+  createRecoverySession,
   type DraftKey,
   type DraftRecord,
   type DraftSession,
@@ -13,8 +13,8 @@ import {
 } from './draftStore.js';
 
 // useDraftRecovery loads a stored device draft once, offers it explicitly (restore or discard), and saves later edits
-// after a short debounce. While an offer is undecided the stored draft is kept unchanged, so new typing never overwrites
-// a choice the person has not made yet. A draft based on an older server revision is applied only after every differing
+// after a short debounce. During review an acceptance preserves undecided fields alongside later typing.
+// A draft based on an older server revision is applied only after every differing
 // field has an explicit choice (mine or current). Headless: React state only.
 
 export type DraftReviewItem = { readonly field: string; readonly label: string; readonly mine: string; readonly current: string };
@@ -30,7 +30,7 @@ export type DraftRecovery = {
   readonly discard: () => void;
   readonly review: { readonly serverRevision: number; readonly items: ReadonlyArray<DraftReviewItem> } | null;
   readonly resolve: (field: string, choice: 'mine' | 'current') => void;
-  /** Removes the stored draft after the server accepted the work. */
+  /** Capture at submission and call after acceptance. Later edits remain a local draft. */
   readonly clear: () => Promise<void>;
 };
 
@@ -65,9 +65,16 @@ type Review = {
   readonly access: string;
   readonly fields: ReadonlyArray<string>;
   readonly mine: DraftValues;
+  readonly accepted?: DraftValues;
+  readonly baseRevision: number | null;
   readonly current: DraftValues;
   readonly choices: Record<string, 'mine' | 'current'>;
 };
+
+function reviewDraft(mine: DraftValues, accepted: DraftValues, latest: DraftValues) {
+  const edits = Object.fromEntries(Object.entries(latest).filter(([name, value]) => value !== accepted[name]));
+  return { ...mine, ...edits };
+}
 
 const NONE: RecoveryPlan = { kind: 'none' };
 
@@ -99,7 +106,7 @@ export function useDraftRecovery<V extends DraftValues>({
   // A new actor or subject owns its own baseline and write queue. The values at that key's first render are the current
   // server or default values, so only later edits are saved as a draft.
   // biome-ignore lint/correctness/useExhaustiveDependencies: a session belongs to one store and key, not to the values
-  const session = useMemo(() => createDraftSession(store, draftKey, pickedRef.current), [store, keyString]);
+  const { session, accept } = useMemo(() => createRecoverySession(store, draftKey, pickedRef.current), [store, keyString]);
   const currentSession = useRef(session);
   currentSession.current = session;
   const [loadedSession, setLoadedSession] = useState<DraftSession | null>(null);
@@ -107,6 +114,12 @@ export function useDraftRecovery<V extends DraftValues>({
   const [reviewState, setReviewState] = useState<Review | null>(null);
   const activeReview = useRef<Review | null>(null);
   activeReview.current = reviewState;
+  if (reviewState?.owner === session && reviewState.access === accessKey && reviewState.fields.some((name) => reviewState.current[name] !== picked[name])) {
+    const choices = Object.fromEntries(Object.entries(reviewState.choices).filter(([name]) => reviewState.current[name] === picked[name]));
+    setReviewState({ ...reviewState, current: picked, choices });
+  }
+  const latestSave = useRef({ enabled, baseRevision });
+  latestSave.current = { enabled, baseRevision };
   const draftKeyRef = useRef(draftKey);
   draftKeyRef.current = draftKey;
   // The save that still waits in the timer, so a leaving or a changed session can write it, and the session whose draft
@@ -161,8 +174,15 @@ export function useDraftRecovery<V extends DraftValues>({
   // biome-ignore lint/correctness/useExhaustiveDependencies: the serialized values stand for picked
   useEffect(() => {
     if (!enabled) pending.current = null;
-    if (!enabled || !loaded || offerOpen) return;
-    if (!session.changed(pickedRef.current)) {
+    if (!enabled || !loaded) return;
+    let values = pickedRef.current;
+    let revision = baseRevision;
+    if (offerOpen) {
+      const review = activeReview.current;
+      if (review?.owner !== session || !review.accepted || review.access !== latestAccess.current) return;
+      values = reviewDraft(review.mine, review.accepted, values);
+      revision = review.baseRevision;
+    } else if (!session.changed(values)) {
       // Back at the start value: a draft this hook stored or scheduled itself is removed, one another visit stored stays.
       if (ownSession.current !== session) return;
       ownSession.current = null;
@@ -173,9 +193,9 @@ export function useDraftRecovery<V extends DraftValues>({
       });
       return;
     }
-    const wait: PendingSave = { session, values: pickedRef.current, baseRevision, sensitive };
+    const wait: PendingSave = { session, values, baseRevision: revision, sensitive };
     pending.current = wait;
-    ownSession.current = session;
+    if (!offerOpen) ownSession.current = session;
     const timer = setTimeout(() => writePending(wait), saveDelay);
     return () => clearTimeout(timer);
   }, [serialized, enabled, loaded, offerOpen, session, baseRevision, saveDelay, writePending]);
@@ -199,6 +219,7 @@ export function useDraftRecovery<V extends DraftValues>({
         access: accessKey,
         fields: plan.fields,
         mine: recoverable.values,
+        baseRevision: recoverable.baseRevision,
         current: { ...pickedRef.current },
         choices: {},
       };
@@ -221,9 +242,10 @@ export function useDraftRecovery<V extends DraftValues>({
         setReviewState(next);
         return;
       }
-      const merged = { ...next.current };
-      for (const name of next.fields) merged[name] = (next.choices[name] === 'mine' ? next.mine[name] : next.current[name]) ?? '';
+      const merged = { ...pickedRef.current };
+      for (const name of next.fields) if (next.choices[name] === 'mine') merged[name] = next.mine[name] ?? '';
       activeReview.current = null;
+      pending.current = null;
       setReviewState(null);
       void session.discard();
       setRecord(null);
@@ -245,15 +267,29 @@ export function useDraftRecovery<V extends DraftValues>({
   }, [session]);
 
   const clear = useCallback(async () => {
+    if (currentSession.current !== session || !latestSave.current.enabled) return;
+    accept(picked);
+    const latest = pickedRef.current;
+    const changed = session.changed(latest);
+    const review = activeReview.current;
+    if (review?.owner === session && review.access === latestAccess.current) {
+      pending.current = null;
+      activeReview.current = { ...review, accepted: picked };
+      setReviewState(activeReview.current);
+      if (changed) await session.save(reviewDraft(review.mine, picked, latest), { baseRevision: review.baseRevision });
+      return;
+    }
     pending.current = null;
-    await session.clear(pickedRef.current);
-    if (currentSession.current !== session) return;
+    ownSession.current = changed ? session : null;
     setRecord(null);
     setSavedAt(null);
     setDecided(true);
-    activeReview.current = null;
-    setReviewState(null);
-  }, [session]);
+    // Replace the draft directly when it contains work outside the accepted snapshot.
+    const saved = changed ? await session.save(latest, { baseRevision: latestSave.current.baseRevision }) : await session.discard();
+    if (currentSession.current !== session) return;
+    setSavedAt(saved ? saved.savedAt : null);
+    setDegraded(store.degraded);
+  }, [session, accept, picked, store]);
 
   const review =
     reviewState?.owner === session && reviewState.revision === currentRevision && reviewState.access === accessKey

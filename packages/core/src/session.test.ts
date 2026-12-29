@@ -238,3 +238,51 @@ test('late data cannot land after invalidation and successful reauthentication r
   expect(load).toHaveBeenCalledTimes(2);
   unmount();
 });
+
+test.each(['logout', 'replacement'])('a refresh cannot overwrite a shared store after %s', async (action) => {
+  const store = createMemoryTokenStore();
+  let finish!: (value: string) => void;
+  const pending = new Promise<string>((resolve) => (finish = resolve));
+  const refresh = vi.fn(() => pending);
+  const first = createSession({ store, refresh });
+  const second = createSession({ store, refresh });
+  await first.authenticate('fixture-old');
+  await second.authenticate('fixture-old');
+  const results = Promise.all([first.refresh(), second.refresh()]);
+  await vi.waitFor(() => expect(refresh).toHaveBeenCalledTimes(2));
+  if (action === 'logout') await first.invalidate('anonymous');
+  else await first.authenticate('fixture-other');
+  finish('fixture-new');
+  expect(await results).toEqual([false, false]);
+  expect((await store.get()) === (action === 'logout' ? null : 'fixture-other')).toBe(true);
+});
+
+test.each(['success', 'empty', 'error'])('a late refresh (%s) cannot clear a replacement through the original unauthorized response', async (outcome) => {
+  const store = createMemoryTokenStore();
+  let finish!: (value: string) => void;
+  const refresh = vi.fn(async () => {
+    const value = await new Promise<string>((resolve) => (finish = resolve));
+    if (outcome === 'error') throw new Error('Failed');
+    return outcome === 'empty' ? null : value;
+  });
+  const session = createSession({ store, refresh });
+  await session.authenticate('initial');
+  const client = createProductClient<Paths>({ baseUrl: window.location.origin, session, fetch: async () => json({}, 401) });
+  const request = client.GET('/items');
+  await vi.waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+  await store.set('replacement');
+  finish('late');
+  await request;
+  expect((await store.get()) === 'replacement').toBe(true);
+  expect(await session.getToken()).toBeNull();
+});
+
+test('a cookie session, which stores no credential, still refreshes', async () => {
+  const store = createMemoryTokenStore();
+  const refresh = vi.fn(() => 'renewed');
+  const session = createSession({ store, refresh, cookie: { origin: window.location.origin, csrf: () => 'fixture-csrf' } });
+  await session.authenticate();
+  expect(await session.refresh()).toBe(true);
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(session.getSnapshot().state).toBe('authenticated');
+});

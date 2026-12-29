@@ -20,7 +20,7 @@ export type WizardProps = AccessibleName & {
   validator?: SchemaValidator;
   serverProblems?: readonly ConfigProblem[];
   editLayer?: LayerName;
-  /** Where the draft is kept (createDraftStore); without it nothing is saved and nothing resumes. */
+  /** Changing the storage or key of createDraftStore resets the wizard and loads that draft. Without a store nothing persists. */
   draft?: DraftStore;
   /** Called once with the typed document and the planned changes when the last step is confirmed. */
   onFinish?: (typed: Record<string, unknown>, changes: PlannedChange[]) => void;

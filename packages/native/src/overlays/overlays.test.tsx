@@ -379,3 +379,29 @@ describe('Tooltip', () => {
     expect(screen.getByRole('button', { name: 'Go' }).props.accessibilityHint).toBe('Own hint');
   });
 });
+
+test('a late initial read cannot resume toast timers after a screen reader change', async () => {
+  jest.useFakeTimers();
+  let finish!: (on: boolean) => void;
+  jest.mocked(AccessibilityInfo.isScreenReaderEnabled).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+  let change!: (on: boolean) => void;
+  const subscription = jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(((name: string, handler: typeof change) => {
+    if (name === 'screenReaderChanged') change = handler;
+    return { remove: jest.fn() };
+  }) as never);
+  try {
+    const queue = createToastQueue();
+    await render(<ToastRegion queue={queue} />);
+    await act(async () => change(true));
+    await act(async () => finish(false));
+    await act(async () => {
+      queue.show({ title: 'Ready' });
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(60_000);
+    });
+    expect(screen.queryByText('Ready')).toBeOnTheScreen();
+  } finally {
+    subscription.mockRestore();
+  }
+});

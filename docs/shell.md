@@ -23,7 +23,7 @@ The ticket asked for a prototype on React Aria Components `Autocomplete` with a 
 
 | Criterion | Result |
 | --- | --- |
-| The input keeps focus while the arrows mark a row; Enter runs it; Escape closes at once and focus returns to the opener | `e2e/shell.spec.ts` (Chromium) and `palette.test.tsx`; the marked row is `aria-activedescendant` |
+| The input keeps focus while the arrows mark a row; Enter runs it; outside input composition, Escape closes at once and focus returns to the opener | `e2e/shell.spec.ts` (Chromium) and `palette.test.tsx`; the marked row is `aria-activedescendant` |
 | Sections, recent items first, a per-section limit with no query | `arrangePalette` (core, table tests) |
 | Async server results with loading, empty and error states, the newest request winning | `createPaletteSearch` with `usePaletteSearch` (core; a new `search` function keeps the running search) and the status line of the palette: Searching, N results, No match, an alert |
 | Mod+K, conflict detection, the keyboard hint of the product on each row | `createShortcutRegistry`: identical keys, or a single key that is the first chord of a sequence, in one scope throw `shortcut-conflict` |
@@ -34,7 +34,7 @@ A new `search` function does not search again, because an inline one is new on e
 the scope of the search changes, for example another team, give the palette a new `key`, or the rows of the old scope stay.
 
 Two behaviors needed code on top of the library: Escape in a React Aria search field first clears its text, so the palette captures
-Escape and closes at once (as cmdk's dialog does), and an empty `ListBox` renders an unnamed `role="option"` when given
+Escape outside input composition and closes at once, and an empty `ListBox` renders an unnamed `role="option"` when given
 `renderEmptyState`, so the palette renders its own status line instead. The decision is recorded here; `cmdk` is not installed.
 
 ## Native
@@ -56,7 +56,7 @@ of rice-observe-build issue 48.
 | Groups with caps labels (Items, Scopes, People, Go to) | sections with caps headers; the sections themselves are the product's | matched |
 | A visible selected row | surface ring on the marked row | matched |
 | Hint footer (move, open, close) and scrim | footer with Kbd hints, scrim from the modal | matched |
-| Focus returns to what opened it; Esc closes | modal overlay restores focus; Escape closes at once | matched |
+| Focus returns to what opened it; Esc closes | modal overlay restores focus; Escape closes at once outside input composition | matched |
 | Items found by the search op as you type, "See all results" row | `search` prop, debounced, newest wins, rows after the local ones; "See all" is a row the product adds | matched |
 | Opens on the ready work (an async `suggest` for an empty query) | `recent` and the product's sections only; an async empty-query suggestion is not a prop | gap: a product passes suggestions as sections it fetched itself |
 | A kind icon on each row and the group name right-aligned | label, description and the product's key hint; no icon, the section header names the group | gap: no row icon yet |

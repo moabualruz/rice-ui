@@ -96,10 +96,16 @@ const PROTOCOL_PARAMETERS = new Set(['client_id', 'redirect_uri', 'response_type
 export async function signIn(intent: KeycloakIntent = { kind: 'sign-in' }, locale?: string): Promise<boolean> {
   if (signingIn) return false;
   signingIn = true;
+  let epoch = session.getSnapshot().epoch;
   const keepSession = intent.kind === 'action';
   try {
     await sessionReady;
-    if (!keepSession) await signOut();
+    if (session.getSnapshot().epoch !== epoch) return false;
+    if (!keepSession) {
+      const clearing = signOut();
+      epoch = session.getSnapshot().epoch;
+      await clearing;
+    }
     const discovery = await AuthSession.fetchDiscoveryAsync(product.issuer);
     if (discovery.discoveryDocument?.issuer !== product.issuer) throw new Error('auth-issuer');
     const authorization = new URL(httpsEndpoint(discovery.authorizationEndpoint));
@@ -165,8 +171,10 @@ export async function signIn(intent: KeycloakIntent = { kind: 'sign-in' }, local
       token.expiresIn <= 0
     )
       throw new Error('auth-claims');
+    if (session.getSnapshot().epoch !== epoch) return false;
     clearTimeout(expiryTimer);
     await session.authenticate(token.accessToken);
+    if (session.getSnapshot().state !== 'authenticated') return false;
     const lifetime = Math.min(token.expiresIn, claims.exp - now, 86400);
     expiryTimer = setTimeout(() => {
       void session.invalidate('expired').catch(() => undefined);
@@ -174,6 +182,7 @@ export async function signIn(intent: KeycloakIntent = { kind: 'sign-in' }, local
     // Keycloak reports a cancelled application initiated action with kc_action_status; the new session still holds.
     return response.params.kc_action_status !== 'cancelled';
   } catch {
+    if (session.getSnapshot().epoch !== epoch) return false;
     await signOut();
     throw new Error('auth-sign-in');
   } finally {

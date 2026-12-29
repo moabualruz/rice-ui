@@ -138,10 +138,25 @@ export function createSession(options: SessionOptions): Session {
       if (!options.refresh) return Promise.resolve(false);
       const promise = (async () => {
         try {
-          const token = await options.refresh?.();
-          if (!token || revision !== snapshot.revision) return false;
+          const original = await storage(() => options.store.get());
+          if (!original && !options.cookie) return false;
+          // Even a failed refresh must check for replacement before the original 401 can clear storage.
+          const token = await Promise.resolve()
+            .then(() => options.refresh?.())
+            .catch(() => null);
+          if (revision !== snapshot.revision) return false;
           return await storage(async () => {
             if (revision !== snapshot.revision) return false;
+            const stored = await options.store.get();
+            if (revision !== snapshot.revision) return false;
+            if (stored !== original) {
+              // Detach this window without letting the old response clear the replacement.
+              credentialEligible = false;
+              invalidations++;
+              publish('anonymous');
+              return false;
+            }
+            if (!token) return false;
             await options.store.set(token);
             if (revision !== snapshot.revision) return false;
             publish('authenticated', undefined, true);

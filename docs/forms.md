@@ -102,6 +102,11 @@ Ported from the AirFVR kit (fields and draft store), on the shared contracts of 
   by namespace, actor, subject and schema version, bound to the server revision they started from, sensitive fields never
   written, an older-revision draft reviewed field by field, and the same memory fallback and `degraded` flag as the wizard
   store. A web product passes `() => window.localStorage`; a native product passes AsyncStorage.
+  After a successful write, loading the same key reads storage again, including changes and removals from another window.
+  During a write or after a failed write, the latest local value takes precedence.
+  Capture `clear` when submitting and call it when that submission succeeds. Only the submitted values become the baseline.
+  Later edits remain a local draft. Acceptance during review keeps the choices open and stores later typing alongside
+  undecided values. Changing a reviewed value reopens that field. Applying the choices keeps the latest values of other fields.
 
 Free open source checked first:
 
@@ -134,7 +139,9 @@ misbehaved on the simulator, which was how the wizard failed its first device ru
 Wizard: step list with status in words and glyphs, Back and Next that refuse to pass an error, resume from a draft kept inside
 try and catch with an in-memory default (`degraded` is reported and shown), Start over clears the stored draft, and an
 unsaved-changes guard (`beforeunload` and a confirm dialog on web; Android Back and a confirm dialog on native; iOS swipe-back
-belongs to the navigator, which reads `onDirtyChange`). The golden fixture is `packages/core/test/fixtures/config/` (a five step
+belongs to the navigator, which reads `onDirtyChange`). Changing the storage object or key passed to `createDraftStore` starts the wizard
+from the new initial values and loads that draft. Recreating the store inline with the same storage and key preserves edits.
+Keep a custom store instance stable for each subject. The golden fixture is `packages/core/test/fixtures/config/` (a five step
 CFG-0 product; the shapes follow rice-contracts v1.1.0, the secret reference fixtures are copied from it).
 
 ## Device evidence

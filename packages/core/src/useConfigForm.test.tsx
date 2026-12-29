@@ -94,6 +94,42 @@ describe('useConfigForm', () => {
 });
 
 describe('useWizard', () => {
+  test('switching draft subjects resets edits and resumes only the new subject', async () => {
+    const data = new Map<string, string>();
+    const storage: DraftStorage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) };
+    const second = createDraftStore('second', storage);
+    await second.save({ version: 1, index: 1, reached: 1, values: { y: 'saved' } });
+    const { result, rerender } = renderHook((subject) => useWizard({ fields, steps, initial: { x: subject, y: '' }, draft: createDraftStore(subject, () => storage) }), {
+      initialProps: 'first',
+    });
+    await waitFor(() => expect(result.current.loadingDraft).toBe(false));
+    act(() => result.current.set('x', 'first edit'));
+    expect(result.current.values.x).toBe('first edit');
+    rerender('second');
+    await waitFor(() => expect(result.current.loadingDraft).toBe(false));
+    expect(result.current.values).toEqual({ x: 'second', y: 'saved' });
+    expect(result.current.index).toBe(1);
+    act(() => result.current.set('y', 'second edit'));
+    await waitFor(async () => expect((await second.load())?.values).toEqual({ y: 'second edit' }));
+  });
+
+  test('changing backing storage also resets the current step before rendering a shorter wizard', async () => {
+    const first = createDraftStore('same', { getItem: () => null, setItem: vi.fn(), removeItem: vi.fn() });
+    const second = createDraftStore('same', { getItem: () => null, setItem: vi.fn(), removeItem: vi.fn() });
+    const { result, rerender } = renderHook(
+      (draft) => {
+        const wizard = useWizard({ draft, fields, steps: draft === first ? steps : steps.slice(0, 1) });
+        return { ...wizard, title: wizard.step.title };
+      },
+      { initialProps: first },
+    );
+    await waitFor(() => expect(result.current.loadingDraft).toBe(false));
+    act(() => result.current.next());
+    expect(result.current.index).toBe(1);
+    rerender(second);
+    await waitFor(() => expect(result.current.loadingDraft).toBe(false));
+    expect(result.current.index).toBe(0);
+  });
   test('walks the five steps with the golden answers, guards while dirty and reports the plan on finish', async () => {
     const onFinish = vi.fn();
     const { result } = renderHook(() => useWizard({ fields, steps, validator, onFinish }));

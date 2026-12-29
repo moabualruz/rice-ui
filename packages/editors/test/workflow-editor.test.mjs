@@ -645,3 +645,63 @@ test('workflow save deadline restarts at dispatch: slow protected preparation ca
   assert.equal(e.snapshot().save.status, 'saved');
   assert.equal(e.snapshot().error, null);
 });
+
+test('semantic undo and redo retain independent layout edits and restore a returning node', async () => {
+  const e = editor({
+    storage: storage().port,
+    save: async (input) => {
+      input.onDispatch();
+      return { status: 'saved', operationId: input.operationId, model: input.model, revision: input.model.revision, reference: 'receipt' };
+    },
+  });
+  assert.equal(e.proposeNode({ id: 'sequence', kind: 'sequence', steps: ['reroute', 'await-handover'] }, [{ route: 'next', to: 'done' }]), true);
+  const moved = {
+    positions: { reroute: { x: 200, y: 180 }, sequence: { x: 60, y: 90 } },
+    labels: { sequence: 'Group' },
+    collapsed: ['sequence'],
+    viewport: { x: 25, y: 45, zoom: 2 },
+  };
+  e.layout(moved);
+  await e.save();
+  assert.equal(e.snapshot().save.status, 'saved');
+  e.undo();
+  assert.deepEqual(e.snapshot().presentation, { positions: { reroute: moved.positions.reroute }, labels: {}, collapsed: [], viewport: moved.viewport });
+  const latest = { x: 270, y: 160 };
+  e.layout({ ...e.snapshot().presentation, positions: { reroute: latest } });
+  e.redo();
+  assert.deepEqual(e.snapshot().presentation, { ...moved, positions: { ...moved.positions, reroute: latest } });
+});
+
+test('semantic history reverses an imported move until a later edit moves the same node', () => {
+  const e = editor(),
+    imported = JSON.parse(e.exportPackage());
+  imported.presentation.positions.reroute = { x: 100, y: 90 };
+  assert.equal(e.importModel(JSON.stringify(imported)), true);
+  e.layout({ ...imported.presentation, labels: {} });
+  e.undo();
+  assert.deepEqual(e.snapshot().presentation, { ...presentation, labels: {} });
+  e.redo();
+  assert.deepEqual(e.snapshot().presentation, { ...imported.presentation, labels: {} });
+  const latest = { ...e.snapshot().presentation, positions: { reroute: { x: 300, y: 400 } } };
+  e.layout(latest);
+  e.undo();
+  assert.deepEqual(e.snapshot().presentation, latest);
+  e.redo();
+  assert.deepEqual(e.snapshot().presentation, latest);
+});
+
+test('layout history respects nodes removed and restored by semantic history', () => {
+  const e = editor();
+  assert.equal(e.proposeNode({ id: 'sequence', kind: 'sequence', steps: ['reroute', 'await-handover'] }, [{ route: 'next', to: 'done' }]), true);
+  const positioned = { ...presentation, positions: { ...presentation.positions, sequence: { x: 60, y: 90 } } };
+  e.layout(positioned);
+  const zoomed = { ...positioned, viewport: { x: 0, y: 0, zoom: 2 } };
+  e.layout(zoomed);
+  e.undo();
+  e.undoLayout();
+  assert.deepEqual(e.snapshot().presentation, presentation);
+  e.redo();
+  assert.deepEqual(e.snapshot().presentation, positioned);
+  e.redoLayout();
+  assert.deepEqual(e.snapshot().presentation, zoomed);
+});

@@ -106,7 +106,7 @@
           "Type to filter",
           "ArrowUp and ArrowDown mark a row without leaving the field",
           "Enter runs the marked row",
-          "Escape closes at once and returns focus"
+          "Outside input composition, Escape closes at once and returns focus"
         ],
         "evidence": [
           "packages/web/src/shell/palette.test.tsx",

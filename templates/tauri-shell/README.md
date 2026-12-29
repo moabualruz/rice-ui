@@ -71,6 +71,9 @@ every step that does to Keycloak in the system browser through `signIn(intent, l
 | Change password | redirect | `signIn({ kind: 'action', action: 'UPDATE_PASSWORD' })`, sent as `kc_action` |
 | Sign out | embedded | Clears the local credential; the Keycloak browser session stays until it ends there |
 
+Sign-out cancels pending account actions locally. A replacement session loads its own profile.
+A save from an earlier session cannot change the current message or field errors.
+
 `keycloakRequest` (core `/auth`) gives the endpoint and extra parameters of each intent; `buildAuthorizeUrl` refuses an
 extra parameter that would replace a protocol parameter. The reset endpoint must stay on the configured authorization
 origin, so must a registration endpoint, and the native command opens only the configured authorization endpoint or, when its path ends in

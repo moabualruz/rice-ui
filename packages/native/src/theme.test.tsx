@@ -121,3 +121,21 @@ test('the native target floor follows the platform: 44 on iOS, 48 on Android, in
   }
   expect(seen.slice(-4)).toEqual([44, 44, 48, 48]);
 });
+
+test('a late initial read cannot reverse a reduced motion change', async () => {
+  let finish!: (on: boolean) => void;
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockReturnValue(new Promise((resolve) => (finish = resolve)));
+  let change!: (on: boolean) => void;
+  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(((name: string, handler: typeof change) => {
+    if (name === 'reduceMotionChanged') change = handler;
+    return { remove: jest.fn() };
+  }) as never);
+  await render(
+    <ThemeProvider>
+      <Probe />
+    </ThemeProvider>,
+  );
+  await act(async () => change(true));
+  await act(async () => finish(false));
+  expect(screen.getByTestId('probe')).toHaveTextContent('0|0|0|true');
+});

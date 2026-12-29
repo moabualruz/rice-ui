@@ -54,7 +54,7 @@ export type LiveResult<T> = {
   // loadError is the failed load as data (code, class, correlation id, retryable); failure below is the stream's.
   loadError: LoadError | null;
   // stale is true whenever the data on screen may be behind the server: the stream is not open, the last
-  // refetch failed, or the app is inactive. UIs show such data as stale, never as fresh (doc 50).
+  // refetch failed, recovery after a pause or disconnection is pending, or the app is inactive.
   stale: boolean;
   mode: LiveMode;
   state: SseState | 'polling' | 'paused' | 'idle';
@@ -79,6 +79,8 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
   const blocked = session !== undefined && snapshot.state !== 'authenticated';
   const [rev, setRev] = useState(0);
   const [failed, setFailed] = useState(false);
+  const recovery = useRef(0);
+  const [recovering, setRecovering] = useState(false);
   const [active, setActive] = useState(() => activity.isActive());
   const [state, setState] = useState<SseState>('connecting');
   const [failure, setFailure] = useState<SseFailure | undefined>();
@@ -106,12 +108,14 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
     const request = loadRef.current();
     if (!request) return request;
     // A replacement query owns its own pending refresh, even if the loader reuses a promise.
+    const period = recovery.current;
     const flight = { dirty: false };
     inflight.current = flight;
     const finish = (failed: boolean) => {
       if (inflight.current !== flight || sessionRef.current !== current || current?.getSnapshot().revision !== snapshot?.revision) return;
       inflight.current = undefined;
       setFailed(failed);
+      if (!failed && period === recovery.current) setRecovering(false);
       if (flight.dirty) setRev((value) => value + 1);
     };
     return request.then(
@@ -138,6 +142,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
   useEffect(() => {
     lastEventId.current = undefined;
     setFallback(false);
+    setRecovering(false);
     setFailure(undefined);
     setState('connecting');
   }, [url, session, identityEpoch]);
@@ -150,7 +155,12 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
       wasInactive.current = true;
       return;
     }
+    const beginRecovery = () => {
+      recovery.current++;
+      setRecovering(true);
+    };
     if (wasInactive.current) {
+      if (url && !polls) beginRecovery();
       wasInactive.current = false;
       refresh();
     }
@@ -159,6 +169,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
       const timer = setInterval(refresh, pollIntervalMs);
       return () => clearInterval(timer);
     }
+    let reconnecting = false;
     const handle = subscribe(url, {
       ...streamRef.current,
       session,
@@ -170,7 +181,12 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
       onStateChange: (next, why) => {
         setState(next);
         setFailure(why);
-        if (next === 'open') refresh();
+        if (next === 'reconnecting') reconnecting = true;
+        if (next === 'open') {
+          if (reconnecting) beginRecovery();
+          reconnecting = false;
+          refresh();
+        }
         if (next === 'failed' && why?.reason === 'unsupported' && polling === 'auto') setFallback(true);
       },
     });
@@ -183,6 +199,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
   const mode: LiveMode = !url ? 'idle' : !active || blocked ? 'paused' : polls ? 'poll' : 'stream';
   const connection: LiveResult<T>['state'] = mode === 'idle' ? 'idle' : mode === 'paused' ? 'paused' : mode === 'poll' ? 'polling' : state;
   const hasData = result.data !== null;
-  const stale = hasData && (result.stale || blocked || failed || result.error !== null || mode === 'paused' || (mode === 'stream' && state !== 'open'));
+  const behind = mode === 'stream' && (state !== 'open' || recovering);
+  const stale = hasData && (result.stale || blocked || failed || result.error !== null || mode === 'paused' || behind);
   return { data: result.data, error: result.error, loadError: result.loadError, stale, mode, state: connection, failure, refresh };
 }

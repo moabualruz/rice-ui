@@ -2,7 +2,7 @@ import { useSessionSnapshot } from '@moabualruz/rice-ui-core';
 import { AccountError, type AccountProfile, type AuthRealmSettings, createAccountClient, keycloakText, signInEntryView, useRealmSettings } from '@moabualruz/rice-ui-core/auth';
 import type { AuthMessage } from '@moabualruz/rice-ui-core/contracts';
 import { AuthLayout, AuthNotice, IdentityProviderList, LocaleSwitcher, LoginForm, UserProfileForm, useTheme } from '@moabualruz/rice-ui-native';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { authFetch, type KeycloakIntent, product, session, sessionReady, signIn, signOut, trustedAccountUrl } from './auth';
 
@@ -20,6 +20,7 @@ export function AuthScreen({ header }: { header?: ReactNode }) {
   const theme = useTheme();
   const snapshot = useSessionSnapshot(session);
   const realm = useRealmSettings(realmOptions);
+  const logoutGeneration = useRef(0);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<AuthMessage>({ tone: 'info', text: 'Preparing secure session.' });
@@ -47,19 +48,23 @@ export function AuthScreen({ header }: { header?: ReactNode }) {
   const authenticated = snapshot.state === 'authenticated';
 
   async function run(intent: KeycloakIntent) {
+    const generation = logoutGeneration.current;
     setBusy(true);
     try {
       const done = await signIn(intent, currentLocale);
+      if (generation !== logoutGeneration.current) return;
       if (intent.kind === 'action') setMessage(done ? { tone: 'success', text: 'Your password was changed.' } : { tone: 'info', text: 'Password change cancelled.' });
       else setMessage(done ? { tone: 'success', text: 'Signed in.' } : { tone: 'info', text: 'Sign-in cancelled.' });
     } catch (error) {
+      if (generation !== logoutGeneration.current) return;
       setMessage({ tone: 'error', text: `Sign-in failed (${codeOf(error, 'auth-sign-in')}). Check your product configuration and try again.` });
     } finally {
-      setBusy(false);
+      if (generation === logoutGeneration.current) setBusy(false);
     }
   }
 
   async function logout() {
+    logoutGeneration.current++;
     setBusy(true);
     try {
       await signOut();
@@ -100,6 +105,8 @@ export function AuthScreen({ header }: { header?: ReactNode }) {
     >
       {authenticated ? (
         <Profile
+          key={snapshot.epoch}
+          epoch={snapshot.epoch}
           settings={realm.settings}
           locale={currentLocale}
           busy={busy}
@@ -128,6 +135,7 @@ export function AuthScreen({ header }: { header?: ReactNode }) {
 }
 
 function Profile(props: {
+  epoch: number;
   settings: AuthRealmSettings | null;
   locale?: string;
   busy: boolean;
@@ -174,20 +182,22 @@ function Profile(props: {
   }, [client]);
 
   async function save(attributes: Record<string, string[]>) {
-    if (!client) return;
+    if (!client || props.epoch !== session.getSnapshot().epoch) return;
     setSaving(true);
     setErrors({});
     try {
       await client.updateProfile(attributes);
+      if (props.epoch !== session.getSnapshot().epoch) return;
       notify({ tone: 'success', text: 'Profile saved.' });
     } catch (error) {
+      if (props.epoch !== session.getSnapshot().epoch) return;
       const code = codeOf(error, 'account-unavailable');
       const fieldErrors = error instanceof AccountError ? error.fieldErrors : [];
       setErrors(Object.fromEntries(fieldErrors.filter((item) => item.field).map((item) => [item.field, `Not accepted (${item.messageKey}).`])));
       const general = fieldErrors.filter((item) => !item.field).map((item) => item.messageKey);
       notify({ tone: 'error', text: `The profile was not saved (${[code, ...general].join(', ')}).` });
     } finally {
-      setSaving(false);
+      if (props.epoch === session.getSnapshot().epoch) setSaving(false);
     }
   }
 
