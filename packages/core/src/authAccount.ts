@@ -99,10 +99,10 @@ export function createAccountClient(options: AccountClientOptions) {
       }
       const metadata = body.userProfileMetadata;
       if (!metadata?.attributes) throw new AccountError('account-response');
-      const values: Record<string, string[]> = {};
+      const values: Record<string, string[]> = Object.create(null);
       const attributes = metadata.attributes.map((attribute) => {
         const root = (ROOT_FIELDS as readonly string[]).includes(attribute.name) ? body[attribute.name as (typeof ROOT_FIELDS)[number]] : undefined;
-        const current = root !== undefined ? [root] : (body.attributes?.[attribute.name] ?? []);
+        const current = root !== undefined ? [root] : body.attributes && Object.hasOwn(body.attributes, attribute.name) ? body.attributes[attribute.name] : [];
         values[attribute.name] = current.length ? current : [''];
         return { ...attribute, values: current };
       });
@@ -115,7 +115,7 @@ export function createAccountClient(options: AccountClientOptions) {
 
     /** updateProfile sends the edited values; a 400 becomes `account-invalid` with Keycloak's field errors. */
     async updateProfile(values: Record<string, string[]>): Promise<void> {
-      const representation: AccountRepresentation = { attributes: {} };
+      const representation: AccountRepresentation = { attributes: Object.create(null) };
       for (const [name, list] of Object.entries(values)) {
         const present = list.filter((value) => value !== '');
         if ((ROOT_FIELDS as readonly string[]).includes(name)) representation[name as (typeof ROOT_FIELDS)[number]] = present[0] ?? '';

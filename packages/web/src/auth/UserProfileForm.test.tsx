@@ -11,6 +11,15 @@ import { problemText, UserProfileForm } from './UserProfileForm';
 
 const record = capturePosts();
 
+test('a required __proto__ attribute keeps its own error', async () => {
+  const onSubmit = vi.fn();
+  const fields = normalizeUserProfile([{ name: '__proto__', displayName: 'Color', required: true }]);
+  render(<UserProfileForm fields={fields} onSubmit={onSubmit} />);
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Save' }));
+  expect(onSubmit).not.toHaveBeenCalled();
+  expect(screen.getByText('Color is required.')).toBeInTheDocument();
+});
+
 const every: KeycloakProfileAttribute[] = [
   { name: 'tenant', values: ['t1', 't2'], annotations: { inputType: 'hidden' } },
   { name: 'bio', displayName: 'About you', annotations: { inputType: 'textarea', inputHelperTextAfter: 'Public.' } },

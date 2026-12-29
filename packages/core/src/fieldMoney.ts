@@ -127,7 +127,7 @@ export function parseMoneyInput(raw: string, currency: string, options: MoneyOpt
   const parts = split(text, scale);
   if (typeof parts === 'string') return { kind: 'error', code: parts };
   const fraction = parts.fraction;
-  if (!DIGITS.test(parts.integer) || !DIGITS.test(fraction)) return { kind: 'error', code: 'separators' };
+  if ((!parts.integer && !fraction) || !DIGITS.test(parts.integer) || !DIGITS.test(fraction)) return { kind: 'error', code: 'separators' };
   const integer = (parts.integer || '0').replace(/^0+(?=[0-9])/, '');
   if (fraction.length > scale) return { kind: 'error', code: 'minorUnits' };
   const amount = scale === 0 ? integer : `${integer}.${fraction.padEnd(scale, '0')}`;

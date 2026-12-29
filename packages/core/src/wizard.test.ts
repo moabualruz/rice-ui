@@ -25,6 +25,13 @@ const error = (key: string): ConfigProblem => ({ code: 'x', key, message: 'bad',
 const warn = (key: string): ConfigProblem => ({ code: 'x', key, message: 'hmm', severity: 'warning' });
 const fresh = () => createWizardState({ 'server.listen': 'a:1', 'retention.reportsDays': 90 });
 
+test('wizard drafts keep edits to __proto__', () => {
+  const key = '__proto__';
+  const state = wizardReducer(createWizardState({}), { type: 'set', key, value: 'green' });
+  expect(parseDraft(JSON.stringify(toDraft([], state)))?.values[key]).toBe('green');
+  expect(valuesDiffer({ [key]: '' }, {})).toBe(false);
+});
+
 describe('navigation', () => {
   test('next walks the five steps and finishes on the last', () => {
     let s = fresh();

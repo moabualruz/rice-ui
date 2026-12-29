@@ -170,9 +170,18 @@ export function createSavedViews({ storage, key, now = () => Date.now(), newId }
     }
   }
 
+  let pending: Promise<unknown> = Promise.resolve();
+  function serialize<A extends unknown[], T>(operation: (...args: A) => Promise<T>) {
+    return (...args: A) => {
+      const result = pending.then(() => operation(...args));
+      pending = result.catch(() => undefined);
+      return result;
+    };
+  }
+
   return {
     list: read,
-    async save(name, view) {
+    save: serialize(async (name, view) => {
       const trimmed = name.trim();
       if (trimmed === '') return fail('invalid-name', 'A saved view needs a name.');
       const current = await read();
@@ -181,14 +190,14 @@ export function createSavedViews({ storage, key, now = () => Date.now(), newId }
       const saved: SavedView = { id: existing?.id ?? makeId(), name: trimmed, updatedAt: now(), view };
       const failure = await write([...current.value.filter((v) => v.id !== saved.id), saved]);
       return failure ?? { ok: true, value: saved };
-    },
-    async remove(id) {
+    }),
+    remove: serialize(async (id) => {
       const current = await read();
       if (!current.ok) return current;
       if (!current.value.some((v) => v.id === id)) return fail('not-found', `No saved view has the id ${id}.`);
       const rest = current.value.filter((v) => v.id !== id);
       return (await write(rest)) ?? { ok: true, value: rest };
-    },
+    }),
   };
 }
 

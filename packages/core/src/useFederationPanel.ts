@@ -2,6 +2,7 @@ import { type DependencyList, useEffect, useRef, useState } from 'react';
 
 import { type FederationPanel, type FederationState, type FederationView, federationRows } from './federation.js';
 import { type Session, sessionBlocked } from './session.js';
+import { toMs } from './status.js';
 import { useLoad, useSessionSnapshot } from './useLoad.js';
 
 export type FederationRead = (request: { method: 'GET'; path: '/api/v1/discovery' | '/api/v1/scope' | '/api/v1/panel'; project: string }) => Promise<unknown>;
@@ -32,7 +33,7 @@ export function readPanelRecord(value: unknown, project: string): FederationPane
     if (
       !strings(item, ['product', 'kind', 'id', 'digest', 'observedAt']) ||
       !/^sha256:[0-9a-f]{64}$/u.test(String(item.digest)) ||
-      !Number.isFinite(Date.parse(String(item.observedAt))) ||
+      toMs(String(item.observedAt)) === undefined ||
       (item.version !== undefined && !strings(item, ['version']))
     )
       throw new FederationReadError('unavailable');
@@ -91,7 +92,7 @@ export function readPanelRecord(value: unknown, project: string): FederationPane
     const item = object(value);
     if (
       !strings(item, ['product', 'operationId', 'since']) ||
-      !Number.isFinite(Date.parse(String(item.since))) ||
+      toMs(String(item.since)) === undefined ||
       !Number.isSafeInteger(item.sequence) ||
       (item.sequence as number) < 0 ||
       !Number.isSafeInteger(item.attempts) ||
@@ -170,7 +171,7 @@ export function useFederationPanel({ project, product, permissionEpoch, read, lo
     if (now !== undefined || blocked || !record) return;
     const deadlines = record.sources
       .filter((source) => source.state === 'observed')
-      .map((source) => Date.parse(source.fetchedAt) + source.budgetSeconds * 1000 + 1)
+      .map((source) => (toMs(source.fetchedAt) ?? Number.NaN) + source.budgetSeconds * 1000 + 1)
       .filter((deadline) => Number.isFinite(deadline) && deadline > clock);
     if (deadlines.length === 0) return;
     const timer = setTimeout(() => setClock(Date.now()), Math.min(2147483647, Math.max(0, Math.min(...deadlines) - Date.now())));

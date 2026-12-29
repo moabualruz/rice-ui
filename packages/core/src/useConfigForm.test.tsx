@@ -14,6 +14,32 @@ const steps = fixture.steps as WizardStep[];
 const answers = fixture.answers as Record<string, unknown>;
 
 describe('useConfigForm', () => {
+  test('partial initial values never show inherited fields in forms or wizards', () => {
+    const key = '__proto__';
+    const options = { fields, steps, initial: {} };
+    const { result } = renderHook(() => [useConfigForm(options), useWizard(options)]);
+    for (const form of result.current) expect(form.values[key]).toBeUndefined();
+    act(() => {
+      for (const form of result.current) form.set('other', 'value');
+    });
+    for (const form of result.current) expect(form.values[key]).toBeUndefined();
+  });
+
+  test('a __proto__ field survives validation and change preview', () => {
+    const key = '__proto__';
+    const fields = buildFields({ product: 'example', configSchemaVersion: '1', keys: [{ key, type: 'string', secret: false, default: 'blue' }] });
+    const validator = vi.fn(() => []);
+    const { result } = renderHook(() => useConfigForm({ fields, validator }));
+    expect(result.current.values[key]).toBe('blue');
+    act(() => result.current.set(key, 'green'));
+    expect(validator).toHaveBeenLastCalledWith({ [key]: 'green' });
+    expect(result.current.changes).toEqual([{ key, kind: 'changed', before: 'blue', after: 'green' }]);
+    const empty = renderHook(() => useConfigForm({ fields, initial: {} }));
+    expect(Object.hasOwn(empty.result.current.typed, key)).toBe(false);
+    act(() => empty.result.current.set(key, 'green'));
+    expect(empty.result.current.changes).toEqual([{ key, kind: 'added', after: 'green' }]);
+  });
+
   test('starts from the effective values, validates on change and plans the difference', () => {
     const { result } = renderHook(() => useConfigForm({ fields, validator }));
     expect(result.current.values['server.listen']).toBe('127.0.0.1:8080');

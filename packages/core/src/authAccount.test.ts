@@ -26,6 +26,17 @@ const profileBody = {
 };
 
 describe('createAccountClient', () => {
+  test('profile reads and updates preserve an attribute named __proto__', async () => {
+    const name = '__proto__';
+    const attributes = { [name]: ['blue'] };
+    const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => json({ attributes, userProfileMetadata: { attributes: [{ name }] } }));
+    const client = createAccountClient({ accountUrl, getToken: () => 'token', fetch });
+    const profile = await client.getProfile();
+    expect(Object.keys(profile.values)).toEqual([name]);
+    await client.updateProfile(profile.values);
+    expect(JSON.parse(String(fetch.mock.calls[1][1]?.body))).toEqual({ attributes });
+  });
+
   test('reads the profile with its metadata and the values per attribute', async () => {
     const fetch = vi.fn(async () => json(profileBody));
     const client = createAccountClient({ accountUrl, getToken: () => 'token', fetch, translate: (key) => ({ username: 'Username' })[key], locale: 'de' });

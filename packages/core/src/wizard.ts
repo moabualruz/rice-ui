@@ -2,7 +2,7 @@
 // a state with the current step, the values and the starting values, step statuses (done, current, upcoming, error),
 // back and next that refuse to advance past a step that has errors, resume from a draft, and the unsaved-changes
 // guard predicate. Pure functions and a reducer: no React, no DOM, no storage.
-import type { ConfigField, ConfigProblem } from './config.js';
+import { type ConfigField, type ConfigProblem, ownValue, valueMap } from './config.js';
 import { secretRefText } from './secretRef.js';
 
 export type WizardStep = {
@@ -35,7 +35,13 @@ export type WizardAction =
   | { type: 'restore'; draft: WizardDraft; steps: readonly WizardStep[] }
   | { type: 'reset' };
 
-export const createWizardState = (initial: Record<string, unknown>): WizardState => ({ index: 0, reached: 0, values: { ...initial }, initial: { ...initial }, finished: false });
+export const createWizardState = (initial: Record<string, unknown>): WizardState => ({
+  index: 0,
+  reached: 0,
+  values: valueMap(initial),
+  initial: valueMap(initial),
+  finished: false,
+});
 
 const errorsOn = (step: WizardStep, problems: readonly ConfigProblem[]) => problems.filter((p) => p.severity === 'error' && p.key !== undefined && step.keys.includes(p.key));
 
@@ -48,7 +54,7 @@ export const canAdvance = (steps: readonly WizardStep[], state: WizardState, pro
 export function wizardReducer(state: WizardState, action: WizardAction): WizardState {
   switch (action.type) {
     case 'set':
-      return state.values[action.key] === action.value ? state : { ...state, values: { ...state.values, [action.key]: action.value }, finished: false };
+      return state.values[action.key] === action.value ? state : { ...state, values: valueMap(state.values, { [action.key]: action.value }), finished: false };
     case 'back':
       // From the review (finished) Back returns to the last step; otherwise it goes one step back.
       if (state.finished) return { ...state, finished: false };
@@ -72,7 +78,7 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
         ...state,
         index,
         reached: Math.min(Math.max(index, Math.trunc(action.draft.reached)), action.steps.length - 1),
-        values: { ...state.values, ...action.draft.values },
+        values: valueMap(state.values, action.draft.values),
         finished: false,
       };
     }
@@ -96,8 +102,8 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function valuesDiffer(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   for (const k of keys) {
-    const x = a[k];
-    const y = b[k];
+    const x = ownValue(a, k);
+    const y = ownValue(b, k);
     if (!same(x === '' ? undefined : x, y === '' ? undefined : y)) return true;
   }
   return false;
@@ -117,9 +123,9 @@ export type WizardDraft = { version: 1; index: number; reached: number; values: 
  */
 export function toDraft(fields: readonly ConfigField[], state: WizardState): WizardDraft {
   const secret = new Set(fields.filter((f) => f.secret).map((f) => f.key));
-  const values: Record<string, unknown> = {};
+  const values = valueMap();
   for (const [key, value] of Object.entries(state.values)) {
-    if (same(value, state.initial[key])) continue;
+    if (same(value, ownValue(state.initial, key))) continue;
     if (secret.has(key)) {
       const ref = secretRefText(value);
       if (ref !== undefined) values[key] = ref;

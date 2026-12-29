@@ -37,6 +37,11 @@ test('an event without a usable time is never given one: it goes to a last group
   expect(groupTimeline([])).toEqual([]);
 });
 
+test('a display zone cannot supply a missing event offset', () => {
+  const days = groupTimeline([ev('a', '2026-10-12T00:01:00'), ev('b', '2026-10-12T00:01:00+02:00')], { timeZone: 'UTC' });
+  expect(days.map((day) => day.key)).toEqual(['2026-10-11', 'unknown']);
+});
+
 test('Date objects and epoch milliseconds are times too', () => {
   const days = groupTimeline([ev('a', new Date('2026-10-12T10:00:00Z')), ev('b', Date.parse('2026-10-12T11:00:00Z'))]);
   expect(days).toHaveLength(1);

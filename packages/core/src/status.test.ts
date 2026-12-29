@@ -21,6 +21,9 @@ describe('toMs', () => {
     [new Date(NOW), NOW],
     [NOW, NOW],
     ['2026-10-12T14:00:00Z', NOW],
+    ['2026-10-12T16:00:00+02:00', NOW],
+    ['2026-10-12T10:00:00-0400', NOW],
+    ['2026-10-12', undefined],
     [null, undefined],
     [undefined, undefined],
     ['not a date', undefined],
@@ -30,6 +33,10 @@ describe('toMs', () => {
   ])('%s', (value, want) => {
     expect(toMs(value as never)).toBe(want);
   });
+});
+
+test('an observation without a zone has unknown freshness and no inferred instant', () => {
+  expect(describeFreshness({ observedAt: '2026-10-12T00:01:00', now: NOW, budgetMs: 2 * MIN })).toMatchObject({ freshness: 'unknown', absolute: null, iso: null });
 });
 
 describe('classifyFreshness', () => {

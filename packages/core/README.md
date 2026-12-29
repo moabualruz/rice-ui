@@ -153,8 +153,14 @@ The factory tests prove delegation and refusal behavior only, not OS storage or 
 
 States: `connecting`, `open`, `reconnecting`, `closed`, `failed`. A `failed` stream carries a reason:
 `unauthorized` (401), `forbidden` (403), `http` (another terminal status or a 204), `protocol` (the response
-is not `text/event-stream`) or `unsupported` (the platform `fetch` returned no readable body). Only
-`unsupported` makes `useLive` fall back to polling; a 401 is reported, never retried.
+is not `text/event-stream` or the resume ID cannot be sent unchanged in `Last-Event-ID`) or `unsupported`
+(the platform `fetch` returned no readable body). Only `unsupported` makes `useLive` fall back to polling.
+A session can renew once on a 401. A terminal 401 stops the stream.
+
+Use header-safe event IDs, for example printable ASCII without leading or trailing spaces. If a supplied
+or received cursor cannot be represented in the header, the connection attempt ends with `protocol`.
+The subscriber retains the ID and stops retrying. Use the same header-safe format on both ends before
+resuming.
 
 Platforms. Web and Tauri: the global `fetch` streams. React Native: the plain React Native `fetch` returns no body,
 which `subscribe` reports as `unsupported` (`useLive` then polls), so pass a streaming fetch such as `expo/fetch` as

@@ -20,7 +20,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
-import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Cell,
   Checkbox,
@@ -40,7 +40,7 @@ import {
   Virtualizer,
 } from 'react-aria-components';
 
-import { Pagination } from '../data/Pagination';
+import { LoadMore, Pagination } from '../data/Pagination';
 import { ErrorState, PartialBanner } from '../data/states';
 import { Checkbox as Box } from '../forms/Checkbox';
 import { useScrollFocus } from '../overlays/useScrollFocus';
@@ -60,8 +60,8 @@ import { ActionButton } from './ActionButton';
 // JSON and to route parameters (viewRouteParams), so FilterBar, SavedViewMenu and a router can store and restore it.
 //
 // The props are the shared contract (DataTableProps in @moabualruz/rice-ui-core/contracts); the native DataTable takes the
-// same type. Web ignores the native-only props (selectionLabels, getRowLabel, onRefresh, autoLoadMore, loadMoreError,
-// loadMoreLabels, testID), as the contract documents. Words come from useLabels('dataTable', labels).
+// same type. Web ignores the native-only props (selectionLabels, getRowLabel, onRefresh, testID), as the contract
+// documents. Words come from useLabels('dataTable', labels).
 
 export const dataTableFeatures: DataTableFeatures = tableFeatures({
   rowSortingFeature,
@@ -252,24 +252,28 @@ const s = stylex.create({
 
 // RowActions: one button per action. A denied action stays visible and disabled, and its reason is shown next to it and
 // tied to it with aria-describedby, so a person learns why instead of meeting a missing button.
-function RowActions({ rowId, actions, cards }: { rowId: string; actions: DataTableRowAction[]; cards: boolean }) {
+function RowAction({ action }: { action: DataTableRowAction }) {
+  const reasonId = useId();
+  return (
+    <span {...stylex.props(s.action)}>
+      <ActionButton small isDisabled={action.deniedReason !== undefined} onPress={action.onPress} aria-describedby={action.deniedReason ? reasonId : undefined}>
+        {action.label}
+      </ActionButton>
+      {action.deniedReason ? (
+        <span id={reasonId} {...stylex.props(s.denied)}>
+          {action.deniedReason}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+function RowActions({ actions, cards }: { actions: DataTableRowAction[]; cards: boolean }) {
   return (
     <span {...stylex.props(s.actions, !cards && s.actionsTable)}>
-      {actions.map((action) => {
-        const reasonId = `data-table-${rowId}-${action.id}-reason`.replace(/[^\w-]/g, '_');
-        return (
-          <span key={action.id} {...stylex.props(s.action)}>
-            <ActionButton small isDisabled={action.deniedReason !== undefined} onPress={action.onPress} aria-describedby={action.deniedReason ? reasonId : undefined}>
-              {action.label}
-            </ActionButton>
-            {action.deniedReason ? (
-              <span id={reasonId} {...stylex.props(s.denied)}>
-                {action.deniedReason}
-              </span>
-            ) : null}
-          </span>
-        );
-      })}
+      {actions.map((action) => (
+        <RowAction key={action.id} action={action} />
+      ))}
     </span>
   );
 }
@@ -372,8 +376,11 @@ export function DataTable<T extends RowData>({
   error,
   onRetry,
   onLoadMore,
-  hasMore,
+  hasMore = false,
   isLoadingMore,
+  autoLoadMore = true,
+  loadMoreError,
+  loadMoreLabels,
   labels,
   restricted,
   coverage,
@@ -607,13 +614,13 @@ export function DataTable<T extends RowData>({
               </Collection>
               {rowActions ? (
                 <Cell id={`${row.id}:__actions`} className={stylex.props(s.td, !cards && !isResizable && s.tdTable, compact && s.tdCompact, cards && s.cardCell).className ?? ''}>
-                  <RowActions rowId={row.id} actions={rowActions(row.original)} cards={cards} />
+                  <RowActions actions={rowActions(row.original)} cards={cards} />
                 </Cell>
               ) : null}
             </RowWithSelection>
           )}
         </Collection>
-        {onLoadMore && hasMore ? <TableLoadMoreItem onLoadMore={onLoadMore} isLoading={isLoadingMore} /> : null}
+        {autoLoadMore && onLoadMore && hasMore && !loadMoreError ? <TableLoadMoreItem onLoadMore={onLoadMore} isLoading={isLoadingMore} /> : null}
       </TableBody>
     </Table>
   );
@@ -677,6 +684,9 @@ export function DataTable<T extends RowData>({
       ) : (
         node
       )}
+      {!restricted && onLoadMore && (rows.length > 0 || loadMoreError || (hasMore && (data.length > 0 || !autoLoadMore))) ? (
+        <LoadMore hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={onLoadMore} error={loadMoreError} labels={loadMoreLabels} />
+      ) : null}
       {pageNav}
     </div>
   );

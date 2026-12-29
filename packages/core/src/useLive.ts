@@ -1,6 +1,5 @@
 import { type DependencyList, useCallback, useEffect, useRef, useState } from 'react';
 
-import { sessionBlocked } from './session.js';
 import { type SseEvent, type SseFailure, type SseState, type SubscribeOptions, subscribe } from './sse.js';
 import { type LoadError, type LoadOptions, useLoad, useSessionSnapshot } from './useLoad.js';
 
@@ -77,15 +76,14 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
   const identityEpoch = snapshot.epoch;
   const sessionRef = useRef(session);
   sessionRef.current = session;
-  const blocked = sessionBlocked(session) || (session !== undefined && snapshot.state === 'anonymous');
+  const blocked = session !== undefined && snapshot.state !== 'authenticated';
   const [rev, setRev] = useState(0);
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(() => activity.isActive());
   const [state, setState] = useState<SseState>('connecting');
   const [failure, setFailure] = useState<SseFailure | undefined>();
   const [fallback, setFallback] = useState(false);
-  const inflight = useRef(false);
-  const dirty = useRef(false);
+  const inflight = useRef<{ dirty: boolean } | undefined>(undefined);
   const loadRef = useRef(load);
   loadRef.current = load;
   const lastEventId = useRef<string | undefined>(undefined);
@@ -95,32 +93,34 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
   relevantRef.current = isRelevant;
 
   const refresh = useCallback(() => {
-    if (sessionBlocked(sessionRef.current) || sessionRef.current?.getSnapshot().state === 'anonymous') return;
-    if (inflight.current) dirty.current = true;
+    if (sessionRef.current && sessionRef.current.getSnapshot().state !== 'authenticated') return;
+    if (inflight.current) inflight.current.dirty = true;
     else setRev((value) => value + 1);
   }, []);
 
   const fetcher = useCallback(() => {
+    const current = sessionRef.current;
+    const snapshot = current?.getSnapshot();
+    inflight.current = undefined;
+    if (snapshot && snapshot.state !== 'authenticated') return;
     const request = loadRef.current();
     if (!request) return request;
-    inflight.current = true;
+    // A replacement query owns its own pending refresh, even if the loader reuses a promise.
+    const flight = { dirty: false };
+    inflight.current = flight;
+    const finish = (failed: boolean) => {
+      if (inflight.current !== flight || sessionRef.current !== current || current?.getSnapshot().revision !== snapshot?.revision) return;
+      inflight.current = undefined;
+      setFailed(failed);
+      if (flight.dirty) setRev((value) => value + 1);
+    };
     return request.then(
       (answer) => {
-        inflight.current = false;
-        setFailed(false);
-        if (dirty.current) {
-          dirty.current = false;
-          setRev((value) => value + 1);
-        }
+        finish(false);
         return answer;
       },
       (error: unknown) => {
-        inflight.current = false;
-        setFailed(true);
-        if (dirty.current) {
-          dirty.current = false;
-          setRev((value) => value + 1);
-        }
+        finish(true);
         throw error;
       },
     );

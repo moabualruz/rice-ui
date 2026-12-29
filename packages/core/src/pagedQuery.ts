@@ -31,6 +31,8 @@ const sessionIds = new WeakMap<Session, number>();
 const recoveredCursorErrors = new WeakSet<Error>();
 class CursorCycleError extends Error {}
 const cursorsByFetch = new WeakMap<AbortSignal, Set<string | undefined>>();
+// Observers share the cached query. Evicting row pages must not evict its cursor history.
+const cursorsByQuery = new WeakMap<object, Set<string | undefined>>();
 let nextSessionId = 0;
 const sessionIdentity = (session?: Session) => {
   if (!session) return 0;
@@ -122,15 +124,15 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
     queryFn: async ({ pageParam, signal }) => {
       if (session && session.getSnapshot().state !== 'authenticated') throw new ApiError(401, undefined, 'Session is not authenticated.');
       // A refetch rebuilds its own chain under one signal. Only an append extends the retained chain.
+      const cached = queryClient.getQueryCache().find<PagedQueryData<T>>({ queryKey, exact: true });
+      const state = cached?.state;
+      const append = state?.fetchMeta?.fetchMore?.direction === 'forward';
       let cursors = cursorsByFetch.get(signal);
       if (!cursors) {
-        const state = queryClient.getQueryState<PagedQueryData<T>>(queryKey);
-        const append = state?.fetchMeta?.fetchMore?.direction === 'forward';
-        if (append && state.error instanceof CursorCycleError) throw state.error;
-        cursors = new Set(append ? state.data?.pageParams : undefined);
+        if (append && state?.error instanceof CursorCycleError) throw state.error;
+        cursors = (append && cached && cursorsByQuery.get(cached)) || new Set(append ? state?.data?.pageParams : undefined);
         cursorsByFetch.set(signal, cursors);
       }
-      cursors.add(pageParam);
       const page = await fetchPage({
         page_size: pageSize,
         ...(pageParam ? { page_token: pageParam } : {}),
@@ -138,7 +140,11 @@ export function usePagedQuery<T>(options: PagedQueryOptions<T>) {
         ...(options.orderBy ? { order_by: options.orderBy } : {}),
         signal,
       });
-      if (page.next_page_token && cursors.has(page.next_page_token)) throw new CursorCycleError('Repeated pagination cursor.');
+      if (signal.aborted) return page;
+      if (page.next_page_token && (page.next_page_token === pageParam || cursors.has(page.next_page_token))) throw new CursorCycleError('Repeated pagination cursor.');
+      cursors.add(pageParam);
+      // Keep the old history until a multi-page refetch has rebuilt the entire retained window.
+      if (cached && (append || !page.next_page_token || cursors.size >= (state?.data?.pages.length ?? 1))) cursorsByQuery.set(cached, cursors);
       return page;
     },
     getNextPageParam: (page) => page.next_page_token || undefined,

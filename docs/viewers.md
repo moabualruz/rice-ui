@@ -130,7 +130,10 @@ additional DOM. In Node, `searchLines` over 100,000 lines takes 10 ms and parsin
 
 ## Timeline
 
-Events with `id`, `at` (Date, epoch milliseconds or ISO 8601), `title`, optional `detail`, `actor`, `source`, `status` with a
+Pass `at` as a Date, epoch milliseconds or an ISO 8601 timestamp with `Z` or a numeric offset. A string without a zone
+now goes to the unknown group. The display zone controls day boundaries only.
+
+Events have `id`, `at`, `title`, optional `detail`, `actor`, `source`, `status` with a
 `tone`, and `links` (`href` or an opaque `target`). `groupTimeline` sorts by time (newest first or oldest first, equal times keep
 their input order), groups by calendar day in UTC or a given IANA zone (an unknown zone falls back to UTC), and puts events with
 no usable time in a last group "Time not recorded"; an event is never given a time it does not have. Web: a region, one heading and

@@ -23,6 +23,12 @@ test.each([
   if (state === 'unavailable') expect(rows[0]?.denominator).toBe('unknown');
 });
 
+test.each(['observedAt', 'fetchedAt', 'evaluatedAt'] as const)('a source with no zone on %s is unavailable', (field) => {
+  const source = { ...panel.sources[0], observedAt: '2026-10-10T00:00:00Z', fetchedAt: '2026-10-12T00:00:00Z', evaluatedAt: '2026-10-14T00:00:00Z' };
+  const rows = federationRows({ ...panel, sources: [{ ...source, [field]: source[field].slice(0, -1) }] }, Date.UTC(2026, 9, 14));
+  expect(rows[0]).toMatchObject({ state: 'unavailable', count: 'unknown' });
+});
+
 test('the panel preserves immutable reference, filters and pending delivery details', () => {
   const rows = federationRows(panel, Date.parse(panel.sources[0].evaluatedAt));
   expect(rows.map((row) => row.state)).toEqual(['ok', 'ok', 'pending']);

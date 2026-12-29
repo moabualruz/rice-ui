@@ -3,7 +3,7 @@
 // server reported (config/v1/validate). The same hooks serve web and React Native: no DOM, no platform API.
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ConfigField, ConfigProblem, PlannedChange, ProblemWords, SchemaValidator } from './config.js';
-import { diffValues, initialValues } from './config.js';
+import { diffValues, initialValues, valueMap } from './config.js';
 import type { DraftStore } from './draftStore.js';
 import { validateConfig } from './standardSchema.js';
 import {
@@ -68,12 +68,12 @@ function useTouched(serverProblems: readonly ConfigProblem[]) {
 }
 
 export function useConfigForm({ fields, validator, words, serverProblems = [], initial }: ConfigFormOptions): ConfigFormApi {
-  const start = useMemo(() => initial ?? initialValues(fields), [fields, initial]);
+  const start = useMemo(() => (initial ? valueMap(initial) : initialValues(fields)), [fields, initial]);
   const [values, setValues] = useState<Record<string, unknown>>(start);
   const [touched, setTouched] = useTouched(serverProblems);
   const set = useCallback(
     (key: string, value: unknown) => {
-      setValues((v) => (v[key] === value ? v : { ...v, [key]: value }));
+      setValues((v) => (v[key] === value ? v : valueMap(v, { [key]: value })));
       setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
     },
     [setTouched],

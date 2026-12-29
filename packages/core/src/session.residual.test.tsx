@@ -117,7 +117,11 @@ test('useLive restarts per identity without old cursors and resumes after logout
     expect(wire.connections[0].signal.aborted).toBe(true);
     expect(wire.connections[1].headers.get('Authorization')).toBe('Bearer public-user-b');
     expect(wire.connections[1].headers.has('Last-Event-ID')).toBe(false);
+    load.mockClear();
     await act(async () => session.invalidate('anonymous'));
+    act(() => hook.result.current.refresh());
+    expect(load).not.toHaveBeenCalled();
+    expect(hook.result.current.data).toBeNull();
     expect(hook.result.current.mode).toBe('paused');
     expect(wire.fetch).toHaveBeenCalledTimes(2);
     await act(async () => session.authenticate('public-user-c'));
@@ -125,9 +129,78 @@ test('useLive restarts per identity without old cursors and resumes after logout
     await waitFor(() => expect(hook.result.current.state).toBe('open'));
     expect(wire.connections[2].headers.get('Authorization')).toBe('Bearer public-user-c');
     expect(wire.connections[2].headers.has('Last-Event-ID')).toBe(false);
+    expect(load).toHaveBeenCalled();
   } finally {
     hook.unmount();
     wire.finish();
+  }
+});
+
+test('useLive ignores a late failure from the previous account', async () => {
+  const session = createSession({ store: createMemoryTokenStore() });
+  await session.authenticate('a');
+  let reject!: (error: Error) => void;
+  const pending = new Promise<string>((_, refuse) => {
+    reject = refuse;
+  });
+  const load = vi.fn(async () => 'current').mockReturnValueOnce(pending);
+  const hook = renderHook(() => useLive(load, [], { session }));
+  try {
+    await act(async () => session.authenticate('b'));
+    expect(hook.result.current).toMatchObject({ data: 'current', stale: false });
+    await act(async () => reject(new Error('obsolete')));
+    expect(hook.result.current).toMatchObject({ data: 'current', stale: false, error: null });
+  } finally {
+    hook.unmount();
+  }
+});
+
+test('useLive keeps a queued refresh with its current query when an older one settles', async () => {
+  const pending: ((value: string) => void)[] = [];
+  const load = () => new Promise<string>((resolve) => pending.push(resolve));
+  const hook = renderHook((id) => useLive(load, [id]), { initialProps: 1 });
+  try {
+    hook.rerender(2);
+    act(() => hook.result.current.refresh());
+    await act(async () => pending[0]('obsolete'));
+    expect(pending).toHaveLength(2);
+    await act(async () => pending[1]('current'));
+    expect(pending).toHaveLength(3);
+    await act(async () => pending[2]('latest'));
+    expect(hook.result.current.data).toBe('latest');
+  } finally {
+    hook.unmount();
+  }
+});
+
+test.each(['initial', 'received'])('an unrepresentable %s stream cursor fails once without changing the ID', async (source) => {
+  const session = createSession({ store: createMemoryTokenStore() });
+  await session.authenticate('a');
+  const wire = transport();
+  const onError = vi.fn();
+  const id = '更新-1';
+  const handle = subscribe(location.href, {
+    session,
+    fetch: wire.fetch,
+    lastEventId: source === 'initial' ? id : undefined,
+    onEvent() {},
+    onError,
+    backoff: { initialMs: 0 },
+  });
+  try {
+    if (source === 'received') {
+      await vi.waitFor(() => expect(wire.connections).toHaveLength(1));
+      wire.push(0, `id: ${id}\ndata: event\n\n`);
+      wire.connections[0].controller.close();
+    }
+    await vi.waitFor(() => expect(onError).toHaveBeenCalled());
+    expect(handle.state).toBe('failed');
+    expect(handle.failure?.reason).toBe('protocol');
+    expect(handle.lastEventId).toBe(id);
+    expect(onError).toHaveBeenCalledOnce();
+    expect(wire.fetch).toHaveBeenCalledTimes(source === 'initial' ? 0 : 1);
+  } finally {
+    handle.close();
   }
 });
 

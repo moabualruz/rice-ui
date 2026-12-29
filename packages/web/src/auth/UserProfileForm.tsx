@@ -94,7 +94,7 @@ export function UserProfileForm({
     if (failed > 0) document.getElementById(formId)?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [failed, formId]);
 
-  const valuesOf = (item: AuthProfileField) => values[item.name] ?? [''];
+  const valuesOf = (item: AuthProfileField) => (Object.hasOwn(values, item.name) ? values[item.name] : item.values);
   const check = (item: AuthProfileField, next: string[]) => {
     const problem = validateProfileField(item, next);
     setProblems((current) => {
@@ -106,16 +106,16 @@ export function UserProfileForm({
     const all = { ...values, [item.name]: next };
     if (!controlled) setOwn(all);
     onChange?.(all);
-    if (CHOICES.has(item.input) || problems[item.name]) check(item, next);
+    if (CHOICES.has(item.input) || (Object.hasOwn(problems, item.name) && problems[item.name])) check(item, next);
   };
-  const errorOf = (name: string) => errors?.[name] ?? problems[name];
+  const errorOf = (name: string) => (errors && Object.hasOwn(errors, name) ? errors[name] : undefined) ?? (Object.hasOwn(problems, name) ? problems[name] : undefined);
 
   const mismatch = password?.confirm && confirm !== '' && confirm !== secret;
   const passwordError = errors?.password ?? problems.password;
   const confirmError = errors?.['password-confirm'] ?? problems['password-confirm'];
 
   const checkAll = () => {
-    const found: Record<string, string> = {};
+    const found: Record<string, string> = Object.create(null);
     for (const item of fields) {
       if (item.input === 'hidden') continue;
       const problem = validateProfileField(item, valuesOf(item));

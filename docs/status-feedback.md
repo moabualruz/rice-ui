@@ -15,6 +15,11 @@ Components and StyleX) and a native renderer (React Native), words through the i
 
 Headless pieces in `@moabualruz/rice-ui-core`:
 
+- `classifyFreshness` and `describeFreshness` accept an observation as a Date, epoch milliseconds or an ISO 8601
+  timestamp with `Z` or an explicit offset such as `+03:00`. A string without a zone, including a calendar date alone,
+  now gives `unknown` freshness. `FreshnessBadge` shows no inferred instant. Federation sources with such timestamps
+  are unavailable, and panel reads reject unzoned reference and delivery times. Resolve local times in their source
+  zone before passing them in. `DateField` still accepts local calendar dates.
 - `ControlStatus`, `presentControlStatus` and `defaultControlStatusLabels` (subpath `/status`): the command outcome
   vocabulary. It complements the freshness vocabulary of the same module and uses the same tone names (`info`, `warn`,
   `danger`, `success`, `neutral`, `stale`, `unknown`). It also decides the announcement (`assertive` for errors and
