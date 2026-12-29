@@ -77,7 +77,8 @@ split across both). Each package entry holds its exported symbols, per-platform 
 library with version and license, role, accessible name, keyboard behavior, stories, tests and evidence
 paths, and for a component contributed by a product its `origin`: written here, or adapted from which repository,
 revision, paths and stated license; see `docs/ORIGIN.md`). `npm run gen:manifest` builds `packages/web/src/manifest/components.json` (shipped in the web
-tarball, rendered by the catalog page "Docs/Platform availability"). `npm run check:manifest` (CI, `ci`
+tarball, rendered by the catalog page "Docs/Platform availability"). After an update of packages, also on the weekly branch `deps/weekly`,
+`npm run gen:manifest-versions` writes the installed versions first; a library whose license changed stays red for a person. `npm run check:manifest` (CI, `ci`
 job) fails when an exported value symbol of the web or native index has no entry, a referenced file is
 missing, a base library's installed version or license differs from the entry or falls outside the
 allow-list (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, OFL-1.1; MPL-2.0 only for dev-scope axe-core),
