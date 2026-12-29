@@ -1,4 +1,4 @@
-// axe-webview.mjs: run axe-core 4.14.0 inside the real Tauri/WebKitGTK webview over every catalog story, in
+// axe-webview.mjs: run axe-core inside the real Tauri/WebKitGTK webview over every catalog story, in
 // 3 themes x 2 modes, through a W3C WebDriver endpoint. The endpoint is either tauri-driver or WebKitWebDriver
 // itself (same protocol; only the capabilities differ). No dependency beyond Node 24 and the repo's axe-core.
 //
@@ -48,7 +48,6 @@ const capabilities =
     : { alwaysMatch: { browserName: 'wry', 'webkitgtk:browserOptions': { binary: bin, args: [] } } };
 
 console.log(`axe-core ${axeVersion}; driver ${kind} at ${driver}; ${stories.length} stories x ${THEMES.length} themes x ${MODES.length} modes`);
-if (axeVersion !== '4.14.0') throw new Error(`expected axe-core 4.14.0, found ${axeVersion}`);
 if (stories.length < 12) throw new Error(`expected at least 12 stories, found ${stories.length}`);
 // One story stays in every run, so the webview itself is always checked.
 const selected = selectedStories(Object.keys(index.entries));
@@ -110,6 +109,7 @@ try {
           args: [DISABLED],
         });
         checked++;
+        if (result.version !== axeVersion) throw new Error(`axe-core ${result.version} ran, ${axeVersion} is installed`);
         axeVersions.add(result.version);
         for (const v of result.violations) {
           const line = `${s.id} ${theme} ${mode}: ${v.id} [${v.impact}] ${v.help} (${v.nodes})`;

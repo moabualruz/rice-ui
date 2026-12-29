@@ -372,7 +372,7 @@ jobs:
 
   desktop-linux-launch:
     # Build the Tauri 2 shell around the catalog-build output, launch it under a virtual display (Xvfb), assert the
-    # window title, hold 30 s, screenshot with a not-blank check, then run axe-core 4.14.0 inside the real WebKitGTK
+    # window title, hold 30 s, screenshot with a not-blank check, then run axe-core inside the real WebKitGTK
     # webview over every catalog story in 3 themes x 2 modes. The screenshot is not uploaded as an artifact; only its
     # SHA-256 is printed.
     needs: [changes, catalog-build]
