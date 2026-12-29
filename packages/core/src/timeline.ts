@@ -16,7 +16,7 @@ export type TimelineLink = {
 
 export type TimelineEvent = {
   id: string;
-  /** When it happened: a Date, epoch milliseconds or an ISO 8601 string. */
+  /** When it happened, as a Date, epoch milliseconds or an ISO 8601 string with Z or a numeric offset. */
   at: TimeLike;
   title: string;
   detail?: string;

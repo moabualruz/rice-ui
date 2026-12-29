@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import {
   type Count,
@@ -99,6 +99,28 @@ describe('saved views', () => {
     let n = 0;
     return createSavedViews({ storage, key: 'runs', now: () => (t += 1), newId: () => `id-${++n}` });
   };
+
+  test('overlapping saves and removals preserve invocation order after a failure', async () => {
+    const views = make(memory());
+    const results = await Promise.all([views.save('A', sample()), views.save('B', sample())]);
+    expect(results.map((r) => r.ok)).toEqual([true, true]);
+    expect(await views.list()).toMatchObject({ value: [{ name: 'A' }, { name: 'B' }] });
+    await Promise.all([views.remove('id-1'), views.remove('missing'), views.save('C', sample())]);
+    expect(await views.list()).toMatchObject({ value: [{ name: 'B' }, { name: 'C' }] });
+  });
+
+  test('a rejected save does not block the next mutation', async () => {
+    const newId = vi
+      .fn(() => 'second')
+      .mockImplementationOnce(() => {
+        throw new Error('ID unavailable');
+      });
+    const views = createSavedViews({ storage: memory(), key: 'views', newId });
+    const failed = views.save('A', sample());
+    const next = views.save('B', sample());
+    await expect(failed).rejects.toThrow('ID unavailable');
+    expect(await next).toMatchObject({ ok: true, value: { name: 'B' } });
+  });
 
   test('save, list, replace by name and remove', async () => {
     const views = make(memory());

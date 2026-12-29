@@ -3,6 +3,21 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## Unreleased
+
+- Money fields keep incomplete amounts for correction. Blank numeric settings stay empty, and integer fields reject
+  unsafe values. Forms and drafts preserve fields named `__proto__`;
+  the value objects they hand over have no prototype, so ask them with `Object.hasOwn`.
+- Overlapping saves and removals keep their order within a saved view store. Pagination stops on a repeated cursor
+  even after its page has been evicted.
+- A session-bound `useLive` pauses loading on sign-out. Late requests no longer affect another account or query.
+- `subscribe` now reports a terminal `protocol` failure if a resume ID cannot be sent unchanged in `Last-Event-ID`.
+  Use header-safe IDs on both ends.
+- Freshness and timelines now treat timestamps without a zone as unknown. Federation sources with such timestamps
+  are unavailable. Supply `Z` or a numeric offset for instants. Local date fields are unchanged.
+- Tables keep paging and retry available when a search hides every row. Web tables now offer the paging button,
+  and each denied action names its own reason. Native tables distinguish selected rows in view from the total.
+
 ## 3.4.1
 
 Take this version if people change the account in your product, or if your clients renew their sign-in. No peer version changes.

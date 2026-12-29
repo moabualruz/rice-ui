@@ -17,6 +17,14 @@ function transport(record: unknown = fixture, epoch = 7, version = '1.0.0'): Fed
   });
 }
 
+test.each([
+  ['consumed', 'observedAt'],
+  ['pending', 'since'],
+] as const)('rejects a %s timestamp without a zone', (list, field) => {
+  const record = { ...fixture, [list]: [{ ...fixture[list][0], [field]: '2026-10-12T00:01:00' }] };
+  expect(() => readPanelRecord(record, panel.project)).toThrow('unavailable');
+});
+
 test('loads panel rows after discovery and current owner scope, using reads only', async () => {
   const read = transport();
   const { result } = renderHook(() => useFederationPanel({ ...options, read }));

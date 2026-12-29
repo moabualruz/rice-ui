@@ -207,3 +207,9 @@ describe('SearchResults', () => {
     expect(screen.queryByText('No results')).toBeNull();
   });
 });
+
+test('a failed page offers retry even without a next cursor', async () => {
+  await render(<LoadMore hasMore={false} error="Page failed" onLoadMore={() => {}} />);
+  expect(screen.queryByText('All results loaded')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
+});

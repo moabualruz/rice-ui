@@ -87,7 +87,7 @@ export function UserProfileForm(props: UserProfileFormProps) {
   const policy = props.password?.policy;
   const withConfirm = !!props.password?.confirm;
 
-  const valuesOf = (field: AuthProfileField, from: Values = latest.current) => from[field.name] ?? field.values;
+  const valuesOf = (field: AuthProfileField, from: Values = latest.current) => (Object.hasOwn(from, field.name) ? from[field.name] : field.values);
   const check = (field: AuthProfileField, from?: Values) => {
     const problem = validateProfileField(field, valuesOf(field, from));
     setProblems((p) => ({ ...p, [field.name]: problem ? problemText(l, field, problem) : undefined }));
@@ -99,11 +99,12 @@ export function UserProfileForm(props: UserProfileFormProps) {
     props.onChange?.(all);
     if (validate) check(field, all);
   };
-  const errorOf = (name: string) => props.errors?.[name] ?? problems[name];
+  const errorOf = (name: string) =>
+    (props.errors && Object.hasOwn(props.errors, name) ? props.errors[name] : undefined) ?? (Object.hasOwn(problems, name) ? problems[name] : undefined);
 
   const submit = () => {
     if (props.isPending) return;
-    const found: Record<string, string | undefined> = {};
+    const found: Record<string, string | undefined> = Object.create(null);
     for (const field of props.fields) {
       if (field.input === 'hidden') continue;
       const problem = validateProfileField(field, valuesOf(field));

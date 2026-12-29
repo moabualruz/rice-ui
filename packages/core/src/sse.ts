@@ -23,7 +23,7 @@ export type SseState = 'connecting' | 'open' | 'reconnecting' | 'closed' | 'fail
 
 export type SseFailure = {
   // reason separates what a UI should do: unauthorized (sign in again), forbidden, unsupported (this
-  // platform cannot stream; poll), http (another terminal status), protocol (not an event stream).
+  // platform cannot stream; poll), http (another terminal status), protocol (invalid stream or resume ID).
   reason: 'unauthorized' | 'forbidden' | 'unsupported' | 'http' | 'protocol';
   status?: number;
   message: string;
@@ -89,7 +89,7 @@ class TerminalError extends Error {
 
 // subscribe connects to an SSE endpoint and keeps the connection: it reconnects with jittered, capped
 // backoff after a network failure, a 5xx, 408 or 429 (honoring Retry-After), a closed stream or a heartbeat
-// timeout, sending Last-Event-ID so the server can replay. A 401 or 403 is terminal, as is any other 4xx, a
+// timeout, sending Last-Event-ID so the server can replay. After any session renewal, a 401 is terminal, as are other non-retryable 4xx responses, a
 // 204, a response that is not text/event-stream and a platform whose fetch cannot stream (state failed with
 // reason unsupported; the caller polls instead).
 export function subscribe(url: string, options: SubscribeOptions): Subscription {
@@ -163,7 +163,13 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
       if (closed) return 'ended';
       const headers: Record<string, string> = { Accept: 'text/event-stream', ...options.headers };
       if (token) headers.Authorization = `Bearer ${token}`;
-      if (lastEventId) headers['Last-Event-ID'] = lastEventId;
+      if (lastEventId) {
+        // Fetch takes byte strings and trims surrounding spaces and tabs. Replay needs the exact ID.
+        if (/^[ \t]|[ \t]$|[^\t\x20-\x7e\x80-\xff]/.test(lastEventId)) {
+          throw new TerminalError({ reason: 'protocol', message: 'the stream cursor cannot be sent as Last-Event-ID' });
+        }
+        headers['Last-Event-ID'] = lastEventId;
+      }
       const revision = options.session?.getSnapshot().revision;
       if (options.session) {
         const request = new Request(url, { headers });

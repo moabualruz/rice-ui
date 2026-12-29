@@ -141,6 +141,9 @@ describe('validateProfileField', () => {
     constraints,
     ...extra,
   });
+  test('integer validation rejects values that round before the range check', () => {
+    expect(validateProfileField(field({ integer: {} }), ['9007199254740993'])).toEqual({ code: 'integer' });
+  });
   test('reports the first problem with its bound and never the value', () => {
     expect(validateProfileField(field({}, { required: true }), [' '])).toEqual({ code: 'required' });
     expect(validateProfileField(field({}), [''])).toBeNull();

@@ -186,3 +186,33 @@ test('the new words come from the Arabic catalog', () => {
   expect(screen.getByText('لا يمكنك الوصول إلى هذه الصفوف')).toBeInTheDocument();
   expect(screen.getByRole('columnheader', { name: 'الإجراءات' })).toBeInTheDocument();
 });
+
+test('each denied action describes its own row across punctuation and repeated tables', () => {
+  const data = [
+    { ...rows[0], id: 'a/b' },
+    { ...rows[1], id: 'a:b' },
+  ];
+  for (const label of ['First', 'Second']) {
+    render(<DataTable {...base} data={data} rowActions={(row) => [{ id: 'delete', label: 'Delete', onPress: () => {}, deniedReason: `${label} ${row.id}` }]} />);
+  }
+  const buttons = screen.getAllByRole('button', { name: 'Delete' });
+  expect(buttons).toHaveLength(4);
+  buttons.forEach((button, index) => {
+    expect(button).toHaveAccessibleDescription(`${index < 2 ? 'First' : 'Second'} ${data[index % 2].id}`);
+  });
+});
+
+test('an empty search keeps manual paging and retry reachable without announcing completion', async () => {
+  const user = userEvent.setup();
+  const onLoadMore = vi.fn();
+  const props = { ...base, view: { ...emptyView(), search: 'zzz' }, onLoadMore, autoLoadMore: false };
+  const { rerender } = render(<DataTable {...props} loadMoreError="Page failed" />);
+  expect(screen.getByRole('alert')).toHaveTextContent('Page failed');
+  expect(screen.queryByText('All results loaded')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Try again' }));
+  rerender(<DataTable {...props} hasMore />);
+  await user.click(screen.getByRole('button', { name: 'Load more' }));
+  expect(onLoadMore).toHaveBeenCalledTimes(2);
+  rerender(<DataTable {...props} />);
+  expect(screen.queryByText('All results loaded')).toBeNull();
+});

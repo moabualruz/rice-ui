@@ -119,11 +119,13 @@ describe('refresh and load more', () => {
     expect(screen.getByText('All results loaded')).toBeOnTheScreen();
   });
 
-  test('there is no footer without onLoadMore or without rows', async () => {
+  test('the footer needs onLoadMore and stays hidden before the first automatic page', async () => {
     const { rerender } = await render(<DataTable {...base} />);
     expect(screen.queryByTestId('load-more')).toBeNull();
     await rerender(<DataTable {...base} data={[]} onLoadMore={() => {}} hasMore />);
     expect(screen.queryByTestId('load-more')).toBeNull();
+    await rerender(<DataTable {...base} data={[]} onLoadMore={() => {}} hasMore autoLoadMore={false} />);
+    expect(screen.getByRole('button', { name: 'Load more' })).toBeTruthy();
   });
 });
 

@@ -1,3 +1,5 @@
+import { toMs } from './status.js';
+
 export type FederationState = 'ok' | 'stale' | 'pending' | 'unavailable' | 'denied' | 'unsupported-version';
 export type FederationCount = number | 'unknown';
 export type FederationFreshness = {
@@ -115,13 +117,13 @@ export function ownerLink(link: FederationOwnerLink): OwnerLinkDescriptor | unde
 
 function sourceState(source: FederationFreshness, now: number): FederationState {
   if (source.state === 'unavailable' || source.schema !== 'federation/v1/freshness') return 'unavailable';
-  const fetched = Date.parse(source.fetchedAt);
-  const evaluated = Date.parse(source.evaluatedAt);
-  const observed = source.observedAt === null ? Number.NaN : Date.parse(source.observedAt);
+  const fetched = toMs(source.fetchedAt);
+  const evaluated = toMs(source.evaluatedAt);
+  const observed = toMs(source.observedAt);
   if (
-    !Number.isFinite(fetched) ||
-    !Number.isFinite(evaluated) ||
-    !Number.isFinite(observed) ||
+    fetched === undefined ||
+    evaluated === undefined ||
+    observed === undefined ||
     observed > fetched ||
     fetched > evaluated ||
     !Number.isFinite(now) ||

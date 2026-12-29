@@ -47,7 +47,7 @@ export function LoadMore({ hasMore, isLoading, onLoadMore, error, summary, label
           {error}
         </Text>
       ) : null}
-      {hasMore ? (
+      {hasMore || error ? (
         <Button disabled={isLoading} accessibilityState={{ busy: !!isLoading }} onPress={onLoadMore}>
           {error ? l.retry : isLoading ? l.loading : l.loadMore}
         </Button>

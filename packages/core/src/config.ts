@@ -163,9 +163,12 @@ export function flattenValues(nested: Record<string, unknown>, prefix = ''): Rec
   return out;
 }
 
+// Every schema key is data, including keys that ordinary objects inherit.
+export const valueMap = (...sources: Record<string, unknown>[]): Record<string, unknown> => Object.assign(Object.create(null), ...sources);
+
 /** initialValues are the form's starting values: the effective value of every field, secrets as references only. */
 export function initialValues(fields: readonly ConfigField[]): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
+  const out = valueMap();
   for (const f of fields) {
     const raw = f.effective ? f.effective.value : f.default;
     if (f.secret) {
@@ -188,14 +191,13 @@ export function coerceValue(
 ): { value: unknown } | { problem: 'not-a-number' | 'not-an-integer' | 'not-a-boolean' | 'not-a-duration' | 'not-a-list' | 'not-an-object' } {
   if (input === '' || input === undefined || input === null) return { value: undefined };
   switch (type) {
-    case 'integer': {
-      const n = typeof input === 'number' ? input : Number(String(input).trim());
-      if (!Number.isFinite(n)) return { problem: 'not-a-number' };
-      return Number.isInteger(n) ? { value: n } : { problem: 'not-an-integer' };
-    }
+    case 'integer':
     case 'number': {
-      const n = typeof input === 'number' ? input : Number(String(input).trim());
-      return Number.isFinite(n) ? { value: n } : { problem: 'not-a-number' };
+      const text = typeof input === 'number' ? input : String(input).trim();
+      if (text === '') return { value: undefined };
+      const n = Number(text);
+      if (!Number.isFinite(n)) return { problem: 'not-a-number' };
+      return type === 'integer' && !Number.isSafeInteger(n) ? { problem: 'not-an-integer' } : { value: n };
     }
     case 'boolean':
       if (typeof input === 'boolean') return { value: input };
@@ -235,6 +237,8 @@ const COERCION_MESSAGE: Record<string, string> = {
 
 export type ProblemWords = Partial<Record<string, string>>;
 
+export const ownValue = (values: Record<string, unknown>, key: string) => (Object.hasOwn(values, key) ? values[key] : undefined);
+
 /**
  * typedValues reads every field's text into a typed flat document and collects the coercion problems. A secret field
  * holds a reference or nothing: a string that is not a reference is a problem (code secret-not-a-reference) and is
@@ -246,10 +250,10 @@ export function typedValues(
   text: Record<string, unknown>,
   words: ProblemWords = {},
 ): { values: Record<string, unknown>; problems: ConfigProblem[] } {
-  const values: Record<string, unknown> = {};
+  const values = valueMap();
   const problems: ConfigProblem[] = [];
   for (const f of fields) {
-    const input = text[f.key];
+    const input = ownValue(text, f.key);
     if (f.secret) {
       if (input === '' || input === undefined || input === null) continue;
       const ref = secretRefText(input);
@@ -292,8 +296,8 @@ export function diffValues(fields: readonly ConfigField[], before: Record<string
     return ref === undefined ? undefined : { ref, redaction: 'redacted' };
   };
   for (const f of fields) {
-    const b = before[f.key];
-    const a = after[f.key];
+    const b = ownValue(before, f.key);
+    const a = ownValue(after, f.key);
     const had = b !== undefined && b !== '';
     const has = a !== undefined && a !== '';
     if (!had && !has) continue;

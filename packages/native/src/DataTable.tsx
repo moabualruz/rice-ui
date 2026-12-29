@@ -181,6 +181,7 @@ export function DataTable<T extends RowData>({
   const selecting = selectionMode !== 'none';
   const rowIds = rows.map((r) => r.id);
   const picked = selectionState(selected, rowIds);
+  const visibleSelected = picked === 'all' ? rows.length : picked === 'none' ? 0 : rowIds.filter((id) => selected.has(id)).length;
   const select = (next: Set<string>) => {
     setOwnSelected(next);
     onSelectionChange?.(next);
@@ -508,7 +509,9 @@ export function DataTable<T extends RowData>({
       ) : null}
       {selecting ? (
         <Text role="status" accessibilityLiveRegion="polite" testID="selection-summary" style={{ color: t.fg2, fontSize: t.fs1, padding: t.sp4 }}>
-          {describeSelection(selected.size, rows.length, hasMore, summaryWords)}
+          {visibleSelected === selected.size
+            ? describeSelection(visibleSelected, rows.length, hasMore, summaryWords)
+            : `${summaryWords.some(selected.size)} (${formatMessage(words.matching, { matching: visibleSelected, total: selected.size })})`}
         </Text>
       ) : null}
       {searching ? (
@@ -553,7 +556,9 @@ export function DataTable<T extends RowData>({
         automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
         ListFooterComponent={
           <>
-            {onLoadMore && rows.length > 0 ? <LoadMore hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={onLoadMore} error={loadMoreError} labels={loadMoreLabels} /> : null}
+            {onLoadMore && (rows.length > 0 || loadMoreError || (hasMore && (data.length > 0 || !autoLoadMore))) ? (
+              <LoadMore hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={onLoadMore} error={loadMoreError} labels={loadMoreLabels} />
+            ) : null}
             {keyboardHeight ? <View testID="keyboard-space" style={{ height: keyboardHeight }} /> : null}
           </>
         }

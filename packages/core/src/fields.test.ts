@@ -12,6 +12,10 @@ const amount = (raw: string, currency: string) => {
 };
 
 describe('money', () => {
+  test('a separator alone is not zero', () => {
+    expect(['.', ',', 'USD .', '.5', '0'].map((text) => amount(text, 'USD'))).toEqual(['separators', 'separators', 'separators', '0.50', '0.00']);
+  });
+
   test('minor units come from the caller table, then the owned ISO 4217 table, then 2', () => {
     expect(minorUnitsOf('JOD', { JOD: 2 })).toBe(2);
     expect(minorUnitsOf('JOD')).toBe(3);

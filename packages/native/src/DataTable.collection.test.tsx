@@ -188,3 +188,25 @@ test('a node passed as empty renders as is', async () => {
   await render(<DataTable {...base} data={[]} empty={<Text testID="custom-empty">Nothing yet</Text>} />);
   expect(screen.getByTestId('custom-empty')).toBeOnTheScreen();
 });
+
+test('the selection summary distinguishes current matches from total selections', async () => {
+  const props = { ...base, selectionMode: 'multiple' as const, data: rows.slice(0, 2) };
+  const { rerender } = await render(<DataTable {...props} selectedIds={new Set(['c', 'd'])} />);
+  expect(screen.getByTestId('selection-summary')).toHaveTextContent('2 selected (0 of 2 rows match)');
+  await rerender(<DataTable {...props} selectedIds={new Set(['a', 'c'])} />);
+  expect(screen.getByTestId('selection-summary')).toHaveTextContent('2 selected (1 of 2 rows match)');
+});
+
+test('an empty search keeps manual paging and retry reachable without announcing completion', async () => {
+  const onLoadMore = jest.fn();
+  const props = { ...base, view: { ...emptyView(), search: 'zzz' }, onLoadMore, autoLoadMore: false };
+  const { rerender } = await render(<DataTable {...props} hasMore />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Load more' }));
+  await rerender(<DataTable {...props} loadMoreError="Page failed" />);
+  expect(screen.getByRole('alert')).toHaveTextContent('Page failed');
+  expect(screen.queryByText('All results loaded')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  expect(onLoadMore).toHaveBeenCalledTimes(2);
+  await rerender(<DataTable {...props} />);
+  expect(screen.queryByText('All results loaded')).toBeNull();
+});

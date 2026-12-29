@@ -268,7 +268,7 @@ export function validateProfileField(field: AuthProfileField, values: string[]):
     ] as const) {
       if (!range) continue;
       const n = Number(value);
-      if (!Number.isFinite(n) || (kind === 'integer' && !Number.isInteger(n))) return { code: kind };
+      if (!Number.isFinite(n) || (kind === 'integer' && !Number.isSafeInteger(n))) return { code: kind };
       if (range.min !== undefined && n < range.min) return { code: 'number-min', min: range.min };
       if (range.max !== undefined && n > range.max) return { code: 'number-max', max: range.max };
     }

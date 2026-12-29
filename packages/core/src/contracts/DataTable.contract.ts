@@ -96,7 +96,7 @@ export const defaultDataTableLabels: DataTableLabels = {
   columns: 'Columns',
 };
 
-/** The words of the load more footer (native). */
+/** The words of the load more footer. */
 export type DataTableLoadMoreLabels = { loadMore: string; loading: string; allLoaded: string; retry: string };
 
 /**
@@ -169,15 +169,15 @@ export type DataTableProps<T extends RowData> = {
   onRefresh?: () => void;
   error?: ApiError;
   onRetry?: () => void;
-  /** Asked for near the end of the loaded rows; pair it with hasMore. Native also offers a Load more button. */
+  /** Asked for near the end of the loaded rows or by the Load more button. Pair it with hasMore. */
   onLoadMore?: () => void;
   hasMore?: boolean;
   isLoadingMore?: boolean;
-  /** Native: false keeps the Load more button as the only way to load more. Defaults to true. Web ignores it. */
+  /** False keeps the Load more button as the only way to load more. Defaults to true. */
   autoLoadMore?: boolean;
-  /** Native: the text of a failed load more; the button then offers a retry. Web ignores it. */
+  /** The text of a failed load more. The button then offers a retry. */
   loadMoreError?: string;
-  /** Native: the words of the load more footer. Web ignores it. */
+  /** The words of the load more footer. */
   loadMoreLabels?: Partial<DataTableLoadMoreLabels>;
   labels?: Partial<DataTableLabels>;
   /** Native: the test id of the root. Web ignores it. */

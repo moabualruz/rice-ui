@@ -94,6 +94,14 @@ describe('values', () => {
 });
 
 describe('coerceValue', () => {
+  test('blank numeric text is absent and unsafe integers are rejected', () => {
+    expect(coerceValue('integer', '   ')).toEqual({ value: undefined });
+    expect(coerceValue('number', ' \t')).toEqual({ value: undefined });
+    expect(coerceValue('integer', '9007199254740993')).toEqual({ problem: 'not-an-integer' });
+    expect(coerceValue('integer', Number.MIN_SAFE_INTEGER - 1)).toEqual({ problem: 'not-an-integer' });
+    expect(coerceValue('integer', '9007199254740991')).toEqual({ value: Number.MAX_SAFE_INTEGER });
+  });
+
   test.each([
     ['integer', '90', { value: 90 }],
     ['integer', ' 7 ', { value: 7 }],

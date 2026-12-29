@@ -23,6 +23,15 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+test('a required __proto__ attribute keeps its own error', async () => {
+  const onSubmit = jest.fn();
+  const fields = normalizeUserProfile([{ name: '__proto__', displayName: 'Color', required: true }]);
+  await render(<UserProfileForm fields={fields} onSubmit={onSubmit} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(onSubmit).not.toHaveBeenCalled();
+  expect(screen.getByText('Color is required.')).toBeTruthy();
+});
+
 const fields: AuthProfileField[] = normalizeUserProfile(
   [
     { name: 'username', displayName: 'Username', required: true, readOnly: true, value: 'ada' },

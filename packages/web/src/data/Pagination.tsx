@@ -79,7 +79,7 @@ export function LoadMore({ hasMore, isLoading, onLoadMore, error, isInitialLoadi
       ) : null}
       {!isInitialLoading &&
         !initialError &&
-        (hasMore ? (
+        (hasMore || error ? (
           <ActionButton isPending={isLoading} onPress={onLoadMore}>
             {error ? l.retry : isLoading ? l.loading : l.loadMore}
           </ActionButton>

@@ -79,3 +79,9 @@ test('axe finds no violations in either', async () => {
   );
   expect(await a11yViolations()).toEqual([]);
 });
+
+test('a failed page offers retry even without a next cursor', () => {
+  render(<LoadMore hasMore={false} error="Page failed" onLoadMore={() => {}} />);
+  expect(screen.queryByText('All results loaded')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
+});

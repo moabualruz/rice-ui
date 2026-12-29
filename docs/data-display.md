@@ -50,9 +50,9 @@ it too) and is not a component.
 
 | Web | Native | Notes |
 | --- | --- | --- |
-| `DataTable` | `DataTable` | One contract (`DataTableProps` in `@moabualruz/rice-ui-core/contracts`). Sort, single or multiple selection with select-all, a row action, an opt-in search (`enableGlobalFilter: true` on a column) with a matching status, `processing="remote"` for rows the owner already sorted and filtered, reveal by row id, a card layout for phones (`layout`), restricted and partial states, a freshness line, row actions with denial reasons, pages and column toggles, view state; web adds resize, column visibility and order, sticky header, density, windowing; native adds pull to refresh and the footer. |
+| `DataTable` | `DataTable` | One contract (`DataTableProps` in `@moabualruz/rice-ui-core/contracts`). Sort, single or multiple selection with select-all, a row action, an opt-in search (`enableGlobalFilter: true` on a column) with a matching status, `processing="remote"` for rows the owner already sorted and filtered, reveal by row id, a card layout for phones (`layout`), restricted and partial states, a freshness line, row actions with denial reasons, pages and column toggles, view state. Web adds resize, column visibility and order, sticky header, density and windowing. Native adds pull to refresh. |
 | `FilterBar`, `SavedViewMenu` | none | Native shares the view state and the saved view store; its filters live in a Drawer of the product's own screen. |
-| `Pagination`, `LoadMore` | `Pagination`, `LoadMore` | `LoadMore` is the footer of `DataTable`, so a screen reader user reaches more rows with a button. |
+| `Pagination`, `LoadMore` | `Pagination`, `LoadMore` | With `onLoadMore`, the `DataTable` footer offers a button when more rows are available, even if a search hides every loaded row. Set `autoLoadMore={false}` for manual paging. Pass `loadMoreError` to show a retry button and `loadMoreLabels` to customize the text. |
 | `EmptyState`, `ErrorState`, `PartialBanner`, `Skeleton` | same names | Empty is an observed zero; an unavailable source is unknown or an error, never empty. |
 | `CountText`, `RedactedValue`, `DownloadAction` | same names | Carriers for CB-11 (redacted export and its download). |
 | `SearchResults` | `SearchResults` | Carrier for CB-04: scope, count, coverage, partial banner, honest empty state. |
