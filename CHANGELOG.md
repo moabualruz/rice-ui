@@ -3,7 +3,11 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
-## Unreleased
+## 3.4.0
+
+Products on 3.3.0: raise the exact peers together with this version, npm refuses the others: `@tanstack/react-query` 5.108.9,
+`shiki` 4.8.2, `@cfworker/json-schema` 4.2.0 and `ajv` 8.21.0; with the editors also `@stylexjs/stylex` 0.19.2, `@xyflow/react` 12.12.1
+and `react-aria-components` 1.23.0. Take this version if a page keeps drafts or listens to an event stream.
 
 - core: `subscribe` loses no event when `onEvent` fails: the ones that arrived together with it come again. Before, the whole
   packet counted as seen. A 401 on the stream first renews the credential once, as the product client does, when the session
@@ -18,14 +22,17 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 - editors: a request the person stops says "cancelled" in both authoring editors, and a stopped refresh no longer locks the
   document. Before, it said that validation, simulation or authority was unavailable. In the workflow editor a simulation or
   an inspection that works clears the error of the one before.
+- editors, web and native: a workflow node without a saved position takes the next free cell. Before, it could lie hidden under
+  another node. Saved positions never change.
+- tokens and web: a key cap keeps its width, so the keys of a long shortcut no longer run into each other on a phone.
 - web: `RecoveryCodes` shows its numbers inside the box, also right to left, where they were cut and the page scrolled
   sideways. `StatusLine` folds a long readout instead of cutting the key hints; it can now be higher than one line.
-
 - web: the line of `Timeline`, the lines under the headers of `Diff` and `ExplainTree`, and the indent guide of `GraphOutline`
   are drawn. StyleX dropped their `border` shorthands without a word, so they never showed. `check:conventions` refuses such
   a shorthand now.
 - web: the static server for a built catalog comes with the package as `rice-ui-serve-static FOLDER PORT`. A product can delete
   its copy of `serve-static.mjs`; the older copies end at a malformed address and keep files of aborted requests open.
+- all: small versions of the base libraries, among them React Aria Components 1.23.0, oauth4webapi 3.8.9 and marked 18.4.4.
 
 ## 3.3.0
 
