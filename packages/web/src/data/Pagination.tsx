@@ -2,6 +2,7 @@ import { defaultLoadMoreLabels, defaultPaginationLabels, type LoadMoreProps, typ
 import { useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 
 import { ActionButton } from '../aria/ActionButton';
 import { IconGlyph } from '../ui/Icon';
@@ -56,8 +57,41 @@ export function Pagination({ window: page, onPrevious, onNext, isLoading, labels
   );
 }
 
-export function LoadMore({ hasMore, isLoading, onLoadMore, error, isInitialLoading, hasLoadedSuccessfully = true, initialError, onRetryInitial, summary, labels }: LoadMoreProps) {
+export function LoadMore(props: LoadMoreProps) {
+  return <LoadMoreFooter {...props} />;
+}
+
+export function LoadMoreFooter({
+  hasMore,
+  isLoading,
+  onLoadMore,
+  error,
+  isInitialLoading,
+  hasLoadedSuccessfully = true,
+  initialError,
+  onRetryInitial,
+  summary,
+  labels,
+  focusNext,
+}: LoadMoreProps & { focusNext?: (end: HTMLElement | null) => void }) {
   const l = { ...defaultLoadMoreLabels, ...labels };
+  const end = useRef<HTMLSpanElement>(null);
+  const restore = useRef(false);
+  // Ref cleanup runs before removal, while the button can still be the active element.
+  const button = useCallback((node: HTMLButtonElement | null) => {
+    if (node)
+      return () => {
+        restore.current = node.ownerDocument.activeElement === node;
+      };
+  }, []);
+  useLayoutEffect(() => {
+    if (restore.current) {
+      if (focusNext) focusNext(end.current);
+      else end.current?.focus();
+    }
+    restore.current = false;
+  });
+  if (focusNext && !hasMore && !error && !hasLoadedSuccessfully) return null;
   return (
     <div {...stylex.props(s.more)}>
       {summary ? <span {...stylex.props(s.end)}>{summary}</span> : null}
@@ -80,11 +114,11 @@ export function LoadMore({ hasMore, isLoading, onLoadMore, error, isInitialLoadi
       {!isInitialLoading &&
         !initialError &&
         (hasMore || error ? (
-          <ActionButton isPending={isLoading} onPress={onLoadMore}>
+          <ActionButton ref={button} isPending={isLoading} onPress={onLoadMore}>
             {error ? l.retry : isLoading ? l.loading : l.loadMore}
           </ActionButton>
         ) : hasLoadedSuccessfully ? (
-          <span role="status" {...stylex.props(s.end)}>
+          <span ref={end} role="status" tabIndex={-1} {...stylex.props(s.end)}>
             {l.allLoaded}
           </span>
         ) : null)}

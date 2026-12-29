@@ -154,13 +154,13 @@ export type DataTableProps<T extends RowData> = {
   onRowAction?: (id: string) => void;
   /** Scrolls a row into view, for example the row of an error; a new `seq` repeats the request for the same row. */
   reveal?: { id: string; seq: number } | null;
-  /** Defaults to table. Web ignores cards while `virtualized` (the windowed body needs fixed row heights). */
+  /** Defaults to table. Web ignores cards while `virtualized`. */
   layout?: DataTableLayout;
   /** Web: each column gets a resize handle; the widths go into the view. Native ignores it. */
   isResizable?: boolean;
   /** Web: a fixed height in pixels; the rows scroll inside the table. Required for `virtualized`. Native fills its parent. */
   height?: number;
-  /** Web: renders only the rows in view. Native always recycles rows (FlashList). */
+  /** Web: renders a window of rows. Only cells with multiple actions or an explanation need height measurement. Native always recycles rows (FlashList). */
   virtualized?: boolean;
   isLoading?: boolean;
   /** True while the rows are fetched again: web keeps the rows and says Refreshing; native shows the pull to refresh spinner. */
@@ -169,7 +169,8 @@ export type DataTableProps<T extends RowData> = {
   onRefresh?: () => void;
   error?: ApiError;
   onRetry?: () => void;
-  /** Asked for near the end of the loaded rows or by the Load more button. Pair it with hasMore. */
+  /** Asked for near the end of the loaded rows or by the Load more button. Pair it with hasMore.
+   * On web, the first new row or the end message receives focus when the focused button disappears on completion. */
   onLoadMore?: () => void;
   hasMore?: boolean;
   isLoadingMore?: boolean;

@@ -398,7 +398,7 @@ export function WorkflowAuthoring({ editor, tools = defaultTools, onExport, dens
                     type="button"
                     {...stylex.props(a.outlineItem)}
                     onClick={() => editor.select(diagnostic.nodeId ?? diagnostic.edgeId ?? null)}
-                    aria-label={`${words.reveal}: ${diagnostic.code}`}
+                    aria-description={words.reveal}
                   >
                     {diagnostic.code}: {diagnostic.message}
                   </button>

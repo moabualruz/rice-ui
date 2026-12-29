@@ -3,6 +3,7 @@ import { formatMessage, useI18n, useLabels } from '@moabualruz/rice-ui-core/i18n
 import type { StatusTone } from '@moabualruz/rice-ui-core/status';
 import { ScrollView, Text, View } from 'react-native';
 
+import { useAnnounceStatus } from '../forms/announce.ts';
 import { toneColors } from '../status/tone.ts';
 import { useTheme } from '../theme.tsx';
 import { AuthActionControl } from './actions.tsx';
@@ -24,6 +25,7 @@ export function AuthLayout(props: AuthLayoutProps) {
   const l = useLabels('authLayout', props.labels);
   const direction = useI18n().direction ?? 'inherit';
   const { message, attemptedUsername } = props;
+  useAnnounceStatus(message?.text ?? '', message?.tone ?? 'info');
   const tone = message?.text ? toneColors(t, TONE[message.tone]) : undefined;
   return (
     <ScrollView

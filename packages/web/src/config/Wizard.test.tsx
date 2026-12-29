@@ -232,3 +232,20 @@ test('while the saved draft loads the wizard shows no fields or Next/Finish, so 
   expect(screen.getByRole('button', { name: /^(Next|Finish)$/ })).toBeInTheDocument();
   expect(screen.getByRole('group', { name: 'Setup' })).not.toHaveAttribute('aria-busy');
 });
+
+test('step changes focus the heading on Next, review and Back only after navigation', async () => {
+  const user = userEvent.setup();
+  wizard({ steps: steps.slice(0, 2) });
+  expect(screen.getByRole('heading', { name: 'Server' })).not.toHaveFocus();
+  screen.getByRole('button', { name: 'Next' }).focus();
+  await user.keyboard('{Enter}');
+  const heading = screen.getByRole('heading', { name: 'Retention' });
+  expect(heading).toHaveFocus();
+  expect(heading).toHaveAccessibleDescription('Step 2 of 2');
+  await next(user);
+  expect(await screen.findByRole('heading', { name: 'Review' })).toHaveFocus();
+  await user.click(screen.getByRole('button', { name: 'Back' }));
+  expect(screen.getByRole('heading', { name: 'Retention' })).toHaveFocus();
+  await user.click(screen.getByRole('button', { name: 'Back' }));
+  expect(screen.getByRole('heading', { name: 'Server' })).toHaveFocus();
+});

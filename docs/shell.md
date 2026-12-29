@@ -11,8 +11,8 @@ product's identity stay in the product: they arrive as props and slots (no `Whoa
   moves focus to `main`.
 - On navigation (when `navigationKey` changes) the document title is set (`Frontier - Rice Observe`), the `PageHeading` takes focus (main
   when the page has none) and a polite status announces the new title. The first render is a load and moves nothing.
-- Below 900 px the rail is an overlay: closed it is `inert`, open it takes focus, Escape or the scrim closes it and focus returns to the
-  toggle; choosing a destination closes it.
+- In the narrow layout the closed rail is inert. Opening it makes the background inert and keeps Tab and Shift+Tab inside.
+  Escape and a press on the backdrop return focus to the toggle. Choosing a destination focuses the new page.
 - Logical properties only; at 320 px nothing scrolls sideways (the `reflow` gate runs over every shell story).
 - `RailNav` is one tab stop (the current link) with Up, Down, Home and End; `aria-current="page"` marks the current destination.
 
@@ -44,6 +44,10 @@ router is not a rice-ui dependency (it stays in the app). `AppShell` applies the
 `react-native-safe-area-context`. `CommandPalette` is the native command palette equivalent, over the same headless model; the manifest marks
 the web palette `unavailable` on native and names it. The playground screen `NavScreen` (`EXPO_PUBLIC_RICE_SCREEN=nav`) shows the shape of
 an app: a header, three tabs and the search route.
+
+The native palette announces the result count, empty state or failure once per completed query.
+A new query with the same count gets its own announcement. On Android the live region reads changed text.
+The palette announces the result directly when the text stays the same and for all completed queries on iOS.
 
 ## Observe parity (read-only checkout at e72ad69)
 

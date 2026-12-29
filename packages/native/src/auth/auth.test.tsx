@@ -34,6 +34,18 @@ test('the auth renderers take exactly the shared contract props', () => {
 });
 
 describe('AuthLayout', () => {
+  test('a new save announces the same result again but a rerender is silent', async () => {
+    const layout = (text: string) => (
+      <AuthLayout title="Profile" message={{ tone: 'info', text }}>
+        <Text>Fields</Text>
+      </AuthLayout>
+    );
+    const { rerender } = await render(layout(''));
+    for (const text of ['Saving', 'Saved.', 'Saved.', 'Saving', 'Saved.']) await rerender(layout(text));
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledTimes(4);
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenLastCalledWith('Saved.');
+  });
+
   test('a header title, the realm name, an assertive error message, the attempted username and the slots', async () => {
     const restart = jest.fn();
     await render(

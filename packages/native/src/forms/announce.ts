@@ -12,3 +12,14 @@ export function useAnnounceError(error: string | undefined, prefix: string) {
     last.current = error;
   }, [error, prefix]);
 }
+
+// Equal words can confirm different actions. Silence while pending and remember only the last completion.
+export function useAnnounceStatus(message: string, action: string | number) {
+  const last = useRef<{ message: string; action: string | number } | null>(null);
+  useEffect(() => {
+    // Android reads changed live region text. An equal result for a new action leaves that text unchanged.
+    const changed = last.current?.message !== message;
+    if (message && (changed ? Platform.OS === 'ios' : last.current?.action !== action)) AccessibilityInfo.announceForAccessibility(message);
+    last.current = message ? { message, action } : null;
+  }, [action, message]);
+}

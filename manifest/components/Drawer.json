@@ -7,7 +7,7 @@
       "symbols": [
         "Drawer"
       ],
-      "summary": "A bottom sheet in a Modal: modal for VoiceOver, a heading, scrolling content and a close button; Back and the escape gesture close it and focus returns to the opener.",
+      "summary": "A modal bottom sheet with a heading, scrolling content and a close button. It respects reduced motion and can return focus to the opener.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -35,7 +35,7 @@
         "role": "dialog (modal sheet)",
         "name": "Required: title.",
         "keyboard": [
-          "Back or Escape dismisses",
+          "Back or Escape dismisses the keyboard first, then the overlay",
           "Touch: tap the backdrop or Close"
         ],
         "evidence": [

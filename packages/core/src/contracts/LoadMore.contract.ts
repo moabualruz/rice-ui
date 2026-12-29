@@ -5,6 +5,7 @@ export type LoadMoreLabels = { loadMore: string; loading: string; allLoaded: str
 export const defaultLoadMoreLabels: LoadMoreLabels = { loadMore: 'Load more', loading: 'Loading', allLoaded: 'All results loaded', retry: 'Try again' };
 
 export type LoadMoreProps = {
+  /** On web, the end message receives focus when it replaces the focused button. */
   hasMore: boolean;
   isLoading?: boolean;
   onLoadMore: () => void;

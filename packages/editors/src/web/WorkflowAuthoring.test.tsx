@@ -302,3 +302,14 @@ describe('WorkflowAuthoring (web)', () => {
     expect(screen.getByRole('heading', { level: 1 }).closest('[dir]')).toHaveAttribute('dir', 'rtl');
   });
 });
+
+test('diagnostic buttons include the visible explanation when codes repeat', () => {
+  const editor = make();
+  const diagnostics = ['Missing target', 'Missing source'].map((message) => ({ path: [], code: 'E1', message }));
+  vi.spyOn(editor, 'snapshot').mockReturnValue({ ...editor.snapshot(), diagnostics });
+  render(<WorkflowAuthoring editor={editor} />);
+  for (const { message } of diagnostics) {
+    const text = `E1: ${message}`;
+    expect(screen.getByText(text)).toHaveAccessibleName(text);
+  }
+});

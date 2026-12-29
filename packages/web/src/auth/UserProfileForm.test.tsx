@@ -37,6 +37,28 @@ const every: KeycloakProfileAttribute[] = [
   { name: 'nickname', displayName: 'Nickname' },
 ];
 
+test('a rejected submit focuses the interactive control for every input kind and announces the errors', async () => {
+  const user = userEvent.setup();
+  const [hidden, ...fields] = normalizeUserProfile(every.map((item) => ({ ...item, required: true, values: undefined })));
+  for (const item of fields) {
+    const { container, unmount } = render(<UserProfileForm fields={[hidden, item]} password={{ confirm: true }} />);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const control =
+      item.input === 'select' || item.input === 'multiselect'
+        ? screen.getByRole('button', { name: new RegExp(item.label) })
+        : container.querySelector(`input[name="${item.name}"], textarea[name="${item.name}"]`);
+    expect.soft(control, item.input).toHaveFocus();
+    expect.soft(screen.queryByRole('alert'), item.input).toHaveTextContent(`${item.label} is required.`);
+    unmount();
+  }
+  render(<UserProfileForm fields={[hidden]} password={{ confirm: true }} />);
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.getByLabelText(/^Password/)).toHaveFocus();
+  await user.keyboard('text');
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.getByLabelText(/^Confirm password/)).toHaveFocus();
+});
+
 test('every input kind posts under its attribute name, one entry per value, with the hidden attributes', async () => {
   const user = userEvent.setup();
   render(<UserProfileForm fields={normalizeUserProfile(every)} formAction="/login-actions/update-profile" hiddenFields={{ tab_id: 't' }} />);
@@ -86,6 +108,22 @@ test('every input kind posts under its attribute name, one entry per value, with
   expect(entries(post, 'topics')).toEqual(['news', 'releases']);
   expect(entries(post, 'aliases')).toEqual(['ada', 'countess']);
   expect(screen.getByRole('button', { name: 'Saving' })).toHaveAttribute('aria-busy', 'true');
+});
+
+test('removing a value focuses the next input or the previous one at the end', async () => {
+  const user = userEvent.setup();
+  const fields = normalizeUserProfile([{ name: 'aliases', displayName: 'Aliases', multivalued: true, values: ['a', 'b', 'c'] }]);
+  render(<UserProfileForm fields={fields} />);
+  for (const index of [2, 1]) {
+    screen.getByRole('button', { name: `Remove Aliases ${index}` }).focus();
+    await user.keyboard('{Enter}');
+    const input = screen.getByRole('textbox', { name: `Aliases ${index}` });
+    expect(input).toHaveValue('c');
+    expect(input).toHaveFocus();
+  }
+  await user.click(screen.getByRole('button', { name: 'Add Aliases' }));
+  await user.click(screen.getByRole('button', { name: 'Remove Aliases 2' }));
+  expect(screen.getByRole('textbox', { name: 'Aliases 1' })).toHaveFocus();
 });
 
 test('a value of a multivalued attribute can be removed, and the add button stops at the maximum', async () => {

@@ -7,7 +7,7 @@
       "symbols": [
         "Dialog"
       ],
-      "summary": "A Modal dialog with a heading, actions and an accessible dismiss.",
+      "summary": "A modal dialog with a scrolling heading, content and actions. It adjusts to the keyboard and respects reduced motion.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -35,7 +35,7 @@
         "role": "dialog",
         "name": "Required: title.",
         "keyboard": [
-          "Back or Escape dismisses",
+          "Back or Escape dismisses the keyboard first, then the overlay",
           "Touch: tap"
         ],
         "evidence": [

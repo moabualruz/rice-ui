@@ -29,6 +29,26 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+test.each(['Drawer', 'Menu'])('%s slides only when motion is allowed', async (kind) => {
+  const sheet =
+    kind === 'Drawer' ? (
+      <Drawer visible title="Actions" onClose={() => {}}>
+        <Text>Options</Text>
+      </Drawer>
+    ) : (
+      <Menu visible title="Actions" sections={[]} onAction={() => {}} onRequestClose={() => {}} />
+    );
+  const animation = () => {
+    let node = screen.getByTestId('sheet').parent;
+    while (node && !node.props.animationType) node = node.parent;
+    return node?.props.animationType;
+  };
+  const { rerender } = await render(<ThemeProvider reduceMotion={false}>{sheet}</ThemeProvider>);
+  expect(animation()).toBe('slide');
+  await rerender(<ThemeProvider reduceMotion>{sheet}</ThemeProvider>);
+  expect(animation()).toBe('none');
+});
+
 describe('Drawer', () => {
   test.each(['reopen', 'unmount', 'replace target'])('cancels pending focus return on %s', async (action) => {
     jest.useFakeTimers();

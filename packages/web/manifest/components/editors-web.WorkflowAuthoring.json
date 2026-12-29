@@ -54,7 +54,7 @@
   ],
   "accessibility": {
     "role": "regions (outline, graph, inspector, routes, sources, metadata, diagnostics, import, simulation) with headings",
-    "name": "Region names and every word are workflowAuthoring.* catalog keys, replaceable through labels.",
+    "name": "Region names use the workflowAuthoring.* catalog. Diagnostic buttons use the visible code and message.",
     "keyboard": [
       "Tab through the outline, toolbar and fields; Enter or Space selects a node or route in the outline",
       "In the graph: Enter or Space selects, arrow keys move the selected node, Control or Command with Z undoes, with Shift redoes, Escape clears the selection",

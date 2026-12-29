@@ -85,3 +85,24 @@ test('a failed page offers retry even without a next cursor', () => {
   expect(screen.queryByText('All results loaded')).toBeNull();
   expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
 });
+
+test('the final page focuses completion only when its disappearing button held focus', async () => {
+  const user = userEvent.setup();
+  const page = (hasMore: boolean, isLoading = false) => (
+    <>
+      <button type="button">Elsewhere</button>
+      <LoadMore hasMore={hasMore} isLoading={isLoading} onLoadMore={() => {}} />
+    </>
+  );
+  const { rerender } = render(page(true));
+  screen.getByRole('button', { name: 'Load more' }).focus();
+  await user.keyboard('{Enter}');
+  rerender(page(true, true));
+  rerender(page(false));
+  expect(screen.getByRole('status')).toHaveFocus();
+  rerender(page(true));
+  await user.click(screen.getByRole('button', { name: 'Load more' }));
+  screen.getByRole('button', { name: 'Elsewhere' }).focus();
+  rerender(page(false));
+  expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+});

@@ -14,7 +14,7 @@ test('react-aria-components is pinned exactly and the installed copy is the pinn
 });
 
 test('the unstable toast exports used by toast.tsx exist', () => {
-  for (const name of ['UNSTABLE_ToastRegion', 'UNSTABLE_ToastList', 'UNSTABLE_Toast', 'UNSTABLE_ToastContent', 'UNSTABLE_ToastQueue']) {
+  for (const name of ['UNSTABLE_ToastRegion', 'UNSTABLE_ToastList', 'UNSTABLE_Toast', 'UNSTABLE_ToastContent', 'UNSTABLE_ToastQueue', 'UNSTABLE_ToastStateContext']) {
     expect((rac as Record<string, unknown>)[name], name).toBeTruthy();
   }
 });

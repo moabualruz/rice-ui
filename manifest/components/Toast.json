@@ -109,7 +109,7 @@
         "role": "region (Notifications) with alertdialog toasts; status or alert content",
         "name": "The region and the close button take replaceable labels.",
         "keyboard": [
-          "Tab walks the toasts",
+          "Tab reaches the list when it overflows, then walks the toasts newest first",
           "Enter or Space on Dismiss closes one"
         ],
         "evidence": [

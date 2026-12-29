@@ -40,7 +40,7 @@ import {
   Virtualizer,
 } from 'react-aria-components';
 
-import { LoadMore, Pagination } from '../data/Pagination';
+import { LoadMoreFooter, Pagination } from '../data/Pagination';
 import { ErrorState, PartialBanner } from '../data/states';
 import { Checkbox as Box } from '../forms/Checkbox';
 import { useScrollFocus } from '../overlays/useScrollFocus';
@@ -83,6 +83,23 @@ export { defaultDataTableLabels };
 const HEADING_HEIGHT = 34;
 const ROW_HEIGHT = { comfortable: 40, compact: 30 } as const;
 const PHONE_QUERY = '(max-width: 599.98px)';
+
+// Only the action cell can add lines. Keep every other cell at the density height
+// and let the layout take the maximum across the row.
+class ActionLayout extends TableLayout<unknown> {
+  protected buildCell(...args: Parameters<TableLayout<unknown>['buildCell']>) {
+    const cell = super.buildCell(...args);
+    if (!args[0].props['data-multiline']) {
+      cell.layoutInfo.estimatedSize = false;
+      cell.layoutInfo.rect.height = this.getEstimatedRowHeight();
+    }
+    return cell;
+  }
+}
+
+function findRow(node: HTMLElement, id: string) {
+  return [...node.querySelectorAll<HTMLElement>('[data-row-id]')].find((el) => el.dataset.rowId === id);
+}
 
 const s = stylex.create({
   scroller: {
@@ -186,6 +203,8 @@ const s = stylex.create({
   toggles: { display: 'flex', flexWrap: 'wrap', gap: t.sp4, paddingBlock: t.sp3 },
   actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: t.sp3 },
   actionsTable: { whiteSpace: 'nowrap' },
+  fixedAction: { paddingBlock: 0 },
+  wrappedActions: { whiteSpace: 'normal', overflowWrap: 'anywhere' },
   action: { display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: t.sp1 },
   denied: { color: t.fg3, fontSize: t.fs1 },
   cardTable: { display: 'block' },
@@ -268,9 +287,9 @@ function RowAction({ action }: { action: DataTableRowAction }) {
   );
 }
 
-function RowActions({ actions, cards }: { actions: DataTableRowAction[]; cards: boolean }) {
+function RowActions({ actions, cards, multiline }: { actions: DataTableRowAction[]; cards: boolean; multiline?: boolean }) {
   return (
-    <span {...stylex.props(s.actions, !cards && s.actionsTable)}>
+    <span {...stylex.props(s.actions, !cards && s.actionsTable, multiline && s.wrappedActions)}>
       {actions.map((action) => (
         <RowAction key={action.id} action={action} />
       ))}
@@ -311,7 +330,7 @@ function HeaderWithSelection({ cards, selectionName, children }: { cards: boolea
   );
 }
 
-type RowShape = { id: string; compact: boolean; cards: boolean; action: boolean; height?: number; children: ReactNode };
+type RowShape = { id: string; compact: boolean; cards: boolean; action: boolean; height?: number | '100%'; children: ReactNode };
 
 function RowWithSelection({ id, compact, cards, action, height, children }: RowShape) {
   const { selectionBehavior } = useTableOptions();
@@ -466,6 +485,38 @@ export function DataTable<T extends RowData>({
 
   // reveal: scroll the row into view. A windowed row may not be in the DOM, so the scroller moves to its offset first.
   const tableRef = useRef<HTMLTableElement>(null);
+  const variable = !!rowActions;
+  const windowLayout = useMemo(() => (virtualized ? (variable ? new ActionLayout() : new TableLayout()) : null), [virtualized, variable]);
+  const previous = useRef(rows);
+  useEffect(() => {
+    previous.current = rows;
+  }, [rows]);
+  const matchStatus = useRef<HTMLSpanElement>(null);
+  const focusNext = (end: HTMLElement | null) => {
+    if (!end) return matchStatus.current?.focus();
+    const old = new Set(previous.current.map((row) => row.id));
+    const index = rows.findIndex((row) => !old.has(row.id));
+    const node = tableRef.current;
+    if (!node || index < 0) return end.focus();
+    const find = () => findRow(node, rows[index].id);
+    // The collection commits after the footer. Ask its layout for the offset,
+    // including any measured rows above the new page.
+    const waiting = () => end.isConnected && end.ownerDocument.activeElement === end.ownerDocument.body;
+    requestAnimationFrame(() => {
+      if (!waiting()) return;
+      const row = find();
+      if (row) return row.focus();
+      const virtualizer = windowLayout?.virtualizer;
+      const target = windowLayout?.getLayoutInfo(rows[index].id);
+      if (!virtualizer || !target) return end.focus();
+      const rect = virtualizer.visibleRect.copy();
+      rect.y = Math.max(0, target.rect.y - HEADING_HEIGHT);
+      virtualizer.delegate.setVisibleRect(rect);
+      requestAnimationFrame(() => {
+        if (waiting()) (find() ?? end).focus();
+      });
+    });
+  };
   const rowIndex = rows.findIndex((r) => r.id === reveal?.id);
   // A row on another local page: the table asks for that page, and the reveal runs again once the page shows it.
   const pageOfRow = page && !remote ? Math.floor(matched.findIndex((r) => r.id === reveal?.id) / page.size) : -1;
@@ -482,7 +533,7 @@ export function DataTable<T extends RowData>({
       paging.current.onPageChange?.(target);
       return;
     }
-    const find = () => [...node.querySelectorAll<HTMLElement>('[data-row-id]')].find((el) => el.dataset.rowId === revealId);
+    const find = () => findRow(node, revealId);
     const found = find();
     if (found) {
       found.scrollIntoView?.({ block: 'nearest' });
@@ -494,10 +545,13 @@ export function DataTable<T extends RowData>({
     if (index < 0) return;
     // With isResizable the ResizableTableContainer around the grid is the scroller, otherwise the grid itself.
     const scroller = isResizable ? node.parentElement : node;
-    if (virtualized && scroller) scroller.scrollTop = Math.max(0, index * ROW_HEIGHT[density] - ROW_HEIGHT[density]);
+    if (virtualized && scroller) {
+      const target = variable && windowLayout?.virtualizer ? windowLayout.getLayoutInfo(revealId) : null;
+      scroller.scrollTop = Math.max(0, target ? target.rect.y - HEADING_HEIGHT : (index - 1) * ROW_HEIGHT[density]);
+    }
     const frame = requestAnimationFrame(() => find()?.scrollIntoView?.({ block: 'nearest' }));
     return () => cancelAnimationFrame(frame);
-  }, [revealId, reveal?.seq, virtualized, isResizable, rowIndex >= 0]);
+  }, [revealId, reveal?.seq, virtualized, isResizable, rowIndex >= 0, variable, windowLayout]);
 
   const emptyState = () => (
     <div {...stylex.props(s.empty)}>
@@ -582,43 +636,60 @@ export function DataTable<T extends RowData>({
       <TableBody renderEmptyState={emptyState} className={stylex.props(cards && s.cardBody).className ?? ''}>
         {/* The rows are cached by item; a change of layout, density, columns or row action renders them again. */}
         <Collection items={rows} dependencies={[cards, compact, headers.map((h) => h.column.id).join(), onRowAction, rowActions, virtualized]}>
-          {(row) => (
-            <RowWithSelection id={row.id} compact={compact} cards={cards} action={!!onRowAction} height={virtualized ? ROW_HEIGHT[view.density] : undefined}>
-              <Collection items={headers.map((h) => ({ id: `${row.id}:${h.column.id}`, columnId: h.column.id }))}>
-                {({ columnId }) => {
-                  const cell = row.getAllCells().find((c) => c.column.id === columnId);
-                  const title = columnId === firstId;
-                  return (
-                    <Cell
-                      id={`${row.id}:${columnId}`}
-                      className={({ isFocusVisible }) =>
-                        stylex.props(
-                          s.td,
-                          !cards && !isResizable && s.tdTable,
-                          compact && s.tdCompact,
-                          cards && s.cardCell,
-                          cards && title && s.cardTitle,
-                          isFocusVisible && s.tdFocus,
-                        ).className ?? ''
-                      }
-                    >
-                      {cards && !title ? (
-                        <span aria-hidden="true" {...stylex.props(s.cardLabel)}>
-                          {headerOf(columnId)}
-                        </span>
-                      ) : null}
-                      {cell ? flexRender(cell.column.columnDef.cell, cell.getContext()) : null}
-                    </Cell>
-                  );
-                }}
-              </Collection>
-              {rowActions ? (
-                <Cell id={`${row.id}:__actions`} className={stylex.props(s.td, !cards && !isResizable && s.tdTable, compact && s.tdCompact, cards && s.cardCell).className ?? ''}>
-                  <RowActions actions={rowActions(row.original)} cards={cards} />
-                </Cell>
-              ) : null}
-            </RowWithSelection>
-          )}
+          {(row) => {
+            const actions = rowActions?.(row.original);
+            const multiline = virtualized && actions && (actions.length > 1 || !!actions[0]?.deniedReason);
+            return (
+              <RowWithSelection
+                id={row.id}
+                compact={compact}
+                cards={cards}
+                action={!!onRowAction}
+                height={virtualized ? (multiline ? '100%' : ROW_HEIGHT[view.density]) : undefined}
+              >
+                <Collection items={headers.map((h) => ({ id: `${row.id}:${h.column.id}`, columnId: h.column.id }))}>
+                  {({ columnId }) => {
+                    const cell = row.getAllCells().find((c) => c.column.id === columnId);
+                    const title = columnId === firstId;
+                    return (
+                      <Cell
+                        id={`${row.id}:${columnId}`}
+                        className={({ isFocusVisible }) =>
+                          stylex.props(
+                            s.td,
+                            !cards && !isResizable && s.tdTable,
+                            compact && s.tdCompact,
+                            cards && s.cardCell,
+                            cards && title && s.cardTitle,
+                            isFocusVisible && s.tdFocus,
+                          ).className ?? ''
+                        }
+                      >
+                        {cards && !title ? (
+                          <span aria-hidden="true" {...stylex.props(s.cardLabel)}>
+                            {headerOf(columnId)}
+                          </span>
+                        ) : null}
+                        {cell ? flexRender(cell.column.columnDef.cell, cell.getContext()) : null}
+                      </Cell>
+                    );
+                  }}
+                </Collection>
+                {actions ? (
+                  <Cell
+                    id={`${row.id}:__actions`}
+                    data-multiline={multiline || undefined}
+                    className={
+                      stylex.props(s.td, !cards && !isResizable && s.tdTable, compact && s.tdCompact, cards && s.cardCell, virtualized && !multiline && s.fixedAction).className ??
+                      ''
+                    }
+                  >
+                    <RowActions actions={actions} cards={cards} multiline={multiline} />
+                  </Cell>
+                ) : null}
+              </RowWithSelection>
+            );
+          }}
         </Collection>
         {autoLoadMore && onLoadMore && hasMore && !loadMoreError ? <TableLoadMoreItem onLoadMore={onLoadMore} isLoading={isLoadingMore} /> : null}
       </TableBody>
@@ -632,7 +703,7 @@ export function DataTable<T extends RowData>({
   ) : null;
   // While a search narrows the rows, a polite status says how many match.
   const matching = searching ? (
-    <span role="status" data-testid="data-table-matching" {...stylex.props(s.refreshing)}>
+    <span ref={matchStatus} tabIndex={-1} role="status" data-testid="data-table-matching" {...stylex.props(s.refreshing)}>
       {formatMessage(l.matching, { matching: matched.length, total: data.length })}
     </span>
   ) : null;
@@ -684,8 +755,16 @@ export function DataTable<T extends RowData>({
       ) : (
         node
       )}
-      {!restricted && onLoadMore && (rows.length > 0 || loadMoreError || (hasMore && (data.length > 0 || !autoLoadMore))) ? (
-        <LoadMore hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={onLoadMore} error={loadMoreError} labels={loadMoreLabels} />
+      {!restricted && onLoadMore && (rows.length > 0 || loadMoreError || data.length > 0 || !autoLoadMore) ? (
+        <LoadMoreFooter
+          hasMore={hasMore}
+          hasLoadedSuccessfully={rows.length > 0}
+          isLoading={isLoadingMore}
+          onLoadMore={onLoadMore}
+          error={loadMoreError}
+          labels={loadMoreLabels}
+          focusNext={focusNext}
+        />
       ) : null}
       {pageNav}
     </div>
@@ -701,8 +780,11 @@ export function DataTable<T extends RowData>({
       body
     );
   return withStatus(
-    virtualized ? (
-      <Virtualizer layout={TableLayout} layoutOptions={{ rowHeight: ROW_HEIGHT[view.density], headingHeight: HEADING_HEIGHT }}>
+    windowLayout ? (
+      <Virtualizer
+        layout={windowLayout}
+        layoutOptions={{ ...(rowActions ? { estimatedRowHeight: ROW_HEIGHT[view.density] } : { rowHeight: ROW_HEIGHT[view.density] }), headingHeight: HEADING_HEIGHT }}
+      >
         {resizable}
       </Virtualizer>
     ) : (

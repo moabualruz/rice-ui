@@ -73,6 +73,8 @@ every step that does to Keycloak in the system browser through `signIn(intent, l
 
 Sign-out cancels pending account actions locally. A replacement session loads its own profile.
 A save from an earlier session cannot change the current message or field errors.
+Editing clears the last save result. Each save shows progress before its result, even on a retry.
+Editing during a save prevents its result from appearing against the new values.
 
 `keycloakRequest` (core `/auth`) gives the endpoint and extra parameters of each intent; `buildAuthorizeUrl` refuses an
 extra parameter that would replace a protocol parameter. The reset endpoint must stay on the configured authorization

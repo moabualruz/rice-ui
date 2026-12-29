@@ -30,11 +30,14 @@ One module per platform wraps the toast engine; both obey `@moabualruz/rice-ui-c
 - at most three show at once (the `limit` option), newest first;
 - entrance motion follows `--dur-base`, which is 0 under `prefers-reduced-motion` (web) and under reduce motion (native).
 
+On the web the list fits within the viewport. Tab reaches the list when it overflows, then the newest toast
+and its controls. A new toast scrolls the list to the start unless focus is inside another toast.
+
 For reduced motion and screen reader support, a setting change takes precedence over a delayed initial read.
 
 The web module is `packages/web/src/overlays/toast.tsx`, the only file that imports React Aria's `UNSTABLE_Toast*`
-exports (present in 1.22.1 with the prefix). `toast.contract.test.tsx` fails when the installed
-`react-aria-components` is not the exact pin (`1.22.1`, now an exact dependency) or an export the module needs
+exports (present in 1.23.0 with the prefix). `toast.contract.test.tsx` fails when the installed
+`react-aria-components` is not the exact pin (`1.23.0`, now an exact dependency) or an export the module needs
 changes. The recorded fallback is `sonner` 2.0.8 (MIT) behind the same two names.
 
 ## Reuse decisions
@@ -55,6 +58,10 @@ changes. The recorded fallback is `sonner` 2.0.8 (MIT) behind the same two names
 - Native: Android Back and the iOS escape gesture call `onClose` or `onRequestClose` (a `Modal` request, and
   `onAccessibilityEscape` on the sheet). `returnFocusRef` puts screen reader focus back on the opener after the overlay
   has left (`packages/native/src/overlays/focus.ts`).
+
+The native dialog fits above the keyboard. The title, content and actions scroll together, including when
+large text wraps the buttons. A tap can activate an action while the keyboard is open. With reduced motion
+enabled, dialogs, drawers and menus open without animation.
 
 ## Confirmation lifecycle (0.3.0)
 

@@ -57,7 +57,8 @@
       "Enter or Space on a sortable header sorts",
       "Space on a row or its box toggles selection",
       "Enter on a row runs the row action",
-      "Tab leaves the grid"
+      "Tab leaves the grid",
+      "When the focused Load more button disappears on completion, focus moves to the first new row or the end message"
     ],
     "evidence": [
       "packages/web/src/aria/DataTable.test.tsx",

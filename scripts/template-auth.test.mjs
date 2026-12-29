@@ -28,7 +28,7 @@ const { createSession, createMemoryTokenStore } = load('../packages/core/src/ses
 async function mount(t, directory, screen) {
   const browser = Promise.withResolvers();
   const opened = Promise.withResolvers();
-  const save = Promise.withResolvers();
+  let save = Promise.withResolvers();
   const redirect = 'app:/callback';
   const prompt = () => {
     opened.resolve();
@@ -36,6 +36,7 @@ async function mount(t, directory, screen) {
   };
   const state = { reads: 0 };
   const ui = {
+    defaultUserProfileFormLabels: { submitting: 'Saving' },
     useTheme: () => ({}),
     AuthLayout: ({ children, message }) => {
       state.message = message?.text;
@@ -45,7 +46,8 @@ async function mount(t, directory, screen) {
       for (const { testID, onPress } of actions ?? []) state[testID] = onPress;
       return null;
     },
-    UserProfileForm: ({ values, onSubmit }) => {
+    UserProfileForm: ({ values, onSubmit, onChange }) => {
+      state.edit = () => onChange({ name: ['edited'] });
       state.value = values.name[0];
       state.submit = () => onSubmit({ attributes: values });
       return null;
@@ -61,6 +63,7 @@ async function mount(t, directory, screen) {
       useSessionSnapshot: (session) => useSyncExternalStore(session.subscribe, session.getSnapshot),
     },
     '@moabualruz/rice-ui-core/auth': {
+      AccountError: class extends Error {},
       keycloakRequest: () => ({ authorizationEndpoint: oidc.authorizationEndpoint, extraParams: {} }),
       withAuthorizationEndpoint: (provider) => provider,
       useRealmSettings: () => ({ settings: { accountUrl: oidc.issuer } }),
@@ -119,7 +122,12 @@ async function mount(t, directory, screen) {
       }),
     finish: () => act(async () => browser.resolve({ type: 'success', params: { code: 'test', state: 'ready' }, url: redirect })),
     logout: () => act(async () => state['sign-out']()),
-    saved: () => act(async () => save.resolve()),
+    saved: (failure) =>
+      act(async () => {
+        if (failure) save.reject(new Error('unavailable'));
+        else save.resolve();
+        save = Promise.withResolvers();
+      }),
   };
 }
 
@@ -127,6 +135,24 @@ for (const [directory, screen] of [
   ['tauri-shell/src', 'App'],
   ['expo-app', 'AuthScreen'],
 ]) {
+  test(`${screen} clears saved feedback on edit and distinguishes each save attempt`, async (t) => {
+    const app = await mount(t, directory, screen);
+    for (const failure of [false, false, true, true]) {
+      await act(async () => app.state.submit());
+      assert.equal(app.state.message, 'Saving');
+      await app.saved(failure);
+      assert.match(app.state.message, failure ? /not saved/ : /Profile saved/);
+      if (!failure) {
+        await act(async () => app.state.edit());
+        assert.equal(app.state.message, undefined);
+      }
+    }
+    await act(async () => app.state.submit());
+    await act(async () => app.state.edit());
+    await app.saved();
+    assert.equal(app.state.message, undefined);
+  });
+
   test(`${screen} ignores an account action after sign-out`, async (t) => {
     const app = await mount(t, directory, screen);
     await app.start();

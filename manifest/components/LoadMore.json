@@ -106,7 +106,8 @@
         "role": "button",
         "name": "The label changes with the state (Load more, Loading, Try again).",
         "keyboard": [
-          "Enter or Space activates"
+          "Enter or Space activates",
+          "When the focused button disappears on completion, focus moves to the end message"
         ],
         "evidence": [
           "packages/web/src/data/Pagination.test.tsx",

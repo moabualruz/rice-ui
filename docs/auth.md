@@ -72,6 +72,13 @@ detection and required actions) and no posting to Keycloak's `login-actions` fro
 
 In both app templates, sign-out cancels pending account actions locally. A replacement session loads its own profile.
 A save from an earlier session cannot change the current message or field errors.
+Both templates clear the last save result on edit, show the saving status during each request and announce the result
+in the same `AuthLayout` region. A result for values edited during the request is discarded. Rendering the same
+message again without a change does not repeat it.
+
+On the web, a rejected `UserProfileForm` submission announces the validation messages and focuses the first invalid
+control, including a choice input or select button. Removing a value focuses the input in its place or the previous
+input when the last value was removed.
 
 ## Pieces
 

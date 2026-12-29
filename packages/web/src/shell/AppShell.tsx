@@ -1,6 +1,7 @@
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { FocusScope } from 'react-aria/FocusScope';
 
 import { Drawer } from '../overlays/Drawer';
 import { Icon } from '../ui/Icon';
@@ -225,6 +226,7 @@ export function AppShell({
 
   const main = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const restoreToggle = useRef(false);
   const railRef = useRef<HTMLElement>(null);
   const key = navigationKey ?? pageTitle;
   const first = useRef(true);
@@ -242,7 +244,10 @@ export function AppShell({
       return;
     }
     setAnnouncement(l.navigated(pageTitle));
-    if (narrow && railOpen) setRail(false);
+    if (narrow && railOpen) {
+      restoreToggle.current = false;
+      setRail(false);
+    }
     const previousFocus = document.activeElement;
     const frame = requestAnimationFrame(() => {
       if (document.activeElement !== previousFocus && document.activeElement !== document.body) return;
@@ -252,20 +257,34 @@ export function AppShell({
     return () => cancelAnimationFrame(frame);
   }, [key]);
 
-  // An overlay rail takes focus when it opens.
+  const overlay = narrow && railOpen;
   useEffect(() => {
-    if (narrow && railOpen) railRef.current?.querySelector<HTMLElement>('a, button, [tabindex="0"]')?.focus();
-  }, [narrow, railOpen]);
+    if (overlay) {
+      restoreToggle.current = true;
+      const nav = railRef.current;
+      (nav?.querySelector<HTMLElement>('[tabindex="0"], a[href]:not([tabindex="-1"]), button:enabled') ?? nav)?.focus();
+    } else if (restoreToggle.current) {
+      restoreToggle.current = false;
+      if (narrow) toggle.current?.focus();
+    }
+  }, [overlay, narrow]);
 
-  const closeRail = () => {
-    setRail(false);
-    toggle.current?.focus();
-  };
+  const closeRail = () => setRail(false);
 
   return (
-    <div {...stylex.props(s.shell, detail !== undefined && wide && s.shellDetail)}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: Escape dismisses the overlay from anywhere in the shell
+    <div
+      onKeyDown={(e) => {
+        if (overlay && e.key === 'Escape' && !e.defaultPrevented) {
+          e.stopPropagation();
+          closeRail();
+        }
+      }}
+      {...stylex.props(s.shell, detail !== undefined && wide && s.shellDetail)}
+    >
       {/* biome-ignore lint/a11y/useValidAnchor: the click moves focus to main and keeps the URL hash for the product's router */}
       <a
+        inert={overlay}
         href="#main"
         {...stylex.props(s.skip)}
         onClick={(e) => {
@@ -275,7 +294,7 @@ export function AppShell({
       >
         {l.skip}
       </a>
-      <header {...stylex.props(s.header)}>
+      <header inert={overlay} {...stylex.props(s.header)}>
         <button
           ref={toggle}
           type="button"
@@ -289,23 +308,20 @@ export function AppShell({
         </button>
         {topBar}
       </header>
-      {narrow && railOpen ? <button type="button" tabIndex={-1} aria-label={l.closeNavigation} onClick={closeRail} {...stylex.props(s.scrim)} /> : null}
-      <nav
-        ref={railRef}
-        id="rice-shell-rail"
-        aria-label={l.navigation}
-        inert={narrow && !railOpen}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape' && narrow && railOpen) {
-            e.stopPropagation();
-            closeRail();
-          }
-        }}
-        {...stylex.props(s.rail, railOpen && s.railOpen)}
-      >
-        {rail}
-      </nav>
-      <main ref={main} id="main" tabIndex={-1} {...stylex.props(s.main)}>
+      {overlay ? <button type="button" tabIndex={-1} aria-label={l.closeNavigation} onClick={closeRail} {...stylex.props(s.scrim)} /> : null}
+      <FocusScope contain={overlay}>
+        <nav
+          ref={railRef}
+          id="rice-shell-rail"
+          aria-label={l.navigation}
+          inert={narrow && !railOpen}
+          tabIndex={overlay ? -1 : undefined}
+          {...stylex.props(s.rail, railOpen && s.railOpen)}
+        >
+          {rail}
+        </nav>
+      </FocusScope>
+      <main inert={overlay} ref={main} id="main" tabIndex={-1} {...stylex.props(s.main)}>
         {children}
       </main>
       {detail !== undefined && wide ? (
@@ -320,7 +336,7 @@ export function AppShell({
       ) : null}
       {statusLine ? (
         // biome-ignore lint/a11y/useSemanticElements: a group named Status, not a form fieldset
-        <div role="group" aria-label={l.status} {...stylex.props(s.status)}>
+        <div inert={overlay} role="group" aria-label={l.status} {...stylex.props(s.status)}>
           {statusLine}
         </div>
       ) : null}

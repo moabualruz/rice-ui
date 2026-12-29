@@ -3,7 +3,7 @@ import { defaultUserProfileFormLabels, type UserProfileFormLabels, type UserProf
 import { formatMessage, useLabels } from '@moabualruz/rice-ui-core/i18n';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { Checkbox, CheckboxGroup } from '../forms/Checkbox';
 import { PasswordField } from '../forms/PasswordField';
@@ -12,6 +12,7 @@ import { Select } from '../forms/Select';
 import { f } from '../forms/styles';
 import { TextArea } from '../forms/TextField';
 import { Button } from '../ui/Button';
+import { v } from '../viewers/parts';
 import { AuthForm, AuthInput, PolicyHints } from './shared';
 
 // UserProfileForm is the Keycloak declarative user profile as a form (docs/auth.md): registration, update profile,
@@ -86,13 +87,25 @@ export function UserProfileForm({
   const [problems, setProblems] = useState<Record<string, string>>({});
   const [secret, setSecret] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [failed, setFailed] = useState(0);
+  const [failed, setFailed] = useState<string[]>([]);
+  const removed = useRef<{ name: string; index: number } | null>(null);
 
-  // After a refused submit, focus the first field that says what is wrong.
+  // The invalid marker can belong to a group or select wrapper. Focus its control in form order.
   useEffect(() => {
-    // convention-ok: an attribute selector, not a user-visible word
-    if (failed > 0) document.getElementById(formId)?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    if (!failed.length) return;
+    // convention-ok: selectors for the editable controls
+    const selector = '[data-invalid] :is(input:not([type="hidden"]), textarea, button[aria-haspopup="listbox"]):enabled';
+    document.getElementById(formId)?.querySelector<HTMLElement>(selector)?.focus();
   }, [failed, formId]);
+
+  useEffect(() => {
+    if (!removed.current) return;
+    const { name, index } = removed.current;
+    removed.current = null;
+    const group = document.getElementById(`${formId}-values-${name}`);
+    const position = Math.min(index, (values[name]?.length ?? 0) - 1);
+    (group?.querySelectorAll('input')[position] ?? group?.querySelector('button'))?.focus();
+  }, [formId, values]);
 
   const valuesOf = (item: AuthProfileField) => (Object.hasOwn(values, item.name) ? values[item.name] : item.values);
   const check = (item: AuthProfileField, next: string[]) => {
@@ -103,6 +116,7 @@ export function UserProfileForm({
     });
   };
   const change = (item: AuthProfileField, next: string[]) => {
+    if (failed.length) setFailed([]);
     const all = { ...values, [item.name]: next };
     if (!controlled) setOwn(all);
     onChange?.(all);
@@ -124,9 +138,9 @@ export function UserProfileForm({
     if (password && secret === '') found.password = formatMessage(l.required, { label: l.password });
     if (password?.confirm && confirm !== secret) found['password-confirm'] = l.passwordMismatch;
     setProblems(found);
-    const ok = Object.keys(found).length === 0;
-    if (!ok) setFailed((n) => n + 1);
-    return ok;
+    const messages = Object.keys(found).map((name) => (errors && Object.hasOwn(errors, name) ? errors[name] : found[name]));
+    setFailed(messages);
+    return messages.length === 0;
   };
 
   const renderField = (item: AuthProfileField) => {
@@ -256,9 +270,10 @@ export function UserProfileForm({
               {...common}
             />
           );
+        const groupId = `${formId}-values-${item.name}`;
         const errorId = `${formId}-${item.name}-error`;
         return (
-          <fieldset key={item.name} aria-describedby={error ? errorId : undefined} {...stylex.props(s.values)}>
+          <fieldset key={item.name} id={groupId} aria-describedby={error ? errorId : undefined} {...stylex.props(s.values)}>
             <legend {...stylex.props(s.valueLegend)}>
               {item.label}
               {item.required ? <span {...stylex.props(f.required)}>{` (${field.required})`}</span> : null}
@@ -293,12 +308,13 @@ export function UserProfileForm({
                 {current.length > 1 && !item.readOnly ? (
                   <Button
                     variant="ghost"
-                    onPress={() =>
+                    onPress={() => {
+                      removed.current = { name: item.name, index };
                       change(
                         item,
                         current.filter((_, i) => i !== index),
-                      )
-                    }
+                      );
+                    }}
                   >
                     {formatMessage(l.removeValue, { label: item.label, index: index + 1 })}
                   </Button>
@@ -339,6 +355,9 @@ export function UserProfileForm({
       onSubmit={() => onSubmit?.({ attributes: values, ...(password ? { password: secret } : {}) })}
       testID={testID}
     >
+      <span role="alert" {...stylex.props(v.srOnly)}>
+        {failed.map((message, index) => `${index + 1}. ${message}`).join(' ')}
+      </span>
       {fields
         .filter((item) => item.input === 'hidden')
         .flatMap((item) =>
@@ -370,6 +389,7 @@ export function UserProfileForm({
             value={secret}
             onChange={(value) => {
               setSecret(value);
+              if (failed.length) setFailed([]);
               if (problems.password) setProblems(({ password: _, ...rest }) => rest);
             }}
             isRequired
@@ -387,6 +407,7 @@ export function UserProfileForm({
               value={confirm}
               onChange={(value) => {
                 setConfirm(value);
+                if (failed.length) setFailed([]);
                 if (value === secret) setProblems(({ 'password-confirm': _, ...rest }) => rest);
               }}
               onBlur={() => (mismatch ? setProblems((current) => ({ ...current, 'password-confirm': l.passwordMismatch })) : undefined)}

@@ -1,7 +1,7 @@
 import { buildFields, type ConfigLabels, defaultConfigLabels, useWizard, type WizardStatus } from '@moabualruz/rice-ui-core/config';
 import { accessibleName, type WizardProps } from '@moabualruz/rice-ui-core/contracts';
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ActionButton } from '../aria/ActionButton';
 import { Dialog } from '../aria/Dialog';
 import { Badge } from '../ui/kit';
@@ -47,6 +47,15 @@ export function Wizard({
   );
   const fields = useMemo(() => buildFields(schema, valuesSchema, effective), [schema, valuesSchema, effective]);
   const wizard = useWizard({ fields, steps, validator, serverProblems, draft, onFinish });
+  const heading = useRef<HTMLHeadingElement>(null);
+  const position = useId();
+  const current = wizard.finished ? 'review' : wizard.index;
+  const previous = useRef<number | string | null>(null);
+  useEffect(() => {
+    if (previous.current !== null && previous.current !== current && !wizard.loadingDraft) heading.current?.focus();
+    previous.current = wizard.loadingDraft ? null : current;
+  }, [current, wizard.loadingDraft]);
+
   const [leaving, setLeaving] = useState(false);
   const stepFields = fields.filter((f) => wizard.step.keys.includes(f.key));
 
@@ -108,7 +117,9 @@ export function Wizard({
 
       {wizard.finished ? (
         <section aria-label={l.reviewHeading} {...stylex.props(c.panel)}>
-          <h3 {...stylex.props(c.heading)}>{l.reviewHeading}</h3>
+          <h3 ref={heading} tabIndex={-1} {...stylex.props(c.heading)}>
+            {l.reviewHeading}
+          </h3>
           <ChangeList changes={wizard.changes} labels={l} />
           {renderReview?.({ changes: wizard.changes, typed: wizard.typed })}
           <div {...stylex.props(c.actions)}>
@@ -117,8 +128,12 @@ export function Wizard({
         </section>
       ) : (
         <section aria-label={wizard.step.title} {...stylex.props(c.panel)}>
-          <h3 {...stylex.props(c.heading)}>{wizard.step.title}</h3>
-          <p {...stylex.props(c.explain)}>{l.stepOf(wizard.index + 1, steps.length)}</p>
+          <h3 ref={heading} tabIndex={-1} aria-describedby={position} {...stylex.props(c.heading)}>
+            {wizard.step.title}
+          </h3>
+          <p id={position} {...stylex.props(c.explain)}>
+            {l.stepOf(wizard.index + 1, steps.length)}
+          </p>
           {wizard.step.description && <p {...stylex.props(c.explain)}>{wizard.step.description}</p>}
           <ConfigFields fields={stepFields} api={wizard} labels={l} editLayer={editLayer} layers={layers} />
           <div {...stylex.props(c.actions)}>

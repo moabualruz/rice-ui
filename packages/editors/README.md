@@ -8,7 +8,8 @@ or React Native import, so it runs in a web page, a Tauri webview, React Native 
   `DecisionAuthoring` with its rules in the kit `DataTable`. Import `@moabualruz/rice-ui-editors/web/stylex.css` once (and
   `@moabualruz/rice-ui-web/stylex.css` for the kit components). At phone width (767 px and below) both show a section
   list that moves focus to a section without changing selection or the draft. The bundle imports the headless helpers
-  from the package root instead of carrying its own copy.
+  from the package root instead of carrying its own copy. Each workflow diagnostic button takes its accessible
+  name from the visible code and message. Its description explains how to reveal the affected element.
 - `@moabualruz/rice-ui-editors/native`: `WorkflowAuthoring` on React Native and `react-native-svg`. On a phone one pane
   shows at a time (canvas, outline, inspector, draft and import, results); on a tablet at an ordinary text size the
   canvas, outline and inspector show together. Android Back closes a gesture, then returns to the outline.

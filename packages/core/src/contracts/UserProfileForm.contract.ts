@@ -76,7 +76,7 @@ export type UserProfileFormProps = AuthFormTarget & {
   /** Secondary actions under the submit (Back to login, Cancel). */
   actions?: AuthAction[];
   isPending?: boolean;
-  /** Called with the values when there is no formAction (in-app). */
+  /** Called with valid values when there is no formAction. On web, rejection announces the errors and focuses the first invalid control. */
   onSubmit?: (values: UserProfileFormValues) => void;
   labels?: Partial<UserProfileFormLabels>;
   testID?: string;

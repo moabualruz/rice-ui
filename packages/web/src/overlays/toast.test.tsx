@@ -128,3 +128,25 @@ test('axe finds no violations with a status, an alert and an action toast showin
   show(queue, { title: 'Item removed', action: { label: 'Undo', onAction: () => {} } });
   expect(await a11yViolations()).toEqual([]);
 });
+
+test('overflowing notifications scroll by keyboard and show the newest message first', async () => {
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  const height = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(800);
+  try {
+    const queue = setup();
+    show(queue, { title: 'Earlier', description: 'Details '.repeat(100), tone: 'danger' });
+    await user.tab();
+    const list = screen.getByRole('list');
+    expect(list).toHaveFocus();
+    list.scrollTop = 300;
+    show(queue, { title: 'Newest', tone: 'danger' });
+    expect(list.scrollTop).toBe(0);
+    await user.tab();
+    const newest = screen.getByRole('alertdialog', { name: 'Newest' });
+    expect(newest).toHaveFocus();
+    await user.tab();
+    expect(within(newest).getByRole('button', { name: 'Dismiss' })).toHaveFocus();
+  } finally {
+    height.mockRestore();
+  }
+});

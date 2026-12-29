@@ -6,6 +6,28 @@ import { I18nProvider } from '../i18n';
 import { a11yViolations } from '../test/axe';
 import { AuthLayout } from './AuthLayout';
 
+test('the page message stays mounted across edits and announces each save only once', () => {
+  const page = (text?: string) => (
+    <AuthLayout title="Profile" message={text ? { tone: 'info', text } : undefined}>
+      <p>Fields</p>
+    </AuthLayout>
+  );
+  const { rerender } = render(page('Saved.'));
+  const status = screen.getByRole('status');
+  rerender(page());
+  expect(status).toBeInTheDocument();
+  expect(status).toBeEmptyDOMElement();
+  rerender(page('Saving'));
+  expect(status).toHaveTextContent('Saving');
+  rerender(page('Saved.'));
+  expect(status).toHaveTextContent('Saved.');
+  const observer = new MutationObserver(() => {});
+  observer.observe(status, { subtree: true, characterData: true, childList: true });
+  rerender(page('Saved.'));
+  expect(observer.takeRecords()).toHaveLength(0);
+  observer.disconnect();
+});
+
 test('a main landmark with the realm name, the focused heading, the slots and the attempted username', async () => {
   const user = userEvent.setup();
   const restart = vi.fn();

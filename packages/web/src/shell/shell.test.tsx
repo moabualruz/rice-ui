@@ -254,3 +254,41 @@ test('axe finds no violations in the shell wide, with the rail open on a narrow 
   await user.click(screen.getByRole('button', { name: 'Open navigation' }));
   expect(await a11yViolations()).toEqual([]);
 });
+
+test('narrow navigation contains forward and reverse Tab until Escape', async () => {
+  viewport(500);
+  const user = userEvent.setup();
+  render(
+    <AppShell appName="App" pageTitle="Home" topBar={null} rail={<a href="#one">One</a>}>
+      <button type="button">Delete</button>
+    </AppShell>,
+  );
+  const opener = screen.getByRole('button', { name: 'Open navigation' });
+  await user.click(opener);
+  const link = screen.getByRole('link', { name: 'One' });
+  await user.tab();
+  expect(link).toHaveFocus();
+  await user.tab({ shift: true });
+  expect(link).toHaveFocus();
+  expect(screen.getByRole('main')).toHaveAttribute('inert');
+  await user.keyboard('{Escape}');
+  expect(opener).toHaveFocus();
+  expect(screen.getByRole('main')).not.toHaveAttribute('inert');
+});
+
+test('controlled dismissal restores the navigation opener', async () => {
+  viewport(500);
+  const user = userEvent.setup();
+  const shell = (isRailOpen: boolean) => (
+    <AppShell appName="App" pageTitle="Home" topBar={null} isRailOpen={isRailOpen} rail={<a href="#one">One</a>}>
+      Content
+    </AppShell>
+  );
+  const { rerender } = render(shell(false));
+  const opener = screen.getByRole('button', { name: 'Open navigation' });
+  await user.click(opener);
+  rerender(shell(true));
+  expect(screen.getByRole('link', { name: 'One' })).toHaveFocus();
+  rerender(shell(false));
+  expect(opener).toHaveFocus();
+});

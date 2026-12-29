@@ -46,6 +46,7 @@
     "name": "The nav, the aside and the status group take replaceable labels; the page heading names the page.",
     "keyboard": [
       "Tab: skip link first",
+      "Tab and Shift+Tab stay inside the open overlay rail",
       "Escape closes the overlay rail and returns focus to its toggle",
       "The detail drawer traps focus"
     ],
