@@ -51,6 +51,14 @@ export type DraftRecoveryOptions<V extends DraftValues> = {
   readonly saveDelay?: number;
 };
 
+/** A save that still waits in the debounce timer, kept so a leaving or a changed session can write it. */
+type PendingSave = {
+  readonly session: DraftSession;
+  readonly values: DraftValues;
+  readonly baseRevision: number | null;
+  readonly sensitive: ReadonlyArray<string>;
+};
+
 type Review = {
   readonly owner: DraftSession;
   readonly revision: number;
@@ -101,6 +109,22 @@ export function useDraftRecovery<V extends DraftValues>({
   activeReview.current = reviewState;
   const draftKeyRef = useRef(draftKey);
   draftKeyRef.current = draftKey;
+  // The save that still waits in the timer, so a leaving or a changed session can write it, and the session whose draft
+  // this hook stored or scheduled itself: a draft another visit stored is never removed here.
+  const pending = useRef<PendingSave | null>(null);
+  const ownSession = useRef<DraftSession | null>(null);
+  const writePending = useCallback(
+    (wait: PendingSave) => {
+      if (pending.current !== wait) return;
+      pending.current = null;
+      void wait.session.save(wait.values, { baseRevision: wait.baseRevision, sensitive: wait.sensitive }).then((saved) => {
+        if (currentSession.current !== wait.session) return;
+        setSavedAt(saved?.savedAt ?? null);
+        setDegraded(store.degraded);
+      });
+    },
+    [store],
+  );
 
   useEffect(() => {
     if (!enabled) return;
@@ -136,16 +160,35 @@ export function useDraftRecovery<V extends DraftValues>({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the serialized values stand for picked
   useEffect(() => {
-    if (!enabled || !loaded || offerOpen || !session.changed(pickedRef.current)) return;
-    const timer = setTimeout(() => {
-      void session.save(pickedRef.current, { baseRevision, sensitive }).then((saved) => {
+    if (!enabled) pending.current = null;
+    if (!enabled || !loaded || offerOpen) return;
+    if (!session.changed(pickedRef.current)) {
+      // Back at the start value: a draft this hook stored or scheduled itself is removed, one another visit stored stays.
+      if (ownSession.current !== session) return;
+      ownSession.current = null;
+      pending.current = null;
+      void session.discard().then(() => {
         if (currentSession.current !== session) return;
-        setSavedAt(saved?.savedAt ?? null);
-        setDegraded(store.degraded);
+        setSavedAt(null);
       });
-    }, saveDelay);
+      return;
+    }
+    const wait: PendingSave = { session, values: pickedRef.current, baseRevision, sensitive };
+    pending.current = wait;
+    ownSession.current = session;
+    const timer = setTimeout(() => writePending(wait), saveDelay);
     return () => clearTimeout(timer);
-  }, [serialized, enabled, loaded, offerOpen, session, baseRevision, saveDelay]);
+  }, [serialized, enabled, loaded, offerOpen, session, baseRevision, saveDelay, writePending]);
+
+  // A save that still waits in the timer is written at once when the subject changes or this hook leaves, with the
+  // values, the base revision and the sensitive list it was scheduled with. A plain rerender only restarts the timer.
+  useEffect(() => {
+    const leaving = session;
+    return () => {
+      const wait = pending.current;
+      if (wait && wait.session === leaving) writePending(wait);
+    };
+  }, [session, writePending]);
 
   const restore = useCallback(() => {
     if (!recoverable || currentSession.current !== session || plan.kind === 'none') return;
@@ -192,6 +235,7 @@ export function useDraftRecovery<V extends DraftValues>({
   );
 
   const discard = useCallback(() => {
+    pending.current = null;
     void session.discard();
     setRecord(null);
     setSavedAt(null);
@@ -201,6 +245,7 @@ export function useDraftRecovery<V extends DraftValues>({
   }, [session]);
 
   const clear = useCallback(async () => {
+    pending.current = null;
     await session.clear(pickedRef.current);
     if (currentSession.current !== session) return;
     setRecord(null);

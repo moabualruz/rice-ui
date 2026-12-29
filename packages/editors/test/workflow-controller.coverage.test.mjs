@@ -420,3 +420,56 @@ test('current authority refresh, mismatches, resolution choices and revocation',
   await settled();
   assert.equal(failingWipe.snapshot().error, 'authoring.storage-unavailable');
 });
+
+test('a stopped request says so, takes no authority away, and only a deadline counts as unavailable', async () => {
+  const never = () => new Promise(() => {});
+  const runs = {
+    simulate: [(e) => e.simulate({}, 's'), 'authoring.simulation-unavailable'],
+    inspect: [(e) => e.inspect('run-1'), 'authoring.inspection-unavailable'],
+    current: [(e) => e.refreshCurrent(), 'authoring.current-authority-unavailable'],
+  };
+  for (const [port, [run, unavailable]] of Object.entries(runs)) {
+    const stopped = editor({ [port]: never });
+    const first = run(stopped);
+    stopped.cancel();
+    await first;
+    assert.equal(stopped.snapshot().error, 'authoring.cancelled', port);
+    assert.equal(stopped.snapshot().context.capability.status, 'current', port);
+
+    const late = editor({ [port]: never, requestTimeoutMs: 10 });
+    await run(late);
+    assert.equal(late.snapshot().error, unavailable, port);
+  }
+  // A second request replaces the first; the first one's end is no news.
+  const busy = editor({ current: never, inspect: never });
+  const first = busy.refreshCurrent();
+  const second = busy.inspect('run-1');
+  await first;
+  assert.equal(busy.snapshot().error, null);
+  assert.equal(busy.snapshot().context.capability.status, 'current');
+  busy.cancel();
+  await second;
+});
+
+test('a simulation and an inspection that work clear the error of the one before', async () => {
+  let up = false;
+  const hash = semanticIdentity(workflowModel);
+  const e = editor({
+    simulate: async (input) => {
+      if (!up) throw new Error('down');
+      return { semanticHash: input.semanticHash, scenarioRef: input.scenarioRef, provenance: 'SIMULATED', trace: [] };
+    },
+    inspect: async (_scope, executionRef) => {
+      if (!up) throw new Error('down');
+      return { model: workflowModel, semanticHash: hash, modelRevision: workflowModel.revision, executionRef, observedAt: '2026-11-01T00:00:00Z', source: 'synthetic', events: [] };
+    },
+  });
+  for (const run of [() => e.simulate({}, 's'), () => e.inspect('run-1')]) {
+    up = false;
+    await run();
+    assert.match(e.snapshot().error, /unavailable/);
+    up = true;
+    await run();
+    assert.equal(e.snapshot().error, null);
+  }
+});

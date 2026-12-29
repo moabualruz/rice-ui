@@ -1,4 +1,5 @@
 import { canonicalJson, MODEL_BOUNDS, validateWorkflowModel, type WorkflowEdge, type WorkflowModel } from '@moabualruz/rice-flow-model';
+import { Interrupted } from '../interrupted.js';
 import { applyWorkflowIntents, workflowDiff } from './commands.js';
 import { presentationValid, sourcesValid } from './metadata.js';
 import { contained, rewriteEdgeReferences, rewriteNodeReferences } from './references.js';
@@ -107,7 +108,8 @@ export class WorkflowEditor {
     const requested = this.ports.requestTimeoutMs ?? 30000,
       milliseconds = Number.isFinite(requested) ? Math.max(10, Math.min(120000, requested)) : 30000;
     return new Promise<T>((resolve, reject) => {
-      let done = false;
+      let done = false,
+        late = false;
       const finish = (error: unknown, value?: T) => {
           if (done) return;
           done = true;
@@ -115,12 +117,16 @@ export class WorkflowEditor {
           controller.signal.removeEventListener('abort', aborted);
           error ? reject(error) : resolve(value!);
         },
-        aborted = () => finish(new Error('authoring.request-cancelled'));
-      let timer = setTimeout(() => controller.abort(), milliseconds);
+        aborted = () => finish(late ? new Error('authoring.request-cancelled') : new Interrupted('authoring.request-cancelled')),
+        expire = () => {
+          late = true;
+          controller.abort();
+        };
+      let timer = setTimeout(expire, milliseconds);
       const dispatched = () => {
         if (done || controller.signal.aborted) return;
         clearTimeout(timer);
-        timer = setTimeout(() => controller.abort(), milliseconds);
+        timer = setTimeout(expire, milliseconds);
       };
       controller.signal.addEventListener('abort', aborted, { once: true });
       if (controller.signal.aborted) {
@@ -769,7 +775,8 @@ export class WorkflowEditor {
       }
       const result = await this.#bounded(controller, (signal) => this.ports.lookupSave!(target.scopeKey, target.operationId, signal));
       if (this.#snapshot.context?.scopeKey === target.scopeKey) await this.#acceptSave(result, target);
-    } catch {
+    } catch (error) {
+      if (error instanceof Interrupted) return;
       this.#set({ error: 'authoring.lookup-unavailable' });
     }
   }
@@ -796,8 +803,9 @@ export class WorkflowEditor {
         result.trace.some((event) => !s.model!.nodes.some((node) => node.id === event.nodeId))
       )
         throw new Error('simulation binding');
-      this.#set({ simulation: result });
-    } catch {
+      this.#set({ simulation: result, error: null });
+    } catch (error) {
+      if (error instanceof Interrupted) return;
       if (generation === this.#generation) this.#set({ error: 'authoring.simulation-unavailable' });
     }
   }
@@ -823,8 +831,9 @@ export class WorkflowEditor {
         result.events.some((event) => !result.model.nodes.some((node) => node.id === event.nodeId))
       )
         throw new Error('inspection binding');
-      this.#set({ inspection: result });
-    } catch {
+      this.#set({ inspection: result, error: null });
+    } catch (error) {
+      if (error instanceof Interrupted) return;
       if (generation === this.#generation) this.#set({ error: 'authoring.inspection-unavailable' });
     }
   }
@@ -868,7 +877,8 @@ export class WorkflowEditor {
         },
         error: null,
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof Interrupted) return;
       if (generation === this.#generation)
         this.#set({ error: 'authoring.current-authority-unavailable', context: { ...context, capability: { ...context.capability, status: 'unavailable' } } });
     }
