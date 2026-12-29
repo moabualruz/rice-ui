@@ -142,17 +142,20 @@ describe('createDraftSession', () => {
 });
 
 describe('useDraftRecovery', () => {
+  type DraftProps = { values: Record<string, string>; draftKey?: DraftKey; enabled?: boolean };
   const setup = async (stored: Record<string, string> | null, options: { baseRevision?: number; currentRevision?: number } = {}) => {
     const storage = memory();
     const store = createKeyedDraftStore({ storage, clock: () => 'T' });
     if (stored) await store.save(key, stored, { baseRevision: options.baseRevision ?? 1 });
     const fresh = createKeyedDraftStore({ storage, clock: () => 'T2' });
     const applied: Record<string, string>[] = [];
+    const initialProps: DraftProps = { values: { note: '', title: 'Server', pin: '' } };
     const hook = renderHook(
-      ({ values }: { values: Record<string, string> }) =>
+      ({ values, draftKey, enabled }: DraftProps) =>
         useDraftRecovery({
           store: fresh,
-          draftKey: key,
+          draftKey: draftKey ?? key,
+          enabled,
           values,
           fields: ['note', 'title', 'pin'],
           sensitive: ['pin'],
@@ -162,7 +165,7 @@ describe('useDraftRecovery', () => {
           fieldLabels: { note: 'Note' },
           saveDelay: 5,
         }),
-      { initialProps: { values: { note: '', title: 'Server', pin: '' } } },
+      { initialProps },
     );
     return { ...hook, storage, fresh, applied };
   };
@@ -215,5 +218,78 @@ describe('useDraftRecovery', () => {
     await waitFor(() => expect(result.current.plan).toEqual({ kind: 'none' }));
     act(() => result.current.restore());
     expect(result.current.review).toBeNull();
+  });
+
+  // Lets a waiting timer fire and the storage write behind it settle after the hook has left.
+  const settle = () =>
+    act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 20);
+      });
+    });
+
+  test('unmounting inside the debounce writes the last edit of the old subject', async () => {
+    const { result, rerender, unmount, storage, fresh } = await setup(null);
+    await waitFor(() => expect(result.current.plan.kind).toBe('none'));
+    rerender({ values: { note: 'typed', title: 'Server', pin: '1234' } });
+    unmount();
+    await waitFor(() => expect(storage.entries.size).toBe(1));
+    const record = await fresh.load(key);
+    expect(record?.values).toEqual({ note: 'typed', title: 'Server' });
+    expect(record?.baseRevision).toBe(1);
+  });
+
+  test('a subject change inside the debounce writes the old subject under the old key', async () => {
+    const other: DraftKey = { ...key, subject: 'trip:other' };
+    const { result, rerender, storage, fresh } = await setup(null);
+    await waitFor(() => expect(result.current.plan.kind).toBe('none'));
+    rerender({ values: { note: 'typed', title: 'Server', pin: '1234' } });
+    rerender({ values: { note: 'other', title: 'Server', pin: '' }, draftKey: other });
+    await waitFor(() => expect(storage.entries.size).toBe(1));
+    expect((await fresh.load(key))?.values.note).toBe('typed');
+    expect(await fresh.load(other)).toBeNull();
+  });
+
+  test('going back to the start value removes the draft this hook stored', async () => {
+    const { result, rerender, storage, fresh } = await setup(null);
+    await waitFor(() => expect(result.current.plan.kind).toBe('none'));
+    rerender({ values: { note: 'typed', title: 'Server', pin: '' } });
+    await waitFor(() => expect(result.current.savedAt).toBe('T2'));
+    expect(storage.entries.size).toBe(1);
+    rerender({ values: { note: '', title: 'Server', pin: '' } });
+    await waitFor(() => expect(result.current.savedAt).toBeNull());
+    expect(storage.entries.size).toBe(0);
+    expect(await fresh.load(key)).toBeNull();
+  });
+
+  test('after clear an unmount inside the debounce writes nothing', async () => {
+    const { result, rerender, unmount, storage } = await setup(null);
+    await waitFor(() => expect(result.current.plan.kind).toBe('none'));
+    rerender({ values: { note: 'typed', title: 'Server', pin: '' } });
+    await act(() => result.current.clear());
+    unmount();
+    await settle();
+    expect(storage.entries.size).toBe(0);
+    expect(result.current.savedAt).toBeNull();
+  });
+
+  test('an open offer survives an unmount without a decision', async () => {
+    const { result, unmount, storage, fresh } = await setup({ note: 'mine', title: 'Server' });
+    await waitFor(() => expect(result.current.plan.kind).toBe('offer'));
+    unmount();
+    await settle();
+    expect(storage.entries.size).toBe(1);
+    expect((await fresh.load(key))?.values).toEqual({ note: 'mine', title: 'Server' });
+    expect(result.current.savedAt).toBe('T');
+  });
+
+  test('a save that waits when recovery is switched off is not written later', async () => {
+    const { result, rerender, unmount, storage } = await setup(null);
+    await waitFor(() => expect(result.current.plan.kind).toBe('none'));
+    rerender({ values: { note: 'typed', title: 'Server', pin: '' } });
+    rerender({ values: { note: 'typed', title: 'Server', pin: '' }, enabled: false });
+    unmount();
+    await settle();
+    expect(storage.entries.size).toBe(0);
   });
 });
