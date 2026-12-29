@@ -46,6 +46,9 @@ only through load more, and a product that accumulates more than about 5,000 row
 append. The numbers are measurements on this host, not targets. `TanStackVirtualGrid` stays as a bench story (axe passes on
 it too) and is not a component.
 
+Windowed rows keep the fixed height for their density. When a cell contains multiple actions or a reason for a
+disabled action, the web table measures that cell and expands its row to fit.
+
 ## Components
 
 | Web | Native | Notes |
@@ -56,6 +59,11 @@ it too) and is not a component.
 | `EmptyState`, `ErrorState`, `PartialBanner`, `Skeleton` | same names | Empty is an observed zero; an unavailable source is unknown or an error, never empty. |
 | `CountText`, `RedactedValue`, `DownloadAction` | same names | Carriers for CB-11 (redacted export and its download). |
 | `SearchResults` | `SearchResults` | Carrier for CB-04: scope, count, coverage, partial banner, honest empty state. |
+
+On the web, when the final page replaces a focused Load more or retry button, `LoadMore` focuses the end message.
+`DataTable` focuses the first new row in display order if one is available, otherwise the end message.
+When a search hides every result, the matching count receives focus instead.
+Loading a page while focus is elsewhere leaves focus in place.
 
 ## The view in the route
 

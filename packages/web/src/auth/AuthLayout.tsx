@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 
 import { Notice } from '../overlays/Notice';
 import { PageHeading } from '../page/Page';
+import { v } from '../viewers/parts';
 import { AuthActionView, toneOf } from './shared';
 
 // AuthLayout is the frame of every authentication screen (docs/auth.md): a main landmark with the realm name, the page
@@ -55,7 +56,9 @@ export function AuthLayout({ title, realmName, message, attemptedUsername, heade
           <AuthActionView action={{ variant: 'link', ...attemptedUsername.restart }} />
         </div>
       ) : null}
-      {message ? <Notice title={message.text} tone={toneOf(message.tone)} /> : null}
+      <div role={message?.tone === 'error' ? 'alert' : 'status'} {...stylex.props(!message && v.srOnly)}>
+        {message ? <Notice title={message.text} tone={toneOf(message.tone)} live={false} /> : null}
+      </div>
       {children}
       {footer ? <div {...stylex.props(s.footer)}>{footer}</div> : null}
     </main>

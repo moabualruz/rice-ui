@@ -11,6 +11,7 @@ import {
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import { toneGlyph } from '@moabualruz/rice-ui-tokens/tones';
 import * as stylex from '@stylexjs/stylex';
+import { useContext, useLayoutEffect } from 'react';
 import {
   UNSTABLE_Toast as AriaToast,
   UNSTABLE_ToastContent as AriaToastContent,
@@ -20,12 +21,14 @@ import {
   Button,
   type QueuedToast,
   Text,
+  UNSTABLE_ToastStateContext as ToastStateContext,
 } from 'react-aria-components';
 
 import { ActionButton } from '../aria/ActionButton';
 import { IconGlyph } from '../ui/Icon';
+import { useScrollFocus } from './useScrollFocus';
 
-// The single module that touches React Aria Components' toast exports. They carry the UNSTABLE_ prefix in 1.22.1, so
+// The single module that touches React Aria Components' toast exports. They carry the UNSTABLE_ prefix in 1.23.0, so
 // a rename or a changed signature in a later release lands here and nowhere else: the rest of rice-ui and the
 // products use createToastQueue and ToastRegion. toast.contract.test.tsx pins the RAC version and the exports this
 // file needs. If React Aria drops them, the recorded fallback is sonner 2.0.8 (MIT) behind these same two names.
@@ -95,7 +98,17 @@ const s = stylex.create({
     outlineStyle: 'none',
   },
   regionFocus: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px', outlineColor: t.focus },
-  list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: t.sp4, justifyItems: 'end' },
+  list: {
+    maxHeight: 'calc(100dvh - 2 * var(--sp-6))',
+    overflowY: 'auto',
+    overscrollBehaviorY: 'contain',
+    listStyle: 'none',
+    margin: 0,
+    padding: 0,
+    display: 'grid',
+    gap: t.sp4,
+    justifyItems: 'end',
+  },
   toast: {
     display: 'flex',
     alignItems: 'flex-start',
@@ -114,7 +127,7 @@ const s = stylex.create({
     animationTimingFunction: t.easeOut,
     outlineStyle: 'none',
   },
-  toastFocus: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px', outlineColor: t.focus },
+  toastFocus: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '-3px', outlineColor: t.focus },
   info: { borderInlineStartColor: t.info },
   success: { borderInlineStartColor: t.success },
   warn: { borderInlineStartColor: t.warn },
@@ -196,6 +209,19 @@ export type ToastRegionProps = {
   labels?: Partial<ToastLabels>;
 };
 
+function ToastList({ labels }: { labels: ToastLabels }) {
+  const { ref, tabIndex } = useScrollFocus<HTMLOListElement>();
+  const newest = useContext(ToastStateContext)?.visibleToasts[0]?.key;
+  useLayoutEffect(() => {
+    if (newest && ref.current && !ref.current.querySelector(':focus')) ref.current.scrollTop = 0;
+  }, [newest, ref]);
+  return (
+    <AriaToastList<ToastContent> render={(props) => <ol {...props} ref={ref} tabIndex={tabIndex} />} className={stylex.props(s.list).className ?? ''}>
+      {({ toast }) => <ToastView toast={toast} labels={labels} />}
+    </AriaToastList>
+  );
+}
+
 // ToastRegion is the notifications landmark. Render it once near the root. Tab walks the toasts and their buttons,
 // and the close button dismisses a toast.
 export function ToastRegion({ queue, labels }: ToastRegionProps) {
@@ -204,7 +230,7 @@ export function ToastRegion({ queue, labels }: ToastRegionProps) {
   if (!aria) throw new Error('ToastRegion needs a queue made by createToastQueue');
   return (
     <AriaToastRegion queue={aria} aria-label={l.region} className={({ isFocusVisible }) => stylex.props(s.region, isFocusVisible && s.regionFocus).className ?? ''}>
-      <AriaToastList<ToastContent> className={stylex.props(s.list).className ?? ''}>{({ toast }) => <ToastView toast={toast} labels={l} />}</AriaToastList>
+      <ToastList labels={l} />
     </AriaToastRegion>
   );
 }

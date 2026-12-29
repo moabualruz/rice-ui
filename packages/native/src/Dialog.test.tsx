@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 
 import { Button } from './Button';
 import { Dialog } from './Dialog';
+import { ThemeProvider } from './theme';
 
 test('a visible dialog has the dialog role, is named by its title and marks itself modal', async () => {
   await render(
@@ -53,4 +54,26 @@ test('the action row wraps, so large text moves an action to its own line instea
   const flat = (style: unknown): Record<string, unknown> => (Array.isArray(style) ? Object.assign({}, ...style.map(flat)) : ((style as Record<string, unknown>) ?? {}));
   while (node && flat(node.props.style).flexDirection !== 'row') node = node.parent as typeof node;
   expect(flat(node.props.style).flexWrap).toBe('wrap');
+});
+
+test('a tall dialog scrolls through its actions with the keyboard open and respects reduced motion', async () => {
+  const close = jest.fn();
+  const body = 'Details\n'.repeat(20);
+  await render(
+    <ThemeProvider reduceMotion>
+      <Dialog visible title="Review" testID="dialog" onRequestClose={close} actions={<Button>Confirm</Button>}>
+        {body}
+      </Dialog>
+    </ThemeProvider>,
+  );
+  const card = screen.getByLabelText('Review', { hidden: true });
+  expect(card).toHaveStyle({ maxHeight: '100%' });
+  for (const child of [screen.getByText(/Details/), screen.getByRole('button', { name: 'Confirm' })]) {
+    let node = child.parent;
+    while (node && !node.props.keyboardShouldPersistTaps) node = node.parent;
+    expect(node?.props.keyboardShouldPersistTaps).toBe('handled');
+  }
+  expect(screen.getByTestId('dialog', { hidden: true }).props.animationType).toBe('none');
+  await fireEvent(card, 'accessibilityEscape');
+  expect(close).toHaveBeenCalledTimes(1);
 });

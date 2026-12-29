@@ -1,6 +1,6 @@
 import type { PaletteSection } from '@moabualruz/rice-ui-core/shell';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { AccessibilityInfo, Platform, Text } from 'react-native';
 
 import { ThemeProvider, useTheme } from '../theme';
 import { CommandPalette } from './CommandPalette';
@@ -90,6 +90,43 @@ describe('CommandPalette', () => {
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'reload' }));
   });
 
+  test('announces each completed query once even when counts match', async () => {
+    const announce = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibility')
+      .mockClear()
+      .mockImplementation(() => {});
+    const palette = () => <CommandPalette sections={sections} onSelect={() => {}} labels={{ empty: 'No items' }} />;
+    const { rerender } = await render(palette());
+    for (const query of ['refresh', 'reports', 'zzzz', '', 'zzzz']) {
+      await fireEvent.changeText(screen.getByLabelText('Command palette'), query);
+      await rerender(palette());
+    }
+    expect(announce.mock.calls).toEqual([['1 result'], ['1 result'], ['No items'], ['No items']]);
+    announce.mockRestore();
+  });
+
+  test('a second equal count gets one announcement when the live region text stays the same', async () => {
+    const platform = Platform.OS;
+    Platform.OS = 'android';
+    const announce = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibility')
+      .mockClear()
+      .mockImplementation(() => {});
+    try {
+      const palette = () => <CommandPalette sections={sections} onSelect={() => {}} />;
+      const { rerender } = await render(palette());
+      await fireEvent.changeText(screen.getByLabelText('Command palette'), 'refresh');
+      expect(screen.getByText('1 result').props.accessibilityLiveRegion).toBe('polite');
+      expect(announce).not.toHaveBeenCalled();
+      await fireEvent.changeText(screen.getByLabelText('Command palette'), 'reports');
+      await rerender(palette());
+      expect(announce.mock.calls).toEqual([['1 result']]);
+    } finally {
+      Platform.OS = platform;
+      announce.mockRestore();
+    }
+  });
+
   test('a query with no match says so', async () => {
     await render(<CommandPalette sections={sections} onSelect={() => {}} labels={{ empty: 'Keine Treffer' }} />);
     await fireEvent.changeText(screen.getByLabelText('Command palette'), 'zzzz');
@@ -98,6 +135,10 @@ describe('CommandPalette', () => {
 
   test('a server search shows Searching, its rows after the local ones, and a failure as an alert', async () => {
     jest.useFakeTimers();
+    const announce = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibility')
+      .mockClear()
+      .mockImplementation(() => {});
     const search = jest.fn(async (q: string): Promise<PaletteSection[]> => {
       if (q === 'boom') throw new Error('offline');
       return [{ id: 'items', title: 'Items', items: [{ id: `i-${q}`, label: `Item about ${q}`, section: 'items' }] }];
@@ -116,6 +157,8 @@ describe('CommandPalette', () => {
     });
     expect(screen.getByText('Search failed: offline')).toBeOnTheScreen();
     expect(screen.getByRole('alert')).toBeOnTheScreen();
+    expect(announce.mock.calls).toEqual([['2 results'], ['Search failed: offline']]);
+    announce.mockRestore();
     jest.useRealTimers();
   });
 

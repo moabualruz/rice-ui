@@ -53,7 +53,9 @@
         "keyboard": [
           "Tab moves through the fields and the add and remove value buttons",
           "Arrows move in a radio group; Space toggles a checkbox",
-          "Enter in a text field submits"
+          "Enter in a text field submits",
+          "A rejected submission announces the errors and focuses the first invalid control",
+          "Removing a value focuses the next input or the previous one at the end"
         ],
         "evidence": [
           "packages/web/src/auth/UserProfileForm.test.tsx",

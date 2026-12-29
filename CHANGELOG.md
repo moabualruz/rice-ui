@@ -5,6 +5,19 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 ## Unreleased
 
+- Narrow navigation keeps keyboard focus inside until dismissal returns it to the opener. On the web,
+  moving between wizard steps or entering review focuses the new heading.
+- Virtual tables allow extra height for action explanations and wrapped actions. When the focused
+  Load more button disappears, focus moves to the first new table row or the completion message.
+  If a search hides every row, focus moves to the match count.
+- Rejected profile submissions on the web announce errors and focus the first invalid control.
+  Removing a value keeps focus in the same group.
+- Both app templates clear save feedback on edit and report each new save attempt. The native
+  command palette announces completed searches even when consecutive queries have the same count.
+- Workflow diagnostic buttons on the web include the visible explanation in their accessible names.
+  Long web notifications scroll within the viewport and are reachable by keyboard.
+- Native dialogs scroll above the keyboard. Dialogs, drawers and menus respect reduced motion.
+
 - A refresh drops its result if another window cleared or replaced the stored credential. The final read and write
   are separate operations. See [shared session storage](docs/auth.md#shared-session-storage).
 - Both app templates ignore account actions that finish after sign-out. A replacement session loads its own profile,

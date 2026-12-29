@@ -18,7 +18,7 @@ export type AuthLayoutProps = {
   title: string;
   /** The realm or product name shown above the heading, plain text. */
   realmName?: string;
-  /** A page message (Keycloak `message`), announced politely, or assertively for an error. */
+  /** A live page message. Clear it on edit and show progress before repeating a result. Errors use the alert role. */
   message?: AuthMessage;
   /** The attempted username with its restart action (Keycloak `auth.showUsername` and `url.loginRestartFlowUrl`). */
   attemptedUsername?: { username: string; restart: AuthAction };

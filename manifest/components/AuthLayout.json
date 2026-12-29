@@ -48,7 +48,7 @@
         }
       },
       "accessibility": {
-        "role": "main landmark with a level 1 heading and a status or alert message",
+        "role": "main landmark with a level 1 heading and a persistent status or alert region",
         "name": "The heading is the title prop; the signing-in line is replaceable through labels.signingInAs.",
         "keyboard": [
           "Focus starts on the page heading",

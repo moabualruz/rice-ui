@@ -2,6 +2,7 @@ import { arrangePalette, defaultPaletteLabels, type PaletteItem, type PaletteLab
 import { useMemo, useState } from 'react';
 import { Pressable, SectionList, Text, TextInput, View } from 'react-native';
 
+import { useAnnounceStatus } from '../forms/announce.ts';
 import { useTheme } from '../theme.tsx';
 
 // CommandPalette is the native counterpart of the web command palette (the palette itself is unavailable on touch): a full
@@ -35,6 +36,7 @@ export function CommandPalette({ sections, recent, search, debounceMs, emptyLimi
   const searching = found.status === 'loading';
   const failed = found.status === 'error' ? found.error : undefined;
   const status = failed ? l.error(failed.message) : searching ? l.searching : query.trim() === '' ? '' : rows === 0 ? l.empty : l.results(rows);
+  useAnnounceStatus(searching ? '' : status, query.trim());
 
   return (
     <View style={{ flex: 1 }} testID="search-screen">

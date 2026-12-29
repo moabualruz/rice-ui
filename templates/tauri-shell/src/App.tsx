@@ -1,6 +1,6 @@
 import { AccountError, type AccountProfile, type AuthRealmSettings, createAccountClient, keycloakText, signInEntryView, useRealmSettings } from '@moabualruz/rice-ui-core/auth';
 import type { AuthMessage } from '@moabualruz/rice-ui-core/contracts';
-import { AuthLayout, AuthNotice, Button, IdentityProviderList, LocaleSwitcher, LoginForm, UserProfileForm } from '@moabualruz/rice-ui-web';
+import { AuthLayout, AuthNotice, Button, defaultUserProfileFormLabels, IdentityProviderList, LocaleSwitcher, LoginForm, UserProfileForm } from '@moabualruz/rice-ui-web';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import product from '../product.config.json';
 import { connection, type KeycloakIntent, session, signIn, signOut, trustedAccountUrl } from './auth';
@@ -76,7 +76,7 @@ export function App() {
       : realm.error
         ? { tone: 'warning', text: `Sign-in options are unavailable (${realm.error}). Sign in still opens your identity provider.` }
         : null;
-  const shown = message ?? realmNotice;
+  const shown = message?.text ? message : realmNotice;
 
   return (
     <AuthLayout
@@ -159,6 +159,7 @@ function Profile(props: {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<string | null>(client ? null : 'account-unavailable');
   const [saving, setSaving] = useState(false);
+  const submitted = useRef(false);
 
   useEffect(() => {
     if (!client) {
@@ -185,13 +186,15 @@ function Profile(props: {
   async function save(attributes: Record<string, string[]>) {
     if (!client || props.epoch !== session.getSnapshot().epoch) return;
     setSaving(true);
+    submitted.current = true;
+    notify({ tone: 'info', text: defaultUserProfileFormLabels.submitting });
     setErrors({});
     try {
       await client.updateProfile(attributes);
-      if (props.epoch !== session.getSnapshot().epoch) return;
+      if (!submitted.current || props.epoch !== session.getSnapshot().epoch) return;
       notify({ tone: 'success', text: 'Profile saved.' });
     } catch (error) {
-      if (props.epoch !== session.getSnapshot().epoch) return;
+      if (!submitted.current || props.epoch !== session.getSnapshot().epoch) return;
       const code = codeOf(error, 'account-unavailable');
       const fieldErrors = error instanceof AccountError ? error.fieldErrors : [];
       setErrors(Object.fromEntries(fieldErrors.filter((item) => item.field).map((item) => [item.field, `Not accepted (${item.messageKey}).`])));
@@ -212,7 +215,14 @@ function Profile(props: {
         <UserProfileForm
           fields={profile.fields}
           values={values}
-          onChange={setValues}
+          onChange={(next) => {
+            setValues(next);
+            if (submitted.current) {
+              submitted.current = false;
+              setErrors({});
+              notify({ tone: 'info', text: '' });
+            }
+          }}
           errors={errors}
           isPending={saving || props.busy}
           onSubmit={(submitted) => void save(submitted.attributes)}

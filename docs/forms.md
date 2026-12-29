@@ -136,6 +136,9 @@ labels, console calls, `localStorage`, `sessionStorage`, drafts or callbacks. We
 reference; native does not mask (an iOS secure field clears when edited again, and toggling `secureTextEntry` while typing
 misbehaved on the simulator, which was how the wizard failed its first device run).
 
+On the web, opening the wizard leaves focus in place. Moving forward or back, selecting a step or entering
+review focuses the new heading. Each numbered heading has the step position as its accessible description.
+
 Wizard: step list with status in words and glyphs, Back and Next that refuse to pass an error, resume from a draft kept inside
 try and catch with an in-memory default (`degraded` is reported and shown), Start over clears the stored draft, and an
 unsaved-changes guard (`beforeunload` and a confirm dialog on web; Android Back and a confirm dialog on native; iOS swipe-back

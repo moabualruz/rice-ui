@@ -46,6 +46,8 @@ The app never collects a credential (rice-ui `docs/auth.md`). It embeds only wha
 
 Sign-out cancels pending account actions locally. A replacement session loads its own profile.
 A save from an earlier session cannot change the current message or field errors.
+Editing clears the last save result. Each save shows progress before its result, even on a retry.
+Editing during a save prevents its result from appearing against the new values.
 
 `keycloakRequest` (core `/auth`) gives the endpoint and extra parameters of each intent. `auth.ts` refuses an intent that would replace a protocol parameter or move the authorization endpoint to another origin, and keeps every check above. The realm settings loader and the Account client use `authFetch`: HTTPS to the issuer origin and the optional login settings origin only, no cookies, 15 seconds at most. React Native's fetch follows redirects itself, so serve both without cross-origin redirects. The account URL from the realm info is used only on the issuer origin. When the realm cannot be read, the screen says so with the error code and Sign in still works: the hosted page offers every part the screen hides.
 

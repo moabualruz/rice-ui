@@ -216,3 +216,83 @@ test('an empty search keeps manual paging and retry reachable without announcing
   rerender(<DataTable {...props} />);
   expect(screen.queryByText('All results loaded')).toBeNull();
 });
+
+test('windowed action rows grow for explanations and wrapped actions while single actions stay fixed', () => {
+  const data = Array.from({ length: 10_000 }, (_, i) => ({ ...rows[0], id: String(i) }));
+  const remove = { id: 'remove', label: 'Remove', onPress: () => {} };
+  const measured = new Set<string>();
+  const viewport = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(240);
+  const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
+  // jsdom has no layout. Supply the intrinsic heights of the two multiline action cells.
+  const height = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+    const row = this.closest('[data-row-id]')?.getAttribute('data-row-id');
+    if (row && this.firstElementChild?.getAttribute('role') === 'gridcell') {
+      measured.add(row);
+      if (this.textContent?.includes('Remove')) return row === '0' ? 82 : 68;
+    }
+    return 30;
+  });
+  try {
+    const { container } = render(
+      <DataTable
+        {...base}
+        data={data}
+        columns={columns.slice(0, 1)}
+        virtualized
+        height={240}
+        view={{ ...emptyView(), density: 'compact' }}
+        rowActions={({ id }) =>
+          id === '0' ? [{ ...remove, deniedReason: 'Only failed runs can be removed' }] : id === '1' ? [remove, { ...remove, id: 'copy', label: 'Copy' }] : [remove]
+        }
+      />,
+    );
+    const allocation = (id: number) => container.querySelector(`[data-row-id="${id}"]`)?.parentElement?.style.height;
+    expect(allocation(2)).toBe('30px');
+    expect(allocation(0)).toBe('82px');
+    expect(allocation(1)).toBe('68px');
+    expect(measured.has('2')).toBe(false);
+    expect(container.querySelectorAll('[data-row-id]').length).toBeLessThan(100);
+  } finally {
+    height.mockRestore();
+    viewport.mockRestore();
+    width.mockRestore();
+  }
+});
+
+test('the final page moves focus to the first new row by identity after sorting', async () => {
+  const user = userEvent.setup();
+  const props = { ...base, onLoadMore: vi.fn(), autoLoadMore: false, initialSorting: [{ id: 'name', desc: false }] };
+  const { rerender } = render(<DataTable {...props} data={rows.slice(0, 2)} hasMore />);
+  screen.getByRole('button', { name: 'Load more' }).focus();
+  await user.keyboard('{Enter}');
+  expect(props.onLoadMore).toHaveBeenCalledOnce();
+  rerender(<DataTable {...props} />);
+  await waitFor(() => expect(screen.getByRole('rowheader', { name: 'deploy' }).closest('[role="row"],tr')).toHaveFocus());
+});
+
+test('the final page brings the first new windowed row into view before focusing it', async () => {
+  const user = userEvent.setup();
+  const viewport = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(240);
+  const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
+  try {
+    const data = Array.from({ length: 150 }, (_, i) => ({ ...rows[0], id: String(i) }));
+    const props = { ...base, virtualized: true, height: 240, autoLoadMore: false, onLoadMore: vi.fn() };
+    const { rerender } = render(<DataTable {...props} data={data.slice(0, 100)} hasMore />);
+    screen.getByRole('button', { name: 'Load more' }).focus();
+    await user.keyboard('{Enter}');
+    rerender(<DataTable {...props} data={data} />);
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('data-row-id', '100'));
+  } finally {
+    viewport.mockRestore();
+    width.mockRestore();
+  }
+});
+
+test('the final page with no matches focuses the search status when the footer disappears', async () => {
+  const user = userEvent.setup();
+  const props = { ...base, view: { ...emptyView(), search: 'zzz' }, autoLoadMore: false, onLoadMore: vi.fn() };
+  const { rerender } = render(<DataTable {...props} hasMore />);
+  await user.click(screen.getByRole('button', { name: 'Load more' }));
+  rerender(<DataTable {...props} />);
+  expect(screen.getByTestId('data-table-matching')).toHaveFocus();
+});

@@ -286,7 +286,7 @@
       ],
       "accessibility": {
         "role": "regions (outline, graph, inspector, routes, sources, metadata, diagnostics, import, simulation) with headings",
-        "name": "Region names and every word are workflowAuthoring.* catalog keys, replaceable through labels.",
+        "name": "Region names use the workflowAuthoring.* catalog. Diagnostic buttons use the visible code and message.",
         "keyboard": [
           "Tab through the outline, toolbar and fields; Enter or Space selects a node or route in the outline",
           "In the graph: Enter or Space selects, arrow keys move the selected node, Control or Command with Z undoes, with Shift redoes, Escape clears the selection",
@@ -887,7 +887,7 @@
       "symbols": [
         "CommandPalette"
       ],
-      "summary": "The native counterpart of the command palette: a full screen search over the same model, with recent items, sections, a debounced server search and its states.",
+      "summary": "A full screen search with recent items, sections and debounced server search. Completed searches announce the result count, empty state or failure.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -1388,7 +1388,7 @@
       "symbols": [
         "Dialog"
       ],
-      "summary": "A Modal dialog with a heading, actions and an accessible dismiss.",
+      "summary": "A modal dialog with a scrolling heading, content and actions. It adjusts to the keyboard and respects reduced motion.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -1416,7 +1416,7 @@
         "role": "dialog",
         "name": "Required: title.",
         "keyboard": [
-          "Back or Escape dismisses",
+          "Back or Escape dismisses the keyboard first, then the overlay",
           "Touch: tap"
         ],
         "evidence": [
@@ -1576,7 +1576,7 @@
       "symbols": [
         "Drawer"
       ],
-      "summary": "A bottom sheet in a Modal: modal for VoiceOver, a heading, scrolling content and a close button; Back and the escape gesture close it and focus returns to the opener.",
+      "summary": "A modal bottom sheet with a heading, scrolling content and a close button. It respects reduced motion and can return focus to the opener.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -1604,7 +1604,7 @@
         "role": "dialog (modal sheet)",
         "name": "Required: title.",
         "keyboard": [
-          "Back or Escape dismisses",
+          "Back or Escape dismisses the keyboard first, then the overlay",
           "Touch: tap the backdrop or Close"
         ],
         "evidence": [
@@ -2941,7 +2941,7 @@
       "symbols": [
         "Menu"
       ],
-      "summary": "The commands of a product in a sheet, one 48 point row each: button for VoiceOver, menu item for TalkBack; disabled and danger rows.",
+      "summary": "A sheet of commands with disabled and danger states. It respects reduced motion and presents each command as a button on iOS or a menu item on Android.",
       "platforms": {
         "web": {
           "status": "fallback",
@@ -2969,7 +2969,7 @@
         "role": "button (iOS) or menuitem (Android) rows in a sheet",
         "name": "Required: title.",
         "keyboard": [
-          "Back or Escape dismisses",
+          "Back or Escape dismisses the keyboard first, then the overlay",
           "Touch: tap a row"
         ],
         "evidence": [
@@ -5160,6 +5160,7 @@
         "name": "The nav, the aside and the status group take replaceable labels; the page heading names the page.",
         "keyboard": [
           "Tab: skip link first",
+          "Tab and Shift+Tab stay inside the open overlay rail",
           "Escape closes the overlay rail and returns focus to its toggle",
           "The detail drawer traps focus"
         ],
@@ -5473,7 +5474,7 @@
         }
       },
       "accessibility": {
-        "role": "main landmark with a level 1 heading and a status or alert message",
+        "role": "main landmark with a level 1 heading and a persistent status or alert region",
         "name": "The heading is the title prop; the signing-in line is replaceable through labels.signingInAs.",
         "keyboard": [
           "Focus starts on the page heading",
@@ -6865,7 +6866,8 @@
           "Enter or Space on a sortable header sorts",
           "Space on a row or its box toggles selection",
           "Enter on a row runs the row action",
-          "Tab leaves the grid"
+          "Tab leaves the grid",
+          "When the focused Load more button disappears on completion, focus moves to the first new row or the end message"
         ],
         "evidence": [
           "packages/web/src/aria/DataTable.test.tsx",
@@ -9889,7 +9891,8 @@
         "role": "button",
         "name": "The label changes with the state (Load more, Loading, Try again).",
         "keyboard": [
-          "Enter or Space activates"
+          "Enter or Space activates",
+          "When the focused button disappears on completion, focus moves to the end message"
         ],
         "evidence": [
           "packages/web/src/data/Pagination.test.tsx",
@@ -14184,7 +14187,7 @@
         "role": "region (Notifications) with alertdialog toasts; status or alert content",
         "name": "The region and the close button take replaceable labels.",
         "keyboard": [
-          "Tab walks the toasts",
+          "Tab reaches the list when it overflows, then walks the toasts newest first",
           "Enter or Space on Dismiss closes one"
         ],
         "evidence": [
@@ -14465,7 +14468,9 @@
         "keyboard": [
           "Tab moves through the fields and the add and remove value buttons",
           "Arrows move in a radio group; Space toggles a checkbox",
-          "Enter in a text field submits"
+          "Enter in a text field submits",
+          "A rejected submission announces the errors and focuses the first invalid control",
+          "Removing a value focuses the next input or the previous one at the end"
         ],
         "evidence": [
           "packages/web/src/auth/UserProfileForm.test.tsx",
@@ -14663,6 +14668,7 @@
         "name": "Required: aria-label or accessibilityLabel.",
         "keyboard": [
           "Tab moves between steps and fields",
+          "Changing steps or entering review focuses the new heading",
           "Escape closes the leave dialog"
         ],
         "evidence": [

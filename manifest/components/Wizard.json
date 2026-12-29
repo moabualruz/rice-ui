@@ -96,6 +96,7 @@
         "name": "Required: aria-label or accessibilityLabel.",
         "keyboard": [
           "Tab moves between steps and fields",
+          "Changing steps or entering review focuses the new heading",
           "Escape closes the leave dialog"
         ],
         "evidence": [

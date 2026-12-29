@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { useTheme } from '../theme.tsx';
+import { useReduceMotion, useTheme } from '../theme.tsx';
 import { useOverlayDismissal } from './dismissal.ts';
 import { useRestoreFocusOnClose } from './focus.ts';
 
@@ -34,10 +34,11 @@ export function Drawer(props: DrawerProps) {
 /** The Drawer with the Back owner kind it registers as; Menu uses it as `menu`. Kit internal. */
 export function DrawerFrame({ visible, title, closeLabel = 'Close', onClose, children, returnFocusRef, backKind }: DrawerProps & { backKind: 'overlay' | 'menu' }) {
   const t = useTheme();
+  const reduce = useReduceMotion();
   useRestoreFocusOnClose(visible, returnFocusRef);
   const dismiss = useOverlayDismissal(visible, onClose, backKind);
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={dismiss} supportedOrientations={['portrait', 'landscape']}>
+    <Modal visible={visible} transparent animationType={reduce ? 'none' : 'slide'} onRequestClose={dismiss} supportedOrientations={['portrait', 'landscape']}>
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: t.scrim }}>
         <Pressable accessible={false} importantForAccessibility="no" style={{ flex: 1 }} onPress={onClose} testID="sheet-backdrop" />
         <View
