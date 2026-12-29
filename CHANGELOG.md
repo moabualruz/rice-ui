@@ -3,7 +3,9 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
-## Unreleased
+## 3.5.0
+
+Take this version if your product shows times without a zone, pages through tables or keeps an event stream open. No peer version changes.
 
 - Money fields keep incomplete amounts for correction. Blank numeric settings stay empty, and integer fields reject
   unsafe values. Forms and drafts preserve fields named `__proto__`;
