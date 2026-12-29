@@ -24,6 +24,7 @@ import baseCss from '@xyflow/react/dist/base.css?inline';
 import { type KeyboardEvent, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import type { WorkflowEditor } from '../workflow/controller.js';
 import type { NameMap } from '../workflow/names.js';
+import { placeNodes } from '../workflow/placement.js';
 import type { Presentation, WorkflowNode } from '../workflow/types.js';
 import { a } from './styles.js';
 
@@ -165,15 +166,24 @@ export function WorkflowGraph({
   const routeLabel = (route: string) => formatMessage(words.routeLabel, { route });
   // biome-ignore lint/correctness/useExhaustiveDependencies: the node list follows the editor snapshot fields named here
   useEffect(() => {
+    const list = model?.nodes ?? [];
+    const labelOf = (id: string) => snapshot.presentation.labels[id] ?? id;
+    const byId = new Map(list.map((node) => [node.id, node]));
+    // A node is as tall as its name, its kind and its ports: about 24 characters and 19 px a line.
+    const heightOf = (id: string) => {
+      const node = byId.get(id);
+      return 20 + 19 * (Math.ceil(labelOf(id).length / 24) + 1 + (node ? routesFor(node).length : 0));
+    };
+    const placed = placeNodes([...byId.keys()], snapshot.presentation.positions, heightOf, { origin: 80, rowStep: 160 });
     setNodes(
-      (model?.nodes ?? []).map((node, index) => ({
+      list.map((node) => ({
         id: node.id,
         type: 'semantic',
-        position: snapshot.presentation.positions[node.id] ?? { x: 80 + (index % 3) * 280, y: 80 + Math.floor(index / 3) * 160 },
+        position: placed.get(node.id) ?? { x: 80, y: 80 },
         selected: snapshot.selected === node.id,
         data: {
           semantic: node,
-          label: snapshot.presentation.labels[node.id] ?? node.id,
+          label: labelOf(node.id),
           kind: constructName(node.kind, constructNames),
           ports: routesFor(node),
           status:

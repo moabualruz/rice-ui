@@ -7,17 +7,17 @@ import Svg, { G, Path, Rect } from 'react-native-svg';
 import type { WorkflowEditor } from '../workflow/controller.js';
 import { type NativeWorkflowInteraction, type NodeBox, type Point, screenPoint } from '../workflow/interaction.js';
 import { constructName, type NameMap } from '../workflow/names.js';
+import { NODE_WIDTH, placeNodes } from '../workflow/placement.js';
 
-export const NODE_WIDTH = 220;
 export const NODE_MIN_HEIGHT = 112;
 
-/** The node boxes of the canvas, in graph coordinates: the committed or gesture positions, a grid for the rest. */
-export function nodeBoxes(nodeIds: readonly string[], positions: Readonly<Record<string, Point>>, heights: Readonly<Record<string, number>> = {}) {
+/** The node boxes of the canvas, in graph coordinates: the committed or gesture positions, free cells of a grid for the
+ * rest. Only committed positions decide about the grid, so nothing else moves during a gesture. */
+export function nodeBoxes(nodeIds: readonly string[], positions: Readonly<Record<string, Point>>, heights: Readonly<Record<string, number>> = {}, committed = positions) {
+  const heightOf = (id: string) => Math.max(NODE_MIN_HEIGHT, heights[id] ?? 0);
+  const placed = placeNodes(nodeIds, committed, heightOf, { origin: 60, rowStep: 180 });
   const boxes = new Map<string, NodeBox>();
-  nodeIds.forEach((id, index) => {
-    const position = positions[id] ?? { x: 60 + (index % 3) * 280, y: 60 + Math.floor(index / 3) * 180 };
-    boxes.set(id, { ...position, width: NODE_WIDTH, height: Math.max(NODE_MIN_HEIGHT, heights[id] ?? 0) });
-  });
+  for (const [id, point] of placed) boxes.set(id, { ...(positions[id] ?? point), width: NODE_WIDTH, height: heightOf(id) });
   return boxes;
 }
 
@@ -57,7 +57,7 @@ export function WorkflowCanvas({
   const active = useRef(false);
   const [size, setSize] = useState({ width: 320, height: 420 });
   const [heights, setHeights] = useState<Record<string, number>>({});
-  const boxes = nodeBoxes(snapshot.model?.nodes.map((node) => node.id) ?? [], view.positions, heights);
+  const boxes = nodeBoxes(snapshot.model?.nodes.map((node) => node.id) ?? [], view.positions, heights, snapshot.presentation.positions);
   const latest = useRef({ boxes, selected: snapshot.selected });
   latest.current = { boxes, selected: snapshot.selected };
   const remember = (event: GestureResponderEvent) => {
