@@ -34,8 +34,10 @@ export async function stories(request, { negative = false } = {}) {
   return entries.filter((entry) => entry.type === 'story' && (!only || only.test(entry.id))).filter((entry) => Boolean(entry.tags?.includes('negative')) === negative);
 }
 
-// openStory loads one story in a theme and mode and waits for the preview decorator to apply both.
+// openStory loads one story in a theme and mode and waits for the preview decorator to apply both. The browser prefers the
+// same mode, so a product that follows the browser does not set it back.
 export async function openStory(page, id, theme = THEMES[0], mode = MODES[0]) {
+  await page.emulateMedia({ colorScheme: mode });
   await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};mode:${mode}`);
   await page.waitForSelector('body.sb-show-main');
   await page.waitForLoadState('networkidle');
@@ -44,6 +46,7 @@ export async function openStory(page, id, theme = THEMES[0], mode = MODES[0]) {
 
 // switchMode flips the theme and mode on the loaded page and waits for the attributes to land.
 export async function switchMode(page, theme, mode) {
+  await page.emulateMedia({ colorScheme: mode });
   await page.evaluate(
     ([th, m]) => {
       document.documentElement.dataset.theme = th;

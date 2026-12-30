@@ -3,6 +3,24 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## 3.6.1
+
+Take this version if your product reads live events, lets people type amounts, or saves views. No peer version changes.
+
+- An `onEvent` or `onError` that throws no longer ends the live connection. A very long retry delay is kept instead of being asked again at once.
+- `useRealmSettings` stops loading when its settings are taken away, and `useLive` stops polling after a switch to `never`.
+- `fieldMoney` reads `1,234` as a grouped number only when the groups fit. `0,5` and `1234,5` keep their value.
+- `useConfigForm` no longer renders for ever with server problems. An object with its keys in another order is no change.
+- A saved view gets an id of its own, also after a reload.
+- Log search marks the right characters, the palette finds letters written with a combining mark and shows an error when its search throws,
+  and a cut never splits a character.
+- Forms show an error of the server beside a warning with the same code. An array is refused where an object is expected.
+- The workflow editors show the restored value after undo and redo, and an import preview goes away when its text changes.
+- A histogram keeps a given range whose edges are equal. A table stays reachable by keyboard after a change from cards.
+- Phone: toasts go on after their region was removed while it was touched. A failed first read of an accessibility setting is handled.
+- The published catalog checks tell the browser which mode to prefer. Before, `openStory` waited for ever in a product that follows the browser.
+- Workspace dependencies: minimatch 11.0.28 (GHSA-p9q2-3w37-w9wr). The packages do not ship it.
+
 ## 3.6.0
 
 Take this version if your product draws charts with values below zero, shows long diffs or timelines, or keeps its own copy of the catalog checks. No peer version changes.

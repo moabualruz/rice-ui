@@ -21,9 +21,13 @@ const requestOf = (entries) => ({
 });
 
 function fakePage() {
-  const calls = { goto: [], waitForSelector: [], waitForLoadState: [], locator: [], locatorWait: [], evaluate: [] };
+  const calls = { emulateMedia: [], goto: [], waitForSelector: [], waitForLoadState: [], locator: [], locatorWait: [], evaluate: [] };
   return {
     calls,
+    async emulateMedia(options) {
+      assert.equal(calls.goto.length + calls.evaluate.length, 0, 'the browser prefers the mode before the page runs with it');
+      calls.emulateMedia.push(options);
+    },
     async goto(url) {
       calls.goto.push(url);
     },
@@ -112,6 +116,7 @@ test('openStory loads the story in the default theme and mode', async () => {
 test('openStory takes an explicit theme and mode', async () => {
   const page = fakePage();
   await openStory(page, 'a--one', 'terminal', 'light');
+  assert.deepEqual(page.calls.emulateMedia, [{ colorScheme: 'light' }]);
   assert.deepEqual(page.calls.goto, ['/iframe.html?id=a--one&viewMode=story&globals=theme:terminal;mode:light']);
   assert.deepEqual(page.calls.locator, ['html[data-theme="terminal"][data-mode="light"]']);
 });
@@ -119,6 +124,7 @@ test('openStory takes an explicit theme and mode', async () => {
 test('switchMode sets both attributes and waits for them', async () => {
   const page = fakePage();
   await switchMode(page, 'atelier', 'light');
+  assert.deepEqual(page.calls.emulateMedia, [{ colorScheme: 'light' }]);
   assert.equal(page.calls.evaluate.length, 1);
   assert.equal(typeof page.calls.evaluate[0][0], 'function');
   assert.deepEqual(page.calls.evaluate[0][1], ['atelier', 'light']);
