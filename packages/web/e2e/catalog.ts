@@ -1,5 +1,3 @@
-import { appendFileSync, mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { type APIRequestContext, type Browser, type BrowserContext, test as base, type Page, type Request, type Response } from '@playwright/test';
 import axe from 'axe-core';
@@ -256,27 +254,10 @@ export async function switchMode(page: Page, theme: string, mode: string) {
   await page.locator(`html[data-theme="${theme}"][data-mode="${mode}"]`).waitFor({ state: 'attached', timeout: catalogBudgets.wait });
 }
 
-// The only retry the gate allows: axe-core throws this when two analyses overlap on a loaded host.
-const AXE_RACE = 'Axe is already running';
-
-export const RETRY_LOG = process.env.AXE_RETRY_LOG ?? 'test-results/axe-retries.jsonl';
-
-// withAxeRetry runs fn and retries it once, only when it fails with the known race. Every retry is appended to
-// RETRY_LOG (read by the CI job summary); any other error is rethrown at once.
-export async function withAxeRetry<T>(label: string, fn: () => Promise<T>): Promise<T> {
-  try {
-    return await fn();
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (!message.includes(AXE_RACE)) throw error;
-    mkdirSync(dirname(RETRY_LOG), { recursive: true });
-    appendFileSync(RETRY_LOG, `${JSON.stringify({ label, at: new Date().toISOString() })}\n`);
-    return await fn();
-  }
-}
-
-// Page-level rules (main landmark, h1, regions) do not apply to an isolated component story.
-export const PAGE_RULES = ['landmark-one-main', 'page-has-heading-one', 'region'] as const;
+// The retry and the page-level rules are the shared catalog checks, published as
+// '@moabualruz/rice-ui-web/catalog-checks' (packages/web/scripts/catalog-checks.mjs), so this repository
+// runs the same code the products run.
+export { PAGE_LEVEL_RULES as PAGE_RULES, RETRY_LOG, withAxeRetry } from '@moabualruz/rice-ui-web/catalog-checks';
 
 const PRIVATE_AXE_KEY = '__riceAxe';
 const PRIVATE_AXE_LOADER = `(() => {

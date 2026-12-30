@@ -229,6 +229,12 @@ Storybook/Vite integration (`packages/web/.storybook/main.ts`, changing only its
 server and Playwright config into the product's owned harness. Pin the harness versions and read
 actual CI selection/configuration rather than copying historical shard counts from a report.
 
+The catalog helpers are published, not copied: import them from the web package
+(`import { stories, openStory, switchMode, withAxeRetry, PAGE_LEVEL_RULES, THEMES, MODES, WIDTHS } from '@moabualruz/rice-ui-web/catalog-checks'`)
+and keep the product's own specs. They read Storybook's index.json, open a story in a theme and mode, switch
+the mode and retry the known axe race once. `STORY_FILTER` narrows a local run; `AXE_RETRY_LOG` records the
+retries.
+
 Required product checks:
 
 1. Typecheck and Biome accessibility lint; all product stories have default, disabled, loading,
