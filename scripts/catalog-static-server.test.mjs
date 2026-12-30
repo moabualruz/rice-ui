@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { fork, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -95,4 +95,52 @@ test('a product starts the server by its command name', { timeout: 10_000, skip:
   const response = await fetch(String(output).match(/http:\/\/127\.0\.0\.1:\d+/)[0]);
   assert.equal(response.status, 200);
   assert.equal(await response.text(), 'the catalog');
+});
+
+test('symlinks escaping the served folder are refused while internal symlinks work', { timeout: 10_000, skip: process.platform === 'win32' }, async (t) => {
+  const base = await mkdtemp(join(tmpdir(), 'rice-catalog-symlink-'));
+  const served = join(base, 'served');
+  const outside = join(base, 'outside');
+  await mkdir(served);
+  await mkdir(outside);
+  await writeFile(join(outside, 'secret.txt'), 'outside-content');
+  await writeFile(join(outside, 'index.html'), 'outside-index');
+  await writeFile(join(served, 'real.txt'), 'inside-content');
+  await symlink(join(outside, 'secret.txt'), join(served, 'escape.txt'));
+  await symlink(outside, join(served, 'escape-dir'));
+  await symlink(join(served, 'real.txt'), join(served, 'inside-link.txt'));
+  const server = spawn(process.execPath, [new URL('../packages/web/scripts/serve-static.mjs', import.meta.url).pathname, served, '0'], {
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  const exited = once(server, 'exit');
+  t.after(async () => {
+    if (server.exitCode === null && server.signalCode === null) {
+      server.kill('SIGTERM');
+      await exited;
+    }
+    await rm(base, { recursive: true, force: true });
+  });
+  const [output] = await Promise.race([
+    once(server.stdout, 'data'),
+    exited.then(([code, signal]) => {
+      throw new Error(`server exited before readiness (${signal ?? code})`);
+    }),
+  ]);
+  const origin = String(output).match(/http:\/\/127\.0\.0\.1:\d+/)[0];
+
+  const fileEscape = await fetch(`${origin}/escape.txt`);
+  assert.equal(fileEscape.status, 403);
+  assert.equal(await fileEscape.text(), '');
+
+  const dirFileEscape = await fetch(`${origin}/escape-dir/secret.txt`);
+  assert.equal(dirFileEscape.status, 403);
+  assert.equal(await dirFileEscape.text(), '');
+
+  const dirIndexEscape = await fetch(`${origin}/escape-dir`);
+  assert.equal(dirIndexEscape.status, 403);
+  assert.equal(await dirIndexEscape.text(), '');
+
+  const internalLink = await fetch(`${origin}/inside-link.txt`);
+  assert.equal(internalLink.status, 200);
+  assert.equal(await internalLink.text(), 'inside-content');
 });
