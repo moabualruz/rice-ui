@@ -3,6 +3,14 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## 3.7.1
+
+Take this version if your product shows tables with pages, or serves its built files with `rice-ui-serve-static`. No peer version changes.
+
+- When a refresh or a search leaves fewer rows, a table shows the last page that has rows and reports it. It said "No rows match" beside a total
+  above zero.
+- `rice-ui-serve-static` refuses a link that leads out of the served folder.
+
 ## 3.7.0
 
 Take this version if your product shows an impact preview before a change, imports workflows, or keeps its own check for buttons that switch themselves
