@@ -25,6 +25,7 @@ export type CatalogLocator = {
 };
 
 export type CatalogPage = {
+  emulateMedia(options: { colorScheme?: 'dark' | 'light' | null }): Promise<unknown>;
   goto(url: string): Promise<unknown>;
   waitForSelector(selector: string): Promise<unknown>;
   waitForLoadState(state?: string): Promise<unknown>;
