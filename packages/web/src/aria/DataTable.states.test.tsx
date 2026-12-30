@@ -82,6 +82,32 @@ test('row actions run, and a denied action is disabled with its reason tied to i
   expect(await a11yViolations(container)).toEqual([]);
 });
 
+test('a refresh that removes the last local page shows the remaining matches and corrects the page', () => {
+  const onPageChange = vi.fn();
+  const props = { ...base, view: { ...emptyView(), search: 'd' }, page: { index: 1, size: 2 }, onPageChange };
+  const { rerender } = render(<DataTable {...props} />);
+  expect(screen.getByText('docs')).toBeInTheDocument();
+  expect(onPageChange).not.toHaveBeenCalled();
+  rerender(<DataTable {...props} data={rows.slice(0, -1)} />);
+  expect(onPageChange).toHaveBeenCalledWith(0);
+  expect(rowHeaders()).toEqual(['build', 'deploy']);
+  expect(screen.getByText('1 to 2 of 2')).toBeInTheDocument();
+  expect(screen.queryByText('No rows match the search')).toBeNull();
+});
+
+test.each([
+  { isLoading: true },
+  { error: { class: 'unavailable-backend' as const, code: 'offline', message: 'No answer', correlationId: 'r1', retry: { retryable: true } } },
+  { restricted: true },
+  { hasMore: true, autoLoadMore: false, onLoadMore: vi.fn() },
+])('rows that are still to come do not change the page: %o', (state) => {
+  const onPageChange = vi.fn();
+  const props = { ...base, page: { index: 1, size: 2 }, onPageChange };
+  const { rerender } = render(<DataTable {...props} data={[]} {...state} />);
+  rerender(<DataTable {...props} />);
+  expect(onPageChange).not.toHaveBeenCalled();
+});
+
 function Paged(props: { search?: string; revealId?: string }) {
   const [index, setIndex] = useState(1);
   return (

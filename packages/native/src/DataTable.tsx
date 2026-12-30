@@ -3,6 +3,7 @@ import {
   defaultSelectionLabels,
   describeSelection,
   emptyView,
+  localPageIndex,
   pageWindow,
   type SelectionLabels,
   selectionState,
@@ -172,7 +173,11 @@ export function DataTable<T extends RowData>({
   }, [allHeaders, view.columns.order, view.columns.hidden]);
   const matched = table.getRowModel().rows;
   // A page shows one slice of the sorted and searched rows; remote data is already the page.
-  const rows = page && !remote ? matched.slice(page.index * page.size, (page.index + 1) * page.size) : matched;
+  const requestedIndex = page?.index ?? 0;
+  // While rows are still to come, a page beyond them is not wrong yet.
+  const settled = !isLoading && !error && !restricted && !hasMore;
+  const pageIndex = page && !remote && settled ? localPageIndex(requestedIndex, page.size, matched.length) : requestedIndex;
+  const rows = page && !remote ? matched.slice(pageIndex * page.size, (pageIndex + 1) * page.size) : matched;
   const minRow = view.density === 'compact' ? 36 : 44;
   const searching = !remote && view.search.trim() !== '' && allHeaders.some((h) => h.column.getCanGlobalFilter());
 
@@ -223,11 +228,10 @@ export function DataTable<T extends RowData>({
   const paging = useRef({ page, onPageChange });
   paging.current = { page, onPageChange };
   useEffect(() => {
-    if (lastOrder.current === order) return;
+    const target = lastOrder.current === order ? pageIndex : 0;
     lastOrder.current = order;
-    const { page: current, onPageChange: change } = paging.current;
-    if (current && current.index !== 0) change?.(0);
-  }, [order]);
+    if (requestedIndex !== target) paging.current.onPageChange?.(target);
+  }, [order, pageIndex, requestedIndex]);
 
   // reveal: scroll the row with that id into view (for example the row of an error); a new seq asks again. A row on
   // another local page asks for that page first.
@@ -565,9 +569,9 @@ export function DataTable<T extends RowData>({
       />
       {page && onPageChange ? (
         <Pagination
-          window={pageWindow({ page: page.index + 1, pageSize: page.size, total, loaded: rows.length })}
-          onPrevious={() => onPageChange(Math.max(0, page.index - 1))}
-          onNext={() => onPageChange(page.index + 1)}
+          window={pageWindow({ page: pageIndex + 1, pageSize: page.size, total, loaded: rows.length })}
+          onPrevious={() => onPageChange(Math.max(0, pageIndex - 1))}
+          onNext={() => onPageChange(pageIndex + 1)}
           isLoading={isLoading}
         />
       ) : null}

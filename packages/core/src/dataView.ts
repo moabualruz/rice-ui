@@ -265,6 +265,12 @@ export function describeCount(count: Count, labels: Partial<CountLabels> = {}): 
   return { text: l.unknown, known: false };
 }
 
+/** Keep a zero-based local page within the filtered rows, including an empty result. */
+export function localPageIndex(index: number, pageSize: number, matched: number): number {
+  const last = Math.ceil(matched / Math.max(1, Math.floor(pageSize))) - 1;
+  return Math.max(0, Math.min(index, last));
+}
+
 export type PageInput = {
   page: number;
   pageSize: number;
