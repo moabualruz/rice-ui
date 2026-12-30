@@ -8,6 +8,7 @@ import {
   describeSelection,
   emptyView,
   firstPage,
+  localPageIndex,
   pagerCursor,
   pagerHasPrevious,
   pagerNext,
@@ -236,6 +237,13 @@ describe('counts and page windows', () => {
 
   test('the unknown word is replaceable', () => {
     expect(describeCount({ state: 'unavailable' }, { unknown: 'Unbekannt' }).text).toBe('Unbekannt');
+  });
+
+  test('a local page stays in range as matches disappear', () => {
+    expect(localPageIndex(2, 2, 5)).toBe(2);
+    expect(localPageIndex(2, 2, 4)).toBe(1);
+    expect(localPageIndex(1, 2, 2)).toBe(0);
+    expect(localPageIndex(1, 2, 0)).toBe(0);
   });
 
   test('an observed total gives the page count and a clamped range', () => {

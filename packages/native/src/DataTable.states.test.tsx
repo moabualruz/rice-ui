@@ -84,6 +84,33 @@ test('row actions run, and a denied action is disabled with its reason as its hi
   expect(screen.getByTestId('action-b-retry')).toBeOnTheScreen();
 });
 
+test('a refresh that removes the last local page shows the remaining matches and corrects the page', async () => {
+  const onPageChange = jest.fn();
+  const props = { ...base, view: { ...emptyView(), search: 'd' }, page: { index: 1, size: 2 }, onPageChange };
+  const { rerender } = await render(<DataTable {...props} />);
+  expect(screen.getByText('docs')).toBeOnTheScreen();
+  expect(onPageChange).not.toHaveBeenCalled();
+  await rerender(<DataTable {...props} data={rows.slice(0, -1)} />);
+  expect(onPageChange).toHaveBeenCalledWith(0);
+  expect(screen.getByText('build')).toBeOnTheScreen();
+  expect(screen.getByText('deploy')).toBeOnTheScreen();
+  expect(screen.getByText('1 to 2 of 2')).toBeOnTheScreen();
+  expect(screen.queryByText('No rows match the search')).toBeNull();
+});
+
+test.each([
+  { isLoading: true },
+  { error: { class: 'unavailable-backend' as const, code: 'offline', message: 'No answer', correlationId: 'r1', retry: { retryable: true } } },
+  { restricted: true },
+  { hasMore: true, onLoadMore: jest.fn() },
+])('rows that are still to come do not change the page: %o', async (state) => {
+  const onPageChange = jest.fn();
+  const props = { ...base, page: { index: 1, size: 2 }, onPageChange };
+  const { rerender } = await render(<DataTable {...props} data={[]} {...state} />);
+  await rerender(<DataTable {...props} />);
+  expect(onPageChange).not.toHaveBeenCalled();
+});
+
 function Paged(props: { search?: string; revealId?: string }) {
   const [index, setIndex] = useState(1);
   return (
