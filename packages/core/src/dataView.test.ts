@@ -181,6 +181,16 @@ describe('saved views', () => {
     const b = await views.save('b', emptyView());
     expect(a.ok && b.ok && a.value.id !== b.value.id).toBe(true);
   });
+
+  test('two stores over one storage never replace the view of the other', async () => {
+    const storage = memory();
+    await createSavedViews({ storage, key: 'k', now: () => 5 }).save('a', emptyView());
+    const second = createSavedViews({ storage, key: 'k', now: () => 5 });
+    await second.save('b', emptyView());
+    const views = await second.list();
+    expect(views.ok && views.value.map((v) => v.name)).toEqual(['a', 'b']);
+    expect(views.ok && new Set(views.value.map((v) => v.id)).size).toBe(2);
+  });
 });
 
 describe('selection', () => {

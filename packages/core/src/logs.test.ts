@@ -135,3 +135,12 @@ test('rowWindow renders the rows in view plus an overscan, clamped to the list',
   expect(rowWindow({ count: 0, rowHeight: 20, offset: 0, viewport: 400 })).toEqual({ start: 0, end: 0 });
   expect(rowWindow({ count: 5, rowHeight: 20, offset: 0, viewport: 0 })).toEqual({ start: 0, end: 0 });
 });
+
+test('a letter that grows in lower case does not move the match', () => {
+  expect(matchRanges('İXy İx', 'x')).toEqual([
+    [1, 2],
+    [5, 6],
+  ]);
+  expect(highlightSpans([{ text: 'İXy' }], 'x')).toEqual([{ text: 'İ' }, { text: 'X', match: true }, { text: 'y' }]);
+  expect(matchRanges('aİ', 'i')).toEqual([[1, 2]]);
+});

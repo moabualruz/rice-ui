@@ -3,6 +3,7 @@ import { type DependencyList, useEffect, useRef, useState } from 'react';
 import { type FederationPanel, type FederationState, type FederationView, federationRows } from './federation.js';
 import { type Session, sessionBlocked } from './session.js';
 import { toMs } from './status.js';
+import { MAX_TIMER_MS } from './timer.js';
 import { useLoad, useSessionSnapshot } from './useLoad.js';
 
 export type FederationRead = (request: { method: 'GET'; path: '/api/v1/discovery' | '/api/v1/scope' | '/api/v1/panel'; project: string }) => Promise<unknown>;
@@ -174,7 +175,7 @@ export function useFederationPanel({ project, product, permissionEpoch, read, lo
       .map((source) => (toMs(source.fetchedAt) ?? Number.NaN) + source.budgetSeconds * 1000 + 1)
       .filter((deadline) => Number.isFinite(deadline) && deadline > clock);
     if (deadlines.length === 0) return;
-    const timer = setTimeout(() => setClock(Date.now()), Math.min(2147483647, Math.max(0, Math.min(...deadlines) - Date.now())));
+    const timer = setTimeout(() => setClock(Date.now()), Math.min(MAX_TIMER_MS, Math.max(0, Math.min(...deadlines) - Date.now())));
     return () => clearTimeout(timer);
   }, [record, now, clock, blocked]);
   const state =

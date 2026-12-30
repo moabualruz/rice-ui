@@ -21,7 +21,7 @@ export type PaletteItem = {
 
 export type PaletteSection = { id: string; title: string; items: PaletteItem[] };
 
-const norm = (s: string) => s.toLocaleLowerCase();
+const norm = (s: string) => s.normalize('NFC').toLocaleLowerCase();
 
 /** 3 = starts with the query, 2 = a word starts with it, 1 = contains it, 0 = no match; a keyword counts one step lower than the label. */
 export function scoreItem(item: PaletteItem, query: string): number {
@@ -118,7 +118,7 @@ type Timers = { setTimer: (fn: () => void, ms: number) => unknown; clearTimer: (
 /**
  * createPaletteSearch runs `search(query, signal)` for the typed query. It waits `debounceMs` after the last key, aborts the
  * request a newer query replaced, and drops an answer that arrives for a query that is no longer current, so a slow answer
- * for "ab" never overwrites the answer for "abc". A rejection is state `error` with the stable code search-failed.
+ * for "ab" never overwrites the answer for "abc". A throw or rejection sets state `error` with the stable code search-failed.
  */
 export function createPaletteSearch({
   search,
@@ -150,20 +150,19 @@ export function createPaletteSearch({
       if (query === '') return set({ status: 'idle', query: '', sections: [] });
       // Keep the rows of the last answer while the next one loads, so the list does not flash empty on every key.
       set({ status: 'loading', query, sections: state.sections });
-      timer = setTimer(() => {
+      timer = setTimer(async () => {
         timer = undefined;
         const own = new AbortController();
         controller = own;
-        search(query, own.signal).then(
-          (sections) => {
-            if (!alive || own.signal.aborted || state.query !== query) return;
-            set({ status: 'ready', query, sections: [...sections] });
-          },
-          (cause: unknown) => {
-            if (!alive || own.signal.aborted || state.query !== query) return;
-            set({ status: 'error', query, sections: [], error: { code: 'search-failed', message: cause instanceof Error ? cause.message : String(cause) } });
-          },
-        );
+        let sections: readonly PaletteSection[];
+        try {
+          sections = await search(query, own.signal);
+        } catch (cause) {
+          if (!alive || own.signal.aborted || state.query !== query) return;
+          return set({ status: 'error', query, sections: [], error: { code: 'search-failed', message: cause instanceof Error ? cause.message : String(cause) } });
+        }
+        if (!alive || own.signal.aborted || state.query !== query) return;
+        set({ status: 'ready', query, sections: [...sections] });
       }, debounceMs);
     },
     getState: () => state,

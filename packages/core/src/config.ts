@@ -283,7 +283,11 @@ export type PlannedChange = {
   secret?: true;
 };
 
-const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const byKey = (_: string, value: unknown) =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1))) : value;
+
+/** sameValue compares two JSON values; the order of the keys of an object says nothing, the order of a list does. */
+export const sameValue = (a: unknown, b: unknown) => JSON.stringify(a, byKey) === JSON.stringify(b, byKey);
 
 /**
  * diffValues lists the changes from the starting values to the edited ones, in field order. A secret change carries

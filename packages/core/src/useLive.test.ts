@@ -1,6 +1,7 @@
+import { renderHook, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
-import { alwaysActive, visibilityActivity } from './useLive';
+import { alwaysActive, useLive, visibilityActivity } from './useLive';
 
 test('alwaysActive is active and its subscription is inert', () => {
   expect(alwaysActive.isActive()).toBe(true);
@@ -29,4 +30,16 @@ test('visibilityActivity follows document visibility and removes its listener', 
 test('without a document the activity is always on; the global document is used by default', () => {
   expect(visibilityActivity(undefined)).toBeDefined();
   expect(visibilityActivity().isActive()).toBe(true);
+});
+
+test('never leaves automatic polling and retries the stream', async () => {
+  const fetch = vi.fn(async () => new Response(null, { headers: { 'Content-Type': 'text/event-stream' } }));
+  const { result, rerender } = renderHook((polling: 'auto' | 'never') => useLive(() => undefined, [], { url: '/events', stream: { fetch }, polling }), {
+    initialProps: 'auto' as 'auto' | 'never',
+  });
+  await waitFor(() => expect(result.current.mode).toBe('poll'));
+  rerender('never');
+  expect(result.current.mode).toBe('stream');
+  await waitFor(() => expect(result.current.state).toBe('failed'));
+  expect(fetch).toHaveBeenCalledTimes(2);
 });

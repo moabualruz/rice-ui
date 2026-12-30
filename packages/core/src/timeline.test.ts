@@ -54,3 +54,8 @@ test('describeEntry reads time, title, who and where from', () => {
   const [unknown] = groupTimeline([ev('b', null, { title: 'Moved' })]);
   expect(describeEntry(unknown?.entries[0] as never)).toBe('time not recorded, Moved');
 });
+
+test('a time outside of the date range is an unknown time', () => {
+  const groups = groupTimeline([ev('a', '2026-10-12T10:05:09Z'), { ...ev('b', null), at: 10_000_000_000_000_000 }]);
+  expect(groups.flatMap((g) => g.entries.map((e) => e.ms))).toEqual([Date.parse('2026-10-12T10:05:09Z'), undefined]);
+});

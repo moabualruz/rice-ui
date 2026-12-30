@@ -21,6 +21,8 @@ export type DraftStorage = {
 export type DraftStorageSource = DraftStorage | (() => DraftStorage | undefined);
 
 type TextSlot = {
+  /** Nothing to remember: no text, and the storage has the last write. */
+  empty(): boolean;
   read(): Promise<string | null>;
   write(text: string | null): Promise<void>;
 };
@@ -32,6 +34,7 @@ function createSlot(key: string, resolve: () => DraftStorage | undefined, fail: 
   let persistedRevision = 0;
   let pending = Promise.resolve();
   return {
+    empty: () => memory === null && persistedRevision === localRevision,
     async read() {
       const revision = localRevision;
       if (persistedRevision !== revision) return memory;
@@ -170,15 +173,18 @@ export function createKeyedDraftStore({ storage, prefix, clock = () => new Date(
     degraded = true;
   };
   const resolve = resolver(storage, fail);
-  const slots = new Map<string, TextSlot>();
-  const slotOf = (key: DraftKey) => {
+  const slots = new Map<string, { slot: TextSlot; users: number }>();
+  // A slot lives as long as somebody uses it or it holds something, not for every subject ever seen.
+  const withSlot = async <T>(key: DraftKey, use: (slot: TextSlot) => Promise<T>): Promise<T> => {
     const name = draftStorageKey(key, prefix);
-    let slot = slots.get(name);
-    if (!slot) {
-      slot = createSlot(name, resolve, fail);
-      slots.set(name, slot);
+    const entry = slots.get(name) ?? { slot: createSlot(name, resolve, fail), users: 0 };
+    slots.set(name, entry);
+    entry.users++;
+    try {
+      return await use(entry.slot);
+    } finally {
+      if (--entry.users === 0 && entry.slot.empty()) slots.delete(name);
     }
-    return slot;
   };
   return {
     get degraded() {
@@ -188,33 +194,33 @@ export function createKeyedDraftStore({ storage, prefix, clock = () => new Date(
       const sensitive = new Set(options.sensitive ?? []);
       const kept = Object.fromEntries(Object.entries(values).filter(([name, value]) => !sensitive.has(name) && typeof value === 'string' && value !== ''));
       if (Object.keys(kept).length === 0) {
-        await slotOf(key).write(null);
+        await withSlot(key, (slot) => slot.write(null));
         return null;
       }
       const record = { version: 1 as const, key, values: kept as typeof values, baseRevision: options.baseRevision ?? null, savedAt: clock() };
-      await slotOf(key).write(JSON.stringify(record));
+      await withSlot(key, (slot) => slot.write(JSON.stringify(record)));
       return record;
     },
-    async load<V extends DraftValues>(key: DraftKey) {
-      const slot = slotOf(key);
-      const raw = await slot.read();
-      if (raw === null) return null;
-      try {
-        const record = JSON.parse(raw) as DraftRecord<V>;
-        const valid =
-          record?.version === 1 &&
-          sameKey(record.key, key) &&
-          typeof record.values === 'object' &&
-          record.values !== null &&
-          Object.values(record.values).every((value) => typeof value === 'string');
-        if (valid) return record;
-      } catch {
-        // An unreadable draft is removed rather than partly applied.
-      }
-      await slot.write(null);
-      return null;
-    },
-    discard: (key) => slotOf(key).write(null),
+    load: <V extends DraftValues>(key: DraftKey) =>
+      withSlot(key, async (slot) => {
+        const raw = await slot.read();
+        if (raw === null) return null;
+        try {
+          const record = JSON.parse(raw) as DraftRecord<V>;
+          const valid =
+            record?.version === 1 &&
+            sameKey(record.key, key) &&
+            typeof record.values === 'object' &&
+            record.values !== null &&
+            Object.values(record.values).every((value) => typeof value === 'string');
+          if (valid) return record;
+        } catch {
+          // An unreadable draft is removed rather than partly applied.
+        }
+        await slot.write(null);
+        return null;
+      }),
+    discard: (key) => withSlot(key, (slot) => slot.write(null)),
   };
 }
 

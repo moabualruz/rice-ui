@@ -29,6 +29,7 @@ describe('keycloakRequest', () => {
     expect(keycloakRequest(provider, { kind: 'identity-provider', alias: 'github' }).extraParams).toEqual({ kc_idp_hint: 'github' });
     expect(keycloakRequest(provider, { kind: 'action', action: 'UPDATE_PASSWORD' }).extraParams).toEqual({ kc_action: 'UPDATE_PASSWORD' });
     expect(keycloakRequest(provider, { kind: 'sign-in', loginHint: '  ' }).extraParams).toEqual({});
+    expect(keycloakRequest(provider, { kind: 'sign-in', loginHint: `${'a'.repeat(254)}😀` }).extraParams).toEqual({ login_hint: 'a'.repeat(254) });
   });
 
   test('refuses what would change the request', () => {
