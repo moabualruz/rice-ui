@@ -7,7 +7,7 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 Take this version if your product reads live events, lets people type amounts, or saves views. No peer version changes.
 
-- An `onEvent` or `onError` that throws no longer ends the live connection. A very long retry delay is kept instead of being asked again at once.
+- An `onStateChange` or `onError` that throws no longer ends the live connection. A very long retry delay is kept instead of being asked again at once.
 - `useRealmSettings` stops loading when its settings are taken away, and `useLive` stops polling after a switch to `never`.
 - `fieldMoney` reads `1,234` as a grouped number only when the groups fit. `0,5` and `1234,5` keep their value.
 - `useConfigForm` no longer renders for ever with server problems. An object with its keys in another order is no change.
