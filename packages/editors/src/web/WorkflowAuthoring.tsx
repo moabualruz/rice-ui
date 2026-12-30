@@ -4,6 +4,7 @@ import { ActionButton, Notice, Select, TextArea, TextField } from '@moabualruz/r
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { WorkflowAuthoringLabels, WorkflowAuthoringProps } from '../contracts/index.js';
+import { useImportPreview } from '../shared/useImportPreview.js';
 import type { StructuralDiffChange } from '../workflow/readouts.js';
 import type { SourceMapping, WorkflowModel, WorkflowNode } from '../workflow/types.js';
 import { CompactSectionNav } from './CompactSectionNav.js';
@@ -46,11 +47,12 @@ export function WorkflowAuthoring({ editor, tools = defaultTools, onExport, dens
   const model = snapshot.model;
   const selected = model?.nodes.find((node) => node.id === snapshot.selected);
   const selectedEdge = model?.edges.find((edge) => edge.id === snapshot.selected);
+  const [restoredRevision, setRestoredRevision] = useState<number>();
   const [form, setForm] = useState<unknown>(null);
   const [kind, setKind] = useState<WorkflowNode['kind']>(tools.constructKinds.includes('action') ? 'action' : (tools.constructKinds[0] ?? 'action'));
   const [targets, setTargets] = useState<Record<string, string>>({});
   const [replacement, setReplacement] = useState('');
-  const [importText, setImportText] = useState('');
+  const { importText, setImportText, preview, setPreview } = useImportPreview();
   const [executionRef, setExecutionRef] = useState('');
   const [scenarioRef, setScenarioRef] = useState('');
   const [facts, setFacts] = useState('{}');
@@ -59,11 +61,10 @@ export function WorkflowAuthoring({ editor, tools = defaultTools, onExport, dens
   const [companion, setCompanion] = useState<unknown>(null);
   const [companionTargets, setCompanionTargets] = useState<Record<string, string>>({});
   const [sourceForm, setSourceForm] = useState<unknown>(snapshot.sources);
-  const [preview, setPreview] = useState<WorkflowModel | null>(null);
   const [edgeTarget, setEdgeTarget] = useState('');
   const sections = useRef<HTMLDivElement | null>(null);
   const scope = snapshot.context?.scopeKey;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new selection or scope opens a fresh form from the canonical node
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reload only on selection, scope or semantic history changes to preserve typing
   useEffect(() => {
     setForm(selected ? structuredClone(selected) : null);
     setTargets({});
@@ -71,11 +72,10 @@ export function WorkflowAuthoring({ editor, tools = defaultTools, onExport, dens
     setCompanion(null);
     setCompanionTargets({});
     setEdgeTarget('');
-  }, [selected?.id, scope]);
+  }, [selected?.id, scope, restoredRevision]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: inputs reset only when the authored scope changes
   useEffect(() => {
     setImportText('');
-    setPreview(null);
     setFacts('{}');
     setFactsError(false);
     setScenarioRef('');
@@ -111,6 +111,11 @@ export function WorkflowAuthoring({ editor, tools = defaultTools, onExport, dens
   const diff = (other: WorkflowModel) => workflowDiffChanges(editor.diff(other), words);
   const order = selected ? orderIds(selected) : null;
   const position = selected ? (snapshot.presentation.positions[selected.id] ?? { x: 0, y: 0 }) : null;
+  const restore = (action: 'undo' | 'redo') => {
+    editor[action]();
+    const restored = editor.snapshot().model;
+    if (restored && restored !== model) setRestoredRevision(restored.revision);
+  };
   const apply = () => {
     if (companion && typeof companion === 'object' && form && typeof form === 'object') {
       const other = String(Reflect.get(companion, 'id'));
@@ -137,10 +142,10 @@ export function WorkflowAuthoring({ editor, tools = defaultTools, onExport, dens
         <h1 {...stylex.props(a.heading)}>{model.modelId}</h1>
         <p {...stylex.props(a.text)}>{words.draftNote}</p>
         <div {...stylex.props(a.actions)}>
-          <ActionButton isDisabled={!editable || !snapshot.canUndo} onPress={() => editor.undo()}>
+          <ActionButton isDisabled={!editable || !snapshot.canUndo} onPress={() => restore('undo')}>
             {words.undo}
           </ActionButton>
-          <ActionButton isDisabled={!editable || !snapshot.canRedo} onPress={() => editor.redo()}>
+          <ActionButton isDisabled={!editable || !snapshot.canRedo} onPress={() => restore('redo')}>
             {words.redo}
           </ActionButton>
           <ActionButton isDisabled={!editable} onPress={() => editor.undoLayout()}>

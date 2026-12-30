@@ -35,6 +35,9 @@ repository.
   diff, private draft recovery, save with lookup of an unknown outcome, simulation and runtime inspection.
   Semantic undo and redo preserve later layout edits, including saved changes. They reverse a move made by
   the operation itself if the node still has that position. A returning node regains its previous layout.
+  In the web inspector, semantic undo and redo reload the selected node. Layout changes preserve unfinished property edits.
+  On both platforms, replacing or clearing the import text clears its preview. Restoring different text on native does the same.
+  Moving a node by coordinates requires both values. Zero is valid.
   Use `undoLayout()` and `redoLayout()` for separate layout edits.
   `snapshot()` and `subscribe()` fit `useSyncExternalStore`.
 - `DecisionEditor(context, newId, ports?)` (also under the `decision` namespace): table, rule, input and output edits,

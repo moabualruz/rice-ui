@@ -117,7 +117,11 @@ test('scrollable region enters the tab order when its table content overflows ho
   Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get: () => 900 });
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 360 });
   try {
-    render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
+    const { unmount } = render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} />);
+    expect(screen.getByRole('region', { name: 'Runs' })).toHaveAttribute('tabindex', '0');
+    unmount();
+    const { rerender } = render(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} layout="cards" />);
+    rerender(<DataTable aria-label="Runs" data={rows} columns={columns} getRowId={(r) => r.id} layout="table" />);
     expect(screen.getByRole('region', { name: 'Runs' })).toHaveAttribute('tabindex', '0');
   } finally {
     if (originalScrollWidth) Object.defineProperty(HTMLElement.prototype, 'scrollWidth', originalScrollWidth);

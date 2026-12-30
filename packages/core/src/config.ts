@@ -183,7 +183,7 @@ export type SchemaValidator = (values: Record<string, unknown>) => ConfigProblem
 
 /**
  * coerceValue reads the text a field holds into the value its type needs. The result is the value, or a problem code
- * when the text is not of the type. It never includes the input in the problem.
+ * when the text is not of the type. An object field rejects arrays as both values and JSON text. Problems omit the input.
  */
 export function coerceValue(
   type: ConfigValueType,
@@ -214,7 +214,7 @@ export function coerceValue(
         return { problem: 'not-a-list' };
       }
     case 'object':
-      if (typeof input === 'object') return { value: input };
+      if (typeof input === 'object') return Array.isArray(input) ? { problem: 'not-an-object' } : { value: input };
       try {
         const parsed: unknown = JSON.parse(String(input));
         return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? { value: parsed } : { problem: 'not-an-object' };

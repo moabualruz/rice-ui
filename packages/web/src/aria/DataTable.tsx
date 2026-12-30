@@ -422,7 +422,8 @@ export function DataTable<T extends RowData>({
   const selected = selectedIds ?? ownSelected;
   const phone = usePhone(layout === 'auto');
   const cards = !virtualized && (layout === 'cards' || (layout === 'auto' && phone));
-  const scrollFocus = useScrollFocus<HTMLDivElement>();
+  const scrollable = !isResizable && !virtualized && !cards;
+  const scrollFocus = useScrollFocus<HTMLDivElement>(scrollable);
 
   const remote = processing === 'remote';
   const sorting: SortingState = view.sort.map(({ id, desc }) => ({ id, desc }));
@@ -727,7 +728,6 @@ export function DataTable<T extends RowData>({
     ) : null;
   // aria-busy sits on a wrapper: the React Aria table does not pass the attribute through to its grid.
   // When not cards, resizable or virtualized, that same wrapper bounds horizontal table overflow in a named region.
-  const scrollable = !isResizable && !virtualized && !cards;
   const withStatus = (node: ReactNode) => (
     <div aria-busy={isRefreshing || undefined} {...(scrollable ? { ...scrollFocus, role: 'region', 'aria-label': rest['aria-label'], ...stylex.props(s.scroller) } : {})}>
       {freshness ? (

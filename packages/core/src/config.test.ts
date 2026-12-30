@@ -132,6 +132,14 @@ describe('coerceValue', () => {
 describe('typedValues', () => {
   const fields = buildFields(schema, valuesSchema as JsonSchemaNode, effective);
 
+  test('object fields reject array defaults and array text', () => {
+    const fields = buildFields({ product: 'example', configSchemaVersion: '1', keys: [{ key: 'options', type: 'object', secret: false, default: [] }] });
+    const result = typedValues(fields, initialValues(fields));
+    expect(result.problems.map((p) => p.code)).toEqual(['not-an-object']);
+    expect(result.values).toEqual({});
+    for (const input of [[], '[]', ['{}']]) expect(coerceValue('object', input)).toEqual({ problem: 'not-an-object' });
+  });
+
   test('typed values and no problems for a valid form', () => {
     const { values, problems } = typedValues(fields, { 'server.listen': '0.0.0.0:7450', 'retention.reportsDays': '120', 'forge.apiToken': 'bao://kv/a/b#c' });
     expect(problems).toEqual([]);

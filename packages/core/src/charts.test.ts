@@ -129,6 +129,15 @@ describe('histogram', () => {
     expect(h.bins.at(-1)?.count).toBeGreaterThanOrEqual(1);
   });
 
+  test('equal bounds keep an explicit endpoint', () => {
+    for (const range of [{ max: 0 }, { min: 0, max: 0 }]) {
+      const h = histogram([0, 0.5], { bins: 4, ...range });
+      expect(h.outside).toBe(1);
+      expect(h.bins).toEqual([{ from: 0, to: 0, count: 1 }]);
+    }
+    expect(histogram([-1, 0], { min: 0, bins: 1 }).bins).toEqual([{ from: 0, to: 0, count: 1 }]);
+  });
+
   test('a given range counts what falls outside instead of dropping it, one value gets one bin, and no data is no bins', () => {
     const h = histogram([-5, 0, 1, 2, 3, 99], { bins: 3, min: 0, max: 3 });
     expect(h.outside).toBe(2);

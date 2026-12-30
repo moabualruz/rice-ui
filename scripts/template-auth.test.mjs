@@ -32,7 +32,7 @@ async function mount(t, directory, screen) {
   const redirect = 'app:/callback';
   const prompt = () => {
     opened.resolve();
-    return browser.promise;
+    return state.refuse ? Promise.reject(new Error('refused')) : browser.promise;
   };
   const state = { reads: 0 };
   const ui = {
@@ -52,7 +52,10 @@ async function mount(t, directory, screen) {
       state.submit = () => onSubmit({ attributes: values });
       return null;
     },
-    LoginForm: () => null,
+    LoginForm: ({ onSubmit }) => {
+      state.login = onSubmit;
+      return null;
+    },
     IdentityProviderList: () => null,
   };
   const ports = {
@@ -130,6 +133,19 @@ async function mount(t, directory, screen) {
       }),
   };
 }
+
+test('AuthScreen replaces sign-in success on expiry', async (t) => {
+  const app = await mount(t, 'expo-app', 'AuthScreen');
+  await app.logout();
+  await act(async () => app.state.login());
+  await app.finish();
+  assert.equal(app.state.message, 'Signed in.');
+  await act(async () => app.session.invalidate('expired'));
+  assert.equal(app.state.message, 'Your session expired. Sign in again.');
+  app.state.refuse = true;
+  await act(async () => app.state.login());
+  assert.match(app.state.message, /^Sign-in failed/);
+});
 
 for (const [directory, screen] of [
   ['tauri-shell/src', 'App'],

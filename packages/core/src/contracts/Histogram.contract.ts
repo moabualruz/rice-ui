@@ -21,7 +21,7 @@ export type HistogramProps = {
   xTitle: string;
   /** Default "Count". */
   yTitle?: string;
-  /** The bin count; Sturges' rule when not set. */
+  /** The bin count defaults to Sturges' rule. Equal edges widen when both are inferred; otherwise they give one bin. */
   bins?: number;
   /** The lower edge; values below it are counted as outside, never dropped. */
   min?: number;

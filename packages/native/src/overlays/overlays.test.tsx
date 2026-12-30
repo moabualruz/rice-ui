@@ -288,6 +288,19 @@ describe('Toast', () => {
     expect(screen.getByTestId('toast-text-danger').props.role).toBe('alert');
   });
 
+  test.each([false, true])('unmount releases touch while preserving the reader pause (%s)', async (enabled) => {
+    reader = enabled;
+    const queue = await setup();
+    await act(async () => {
+      queue.show({ title: 'First' });
+    });
+    await act(async () => screen.getByTestId('toast-region').props.onTouchStart());
+    await screen.unmount();
+    queue.show({ title: 'Later' });
+    jest.advanceTimersByTime(6000);
+    expect(queue.getSnapshot()).toHaveLength(enabled ? 2 : 0);
+  });
+
   test('a finger down on the region pauses the timers and lifting it resumes them', async () => {
     const queue = await setup();
     await act(async () => {

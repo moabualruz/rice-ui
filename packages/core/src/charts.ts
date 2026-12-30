@@ -252,8 +252,8 @@ export function histogram(
   if (vals.length === 0) return { bins: [], outside: 0, unknown };
   const lo = min ?? Math.min(...vals);
   let hi = max ?? Math.max(...vals);
-  if (hi === lo) hi = lo + 1;
-  const count = Math.max(1, Math.floor(bins ?? Math.ceil(Math.log2(vals.length)) + 1));
+  if (hi === lo && min === undefined && max === undefined) hi = lo + 1;
+  const count = hi === lo ? 1 : Math.max(1, Math.floor(bins ?? Math.ceil(Math.log2(vals.length)) + 1));
   const width = (hi - lo) / count;
   const out: HistogramBin[] = Array.from({ length: count }, (_, i) => ({ from: lo + i * width, to: lo + (i + 1) * width, count: 0 }));
   let outside = 0;
@@ -262,7 +262,7 @@ export function histogram(
       outside += 1;
       continue;
     }
-    const index = Math.min(count - 1, Math.floor((v - lo) / width));
+    const index = width === 0 ? 0 : Math.min(count - 1, Math.floor((v - lo) / width));
     (out[index] as HistogramBin).count += 1;
   }
   return { bins: out, outside, unknown };
