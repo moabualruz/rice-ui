@@ -210,6 +210,20 @@ describe('WorkflowAuthoring (web)', () => {
     }
   });
 
+  test('the import preview calls a removal a removal and an addition an addition', () => {
+    const smaller = make();
+    smaller.removeAndRedirect('await-handover', 'done');
+    const editor = make();
+    render(<WorkflowAuthoring editor={editor} />);
+    const input = screen.getByLabelText('Canonical workflow JSON');
+    fireEvent.change(input, { target: { value: smaller.exportModel() } });
+    fireEvent.click(button('Preview import'));
+    expect(screen.getByText('Removed: Node await-handover')).toBeInTheDocument();
+    expect(screen.queryByText('Added: Node await-handover')).toBeNull();
+    fireEvent.click(button('Import reviewed supported model'));
+    expect(editor.snapshot().model?.nodes.map((node) => node.id)).not.toContain('await-handover');
+  });
+
   test('import preview, protected draft recovery and the current base are reviewed before they apply', async () => {
     const storage = memoryStorage();
     const current = vi.fn(async () => workflowContext({ serverRevision: 4 }) as never);

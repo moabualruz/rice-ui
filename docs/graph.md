@@ -67,7 +67,8 @@ explanations (CB-23). Web: React Aria `Tree` (treegrid semantics, Right and Left
 Counts per category (an uncounted category reads "Unknown", never zero; an observed zero is 0), a summary that says how many categories
 were not counted, a "Blocked by" list, relevance advice whose denominator may be unknown ("12 of 128 (9%)", "4 relevant, total unknown",
 "Relevance unknown": no percent is made up), and the confirm gate: nothing blocks, the acknowledgement is on and, when the product asks,
-a phrase is typed exactly. The button stays on the screen, disabled, with the reason beside it (`aria-describedby` on the web) while a
+a phrase is typed exactly. Both belong to the impact on the screen: another title, count, phrase or confirm word empties them. The
+button stays on the screen, disabled, with the reason beside it (`aria-describedby` on the web) while a
 blocker exists; a blocker also disables the acknowledgement and the phrase field. Confirming only calls `onConfirm`. Used for source
 deletion propagation (HYP-2), a binding migration (CB-03), retiring generations (CB-05) and, for the advice list, HYP-3.
 

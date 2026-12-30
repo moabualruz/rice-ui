@@ -109,6 +109,7 @@ export function WorkflowAuthoring({ editor, tools = defaultTools, onExport, dens
   const companionRoutes = routesOf(companion);
   const fields = { words, fieldNames, choiceNames, readonly: !editable };
   const diff = (other: WorkflowModel) => workflowDiffChanges(editor.diff(other), words);
+  const diffTo = (other: WorkflowModel) => workflowDiffChanges(editor.diffTo(other), words);
   const order = selected ? orderIds(selected) : null;
   const position = selected ? (snapshot.presentation.positions[selected.id] ?? { x: 0, y: 0 }) : null;
   const restore = (action: 'undo' | 'redo') => {
@@ -428,8 +429,8 @@ export function WorkflowAuthoring({ editor, tools = defaultTools, onExport, dens
               {words.restoreDraft}
             </ActionButton>
           </div>
-          {preview ? <Changes changes={diff(preview)} words={words} /> : null}
-          {snapshot.recovery ? <Changes changes={diff(snapshot.recovery)} words={words} /> : null}
+          {preview ? <Changes changes={diffTo(preview)} words={words} /> : null}
+          {snapshot.recovery ? <Changes changes={diffTo(snapshot.recovery)} words={words} /> : null}
           <ActionButton onPress={() => void editor.refreshCurrent()}>{words.readCurrent}</ActionButton>
           {snapshot.current ? (
             <>
