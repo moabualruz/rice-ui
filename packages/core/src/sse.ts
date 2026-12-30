@@ -10,6 +10,7 @@ import { createParser } from 'eventsource-parser';
 
 import { bypassCache, parseApiErrorObject, parseRetryAfter } from './client.js';
 import { invalidateResponse, retryUnauthorized, type Session, sessionBlocked } from './session.js';
+import { MAX_TIMER_MS } from './timer.js';
 
 export type SseEvent = {
   // id is the last event id the server has set at or before this event, if any.
@@ -59,6 +60,7 @@ export type SubscribeOptions = {
   onEvent: (event: SseEvent) => void | Promise<void>;
   onStateChange?: (state: SseState, failure?: SseFailure) => void;
   // onError sees every failed attempt (network error, retryable status) and the terminal failure.
+  // A state observer that throws also reports here. Observer errors do not interrupt the subscription.
   onError?: (error: unknown) => void;
 };
 
@@ -87,6 +89,9 @@ class TerminalError extends Error {
   }
 }
 
+/** The runtime reports an error of an observer that nobody handles; the subscription goes on. */
+const surface = (error: unknown): void => void Promise.reject(error);
+
 // subscribe connects to an SSE endpoint and keeps the connection: it reconnects with jittered, capped
 // backoff after a network failure, a 5xx, 408 or 429 (honoring Retry-After), a closed stream or a heartbeat
 // timeout, sending Last-Event-ID so the server can replay. After any session renewal, a 401 is terminal, as are other non-retryable 4xx responses, a
@@ -106,11 +111,25 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
   let closed = false;
   let detachSession: (() => void) | undefined;
 
+  const reportError = (error: unknown) => {
+    try {
+      options.onError?.(error);
+    } catch (observerError) {
+      // Do not call a failing error observer recursively.
+      surface(observerError);
+    }
+  };
+
   const setState = (next: SseState, why?: SseFailure) => {
     if (state === next && !why) return;
     state = next;
     failure = why;
-    options.onStateChange?.(next, why);
+    try {
+      options.onStateChange?.(next, why);
+    } catch (error) {
+      if (options.onError) reportError(error);
+      else surface(error);
+    }
   };
 
   const close = () => {
@@ -136,7 +155,7 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
   // sleep waits for the reconnect delay; close() wakes it at once.
   const sleep = (ms: number) =>
     new Promise<void>((resolve) => {
-      const timer = setTimeout(done, ms);
+      const timer = setTimeout(done, Math.min(ms, MAX_TIMER_MS));
       function done() {
         clearTimeout(timer);
         wake = undefined;
@@ -277,13 +296,13 @@ export function subscribe(url: string, options: SubscribeOptions): Subscription 
       } catch (error) {
         if (closed) return;
         if (error instanceof TerminalError) {
-          options.onError?.(error);
+          reportError(error);
           setState('failed', error.failure);
           detachSession?.();
           options.signal?.removeEventListener('abort', close);
           return;
         }
-        options.onError?.(error);
+        reportError(error);
         hint = typeof (error as { retryAfterMs?: unknown })?.retryAfterMs === 'number' ? (error as { retryAfterMs: number }).retryAfterMs : undefined;
       }
       setState('reconnecting');

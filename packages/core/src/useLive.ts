@@ -41,7 +41,7 @@ export type LiveOptions = LoadOptions & {
   isRelevant?: (event: SseEvent) => boolean;
   activity?: Activity;
   // polling: "auto" falls back to polling when the platform cannot stream (default), "always" never
-  // streams, "never" reports the failure instead.
+  // streams, "never" stops any fallback polling and tries the stream again.
   polling?: 'auto' | 'always' | 'never';
   pollIntervalMs?: number;
 };
@@ -148,7 +148,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
   }, [url, session, identityEpoch]);
 
   const wasInactive = useRef(false);
-  const polls = polling === 'always' || fallback;
+  const polls = polling === 'always' || (polling === 'auto' && fallback);
   useEffect(() => {
     if (blocked || (session && session.getSnapshot().epoch !== identityEpoch)) return;
     if (!active) {
@@ -169,6 +169,7 @@ export function useLive<T>(load: () => Promise<T> | undefined, deps: DependencyL
       const timer = setInterval(refresh, pollIntervalMs);
       return () => clearInterval(timer);
     }
+    setFallback(false);
     let reconnecting = false;
     const handle = subscribe(url, {
       ...streamRef.current,

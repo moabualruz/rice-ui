@@ -85,7 +85,7 @@ input when the last value was removed.
 Core, `@moabualruz/rice-ui-core/auth` (headless, no Keycloakify import):
 
 - `loadRealmSettings`, `useRealmSettings`, `combineRealmSettings`, `parsePublicLoginSettings`, `projectPublicLoginSettings`,
-  `parsePasswordPolicy`: the settings model.
+  `parsePasswordPolicy`: the settings model. Passing `null` to `useRealmSettings` stops loading and clears the settings and error.
 - `normalizeUserProfile`, `profileSections`, `validateProfileField`, `passwordPolicyChecks`: one user profile model and one
   validator set for the theme context and the Account REST metadata.
 - `keycloakRequest` (endpoint and parameters per intent, for `buildAuthorizeUrl` or expo-auth-session), `signInEntryView`,

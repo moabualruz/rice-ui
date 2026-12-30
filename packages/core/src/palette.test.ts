@@ -142,3 +142,20 @@ describe('search', () => {
     expect(search).not.toHaveBeenCalled();
   });
 });
+
+test('a synchronous search failure clears loading', async () => {
+  vi.useFakeTimers();
+  try {
+    const s = createPaletteSearch({
+      search: () => {
+        throw new Error('invalid query');
+      },
+      debounceMs: 10,
+    });
+    s.setQuery('abc');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(s.getState()).toEqual({ status: 'error', query: 'abc', sections: [], error: { code: 'search-failed', message: 'invalid query' } });
+  } finally {
+    vi.useRealTimers();
+  }
+});
