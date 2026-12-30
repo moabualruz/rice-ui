@@ -1,4 +1,4 @@
-import { type Band, chartTable, checkBands, checkSeries, downsample, lineScale, niceTop, stackTotals, summarize } from '@moabualruz/rice-ui-core/charts';
+import { type Band, chartTable, checkBands, checkSeries, downsample, lineRuns, lineScale, niceTop, stackTotals, summarize } from '@moabualruz/rice-ui-core/charts';
 import type { BarChartProps, ChartSeriesInput, LineChartSeriesProps } from '@moabualruz/rice-ui-core/contracts';
 import Svg, { G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
@@ -57,7 +57,6 @@ export function SeriesLineChart({
   const y = (v: number) => PAD.t + ih - ((v - bottom) / (top - bottom)) * ih;
   const xOf = (i: number) => PAD.l + (n > 1 ? (i * iw) / (n - 1) : iw / 2);
   const kept = n > maxPoints ? [...new Set(series.flatMap((q) => downsample(q.values, maxPoints)))].sort((a, b) => a - b) : labels.map((_, i) => i);
-  const pos = new Map(kept.map((v, i) => [v, i]));
   const colors = series.map((q, k) => colorOf(q, k));
   const markers = kept.length <= 30;
   const every = Math.ceil(n / 5);
@@ -102,15 +101,8 @@ export function SeriesLineChart({
         )}
         {series.map((q, k) => {
           const color = colors[k] as string;
-          const pts = kept.filter((i) => q.values[i] !== null);
-          const runs: number[][] = [];
-          let prev = -2;
-          for (const i of pts) {
-            const gap = prev === -2 || (pos.get(i) as number) - (pos.get(prev) as number) !== 1;
-            if (gap) runs.push([]);
-            (runs[runs.length - 1] as number[]).push(i);
-            prev = i;
-          }
+          const runs = lineRuns(q.values, maxPoints);
+          const pts = runs.flat();
           const at = (i: number) => `${xOf(i).toFixed(1)} ${y(q.values[i] as number).toFixed(1)}`;
           const d = runs.map((r) => r.map((i, j) => `${j === 0 ? 'M' : 'L'}${at(i)}`).join('')).join('');
           // The area closes down to zero inside each run, never across a gap.

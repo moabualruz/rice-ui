@@ -10,7 +10,7 @@ export type TimelineProps = TimelineOptions & {
   events: readonly TimelineEvent[];
   /** Called when a link is chosen. On web an href link is a normal anchor and this runs for a link without an href (a target). */
   onOpen?: (link: TimelineLink, event: TimelineEvent) => void;
-  /** The most events drawn before "Show more". Default 200 on web, 100 on native. */
+  /** The most events drawn before "Show more", at least 1. Default 200 on web, 100 on native. */
   limit?: number;
   /** Web only: the level of the day headings. Default 3. Ignored on native. */
   headingLevel?: 2 | 3 | 4 | 5;

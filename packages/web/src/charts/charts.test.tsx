@@ -154,6 +154,23 @@ test('a series that does not match its labels is refused with the stable error',
   expect(() => render(line({ series: [{ name: 'a', values: [1] }] }))).toThrow(/1 values for 3 labels/);
 });
 
+test('maxPoints holds for every line of a chart with several series', () => {
+  const n = 5000;
+  const { container } = render(
+    <LineChart
+      label="Signals"
+      labels={Array.from({ length: n }, (_, i) => `t${i}`)}
+      yTitle="level"
+      xTitle="time"
+      series={[0, 7, 13].map((shift) => ({ name: `s${shift}`, values: Array.from({ length: n }, (_, i) => Math.sin((i + shift) / 3) * 50) }))}
+      maxPoints={100}
+    />,
+  );
+  const lines = [...container.querySelectorAll('path[data-plot-data]')].map((p) => (p.getAttribute('d')?.match(/[ML]/g) ?? []).length);
+  expect(lines).toHaveLength(3);
+  for (const points of lines) expect(points).toBeLessThanOrEqual(100);
+});
+
 test('10,000 points are thinned for drawing, the table is capped with a note, and the summary reads the full series', async () => {
   const user = userEvent.setup();
   const n = 10_000;

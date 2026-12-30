@@ -265,6 +265,25 @@ export function histogram(
 // ---- large series ----
 
 /**
+ * lineRuns gives the points one line draws, as the indices of each unbroken run. A series longer than `max` is thinned on its
+ * own (downsample), so the points another series needs never add to it. An unknown reading ends a run.
+ */
+export function lineRuns(values: readonly ChartValue[], max: number): number[][] {
+  const runs: number[][] = [];
+  let gap = true;
+  for (const i of downsample(values, max)) {
+    if (values[i] === null || values[i] === undefined) {
+      gap = true;
+      continue;
+    }
+    if (gap) runs.push([]);
+    gap = false;
+    (runs[runs.length - 1] as number[]).push(i);
+  }
+  return runs;
+}
+
+/**
  * downsample keeps at most `max` points of a long series for drawing, with the largest triangle three buckets method (LTTB,
  * Steinarsson 2013): the first and last points stay, and from each bucket the point that makes the largest triangle with the
  * kept point before it and the average of the next bucket stays, so peaks and troughs survive. It returns the indices kept, in
