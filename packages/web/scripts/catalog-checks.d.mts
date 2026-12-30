@@ -42,3 +42,4 @@ export declare const MODES: readonly string[];
 export declare const WIDTHS: readonly number[];
 export declare const PAGE_LEVEL_RULES: readonly string[];
 export declare const RETRY_LOG: string;
+export declare function switchedOffButtons(directory: string, options?: { tags?: readonly string[]; waiting?: RegExp }): string[];

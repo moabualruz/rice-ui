@@ -236,6 +236,11 @@ the mode and retry the known axe race once. The browser prefers the same mode, s
 needs no setting of its own. `STORY_FILTER` narrows a local run; `AXE_RETRY_LOG` records the
 retries.
 
+`switchedOffButtons(directory)` from the same module reads the product's `.tsx` files and names every button that is
+disabled because its own call runs. A browser takes the keyboard focus from a disabled button; `isPending` blocks the
+press and keeps the focus. Expect an empty list in one unit test instead of keeping a pattern in the product. `tags` adds
+other components, `waiting` replaces the names that count as a wait.
+
 Required product checks:
 
 1. Typecheck and Biome accessibility lint; all product stories have default, disabled, loading,
