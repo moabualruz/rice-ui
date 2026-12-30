@@ -154,7 +154,11 @@ export function matchRanges(text: string, query: string, options: SearchOptions 
   const needle = options.caseSensitive ? query : query.toLowerCase();
   const out: [number, number][] = [];
   for (let at = haystack.indexOf(needle); at !== -1; at = haystack.indexOf(needle, at + needle.length)) out.push([at, at + needle.length]);
-  return out;
+  if (out.length === 0 || haystack.length === text.length) return out;
+  // The lower case of some letters is longer than the letter: go back to the places in the text.
+  const place: number[] = [];
+  for (let i = 0; i < text.length; i++) for (let n = (text[i] as string).toLowerCase().length; n > 0; n--) place.push(i);
+  return out.map(([from, to]) => [place[from] as number, (place[to - 1] as number) + 1]);
 }
 
 /** searchLines is the index of every raw line whose plain text contains the query, in order. */

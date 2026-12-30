@@ -21,7 +21,7 @@ export type PaletteItem = {
 
 export type PaletteSection = { id: string; title: string; items: PaletteItem[] };
 
-const norm = (s: string) => s.toLocaleLowerCase();
+const norm = (s: string) => s.normalize('NFC').toLocaleLowerCase();
 
 /** 3 = starts with the query, 2 = a word starts with it, 1 = contains it, 0 = no match; a keyword counts one step lower than the label. */
 export function scoreItem(item: PaletteItem, query: string): number {

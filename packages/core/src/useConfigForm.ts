@@ -71,13 +71,16 @@ function useTouched(serverProblems: readonly ConfigProblem[]) {
     setSeen(answer);
     setTouched(new Set());
   }
-  return [touched, setTouched] as const;
+  // One array for one answer: a parent that keeps each change in its state would otherwise render for ever.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the answer captures what the problems say
+  const problems = useMemo(() => serverProblems, [answer]);
+  return [touched, setTouched, problems] as const;
 }
 
-export function useConfigForm({ fields, validator, words, serverProblems = [], initial }: ConfigFormOptions): ConfigFormApi {
+export function useConfigForm({ fields, validator, words, serverProblems: given = [], initial }: ConfigFormOptions): ConfigFormApi {
   const start = useMemo(() => (initial ? valueMap(initial) : initialValues(fields)), [fields, initial]);
   const [values, setValues] = useState<Record<string, unknown>>(start);
-  const [touched, setTouched] = useTouched(serverProblems);
+  const [touched, setTouched, serverProblems] = useTouched(given);
   const set = useCallback(
     (key: string, value: unknown) => {
       setValues((v) => (v[key] === value ? v : valueMap(v, { [key]: value })));
@@ -140,10 +143,10 @@ function reduceWizard(state: WizardState, action: WizardAction | { type: 'start'
 }
 
 export function useWizard(options: WizardOptions): WizardApi {
-  const { fields, steps, draft, onFinish, validator, words, serverProblems = [], initial } = options;
+  const { fields, steps, draft, onFinish, validator, words, serverProblems: given = [], initial } = options;
   const start = useMemo(() => initial ?? initialValues(fields), [fields, initial]);
   const [previous, dispatch] = useReducer(reduceWizard, start, createWizardState);
-  const [touched, setTouched] = useTouched(serverProblems);
+  const [touched, setTouched, serverProblems] = useTouched(given);
   const [loadingDraft, setLoadingDraft] = useState(draft !== undefined);
   const [resumed, setResumed] = useState(false);
   const [degraded, setDegraded] = useState(false);

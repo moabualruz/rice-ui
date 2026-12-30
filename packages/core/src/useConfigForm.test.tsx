@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { useEffect, useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import valuesSchema from '../test/fixtures/config/values.schema.json' with { type: 'json' };
 import fixture from '../test/fixtures/config/wizard-five-step.json' with { type: 'json' };
@@ -81,6 +82,21 @@ describe('useConfigForm', () => {
       const { result } = renderHook(() => useConfigForm({ fields, validator: () => [local], serverProblems: [server] }));
       expect(result.current.hasErrors).toBe(true);
       expect(result.current.problems).toEqual([error]);
+    }
+  });
+
+  test('a parent that keeps the changes in its state settles, with and without server problems', () => {
+    for (const problems of [undefined, () => [{ code: 'bad-address', key: 'server.listen', message: 'No.', severity: 'error' as const }]]) {
+      let calls = 0;
+      const { unmount } = renderHook(() => {
+        const [, keep] = useState<unknown>(null);
+        const { changes } = useConfigForm({ fields, validator, serverProblems: problems?.() });
+        useEffect(() => {
+          if (++calls < 20) keep(changes.slice());
+        }, [changes]);
+      });
+      expect(calls).toBeLessThan(5);
+      unmount();
     }
   });
 

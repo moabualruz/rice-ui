@@ -63,6 +63,11 @@ describe('money', () => {
   test('an amount that cannot be represented is a coded rejection', () => {
     expect(amount('12.345', 'USD')).toBe('minorUnits');
     expect(amount('1,250', 'JOD')).toBe('ambiguous');
+    expect(amount('1234,567', 'EUR')).toBe('minorUnits');
+    expect(amount('0,123', 'EUR')).toBe('minorUnits');
+    expect(amount(',123', 'EUR')).toBe('minorUnits');
+    expect(amount('1234,567', 'JOD')).toBe('1234.567');
+    expect(amount('1234,567,890', 'USD')).toBe('separators');
     expect(amount('1200.5', 'JPY')).toBe('minorUnits');
     expect(amount('-4', 'USD')).toBe('negative');
     expect(amount('12a', 'USD')).toBe('characters');

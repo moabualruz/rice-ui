@@ -187,7 +187,14 @@ export function createSavedViews({ storage, key, now = () => Date.now(), newId }
       const current = await read();
       if (!current.ok) return current;
       const existing = current.value.find((v) => v.name.toLowerCase() === trimmed.toLowerCase());
-      const saved: SavedView = { id: existing?.id ?? makeId(), name: trimmed, updatedAt: now(), view };
+      let id = existing?.id;
+      if (id === undefined) {
+        // Another store over the same storage may have made the same id.
+        const made = makeId();
+        id = made;
+        for (let n = 1; current.value.some((v) => v.id === id); n++) id = `${made}-${n}`;
+      }
+      const saved: SavedView = { id, name: trimmed, updatedAt: now(), view };
       const failure = await write([...current.value.filter((v) => v.id !== saved.id), saved]);
       return failure ?? { ok: true, value: saved };
     }),

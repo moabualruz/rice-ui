@@ -2,7 +2,7 @@
 // a state with the current step, the values and the starting values, step statuses (done, current, upcoming, error),
 // back and next that refuse to advance past a step that has errors, resume from a draft, and the unsaved-changes
 // guard predicate. Pure functions and a reducer: no React, no DOM, no storage.
-import { type ConfigField, type ConfigProblem, ownValue, valueMap } from './config.js';
+import { type ConfigField, type ConfigProblem, ownValue, sameValue, valueMap } from './config.js';
 import { secretRefText } from './secretRef.js';
 
 export type WizardStep = {
@@ -96,15 +96,13 @@ export function wizardStatuses(steps: readonly WizardStep[], state: WizardState,
   });
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
 /** valuesDiffer: some value differs between two value maps (an empty string and a missing value are the same). */
 export function valuesDiffer(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   for (const k of keys) {
     const x = ownValue(a, k);
     const y = ownValue(b, k);
-    if (!same(x === '' ? undefined : x, y === '' ? undefined : y)) return true;
+    if (!sameValue(x === '' ? undefined : x, y === '' ? undefined : y)) return true;
   }
   return false;
 }
@@ -125,7 +123,7 @@ export function toDraft(fields: readonly ConfigField[], state: WizardState): Wiz
   const secret = new Set(fields.filter((f) => f.secret).map((f) => f.key));
   const values = valueMap();
   for (const [key, value] of Object.entries(state.values)) {
-    if (same(value, ownValue(state.initial, key))) continue;
+    if (sameValue(value, ownValue(state.initial, key))) continue;
     if (secret.has(key)) {
       const ref = secretRefText(value);
       if (ref !== undefined) values[key] = ref;

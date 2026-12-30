@@ -22,6 +22,7 @@ import {
   LAYER_ORDER,
   layerRank,
   nestValues,
+  sameValue,
   typedValues,
 } from './config.js';
 
@@ -227,4 +228,11 @@ test('keyOfPointer', () => {
   expect(keyOfPointer('/server/listen')).toBe('server.listen');
   expect(keyOfPointer('')).toBe('');
   expect(keyOfPointer('/a~1b/c~0d')).toBe('a/b.c~d');
+});
+
+test('the order of the keys of an object is no change, the order of a list is one', () => {
+  expect(sameValue({ a: 1, b: { c: 2, d: [1, 2] } }, { b: { d: [1, 2], c: 2 }, a: 1 })).toBe(true);
+  expect(sameValue({ a: [1, 2] }, { a: [2, 1] })).toBe(false);
+  expect(sameValue({ a: 1 }, { a: 1, b: undefined })).toBe(true);
+  expect(sameValue(undefined, null)).toBe(false);
 });

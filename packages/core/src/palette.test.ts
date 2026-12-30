@@ -142,3 +142,8 @@ describe('search', () => {
     expect(search).not.toHaveBeenCalled();
   });
 });
+
+test('an accent written as its own mark finds the composed letter', () => {
+  const cafe: PaletteItem = { id: '1', section: 's', label: 'Caf\u00e9' };
+  expect(filterPaletteItems([cafe], 'Cafe\u0301')).toEqual([cafe]);
+});

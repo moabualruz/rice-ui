@@ -1,6 +1,6 @@
 import type { AuthRealmSettings } from './authRealm.js';
 import { OidcError, type OidcProvider } from './oidc.js';
-import { neutralize } from './viewerText.js';
+import { clip, neutralize } from './viewerText.js';
 
 // Which authentication flows an app screen runs itself and which it hands to the hosted Keycloak theme (docs/auth.md).
 // The line: an app never collects a credential. Sign-in is the authorization code flow with PKCE, so every step that
@@ -158,7 +158,7 @@ export function keycloakRequest(
       extraParams.kc_action = intent.action;
       break;
   }
-  if ('loginHint' in intent && intent.loginHint?.trim()) extraParams.login_hint = intent.loginHint.trim().slice(0, 255);
+  if ('loginHint' in intent && intent.loginHint?.trim()) extraParams.login_hint = clip(intent.loginHint.trim(), 255).text;
   if (options.locale) extraParams.ui_locales = options.locale;
   return { authorizationEndpoint, extraParams };
 }

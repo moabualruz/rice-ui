@@ -99,16 +99,17 @@ function split(text: string, scale: number): { integer: string; fraction: string
   if (lastDot < 0 && lastComma < 0) return { integer: text, fraction: '' };
   const parts = text.split(lastDot >= 0 ? '.' : ',');
   const tail = parts[parts.length - 1] ?? '';
+  const grouped = /^[1-9][0-9]{0,2}$/.test(parts[0] ?? '');
   if (parts.length > 2) {
-    if (parts.slice(1).some((part) => part.length !== 3)) return 'separators';
+    if (!grouped || parts.slice(1).some((part) => part.length !== 3)) return 'separators';
     return { integer: parts.join(''), fraction: '' };
   }
-  if (lastComma >= 0 && tail.length === 3) {
+  if (lastComma >= 0 && tail.length === 3 && grouped) {
     // "1,234" groups thousands, except for a three-decimal currency, where it could be either.
     if (scale === 3) return 'ambiguous';
     return { integer: parts.join(''), fraction: '' };
   }
-  // A single "." is the decimal separator, and so is a single "," before one, two or four or more digits ("12,5").
+  // A single "." is the decimal separator, and so is a single "," that cannot group thousands ("12,5", "1234,567").
   return { integer: parts[0] ?? '', fraction: tail };
 }
 

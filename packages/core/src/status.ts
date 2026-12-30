@@ -37,7 +37,7 @@ export function toMs(value: TimeLike): number | undefined {
   if (value === null || value === undefined) return undefined;
   if (typeof value === 'string' && !/(?:Z|[+-]\d{2}:?\d{2})$/i.test(value)) return undefined;
   const ms = value instanceof Date ? value.getTime() : typeof value === 'number' ? value : Date.parse(value);
-  return Number.isFinite(ms) ? ms : undefined;
+  return Number.isFinite(new Date(ms).getTime()) ? ms : undefined;
 }
 
 export type FreshnessInput = {

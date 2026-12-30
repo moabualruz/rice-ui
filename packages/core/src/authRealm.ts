@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { discoverOidc, type OidcOptions, type OidcProvider } from './oidc.js';
+import { clip } from './viewerText.js';
 
 // Realm-config-driven authentication, headless (docs/auth.md). One normalized description of what a Keycloak realm
 // lets a person do at sign-in, read from three sources: the OIDC discovery document and the realm's public info
@@ -97,7 +98,7 @@ export function parsePasswordPolicy(policy: string | undefined | null): AuthPass
 }
 
 function text(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim() !== '' ? value.slice(0, MAX_TEXT) : undefined;
+  return typeof value === 'string' && value.trim() !== '' ? clip(value, MAX_TEXT).text : undefined;
 }
 
 function policyOf(value: unknown): AuthPasswordPolicy | undefined {
