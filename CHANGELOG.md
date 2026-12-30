@@ -3,6 +3,18 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## 3.6.0
+
+Take this version if your product draws charts with values below zero, shows long diffs or timelines, or keeps its own copy of the catalog checks. No peer version changes.
+
+- New export `@moabualruz/rice-ui-web/catalog-checks`: read the Storybook index, open a story in a theme and mode, and repeat an accessibility
+  run once after the known race. Products can delete their copies. See [adoption](docs/ADOPTION.md).
+- Several series below zero stay inside a diverging bar chart and stand beside each other. Before, they were stacked past the lower edge or hid
+  one another.
+- The native progress indicator says 100 percent only when the work is done.
+- `maxPoints` counts the points of each series on its own. A changed limit of a diff or a timeline applies to the pages that are already open,
+  and a limit below 1 gives the default.
+
 ## 3.5.1
 
 Take this version for keyboard and screen reader use, and if people keep two windows open. No peer version changes.
