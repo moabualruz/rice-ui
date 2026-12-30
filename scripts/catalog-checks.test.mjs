@@ -1,7 +1,7 @@
 // node --test for the shared catalog checks (packages/web/scripts/catalog-checks.mjs), the same runner the
 // other script tests use. Fake request and page objects; no browsers.
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -10,7 +10,9 @@ import { after, test } from 'node:test';
 const retryDir = mkdtempSync(join(tmpdir(), 'rice-catalog-retries-'));
 process.env.AXE_RETRY_LOG = join(retryDir, 'axe-retries.jsonl');
 
-const { MODES, PAGE_LEVEL_RULES, RETRY_LOG, THEMES, WIDTHS, openStory, stories, switchMode, withAxeRetry } = await import('../packages/web/scripts/catalog-checks.mjs');
+const { MODES, PAGE_LEVEL_RULES, RETRY_LOG, THEMES, WIDTHS, openStory, stories, switchedOffButtons, switchMode, withAxeRetry } = await import(
+  '../packages/web/scripts/catalog-checks.mjs'
+);
 const { themes } = await import('../packages/tokens/src/values.ts');
 
 after(() => rmSync(retryDir, { recursive: true, force: true }));
@@ -212,4 +214,46 @@ test('THEMES and MODES equal what the tokens package defines', () => {
 test('WIDTHS and PAGE_LEVEL_RULES carry the gate values', () => {
   assert.deepEqual([...WIDTHS], [320, 1280]);
   assert.deepEqual([...PAGE_LEVEL_RULES], ['landmark-one-main', 'page-has-heading-one', 'region']);
+});
+
+test('switchedOffButtons names a button that is disabled by its own call and no other', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'rice-buttons-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const found = (tag, options) => {
+    writeFileSync(join(root, 'Screen.tsx'), `export const Screen = () => (\n  <Page>\n    ${tag}\n  </Page>\n);\n`);
+    return switchedOffButtons(root, options).length;
+  };
+  for (const tag of [
+    '<Button isDisabled={save.pending}>Save</Button>',
+    '<Button onPress={() => run(a > 1)} isPending={save.pending} isDisabled={!name || save.pending}>Save</Button>',
+    '<ActionButton label={`a ${b} >`} disabled={busy} />',
+    '<Button isPending={save.pending} isDisabled={busy}>Save</Button>',
+    '<Button isPending={enabled && save.pending} isDisabled={!enabled || save.pending}>Save</Button>',
+  ]) {
+    assert.equal(found(tag), 1, tag);
+  }
+  for (const tag of [
+    '<Button isPending={save.pending} isDisabled={!name}>Save</Button>',
+    '<Button isPending={save.pending} isDisabled={remove.pending}>Save</Button>',
+    '<Button isPending={save.pending} isDisabled={busy && !save.pending}>Save</Button>',
+    '<Button isPending={focused && busy} disabled={!focused && busy}>More</Button>',
+    "<Button isDisabled={state === 'pending'}>Approve</Button>",
+    '<ButtonGroup isDisabled={busy} />',
+    '<Field isDisabled={busy} />',
+  ]) {
+    assert.equal(found(tag), 0, tag);
+  }
+  assert.equal(found('<Field isDisabled={busy} />', { tags: ['Field'] }), 1);
+  assert.equal(found('<Button isDisabled={sending}>Send</Button>', { waiting: /\bsending\b/ }), 1);
+
+  mkdirSync(join(root, 'part'));
+  writeFileSync(join(root, 'part', 'Part.tsx'), '<Button\n  isDisabled={busy}\n>');
+  writeFileSync(join(root, 'part', 'Part.test.tsx'), '<Button isDisabled={busy}>');
+  assert.deepEqual(switchedOffButtons(root), [`${join('part', 'Part.tsx')}:1: <Button isDisabled={busy} >`]);
+});
+
+test('switchedOffButtons refuses a folder without screens', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'rice-buttons-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  assert.throws(() => switchedOffButtons(root), /no \.tsx file/);
 });

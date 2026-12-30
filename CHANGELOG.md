@@ -3,6 +3,11 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## Unreleased
+
+- `@moabualruz/rice-ui-web/catalog-checks` exports `switchedOffButtons`: it names every button that is disabled because its own call runs and so
+  loses the keyboard focus.
+
 ## 3.6.1
 
 Take this version if your product reads live events, lets people type amounts, or saves views. No peer version changes.
