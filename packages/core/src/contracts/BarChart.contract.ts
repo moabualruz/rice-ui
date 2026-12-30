@@ -14,7 +14,7 @@ export type BarChartProps = {
   label: string;
   /**
    * `group` draws the series side by side, `stack` on top of each other, `diverge` the first series above zero and the
-   * second below it (a third series and later are drawn below zero too); the axis reads both sides as positive amounts.
+   * second below it (a third series and later are drawn below zero too, side by side); the axis reads both sides as positive amounts.
    * Default `group`.
    */
   mode?: 'group' | 'stack' | 'diverge';

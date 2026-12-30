@@ -35,7 +35,7 @@ export function ProgressIndicator({ label, value, valueText, size = 'md' }: Prog
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityState={{ busy: indeterminate || value < 1 }}
-      accessibilityValue={indeterminate ? undefined : { min: 0, max: 100, now: Math.round(value * 100), text: valueText }}
+      accessibilityValue={indeterminate ? undefined : { min: 0, max: 100, now: value < 1 ? Math.min(99, Math.round(value * 100)) : 100, text: valueText }}
       style={{ direction, flexDirection: 'row', alignItems: 'center', gap: t.sp4 }}
     >
       {indeterminate && !reduce ? (
