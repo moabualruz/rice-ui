@@ -130,6 +130,18 @@ describe('ImpactPreview', () => {
     expect(screen.getByLabelText('Touched: Relevance unknown')).toBeOnTheScreen();
   });
 
+  test('an acknowledgement and a typed phrase belong to the impact they were given for', async () => {
+    const gate = (title: string, count: number) => <ImpactPreview title={title} categories={[{ id: 'docs', label: 'Documents', count }]} onConfirm={() => {}} phrase="DELETE" />;
+    const { rerender } = await render(gate('Delete A', 1));
+    await fireEvent(screen.getByRole('switch'), 'valueChange', true);
+    await fireEvent.changeText(screen.getByLabelText('Type DELETE to confirm'), 'DELETE');
+    await rerender(gate('Delete A', 1));
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled();
+    await rerender(gate('Delete B', 100));
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+    expect(screen.getByLabelText('Type DELETE to confirm').props.value).toBe('');
+  });
+
   test('a blocker disables the gate and says why', async () => {
     const onConfirm = jest.fn();
     await render(

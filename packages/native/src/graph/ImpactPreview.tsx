@@ -1,5 +1,5 @@
 import type { ImpactPreviewProps } from '@moabualruz/rice-ui-core/contracts';
-import { adviceText, canConfirmImpact, defaultImpactLabels, type ImpactLabels, neutralize, summarizeImpact } from '@moabualruz/rice-ui-core/graph';
+import { adviceText, canConfirmImpact, defaultImpactLabels, type ImpactLabels, impactIdentity, neutralize, summarizeImpact } from '@moabualruz/rice-ui-core/graph';
 import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
@@ -21,8 +21,11 @@ export function ImpactPreview({ title, categories, blockedBy = [], advice = [], 
   const t = useTheme();
   const l = useMemo<ImpactLabels>(() => ({ ...defaultImpactLabels, ...labels }), [labels]);
   const summary = useMemo(() => summarizeImpact(categories, blockedBy), [categories, blockedBy]);
-  const [acknowledged, setAcknowledged] = useState(false);
-  const [typed, setTyped] = useState('');
+  const identity = impactIdentity({ title, categories, confirmLabel, phrase });
+  const [given, setGiven] = useState({ identity, acknowledged: false, typed: '' });
+  const { acknowledged, typed } = given.identity === identity ? given : { acknowledged: false, typed: '' };
+  const setAcknowledged = (value: boolean) => setGiven({ identity, acknowledged: value, typed });
+  const setTyped = (value: string) => setGiven({ identity, acknowledged, typed: value });
   const ok = canConfirmImpact({ blockers: blockedBy, acknowledged, phrase, typed });
   return (
     <ScrollView accessibilityLabel={title ?? l.title} testID="impact-preview" contentContainerStyle={{ gap: t.sp6, padding: t.sp2 }}>

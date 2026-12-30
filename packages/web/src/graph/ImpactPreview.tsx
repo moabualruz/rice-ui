@@ -1,5 +1,5 @@
 import type { ImpactPreviewProps } from '@moabualruz/rice-ui-core/contracts';
-import { adviceText, canConfirmImpact, defaultImpactLabels, type ImpactLabels, neutralize, summarizeImpact } from '@moabualruz/rice-ui-core/graph';
+import { adviceText, canConfirmImpact, defaultImpactLabels, type ImpactLabels, impactIdentity, neutralize, summarizeImpact } from '@moabualruz/rice-ui-core/graph';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { useId, useMemo, useState } from 'react';
@@ -52,8 +52,11 @@ export type { ImpactPreviewProps } from '@moabualruz/rice-ui-core/contracts';
 export function ImpactPreview({ title, categories, blockedBy = [], advice = [], onConfirm, onCancel, confirmLabel, phrase, danger, labels }: ImpactPreviewProps) {
   const l = useMemo<ImpactLabels>(() => ({ ...defaultImpactLabels, ...labels }), [labels]);
   const summary = useMemo(() => summarizeImpact(categories, blockedBy), [categories, blockedBy]);
-  const [acknowledged, setAcknowledged] = useState(false);
-  const [typed, setTyped] = useState('');
+  const identity = impactIdentity({ title, categories, confirmLabel, phrase });
+  const [given, setGiven] = useState({ identity, acknowledged: false, typed: '' });
+  const { acknowledged, typed } = given.identity === identity ? given : { acknowledged: false, typed: '' };
+  const setAcknowledged = (value: boolean) => setGiven({ identity, acknowledged: value, typed });
+  const setTyped = (value: string) => setGiven({ identity, acknowledged, typed: value });
   const noteId = useId();
   const ok = canConfirmImpact({ blockers: blockedBy, acknowledged, phrase, typed });
   const reason = blockedBy.length > 0 ? l.blockedNote : undefined;

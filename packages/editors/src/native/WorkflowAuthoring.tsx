@@ -170,6 +170,7 @@ export function WorkflowAuthoring({
   };
   const fields = { words, fieldNames, choiceNames, readonly: !editable };
   const diff = (other: WorkflowModel) => changes(workflowDiffChanges(editor.diff(other), words));
+  const diffTo = (other: WorkflowModel) => changes(workflowDiffChanges(editor.diffTo(other), words));
   const shown = (pane: NativePane) => (wide && (pane === 'canvas' || pane === 'outline' || pane === 'inspector')) || view.pane === pane;
   const section = (pane: NativePane, label: string, children: ReactNode) =>
     shown(pane) ? (
@@ -515,8 +516,8 @@ export function WorkflowAuthoring({
               <Button onPress={() => void editor.refreshCurrent()}>{words.readCurrent}</Button>
             </>,
           )}
-          {preview ? diff(preview) : null}
-          {snapshot.recovery ? diff(snapshot.recovery) : null}
+          {preview ? diffTo(preview) : null}
+          {snapshot.recovery ? diffTo(snapshot.recovery) : null}
           {snapshot.current ? (
             <>
               <Text style={text}>{formatMessage(words.currentBase, { revision: snapshot.current.serverRevision, status: snapshot.current.capability.status })}</Text>

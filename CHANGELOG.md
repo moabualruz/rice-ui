@@ -7,6 +7,8 @@ privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
 - `@moabualruz/rice-ui-web/catalog-checks` exports `switchedOffButtons`: it names every button that is disabled because its own call runs and so
   loses the keyboard focus.
+- `ImpactPreview` empties the acknowledgement and the typed phrase when the impact on the screen changes.
+- The preview of a workflow import and of a recovered draft calls a removal a removal; it named it an addition.
 
 ## 3.6.1
 

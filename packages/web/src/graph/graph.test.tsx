@@ -110,6 +110,34 @@ test('a blocker disables the whole gate and says why next to the button; advice 
   expect(screen.getByText('Relevance unknown')).toBeInTheDocument();
 });
 
+test('an acknowledgement and a typed phrase belong to the impact they were given for', async () => {
+  const user = userEvent.setup();
+  const onConfirm = vi.fn();
+  const one = [{ id: 'documents', label: 'Documents', count: 1 }];
+  const gate = (title: string, categories: typeof one) => <ImpactPreview title={title} categories={categories} onConfirm={onConfirm} phrase="DELETE" />;
+  const { rerender } = render(gate('Delete A', one));
+  const give = async () => {
+    await user.click(screen.getByRole('checkbox', { name: 'I understand what this changes' }));
+    await user.type(screen.getByRole('textbox', { name: 'Type DELETE to confirm' }), 'DELETE');
+  };
+  await give();
+  // The same impact in a new array is still the one that was read.
+  rerender(gate('Delete A', [...one]));
+  expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled();
+  for (const [title, count] of [
+    ['Delete B', 1],
+    ['Delete B', 100],
+  ] as const) {
+    rerender(gate(title, [{ id: 'documents', label: 'Documents', count }]));
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'I understand what this changes' })).not.toBeChecked();
+    expect(screen.getByRole('textbox', { name: 'Type DELETE to confirm' })).toHaveValue('');
+    await give();
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled();
+  }
+  expect(onConfirm).not.toHaveBeenCalled();
+});
+
 test('the confirm gate needs the acknowledgement and, when asked, the exact phrase; confirming only calls onConfirm', async () => {
   const user = userEvent.setup();
   const onConfirm = vi.fn();

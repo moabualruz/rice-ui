@@ -544,8 +544,13 @@ export class WorkflowEditor {
     this.#changed({ model, presentation: decoded.presentation ?? this.#snapshot.presentation, sources: decoded.sources ?? this.#snapshot.sources });
     return true;
   }
+  /** What the draft changed against `model` (the current base). */
   diff(model: WorkflowModel) {
     return this.#snapshot.model ? workflowDiff(model, this.#snapshot.model) : null;
+  }
+  /** What taking `model` over (an import, a recovered draft) would change in the draft. */
+  diffTo(model: WorkflowModel) {
+    return this.#snapshot.model ? workflowDiff(this.#snapshot.model, model) : null;
   }
   #recoveryConflict() {
     return !!this.#snapshot.recovery && this.#recoveryFrame?.serverRevision !== this.#snapshot.context?.serverRevision;

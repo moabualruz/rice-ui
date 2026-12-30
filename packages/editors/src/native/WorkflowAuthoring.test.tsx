@@ -210,6 +210,17 @@ test('changing or clearing the import removes its preview', async () => {
   }
 });
 
+test('the import preview calls a removal a removal', async () => {
+  const smaller = make();
+  smaller.removeAndRedirect('await-handover', 'done');
+  await render(<WorkflowAuthoring editor={make()} />);
+  await press('Draft and import');
+  await fireEvent.changeText(screen.getByLabelText('Canonical workflow JSON'), smaller.exportModel());
+  await press('Preview import');
+  expect(screen.getByText(/Removed: Node await-handover/)).toBeTruthy();
+  expect(screen.queryByText(/Added: Node await-handover/)).toBeNull();
+});
+
 test('recovery: preview an import, read the protected draft and the current base', async () => {
   const current = jest.fn(async () => workflowContext());
   const editor = make({ storage: memoryStorage().port, current });

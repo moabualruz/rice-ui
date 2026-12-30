@@ -191,6 +191,11 @@ export function adviceText(
   return formatRatio({ numerator: advice.relevant, denominator: advice.total }, ratioLabels).text;
 }
 
+/** impactIdentity names what a person confirms: an acknowledgement given for one identity does not count for another. */
+export function impactIdentity(input: { title?: string; categories: readonly ImpactCategory[]; confirmLabel?: string; phrase?: string }): string {
+  return JSON.stringify([input.title, input.categories.map((c) => [c.id, c.label, c.count ?? null]), input.confirmLabel, input.phrase]);
+}
+
 /** canConfirmImpact is the confirm gate: nothing blocks, the acknowledgement is given and, when a phrase is required, it was typed exactly. */
 export function canConfirmImpact(input: { blockers: readonly ImpactBlocker[]; acknowledged: boolean; phrase?: string; typed?: string }): boolean {
   if (input.blockers.length > 0 || !input.acknowledged) return false;
