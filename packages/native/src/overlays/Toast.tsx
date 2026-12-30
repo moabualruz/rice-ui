@@ -144,10 +144,17 @@ export function ToastRegion({ queue, labels, bottomInset = Platform.OS === 'ios'
   }, [apply]);
 
   useEffect(() => {
-    return watchAccessibilitySetting('screenReaderChanged', (on) => {
+    const stop = watchAccessibilitySetting('screenReaderChanged', (on) => {
       reader.current = on;
       apply();
     });
+    return () => {
+      stop();
+      if (holds.current > 0) {
+        holds.current = 0;
+        apply();
+      }
+    };
   }, [apply]);
 
   const announced = useRef(new Set<string>());

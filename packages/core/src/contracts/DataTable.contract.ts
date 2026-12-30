@@ -154,7 +154,7 @@ export type DataTableProps<T extends RowData> = {
   onRowAction?: (id: string) => void;
   /** Scrolls a row into view, for example the row of an error; a new `seq` repeats the request for the same row. */
   reveal?: { id: string; seq: number } | null;
-  /** Defaults to table. Web ignores cards while `virtualized`. */
+  /** Defaults to table. Web ignores cards while `virtualized`. An overflowing web table region joins the tab order even after switching from cards. */
   layout?: DataTableLayout;
   /** Web: each column gets a resize handle; the widths go into the view. Native ignores it. */
   isResizable?: boolean;

@@ -28,7 +28,8 @@ export type ConfigFormOptions = {
   words?: ProblemWords;
   /**
    * Problems the server returned for the last validate or plan call; they clear when the field they name changes, and a new
-   * answer shows again. Pass an empty list while a call runs, or the same answer twice in a row counts as one.
+   * answer shows again. A change in severity counts as a new answer. For the same code and key, an error and its
+   * message take priority over a warning. Pass an empty list while a call runs, or the same answer twice in a row counts as one.
    */
   serverProblems?: readonly ConfigProblem[];
   /** Start from these values instead of the effective ones. */
@@ -51,15 +52,20 @@ export type ConfigFormApi = {
 
 function mergeProblems(local: ConfigProblem[], server: readonly ConfigProblem[], touched: ReadonlySet<string>): ConfigProblem[] {
   const keep = server.filter((p) => p.key === undefined || !touched.has(p.key));
-  const seen = new Set(local.map((p) => `${p.code}|${p.key ?? ''}`));
-  return [...local, ...keep.filter((p) => !seen.has(`${p.code}|${p.key ?? ''}`))];
+  const merged = new Map<string, ConfigProblem>();
+  for (const problem of [...local, ...keep]) {
+    const id = JSON.stringify([problem.code, problem.key]);
+    const prior = merged.get(id);
+    if (!prior || (prior.severity === 'warning' && problem.severity === 'error')) merged.set(id, problem);
+  }
+  return [...merged.values()];
 }
 
 // useTouched holds the fields edited since the last answer of the server. An answer is new when it says something else, not
 // when it is another array: a page may build the list on every render.
 function useTouched(serverProblems: readonly ConfigProblem[]) {
   const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
-  const answer = JSON.stringify(serverProblems.map((p) => [p.code, p.key, p.message]));
+  const answer = JSON.stringify(serverProblems.map((p) => [p.code, p.key, p.message, p.severity]));
   const [seen, setSeen] = useState(answer);
   if (seen !== answer) {
     setSeen(answer);

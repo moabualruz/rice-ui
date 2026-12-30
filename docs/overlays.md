@@ -26,7 +26,7 @@ One module per platform wraps the toast engine; both obey `@moabualruz/rice-ui-c
 - politeness follows the tone: danger is an assertive alert, every other tone a polite status;
 - danger toasts and toasts with an action never close by themselves; others close after 6000 ms (never below 5000 ms);
 - timers pause while the pointer is over the region or focus is inside it (web), while a finger is down or a button has
-  focus (native), and stay paused on native while a screen reader is on (WCAG 2.2.1);
+  focus (native). Unmounting the native region releases touch and focus holds. A screen reader keeps timers paused independently (WCAG 2.2.1);
 - at most three show at once (the `limit` option), newest first;
 - entrance motion follows `--dur-base`, which is 0 under `prefers-reduced-motion` (web) and under reduce motion (native).
 

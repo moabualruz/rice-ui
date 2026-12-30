@@ -74,14 +74,19 @@ describe('WorkflowAuthoring (web)', () => {
     render(<WorkflowAuthoring editor={editor} />);
     const zone = () => (editor.snapshot().model!.nodes.find((item) => item.id === 'await-handover') as { deadline: { sourceZone: string } }).deadline.sourceZone;
     fireEvent.click(screen.getByTestId('authoring-outline-await-handover'));
-    fireEvent.change(screen.getByLabelText('Deadline / Source time zone'), { target: { value: 'Asia/Amman' } });
+    const field = () => screen.getByLabelText('Deadline / Source time zone');
+    fireEvent.change(field(), { target: { value: 'Asia/Amman' } });
+    fireEvent.change(screen.getByLabelText('Display label (presentation only)'), { target: { value: 'Wait' } });
+    expect(field()).toHaveValue('Asia/Amman');
     fireEvent.click(button('Apply complete property and route transaction'));
     expect(editor.snapshot().error).toBeNull();
     expect(zone()).toBe('Asia/Amman');
     expect(button('Undo semantic edit')).toBeEnabled();
     fireEvent.click(button('Undo semantic edit'));
     expect(zone()).toBe('America/Toronto');
+    expect(field()).toHaveValue('America/Toronto');
     fireEvent.click(button('Redo semantic edit'));
+    expect(field()).toHaveValue('Asia/Amman');
     expect(zone()).toBe('Asia/Amman');
   });
 
@@ -189,6 +194,20 @@ describe('WorkflowAuthoring (web)', () => {
     });
     await waitFor(() => expect(lookupSave).toHaveBeenCalled());
     fireEvent.click(button('Cancel observation'));
+  });
+
+  test('changing or clearing the import removes its preview', () => {
+    const editor = make();
+    render(<WorkflowAuthoring editor={editor} />);
+    const input = screen.getByLabelText('Canonical workflow JSON');
+    const json = editor.exportModel();
+    for (const value of [json.replace('America/Toronto', 'Europe/Paris'), '']) {
+      fireEvent.change(input, { target: { value: json } });
+      fireEvent.click(button('Preview import'));
+      expect(screen.getByText('No semantic differences')).toBeInTheDocument();
+      fireEvent.change(input, { target: { value } });
+      expect(screen.queryByText('No semantic differences')).toBeNull();
+    }
   });
 
   test('import preview, protected draft recovery and the current base are reviewed before they apply', async () => {

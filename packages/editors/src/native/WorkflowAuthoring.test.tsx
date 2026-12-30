@@ -75,6 +75,7 @@ test('on a phone one pane shows at a time; the outline selects and configures, a
   await press('Apply complete property and route transaction');
   expect((editor.snapshot().model!.nodes.find((node) => node.id === 'await-handover') as { deadline: { sourceZone: string } }).deadline.sourceZone).toBe('Asia/Amman');
   await press('Undo semantic edit');
+  expect(screen.queryByLabelText('Deadline / Source time zone')).toBeNull();
   expect((editor.snapshot().model!.nodes.find((node) => node.id === 'await-handover') as { deadline: { sourceZone: string } }).deadline.sourceZone).toBe('America/Toronto');
   await act(async () => {
     expect(back?.()).toBe(true);
@@ -83,6 +84,21 @@ test('on a phone one pane shows at a time; the outline selects and configures, a
   await act(async () => {
     expect(back?.()).toBe(false);
   });
+});
+
+test('moving a node requires both coordinates and accepts zero', async () => {
+  const editor = make();
+  await render(<WorkflowAuthoring editor={editor} />);
+  await fireEvent.press(screen.getByTestId('authoring-outline-await-handover'));
+  const move = () => screen.getByRole('button', { name: 'Move node without dragging' });
+  const change = (axis: string, value: string) => fireEvent.changeText(screen.getByLabelText(`${axis} coordinate (presentation only)`), value);
+  await change('y', '20');
+  await change('x', '');
+  expect(move()).toBeDisabled();
+  await change('x', '0');
+  expect(move()).toBeEnabled();
+  await change('y', '  ');
+  expect(move()).toBeDisabled();
 });
 
 test('outline: prepare, connect, move without dragging, remove with repair, routes and duplicate', async () => {
@@ -177,6 +193,21 @@ test('canvas: nodes are named buttons that select and open the inspector; zoom a
   await press('Zoom out');
   await fireEvent(screen.getByTestId('authoring-canvas-node-reroute'), 'accessibilityAction', { nativeEvent: { actionName: 'inspect' } });
   expect(screen.getByTestId('workflow-pane-inspector')).toBeTruthy();
+});
+
+test('changing or clearing the import removes its preview', async () => {
+  const editor = make();
+  await render(<WorkflowAuthoring editor={editor} />);
+  await press('Draft and import');
+  const input = screen.getByLabelText('Canonical workflow JSON');
+  const json = editor.exportModel();
+  for (const value of [json.replace('America/Toronto', 'Europe/Paris'), '']) {
+    await fireEvent.changeText(input, json);
+    await press('Preview import');
+    expect(screen.getByText('No semantic differences')).toBeTruthy();
+    await fireEvent.changeText(input, value);
+    expect(screen.queryByText('No semantic differences')).toBeNull();
+  }
 });
 
 test('recovery: preview an import, read the protected draft and the current base', async () => {

@@ -44,6 +44,7 @@ The app never collects a credential (rice-ui `docs/auth.md`). It embeds only wha
 | Change password | redirect | `signIn({ kind: 'action', action: 'UPDATE_PASSWORD' })`, sent as `kc_action`; the current session stays until the new one is checked, and a cancel keeps it |
 | Sign out | embedded | Clears the local session; the Keycloak browser session stays until it ends there |
 
+When a session expires, the sign-in screen replaces the previous message with a request to sign in again.
 Sign-out cancels pending account actions locally. A replacement session loads its own profile.
 A save from an earlier session cannot change the current message or field errors.
 Editing clears the last save result. Each save shows progress before its result, even on a retry.

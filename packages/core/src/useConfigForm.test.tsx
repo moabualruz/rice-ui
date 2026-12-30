@@ -62,6 +62,28 @@ describe('useConfigForm', () => {
     expect(result.current.problemsFor('forge.apiToken').map((p) => p.code)).toEqual(['secret-not-a-reference']);
     expect(JSON.stringify([result.current.typed, result.current.problems, result.current.changes])).not.toContain(canary);
   });
+  test('a severity change renews a server answer after editing', () => {
+    const warning: ConfigProblem = { key: 'retention.reportsDays', code: 'bound', severity: 'warning', message: 'Check limit' };
+    const { result, rerender } = renderHook((problem: ConfigProblem) => useConfigForm({ fields, serverProblems: [problem] }), { initialProps: warning });
+    act(() => result.current.set('retention.reportsDays', '120'));
+    expect(result.current.problems).toEqual([]);
+    rerender({ ...warning, severity: 'error' });
+    expect(result.current.hasErrors).toBe(true);
+  });
+
+  test('the strongest problem supplies the message', () => {
+    const warning: ConfigProblem = { key: 'retention.reportsDays', code: 'bound', severity: 'warning', message: 'Check limit' };
+    const error: ConfigProblem = { ...warning, severity: 'error', message: 'Limit exceeded' };
+    for (const [local, server] of [
+      [warning, error],
+      [error, warning],
+    ] as const) {
+      const { result } = renderHook(() => useConfigForm({ fields, validator: () => [local], serverProblems: [server] }));
+      expect(result.current.hasErrors).toBe(true);
+      expect(result.current.problems).toEqual([error]);
+    }
+  });
+
   test('server problems are shown until the field they name changes', () => {
     const server: ConfigProblem[] = [{ code: 'bad-address', key: 'server.listen', message: 'The listen address is not host:port.', severity: 'error' }];
     const { result } = renderHook(() => useConfigForm({ fields, validator, serverProblems: server }));

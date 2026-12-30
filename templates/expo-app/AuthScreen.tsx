@@ -43,6 +43,11 @@ export function AuthScreen({ header }: { header?: ReactNode }) {
     };
   }, []);
 
+  // What was said before the session ended is over; a failed new sign-in still has its own message.
+  useEffect(() => {
+    if (snapshot.state === 'expired') setMessage({ tone: 'info', text: '' });
+  }, [snapshot.state]);
+
   const view = realm.settings ? signInEntryView(realm.settings) : null;
   const currentLocale = locale ?? realm.settings?.locales?.defaultTag ?? view?.locales[0]?.tag;
   const authenticated = snapshot.state === 'authenticated';
@@ -83,7 +88,8 @@ export function AuthScreen({ header }: { header?: ReactNode }) {
     : realm.error
       ? { tone: 'warning', text: `Sign-in options are unavailable (${realm.error}). Sign in still opens your identity provider.` }
       : null;
-  const shown = message.text ? message : (realmNotice ?? undefined);
+  const expired: AuthMessage | null = snapshot.state === 'expired' ? { tone: 'warning', text: 'Your session expired. Sign in again.' } : null;
+  const shown = message.text ? message : (expired ?? realmNotice ?? undefined);
 
   return (
     <AuthLayout

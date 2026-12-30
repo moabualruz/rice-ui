@@ -5,6 +5,7 @@ import { BackHandler, Keyboard, Text, useWindowDimensions, View } from 'react-na
 
 import type { WorkflowAuthoringLabels, WorkflowAuthoringProps } from '../contracts/index.js';
 import { nativeDeviceClass } from '../shared/device-class.js';
+import { useImportPreview } from '../shared/useImportPreview.js';
 import { constructForm, constructKinds } from '../workflow/forms.js';
 import { type GestureMode, type NativePane, NativeWorkflowInteraction } from '../workflow/interaction.js';
 import { constructName } from '../workflow/names.js';
@@ -74,8 +75,7 @@ export function WorkflowAuthoring({
   const [moveY, setMoveY] = useState('0');
   const [metadata, setMetadata] = useState<unknown>(null);
   const [sources, setSources] = useState<unknown>(snapshot.sources);
-  const [importText, setImportText] = useState('');
-  const [preview, setPreview] = useState<WorkflowModel | null>(null);
+  const { importText, setImportText, preview, setPreview } = useImportPreview();
   const [scenario, setScenario] = useState('');
   const [facts, setFacts] = useState('{}');
   const [factsError, setFactsError] = useState(false);
@@ -100,7 +100,6 @@ export function WorkflowAuthoring({
     setMetadata(model ? { inputs: model.inputs, dependencies: model.dependencies } : null);
     setSources(snapshot.sources);
     setImportText('');
-    setPreview(null);
     setScenario('');
     setFacts('{}');
     setFactsError(false);
@@ -128,7 +127,7 @@ export function WorkflowAuthoring({
     if (input.scenario !== undefined) setScenario(input.scenario);
     if (input.facts !== undefined) setFacts(input.facts);
     if (input.execution !== undefined) setExecution(input.execution);
-  }, [view.inputs]);
+  }, [view.inputs, setImportText]);
   const gap = density === 'compact' ? t.sp3 : t.sp5;
   const text = { color: t.fg2, fontSize: t.fs1 } as const;
   const heading = (level: 1 | 2 | 3, children: ReactNode) => (
@@ -154,6 +153,8 @@ export function WorkflowAuthoring({
       </View>
     );
   const editable = editor.allowed('edit');
+  const x = moveX.trim() ? Number(moveX) : Number.NaN;
+  const y = moveY.trim() ? Number(moveY) : Number.NaN;
   const wide = sideBySide(window);
   const options = model.nodes.map((node) => ({ id: node.id, label: `${snapshot.presentation.labels[node.id] ?? node.id} / ${constructName(node.kind, constructNames)}` }));
   const source = model.nodes.find((node) => node.id === from);
@@ -362,10 +363,7 @@ export function WorkflowAuthoring({
                 {heading(3, words.moveNode)}
                 <TextField label={formatMessage(words.coordinate, { axis: 'x' })} value={moveX} onChange={setMoveX} />
                 <TextField label={formatMessage(words.coordinate, { axis: 'y' })} value={moveY} onChange={setMoveY} />
-                <Button
-                  disabled={!editable || !Number.isFinite(Number(moveX)) || !Number.isFinite(Number(moveY))}
-                  onPress={() => interaction.move(selected.id, { x: Number(moveX), y: Number(moveY) })}
-                >
+                <Button disabled={!editable || !Number.isFinite(x) || !Number.isFinite(y)} onPress={() => interaction.move(selected.id, { x, y })}>
                   {words.moveNode}
                 </Button>
                 <Select label={words.replacementTarget} items={options.filter((option) => option.id !== selected.id)} selectedKey={repair || null} onSelectionChange={setRepair} />

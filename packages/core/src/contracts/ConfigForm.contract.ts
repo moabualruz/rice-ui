@@ -20,7 +20,7 @@ export type ConfigFormProps = AccessibleName & {
   layers?: readonly LayerResolution[];
   /** ajvValidator(valuesSchema) or cfworkerValidator(valuesSchema). */
   validator?: SchemaValidator;
-  /** Problems the server returned (config/v1/validate); they clear when the field they name changes. */
+  /** Editing a field clears its server problems until a new answer, including a severity change. For the same code and key, the error message takes priority over a warning. */
   serverProblems?: readonly ConfigProblem[];
   /** The layer this form writes; default the committed project file. An edit below a winning layer is flagged as overridden. */
   editLayer?: LayerName;
