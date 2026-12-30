@@ -121,6 +121,15 @@ describe('BarChart', () => {
     expect(screen.getByLabelText('Mon: pass 8, fail 1')).toBeOnTheScreen();
   });
 
+  test('every series below zero stays inside a diverging chart and beside the others', async () => {
+    await render(
+      <BarChart label="Runs" labels={['Mon']} mode="diverge" series={[1, 1, 100].map((v, i) => ({ name: `s${i}`, values: [v] }))} yTitle="runs" xTitle="day" height={200} />,
+    );
+    const [, first, second] = screen.getAllByTestId('bar', { includeHiddenElements: true }).map((r) => r.props as { x: number; y: number; width: number; height: number });
+    expect((second?.y ?? 0) + (second?.height ?? 0)).toBeLessThan(200);
+    expect(second?.x).toBeGreaterThanOrEqual((first?.x ?? 0) + (first?.width ?? 0));
+  });
+
   test('diverge draws the first series above zero and the second below it, reads both sides as amounts, and keeps bands in the legend only', async () => {
     const diverging = [
       { name: 'pass', values: [8, 6] },

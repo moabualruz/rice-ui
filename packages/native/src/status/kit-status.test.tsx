@@ -35,6 +35,11 @@ test('the renderers take exactly the shared contract props', () => {
 });
 
 describe('ProgressIndicator', () => {
+  test('work that is not finished never reads as 100 percent', async () => {
+    await render(<ProgressIndicator label="Importing" value={0.9996} />);
+    expect(screen.getByTestId('progress-indicator').props.accessibilityValue).toMatchObject({ now: 99, max: 100 });
+  });
+
   test('known work exposes its percentage and value text and draws a still ring', async () => {
     await render(<ProgressIndicator label="Uploading the report" value={0.4} valueText="4 of 10 files" />);
     const bar = screen.getByRole('progressbar', { name: 'Uploading the report' });

@@ -214,6 +214,15 @@ test('bars: grouped, stacked and diverging, a pattern per series in the legend, 
   expect(Number(fail?.getAttribute('y'))).toBeCloseTo(zero, 0);
 });
 
+test('every series below zero stays inside a diverging chart and beside the others', () => {
+  const s4 = [1, 1, 100].map((v, i) => ({ name: `s${i}`, values: [v] }));
+  const { container } = render(<BarChart label="runs" labels={['Mon']} series={s4} yTitle="runs" xTitle="day" mode="diverge" />);
+  const height = Number(container.querySelector('svg[role="group"]')?.getAttribute('viewBox')?.split(' ')[3]);
+  const [, first, second] = [...container.querySelectorAll('rect[data-plot-data]')].map((r) => ['x', 'y', 'width', 'height'].map((a) => Number(r.getAttribute(a))));
+  expect((second?.[1] ?? 0) + (second?.[3] ?? 0)).toBeLessThan(height);
+  expect(second?.[0]).toBeGreaterThanOrEqual((first?.[0] ?? 0) + (first?.[2] ?? 0));
+});
+
 test('a bar chart steps by keyboard like a line chart and has the table toggle', async () => {
   const user = userEvent.setup();
   render(<BarChart label="runs" labels={['Mon', 'Tue']} series={[{ name: 'pass', values: [8, 6], color: 'var(--success)' }]} yTitle="runs" xTitle="day" unit=" runs" />);

@@ -1,4 +1,4 @@
-import { type Band, chartTable, checkBands, checkSeries, downsample, lineRuns, lineScale, niceTop, stackTotals, summarize } from '@moabualruz/rice-ui-core/charts';
+import { type Band, chartTable, checkBands, checkSeries, divergeTops, downsample, lineRuns, lineScale, niceTop, stackTotals, summarize } from '@moabualruz/rice-ui-core/charts';
 import type { BarChartProps, ChartSeriesInput, LineChartSeriesProps } from '@moabualruz/rice-ui-core/contracts';
 import Svg, { G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
@@ -176,8 +176,7 @@ export function BarChart({
   let z: number;
   let ticks: number[];
   if (mode === 'diverge') {
-    const pm = niceTop(Math.max(1, ...(series[0]?.values.map(num) ?? [0])) * 1.1);
-    const nm = niceTop(Math.max(1, ...(series[1]?.values.map(num) ?? [0])) * 1.4);
+    const { above: pm, below: nm } = divergeTops(series);
     const sc = ih / (pm + nm);
     z = PAD.t + pm * sc;
     y = (v) => z - v * sc;
@@ -233,9 +232,11 @@ export function BarChart({
                 const raw = q.values[i];
                 let x = x0;
                 let w = inner;
-                if (mode === 'group') {
-                  w = (inner - 2 * (series.length - 1)) / series.length;
-                  x = x0 + j * (w + 2);
+                // Bars on the same side of zero stand side by side.
+                const side = mode === 'group' ? series.length : mode === 'diverge' && j > 0 ? series.length - 1 : 1;
+                if (side > 1) {
+                  w = (inner - 2 * (side - 1)) / side;
+                  x = x0 + (mode === 'group' ? j : j - 1) * (w + 2);
                 }
                 if (raw === null || raw === undefined)
                   return (

@@ -204,6 +204,12 @@ export function niceTop(m: number): number {
   return Math.max(4, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p);
 }
 
+/** divergeTops are the axis maxima of a diverging bar chart: the first series above zero, the tallest bar of all others below it. */
+export function divergeTops(series: readonly ChartSeries[]): { above: number; below: number } {
+  const tallest = (list: readonly ChartSeries[]) => list.reduce((m, q) => q.values.reduce<number>((n, v) => Math.max(n, v ?? 0), m), 1);
+  return { above: niceTop(tallest(series.slice(0, 1)) * 1.1), below: niceTop(tallest(series.slice(1)) * 1.4) };
+}
+
 /**
  * lineScale is the value axis of a line chart: a nice top over the readings and, when a reading is negative, a nice bottom below
  * zero, so every reading is drawn inside the plot. Without a negative reading the ticks are `steps` even parts of zero to top;
