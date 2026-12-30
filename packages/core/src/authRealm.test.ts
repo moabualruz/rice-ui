@@ -211,3 +211,12 @@ describe('useRealmSettings', () => {
     expect(idle.result.current).toEqual({ settings: null, error: null, loading: false });
   });
 });
+
+test.each(['loading', 'ready', 'error'])('clearing options while %s returns to idle', async (phase) => {
+  const fetch = server(phase === 'error' ? {} : { [`${issuer}/.well-known/openid-configuration`]: () => json(discovery()), [issuer]: () => json({ realm: 'demo' }) });
+  const { result, rerender } = renderHook((enabled: boolean) => useRealmSettings(enabled ? { issuer, fetch } : null), { initialProps: true });
+  if (phase === 'ready') await waitFor(() => expect(result.current.settings?.realm).toBe('demo'));
+  if (phase === 'error') await waitFor(() => expect(result.current.error).toBe('oidc-discovery'));
+  rerender(false);
+  expect(result.current).toEqual({ settings: null, error: null, loading: false });
+});

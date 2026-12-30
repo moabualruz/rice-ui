@@ -296,13 +296,16 @@ export async function loadRealmSettings(options: LoadRealmSettingsOptions): Prom
 
 export type RealmSettingsState = { settings: AuthRealmSettings | null; error: string | null; loading: boolean };
 
-/** useRealmSettings loads the settings once per issuer and settings source; error is the AuthRealmError or OidcError code. */
+/** useRealmSettings loads once per issuer and settings source. Errors carry the AuthRealmError or OidcError code. Null input returns to idle. */
 export function useRealmSettings(options: LoadRealmSettingsOptions | null): RealmSettingsState {
   const [state, setState] = useState<RealmSettingsState>({ settings: null, error: null, loading: options !== null });
   const key = options ? `${options.issuer}\n${typeof options.loginSettings === 'string' ? options.loginSettings : JSON.stringify(options.loginSettings ?? null)}` : '';
   // biome-ignore lint/correctness/useExhaustiveDependencies: the key captures the inputs that change what is loaded
   useEffect(() => {
-    if (!options) return;
+    if (!options) {
+      setState({ settings: null, error: null, loading: false });
+      return;
+    }
     const controller = new AbortController();
     setState({ settings: null, error: null, loading: true });
     loadRealmSettings({ ...options, signal: controller.signal }).then(

@@ -158,8 +158,14 @@ The factory tests prove delegation and refusal behavior only, not OS storage or 
 States: `connecting`, `open`, `reconnecting`, `closed`, `failed`. A `failed` stream carries a reason:
 `unauthorized` (401), `forbidden` (403), `http` (another terminal status or a 204), `protocol` (the response
 is not `text/event-stream` or the resume ID cannot be sent unchanged in `Last-Event-ID`) or `unsupported`
-(the platform `fetch` returned no readable body). Only `unsupported` makes `useLive` fall back to polling.
+(the platform `fetch` returned no readable body). With `polling: 'auto'`, only `unsupported` starts polling.
+Changing to `'never'` stops polling and tries the stream again. If streaming is still unsupported, the hook reports the failure.
 A session can renew once on a 401. A terminal 401 stops the stream.
+
+If `onStateChange` throws, `onError` receives the error. If there is no error handler or the handler
+itself throws, the runtime reports the observer error as an unhandled rejection. Reconnection and cleanup continue.
+
+A `retry:` value or a `Retry-After` hint of the server is limited to 2147483647 ms, the longest delay of a timer.
 
 Use header-safe event IDs, for example printable ASCII without leading or trailing spaces. If a supplied
 or received cursor cannot be represented in the header, the connection attempt ends with `protocol`.
@@ -167,7 +173,7 @@ The subscriber retains the ID and stops retrying. Use the same header-safe forma
 resuming.
 
 Platforms. Web and Tauri: the global `fetch` streams. React Native: the plain React Native `fetch` returns no body,
-which `subscribe` reports as `unsupported` (`useLive` then polls), so pass a streaming fetch such as `expo/fetch` as
+which `subscribe` reports as `unsupported` (`useLive` then polls in automatic mode), so pass a streaming fetch such as `expo/fetch` as
 `stream.fetch`. In an Expo SDK 57 app the global `fetch` already is that implementation (`expo/src/winter/runtime.native.ts`
 installs it), and both routes streamed on the iOS simulator and the Android emulator (device proof below); injecting it
 is still the explicit route for a bare React Native app.

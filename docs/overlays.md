@@ -34,6 +34,7 @@ On the web the list fits within the viewport. Tab reaches the list when it overf
 and its controls. A new toast scrolls the list to the start unless focus is inside another toast.
 
 For reduced motion and screen reader support, a setting change takes precedence over a delayed initial read.
+If the initial read fails, the current value stays in effect and the listener continues to receive changes.
 
 The web module is `packages/web/src/overlays/toast.tsx`, the only file that imports React Aria's `UNSTABLE_Toast*`
 exports (present in 1.23.0 with the prefix). `toast.contract.test.tsx` fails when the installed

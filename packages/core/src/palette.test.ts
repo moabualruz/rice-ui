@@ -147,3 +147,20 @@ test('an accent written as its own mark finds the composed letter', () => {
   const cafe: PaletteItem = { id: '1', section: 's', label: 'Caf\u00e9' };
   expect(filterPaletteItems([cafe], 'Cafe\u0301')).toEqual([cafe]);
 });
+
+test('a synchronous search failure clears loading', async () => {
+  vi.useFakeTimers();
+  try {
+    const s = createPaletteSearch({
+      search: () => {
+        throw new Error('invalid query');
+      },
+      debounceMs: 10,
+    });
+    s.setQuery('abc');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(s.getState()).toEqual({ status: 'error', query: 'abc', sections: [], error: { code: 'search-failed', message: 'invalid query' } });
+  } finally {
+    vi.useRealTimers();
+  }
+});
