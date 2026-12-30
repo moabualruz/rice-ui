@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { vendorTemplate, verifyTemplate } from './vendor-template.mjs';
@@ -117,6 +117,18 @@ test('CLI verify exits nonzero after changing a vendored file', (t) => {
   const result = spawnSync('bash', [script, 'verify', target], { encoding: 'utf8' });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /template drift/);
+});
+
+test('native playground reuses the canonical with-ios-scene-lifecycle plugin', () => {
+  const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const playgroundDir = join(repoRoot, 'apps', 'native-playground');
+  const appConfig = JSON.parse(readFileSync(join(playgroundDir, 'app.json'), 'utf8'));
+  const expectedRef = '../../templates/expo-app/plugins/with-ios-scene-lifecycle.js';
+  assert.ok(appConfig.expo.plugins.includes(expectedRef));
+  assert.equal(existsSync(join(playgroundDir, 'plugins', 'with-ios-scene-lifecycle.js')), false);
+  const pluginPath = resolve(playgroundDir, expectedRef);
+  assert.equal(existsSync(pluginPath), true);
+  assert.match(readFileSync(pluginPath, 'utf8'), /module\.exports\s*=/);
 });
 
 test('expo-app auth forwards discovery prompt_values_supported to keycloakRequest', () => {

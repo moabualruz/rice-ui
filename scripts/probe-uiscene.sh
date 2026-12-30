@@ -28,7 +28,19 @@ done
 
 # app.json without the plugin; node is the JSON tool here (jq is not guaranteed on every runner).
 # PROBE_KEEP_PLUGIN=1 keeps the plugin: a positive control that proves the detection below can say yes.
-if [ "${PROBE_KEEP_PLUGIN:-0}" = 1 ]; then cp -R "$app/plugins" "$scratch/plugins"; else node -e '
+if [ "${PROBE_KEEP_PLUGIN:-0}" = 1 ]; then
+  cp -R "$app/plugins" "$scratch/plugins"
+  cp "$root/templates/expo-app/plugins/with-ios-scene-lifecycle.js" "$scratch/plugins/with-ios-scene-lifecycle.js"
+  node -e '
+const fs = require("node:fs");
+const file = process.argv[1];
+const config = JSON.parse(fs.readFileSync(file, "utf8"));
+config.expo.plugins = (config.expo.plugins ?? []).map((p) =>
+  String(Array.isArray(p) ? p[0] : p).includes("with-ios-scene-lifecycle") ? "./plugins/with-ios-scene-lifecycle.js" : p
+);
+fs.writeFileSync(file, JSON.stringify(config, null, 2));
+' "$scratch/app.json" || { echo "PLUGIN_STILL_NEEDED (could not rewrite app.json)"; exit 0; }
+else node -e '
 const fs = require("node:fs");
 const file = process.argv[1];
 const config = JSON.parse(fs.readFileSync(file, "utf8"));
