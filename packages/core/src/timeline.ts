@@ -47,6 +47,9 @@ export type TimelineOptions = {
   order?: 'newest' | 'oldest';
 };
 
+/** rowsPerPage reads a "rows before Show more" setting: a whole number of at least 1, anything else gives the default. */
+export const rowsPerPage = (value: number | undefined, fallback: number): number => (value !== undefined && value >= 1 ? Math.floor(value) : fallback);
+
 const pad = (n: number, width = 2) => String(n).padStart(width, '0');
 
 function zoneParts(ms: number, timeZone: string | undefined): { y: number; m: number; d: number; hh: number; mm: number; ss: number } {

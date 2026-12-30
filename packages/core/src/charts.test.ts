@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { type Band, bandsAt, chartTable, checkBands, checkSeries, downsample, histogram, lineScale, niceTop, stackTotals, statsOf, summarize } from './charts';
+import { type Band, bandsAt, chartTable, checkBands, checkSeries, downsample, histogram, lineRuns, lineScale, niceTop, stackTotals, statsOf, summarize } from './charts';
 
 const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
@@ -136,6 +136,21 @@ describe('histogram', () => {
     expect(histogram([7, 7, 7]).bins.reduce((n, b) => n + b.count, 0)).toBe(3);
     expect(histogram([null, null])).toEqual({ bins: [], outside: 0, unknown: 2 });
     expect(histogram([1, 2], { bins: 0 }).bins).toHaveLength(1);
+  });
+});
+
+describe('lineRuns', () => {
+  test('each series keeps its own points, however many series there are', () => {
+    const n = 5000;
+    for (const shift of [0, 7, 13]) {
+      const v = Array.from({ length: n }, (_, i) => Math.sin((i + shift) / 3) * 50);
+      expect(lineRuns(v, 300).flat()).toEqual(downsample(v, 300));
+    }
+  });
+
+  test('an unknown reading ends a run', () => {
+    expect(lineRuns([1, 2, null, 4, null, null, 7], 10)).toEqual([[0, 1], [3], [6]]);
+    expect(lineRuns([null, null], 10)).toEqual([]);
   });
 });
 

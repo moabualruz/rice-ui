@@ -1,5 +1,5 @@
 import type { TimelineProps } from '@moabualruz/rice-ui-core/contracts';
-import { clockTime, defaultTimelineLabels, groupTimeline, neutralize, type TimelineEntry, type TimelineLabels } from '@moabualruz/rice-ui-core/viewers';
+import { clockTime, defaultTimelineLabels, groupTimeline, neutralize, rowsPerPage, type TimelineEntry, type TimelineLabels } from '@moabualruz/rice-ui-core/viewers';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { useMemo, useState } from 'react';
@@ -94,9 +94,11 @@ function EventItem({ entry, timeZone, labels, onOpen }: { entry: TimelineEntry; 
 // Timeline takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
 export type { TimelineProps } from '@moabualruz/rice-ui-core/contracts';
 
-export function Timeline({ label, events, timeZone, order, onOpen, limit = 200, headingLevel = 3, labels }: TimelineProps) {
+export function Timeline({ label, events, timeZone, order, onOpen, limit, headingLevel = 3, labels }: TimelineProps) {
   const l = useMemo<TimelineLabels>(() => ({ ...defaultTimelineLabels, ...labels }), [labels]);
-  const [shown, setShown] = useState(limit);
+  const page = rowsPerPage(limit, 200);
+  const [pages, setPages] = useState(1);
+  const shown = pages * page;
   const days = useMemo(() => groupTimeline(events, { timeZone, order }), [events, timeZone, order]);
   const Head = `h${headingLevel}` as 'h3';
   if (days.length === 0)
@@ -127,7 +129,7 @@ export function Timeline({ label, events, timeZone, order, onOpen, limit = 200, 
       })}
       {total > shown && (
         <div {...stylex.props(s.more)}>
-          <ActionButton onPress={() => setShown((n) => n + limit)}>{l.more(Math.min(limit, total - shown))}</ActionButton>
+          <ActionButton onPress={() => setPages((n) => n + 1)}>{l.more(Math.min(page, total - shown))}</ActionButton>
         </div>
       )}
     </section>

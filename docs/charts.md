@@ -75,7 +75,8 @@ compatibility; this work does not change the desktop template's default CSP.
 `downsample(values, max)` is the largest triangle three buckets method (LTTB, Steinarsson 2013): the first and last points stay,
 and from each bucket the point that makes the largest triangle with the kept point before it and the average of the next
 bucket stays, so peaks and troughs survive. A run of unknown readings keeps a gap marker. Only the drawing is thinned; the
-summary and the table read the full series. The default is 500 drawn points per series (`maxPoints`).
+summary and the table read the full series. `maxPoints` counts the points of each
+series on its own; the default is 500 on the web and 300 on native.
 
 Measured cost (this MacBook, Chromium 1280x800, the `TenThousandPoints` story, medians of 7 runs; whole page load including the
 Storybook shell, which is the same in every row; `packages/web/bench/chart-render.mjs`, results in

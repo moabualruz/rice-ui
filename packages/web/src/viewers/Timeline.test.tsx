@@ -65,6 +65,19 @@ test('the list is bounded and Show more reveals the rest; an empty history says 
   expect(screen.getByRole('status')).toHaveTextContent('No events');
 });
 
+test('a changed limit applies to the pages already open, and a limit below 1 is the default', async () => {
+  const many = Array.from({ length: 250 }, (_, i) => ({ id: `e${i}`, at: Date.UTC(2026, 9, 12, 0, 0, i), title: `event ${i}` }));
+  const { rerender } = render(<Timeline label="History" events={many} limit={10} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Show 10 more' }));
+  rerender(<Timeline label="History" events={many} limit={30} />);
+  expect(screen.getAllByRole('listitem')).toHaveLength(60);
+  for (const limit of [0, -5, Number.NaN]) {
+    rerender(<Timeline key={limit} label="History" events={many} limit={limit} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(200);
+    expect(screen.getByRole('button', { name: 'Show 50 more' })).toBeInTheDocument();
+  }
+});
+
 test('hostile text is shown as text with visible markers', () => {
   const { container } = render(
     <Timeline label="History" events={[{ id: 'h', at: 1000, title: '<script>alert(1)</script>\u202etxt', detail: '<img src=x onerror=alert(1)>', actor: { name: 'a\u0000b' } }]} />,

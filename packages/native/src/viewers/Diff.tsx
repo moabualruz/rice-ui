@@ -9,6 +9,7 @@ import {
   defaultDiffLabels,
   describeLine,
   neutralize,
+  rowsPerPage,
   safeLine,
   ViewerError,
 } from '@moabualruz/rice-ui-core/viewers';
@@ -43,7 +44,7 @@ const defaultWords: Words = {
 export type { DiffHunkContext, DiffProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function Diff(props: DiffProps) {
-  const { label, anchor, onAnchor, renderHunkControls, maxLineChars = 500, maxLines = 5000, labels } = props;
+  const { label, anchor, onAnchor, renderHunkControls, maxLineChars = 500, maxLines, labels } = props;
   const LineRow = onAnchor ? Pressable : View;
   const t = useTheme();
   const words = useMemo<Words>(() => ({ ...defaultWords, ...labels }), [labels]);
@@ -68,7 +69,9 @@ export function Diff(props: DiffProps) {
     'patch' in input ? undefined : input.newName,
     'patch' in input ? undefined : input.context,
   ]);
-  const [limit, setLimit] = useState(maxLines);
+  const page = rowsPerPage(maxLines, 5000);
+  const [pages, setPages] = useState(1);
+  const limit = pages * page;
   const list = useRef<FlashListRef<Item>>(null);
   const { range, onViewableItemsChanged } = useViewableRange();
 
@@ -129,7 +132,7 @@ export function Diff(props: DiffProps) {
         ListFooterComponent={
           hidden > 0 ? (
             <View style={{ padding: t.sp4 }}>
-              <Button onPress={() => setLimit((n) => n + maxLines)}>{words.showMore(hidden)}</Button>
+              <Button onPress={() => setPages((n) => n + 1)}>{words.showMore(hidden)}</Button>
             </View>
           ) : null
         }

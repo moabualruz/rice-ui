@@ -14,6 +14,7 @@ import {
   describeLine,
   hasHidden,
   neutralize,
+  rowsPerPage,
   safeLine,
   splitRows,
   ViewerError,
@@ -264,7 +265,7 @@ export function Diff(props: DiffProps) {
     onAnchor,
     renderHunkControls,
     maxLineChars = DEFAULT_MAX_LINE_CHARS,
-    maxLines = 10_000,
+    maxLines,
     headingLevel = 3,
     hideToolbar,
     labels,
@@ -289,7 +290,9 @@ export function Diff(props: DiffProps) {
   );
   const [innerMode, setInnerMode] = useState(defaultMode);
   const mode = modeProp ?? innerMode;
-  const [limit, setLimit] = useState(maxLines);
+  const page = rowsPerPage(maxLines, 10_000);
+  const [pages, setPages] = useState(1);
+  const limit = pages * page;
   const root = useRef<HTMLDivElement>(null);
   const currentHunk = useRef(0);
   const [tokens, setTokens] = useState<Map<string, HighlightToken[]>>(() => new Map());
@@ -509,7 +512,7 @@ export function Diff(props: DiffProps) {
       )}
       {hiddenLines > 0 && (
         <div {...stylex.props(s.more)}>
-          <ActionButton onPress={() => setLimit((n) => n + maxLines)}>{words.showMore(hiddenLines)}</ActionButton>
+          <ActionButton onPress={() => setPages((n) => n + 1)}>{words.showMore(hiddenLines)}</ActionButton>
         </div>
       )}
     </div>

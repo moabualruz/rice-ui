@@ -40,7 +40,7 @@ export type DiffProps = DiffInput & {
   renderHunkControls?: (context: DiffHunkContext) => ReactNode;
   /** The most characters one line shows; the rest is counted. Default 2000 on web, 500 on native. */
   maxLineChars?: number;
-  /** The most lines drawn before "Show more". Default 10000 on web, 5000 on native. */
+  /** The most lines drawn before "Show more", at least 1. Default 10000 on web, 5000 on native. */
   maxLines?: number;
   /** Web only: the level of the file and change headings. Default 3. Ignored on native. */
   headingLevel?: 2 | 3 | 4 | 5;

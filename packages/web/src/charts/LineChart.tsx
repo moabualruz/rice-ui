@@ -1,4 +1,4 @@
-import { chartTable, checkBands, checkSeries, downsample, lineScale, summarize } from '@moabualruz/rice-ui-core/charts';
+import { chartTable, checkBands, checkSeries, downsample, lineRuns, lineScale, summarize } from '@moabualruz/rice-ui-core/charts';
 import { type LineChartProps, lineChartSeriesProps } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -93,16 +93,9 @@ export function LineChart(props: LineChartProps) {
         )}
         {series.map((q, k) => {
           const color = colorOf(q, k);
-          const pts = kept.filter((i) => q.values[i] !== null);
           // A run of unknown readings (null) is a gap: the line starts again after it.
-          const runs: number[][] = [];
-          let prev = -2;
-          for (const i of pts) {
-            const gap = kept.indexOf(i) - kept.indexOf(prev) !== 1 || prev === -2;
-            if (gap) runs.push([]);
-            (runs[runs.length - 1] as number[]).push(i);
-            prev = i;
-          }
+          const runs = lineRuns(q.values, maxPoints);
+          const pts = runs.flat();
           const at = (i: number) => `${xOf(i).toFixed(1)} ${y(q.values[i] as number).toFixed(1)}`;
           const d = runs.map((r) => r.map((i, j) => `${j === 0 ? 'M' : 'L'}${at(i)}`).join('')).join('');
           // The area closes down to zero inside each run, never across a gap.
