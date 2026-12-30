@@ -60,6 +60,8 @@
       "dist/assets/stylex.css",
       "dist/types/index.d.ts",
       "scripts/serve-static.mjs",
+      "scripts/catalog-checks.mjs",
+      "scripts/catalog-checks.d.mts",
       "src/manifest/components.json",
       "src/ui/media.stylex.ts"
     ],
@@ -73,6 +75,8 @@
       "dist/assets/stylex.css",
       "dist/types/**/*.d.ts",
       "scripts/serve-static.mjs",
+      "scripts/catalog-checks.mjs",
+      "scripts/catalog-checks.d.mts",
       "src/manifest/components.json",
       "src/ui/media.stylex.ts"
     ]

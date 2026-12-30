@@ -16,6 +16,8 @@ const good = [
   'dist/types/index.d.ts',
   'dist/types/ui/Button.d.ts',
   'scripts/serve-static.mjs',
+  'scripts/catalog-checks.mjs',
+  'scripts/catalog-checks.d.mts',
   'src/manifest/components.json',
   'src/ui/media.stylex.ts',
 ];
@@ -65,6 +67,17 @@ test('the consumer media source export is required in the tarball', () => {
       web,
     ),
     ['web: required file missing from the tarball: src/ui/media.stylex.ts'],
+  );
+});
+
+test('the shared catalog checks are required in the tarball', () => {
+  assert.deepEqual(
+    checkFileList(
+      'web',
+      good.filter((file) => file !== 'scripts/catalog-checks.mjs' && file !== 'scripts/catalog-checks.d.mts'),
+      web,
+    ),
+    ['web: required file missing from the tarball: scripts/catalog-checks.mjs', 'web: required file missing from the tarball: scripts/catalog-checks.d.mts'],
   );
 });
 
