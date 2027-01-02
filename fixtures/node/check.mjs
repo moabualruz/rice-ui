@@ -1,10 +1,12 @@
-// Node consumer of the packed core tarball: ESM import, a request against a throwaway local server with a Bearer
+// Node consumer of the packed core and tokens tarballs: the static skin command, ESM import, a request against a throwaway local server with a Bearer
 // token, the SSE subscriber against a local event stream, and the declaration files under node16 resolution.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseNameFilter } from '../shared/name-filter.mjs';
 
@@ -13,7 +15,24 @@ export const NODE_HTTP_MOUNTS = [
   { method: 'GET', path: '/api/v1/events', transport: 'sse', scope: 'normal' },
 ];
 
+// The static skins are for sites that install nothing else: the command of the packed package writes one sheet per skin.
+function checkStaticSkins() {
+  const out = mkdtempSync(join(tmpdir(), 'rice-static-'));
+  try {
+    for (const skin of ['aurora', 'docs-aqua', 'atlas', 'graphite']) {
+      const result = spawnSync(process.execPath, ['node_modules/@moabualruz/rice-ui-tokens/dist/cli.js', 'static', skin, '--out', out], { encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+      assert.ok(readFileSync(join(out, `${skin}.static.css`), 'utf8').startsWith(`/*! Rice UI static skin: ${skin}.`));
+    }
+    assert.equal(readdirSync(out).length, 4);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+  console.log('node fixture: the packed rice-tokens writes the four static skins');
+}
+
 async function main() {
+  checkStaticSkins();
   const { ApiError, createProductClient, subscribe } = await import('@moabualruz/rice-ui-core');
   let authorization;
   const server = createServer((req, res) => {

@@ -32,6 +32,16 @@ The copied `tokens.css` was converted on 2026-11-28 into W3C DTCG 2025.10 files 
 `docs/design/od/unified/tokens.css`; a change there is copied here by hand into the DTCG files and regenerated
 (`scripts/diff-observe-tokens.sh` compares it with the generated `themes.css`).
 
+## Static skins
+
+| Here | Source | License |
+| --- | --- | --- |
+| `aurora`, `docs-aqua` in `packages/tokens/src/static-skins.ts` | `Cura-OS/curaos-docs-site` at `795da6c3c045483822fe66bb8267180da10602ad`, `src/design-tokens.ts` | Apache-2.0 |
+| `atlas`, `graphite` in `packages/tokens/src/static-skins.ts` | `Cura-OS/curaos-website` at `3b5a482ffe7b1060c0250978ac27f4c8e8f328db`, `src/design-tokens.ts` | Apache-2.0 |
+
+Only token values were taken; no font, icon, artwork or page rule. Neither revision has a NOTICE file. Rice UI changed the
+`fg-subtle` lightness and added the interaction roles (`packages/tokens/README.md`, "Standalone static skins").
+
 ## Where the moved code came from
 
 | Here | Observe path (web/) |

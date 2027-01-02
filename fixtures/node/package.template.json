@@ -5,6 +5,7 @@
   "version": "0.0.0",
   "dependencies": {
     "@moabualruz/rice-ui-core": "@@TARBALL:core@@",
+    "@moabualruz/rice-ui-tokens": "@@TARBALL:tokens@@",
     "react": "19.2.3"
   },
   "devDependencies": {

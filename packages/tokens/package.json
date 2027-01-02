@@ -51,6 +51,14 @@
       "types": "./dist/brand.d.ts",
       "default": "./dist/brand.js"
     },
+    "./static-css": {
+      "types": "./dist/static-css.d.ts",
+      "default": "./dist/static-css.js"
+    },
+    "./static-skins": {
+      "types": "./dist/static-skins.d.ts",
+      "default": "./dist/static-skins.js"
+    },
     "./import": {
       "types": "./dist/import.d.ts",
       "default": "./dist/import.js"

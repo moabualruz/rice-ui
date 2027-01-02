@@ -9,5 +9,17 @@
     "types": ["node"],
     "rewriteRelativeImportExtensions": true
   },
-  "include": ["src/values.ts", "src/native.ts", "src/tones.ts", "src/contrast.ts", "src/dtcg.ts", "src/emit.ts", "src/brand.ts", "src/import.ts", "src/cli.ts"]
+  "include": [
+    "src/values.ts",
+    "src/native.ts",
+    "src/tones.ts",
+    "src/contrast.ts",
+    "src/dtcg.ts",
+    "src/emit.ts",
+    "src/brand.ts",
+    "src/import.ts",
+    "src/static-skins.ts",
+    "src/static-css.ts",
+    "src/cli.ts"
+  ]
 }
