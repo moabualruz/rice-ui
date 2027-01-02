@@ -27,7 +27,7 @@ const writeJson = (file: string, data: unknown) => {
 export function main(argv: string[], log: (line: string) => void = console.log): number {
   const [command, input, ...rest] = argv;
   const flag = (name: string) => {
-    const i = rest.indexOf(`--${name}`);
+    const i = rest.lastIndexOf(`--${name}`);
     if (i < 0) return undefined;
     const value = rest[i + 1];
     if (!value || value.startsWith('--')) throw new Error(`rice-tokens: --${name} needs a value`);

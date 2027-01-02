@@ -131,6 +131,7 @@ describe('the rice-tokens command line', () => {
     expect(() => main(['preset', 'aqua', '--out'], log)).toThrow(/--out needs a value/);
     expect(() => main(['preset', 'aqua', '--out', '--only', 'css'], log)).toThrow(/--out needs a value/);
     expect(() => main(['preset', 'aqua', '--out', out, '--only'], log)).toThrow(/--only needs a value/);
+    expect(() => main(['preset', 'aqua', '--out', out, '--out'], log)).toThrow(/--out needs a value/);
   });
 
   test('usage and unknown commands', () => {
