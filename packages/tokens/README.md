@@ -64,12 +64,30 @@ above and is the same code products run through `rice-tokens`.
   `log-stderr`, and the five syntax roles of the code viewers (`syntax-keyword`, `syntax-string`, `syntax-number`,
   `syntax-name`, `syntax-comment`; ticket 21). Diff tints are translucent and are meant to be drawn over a
   surface; a diff line also carries a `+` or `-` marker, never color alone.
+- Destructive button: `danger-action-bg`, `danger-action-hover`, `danger-action-fg`, `danger-action-border`, and for
+  React Native `danger-action-native-bg` and `danger-action-native-pressed`. They alias the outlined look by default
+  (the web face is `surface`, the native face `surface-2`). Aqua fills them with its danger color and a contrasting
+  label. The Aqua hover and pressed fills (`#7c211b` light, `#f1a5a0` dark) and the black label in dark mode are
+  Rice UI candidates, not approved brand values, until the brand owner confirms them. Regenerate brand files when
+  upgrading: a brand file generated before these roles keeps the Rice values for them.
 
-None of the new roles changes an existing component in this release: components adopt them as they are ported.
+`Avatar` reads the `avatar-*` roles and `Button` the `accent-hover`, `accent-pressed` and `danger-action-*` roles. The other roles
+change no existing component: components adopt them as they are ported.
 
 ## Brand overlays
 
-rice-ui ships no brand. A product supplies one DTCG 2025.10 file that changes existing rice tokens only:
+The restricted token package bundles `aqua` and `airfvr` under `design/brands/`. With the package installed,
+run `rice-tokens preset aqua --out src/theme` or `rice-tokens preset airfvr --out src/theme` offline.
+Regenerate from the shared preset rather than forking it. Presets check contrast before writing any files
+and return exit code 1 on a miss. Use `--only css,stylex,values` to select outputs from the list below.
+The AirFVR fixture is a separate negative test, not the shipped preset.
+
+For native only, run `rice-tokens preset aqua --only values --out src/theme` as a build step.
+From `src/App.tsx`, import `{ aquaBrand }` from `./theme/aqua.brand.values` and pass
+`brand={aquaBrand}` to the native `ThemeProvider`. Set `mode` to `light` or `dark` on the
+provider. Both modes use the same generated object. Regenerate when upgrading the tokens package.
+
+A custom DTCG 2025.10 overlay can change existing Rice tokens:
 
 ```json
 {

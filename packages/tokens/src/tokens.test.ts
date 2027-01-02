@@ -85,7 +85,7 @@ describe('tokens are generated from the DTCG source (design/rice.resolver.json)'
     for (const theme of m.themes)
       for (const selector of [
         theme === 'observatory' ? `[data-theme="${theme}"], :root:not([data-theme])` : `[data-theme="${theme}"]`,
-        `[data-theme="${theme}"][data-mode="light"]`,
+        theme === 'observatory' ? `[data-theme="${theme}"][data-mode="light"], :root:not([data-theme])[data-mode="light"]` : `[data-theme="${theme}"][data-mode="light"]`,
       ]) {
         const body = ruleBody(selector);
         expect(body, selector).not.toBe('');
@@ -129,6 +129,22 @@ describe('tokens are generated from the DTCG source (design/rice.resolver.json)'
     expect(ts.split('export const scale')[1]).not.toMatch(/: "[^"]*",/);
   });
 
+  test('scaleTheme resets every fixed token to its base CSS value', () => {
+    const ts = readFileSync(OUT_THEMES, 'utf8');
+    const { fixed } = rolesOf(m);
+    expect(ts).toContain("import { density, palette, scale } from './tokens.stylex';");
+    const start = ts.indexOf('export const scaleTheme = stylex.createTheme(scale, {');
+    expect(start).toBeGreaterThanOrEqual(0);
+    const scaleTheme = ts.slice(start).split('});')[0];
+    expect(scaleTheme.match(/^ {2}"--[^"]+":/gm) ?? []).toHaveLength(fixed.length);
+    const root = themesCss.match(/^:root \{([^}]*)\}/m)?.[1] ?? '';
+    for (const n of fixed) {
+      const value = root.match(new RegExp(`--${n}: ([^;]+);`))?.[1];
+      expect(value, n).toBeDefined();
+      expect(scaleTheme, n).toContain(`"--${n}": ${JSON.stringify(value)},`);
+    }
+  });
+
   test('stylex-themes.ts holds one complete createTheme per theme and mode and per density', () => {
     const ts = readFileSync(OUT_THEMES, 'utf8');
     expect(ts.match(/stylex\.createTheme\(palette, \{/g)).toHaveLength(6);
@@ -157,7 +173,7 @@ describe('the plain values for React Native', () => {
     const keys = Object.keys(themes.observatory.dark).sort();
     expect(Object.keys(themes)).toEqual(['observatory', 'atelier', 'terminal']);
     for (const [theme, modes] of Object.entries(themes)) for (const mode of ['dark', 'light'] as const) expect(Object.keys(modes[mode]).sort(), `${theme} ${mode}`).toEqual(keys);
-    expect(keys).toEqual(expect.arrayContaining(['bg', 'fg', 'accent', 'danger', 'cat1', 'shadow3', 'scrim', 'fontDisplay']));
+    expect(keys).toEqual(expect.arrayContaining(['bg', 'fg', 'accent', 'accentHover', 'accentPressed', 'danger', 'cat1', 'shadow3', 'scrim', 'fontDisplay']));
   });
 
   test('light differs from dark, and a theme keeps its own display font in both modes', () => {

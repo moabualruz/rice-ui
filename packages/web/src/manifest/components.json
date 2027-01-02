@@ -1040,6 +1040,65 @@
       ]
     },
     {
+      "name": "CountRows",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "CountRows"
+      ],
+      "summary": "Ordered horizontal bars scaled to the largest count, with visible labels and formatted counts.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "Use the web renderer.",
+          "counterpart": "@moabualruz/rice-ui-web:CountRows"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "Use the web renderer.",
+          "counterpart": "@moabualruz/rice-ui-web:CountRows"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "3.7.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "image per row",
+        "name": "Localized label and formatted count per row.",
+        "keyboard": [
+          "Read-only; no focusable controls."
+        ],
+        "evidence": [
+          "packages/native/src/charts/CountRows.test.tsx",
+          "packages/core/src/countRows.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/charts/CountRows.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/CountRows.contract.ts",
+        "props": "CountRowsProps",
+        "implementation": "packages/native/src/charts/CountRows.tsx"
+      }
+    },
+    {
       "name": "CountText",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -2607,6 +2666,62 @@
       "tests": [
         "packages/native/src/status/status.test.tsx"
       ]
+    },
+    {
+      "name": "KeyboardHint",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "KeyboardHint"
+      ],
+      "summary": "The keys of an action, shown only when the app says a physical keyboard is in use; hidden for touch and unknown input.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is KeyboardHint from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:KeyboardHint"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is KeyboardHint from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:KeyboardHint"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "3.7.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text",
+        "name": "The spoken prop for the shown platform; the key caps are hidden from screen readers.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/KeyboardHint.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/KeyboardHint.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/KeyboardHint.contract.ts",
+        "props": "KeyboardHintProps",
+        "implementation": "packages/native/src/KeyboardHint.tsx"
+      }
     },
     {
       "name": "LineChart",
@@ -4818,6 +4933,50 @@
       ]
     },
     {
+      "name": "useAnnounceStatus",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "hook",
+      "symbols": [
+        "useAnnounceStatus",
+        "useAnnounceError"
+      ],
+      "summary": "Speaks a changed status or field error: VoiceOver through announceForAccessibility, TalkBack through the live region the caller renders.",
+      "platforms": {
+        "web": {
+          "status": "unavailable",
+          "reason": "Web renders the text in a live region (role status or alert); no call is needed."
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "unavailable",
+          "reason": "Web renders the text in a live region (role status or alert); no call is needed."
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not rendered.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/forms/announce.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/announce.test.ts"
+      ]
+    },
+    {
       "name": "UserProfileForm",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -6679,6 +6838,87 @@
         "error": "Failing",
         "longText": "LongText",
         "dense": "Dense"
+      }
+    },
+    {
+      "name": "CountRows",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "CountRows"
+      ],
+      "summary": "Ordered horizontal bars scaled to the largest count, with visible labels and formatted counts.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use the native renderer.",
+          "counterpart": "@moabualruz/rice-ui-native:CountRows"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The web renderer runs in the Tauri webview."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.2",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "3.7.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.1",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "img per row",
+        "name": "Localized label and formatted count per row.",
+        "keyboard": [
+          "Read-only; no focusable controls."
+        ],
+        "evidence": [
+          "packages/web/src/charts/CountRows.test.tsx",
+          "packages/core/src/countRows.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/charts/CountRows.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/charts/CountRows.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A read-only chart has no disabled state."
+        },
+        "loading": {
+          "na": "The caller handles loading before supplying counts."
+        },
+        "empty": "Empty",
+        "error": {
+          "na": "The caller handles errors before supplying counts."
+        },
+        "longText": "LongLabels",
+        "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/CountRows.contract.ts",
+        "props": "CountRowsProps",
+        "implementation": "packages/web/src/charts/CountRows.tsx"
       }
     },
     {
@@ -8844,7 +9084,7 @@
         },
         "native": {
           "status": "unavailable",
-          "reason": "No hover or keyboard shortcuts on touch; native uses long-press hints where needed."
+          "reason": "No shortcut row on native; KeyboardHint shows one shortcut when the app knows a physical keyboard is in use."
         },
         "tauri": {
           "status": "available",
@@ -9596,7 +9836,7 @@
         },
         "native": {
           "status": "unavailable",
-          "reason": "Hardware keyboards are the only keyboard on mobile; shortcut hints are not shown there."
+          "reason": "No separate key cap on native; KeyboardHint shows a shortcut when the app knows a physical keyboard is in use."
         },
         "tauri": {
           "status": "available",
@@ -9644,6 +9884,80 @@
         "dense": {
           "na": "A key cap has one size; Hints shows many."
         }
+      }
+    },
+    {
+      "name": "KeyboardHint",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "KeyboardHint"
+      ],
+      "summary": "The keys of an action, shown only when the caller says a physical keyboard is in use; hidden for touch and unknown input.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use KeyboardHint from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:KeyboardHint"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; this component has no recorded run there."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.2",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "3.7.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not interactive; the spoken prop for the shown platform is its text and the key caps are aria-hidden.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/KeyboardHint.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/ui/KeyboardHint.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/ui/KeyboardHint.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; unknown evidence hides it."
+        },
+        "empty": "HiddenOnTouch",
+        "error": {
+          "na": "A hint is static help text with no error state."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "A key cap has one size and a hint holds one shortcut."
+        }
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/KeyboardHint.contract.ts",
+        "props": "KeyboardHintProps",
+        "implementation": "packages/web/src/ui/KeyboardHint.tsx"
       }
     },
     {

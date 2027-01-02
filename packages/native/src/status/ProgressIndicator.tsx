@@ -13,16 +13,17 @@ import { useReduceMotion, useTheme } from '../theme.tsx';
 
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from '@moabualruz/rice-ui-core/contracts';
 
+const LARGE_SPINNER = 36;
 const R = 25;
 const C = 2 * Math.PI * R;
 
 export function ProgressIndicator({ label, value, valueText, size = 'md' }: ProgressIndicatorProps) {
-  checkProgress({ label, value });
+  checkProgress({ label, value, size });
   const t = useTheme();
   const reduce = useReduceMotion();
   const direction = useI18n().direction ?? 'inherit';
   const indeterminate = value === undefined;
-  const px = progressIndicatorSizes[size];
+  const px = typeof size === 'number' ? size : progressIndicatorSizes[size];
   useEffect(() => {
     if (indeterminate) AccessibilityInfo.announceForAccessibility(label);
   }, [label, indeterminate]);
@@ -38,7 +39,16 @@ export function ProgressIndicator({ label, value, valueText, size = 'md' }: Prog
       accessibilityValue={indeterminate ? undefined : { min: 0, max: 100, now: value < 1 ? Math.min(99, Math.round(value * 100)) : 100, text: valueText }}
       style={{ direction, flexDirection: 'row', alignItems: 'center', gap: t.sp4 }}
     >
-      {indeterminate && !reduce ? (
+      {indeterminate && !reduce && typeof size === 'number' ? (
+        // iOS has two spinner sizes only, so a numeric size scales the large one.
+        <View
+          testID="progress-indicator-spinner"
+          accessible={false}
+          style={{ width: px, height: px, alignItems: 'center', justifyContent: 'center', transform: [{ scale: px / LARGE_SPINNER }] }}
+        >
+          <ActivityIndicator size="large" color={t.accent} animating accessible={false} />
+        </View>
+      ) : indeterminate && !reduce ? (
         <ActivityIndicator size={px >= 48 ? 'large' : 'small'} color={t.accent} animating accessible={false} />
       ) : (
         <Svg width={px} height={px} viewBox="0 0 64 64" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

@@ -50,6 +50,11 @@ test.describe('forced colors', () => {
     await expect(logs).toHaveCSS('text-decoration-line', 'none');
   });
 
+  test('CountRows keeps its bars when the browser replaces the palette', async ({ page }) => {
+    await open(page, 'charts-countrows--default');
+    await expect(page.getByRole('img', { name: 'Running: 8' }).locator('[data-fill]')).toHaveCSS('background-color', await systemColor(page, 'Highlight'));
+  });
+
   test('the emulation is on and the shipped CSS maps the focus tokens to system colors', async ({ page }) => {
     await open(page, 'aria-actionbutton--primary');
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);

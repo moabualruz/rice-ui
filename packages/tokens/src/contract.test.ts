@@ -16,10 +16,8 @@ const mediaBlock = (css: string, query: string) => new RegExp(`@media \\(${query
 describe('reduced motion', () => {
   test('the variable block zeroes every duration token (important, also on re-themed subtrees), and base.css stops transitions', () => {
     const vars = mediaBlock(varsPart, 'prefers-reduced-motion: reduce');
-    expect(vars).toMatch(/:root, \[data-rice-theme\] \{/);
-    expect(vars).toMatch(/--dur-fast: 0ms !important/);
-    expect(vars).toMatch(/--dur-base: 0ms/);
-    expect(vars).toMatch(/--dur-drawer: 0ms/);
+    expect(vars).toContain(':root, [data-rice-theme], [data-brand] {');
+    for (const duration of ['fast', 'base', 'drawer']) expect(vars).toContain(`--dur-${duration}: 0ms !important;`);
     const rules = mediaBlock(rulesPart, 'prefers-reduced-motion: reduce');
     expect(rules).toMatch(/transition-duration: 0ms !important/);
     expect(rules).toMatch(/animation-duration: 0ms !important/);
@@ -36,10 +34,16 @@ describe('forced colors', () => {
   const vars = mediaBlock(varsPart, 'forced-colors: active');
   const rules = mediaBlock(rulesPart, 'forced-colors: active');
   test('the shipped CSS maps the focus ring, borders and status marks to system colors', () => {
-    expect(vars).toMatch(/:root, \[data-rice-theme\] \{/);
+    expect(vars).toContain(':root, [data-rice-theme], [data-theme], [data-brand] {');
     expect(vars).toMatch(/--focus: Highlight !important/);
     expect(vars).toMatch(/--focus-ring: Highlight/);
+    expect(vars).toContain('--accent-hover: Highlight !important');
+    expect(vars).toContain('--accent-pressed: Highlight !important');
     expect(vars).toMatch(/--border: CanvasText/);
+    expect(vars).toContain('--avatar-bg: Canvas !important;');
+    expect(vars).toContain('--danger-action-fg: CanvasText !important;');
+    expect(vars).toContain('--danger-action-border: CanvasText !important;');
+    expect(vars).not.toMatch(/--danger-action-(bg|hover):/);
     expect(vars).toMatch(/--border-strong: CanvasText/);
     expect(vars).toMatch(/--(success|danger|warn|info): CanvasText/);
     expect(rules).toMatch(/\[data-tone\]/);

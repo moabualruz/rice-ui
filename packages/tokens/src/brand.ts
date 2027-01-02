@@ -34,6 +34,9 @@ export function buildBrand(resolver: ResolverDocument, read: Reader, name: strin
   const rice = model(resolver, read);
   const branded = model(withBrand(resolver, name, Array.isArray(overlay) ? overlay : [overlay]), read, { brand: name });
   for (const n of branded.names) if (!rice.names.includes(n)) throw new Error(`brand: ${n} is not a rice token; a brand changes existing roles only`);
+  for (const n of branded.themed) {
+    if (!rice.themed.includes(n)) throw new Error(`brand: fixed scale ${n} cannot vary by theme or mode`);
+  }
   const values = brandValues(name, rice, branded);
   const misses: string[] = [];
   if (contrast) {

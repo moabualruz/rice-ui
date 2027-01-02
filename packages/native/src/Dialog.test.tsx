@@ -49,7 +49,8 @@ test('the action row wraps, so large text moves an action to its own line instea
       Body
     </Dialog>,
   );
-  let node = screen.getByRole('button', { name: 'Cancel' }) as unknown as { props: { style?: unknown }; parent: unknown };
+  type Node = { props: { style?: unknown }; parent: unknown };
+  let node = screen.getByRole('button', { name: 'Cancel' }).parent as unknown as Node;
   // The action row is the first ancestor whose style sets flexDirection row.
   const flat = (style: unknown): Record<string, unknown> => (Array.isArray(style) ? Object.assign({}, ...style.map(flat)) : ((style as Record<string, unknown>) ?? {}));
   while (node && flat(node.props.style).flexDirection !== 'row') node = node.parent as typeof node;

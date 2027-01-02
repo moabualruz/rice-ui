@@ -60,6 +60,7 @@ export {
 } from './auth';
 export type {
   BarChartProps,
+  CountRowsProps,
   HistogramProps,
   LineChartProps,
   RatioSegment,
@@ -71,7 +72,7 @@ export type {
   SankeyChartSelection,
   StackedRatioBarProps,
 } from './charts';
-export { BarChart, Histogram, LineChart, SankeyChart, StackedRatioBar } from './charts';
+export { BarChart, CountRows, Histogram, LineChart, SankeyChart, StackedRatioBar } from './charts';
 export type { ConfigFormProps, ConfigPreviewContext, SecretFieldProps, WizardProps } from './config';
 export { ConfigForm, SecretField, Wizard } from './config';
 export type {
@@ -197,7 +198,7 @@ export { ExplainTree, GraphCanvas, GraphOutline, ImpactPreview } from './graph';
 export { I18nProvider } from './i18n';
 export type { AnimateInViewProps, CardProps, DisclosureGroupProps, DisclosureProps, SeparatorProps } from './layout';
 export { AnimateInView, Card, Disclosure, DisclosureGroup, Separator } from './layout';
-export type { TabItem, TabsProps } from './navigation/Tabs';
+export type { TabItem, TabsHandle, TabsProps } from './navigation/Tabs';
 export { Tabs } from './navigation/Tabs';
 export type {
   ConfirmDialogProps,
@@ -315,6 +316,8 @@ export type { IconButtonProps } from './ui/IconButton';
 export { IconButton } from './ui/IconButton';
 export type { IllustrationDrawing, IllustrationProps, IllustrationShape } from './ui/Illustration';
 export { Illustration } from './ui/Illustration';
+export type { KeyboardEvidence, KeyboardHintProps } from './ui/KeyboardHint';
+export { KeyboardHint } from './ui/KeyboardHint';
 export type { SegOption, Tone } from './ui/kit';
 export { Badge, Button, Empty, Failed, Hints, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, tb, ViewHead, x } from './ui/kit';
 export { bp } from './ui/media.stylex';

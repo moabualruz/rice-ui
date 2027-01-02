@@ -4,17 +4,24 @@ import { registerIcons } from '@moabualruz/rice-ui-core/icons';
 import { backOwners, requestBack } from '@moabualruz/rice-ui-core/navigation';
 import { nativeTheme } from '@moabualruz/rice-ui-tokens/native';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
-import type { ComponentProps } from 'react';
-import { BackHandler, Dimensions, I18nManager, Keyboard, Platform, StyleSheet, Text, TextInput } from 'react-native';
+import { type ComponentProps, createRef } from 'react';
+import { AccessibilityInfo, BackHandler, Dimensions, I18nManager, Keyboard, Platform, processColor, StyleSheet, Text, TextInput } from 'react-native';
 import { Avatar } from './Avatar';
 import { Dialog } from './Dialog';
 import { I18nProvider } from './I18nProvider';
 import { Illustration } from './Illustration';
 import { Icon, toneColor } from './icons/Icon';
-import { Tabs } from './navigation/Tabs';
+import { Tabs, type TabsHandle } from './navigation/Tabs';
 import { KEYBOARD_BACK_GRACE_MS } from './overlays/dismissal';
 import { PageHeading, PageSection, PageStatus, PageText } from './page/Page';
 import { useBlurOnSoftKeyboardHidden, useHardwareBack, useKeyboardInsetScroll, useTextScale } from './platform/hooks';
+import { ThemeProvider } from './theme';
+
+// A test renderer host has no native tag; its test id stands in, so a test sees which view gets the focus.
+jest.mock('react-native/Libraries/ReactNative/RendererProxy', () => ({
+  ...jest.requireActual('react-native/Libraries/ReactNative/RendererProxy'),
+  findNodeHandle: (view: { props: { testID?: string } }) => view.props.testID,
+}));
 
 // Icon, page roles, Tabs, Avatar, Illustration, the platform hooks and the overlay Back order on native. Every shared
 // component is checked inside an Arabic I18nProvider as well (docs/i18n.md).
@@ -43,6 +50,9 @@ const hosts = (testID: string): Host[] => {
   walk(screen.getByTestId(testID, hidden) as unknown as Host);
   return out;
 };
+// react-native-svg converts a paint color into a solid brush object before the host Path receives it.
+const solidBrush = (color: string) => ({ type: 0, payload: processColor(color) });
+const glyphStroke = (testID: string) => hosts(testID).find((node) => String(node.type) === 'RNSVGPath')?.props.stroke;
 
 test('the renderers take exactly the shared contract props', () => {
   expect(sameProps.every(Boolean)).toBe(true);
@@ -171,6 +181,28 @@ describe('Tabs', () => {
     expect(change).toHaveBeenCalledTimes(1);
   });
 
+  test('a ref handle moves accessibility focus to the selected enabled tab and skips disabled tabs and lists', async () => {
+    const setFocus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockImplementation(() => undefined);
+    const ref = createRef<TabsHandle>();
+    await render(<Tabs ref={ref} label="Views" value="logs" items={items} />);
+    ref.current?.focus();
+    expect(setFocus).toHaveBeenCalledWith('tabs-tab-logs');
+    setFocus.mockClear();
+
+    await render(<Tabs ref={ref} label="Views" value="off" items={items} />);
+    ref.current?.focus();
+    expect(setFocus).not.toHaveBeenCalled();
+
+    await render(<Tabs ref={ref} label="Views" value="logs" items={items} isDisabled />);
+    ref.current?.focus();
+    expect(setFocus).not.toHaveBeenCalled();
+
+    await render(<Tabs ref={ref} label="Views" defaultSelectedKey="logs" items={items} />);
+    ref.current?.focus();
+    expect(setFocus).toHaveBeenCalledWith('tabs-tab-logs');
+    setFocus.mockRestore();
+  });
+
   test('a disabled or read-only list does not change, and the read-only reason is shown', async () => {
     const change = jest.fn();
     await render(<Tabs label="Views" value="runs" onChange={change} items={items} readOnlyReason="Locked by a review" testID="ro" />);
@@ -227,6 +259,57 @@ describe('Avatar', () => {
     expect(style('ar')).toMatchObject({ width: 40, height: 40, borderRadius: 20 });
     expect(screen.queryByTestId('none-initials')).toBeNull();
     expect(hosts('none').filter((node) => node.props.width === 40 && node.props.vbWidth === 24).length).toBeGreaterThan(0);
+  });
+
+  test('default and Aqua brands keep the avatar fill, border, font, weight and foreground tokens', async () => {
+    const aqua = {
+      name: 'aqua',
+      scales: { fontBody: 'Inter, sans-serif', avatarFont: 'Inter, sans-serif' },
+      themes: { observatory: { light: { avatarBg: '#fcfdfd', fg: '#161b1c' }, dark: { avatarBg: '#262d2e', fg: '#eceff0' } } },
+      densities: {},
+    } as const;
+    for (const [label, brand, font] of [
+      ['default', undefined, 'Inter Variable'],
+      ['aqua', aqua, 'Inter'],
+    ] as const) {
+      for (const mode of ['light', 'dark'] as const) {
+        const theme = nativeTheme('observatory', mode, { brand });
+        expect(theme).toMatchObject({ avatarBorderWidth: 1, avatarFw: 520, avatarFont: font });
+        expect(theme.avatarFont).toBe(theme.fontBody);
+        const id = `${label}-${mode}`;
+        await render(
+          <ThemeProvider mode={mode} brand={brand}>
+            <Avatar name="Ada Lovelace" label="Ada Lovelace" testID={id} />
+            <Avatar name="123" label="123" testID={`${id}-glyph`} />
+          </ThemeProvider>,
+        );
+        expect(style(id)).toMatchObject({ backgroundColor: theme.avatarBg, borderWidth: 1, borderColor: theme.border });
+        expect(style(`${id}-initials`)).toMatchObject({ color: theme.fg, fontFamily: theme.avatarFont, fontWeight: '500' });
+        expect(glyphStroke(`${id}-glyph`)).toEqual(solidBrush(theme.fg));
+      }
+    }
+  });
+
+  test('AirFVR overrides the avatar fill, border, font and weight and keeps foreground, border and glyph tokens', async () => {
+    const airfvr = {
+      name: 'airfvr',
+      scales: { avatarFont: 'Unbounded', avatarFw: 400, avatarBorderWidth: 0 },
+      themes: { observatory: { light: { avatarBg: '#c4c4c4', fg: '#141414' }, dark: { avatarBg: '#2f405c', fg: '#ffffff' } } },
+      densities: {},
+    } as const;
+    for (const mode of ['light', 'dark'] as const) {
+      const theme = nativeTheme('observatory', mode, { brand: airfvr });
+      expect(theme).toMatchObject({ avatarBg: mode === 'light' ? '#c4c4c4' : '#2f405c', avatarBorderWidth: 0, avatarFont: 'Unbounded', avatarFw: 400 });
+      await render(
+        <ThemeProvider mode={mode} brand={airfvr}>
+          <Avatar name="Ada Lovelace" label="Ada Lovelace" testID={`air-${mode}`} />
+          <Avatar name="123" label="123" testID={`air-${mode}-glyph`} />
+        </ThemeProvider>,
+      );
+      expect(style(`air-${mode}`)).toMatchObject({ backgroundColor: theme.avatarBg, borderWidth: 0, borderColor: theme.border });
+      expect(style(`air-${mode}-initials`)).toMatchObject({ color: theme.fg, fontFamily: 'Unbounded', fontWeight: '400' });
+      expect(glyphStroke(`air-${mode}-glyph`)).toEqual(solidBrush(theme.fg));
+    }
   });
 });
 

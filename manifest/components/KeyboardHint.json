@@ -1,0 +1,128 @@
+{
+  "$schema": "../component.schema.json",
+  "name": "KeyboardHint",
+  "contract": {
+    "file": "packages/core/src/contracts/KeyboardHint.contract.ts",
+    "props": "KeyboardHintProps"
+  },
+  "implementations": {
+    "@moabualruz/rice-ui-native": {
+      "kind": "component",
+      "symbols": [
+        "KeyboardHint"
+      ],
+      "summary": "The keys of an action, shown only when the app says a physical keyboard is in use; hidden for touch and unknown input.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is KeyboardHint from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:KeyboardHint"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "The web and Tauri equivalent is KeyboardHint from @moabualruz/rice-ui-web.",
+          "counterpart": "@moabualruz/rice-ui-web:KeyboardHint"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "3.7.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "text",
+        "name": "The spoken prop for the shown platform; the key caps are hidden from screen readers.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/KeyboardHint.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/KeyboardHint.test.tsx"
+      ],
+      "implementation": "packages/native/src/KeyboardHint.tsx"
+    },
+    "@moabualruz/rice-ui-web": {
+      "kind": "component",
+      "symbols": [
+        "KeyboardHint"
+      ],
+      "summary": "The keys of an action, shown only when the caller says a physical keyboard is in use; hidden for touch and unknown input.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use KeyboardHint from @moabualruz/rice-ui-native.",
+          "counterpart": "@moabualruz/rice-ui-native:KeyboardHint"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The same web bundle runs in the Tauri webview; this component has no recorded run there."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.2",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "3.7.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not interactive; the spoken prop for the shown platform is its text and the key caps are aria-hidden.",
+        "keyboard": [],
+        "evidence": [
+          "packages/web/src/ui/KeyboardHint.test.tsx"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/ui/KeyboardHint.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/ui/KeyboardHint.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "Not interactive, so it has no disabled state."
+        },
+        "loading": {
+          "na": "The component has no loading state; unknown evidence hides it."
+        },
+        "empty": "HiddenOnTouch",
+        "error": {
+          "na": "A hint is static help text with no error state."
+        },
+        "longText": "LongText",
+        "dense": {
+          "na": "A key cap has one size and a hint holds one shortcut."
+        }
+      },
+      "implementation": "packages/web/src/ui/KeyboardHint.tsx"
+    }
+  }
+}

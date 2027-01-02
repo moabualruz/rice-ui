@@ -27,17 +27,24 @@ const writeJson = (file: string, data: unknown) => {
 export function main(argv: string[], log: (line: string) => void = console.log): number {
   const [command, input, ...rest] = argv;
   const flag = (name: string) => {
-    const i = rest.indexOf(`--${name}`);
-    return i >= 0 ? rest[i + 1] : undefined;
+    const i = rest.lastIndexOf(`--${name}`);
+    if (i < 0) return undefined;
+    const value = rest[i + 1];
+    if (!value || value.startsWith('--')) throw new Error(`rice-tokens: --${name} needs a value`);
+    return value;
   };
   if (!command || !input || command === '--help') {
     log('usage: rice-tokens brand <overlay.tokens.json> --name <brand> [--out <dir>] [--only css,stylex,values] [--strict]');
+    log('       rice-tokens preset <brand> [--out <dir>] [--only css,stylex,values]');
     log('       rice-tokens figma <variables.json> --out <overlay.tokens.json> [--map <mapping.json>]');
     log('       rice-tokens tokens-studio <tokens.json> --out <dir>');
-    return command ? 0 : 2;
+    return command === '--help' ? 0 : 2;
   }
-  if (command === 'brand') {
-    const name = flag('name');
+  if (command === 'brand' || command === 'preset') {
+    const preset = command === 'preset';
+    if (preset && !/^[a-z][a-z0-9-]*$/.test(input)) throw new Error('rice-tokens: invalid preset name');
+    if (preset && rest.includes('--name')) throw new Error('rice-tokens preset: --name cannot override a bundled brand');
+    const name = preset ? input : flag('name');
     if (!name) throw new Error('rice-tokens brand: --name is required');
     const out = resolvePath(flag('out') ?? '.');
     const resolver = readJson(join(design, 'rice.resolver.json')) as unknown as ResolverDocument;
@@ -45,12 +52,16 @@ export function main(argv: string[], log: (line: string) => void = console.log):
       resolver,
       (ref) => readJson(join(design, ref)),
       name,
-      readJson(input) as JsonObject,
+      readJson(preset ? join(design, 'brands', `${input}.tokens.json`) : input) as JsonObject,
       readJson(join(design, 'contrast.json')) as unknown as ContrastFile,
     );
     const outputs = { css: [`${name}.brand.css`, build.css], stylex: [`${name}.brand.stylex.ts`, build.stylexTs], values: [`${name}.brand.values.ts`, build.valuesTs] } as const;
     const only = (flag('only') ?? 'css,stylex,values').split(',') as (keyof typeof outputs)[];
-    for (const kind of only) if (!(kind in outputs)) throw new Error(`rice-tokens brand: --only takes css, stylex and values, not ${kind}`);
+    for (const kind of only) if (!Object.hasOwn(outputs, kind)) throw new Error(`rice-tokens ${command}: --only takes css, stylex and values, not ${kind}`);
+    if (preset && build.contrast.length) {
+      for (const miss of build.contrast) log(`contrast: ${miss}`);
+      return 1;
+    }
     mkdirSync(out, { recursive: true });
     for (const kind of only) writeFileSync(join(out, outputs[kind][0]), outputs[kind][1]);
     log(`rice-tokens: wrote ${only.map((k) => outputs[k][0]).join(', ')} to ${out}`);

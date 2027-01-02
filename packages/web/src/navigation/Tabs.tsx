@@ -1,6 +1,7 @@
 import type { TabsProps } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
+import { useImperativeHandle, useRef } from 'react';
 import { Tabs as AriaTabs, Tab, TabList, TabPanel } from 'react-aria-components';
 
 import { IconGlyph } from '../ui/Icon';
@@ -10,7 +11,7 @@ import { IconGlyph } from '../ui/Icon';
 // skipped. Automatic activation selects the tab that gets focus; manual activation waits for Enter or Space. The selected
 // tab is marked by a bar as well as by its color, so the state is not a color alone.
 
-export type { TabItem, TabsProps } from '@moabualruz/rice-ui-core/contracts';
+export type { TabItem, TabsHandle, TabsProps } from '@moabualruz/rice-ui-core/contracts';
 
 const s = stylex.create({
   reason: { margin: 0, color: t.fg2, fontSize: t.fs1 },
@@ -101,12 +102,27 @@ export function Tabs({
   isDisabled,
   readOnlyReason,
   testID = 'tabs',
+  ref,
 }: TabsProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(
+    ref,
+    () => ({
+      focus() {
+        if (isDisabled) return;
+        const selected = rootRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+        if (!selected || selected.getAttribute('aria-disabled') === 'true' || selected.hasAttribute('data-disabled')) return;
+        selected.focus();
+      },
+    }),
+    [isDisabled],
+  );
   const vertical = orientation === 'vertical';
   const disabledKeys = items.filter((item) => item.disabled || item.isDisabled).map((item) => item.id);
   const readOnlySelection = readOnlyReason ? (defaultSelectedKey ?? items.find((item) => !disabledKeys.includes(item.id))?.id) : undefined;
   return (
     <AriaTabs
+      ref={rootRef}
       selectedKey={value ?? selectedKey ?? readOnlySelection}
       defaultSelectedKey={defaultSelectedKey}
       onSelectionChange={(key) => {

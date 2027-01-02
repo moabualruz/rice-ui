@@ -75,6 +75,14 @@
       "expect": ["Delete generation", "Generation 42 exists"]
     }
   },
+  "CountRows": {
+    "default": {
+      "labels": ["Waiting: 2", "Running: 8", "Failed: 0"]
+    },
+    "arabicRtl": {
+      "labels": ["قيد الانتظار: ٢", "قيد التنفيذ: ٨"]
+    }
+  },
   "CountText": {
     "counts": {
       "expect": ["0 events", "1204 events", "Unknown"]
@@ -499,6 +507,11 @@
       "expect": ["Changed by someone else", "Offline", "Changes stay on this device until you reconnect."]
     }
   },
+  "KeyboardHint": {
+    "physical": { "labels": ["Control K"] },
+    "touch": { "expect": ["Open search"] },
+    "arabicRtl": { "labels": ["G ثم F"] }
+  },
   "Banner": {
     "errors": {
       "expect": ["1 field needs correction", "Go to field"]
@@ -528,6 +541,9 @@
     "denied": {
       "expect": ["Try again", "Open settings", "Enter details manually"]
     }
+  },
+  "useAnnounceStatus": {
+    "default": { "expect": ["Draft saved"] }
   },
   "vibrationHaptics": {
     "default": {

@@ -9,6 +9,8 @@
 //
 // Error codes are lowercase kebab-case (T14): invalid-chart-data.
 
+import type { CountRowsProps } from './contracts/CountRows.contract.js';
+
 export type ChartValue = number | null;
 
 export type ChartSeries = {
@@ -349,4 +351,27 @@ export function downsample(values: readonly ChartValue[], max: number): number[]
   }
   kept.push(n - 1);
   return [...new Set(kept)].sort((x, y) => x - y);
+}
+
+function countFormat(locale: string): (count: number) => string {
+  try {
+    return new Intl.NumberFormat(locale).format;
+  } catch {
+    return String;
+  }
+}
+
+/** Compare magnitudes against the largest observed count, never a share of the sum. `value` is the whole count in the locale. */
+export function countRows({ rows }: CountRowsProps, locale = 'en') {
+  const format = countFormat(locale);
+  let maximum = 0;
+  for (const { count } of rows) {
+    if (!Number.isSafeInteger(count) || count < 0) throw new ChartError('a count row needs a nonnegative whole number; leave out a count that is unknown');
+    maximum = Math.max(maximum, count);
+  }
+  return rows.map(({ label, count }) => {
+    const value = format(count);
+    const width = `${maximum === 0 ? 0 : (count / maximum) * 100}%` as const;
+    return { label, value, text: `${label}: ${value}`, width };
+  });
 }

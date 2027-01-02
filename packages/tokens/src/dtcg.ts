@@ -177,7 +177,17 @@ export function flatten(tree: JsonObject): Map<string, Token> {
     };
     const resolved = value(entry.node.$value);
     if (!type) throw new Error(`tokens: ${key} has no $type`);
-    const ext = riceExtension(entry.node);
+    const ext = { ...riceExtension(entry.node) };
+    // Density roles alias the brand's source dimensions. Keep platform overrides separate from the web value.
+    const alias = typeof entry.node.$value === 'string' && ALIAS.exec(entry.node.$value);
+    if (alias && alias[1].startsWith('density.')) {
+      const overrides = resolveToken(alias[1], [...stack, key]).extensions.platforms;
+      if (overrides !== undefined) {
+        if (!isObject(overrides)) throw new Error(`tokens: ${key} platforms must be an object`);
+        ext.platforms = { ...(isObject(ext.platforms) ? ext.platforms : {}), ...overrides };
+        ext.sourcePlatforms = Object.keys(overrides);
+      }
+    }
     const token: Token = {
       path: entry.path,
       name: entry.path.join('-'),

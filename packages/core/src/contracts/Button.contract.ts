@@ -15,8 +15,10 @@ export type ButtonAccessibilityState = { busy?: boolean; selected?: boolean; exp
 
 export type ButtonProps<E = unknown> = {
   children: ReactNode;
+  /** Decorative, noninteractive icon at the logical start. The label must make sense without it. */
+  leadingIcon?: ReactNode;
   variant?: ButtonVariant;
-  /** The dense size on web; native keeps its 44 point target and uses a smaller label. */
+  /** The dense size on web; native keeps its platform touch target and uses a smaller label. */
   small?: boolean;
   onPress?: () => void;
   /** @deprecated Use onPress. Kept for the former web HTML button; it runs on press on both platforms. */

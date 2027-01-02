@@ -37,6 +37,8 @@ export {
   BarChart,
   type BarChartProps,
   type ChartSeriesInput,
+  CountRows,
+  type CountRowsProps,
   Histogram,
   type HistogramProps,
   type RatioSegment,
@@ -100,6 +102,7 @@ export {
 } from './data/index.ts';
 export type { FederationPanelProps } from './FederationPanel.tsx';
 export { FederationPanel } from './FederationPanel.tsx';
+export { type AnnounceOptions, useAnnounceError, useAnnounceStatus } from './forms/announce.ts';
 export {
   Checkbox,
   CheckboxGroup,
@@ -144,8 +147,9 @@ export { I18nProvider } from './I18nProvider.tsx';
 export { IconButton, type IconButtonProps } from './IconButton.tsx';
 export { Illustration, type IllustrationDrawing, type IllustrationProps, type IllustrationShape } from './Illustration.tsx';
 export { Icon, type IconProps } from './icons/Icon.tsx';
+export { type KeyboardEvidence, KeyboardHint, type KeyboardHintProps } from './KeyboardHint.tsx';
 export { LineChart, type LineChartProps } from './LineChart.tsx';
-export { type TabItem, Tabs, type TabsProps } from './navigation/Tabs.tsx';
+export { type TabItem, Tabs, type TabsHandle, type TabsProps } from './navigation/Tabs.tsx';
 export {
   ConfirmDialog,
   type ConfirmDialogProps,

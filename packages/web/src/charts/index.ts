@@ -1,5 +1,7 @@
 export type { BarChartProps } from './BarChart';
 export { BarChart } from './BarChart';
+export type { CountRowsProps } from './CountRows';
+export { CountRows } from './CountRows';
 export type { HistogramProps } from './Histogram';
 export { Histogram } from './Histogram';
 export type { LineChartProps } from './LineChart';

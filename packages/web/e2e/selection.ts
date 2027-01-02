@@ -17,8 +17,9 @@ export function selectedStories(ids: readonly string[], answer = process.env.CAT
   return new Set(selection.ids);
 }
 
-// A group of the whole catalog always holds more focus stops than this, so fewer mean that tabbing broke. A selection can be
-// one story without any control.
+// A group of the whole catalog holds at least this many focus stops, so fewer mean that tabbing broke. The groups take every
+// 48th story, so new stories move the others between groups: the smallest group holds 9 of them now (it was 11 before the
+// read-only CountRows and KeyboardHint stories). A selection can be one story without any control.
 export function fewestStops(answer = process.env.CATALOG_STORIES): number {
-  return answer === undefined || JSON.parse(answer).all === true ? 11 : 0;
+  return answer === undefined || JSON.parse(answer).all === true ? 8 : 0;
 }

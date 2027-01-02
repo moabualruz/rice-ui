@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Text } from 'react-native';
 
-import { ThemeProvider, useReduceMotion, useTheme } from './theme';
+import { DensityScope, ThemeProvider, useReduceMotion, useTheme } from './theme';
 
 function Probe() {
   const theme = useTheme();
@@ -74,6 +74,19 @@ function SizeProbe() {
   const theme = useTheme();
   return <Text testID="size">{`${theme.controlMd}|${theme.targetMin}|${theme.rAction}|${theme.accent}`}</Text>;
 }
+
+test('a nested density scope keeps brand controls and native touch floors', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  const brand = { name: 'probe', scales: {}, themes: {}, densities: { compact: { controlMd: 48, targetMin: '3.5rem' } } };
+  await render(
+    <ThemeProvider brand={brand}>
+      <DensityScope density="compact">
+        <SizeProbe />
+      </DensityScope>
+    </ThemeProvider>,
+  );
+  expect(screen.getByTestId('size')).toHaveTextContent(/^48\|56\|/);
+});
 
 test('density and a brand re-theme the tree at runtime, in resolver order', async () => {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);

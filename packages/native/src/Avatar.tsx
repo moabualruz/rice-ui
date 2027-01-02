@@ -12,6 +12,11 @@ import { useTheme } from './theme.tsx';
 // Avatar takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
 export type { AvatarProps } from '@moabualruz/rice-ui-core/contracts';
 
+// React Native fontWeight steps by 100; snap the shared fw-emph (520) to the nearest supported weight.
+const NATIVE_WEIGHTS = ['100', '200', '300', '400', '500', '600', '700', '800', '900'] as const;
+const nativeWeight = (weight: number): (typeof NATIVE_WEIGHTS)[number] =>
+  NATIVE_WEIGHTS[Number.isFinite(weight) ? Math.min(NATIVE_WEIGHTS.length - 1, Math.max(0, Math.round((weight - 100) / 100))) : 3];
+
 export function Avatar({ name, src, size, label = name?.trim(), testID = 'avatar' }: AvatarProps) {
   const t = useTheme();
   const [failedSrc, setFailedSrc] = useState<string>();
@@ -33,8 +38,8 @@ export function Avatar({ name, src, size, label = name?.trim(), testID = 'avatar
         overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: t.surface2,
-        borderWidth: 1,
+        backgroundColor: t.avatarBg,
+        borderWidth: t.avatarBorderWidth,
         borderColor: t.border,
       }}
     >
@@ -46,12 +51,12 @@ export function Avatar({ name, src, size, label = name?.trim(), testID = 'avatar
           accessible={false}
           allowFontScaling={false}
           numberOfLines={1}
-          style={{ color: t.fg, fontSize, lineHeight, fontWeight: '600', textAlign: 'center' }}
+          style={{ color: t.fg, fontFamily: t.avatarFont, fontSize, lineHeight, fontWeight: nativeWeight(t.avatarFw), textAlign: 'center' }}
         >
           {initials}
         </Text>
       ) : (
-        <Icon name="profile" size={glyph} />
+        <Icon name="profile" size={glyph} tone="fg" />
       )}
     </View>
   );

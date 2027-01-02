@@ -17,6 +17,7 @@ import {
   CommandPalette,
   ConfigForm,
   ConfirmDialog,
+  CountRows,
   CountText,
   VirtualList as CursorPagedList,
   columnHelper,
@@ -46,6 +47,7 @@ import {
   ImpactPreview,
   InlineStatus,
   IntegrationTile,
+  KeyboardHint,
   LineChart,
   LoadMore,
   LocaleSwitcher,
@@ -84,6 +86,7 @@ import {
   ToastRegion,
   Tooltip,
   UserProfileForm,
+  useAnnounceStatus,
   useKeyboardInsetScroll,
   useNavigationOptions,
   useTextScale,
@@ -442,6 +445,11 @@ function HapticButton() {
   return <Button onPress={() => feedback.notify({ title: 'Route saved', tone: 'success' })}>Save with feedback</Button>;
 }
 
+function AnnounceProbe() {
+  useAnnounceStatus('Draft saved', 0, { announceInitial: false });
+  return <Text accessibilityLiveRegion="polite">Draft saved</Text>;
+}
+
 function NavOptionsProbe() {
   const options = useNavigationOptions();
   return (
@@ -608,6 +616,27 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   Menu: {
     default: () => <MenuDemo />,
+  },
+  CountRows: {
+    default: () => (
+      <CountRows
+        rows={[
+          { label: 'Waiting', count: 2 },
+          { label: 'Running', count: 8 },
+          { label: 'Failed', count: 0 },
+        ]}
+      />
+    ),
+    arabicRtl: () => (
+      <I18nProvider locale="ar-EG">
+        <CountRows
+          rows={[
+            { label: 'قيد الانتظار', count: 2 },
+            { label: 'قيد التنفيذ', count: 8 },
+          ]}
+        />
+      </I18nProvider>
+    ),
   },
   CountText: {
     counts: () => (
@@ -791,6 +820,20 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
         <InlineStatus status={{ kind: 'conflict', reason: 'stale-revision', serverRevision: 12 }} />
         <InlineStatus status={{ kind: 'offline' }} />
       </View>
+    ),
+  },
+  KeyboardHint: {
+    physical: () => <KeyboardHint shortcut="Mod+K" platform="other" evidence="physical" spoken={{ apple: 'Command K', other: 'Control K' }} />,
+    touch: () => (
+      <View style={{ gap: 8 }}>
+        <Button>Open search</Button>
+        <KeyboardHint shortcut="Mod+K" platform="other" evidence="touch" spoken={{ apple: 'Command K', other: 'Control K' }} />
+      </View>
+    ),
+    arabicRtl: () => (
+      <I18nProvider locale="ar">
+        <KeyboardHint shortcut="G F" platform="other" evidence="physical" spoken={{ apple: 'G ثم F', other: 'G ثم F' }} />
+      </I18nProvider>
     ),
   },
   Banner: {
@@ -1136,6 +1179,9 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
         <Text>A product drawing in the slot</Text>
       </View>
     ),
+  },
+  useAnnounceStatus: {
+    default: () => <AnnounceProbe />,
   },
   PlatformHooks: {
     textScale: () => <TextScale />,

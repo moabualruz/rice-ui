@@ -16,21 +16,23 @@ export type ProgressIndicatorProps = {
   /** Visible text next to the ring ("3 of 10 files"); it is also the spoken value. */
   valueText?: string;
   /** Default md. */
-  size?: ProgressIndicatorSize;
+  size?: ProgressIndicatorSize | number;
 };
 
 export class ProgressIndicatorError extends Error {
-  readonly code: 'missing-label' | 'invalid-value';
-  constructor(code: 'missing-label' | 'invalid-value', message: string) {
+  readonly code: 'missing-label' | 'invalid-value' | 'invalid-size';
+  constructor(code: 'missing-label' | 'invalid-value' | 'invalid-size', message: string) {
     super(message);
     this.name = 'ProgressIndicatorError';
     this.code = code;
   }
 }
 
-/** checkProgress throws on a caller bug: an empty name, or a value that is not a finite fraction from 0 to 1. */
-export function checkProgress({ label, value }: Pick<ProgressIndicatorProps, 'label' | 'value'>): void {
+/** checkProgress throws on a caller bug: an empty name, an invalid fraction from 0 to 1, or a non-positive/non-finite numeric size. */
+export function checkProgress({ label, value, size }: Pick<ProgressIndicatorProps, 'label' | 'value' | 'size'>): void {
   if (!label.trim()) throw new ProgressIndicatorError('missing-label', 'ProgressIndicator needs a label that names the work');
   if (value !== undefined && (!Number.isFinite(value) || value < 0 || value > 1))
     throw new ProgressIndicatorError('invalid-value', `ProgressIndicator value must be a fraction from 0 to 1 (got ${String(value)})`);
+  if (typeof size === 'number' && (!Number.isFinite(size) || size <= 0))
+    throw new ProgressIndicatorError('invalid-size', `ProgressIndicator size must be a positive finite number (got ${String(size)})`);
 }

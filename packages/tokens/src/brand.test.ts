@@ -18,6 +18,7 @@ const build = buildBrand(riceResolver(), readFrom(DESIGN), 'airfvr', overlay, co
 describe('a product brand overlay (the AirFVR fixture)', () => {
   test('changes only what the product defines: fonts, radius roles, the light palette, five dark roles and the densities', () => {
     expect(build.values.scales).toEqual({
+      avatarFont: build.values.scales.fontBody,
       fontBody: 'Poppins, "Inter Variable", system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif',
       rAction: 8,
       rField: 12,
@@ -26,7 +27,7 @@ describe('a product brand overlay (the AirFVR fixture)', () => {
     });
     expect(build.values.densities).toEqual({ comfortable: { controlMd: 58, controlLg: 58 }, compact: { controlMd: 48, targetMin: 44 } });
     expect(Object.keys(build.values.themes)).toEqual(['observatory', 'atelier', 'terminal']);
-    expect(Object.keys(build.values.themes.atelier.dark ?? {}).sort()).toEqual(['bg', 'fg', 'fg2', 'fontDisplay', 'surface', 'surfaceSunk']);
+    expect(Object.keys(build.values.themes.atelier.dark ?? {}).sort()).toEqual(['bg', 'dangerActionBg', 'fg', 'fg2', 'fontDisplay', 'surface', 'surfaceSunk']);
     expect(build.values.themes.terminal.light).toMatchObject({ bg: '#ffffff', accent: '#4255ff', accentFg: '#ffffff', overlayScrim: 'rgba(20, 27, 39, 0.6)' });
   });
 
@@ -72,6 +73,21 @@ describe('a product brand overlay (the AirFVR fixture)', () => {
   });
 });
 
+test('a platform-only compact override survives resolution without changing web or iOS', () => {
+  const target = { $value: { value: 24, unit: 'px' }, $extensions: { 'dev.rice-ui': { platforms: { android: { value: 56, unit: 'px' } } } } };
+  const { values, css } = buildBrand(riceResolver(), readFrom(DESIGN), 'tall', { density: { compact: { 'target-min': target } } });
+  expect(css).not.toContain('--target-min:');
+  expect(nativeTheme('observatory', 'dark', { density: 'compact', brand: values, platform: 'android' }).targetMin).toBe(56);
+  expect(nativeTheme('observatory', 'dark', { density: 'compact', brand: values, platform: 'ios' }).targetMin).toBe(44);
+});
+
+test('a platform override equal to the Rice floor still wins over the general size of the brand', () => {
+  const target = { $value: { value: 56, unit: 'px' }, $extensions: { 'dev.rice-ui': { platforms: { android: { value: 48, unit: 'px' } } } } };
+  const { values } = buildBrand(riceResolver(), readFrom(DESIGN), 'wide', { density: { compact: { 'target-min': target } } });
+  expect(nativeTheme('observatory', 'dark', { density: 'compact', brand: values, platform: 'android' }).targetMin).toBe(48);
+  expect(nativeTheme('observatory', 'dark', { density: 'compact', brand: values, platform: 'ios' }).targetMin).toBe(56);
+});
+
 describe('the rice-tokens command line', () => {
   const out = mkdtempSync(join(tmpdir(), 'rice-tokens-'));
   afterAll(() => rmSync(out, { recursive: true, force: true }));
@@ -103,6 +119,19 @@ describe('the rice-tokens command line', () => {
     expect(JSON.parse(readFileSync(join(out, 'ts/dark.tokens.json'), 'utf8')).bg.$type).toBe('color');
     expect(() => main(['figma', 'x.json'], log)).toThrow(/--out is required/);
     expect(() => main(['tokens-studio', 'x.json'], log)).toThrow(/--out is required/);
+  });
+
+  test('a preset cannot load a caller file or silently select a different brand', () => {
+    expect(main(['preset'], log)).toBe(2);
+    expect(() => main(['preset', '../fixtures/brands/airfvr'], log)).toThrow(/invalid preset/);
+    expect(() => main(['preset', 'aqua', '--name', 'other'], log)).toThrow(/--name/);
+  });
+
+  test('an option without its value is refused before anything is written', () => {
+    expect(() => main(['preset', 'aqua', '--out'], log)).toThrow(/--out needs a value/);
+    expect(() => main(['preset', 'aqua', '--out', '--only', 'css'], log)).toThrow(/--out needs a value/);
+    expect(() => main(['preset', 'aqua', '--out', out, '--only'], log)).toThrow(/--only needs a value/);
+    expect(() => main(['preset', 'aqua', '--out', out, '--out'], log)).toThrow(/--out needs a value/);
   });
 
   test('usage and unknown commands', () => {

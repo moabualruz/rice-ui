@@ -23,13 +23,13 @@ const s = stylex.create({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: t.surface2,
-    borderWidth: '1px',
+    backgroundColor: t.avatarBg,
+    borderWidth: t.avatarBorderWidth,
     borderStyle: 'solid',
     borderColor: t.borderStrong,
     color: t.fg,
   }),
-  initials: (fontSize: number, lineHeight: number) => ({ fontSize, lineHeight: `${lineHeight}px`, fontWeight: t.fwEmph, whiteSpace: 'nowrap' }),
+  initials: (fontSize: number, lineHeight: number) => ({ fontSize, lineHeight: `${lineHeight}px`, fontFamily: t.avatarFont, fontWeight: t.avatarFw, whiteSpace: 'nowrap' }),
 });
 
 export function Avatar({ name, src, size, label = name?.trim(), testID = 'avatar' }: AvatarProps) {
@@ -51,7 +51,7 @@ export function Avatar({ name, src, size, label = name?.trim(), testID = 'avatar
           {initials}
         </span>
       ) : (
-        <Icon name="profile" size={glyph} />
+        <Icon name="profile" size={glyph} tone="fg" />
       )}
     </span>
   );

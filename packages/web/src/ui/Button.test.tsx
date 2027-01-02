@@ -1,4 +1,6 @@
 import type { ButtonProps } from '@moabualruz/rice-ui-core/contracts';
+import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ComponentProps, createRef } from 'react';
@@ -10,6 +12,35 @@ import { focusableTrigger, pressableTrigger, TriggerButton } from '../aria/Trigg
 import { Menu } from '../overlays/Menu';
 import { Tooltip } from '../overlays/Tooltip';
 import { Button } from './Button';
+import { bp } from './media.stylex';
+
+const dangerLook = stylex.create({
+  button: {
+    backgroundColor: { default: t.dangerActionBg, [bp.hover]: { default: t.dangerActionBg, ':hover': t.dangerActionHover } },
+    color: t.dangerActionFg,
+    boxShadow: `inset 0 0 0 1px ${t.dangerActionBorder}`,
+  },
+});
+const classesOf = (value: string | null | undefined) => (value ?? '').split(/\s+/).filter(Boolean);
+
+test.each([Button, TriggerButton])('only the danger variant takes the destructive button roles in %p', (AnyButton) => {
+  render(
+    <>
+      <AnyButton variant="danger">Delete</AnyButton>
+      <AnyButton variant="danger" isDisabled>
+        Delete later
+      </AnyButton>
+      <AnyButton>Cancel</AnyButton>
+    </>,
+  );
+  const look = classesOf(stylex.props(dangerLook.button).className);
+  expect(look.length).toBeGreaterThan(0);
+  const classes = (name: string) => classesOf(screen.getByRole('button', { name }).getAttribute('class'));
+  expect(classes('Delete')).toEqual(expect.arrayContaining(look));
+  expect(classes('Delete later')).toEqual(expect.arrayContaining(look));
+  for (const c of look) expect(classes('Cancel'), c).not.toContain(c);
+  expect(screen.getByRole('button', { name: 'Delete later' })).toBeDisabled();
+});
 
 test('the renderer takes exactly the shared contract, and ActionButton is the same component', () => {
   expectTypeOf<ComponentProps<typeof Button>>().toEqualTypeOf<ButtonProps<HTMLButtonElement>>();
@@ -230,4 +261,65 @@ test('the trigger helpers leave other nodes alone and map every Button prop onto
   await user.tab();
   expect(blur).toHaveBeenCalled();
   expect(screen.getByText('Host span')).toBeInTheDocument();
+});
+
+test('a leading icon is decorative and keeps the accessible name', () => {
+  render(
+    <>
+      <Button leadingIcon={<svg aria-label="Download" role="img" />}>Download report</Button>
+      <Button leadingIcon={<svg aria-label="Trash" role="img" />} accessibilityLabel="Delete the record">
+        Delete
+      </Button>
+    </>,
+  );
+  expect(screen.getByRole('button', { name: 'Download report' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Delete the record' })).toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: 'Download' })).toBeNull();
+});
+
+test('a leading icon sits before the label for RTL flex order, and no icon means no wrapper', () => {
+  const { rerender } = render(
+    <div dir="rtl">
+      <Button leadingIcon={<svg data-testid="leading" />}>حفظ</Button>
+    </div>,
+  );
+  const rtlButton = screen.getByRole('button', { name: 'حفظ' });
+  const wrapper = screen.getByTestId('leading').parentElement;
+  expect(rtlButton.parentElement).toHaveAttribute('dir', 'rtl');
+  expect(wrapper?.getAttribute('aria-hidden')).toBe('true');
+  expect(wrapper?.parentElement).toBe(rtlButton);
+  expect(wrapper?.nextSibling?.textContent).toBe('حفظ');
+
+  rerender(<Button>Plain</Button>);
+  const plainButton = screen.getByRole('button', { name: 'Plain' });
+  expect(plainButton.querySelector('span')).toBeNull();
+  expect(plainButton).toHaveTextContent('Plain');
+
+  for (const leadingIcon of [null, undefined, false]) {
+    rerender(<Button leadingIcon={leadingIcon}>Plain</Button>);
+    expect(screen.getByRole('button', { name: 'Plain' }).querySelector('span')).toBeNull();
+  }
+});
+
+test('an overlay trigger keeps a decorative leading icon and omits the wrapper when absent', () => {
+  const { rerender } = render(
+    <Dialog title="Icon dialog" trigger={<Button leadingIcon={<svg data-testid="dialog-icon" aria-label="Open" role="img" />}>Open dialog</Button>}>
+      <p>Body</p>
+    </Dialog>,
+  );
+  const withIcon = screen.getByRole('button', { name: 'Open dialog' });
+  const iconWrapper = screen.getByTestId('dialog-icon').parentElement;
+  expect(iconWrapper).toHaveAttribute('aria-hidden', 'true');
+  expect(iconWrapper?.parentElement).toBe(withIcon);
+  expect(screen.queryByRole('img', { name: 'Open' })).toBeNull();
+
+  for (const leadingIcon of [null, undefined, false]) {
+    rerender(
+      <Dialog title="Icon dialog" trigger={<Button leadingIcon={leadingIcon}>Plain dialog</Button>}>
+        <p>Body</p>
+      </Dialog>,
+    );
+    const plain = screen.getByRole('button', { name: 'Plain dialog' });
+    expect(plain.querySelector('span')).toBeNull();
+  }
 });

@@ -7,6 +7,7 @@
         "text fg bg",
         "text fg surface",
         "text fg surface-2",
+        "text fg avatar-bg",
         "text fg-2 bg",
         "text fg-2 surface",
         "text fg-2 surface-2",
@@ -16,13 +17,26 @@
       ]
     },
     {
-      "note": "accent text, the accent button and its hover",
+      "note": "accent text and the default, hover and pressed button fills",
       "pairs": [
         "text accent-text bg",
         "text accent-text surface",
         "text accent-text accent-soft",
         "text accent-fg accent",
-        "text accent-fg accent-text"
+        "text accent-fg accent-hover",
+        "text accent-fg accent-pressed"
+      ]
+    },
+    {
+      "note": "the destructive button: its label on every web and native fill, and its edge",
+      "pairs": [
+        "text danger-action-fg danger-action-bg",
+        "text danger-action-fg danger-action-hover",
+        "text danger-action-fg danger-action-hover over bg",
+        "text danger-action-fg danger-action-native-bg",
+        "text danger-action-fg danger-action-native-pressed",
+        "non-text danger-action-border surface",
+        "non-text danger-action-border bg"
       ]
     },
     {
@@ -134,6 +148,7 @@
         "non-text danger surface",
         "non-text info surface",
         "non-text accent surface",
+        "non-text accent surface-sunk",
         "non-text stale-border surface",
         "non-text unknown-border surface",
         "non-text partial-border surface"

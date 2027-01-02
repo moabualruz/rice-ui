@@ -132,7 +132,7 @@ test('the specs take the selection and refuse one that does not fit the catalog'
   assert.deepEqual([...selectedStories(known, '{"all":false,"ids":["b"]}')], ['b']);
   assert.deepEqual(
     [undefined, '{"all":true}', '{"all":false,"ids":["a"]}'].map((answer) => fewestStops(answer)),
-    [11, 11, 0],
+    [8, 8, 0],
   );
   for (const answer of ['', '{}', '{"all":false}', '{"all":false,"ids":[]}', '{"all":false,"ids":["a","a"]}', '{"all":false,"ids":["c"]}'])
     assert.throws(() => selectedStories(known, answer), answer);

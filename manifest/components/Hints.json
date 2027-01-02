@@ -14,7 +14,7 @@
         },
         "native": {
           "status": "unavailable",
-          "reason": "No hover or keyboard shortcuts on touch; native uses long-press hints where needed."
+          "reason": "No shortcut row on native; KeyboardHint shows one shortcut when the app knows a physical keyboard is in use."
         },
         "tauri": {
           "status": "available",

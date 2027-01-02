@@ -513,6 +513,87 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^CountRows$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^CountRows$"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Waiting: 2.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Waiting: 2.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Running: 8.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Running: 8.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Failed: 0.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Failed: 0.*"
+- takeScreenshot: all-observatory-dark-CountRows-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد الانتظار: ٢.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد الانتظار: ٢.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد التنفيذ: ٨.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد التنفيذ: ٨.*"
+- takeScreenshot: all-observatory-dark-CountRows-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^CountText$"
     direction: DOWN
     timeout: 20000
@@ -3820,6 +3901,85 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-observatory-dark-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-observatory-dark-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-observatory-dark-KeyboardHint-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^Banner$"
     direction: DOWN
     timeout: 20000
@@ -4159,6 +4319,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Enter details manually.*"
 - takeScreenshot: all-observatory-dark-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-observatory-dark-useAnnounceStatus-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -4967,6 +5156,87 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Generation 42 exists.*"
 - takeScreenshot: all-observatory-light-ConfirmDialog-typed
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^CountRows$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^CountRows$"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Waiting: 2.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Waiting: 2.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Running: 8.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Running: 8.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Failed: 0.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Failed: 0.*"
+- takeScreenshot: all-observatory-light-CountRows-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد الانتظار: ٢.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد الانتظار: ٢.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد التنفيذ: ٨.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد التنفيذ: ٨.*"
+- takeScreenshot: all-observatory-light-CountRows-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -8279,6 +8549,85 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-observatory-light-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-observatory-light-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-observatory-light-KeyboardHint-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^Banner$"
     direction: DOWN
     timeout: 20000
@@ -8618,6 +8967,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Enter details manually.*"
 - takeScreenshot: all-observatory-light-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-observatory-light-useAnnounceStatus-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -9426,6 +9804,87 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Generation 42 exists.*"
 - takeScreenshot: all-atelier-light-ConfirmDialog-typed
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^CountRows$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^CountRows$"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Waiting: 2.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Waiting: 2.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Running: 8.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Running: 8.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Failed: 0.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Failed: 0.*"
+- takeScreenshot: all-atelier-light-CountRows-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد الانتظار: ٢.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد الانتظار: ٢.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد التنفيذ: ٨.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد التنفيذ: ٨.*"
+- takeScreenshot: all-atelier-light-CountRows-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -12738,6 +13197,85 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-atelier-light-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-atelier-light-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-atelier-light-KeyboardHint-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^Banner$"
     direction: DOWN
     timeout: 20000
@@ -13077,6 +13615,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Enter details manually.*"
 - takeScreenshot: all-atelier-light-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-atelier-light-useAnnounceStatus-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -13885,6 +14452,87 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Generation 42 exists.*"
 - takeScreenshot: all-atelier-dark-ConfirmDialog-typed
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^CountRows$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^CountRows$"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Waiting: 2.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Waiting: 2.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Running: 8.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Running: 8.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Failed: 0.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Failed: 0.*"
+- takeScreenshot: all-atelier-dark-CountRows-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد الانتظار: ٢.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد الانتظار: ٢.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد التنفيذ: ٨.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد التنفيذ: ٨.*"
+- takeScreenshot: all-atelier-dark-CountRows-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -17197,6 +17845,85 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-atelier-dark-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-atelier-dark-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-atelier-dark-KeyboardHint-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^Banner$"
     direction: DOWN
     timeout: 20000
@@ -17536,6 +18263,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Enter details manually.*"
 - takeScreenshot: all-atelier-dark-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-atelier-dark-useAnnounceStatus-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -18344,6 +19100,87 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Generation 42 exists.*"
 - takeScreenshot: all-terminal-dark-ConfirmDialog-typed
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^CountRows$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^CountRows$"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Waiting: 2.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Waiting: 2.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Running: 8.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Running: 8.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Failed: 0.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Failed: 0.*"
+- takeScreenshot: all-terminal-dark-CountRows-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد الانتظار: ٢.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد الانتظار: ٢.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد التنفيذ: ٨.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد التنفيذ: ٨.*"
+- takeScreenshot: all-terminal-dark-CountRows-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -21656,6 +22493,85 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-terminal-dark-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-terminal-dark-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-terminal-dark-KeyboardHint-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^Banner$"
     direction: DOWN
     timeout: 20000
@@ -21995,6 +22911,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Enter details manually.*"
 - takeScreenshot: all-terminal-dark-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-terminal-dark-useAnnounceStatus-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -22803,6 +23748,87 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Generation 42 exists.*"
 - takeScreenshot: all-terminal-light-ConfirmDialog-typed
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^CountRows$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^CountRows$"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Waiting: 2.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Waiting: 2.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Running: 8.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Running: 8.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Failed: 0.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Failed: 0.*"
+- takeScreenshot: all-terminal-light-CountRows-default
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: CountRows"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد الانتظار: ٢.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد الانتظار: ٢.*"
+- scrollUntilVisible:
+    element: "Component: CountRows"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*قيد التنفيذ: ٨.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*قيد التنفيذ: ٨.*"
+- takeScreenshot: all-terminal-light-CountRows-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -26115,6 +27141,85 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-terminal-light-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-terminal-light-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-terminal-light-KeyboardHint-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^Banner$"
     direction: DOWN
     timeout: 20000
@@ -26454,6 +27559,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Enter details manually.*"
 - takeScreenshot: all-terminal-light-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-terminal-light-useAnnounceStatus-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP

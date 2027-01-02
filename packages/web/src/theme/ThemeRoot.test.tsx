@@ -1,4 +1,4 @@
-import { densityThemes, paletteThemes } from '@moabualruz/rice-ui-tokens/stylex-themes';
+import { densityThemes, paletteThemes, scaleTheme } from '@moabualruz/rice-ui-tokens/stylex-themes';
 import * as stylex from '@stylexjs/stylex';
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
@@ -10,7 +10,7 @@ const classes = (el: Element) => new Set((el.getAttribute('class') ?? '').split(
 const themeClasses = (theme: stylex.CompiledStyles) => (stylex.props(theme).className ?? '').split(/\s+/).filter(Boolean);
 const root = () => screen.getByText('inside').parentElement as HTMLElement;
 
-test('the defaults scope the observatory dark palette and the comfortable density, as display: contents', () => {
+test('the defaults scope the base scale, observatory dark palette and comfortable density, as display: contents', () => {
   render(
     <ThemeRoot>
       <span>inside</span>
@@ -20,7 +20,8 @@ test('the defaults scope the observatory dark palette and the comfortable densit
   expect(el).toHaveAttribute('data-rice-theme', 'observatory');
   expect(el).toHaveAttribute('data-rice-mode', 'dark');
   expect(el).toHaveAttribute('data-rice-density', 'comfortable');
-  for (const c of [...themeClasses(paletteThemes.observatory.dark), ...themeClasses(densityThemes.comfortable)]) expect(classes(el).has(c), c).toBe(true);
+  for (const c of [...themeClasses(scaleTheme), ...themeClasses(paletteThemes.observatory.dark), ...themeClasses(densityThemes.comfortable)])
+    expect(classes(el).has(c), c).toBe(true);
 });
 
 test('theme, mode, density, direction and language switch at runtime', () => {
@@ -56,6 +57,34 @@ test('a brand theme replaces the rice theme of its group instead of stacking on 
   for (const c of own(paletteThemes.terminal.light, paletteThemes.observatory.dark)) expect(classes(el).has(c), c).toBe(true);
   for (const c of own(paletteThemes.observatory.dark, paletteThemes.terminal.light)) expect(classes(el).has(c), c).toBe(false);
   for (const c of own(densityThemes.compact, densityThemes.comfortable)) expect(classes(el).has(c), c).toBe(true);
+  for (const c of themeClasses(scaleTheme)) expect(classes(el).has(c), c).toBe(true);
+});
+
+// Use an independent compiled class so the fixture cannot replace the palette or density group.
+const fixture = stylex.create({ scale: { '--dur-fast': '310ms' } });
+
+test('a nested unbranded ThemeRoot resets an ancestor brand scale', () => {
+  render(
+    <ThemeRoot brand={{ scale: fixture.scale }}>
+      <ThemeRoot>
+        <span>inside</span>
+      </ThemeRoot>
+    </ThemeRoot>,
+  );
+  const inner = root();
+  const outer = inner.parentElement as HTMLElement;
+  const base = themeClasses(scaleTheme);
+  const branded = themeClasses(fixture.scale);
+  expect(base.length).toBeGreaterThan(0);
+  expect(branded.length).toBeGreaterThan(0);
+  for (const c of branded) {
+    expect(classes(outer).has(c), c).toBe(true);
+    expect(classes(inner).has(c), c).toBe(false);
+  }
+  for (const c of base) {
+    expect(classes(outer).has(c), c).toBe(false);
+    expect(classes(inner).has(c), c).toBe(true);
+  }
 });
 
 test('axe finds no violations in a painted, nested theme root', async () => {

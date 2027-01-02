@@ -4,7 +4,7 @@ import { type DensityName, densities, type PlatformName, platforms, scales, type
 // every oklch() in the generated plain values (including those inside shadow strings) becomes an
 // rgba() string once, here. Lengths and times are already numbers in values.ts.
 
-const OKLCH = /oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)/g;
+const OKLCH = /oklch\(\s*([\d.]+)\s+([\d.]+)\s+(-?[\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)/g;
 
 const encode = (linear: number) => {
   const c = Math.min(1, Math.max(0, linear));
@@ -31,6 +31,27 @@ export function oklchToRgba(value: string): string {
 // numbers) are returned as they are, since React Native reads them directly.
 export const toNative = <T extends string | number>(value: T): T => (typeof value === 'string' ? (value.replace(OKLCH, (c) => oklchToRgba(c)) as T) : value);
 
+const FONT_ROLES = ['fontBody', 'fontDisplay', 'fontMono', 'avatarFont'] as const;
+
+// React Native takes one family per text style, not a CSS stack: resolve a stack to its first family, unquoted,
+// including a quoted family that holds spaces or commas. Other roles keep their CSS strings.
+function firstFamily(stack: string): string {
+  const s = stack.trim();
+  const quote = s[0];
+  if (quote !== '"' && quote !== "'") {
+    const comma = s.indexOf(',');
+    return (comma === -1 ? s : s.slice(0, comma)).trim();
+  }
+  let family = '';
+  for (let i = 1; i < s.length; i++) {
+    const c = s[i];
+    if (c === '\\' && i + 1 < s.length) family += s[++i];
+    else if (c === quote) break;
+    else family += c;
+  }
+  return family;
+}
+
 type Widen<T> = { -readonly [K in keyof T]: T[K] extends number ? number : string };
 export type NativeTheme = Widen<typeof scales & (typeof themes)[ThemeName][ThemeMode]>;
 
@@ -40,6 +61,7 @@ export type BrandValues = {
   readonly name: string;
   readonly scales: Readonly<Record<string, string | number>>;
   readonly themes: Readonly<Record<string, Readonly<Partial<Record<ThemeMode, Readonly<Record<string, string | number>>>>>>>;
+  readonly platforms?: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, number>>>>>>;
   readonly densities: Readonly<Record<string, Readonly<Record<string, string | number>>>>;
 };
 
@@ -62,11 +84,31 @@ export type NativeThemeOptions = {
 
 // nativeTheme is the plain React Native style object for one theme and mode: the shared scales (numbers for px
 // and ms), the density's control sizes, then the role map, each overlaid by the brand's changes, colors converted
-// for React Native. The order is the resolver's: base, theme, brand, mode, density.
+// for React Native and font roles resolved to their first family. The order is the resolver's: base, theme, brand,
+// mode, density.
 export function nativeTheme(theme: ThemeName, mode: ThemeMode, { density = 'comfortable', brand, platform = 'android' }: NativeThemeOptions = {}): NativeTheme {
   const out: Record<string, string | number> = {};
-  const layers = [scales, brand?.scales, themes[theme][mode], brand?.themes[theme]?.[mode], densities[density], platforms[density][platform], brand?.densities[density]];
-  for (const layer of layers) for (const [k, v] of Object.entries(layer ?? {})) out[k] = toNative(v as string | number);
-  out.targetMin = Math.max(Number(out.targetMin ?? 0), NATIVE_TARGET_MIN[platform]);
+  const layers = [
+    scales,
+    brand?.scales,
+    themes[theme][mode],
+    brand?.themes[theme]?.[mode],
+    densities[density],
+    platforms[density][platform],
+    brand?.densities[density],
+    brand?.platforms?.[density]?.[platform],
+  ];
+  for (const layer of layers) {
+    for (const [k, v] of Object.entries(layer ?? {})) {
+      // Native has no CSS root. Resolve standalone rem dimensions against the default 16-point root.
+      out[k] = typeof v === 'string' && /^-?(?:\d+\.?\d*|\.\d+)rem$/.test(v) ? Number.parseFloat(v) * 16 : toNative(v as string | number);
+    }
+  }
+  for (const k of FONT_ROLES) {
+    const value = out[k];
+    if (typeof value === 'string') out[k] = firstFamily(value);
+  }
+  if (typeof out.targetMin !== 'number' || !Number.isFinite(out.targetMin)) throw new Error('nativeTheme: targetMin must be a finite dimension');
+  out.targetMin = Math.max(out.targetMin, platforms[density][platform].targetMin, NATIVE_TARGET_MIN[platform]);
   return out as NativeTheme;
 }

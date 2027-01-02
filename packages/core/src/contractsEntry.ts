@@ -19,6 +19,7 @@ export { BANNER_ERROR_LIMIT, bannerTone, defaultBannerLabels } from './contracts
 export type { BarChartProps } from './contracts/BarChart.contract.js';
 export type { ButtonAccessibilityState, ButtonProps, ButtonVariant } from './contracts/Button.contract.js';
 export type { ConfigFormProps, ConfigPreviewContext } from './contracts/ConfigForm.contract.js';
+export type { CountRowsProps } from './contracts/CountRows.contract.js';
 export type { CountTextProps } from './contracts/CountText.contract.js';
 export type {
   DataTableColumns,
@@ -60,6 +61,8 @@ export { defaultIdentityProviderListLabels } from './contracts/IdentityProviderL
 export type { IllustrationDrawing, IllustrationProps, IllustrationShape } from './contracts/Illustration.contract.js';
 export type { ImpactPreviewProps } from './contracts/ImpactPreview.contract.js';
 export type { InlineStatusProps } from './contracts/InlineStatus.contract.js';
+export type { KeyboardEvidence, KeyboardHintProps, KeyboardHintView } from './contracts/KeyboardHint.contract.js';
+export { keyboardHintView } from './contracts/KeyboardHint.contract.js';
 export type { LineChartProps, LineChartSeriesProps, LineChartValuesProps } from './contracts/LineChart.contract.js';
 export { lineChartSeriesProps } from './contracts/LineChart.contract.js';
 export type { LoadMoreLabels, LoadMoreProps } from './contracts/LoadMore.contract.js';
@@ -99,7 +102,7 @@ export type { RedactedValueProps } from './contracts/RedactedValue.contract.js';
 export type { SearchResult, SearchResultsLabels, SearchResultsName, SearchResultsProps } from './contracts/SearchResults.contract.js';
 export { defaultSearchResultsLabels } from './contracts/SearchResults.contract.js';
 export type { RatioSegment, StackedRatioBarLabels, StackedRatioBarProps } from './contracts/StackedRatioBar.contract.js';
-export type { TabItem, TabsProps } from './contracts/Tabs.contract.js';
+export type { TabItem, TabsHandle, TabsProps } from './contracts/Tabs.contract.js';
 export type { TaskAction, TaskActionPermission, TaskCardLabels, TaskCardProps } from './contracts/TaskCard.contract.js';
 export { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
 export type { TextAutoComplete, TextFieldLabels, TextFieldProps, TextInputMode } from './contracts/TextField.contract.js';

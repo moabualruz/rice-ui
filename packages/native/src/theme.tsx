@@ -1,6 +1,6 @@
-import { type BrandValues, NATIVE_TARGET_MIN, type NativeTheme, nativeTheme } from '@moabualruz/rice-ui-tokens/native';
-import { type DensityName, densities, platforms, type ThemeMode, type ThemeName } from '@moabualruz/rice-ui-tokens/values';
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { type BrandValues, type NativeTheme, nativeTheme } from '@moabualruz/rice-ui-tokens/native';
+import type { DensityName, ThemeMode, ThemeName } from '@moabualruz/rice-ui-tokens/values';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { watchAccessibilitySetting } from './accessibilitySetting.ts';
@@ -19,6 +19,7 @@ const DURATIONS = ['durFast', 'durBase', 'durDrawer'] as const;
 
 const Context = createContext<NativeTheme>(nativeTheme('observatory', 'dark'));
 const MotionContext = createContext(false);
+const DensityContext = createContext((density: DensityName) => nativeTheme('observatory', 'dark', { density, platform: Platform.OS === 'ios' ? 'ios' : 'android' }));
 
 export function ThemeProvider({
   theme = 'observatory',
@@ -39,14 +40,19 @@ export function ThemeProvider({
   const [system, setSystem] = useState(false);
   useEffect(() => watchAccessibilitySetting('reduceMotionChanged', setSystem), []);
   const reduce = reduceMotion ?? system;
-  const value = useMemo(() => {
-    // The native touch floor follows the platform: 44 pt on iOS, 48 dp on Android (NATIVE_TARGET_MIN in the tokens).
-    const base = nativeTheme(theme, mode, { density, brand, platform: Platform.OS === 'ios' ? 'ios' : 'android' });
-    return reduce ? { ...base, ...Object.fromEntries(DURATIONS.map((k) => [k, 0])) } : base;
-  }, [theme, mode, density, brand, reduce]);
+  const resolveDensity = useCallback(
+    (selected: DensityName) => {
+      const base = nativeTheme(theme, mode, { density: selected, brand, platform: Platform.OS === 'ios' ? 'ios' : 'android' });
+      return reduce ? { ...base, ...Object.fromEntries(DURATIONS.map((k) => [k, 0])) } : base;
+    },
+    [theme, mode, brand, reduce],
+  );
+  const value = useMemo(() => resolveDensity(density), [resolveDensity, density]);
   return (
     <MotionContext.Provider value={reduce}>
-      <Context.Provider value={value}>{children}</Context.Provider>
+      <DensityContext.Provider value={resolveDensity}>
+        <Context.Provider value={value}>{children}</Context.Provider>
+      </DensityContext.Provider>
     </MotionContext.Provider>
   );
 }
@@ -58,13 +64,8 @@ export const useTheme = (): NativeTheme => useContext(Context);
  * same with data-density). Kit internal: PageDiagnostics renders its controls compact with it.
  */
 export function DensityScope({ density, children }: { density: DensityName; children: ReactNode }) {
-  const parent = useContext(Context);
-  const value = useMemo(() => {
-    // The same layers as nativeTheme: the density, its platform values, then the native touch floor.
-    const platform = Platform.OS === 'ios' ? 'ios' : 'android';
-    const scoped = { ...parent, ...densities[density], ...platforms[density][platform] };
-    return { ...scoped, targetMin: Math.max(Number(scoped.targetMin), NATIVE_TARGET_MIN[platform]) };
-  }, [parent, density]);
+  const resolveDensity = useContext(DensityContext);
+  const value = useMemo(() => resolveDensity(density), [resolveDensity, density]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
