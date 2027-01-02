@@ -197,7 +197,7 @@ export { ExplainTree, GraphCanvas, GraphOutline, ImpactPreview } from './graph';
 export { I18nProvider } from './i18n';
 export type { AnimateInViewProps, CardProps, DisclosureGroupProps, DisclosureProps, SeparatorProps } from './layout';
 export { AnimateInView, Card, Disclosure, DisclosureGroup, Separator } from './layout';
-export type { TabItem, TabsProps } from './navigation/Tabs';
+export type { TabItem, TabsHandle, TabsProps } from './navigation/Tabs';
 export { Tabs } from './navigation/Tabs';
 export type {
   ConfirmDialogProps,

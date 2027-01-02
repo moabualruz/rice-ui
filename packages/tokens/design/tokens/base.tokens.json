@@ -26,6 +26,14 @@
   "fw-read": {"$type": "fontWeight", "$value": 400},
   "fw-emph": {"$type": "fontWeight", "$value": 520},
   "fw-announce": {"$type": "fontWeight", "$value": 620},
+  "avatar-font": {"$type": "fontFamily", "$value": "{font-body}"},
+  "avatar-fw": {"$type": "fontWeight", "$value": "{fw-emph}"},
+  "avatar-border-width": {"$type": "dimension", "$value": {"value": 1, "unit": "px"}},
+  "palette": {
+    "$extensions": {"dev.rice-ui": {"source": true}},
+    "light": {"avatar-bg": {"$type": "color", "$value": "{palette.light.surface-2}"}},
+    "dark": {"avatar-bg": {"$type": "color", "$value": "{palette.dark.surface-2}"}}
+  },
   "track-caps": {"$type": "number", "$value": 0.08, "$extensions": {"dev.rice-ui": {"unit": "em"}}},
   "track-display": {"$type": "number", "$value": -0.015, "$extensions": {"dev.rice-ui": {"unit": "em"}}},
   "track-ui": {"$type": "number", "$value": 0.01, "$extensions": {"dev.rice-ui": {"unit": "em"}}},

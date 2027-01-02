@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-import { OUT_CSS, OUT_TS, RESOLVER } from '../scripts/gen-tokens.ts';
+import { CONTRAST, DESIGN, OUT_CSS, OUT_TS, RESOLVER, readFrom, riceResolver } from '../scripts/gen-tokens.ts';
+import { buildBrand } from './brand.ts';
 import { type BrandValues, NATIVE_TARGET_MIN, type NativePlatform, nativeTheme, oklchToRgba, toNative } from './native.ts';
 import { densities, scales, type ThemeMode, type ThemeName, themes } from './values.ts';
 
@@ -44,12 +46,61 @@ describe('web and native token outputs come from the same values', () => {
     const css = mode === 'dark' ? dark : { ...dark, ...light };
     const native = nativeTheme(theme, mode) as unknown as Record<string, string | number>;
     expect(Object.keys(css).length).toBeGreaterThanOrEqual(30);
-    for (const [k, v] of Object.entries(css)) expect(native[k], `${theme}/${mode}/${k}`).toEqual(toNative(px(v)));
+    const fontDisplay = { observatory: 'Avenir Next', atelier: 'Iowan Old Style', terminal: 'ui-monospace' } as const;
+    for (const [k, v] of Object.entries(css)) expect(native[k], `${theme}/${mode}/${k}`).toEqual(k === 'fontDisplay' ? fontDisplay[theme] : toNative(px(v)));
+  });
+});
+
+describe('native font roles resolve to the first family', () => {
+  test('base font roles are unquoted single families while other roles keep their CSS stacks', () => {
+    const t = nativeTheme('observatory', 'dark');
+    expect(t.fontBody).toBe('Inter Variable');
+    expect(t.fontMono).toBe('JetBrains Mono Variable');
+    expect(t.fontDisplay).toBe('Avenir Next');
+    expect(t.avatarFont).toBe('Inter Variable');
+    expect(t.fontArabic).toBe(scales.fontArabic);
+    expect(nativeTheme('atelier', 'light').fontDisplay).toBe('Iowan Old Style');
+    expect(nativeTheme('terminal', 'dark').fontDisplay).toBe('ui-monospace');
+    expect(scales.fontBody).toMatch(/^"Inter Variable",/);
+    expect(themes.terminal.light.fontDisplay).toMatch(/^ui-monospace,/);
+  });
+
+  test('a quoted first family keeps its comma and spaces', () => {
+    const brand: BrandValues = {
+      name: 'probe',
+      scales: {
+        fontBody: '"Acme, Sans Display", "Other, Family", sans-serif',
+        fontMono: 'JetBrains Mono, monospace',
+        avatarFont: "'Avatar, Face', sans-serif",
+      },
+      themes: { observatory: { light: { fontDisplay: '"Display, Serif", Georgia, serif' } } },
+      densities: {},
+    };
+    const t = nativeTheme('observatory', 'light', { brand });
+    expect(t.fontBody).toBe('Acme, Sans Display');
+    expect(t.fontDisplay).toBe('Display, Serif');
+    expect(t.fontMono).toBe('JetBrains Mono');
+    expect(t.avatarFont).toBe('Avatar, Face');
+    expect(t.fontArabic).toBe(scales.fontArabic);
+  });
+
+  test('Aqua resolves to Inter and the AirFVR avatar resolves to Unbounded', () => {
+    const contrast = JSON.parse(readFileSync(CONTRAST, 'utf8'));
+    const preset = (slug: 'aqua' | 'airfvr') => buildBrand(riceResolver(), readFrom(DESIGN), slug, JSON.parse(readFileSync(join(DESIGN, 'brands', `${slug}.tokens.json`), 'utf8')), contrast);
+    const aqua = nativeTheme('observatory', 'dark', { brand: preset('aqua').values });
+    expect(aqua.fontBody).toBe('Inter');
+    expect(aqua.fontMono).toBe('JetBrains Mono');
+    expect(aqua.avatarFont).toBe('Inter');
+    const airfvr = nativeTheme('observatory', 'light', { brand: preset('airfvr').values });
+    expect(airfvr.fontBody).toBe('Poppins');
+    expect(airfvr.fontDisplay).toBe('Unbounded');
+    expect(airfvr.avatarFont).toBe('Unbounded');
   });
 });
 
 describe('oklch conversion for React Native', () => {
   test('known colors', () => {
+    expect(toNative('oklch(0.6 0.1 -30)')).toBe(oklchToRgba('oklch(0.6 0.1 330)'));
     expect(oklchToRgba('oklch(1 0 0)')).toBe('rgba(255, 255, 255, 1)');
     expect(oklchToRgba('oklch(0 0 0)')).toBe('rgba(0, 0, 0, 1)');
     expect(oklchToRgba('oklch(0.5 0 0)')).toBe('rgba(99, 99, 99, 1)');
@@ -107,6 +158,15 @@ describe('native touch target floor', () => {
   // brand must never lower a native target below them.
   const platforms = Object.keys(NATIVE_TARGET_MIN) as NativePlatform[];
   const lowering: BrandValues = { name: 'tiny', scales: { targetMin: 10 }, themes: {}, densities: { comfortable: { targetMin: 12 }, compact: { targetMin: 16 } } };
+
+  test('rem dimensions use the native 16-point root and malformed floors cannot produce NaN', () => {
+    const brand = { name: 'rem', scales: { rAction: '0.5rem' }, themes: {}, densities: { compact: { targetMin: '3.5rem' } } };
+    const result = nativeTheme('observatory', 'light', { brand, density: 'compact' });
+    expect(result.rAction).toBe(8);
+    expect(result.targetMin).toBe(56);
+    brand.densities.compact.targetMin = 'invalid';
+    expect(() => nativeTheme('observatory', 'light', { brand, density: 'compact' })).toThrow(/targetMin/);
+  });
 
   test('the floors are the platform guidance values', () => {
     expect(NATIVE_TARGET_MIN).toEqual({ ios: 44, android: 48 });

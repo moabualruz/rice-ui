@@ -17,12 +17,12 @@ const R = 25;
 const C = 2 * Math.PI * R;
 
 export function ProgressIndicator({ label, value, valueText, size = 'md' }: ProgressIndicatorProps) {
-  checkProgress({ label, value });
+  checkProgress({ label, value, size });
   const t = useTheme();
   const reduce = useReduceMotion();
   const direction = useI18n().direction ?? 'inherit';
   const indeterminate = value === undefined;
-  const px = progressIndicatorSizes[size];
+  const px = typeof size === 'number' ? size : progressIndicatorSizes[size];
   useEffect(() => {
     if (indeterminate) AccessibilityInfo.announceForAccessibility(label);
   }, [label, indeterminate]);

@@ -1,6 +1,7 @@
 import type { TabsProps } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { Tabs as AriaTabs, Tab, TabList, TabPanel } from 'react-aria-components';
 
 import { IconGlyph } from '../ui/Icon';
@@ -11,6 +12,10 @@ import { IconGlyph } from '../ui/Icon';
 // tab is marked by a bar as well as by its color, so the state is not a color alone.
 
 export type { TabItem, TabsProps } from '@moabualruz/rice-ui-core/contracts';
+
+export interface TabsHandle {
+  focus: () => void;
+}
 
 const s = stylex.create({
   reason: { margin: 0, color: t.fg2, fontSize: t.fs1 },
@@ -88,25 +93,42 @@ const s = stylex.create({
   panelFocused: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px', outlineColor: t.focus },
 });
 
-export function Tabs({
-  label,
-  items,
-  value,
-  onChange,
-  selectedKey,
-  defaultSelectedKey,
-  onSelectionChange,
-  orientation = 'horizontal',
-  keyboardActivation = value === undefined ? 'automatic' : 'manual',
-  isDisabled,
-  readOnlyReason,
-  testID = 'tabs',
-}: TabsProps) {
+export const Tabs = forwardRef<TabsHandle, TabsProps>(function Tabs(
+  {
+    label,
+    items,
+    value,
+    onChange,
+    selectedKey,
+    defaultSelectedKey,
+    onSelectionChange,
+    orientation = 'horizontal',
+    keyboardActivation = value === undefined ? 'automatic' : 'manual',
+    isDisabled,
+    readOnlyReason,
+    testID = 'tabs',
+  },
+  ref,
+) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(
+    ref,
+    () => ({
+      focus() {
+        if (isDisabled) return;
+        const selected = rootRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+        if (!selected || selected.getAttribute('aria-disabled') === 'true' || selected.hasAttribute('data-disabled')) return;
+        selected.focus();
+      },
+    }),
+    [isDisabled],
+  );
   const vertical = orientation === 'vertical';
   const disabledKeys = items.filter((item) => item.disabled || item.isDisabled).map((item) => item.id);
   const readOnlySelection = readOnlyReason ? (defaultSelectedKey ?? items.find((item) => !disabledKeys.includes(item.id))?.id) : undefined;
   return (
     <AriaTabs
+      ref={rootRef}
       selectedKey={value ?? selectedKey ?? readOnlySelection}
       defaultSelectedKey={defaultSelectedKey}
       onSelectionChange={(key) => {
@@ -155,4 +177,4 @@ export function Tabs({
       ))}
     </AriaTabs>
   );
-}
+});

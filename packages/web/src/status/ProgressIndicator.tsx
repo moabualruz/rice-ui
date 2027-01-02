@@ -39,11 +39,11 @@ const s = stylex.create({
 });
 
 export function ProgressIndicator({ label, value, valueText, size = 'md' }: ProgressIndicatorProps) {
-  checkProgress({ label, value });
+  checkProgress({ label, value, size });
   const indeterminate = value === undefined;
   const [announced, setAnnounced] = useState('');
   useEffect(() => setAnnounced(indeterminate ? label : ''), [label, indeterminate]);
-  const px = progressIndicatorSizes[size];
+  const px = typeof size === 'number' ? size : progressIndicatorSizes[size];
   const bar = (
     <ProgressBar aria-label={label} isIndeterminate={indeterminate} value={indeterminate ? undefined : value * 100} valueLabel={valueText} {...stylex.props(s.root)}>
       <svg width={px} height={px} viewBox="0 0 64 64" aria-hidden="true" focusable="false" {...stylex.props(s.ring, indeterminate && s.spinning)}>

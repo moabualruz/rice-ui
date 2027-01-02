@@ -10,7 +10,7 @@ import type { BrandValues } from './native.ts';
 //                      overrides of the variables.
 //   tokens.stylex.ts   `t`: every token as var(--name) (StyleX defineConsts), and three StyleX defineVars groups
 //                      with the same literal names (scale, palette, density) for stylex.createTheme.
-//   stylex-themes.ts   createTheme objects: paletteThemes[theme][mode] and densityThemes[density].
+//   stylex-themes.ts   createTheme objects: scaleTheme, paletteThemes[theme][mode] and densityThemes[density].
 //   values.ts          plain values for React Native: scales, themes[theme][mode], densities[density].
 //
 // The defineVars groups have no default values ({ default: null }), so StyleX emits no `:root` rule that could
@@ -45,17 +45,19 @@ export function themesCss(m: Model, baseCss: string): string {
     const darkOwn = scales.filter((n) => m.kind[n] === 'scale' && differs(dark[n], m.root[n]));
     const lightOwn = scales.filter((n) => m.kind[n] === 'scale' && differs(light[n], dark[n]));
     out.push(block(theme === first ? `[data-theme="${theme}"], :root:not([data-theme])` : `[data-theme="${theme}"]`, decl(dark, [...darkOwn, ...roles])));
-    out.push(block(`[data-theme="${theme}"][data-mode="light"]`, decl(light, [...lightOwn, ...roles])));
+    const lightSelector = `[data-theme="${theme}"][data-mode="light"]`;
+    out.push(block(theme === first ? `${lightSelector}, :root:not([data-theme])[data-mode="light"]` : lightSelector, decl(light, [...lightOwn, ...roles])));
   }
   for (const d of m.densities) out.push(block(`[data-density="${d}"]`, decl(m.density[d], density)));
   // The design files load fonts/ beside base.css; consumers resolve the same files from src/ through ../design/fonts.
   out.push(baseCss.trimEnd().replaceAll('url(fonts/', 'url(../design/fonts/'));
   const durations = m.names.filter((n) => m.root[n].type === 'duration');
+  // Local declarations beat inherited important values. Brand blocks can set both scales and roles.
   out.push(
     '/* Reduced motion (variables): every duration token resolves to zero, on the page and in themed subtrees. */\n' +
       media(
         '(prefers-reduced-motion: reduce)',
-        `:root, ${THEME_ROOT}`,
+        `:root, ${THEME_ROOT}, [data-brand]`,
         durations.map((n) => `--${n}: 0ms !important;`),
       ),
   );
@@ -63,7 +65,7 @@ export function themesCss(m: Model, baseCss: string): string {
     '/* Forced colors (variables): the roles that carry meaning take the system colors the user agent substitutes. */\n' +
       media(
         '(forced-colors: active)',
-        `:root, ${THEME_ROOT}`,
+        `:root, ${THEME_ROOT}, [data-theme], [data-brand]`,
         Object.entries(m.forced).map(([n, v]) => `--${n}: ${v} !important;`),
       ),
   );
@@ -120,14 +122,17 @@ function themeConsts(
 }
 
 export function stylexThemes(m: Model): string {
+  const { fixed } = rolesOf(m);
   const { lines, paletteMap, densityMap } = themeConsts(m, 'rice', { palette: (t, mode) => m.modes[t][mode], density: (d) => m.density[d] });
   return [
     `// ${GENERATED}`,
-    '// createTheme objects for runtime theming on web: apply paletteThemes[theme][mode] and densityThemes[density] with',
+    '// Apply scaleTheme, paletteThemes[theme][mode] and densityThemes[density] with',
     '// stylex.props on a subtree root that also carries data-rice-theme (the web ThemeRoot does both). Each theme sets',
     '// every variable of its group, so a subtree never falls back to another theme.',
     "import * as stylex from '@stylexjs/stylex';",
-    "import { density, palette } from './tokens.stylex';",
+    "import { density, palette, scale } from './tokens.stylex';",
+    '',
+    `export const scaleTheme = stylex.createTheme(scale, {\n${varsBody(m.root, fixed)}\n});`,
     '',
     ...lines,
     '',
@@ -217,7 +222,16 @@ export function brandValues(name: string, rice: Model, branded: Model): BrandVal
     const d = diff(rice.density[den], branded.density[den], density);
     if (Object.keys(d).length) densities[den] = d;
   }
-  return { name, scales: diff(rice.root, branded.root, fixed), themes, densities };
+  const base = platformValues(rice, density);
+  const platforms = platformValues(branded, density);
+  for (const [den, byPlatform] of Object.entries(platforms)) {
+    for (const [platform, roles] of Object.entries(byPlatform)) {
+      for (const key of Object.keys(roles)) if (roles[key] === base[den]?.[platform]?.[key]) delete roles[key];
+      if (!Object.keys(roles).length) delete byPlatform[platform];
+    }
+    if (!Object.keys(byPlatform).length) delete platforms[den];
+  }
+  return { name, scales: diff(rice.root, branded.root, fixed), themes, densities, ...(Object.keys(platforms).length ? { platforms } : {}) };
 }
 
 // brandCss writes a brand's differences as attribute blocks, to load after themes.css with data-brand set on the

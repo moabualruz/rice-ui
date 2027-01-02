@@ -7,6 +7,7 @@
         "text fg bg",
         "text fg surface",
         "text fg surface-2",
+        "text fg avatar-bg",
         "text fg-2 bg",
         "text fg-2 surface",
         "text fg-2 surface-2",
@@ -16,13 +17,14 @@
       ]
     },
     {
-      "note": "accent text, the accent button and its hover",
+      "note": "accent text and the default, hover and pressed button fills",
       "pairs": [
         "text accent-text bg",
         "text accent-text surface",
         "text accent-text accent-soft",
         "text accent-fg accent",
-        "text accent-fg accent-text"
+        "text accent-fg accent-hover",
+        "text accent-fg accent-pressed"
       ]
     },
     {

@@ -1,12 +1,12 @@
 import type { TabsProps } from '@moabualruz/rice-ui-core/contracts';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ComponentProps } from 'react';
+import { type ComponentPropsWithoutRef, createRef } from 'react';
 import { expect, expectTypeOf, test, vi } from 'vitest';
 
 import { I18nProvider } from '../i18n/I18nProvider';
 import { a11yViolations } from '../test/axe';
-import { Tabs } from './Tabs';
+import { Tabs, type TabsHandle } from './Tabs';
 
 const items = [
   { id: 'runs', label: 'Runs', content: <p>Run list</p> },
@@ -15,7 +15,7 @@ const items = [
 ];
 
 test('Tabs takes exactly the shared contract props', () => {
-  expectTypeOf<ComponentProps<typeof Tabs>>().toEqualTypeOf<TabsProps>();
+  expectTypeOf<ComponentPropsWithoutRef<typeof Tabs>>().toEqualTypeOf<TabsProps>();
 });
 
 test('a named tablist with the selected panel only; arrows move focus without selecting, Enter selects', async () => {
@@ -75,4 +75,28 @@ test('tabs render optional leading icons inside each tab button', () => {
   );
   expect(screen.getByRole('tab', { name: 'Keys' }).querySelector('svg[data-icon="lock"]')).not.toBeNull();
   expect(screen.getByRole('tab', { name: 'Activity' }).querySelector('svg[data-icon="i-activity"]')).not.toBeNull();
+});
+
+test('a ref handle focuses the currently selected tab for keyboard navigation', async () => {
+  const change = vi.fn();
+  const ref = createRef<TabsHandle>();
+  render(<Tabs ref={ref} label="Views" value="logs" onChange={change} items={items} />);
+  ref.current?.focus();
+  expect(screen.getByRole('tab', { name: 'Logs' })).toHaveFocus();
+  const user = userEvent.setup();
+  await user.keyboard('{ArrowLeft}');
+  expect(screen.getByRole('tab', { name: 'Runs' })).toHaveFocus();
+  expect(change).not.toHaveBeenCalled();
+  await user.keyboard('{Enter}');
+  expect(change).toHaveBeenCalledWith('runs');
+});
+
+test('a ref handle does not focus a disabled tab or a disabled list', () => {
+  const ref = createRef<TabsHandle>();
+  const { rerender } = render(<Tabs ref={ref} label="Views" value="old" items={items} />);
+  ref.current?.focus();
+  expect(screen.getByRole('tab', { name: 'Archived' })).not.toHaveFocus();
+  rerender(<Tabs ref={ref} label="Views" value="logs" items={items} isDisabled />);
+  ref.current?.focus();
+  expect(screen.getByRole('tab', { name: 'Logs' })).not.toHaveFocus();
 });

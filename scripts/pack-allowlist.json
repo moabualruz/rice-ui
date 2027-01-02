@@ -30,6 +30,7 @@
       "dist/*.d.ts",
       "design/base.css",
       "design/*.json",
+      "design/brands/*.json",
       "design/tokens/*.json",
       "design/tokens/*/*.json",
       "design/fonts/*.woff2",

@@ -231,3 +231,64 @@ test('the trigger helpers leave other nodes alone and map every Button prop onto
   expect(blur).toHaveBeenCalled();
   expect(screen.getByText('Host span')).toBeInTheDocument();
 });
+
+test('a leading icon is decorative and keeps the accessible name', () => {
+  render(
+    <>
+      <Button leadingIcon={<svg aria-label="Download" role="img" />}>Download report</Button>
+      <Button leadingIcon={<svg aria-label="Trash" role="img" />} accessibilityLabel="Delete the record">
+        Delete
+      </Button>
+    </>,
+  );
+  expect(screen.getByRole('button', { name: 'Download report' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Delete the record' })).toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: 'Download' })).toBeNull();
+});
+
+test('a leading icon sits before the label for RTL flex order, and no icon means no wrapper', () => {
+  const { rerender } = render(
+    <div dir="rtl">
+      <Button leadingIcon={<svg data-testid="leading" />}>حفظ</Button>
+    </div>,
+  );
+  const rtlButton = screen.getByRole('button', { name: 'حفظ' });
+  const wrapper = screen.getByTestId('leading').parentElement;
+  expect(rtlButton.parentElement).toHaveAttribute('dir', 'rtl');
+  expect(wrapper?.getAttribute('aria-hidden')).toBe('true');
+  expect(wrapper?.parentElement).toBe(rtlButton);
+  expect(wrapper?.nextSibling?.textContent).toBe('حفظ');
+
+  rerender(<Button>Plain</Button>);
+  const plainButton = screen.getByRole('button', { name: 'Plain' });
+  expect(plainButton.querySelector('span')).toBeNull();
+  expect(plainButton).toHaveTextContent('Plain');
+
+  for (const leadingIcon of [null, undefined, false]) {
+    rerender(<Button leadingIcon={leadingIcon}>Plain</Button>);
+    expect(screen.getByRole('button', { name: 'Plain' }).querySelector('span')).toBeNull();
+  }
+});
+
+test('an overlay trigger keeps a decorative leading icon and omits the wrapper when absent', () => {
+  const { rerender } = render(
+    <Dialog title="Icon dialog" trigger={<Button leadingIcon={<svg data-testid="dialog-icon" aria-label="Open" role="img" />}>Open dialog</Button>}>
+      <p>Body</p>
+    </Dialog>,
+  );
+  const withIcon = screen.getByRole('button', { name: 'Open dialog' });
+  const iconWrapper = screen.getByTestId('dialog-icon').parentElement;
+  expect(iconWrapper).toHaveAttribute('aria-hidden', 'true');
+  expect(iconWrapper?.parentElement).toBe(withIcon);
+  expect(screen.queryByRole('img', { name: 'Open' })).toBeNull();
+
+  for (const leadingIcon of [null, undefined, false]) {
+    rerender(
+      <Dialog title="Icon dialog" trigger={<Button leadingIcon={leadingIcon}>Plain dialog</Button>}>
+        <p>Body</p>
+      </Dialog>,
+    );
+    const plain = screen.getByRole('button', { name: 'Plain dialog' });
+    expect(plain.querySelector('span')).toBeNull();
+  }
+});

@@ -1,9 +1,31 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
-import type { View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
 
 import { Button } from './Button';
 import { ThemeProvider } from './theme';
+
+afterEach(() => jest.restoreAllMocks());
+
+test.each([
+  ['primary', false, false, '#105a7c'],
+  ['primary', true, false, '#0d7197'],
+  ['primary', false, true, '#0d7197'],
+  ['default', false, false, '#dde2e3'],
+  ['ghost', false, false, '#dde2e3'],
+  ['danger', false, false, '#dde2e3'],
+] as const)('pressed %s with disabled=%s pending=%s', async (variant, disabled, pending, expected) => {
+  const light = { accent: '#0d7197', accentPressed: '#105a7c', border: '#dde2e3' };
+  await render(
+    <ThemeProvider mode="light" brand={{ name: 'test', scales: {}, densities: {}, themes: { observatory: { light } } }}>
+      <Button variant={variant} disabled={disabled} isPending={pending}>
+        Apply
+      </Button>
+    </ThemeProvider>,
+  );
+  const style = screen.UNSAFE_getByType(Pressable).props.style;
+  expect(StyleSheet.flatten(style({ pressed: true })).backgroundColor).toBe(expected);
+});
 
 test('a button has the button role and its name, and presses', async () => {
   const press = jest.fn();
@@ -89,3 +111,65 @@ test('the shared contract props: onClick and isDisabled alias, pending and busy 
   await rerender(<Button>No handler</Button>);
   await fireEvent.press(screen.getByRole('button', { name: 'No handler' }));
 });
+
+test('a leading icon renders as a decorative sibling and leaves the announced name unchanged', async () => {
+  const press = jest.fn();
+  await render(
+    <Button leadingIcon={<Text testID="leading-icon">+</Text>} onPress={press}>
+      Add
+    </Button>,
+  );
+  const button = screen.getByRole('button', { name: 'Add' });
+  expect(screen.queryByTestId('leading-icon')).toBeNull();
+  expect(screen.getByTestId('leading-icon', { includeHiddenElements: true })).toHaveTextContent('+');
+  expect(screen.queryByRole('button', { name: '+ Add' })).toBeNull();
+  await fireEvent.press(button);
+  expect(press).toHaveBeenCalledTimes(1);
+});
+
+test('a conditional icon that evaluates to false leaves no gap', async () => {
+  await render(<Button leadingIcon={false}>Save</Button>);
+  const style = screen.UNSAFE_getByType(Pressable).props.style;
+  expect(StyleSheet.flatten(style({ pressed: false })).gap).toBeUndefined();
+});
+
+test('the minimum touch target is the theme targetMin, including a raised target of 56', async () => {
+  const brand = { name: 'test', scales: {}, themes: {}, densities: { compact: { targetMin: '3.5rem' } } };
+  const view = await render(
+    <ThemeProvider>
+      <Button>Tap</Button>
+    </ThemeProvider>,
+  );
+  const size = () => {
+    const style = screen.UNSAFE_getByType(Pressable).props.style;
+    const flat = StyleSheet.flatten(style({ pressed: false }));
+    return { minHeight: flat.minHeight, minWidth: flat.minWidth };
+  };
+  const floor = Platform.OS === 'ios' ? 44 : 48;
+  expect(size()).toEqual({ minHeight: floor, minWidth: floor });
+  await view.rerender(
+    <ThemeProvider density="compact" brand={brand}>
+      <Button>Tap</Button>
+    </ThemeProvider>,
+  );
+  expect(size()).toEqual({ minHeight: 56, minWidth: 56 });
+});
+
+test.each([true, false])(
+  'the OS reduceMotion=%s setting suppresses only the pressed transform, keeping the enabled pressed color',
+  async (reduceMotion) => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(reduceMotion);
+    const light = { accent: '#0d7197', accentPressed: '#105a7c', border: '#dde2e3' };
+    await render(
+      <ThemeProvider mode="light" brand={{ name: 'test', scales: {}, densities: {}, themes: { observatory: { light } } }}>
+        <Button variant="primary">Apply</Button>
+      </ThemeProvider>,
+    );
+    await act(async () => {});
+    const style = screen.UNSAFE_getByType(Pressable).props.style;
+    const pressed = StyleSheet.flatten(style({ pressed: true }));
+    expect(pressed.backgroundColor).toBe('#105a7c');
+    if (reduceMotion) expect(pressed.transform).toBeUndefined();
+    else expect(pressed.transform).toEqual([{ scale: 0.97 }]);
+  },
+);

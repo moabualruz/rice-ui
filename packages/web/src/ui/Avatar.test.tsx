@@ -1,4 +1,6 @@
 import type { AvatarProps, IllustrationProps } from '@moabualruz/rice-ui-core/contracts';
+import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { expect, expectTypeOf, test } from 'vitest';
@@ -7,6 +9,18 @@ import { I18nProvider } from '../i18n/I18nProvider';
 import { a11yViolations } from '../test/axe';
 import { Avatar } from './Avatar';
 import { Illustration } from './Illustration';
+
+const tokenStyles = stylex.create({
+  root: { backgroundColor: t.avatarBg, borderWidth: t.avatarBorderWidth, borderColor: t.borderStrong, color: t.fg },
+  initials: { fontFamily: t.avatarFont, fontWeight: t.avatarFw },
+  icon: { color: t.fg },
+});
+const replacedStyles = stylex.create({
+  root: { backgroundColor: t.surface2, borderWidth: '1px' },
+  initials: { fontWeight: t.fwEmph },
+});
+const classSet = (element: Element) => new Set((element.getAttribute('class') ?? '').split(/\s+/).filter(Boolean));
+const styleClasses = (style: stylex.StyleXStyles) => (stylex.props(style).className ?? '').split(/\s+/).filter(Boolean);
 
 test('Avatar and Illustration take exactly the shared contract props', () => {
   expectTypeOf<ComponentProps<typeof Avatar>>().toEqualTypeOf<AvatarProps>();
@@ -87,4 +101,25 @@ test('an empty name renders a decorative avatar hidden from assistive technology
   expect(screen.queryByRole('img')).toBeNull();
   expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
   expect(await a11yViolations()).toEqual([]);
+});
+
+test('avatar fill, border, initials type and glyph foreground use the avatar and shared tokens', () => {
+  render(
+    <>
+      <Avatar name="Ada Lovelace" testID="initials" />
+      <Avatar name="123" testID="glyph" />
+    </>,
+  );
+  const root = screen.getByTestId('initials');
+  const initials = screen.getByTestId('initials-initials');
+  const rootClasses = classSet(root);
+  const initialsClasses = classSet(initials);
+  expect(styleClasses(tokenStyles.root).length).toBeGreaterThan(0);
+  for (const c of styleClasses(tokenStyles.root)) expect(rootClasses.has(c), c).toBe(true);
+  for (const c of styleClasses(tokenStyles.initials)) expect(initialsClasses.has(c), c).toBe(true);
+  for (const c of styleClasses(replacedStyles.root)) expect(rootClasses.has(c), c).toBe(false);
+  for (const c of styleClasses(replacedStyles.initials)) expect(initialsClasses.has(c), c).toBe(false);
+  const glyph = screen.getByTestId('glyph').querySelector('svg[data-icon="profile"]');
+  if (!glyph) throw new Error('expected the person glyph');
+  for (const c of styleClasses(tokenStyles.icon)) expect(classSet(glyph).has(c), c).toBe(true);
 });

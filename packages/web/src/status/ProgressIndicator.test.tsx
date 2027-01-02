@@ -45,3 +45,18 @@ test('inside an Arabic provider the indicator keeps the product name and sits in
   const bar = screen.getByRole('progressbar', { name: 'جارٍ رفع التقرير' });
   expect(bar.closest('[dir]')).toHaveAttribute('dir', 'rtl');
 });
+
+test('a positive finite numeric size sets the drawn ring diameter directly', async () => {
+  const { container } = render(<ProgressIndicator label="Syncing files" value={0.25} size={48} />);
+  const svg = container.querySelector('svg');
+  expect(svg?.getAttribute('width')).toBe('48');
+  expect(svg?.getAttribute('height')).toBe('48');
+  expect(await a11yViolations(container)).toEqual([]);
+});
+
+test('a non-positive or non-finite numeric size is a caller bug', () => {
+  expect(() => render(<ProgressIndicator label="x" size={0} />)).toThrow(/size/);
+  expect(() => render(<ProgressIndicator label="x" size={-4} />)).toThrow(/size/);
+  expect(() => render(<ProgressIndicator label="x" size={Number.NaN} />)).toThrow(/size/);
+  expect(() => render(<ProgressIndicator label="x" size={Number.POSITIVE_INFINITY} />)).toThrow(/size/);
+});

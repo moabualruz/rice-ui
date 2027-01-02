@@ -1,10 +1,10 @@
-import { densityThemes, paletteThemes } from '@moabualruz/rice-ui-tokens/stylex-themes';
+import { densityThemes, paletteThemes, scaleTheme } from '@moabualruz/rice-ui-tokens/stylex-themes';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import type { DensityName, ThemeMode, ThemeName } from '@moabualruz/rice-ui-tokens/values';
 import * as stylex from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 
-// ThemeRoot re-themes a subtree at runtime with stylex.createTheme: the palette of a theme and mode, a density and,
+// ThemeRoot re-themes a subtree at runtime with stylex.createTheme: the base scale, a palette, a density and,
 // optionally, a product brand (the complete createTheme objects `rice-tokens brand` generates). Every theme object
 // sets each variable of its group, so nothing inside falls back to the page theme, and the variable names are the
 // themes.css names, so every component (which reads `t`) follows it with no change.
@@ -53,7 +53,13 @@ export function ThemeRoot({ theme = 'observatory', mode = 'dark', density = 'com
       // A brand theme replaces the rice theme of its group instead of stacking on it: rice comes precompiled in the
       // web dist and the brand is compiled by the product, so the group class StyleX uses for "last theme wins" may
       // differ between the two builds. Brand themes are complete, so nothing is lost.
-      {...stylex.props(paint ? s.paint : s.scope, brand?.palette?.[theme]?.[mode] ?? paletteThemes[theme][mode], brand?.density?.[density] ?? densityThemes[density], brand?.scale)}
+      // Reset the scale locally when no brand scale is supplied, even inside a branded ancestor.
+      {...stylex.props(
+        paint ? s.paint : s.scope,
+        brand?.palette?.[theme]?.[mode] ?? paletteThemes[theme][mode],
+        brand?.density?.[density] ?? densityThemes[density],
+        brand?.scale ?? scaleTheme,
+      )}
     >
       {children}
     </div>

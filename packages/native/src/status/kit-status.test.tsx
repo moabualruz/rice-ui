@@ -17,6 +17,18 @@ const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockI
 const directionOf = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style).direction;
 const noop = () => {};
 
+type Host = { type: unknown; props: Record<string, unknown>; children?: (Host | string)[] };
+const ringOf = (name: string) => {
+  const rings: Host[] = [];
+  const walk = (node: Host) => {
+    if (String(node.type).includes('SvgView')) rings.push(node);
+    for (const child of node.children ?? []) if (typeof child !== 'string') walk(child);
+  };
+  walk(screen.getByRole('progressbar', { name }) as unknown as Host);
+  expect(rings).toHaveLength(1);
+  return rings[0] as Host;
+};
+
 // Compile-time: the renderers take exactly the shared contract props (tsc fails on drift).
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const sameProps: [
@@ -81,6 +93,45 @@ describe('ProgressIndicator', () => {
     );
     expect(screen.getByRole('progressbar', { name: 'جارٍ رفع التقرير' })).toBeOnTheScreen();
     expect(directionOf('progress-indicator')).toBe('rtl');
+  });
+
+  test('named sizes keep their drawn diameters and the default is md', async () => {
+    await render(
+      <>
+        <ProgressIndicator label="Default size" value={0.5} />
+        <ProgressIndicator label="Medium size" value={0.5} size="md" />
+        <ProgressIndicator label="Small size" value={0.5} size="sm" />
+        <ProgressIndicator label="Large size" value={0.5} size="lg" />
+      </>,
+    );
+    expect(ringOf('Default size').props).toMatchObject({ width: 32, height: 32 });
+    expect(ringOf('Medium size').props).toMatchObject({ width: 32, height: 32 });
+    expect(ringOf('Small size').props).toMatchObject({ width: 20, height: 20 });
+    expect(ringOf('Large size').props).toMatchObject({ width: 64, height: 64 });
+  });
+
+  test('a positive finite numeric size sets the drawn ring diameter directly', async () => {
+    await render(<ProgressIndicator label="Syncing files" value={0.25} size={48} />);
+    expect(ringOf('Syncing files').props).toMatchObject({ width: 48, height: 48 });
+  });
+
+  test('non-positive or non-finite sizes and non-finite fractions are caller bugs', async () => {
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await expect(render(<ProgressIndicator label="x" size={0} />)).rejects.toThrow(/size/);
+    await expect(render(<ProgressIndicator label="x" size={-4} />)).rejects.toThrow(/size/);
+    await expect(render(<ProgressIndicator label="x" size={Number.NaN} />)).rejects.toThrow(/size/);
+    await expect(render(<ProgressIndicator label="x" size={Number.POSITIVE_INFINITY} />)).rejects.toThrow(/size/);
+    await expect(render(<ProgressIndicator label="x" value={Number.NaN} />)).rejects.toThrow(/fraction/);
+    await expect(render(<ProgressIndicator label="x" value={Number.POSITIVE_INFINITY} />)).rejects.toThrow(/fraction/);
+    quiet.mockRestore();
+  });
+
+  test('a numeric size keeps an incomplete percentage below 100', async () => {
+    await render(<ProgressIndicator label="Importing" value={0.9996} size={48} />);
+    const bar = screen.getByRole('progressbar', { name: 'Importing' });
+    expect(bar.props.accessibilityValue).toMatchObject({ now: 99, max: 100 });
+    expect(announce).not.toHaveBeenCalled();
+    expect(ringOf('Importing').props).toMatchObject({ width: 48, height: 48 });
   });
 });
 

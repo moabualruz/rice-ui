@@ -1,6 +1,7 @@
 import type { ButtonProps, ButtonVariant } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
+import type { ReactNode } from 'react';
 
 import { bp } from './media.stylex';
 
@@ -45,7 +46,11 @@ const b = stylex.create({
     transitionTimingFunction: t.easeOut,
   },
   primary: {
-    backgroundColor: { default: t.accent, [bp.hover]: { default: t.accent, ':hover': t.accentText } },
+    backgroundColor: {
+      default: t.accent,
+      ':active': t.accentPressed,
+      [bp.hover]: { default: t.accent, ':hover': t.accentHover, ':active': t.accentPressed },
+    },
     color: t.accentFg,
     boxShadow: `${t.shadow1}, inset 0 0 0 1px ${t.accent}`,
   },
@@ -64,6 +69,7 @@ const b = stylex.create({
   },
   small: { minHeight: '28px', paddingInline: t.sp5, fontSize: t.fs1 },
   pending: { cursor: 'progress', opacity: 0.8 },
+  icon: { display: 'inline-flex', alignItems: 'center', flexShrink: 0 },
 });
 
 /** buttonStyle is the one look of every kit button, the plain one here and the internal React Aria trigger. */
@@ -73,6 +79,15 @@ export function buttonStyle(variant: ButtonVariant = 'default', small?: boolean,
 
 export function buttonType(type: ButtonProps['type'] = 'button', isPending?: boolean) {
   return isPending ? 'button' : type;
+}
+
+/** renderLeadingIcon renders a leading icon as decorative inside the button gap, and nothing when absent. */
+export function renderLeadingIcon(leadingIcon: ReactNode) {
+  return leadingIcon && typeof leadingIcon !== 'boolean' ? (
+    <span aria-hidden="true" {...stylex.props(b.icon)}>
+      {leadingIcon}
+    </span>
+  ) : null;
 }
 
 /** ariaFromState maps the native accessibility state a product passes to the ARIA attributes web understands. */
@@ -87,6 +102,7 @@ export function ariaFromState(props: Pick<ButtonProps, 'accessibilityState' | 'a
 
 export function Button({
   children,
+  leadingIcon,
   variant,
   small,
   onPress,
@@ -131,6 +147,7 @@ export function Button({
       onBlur={onBlur && (() => onBlur())}
       {...buttonStyle(variant, small, isPending)}
     >
+      {renderLeadingIcon(leadingIcon)}
       {children}
     </button>
   );

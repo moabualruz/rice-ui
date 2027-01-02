@@ -2,7 +2,7 @@ import type { ButtonProps } from '@moabualruz/rice-ui-core/contracts';
 import { type DOMAttributes, isValidElement, type ReactElement, type ReactNode, type Ref } from 'react';
 import { Button as AriaButton, Focusable, Pressable } from 'react-aria-components';
 
-import { ariaFromState, Button, buttonStyle, buttonType } from '../ui/Button';
+import { ariaFromState, Button, buttonStyle, buttonType, renderLeadingIcon } from '../ui/Button';
 
 // TriggerButton is internal and not exported from the package. React Aria overlay triggers (DialogTrigger, MenuTrigger,
 // TooltipTrigger, a Popover trigger) need a React Aria pressable: they attach open state, focus return and ARIA through
@@ -11,6 +11,7 @@ import { ariaFromState, Button, buttonStyle, buttonType } from '../ui/Button';
 // pressable stylesheet here, which is why the overlays stay outside the strict-CSP subset.
 export function TriggerButton({
   children,
+  leadingIcon,
   variant,
   small,
   onPress,
@@ -57,6 +58,7 @@ export function TriggerButton({
       // React Aria resolves a separate React type package with its own ref cleanup symbol.
       render={({ ref: elementRef, ...props }) => <button type="button" {...props} ref={elementRef as Ref<HTMLButtonElement>} title={title} aria-busy={aria['aria-busy']} />}
     >
+      {renderLeadingIcon(leadingIcon)}
       {children}
     </AriaButton>
   );

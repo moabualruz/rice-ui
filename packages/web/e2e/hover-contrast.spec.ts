@@ -33,6 +33,17 @@ for (let chunk = 0; chunk < CHUNKS; chunk++) {
             await hover(page, target);
             const result = await withAxeRetry(`hover ${s.id} ${theme} ${mode}`, () => runAxe(page, { withRules: ['color-contrast'] }));
             for (const v of result.violations) failures.push(`${s.id} [${theme} ${mode}] hovered: ${v.id} (${v.nodes.length})`);
+            if (s.id === 'kit-button--primary') {
+              await page.mouse.down();
+              try {
+                await expect(target).toHaveJSProperty('disabled', false);
+                expect(await target.evaluate((button) => button.matches(':active'))).toBe(true);
+                const pressed = await withAxeRetry(`pressed ${s.id} ${theme} ${mode}`, () => runAxe(page, { withRules: ['color-contrast'] }));
+                for (const v of pressed.violations) failures.push(`${s.id} [${theme} ${mode}] pressed: ${v.id} (${v.nodes.length})`);
+              } finally {
+                await page.mouse.up();
+              }
+            }
           }
         }
       });

@@ -117,4 +117,31 @@ describe('the format module', () => {
     expect(() => css(token('shadow', [1]))).toThrow(/not a shadow/);
     expect(() => css(token('gradient', []))).toThrow(/does not generate/);
   });
+
+  test('plain converts px dimensions and durations to numbers while rem stays a CSS string', () => {
+    const px = token('dimension', { value: 4, unit: 'px' });
+    expect(css(px)).toBe('4px');
+    expect(plain(px)).toBe(4);
+    const rem = token('dimension', { value: 2, unit: 'rem' });
+    expect(css(rem)).toBe('2rem');
+    expect(plain(rem)).toBe('2rem');
+    const ms = token('duration', { value: 150, unit: 'ms' });
+    expect(css(ms)).toBe('150ms');
+    expect(plain(ms)).toBe(150);
+    const s = token('duration', { value: 1.5, unit: 's' });
+    expect(css(s)).toBe('1.5s');
+    expect(plain(s)).toBe(1500);
+  });
+
+  test('plain leaves oklch and sRGB colors as their CSS strings', () => {
+    const oklch = token('color', { colorSpace: 'oklch', components: [0.5, 0.1, 200], alpha: 0.25 });
+    expect(css(oklch)).toBe('oklch(0.5 0.1 200 / 0.25)');
+    expect(plain(oklch)).toBe('oklch(0.5 0.1 200 / 0.25)');
+    const translucent = token('color', { colorSpace: 'srgb', components: [1, 0.5, 0], alpha: 0.5 });
+    expect(css(translucent)).toBe('rgba(255, 128, 0, 0.5)');
+    expect(plain(translucent)).toBe('rgba(255, 128, 0, 0.5)');
+    const opaque = token('color', { colorSpace: 'srgb', components: [1, 0, 0] });
+    expect(css(opaque)).toBe('#ff0000');
+    expect(plain(opaque)).toBe('#ff0000');
+  });
 });

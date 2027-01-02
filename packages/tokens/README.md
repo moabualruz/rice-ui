@@ -69,7 +69,18 @@ None of the new roles changes an existing component in this release: components 
 
 ## Brand overlays
 
-rice-ui ships no brand. A product supplies one DTCG 2025.10 file that changes existing rice tokens only:
+The restricted token package bundles `aqua` and `airfvr` under `design/brands/`. With the package installed,
+run `rice-tokens preset aqua --out src/theme` or `rice-tokens preset airfvr --out src/theme` offline.
+Regenerate from the shared preset rather than forking it. Presets check contrast before writing any files
+and return exit code 1 on a miss. Use `--only css,stylex,values` to select outputs from the list below.
+The AirFVR fixture is a separate negative test, not the shipped preset.
+
+For native only, run `rice-tokens preset aqua --only values --out src/theme` as a build step.
+From `src/App.tsx`, import `{ aquaBrand }` from `./theme/aqua.brand.values` and pass
+`brand={aquaBrand}` to the native `ThemeProvider`. Set `mode` to `light` or `dark` on the
+provider. Both modes use the same generated object. Regenerate when upgrading the tokens package.
+
+A custom DTCG 2025.10 overlay can change existing Rice tokens:
 
 ```json
 {
