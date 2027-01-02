@@ -116,6 +116,64 @@ A custom DTCG 2025.10 overlay can change existing Rice tokens:
   `src/__snapshots__/brand.test.ts.snap` as findings, not tuned.
 - Library use: `buildBrand` from `@moabualruz/rice-ui-tokens/brand`, the reader from `/dtcg`.
 
+## Standalone static skins
+
+`rice-tokens static aurora --out public/styles` writes only `aurora.static.css`. Omit `--out` for the
+current directory. Pick one sheet per page: `aurora` (docs default), `docs-aqua` (legacy docs), `atlas`
+(marketing default) or `graphite`. `rice-tokens preset aqua` remains the application brand overlay.
+No base sheet, fonts, scripts or layout are included. The root follows the OS unless `data-mode` is
+`light` or `dark`. Use `--link`, `--link-hover`, `--action`, `--action-hover`, `--action-pressed` and
+`--on-action` for interactions, not decorative accent stops. The emitter rejects unreadable states
+before writing. The page supplies the rules that use those variables and the disabled state semantics.
+
+- Text on `--bg`, `--bg-elev`, `--surface`, `--surface-raised` and `--accent-quiet`: `--fg`, `--fg-muted`, `--fg-subtle`
+  and `--link` have at least 4.5:1. `--fg-subtle` differs from the CuraOS value in lightness only, because that value
+  had 2.85 to 4.42:1 on the weakest surface.
+- `--accent`, `--overlay-hue`, `--overlay-deep`, `--positive` and the mesh colors are decoration. Do not set text in them.
+- `--disabled-fg` has 4.5:1 on `--disabled-bg`. The disabled fill equals `--bg-elev`, so it is not visible on that surface;
+  WCAG 1.4.11 asks no contrast of an inactive control. Add a border where the shape must show.
+- `docs-aqua`: `--link-hover`, `--action-hover` and `--action-pressed` are candidates, not approved brand values, until
+  the brand owner confirms them. The sheet says so in its second comment.
+- `packages/web/e2e/static-skins.spec.ts` measures text, hover, pressed and focus colors in a browser, light and dark.
+
+```ts
+import { staticCss } from '@moabualruz/rice-ui-tokens/static-css';
+import { staticDefaults, staticTokens } from '@moabualruz/rice-ui-tokens/static-skins';
+
+const sheet = staticCss(staticDefaults.marketing);
+const docsLight = staticTokens(staticDefaults.docs, 'light');
+```
+
+### Export a site pair from source
+
+Use a clean, reviewed Rice UI checkout after the pinned Node 24 build and token parity checks pass
+on that exact commit. Keep it unchanged during export. Run from the root. Choose a new output
+parent in a trusted existing directory outside the checkout. Even an empty existing parent is refused:
+
+```sh
+node scripts/package-static.mjs docs ../docs-export
+node scripts/package-static.mjs marketing ../website-export
+```
+
+Each command claims its output parent with exclusive mkdir (0700), runs the source CLI for both skins
+(never a stale dist), then renames the staged pair, root LICENSE and NOTICE bytes and manifest.json
+together to the fixed rice-ui child. Leave the private parent untouched until exit. On failure a
+reserved parent may remain; inspect it and choose a fresh name for retries. The v1 manifest records
+Git HEAD, upstream pins and SHA-256 of each original CSS file. Review the full commit and all five
+files before copying docs-export/rice-ui or website-export/rice-ui to the matching site's
+src/theme/rice-ui. This does not release anything. An installed package writes the same CSS with
+`rice-tokens static`, but no manifest: only a checkout can prove the commit.
+
+### Redistributing a sheet
+
+The CLI writes CSS only. Keep the Rice UI adaptation header, including the upstream revision and blob.
+Distribute a copy of Apache License 2.0 (`LICENSE`) and include the applicable attribution notices from
+Rice UI's `NOTICE` in a readable NOTICE file, accompanying documentation or the customary notices display.
+Use the installed package's `LICENSE` and `NOTICE` (the repository root copies in a source checkout).
+The header does not replace those obligations. Mark further modified files prominently and retain relevant
+source notices. Neither pinned CuraOS source revision supplied a separate NOTICE; Rice UI's `NOTICE` names both. The package prepack step
+copies the root notices; do not edit its temporary copies. Font files are not part of the emitted sheet.
+
 ## Runtime theming
 
 - Web page: set `data-theme`, `data-mode`, `data-density` (and `data-brand`) on `<html>`; nothing else changes.

@@ -8,6 +8,14 @@ directory is preserved in this repository; see docs/ORIGIN.md. Rice Observe
 is owned by the same author and the code is redistributed here under the
 Apache License 2.0 (see LICENSE).
 
+The static skins (packages/tokens/src/static-skins.ts and the *.static.css
+sheets written from it) adapt design token values from CuraOS (Care Oriented
+Stack): the docs site (Cura-OS/curaos-docs-site, revision
+795da6c3c045483822fe66bb8267180da10602ad) and the website
+(Cura-OS/curaos-website, revision 3b5a482ffe7b1060c0250978ac27f4c8e8f328db),
+file src/design-tokens.ts in both, licensed under the Apache License 2.0.
+Rice UI changed them: see packages/tokens/README.md.
+
 The Inter Variable and JetBrains Mono Variable font files under
 packages/tokens/design/fonts come from the @fontsource-variable/inter and
 @fontsource-variable/jetbrains-mono npm packages and are licensed under the
