@@ -1,5 +1,6 @@
 import { countRows } from '@moabualruz/rice-ui-core/charts';
 import type { CountRowsProps } from '@moabualruz/rice-ui-core/contracts';
+import { useI18n } from '@moabualruz/rice-ui-core/i18n';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 
@@ -14,7 +15,7 @@ const s = stylex.create({
 });
 
 export function CountRows(props: CountRowsProps) {
-  const rows = countRows(props);
+  const rows = countRows(props, useI18n().locale);
   if (!rows.length) return null;
   return (
     <div {...stylex.props(s.root)}>

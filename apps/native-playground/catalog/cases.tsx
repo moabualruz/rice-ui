@@ -628,7 +628,7 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
       />
     ),
     arabicRtl: () => (
-      <I18nProvider locale="ar">
+      <I18nProvider locale="ar-EG">
         <CountRows
           rows={[
             { label: 'قيد الانتظار', count: 2 },

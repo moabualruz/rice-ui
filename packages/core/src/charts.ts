@@ -353,8 +353,17 @@ export function downsample(values: readonly ChartValue[], max: number): number[]
   return [...new Set(kept)].sort((x, y) => x - y);
 }
 
-/** Compare magnitudes against the largest observed count, never a share of the sum. */
-export function countRows({ rows, format = String }: CountRowsProps) {
+function countFormat(locale: string): (count: number) => string {
+  try {
+    return new Intl.NumberFormat(locale).format;
+  } catch {
+    return String;
+  }
+}
+
+/** Compare magnitudes against the largest observed count, never a share of the sum. `value` is the whole count in the locale. */
+export function countRows({ rows }: CountRowsProps, locale = 'en') {
+  const format = countFormat(locale);
   let maximum = 0;
   for (const { count } of rows) {
     if (!Number.isSafeInteger(count) || count < 0) throw new ChartError('a count row needs a nonnegative whole number; leave out a count that is unknown');

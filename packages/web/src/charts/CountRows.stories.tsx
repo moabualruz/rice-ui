@@ -24,13 +24,12 @@ export const LongLabels: Story = { args: { rows: [{ label: 'Averylongunbrokenloc
 export const Dense: Story = { args: { rows: Array.from({ length: 20 }, (_, i) => ({ label: `Team ${i + 1}`, count: i })) } };
 export const Arabic: Story = {
   render: () => (
-    <I18nProvider locale="ar">
+    <I18nProvider locale="ar-EG">
       <CountRows
         rows={[
           { label: 'قيد الانتظار', count: 2 },
           { label: 'قيد التنفيذ', count: 8 },
         ]}
-        format={new Intl.NumberFormat('ar-EG').format}
       />
     </I18nProvider>
   ),

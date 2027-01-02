@@ -1,11 +1,34 @@
-import { renderHook } from '@testing-library/react-native';
-import { createElement, type PropsWithChildren, StrictMode } from 'react';
+import { act, renderHook } from '@testing-library/react-native';
+import { createElement, useEffect } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
+import { createRoot } from 'test-renderer';
 
 import { type AnnounceOptions, useAnnounceError, useAnnounceStatus } from './announce';
 
 const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
-const strictMode = ({ children }: PropsWithChildren) => createElement(StrictMode, null, children);
+
+// React replays effects on mount only under a strict root; a StrictMode element inside an ordinary root does not.
+async function renderStrictHook<P>(hook: (props: P) => void, initialProps: P) {
+  const effects: string[] = [];
+  function Probe({ props }: { props: P }) {
+    hook(props);
+    useEffect(() => {
+      effects.push('on');
+      return () => {
+        effects.push('off');
+      };
+    }, []);
+    return null;
+  }
+  const root = createRoot({ isStrictMode: true });
+  const rerender = (props: P) =>
+    act(async () => {
+      root.render(createElement(Probe, { props }));
+    });
+  await rerender(initialProps);
+  expect(effects).toEqual(['on', 'off', 'on']);
+  return { rerender, unmount: () => act(async () => root.unmount()) };
+}
 
 type ErrorProps = { error: string | null | undefined; prefix: string; options?: AnnounceOptions };
 type StatusProps = { message: string | null | undefined; action?: string | number; options?: AnnounceOptions };
@@ -126,9 +149,10 @@ describe('useAnnounceError', () => {
 
   test('Strict Mode replays a canceled delayed initial announcement once and stays silent after unmount', async () => {
     jest.useFakeTimers();
-    const h = await renderHook((props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options), {
-      wrapper: strictMode,
-      initialProps: { error: 'Required', prefix: 'Email', options: { settleMs: 250 } },
+    const h = await renderStrictHook((props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options), {
+      error: 'Required',
+      prefix: 'Email',
+      options: { settleMs: 250 },
     });
     await jest.advanceTimersByTimeAsync(249);
     expect(announce).not.toHaveBeenCalled();
@@ -145,6 +169,16 @@ describe('useAnnounceError', () => {
     await jest.advanceTimersByTimeAsync(1000);
     expect(announce).toHaveBeenCalledTimes(1);
   });
+});
+
+test('a settling error is spoken with the field name of that moment', async () => {
+  jest.useFakeTimers();
+  const options = { settleMs: 250 };
+  const h = await renderHook((props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options), { initialProps: { error: 'Required', prefix: 'Email', options } });
+  await h.rerender({ error: 'Required', prefix: 'Work email', options });
+  await jest.advanceTimersByTimeAsync(250);
+  expect(announce.mock.calls).toEqual([['Work email: Required']]);
+  await h.unmount();
 });
 
 describe('useAnnounceStatus', () => {
@@ -181,9 +215,10 @@ describe('useAnnounceStatus', () => {
 
   test('Strict Mode replays a canceled delayed initial announcement once and stays silent after unmount', async () => {
     jest.useFakeTimers();
-    const h = await renderHook((props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options), {
-      wrapper: strictMode,
-      initialProps: { message: 'Saved', action: 1, options: { settleMs: 250 } },
+    const h = await renderStrictHook((props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options), {
+      message: 'Saved',
+      action: 1,
+      options: { settleMs: 250 },
     });
     await jest.advanceTimersByTimeAsync(249);
     expect(announce).not.toHaveBeenCalled();

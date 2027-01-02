@@ -80,7 +80,7 @@
       "labels": ["Waiting: 2", "Running: 8", "Failed: 0"]
     },
     "arabicRtl": {
-      "labels": ["قيد الانتظار: 2", "قيد التنفيذ: 8"]
+      "labels": ["قيد الانتظار: ٢", "قيد التنفيذ: ٨"]
     }
   },
   "CountText": {

@@ -28,7 +28,10 @@ export function main(argv: string[], log: (line: string) => void = console.log):
   const [command, input, ...rest] = argv;
   const flag = (name: string) => {
     const i = rest.indexOf(`--${name}`);
-    return i >= 0 ? rest[i + 1] : undefined;
+    if (i < 0) return undefined;
+    const value = rest[i + 1];
+    if (!value || value.startsWith('--')) throw new Error(`rice-tokens: --${name} needs a value`);
+    return value;
   };
   if (!command || !input || command === '--help') {
     log('usage: rice-tokens brand <overlay.tokens.json> --name <brand> [--out <dir>] [--only css,stylex,values] [--strict]');

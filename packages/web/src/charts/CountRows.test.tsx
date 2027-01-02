@@ -9,10 +9,9 @@ test('localized visible values and row names agree; lengths use the maximum', as
       { label: 'فتح', count: 2 },
       { label: 'غلق', count: 8 },
     ],
-    format: (n) => (n === 2 ? '٢' : '٨'),
   };
   const { container, rerender } = render(
-    <I18nProvider locale="ar">
+    <I18nProvider locale="ar-EG">
       <CountRows {...props} />
     </I18nProvider>,
   );

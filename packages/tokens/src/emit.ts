@@ -226,7 +226,9 @@ export function brandValues(name: string, rice: Model, branded: Model): BrandVal
   const platforms = platformValues(branded, density);
   for (const [den, byPlatform] of Object.entries(platforms)) {
     for (const [platform, roles] of Object.entries(byPlatform)) {
-      for (const key of Object.keys(roles)) if (roles[key] === base[den]?.[platform]?.[key]) delete roles[key];
+      // A value the brand states itself stays, also when it equals the Rice floor: it must win over the brand's general size.
+      const stated = density.filter((n) => (branded.density[den][n]?.extensions.sourcePlatforms as string[] | undefined)?.includes(platform)).map(camel);
+      for (const key of Object.keys(roles)) if (roles[key] === base[den]?.[platform]?.[key] && !stated.includes(key)) delete roles[key];
       if (!Object.keys(roles).length) delete byPlatform[platform];
     }
     if (!Object.keys(byPlatform).length) delete platforms[den];

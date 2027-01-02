@@ -1,4 +1,5 @@
 import type { ButtonProps } from '@moabualruz/rice-ui-core/contracts';
+import { useI18n } from '@moabualruz/rice-ui-core/i18n';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -36,6 +37,7 @@ export function Button({
 }: ButtonProps<View>) {
   const t = useTheme();
   const reduceMotion = useReduceMotion();
+  const direction = useI18n().direction ?? 'inherit';
   const hasIcon = !!leadingIcon && typeof leadingIcon !== 'boolean';
   // Name the button by its words alone: a platform that builds the name from all the text inside would read a text icon too.
   const words = hasIcon && (typeof children === 'string' || typeof children === 'number') ? String(children) : undefined;
@@ -47,7 +49,8 @@ export function Button({
   const pressedFill = variant === 'primary' ? t.accentPressed : variant === 'danger' ? t.dangerActionNativePressed : t.border;
   const ink = variant === 'primary' ? t.accentFg : variant === 'danger' ? t.dangerActionFg : variant === 'ghost' ? t.fg2 : t.fg;
   const edge = variant === 'danger' ? t.dangerActionBorder : variant === 'default' ? t.borderStrong : 'transparent';
-  const focusEdge = variant === 'danger' && fill === edge ? ink : t.focus;
+  // On a fill of the focus color, or a filled danger button, the label ink is the color that stays visible on the fill.
+  const focusEdge = fill === t.focus || (variant === 'danger' && fill === edge) ? ink : t.focus;
   return (
     <Pressable
       ref={ref}
@@ -77,6 +80,7 @@ export function Button({
       style={({ pressed: down }) => [
         styles.base,
         {
+          direction,
           minHeight: t.targetMin,
           minWidth: t.targetMin,
           backgroundColor: down && !off && !busy ? pressedFill : fill,

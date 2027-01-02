@@ -115,6 +115,12 @@ describe('ProgressIndicator', () => {
     expect(ringOf('Syncing files').props).toMatchObject({ width: 48, height: 48 });
   });
 
+  test('a numeric size also sets the spinner of work with an unknown length', async () => {
+    await render(<ProgressIndicator label="Syncing files" size={48} />);
+    const box = screen.getByTestId('progress-indicator-spinner', { includeHiddenElements: true });
+    expect(box).toHaveStyle({ width: 48, height: 48, transform: [{ scale: 48 / 36 }] });
+  });
+
   test('non-positive or non-finite sizes and non-finite fractions are caller bugs', async () => {
     const quiet = jest.spyOn(console, 'error').mockImplementation(() => undefined);
     await expect(render(<ProgressIndicator label="x" size={0} />)).rejects.toThrow(/size/);

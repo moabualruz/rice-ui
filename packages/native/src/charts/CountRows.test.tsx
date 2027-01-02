@@ -7,10 +7,9 @@ test('RTL rows expose the same ordered counts and max-relative lengths as web', 
       { label: 'فتح', count: 2 },
       { label: 'غلق', count: 8 },
     ],
-    format: (n) => (n === 2 ? '٢' : '٨'),
   };
   const { rerender, toJSON } = await render(
-    <I18nProvider locale="ar">
+    <I18nProvider locale="ar-EG">
       <CountRows {...props} />
     </I18nProvider>,
   );

@@ -81,6 +81,13 @@ test('a platform-only compact override survives resolution without changing web 
   expect(nativeTheme('observatory', 'dark', { density: 'compact', brand: values, platform: 'ios' }).targetMin).toBe(44);
 });
 
+test('a platform override equal to the Rice floor still wins over the general size of the brand', () => {
+  const target = { $value: { value: 56, unit: 'px' }, $extensions: { 'dev.rice-ui': { platforms: { android: { value: 48, unit: 'px' } } } } };
+  const { values } = buildBrand(riceResolver(), readFrom(DESIGN), 'wide', { density: { compact: { 'target-min': target } } });
+  expect(nativeTheme('observatory', 'dark', { density: 'compact', brand: values, platform: 'android' }).targetMin).toBe(48);
+  expect(nativeTheme('observatory', 'dark', { density: 'compact', brand: values, platform: 'ios' }).targetMin).toBe(56);
+});
+
 describe('the rice-tokens command line', () => {
   const out = mkdtempSync(join(tmpdir(), 'rice-tokens-'));
   afterAll(() => rmSync(out, { recursive: true, force: true }));
@@ -118,6 +125,12 @@ describe('the rice-tokens command line', () => {
     expect(main(['preset'], log)).toBe(2);
     expect(() => main(['preset', '../fixtures/brands/airfvr'], log)).toThrow(/invalid preset/);
     expect(() => main(['preset', 'aqua', '--name', 'other'], log)).toThrow(/--name/);
+  });
+
+  test('an option without its value is refused before anything is written', () => {
+    expect(() => main(['preset', 'aqua', '--out'], log)).toThrow(/--out needs a value/);
+    expect(() => main(['preset', 'aqua', '--out', '--only', 'css'], log)).toThrow(/--out needs a value/);
+    expect(() => main(['preset', 'aqua', '--out', out, '--only'], log)).toThrow(/--only needs a value/);
   });
 
   test('usage and unknown commands', () => {

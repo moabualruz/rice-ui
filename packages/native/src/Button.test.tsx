@@ -4,6 +4,7 @@ import { createRef } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, Text, type View } from 'react-native';
 
 import { Button } from './Button';
+import { I18nProvider } from './I18nProvider';
 import { ThemeProvider } from './theme';
 
 afterEach(() => jest.restoreAllMocks());
@@ -85,6 +86,28 @@ test('a brand with filled danger leaves the default button alone', async () => {
   expect(StyleSheet.flatten(screen.getByText('Cancel').props.style).color).toBe(plain.fg);
   await touchDown();
   expect(face().backgroundColor).toBe(plain.border);
+});
+
+test('the focus edge takes the label ink when the focus color is the fill, so focus stays visible', async () => {
+  const light = { accent: '#4255ff', focus: '#4255ff', accentFg: '#ffffff' };
+  await render(
+    <ThemeProvider mode="light" brand={{ name: 'same', scales: {}, densities: {}, themes: { observatory: { light } } }}>
+      <Button variant="primary">Apply</Button>
+    </ThemeProvider>,
+  );
+  await fireEvent(screen.getByRole('button'), 'focus');
+  expect(face()).toMatchObject({ backgroundColor: '#4255ff', borderColor: '#ffffff' });
+});
+
+test('inside an Arabic provider the button lays out right to left, so the icon sits at the start', async () => {
+  const view = await render(
+    <I18nProvider locale="ar">
+      <Button leadingIcon="+">أضف</Button>
+    </I18nProvider>,
+  );
+  expect(face()).toMatchObject({ direction: 'rtl', flexDirection: 'row' });
+  await view.rerender(<Button leadingIcon="+">Add</Button>);
+  expect(face().direction).toBe('inherit');
 });
 
 test('a button has the button role and its name, and presses', async () => {

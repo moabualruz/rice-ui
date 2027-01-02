@@ -17,8 +17,11 @@ import { PageHeading, PageSection, PageStatus, PageText } from './page/Page';
 import { useBlurOnSoftKeyboardHidden, useHardwareBack, useKeyboardInsetScroll, useTextScale } from './platform/hooks';
 import { ThemeProvider } from './theme';
 
-// A test renderer host has no native tag; the focus request needs one.
-jest.mock('react-native/Libraries/ReactNative/RendererProxy', () => ({ ...jest.requireActual('react-native/Libraries/ReactNative/RendererProxy'), findNodeHandle: () => 7 }));
+// A test renderer host has no native tag; its test id stands in, so a test sees which view gets the focus.
+jest.mock('react-native/Libraries/ReactNative/RendererProxy', () => ({
+  ...jest.requireActual('react-native/Libraries/ReactNative/RendererProxy'),
+  findNodeHandle: (view: { props: { testID?: string } }) => view.props.testID,
+}));
 
 // Icon, page roles, Tabs, Avatar, Illustration, the platform hooks and the overlay Back order on native. Every shared
 // component is checked inside an Arabic I18nProvider as well (docs/i18n.md).
@@ -183,7 +186,7 @@ describe('Tabs', () => {
     const ref = createRef<TabsHandle>();
     await render(<Tabs ref={ref} label="Views" value="logs" items={items} />);
     ref.current?.focus();
-    expect(setFocus).toHaveBeenCalledWith(7);
+    expect(setFocus).toHaveBeenCalledWith('tabs-tab-logs');
     setFocus.mockClear();
 
     await render(<Tabs ref={ref} label="Views" value="off" items={items} />);
@@ -196,7 +199,7 @@ describe('Tabs', () => {
 
     await render(<Tabs ref={ref} label="Views" defaultSelectedKey="logs" items={items} />);
     ref.current?.focus();
-    expect(setFocus).toHaveBeenCalledWith(7);
+    expect(setFocus).toHaveBeenCalledWith('tabs-tab-logs');
     setFocus.mockRestore();
   });
 

@@ -71,7 +71,8 @@ above and is the same code products run through `rice-tokens`.
   Rice UI candidates, not approved brand values, until the brand owner confirms them. Regenerate brand files when
   upgrading: a brand file generated before these roles keeps the Rice values for them.
 
-None of the new roles changes an existing component in this release: components adopt them as they are ported.
+`Avatar` reads the `avatar-*` roles and `Button` the `accent-hover`, `accent-pressed` and `danger-action-*` roles. The other roles
+change no existing component: components adopt them as they are ported.
 
 ## Brand overlays
 

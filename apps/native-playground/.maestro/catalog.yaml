@@ -575,19 +575,19 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد الانتظار: 2.*"
+    element: ".*قيد الانتظار: ٢.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد الانتظار: 2.*"
+- assertVisible: ".*قيد الانتظار: ٢.*"
 - scrollUntilVisible:
     element: "Component: CountRows"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد التنفيذ: 8.*"
+    element: ".*قيد التنفيذ: ٨.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد التنفيذ: 8.*"
+- assertVisible: ".*قيد التنفيذ: ٨.*"
 - takeScreenshot: all-observatory-dark-CountRows-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
@@ -5223,19 +5223,19 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد الانتظار: 2.*"
+    element: ".*قيد الانتظار: ٢.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد الانتظار: 2.*"
+- assertVisible: ".*قيد الانتظار: ٢.*"
 - scrollUntilVisible:
     element: "Component: CountRows"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد التنفيذ: 8.*"
+    element: ".*قيد التنفيذ: ٨.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد التنفيذ: 8.*"
+- assertVisible: ".*قيد التنفيذ: ٨.*"
 - takeScreenshot: all-observatory-light-CountRows-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
@@ -9871,19 +9871,19 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد الانتظار: 2.*"
+    element: ".*قيد الانتظار: ٢.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد الانتظار: 2.*"
+- assertVisible: ".*قيد الانتظار: ٢.*"
 - scrollUntilVisible:
     element: "Component: CountRows"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد التنفيذ: 8.*"
+    element: ".*قيد التنفيذ: ٨.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد التنفيذ: 8.*"
+- assertVisible: ".*قيد التنفيذ: ٨.*"
 - takeScreenshot: all-atelier-light-CountRows-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
@@ -14519,19 +14519,19 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد الانتظار: 2.*"
+    element: ".*قيد الانتظار: ٢.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد الانتظار: 2.*"
+- assertVisible: ".*قيد الانتظار: ٢.*"
 - scrollUntilVisible:
     element: "Component: CountRows"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد التنفيذ: 8.*"
+    element: ".*قيد التنفيذ: ٨.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد التنفيذ: 8.*"
+- assertVisible: ".*قيد التنفيذ: ٨.*"
 - takeScreenshot: all-atelier-dark-CountRows-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
@@ -19167,19 +19167,19 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد الانتظار: 2.*"
+    element: ".*قيد الانتظار: ٢.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد الانتظار: 2.*"
+- assertVisible: ".*قيد الانتظار: ٢.*"
 - scrollUntilVisible:
     element: "Component: CountRows"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد التنفيذ: 8.*"
+    element: ".*قيد التنفيذ: ٨.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد التنفيذ: 8.*"
+- assertVisible: ".*قيد التنفيذ: ٨.*"
 - takeScreenshot: all-terminal-dark-CountRows-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
@@ -23815,19 +23815,19 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد الانتظار: 2.*"
+    element: ".*قيد الانتظار: ٢.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد الانتظار: 2.*"
+- assertVisible: ".*قيد الانتظار: ٢.*"
 - scrollUntilVisible:
     element: "Component: CountRows"
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
-    element: ".*قيد التنفيذ: 8.*"
+    element: ".*قيد التنفيذ: ٨.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: ".*قيد التنفيذ: 8.*"
+- assertVisible: ".*قيد التنفيذ: ٨.*"
 - takeScreenshot: all-terminal-light-CountRows-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"

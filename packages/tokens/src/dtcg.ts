@@ -185,6 +185,7 @@ export function flatten(tree: JsonObject): Map<string, Token> {
       if (overrides !== undefined) {
         if (!isObject(overrides)) throw new Error(`tokens: ${key} platforms must be an object`);
         ext.platforms = { ...(isObject(ext.platforms) ? ext.platforms : {}), ...overrides };
+        ext.sourcePlatforms = Object.keys(overrides);
       }
     }
     const token: Token = {

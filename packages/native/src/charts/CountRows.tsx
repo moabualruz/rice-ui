@@ -8,8 +8,8 @@ export type { CountRowsProps } from '@moabualruz/rice-ui-core/contracts';
 
 export function CountRows(props: CountRowsProps) {
   const t = useTheme();
-  const direction = useI18n().direction ?? 'inherit';
-  const rows = countRows(props);
+  const { direction = 'inherit', locale } = useI18n();
+  const rows = countRows(props, locale);
   if (!rows.length) return null;
   return (
     <View testID="count-rows" style={{ direction, gap: t.sp2 }}>

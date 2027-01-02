@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
 
+/**
+ * The options steer what the hook speaks itself: every announcement on iOS, and on Android an equal status for a new action.
+ * On Android changed text is read by the live region the caller renders, which these options do not silence or delay.
+ */
 export interface AnnounceOptions {
   /** Whether announcements are active (default: true). When false, nothing is spoken. */
   readonly active?: boolean;
@@ -18,19 +22,19 @@ interface PendingAnnouncement {
   readonly requiresIOS: boolean;
 }
 
-function scheduleAnnouncement(pending: { current: PendingAnnouncement | null }, text: string, settleMs: number, requiresIOS: boolean): (() => void) | void {
+function scheduleAnnouncement(pending: { current: PendingAnnouncement | null }, text: string, settleMs: number, requiresIOS: boolean, spoken = () => text): (() => void) | void {
   if (settleMs > 0) {
     const entry: PendingAnnouncement = { text, settleMs, requiresIOS };
     pending.current = entry;
     const timer = setTimeout(() => {
       if (pending.current === entry) pending.current = null;
-      AccessibilityInfo.announceForAccessibility(text);
+      AccessibilityInfo.announceForAccessibility(spoken());
     }, settleMs);
     // Keep the entry while the timer is canceled so a Strict Mode effect replay can reschedule it.
     return () => clearTimeout(timer);
   }
   pending.current = null;
-  AccessibilityInfo.announceForAccessibility(text);
+  AccessibilityInfo.announceForAccessibility(spoken());
 }
 
 // An inline error is announced when it appears or changes, not on every keystroke that leaves it the same. On Android
@@ -54,17 +58,18 @@ export function useAnnounceError(error: string | null | undefined, prefix: strin
     wasActive.current = active;
     const changed = error !== last.current;
     last.current = error;
-    const { announceInitial: initial, prefix: currentPrefix, settleMs: delay, standing: speakStanding } = latest.current;
+    const { announceInitial: initial, settleMs: delay, standing: speakStanding } = latest.current;
     if (first && !initial) return;
     if (!active || !error || Platform.OS !== 'ios') return;
-    const text = `${currentPrefix}: ${error}`;
+    // The field name can change while the error settles, so it is read when the error is spoken.
+    const spoken = () => `${latest.current.prefix}: ${error}`;
     if (!changed && !(becameActive && speakStanding)) {
-      if (interrupted !== null && interrupted.text === text && interrupted.requiresIOS) {
-        return scheduleAnnouncement(pending, interrupted.text, interrupted.settleMs, interrupted.requiresIOS);
+      if (interrupted !== null && interrupted.text === error && interrupted.requiresIOS) {
+        return scheduleAnnouncement(pending, interrupted.text, interrupted.settleMs, interrupted.requiresIOS, spoken);
       }
       return;
     }
-    return scheduleAnnouncement(pending, text, delay, true);
+    return scheduleAnnouncement(pending, error, delay, true, spoken);
   }, [active, error]);
 }
 

@@ -148,6 +148,7 @@
         "non-text danger surface",
         "non-text info surface",
         "non-text accent surface",
+        "non-text accent surface-sunk",
         "non-text stale-border surface",
         "non-text unknown-border surface",
         "non-text partial-border surface"
