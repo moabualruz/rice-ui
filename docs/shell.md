@@ -49,6 +49,23 @@ The native palette announces the result count, empty state or failure once per c
 A new query with the same count gets its own announcement. On Android the live region reads changed text.
 The palette announces the result directly when the text stays the same and for all completed queries on iOS.
 
+## Keyboard hints beside an action
+
+`KeyboardHint` (web and native, one contract) shows the keys of an action only while the caller passes `evidence="physical"`. The default
+`unknown`, and `touch`, render nothing. The component detects no device and adds no listener: the product decides what it knows and passes
+it again when that changes. A wide screen, a user agent or an open software keyboard is no evidence of a physical keyboard.
+
+```tsx
+<Button onPress={openSearch}>{words.openSearch}</Button>
+<KeyboardHint shortcut="Mod+K" platform={platform} evidence={evidence} spoken={{ apple: words.commandK, other: words.controlK }} />
+```
+
+- Put the hint beside the action, never inside it and never as its condition: the action stays, with the same name and press, on touch.
+- `spoken` is the product's translation of the same keys for both platforms. Screen readers read it once and never the key caps, so do not
+  repeat the keys in the action's name or in `aria-keyshortcuts`.
+- The caps of a combination keep their left to right order in a right to left page; the hint itself follows the page.
+- Registering the keys stays with `createShortcutRegistry`. `Kbd` and `Hints` are unchanged and always visible.
+
 ## Observe parity (read-only checkout at e72ad69)
 
 Sources: `web/src/shell/Rail.tsx`, `TopBar.tsx`, `StatusLine.tsx`, `web/src/views/Palette.tsx`, `web/src/App.tsx`, and the palette behaviors

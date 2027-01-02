@@ -316,6 +316,8 @@ export type { IconButtonProps } from './ui/IconButton';
 export { IconButton } from './ui/IconButton';
 export type { IllustrationDrawing, IllustrationProps, IllustrationShape } from './ui/Illustration';
 export { Illustration } from './ui/Illustration';
+export type { KeyboardEvidence, KeyboardHintProps } from './ui/KeyboardHint';
+export { KeyboardHint } from './ui/KeyboardHint';
 export type { SegOption, Tone } from './ui/kit';
 export { Badge, Button, Empty, Failed, Hints, Kbd, Legend, LegendItem, LegendTitle, Seg, Skeleton, Status, tb, ViewHead, x } from './ui/kit';
 export { bp } from './ui/media.stylex';

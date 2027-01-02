@@ -47,6 +47,7 @@ import {
   ImpactPreview,
   InlineStatus,
   IntegrationTile,
+  KeyboardHint,
   LineChart,
   LoadMore,
   LocaleSwitcher,
@@ -819,6 +820,20 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
         <InlineStatus status={{ kind: 'conflict', reason: 'stale-revision', serverRevision: 12 }} />
         <InlineStatus status={{ kind: 'offline' }} />
       </View>
+    ),
+  },
+  KeyboardHint: {
+    physical: () => <KeyboardHint shortcut="Mod+K" platform="other" evidence="physical" spoken={{ apple: 'Command K', other: 'Control K' }} />,
+    touch: () => (
+      <View style={{ gap: 8 }}>
+        <Button>Open search</Button>
+        <KeyboardHint shortcut="Mod+K" platform="other" evidence="touch" spoken={{ apple: 'Command K', other: 'Control K' }} />
+      </View>
+    ),
+    arabicRtl: () => (
+      <I18nProvider locale="ar">
+        <KeyboardHint shortcut="G F" platform="other" evidence="physical" spoken={{ apple: 'G ثم F', other: 'G ثم F' }} />
+      </I18nProvider>
     ),
   },
   Banner: {

@@ -507,6 +507,11 @@
       "expect": ["Changed by someone else", "Offline", "Changes stay on this device until you reconnect."]
     }
   },
+  "KeyboardHint": {
+    "physical": { "labels": ["Control K"] },
+    "touch": { "expect": ["Open search"] },
+    "arabicRtl": { "labels": ["G ثم F"] }
+  },
   "Banner": {
     "errors": {
       "expect": ["1 field needs correction", "Go to field"]

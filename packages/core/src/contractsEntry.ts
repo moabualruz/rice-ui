@@ -61,6 +61,8 @@ export { defaultIdentityProviderListLabels } from './contracts/IdentityProviderL
 export type { IllustrationDrawing, IllustrationProps, IllustrationShape } from './contracts/Illustration.contract.js';
 export type { ImpactPreviewProps } from './contracts/ImpactPreview.contract.js';
 export type { InlineStatusProps } from './contracts/InlineStatus.contract.js';
+export type { KeyboardEvidence, KeyboardHintProps, KeyboardHintView } from './contracts/KeyboardHint.contract.js';
+export { keyboardHintView } from './contracts/KeyboardHint.contract.js';
 export type { LineChartProps, LineChartSeriesProps, LineChartValuesProps } from './contracts/LineChart.contract.js';
 export { lineChartSeriesProps } from './contracts/LineChart.contract.js';
 export type { LoadMoreLabels, LoadMoreProps } from './contracts/LoadMore.contract.js';

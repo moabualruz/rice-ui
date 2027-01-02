@@ -3901,6 +3901,85 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-observatory-dark-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-observatory-dark-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-observatory-dark-KeyboardHint-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^Banner$"
     direction: DOWN
     timeout: 20000
@@ -8465,6 +8544,85 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Changes stay on this device until you reconnect\\..*"
 - takeScreenshot: all-observatory-light-InlineStatus-outcomes
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-observatory-light-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-observatory-light-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-observatory-light-KeyboardHint-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -13039,6 +13197,85 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-atelier-light-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-atelier-light-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-atelier-light-KeyboardHint-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^Banner$"
     direction: DOWN
     timeout: 20000
@@ -17603,6 +17840,85 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Changes stay on this device until you reconnect\\..*"
 - takeScreenshot: all-atelier-dark-InlineStatus-outcomes
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-atelier-dark-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-atelier-dark-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-atelier-dark-KeyboardHint-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -22177,6 +22493,85 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-terminal-dark-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-terminal-dark-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-terminal-dark-KeyboardHint-arabicRtl
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^Banner$"
     direction: DOWN
     timeout: 20000
@@ -26741,6 +27136,85 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Changes stay on this device until you reconnect\\..*"
 - takeScreenshot: all-terminal-light-InlineStatus-outcomes
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^KeyboardHint$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^KeyboardHint$"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: physical"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: physical"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Control K.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Control K.*"
+- takeScreenshot: all-terminal-light-KeyboardHint-physical
+- scrollUntilVisible:
+    element: "case touch"
+    direction: UP
+    timeout: 20000
+- tapOn: "case touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: touch"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: touch"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Open search.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Open search.*"
+- takeScreenshot: all-terminal-light-KeyboardHint-touch
+- scrollUntilVisible:
+    element: "case arabicRtl"
+    direction: UP
+    timeout: 20000
+- tapOn: "case arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: KeyboardHint"
+- scrollUntilVisible:
+    element: "Case: arabicRtl"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: arabicRtl"
+- scrollUntilVisible:
+    element: "Component: KeyboardHint"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*G ثم F.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*G ثم F.*"
+- takeScreenshot: all-terminal-light-KeyboardHint-arabicRtl
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP

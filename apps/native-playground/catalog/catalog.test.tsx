@@ -72,6 +72,7 @@ test('every native component of the manifest has catalog cases with renderers an
     'ImpactPreview',
     'InlineStatus',
     'IntegrationTile',
+    'KeyboardHint',
     'LineChart',
     'LoadMore',
     'LocaleSwitcher',
