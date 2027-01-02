@@ -44,7 +44,7 @@
     "@moabualruz/rice-ui-core": "3.7.1",
     "@moabualruz/rice-ui-tokens": "3.7.1",
     "@rn-primitives/tabs": "1.5.2",
-    "@tanstack/react-table": "9.3.7"
+    "@tanstack/react-table": "9.3.8"
   },
   "peerDependencies": {
     "@react-native-community/datetimepicker": "*",
