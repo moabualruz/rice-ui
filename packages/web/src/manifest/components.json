@@ -34,7 +34,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-native",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -108,7 +108,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-native",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -162,7 +162,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-web",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -273,7 +273,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-web",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -356,7 +356,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -457,7 +457,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -516,7 +516,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -581,7 +581,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -685,7 +685,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -750,7 +750,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -912,7 +912,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1071,7 +1071,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1130,7 +1130,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1279,7 +1279,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -1346,7 +1346,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -1413,7 +1413,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1530,7 +1530,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -1600,7 +1600,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1715,7 +1715,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1775,7 +1775,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1835,7 +1835,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -1948,7 +1948,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2113,7 +2113,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2181,7 +2181,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2297,7 +2297,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2359,7 +2359,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2418,7 +2418,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2533,7 +2533,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2595,7 +2595,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2699,7 +2699,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2761,7 +2761,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2824,7 +2824,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2885,7 +2885,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -2945,7 +2945,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3011,7 +3011,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -3183,7 +3183,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3242,7 +3242,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3295,7 +3295,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3348,7 +3348,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3404,7 +3404,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3460,7 +3460,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3518,7 +3518,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3575,7 +3575,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3631,7 +3631,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3688,7 +3688,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3749,7 +3749,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3808,7 +3808,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -3868,7 +3868,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -4025,7 +4025,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -4083,7 +4083,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -4142,7 +4142,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -4294,7 +4294,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -4405,7 +4405,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -4564,7 +4564,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -4623,7 +4623,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -4788,7 +4788,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -4852,7 +4852,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -4909,7 +4909,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -5009,7 +5009,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -6016,7 +6016,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -6871,7 +6871,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -7593,7 +7593,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -8328,7 +8328,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -8906,7 +8906,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -9000,7 +9000,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -9145,7 +9145,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -9610,7 +9610,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -9917,7 +9917,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         }
@@ -10104,7 +10104,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -10419,7 +10419,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -12581,7 +12581,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -13477,7 +13477,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },
@@ -14371,7 +14371,7 @@
         },
         {
           "name": "@moabualruz/rice-ui-core",
-          "version": "3.7.1",
+          "version": "3.8.0",
           "license": "Apache-2.0",
           "scope": "runtime"
         },

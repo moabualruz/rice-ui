@@ -3,6 +3,29 @@
 All five packages (`@moabualruz/rice-ui-tokens`, `-core`, `-web`, `-native`, `-editors`) are versioned in lockstep and published
 privately to the Nexus npm-hosted repository (`docs/publishing.md`).
 
+## 3.8.0
+
+Take this version if your product has its own brand file, compares counts, shows keyboard shortcuts, or is a site without React. No peer version changes.
+
+**Generate your brand files again with this version** (`rice-tokens brand` or `rice-tokens preset`). A brand file from an older version keeps the
+Rice values for the new roles: avatar, primary button hover and pressed, and danger button. A brand overlay that gives a fixed scale, such as a font
+size or a space, another value per theme or mode is refused.
+
+- Shared themes: the tokens package brings the brands `aqua` and `airfvr`. `rice-tokens preset aqua --out src/theme` writes the style sheet, the StyleX
+  themes and the native values, and writes nothing when a contrast is too low. See the [tokens guide](packages/tokens/README.md).
+- New component `CountRows` (web and native): a few counts in rows, each with its label, the count itself and a bar. See [charts](docs/charts.md).
+- New component `KeyboardHint` (web and native): the keys of an action, shown only when your product says that a physical keyboard is in use.
+  See [the shell guide](docs/shell.md).
+- A brand can fill the danger button, and Aqua does. Without a brand it stays outlined. **The Aqua hover and pressed colors and its black label in dark
+  mode are candidates, not approved brand values.**
+- Static style packages for sites without React: `rice-tokens static <skin>` writes one style sheet for `aurora`, `docs-aqua`, `atlas` or `graphite`.
+  **The link hover, action hover and action pressed colors of `docs-aqua` are candidates, not approved brand
+  values.**
+- `Button` takes a `leadingIcon`, a `Tabs` ref can focus the selected tab, and `ProgressIndicator` takes a size in pixels.
+- The native package exports `useAnnounceStatus` and `useAnnounceError`.
+- Native buttons are at least 48 high and wide on Android (44 before) and do not shrink on press when reduced motion is on.
+- A `ThemeRoot` without a brand inside a branded page shows the Rice fonts and sizes, and a compact part of a native page keeps the brand.
+
 ## 3.7.1
 
 Take this version if your product shows tables with pages, or serves its built files with `rice-ui-serve-static`. No peer version changes.
