@@ -27,6 +27,13 @@ The headless parts are in `@moabualruz/rice-ui-core/charts`: `checkSeries`, `sum
   range is reversed.
 - An area closes down to zero inside each run of known readings and never across a gap.
 
+## Counts in rows
+
+`CountRows` (web and native, one contract) compares a few counts: one row per entry in the caller's order, with the label, the count
+itself and a bar. The longest bar is the largest count, not the sum, so a bar is a comparison and never a share; no percent is
+shown. Each row is one image named `label: count`. `format` writes the count in the reader's locale. A count that is negative,
+fractional or not a number throws, so missing data is never shown as zero; use `StackedRatioBar` for the parts of one whole.
+
 ## One contract per chart
 
 `LineChart`, `BarChart`, `Histogram` and `StackedRatioBar` each take one props type from `@moabualruz/rice-ui-core/contracts`

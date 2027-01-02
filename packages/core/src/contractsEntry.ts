@@ -19,6 +19,7 @@ export { BANNER_ERROR_LIMIT, bannerTone, defaultBannerLabels } from './contracts
 export type { BarChartProps } from './contracts/BarChart.contract.js';
 export type { ButtonAccessibilityState, ButtonProps, ButtonVariant } from './contracts/Button.contract.js';
 export type { ConfigFormProps, ConfigPreviewContext } from './contracts/ConfigForm.contract.js';
+export type { CountRowsProps } from './contracts/CountRows.contract.js';
 export type { CountTextProps } from './contracts/CountText.contract.js';
 export type {
   DataTableColumns,

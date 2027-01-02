@@ -75,6 +75,14 @@
       "expect": ["Delete generation", "Generation 42 exists"]
     }
   },
+  "CountRows": {
+    "default": {
+      "labels": ["Waiting: 2", "Running: 8", "Failed: 0"]
+    },
+    "arabicRtl": {
+      "labels": ["قيد الانتظار: 2", "قيد التنفيذ: 8"]
+    }
+  },
   "CountText": {
     "counts": {
       "expect": ["0 events", "1204 events", "Unknown"]

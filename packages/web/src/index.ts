@@ -60,6 +60,7 @@ export {
 } from './auth';
 export type {
   BarChartProps,
+  CountRowsProps,
   HistogramProps,
   LineChartProps,
   RatioSegment,
@@ -71,7 +72,7 @@ export type {
   SankeyChartSelection,
   StackedRatioBarProps,
 } from './charts';
-export { BarChart, Histogram, LineChart, SankeyChart, StackedRatioBar } from './charts';
+export { BarChart, CountRows, Histogram, LineChart, SankeyChart, StackedRatioBar } from './charts';
 export type { ConfigFormProps, ConfigPreviewContext, SecretFieldProps, WizardProps } from './config';
 export { ConfigForm, SecretField, Wizard } from './config';
 export type {

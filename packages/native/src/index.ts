@@ -37,6 +37,8 @@ export {
   BarChart,
   type BarChartProps,
   type ChartSeriesInput,
+  CountRows,
+  type CountRowsProps,
   Histogram,
   type HistogramProps,
   type RatioSegment,

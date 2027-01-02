@@ -1040,6 +1040,65 @@
       ]
     },
     {
+      "name": "CountRows",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "component",
+      "symbols": [
+        "CountRows"
+      ],
+      "summary": "Ordered horizontal bars scaled to the largest count, with visible labels and formatted counts.",
+      "platforms": {
+        "web": {
+          "status": "fallback",
+          "reason": "Use the web renderer.",
+          "counterpart": "@moabualruz/rice-ui-web:CountRows"
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "fallback",
+          "reason": "Use the web renderer.",
+          "counterpart": "@moabualruz/rice-ui-web:CountRows"
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "3.7.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": "image per row",
+        "name": "Localized label and formatted count per row.",
+        "keyboard": [
+          "Read-only; no focusable controls."
+        ],
+        "evidence": [
+          "packages/native/src/charts/CountRows.test.tsx",
+          "packages/core/src/countRows.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/charts/CountRows.test.tsx"
+      ],
+      "contract": {
+        "file": "packages/core/src/contracts/CountRows.contract.ts",
+        "props": "CountRowsProps",
+        "implementation": "packages/native/src/charts/CountRows.tsx"
+      }
+    },
+    {
       "name": "CountText",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",
@@ -6723,6 +6782,87 @@
         "error": "Failing",
         "longText": "LongText",
         "dense": "Dense"
+      }
+    },
+    {
+      "name": "CountRows",
+      "package": "@moabualruz/rice-ui-web",
+      "kind": "component",
+      "symbols": [
+        "CountRows"
+      ],
+      "summary": "Ordered horizontal bars scaled to the largest count, with visible labels and formatted counts.",
+      "platforms": {
+        "web": {
+          "status": "available"
+        },
+        "native": {
+          "status": "fallback",
+          "reason": "Use the native renderer.",
+          "counterpart": "@moabualruz/rice-ui-native:CountRows"
+        },
+        "tauri": {
+          "status": "available",
+          "reason": "The web renderer runs in the Tauri webview."
+        }
+      },
+      "base": [
+        {
+          "name": "@stylexjs/stylex",
+          "version": "0.19.2",
+          "license": "MIT",
+          "scope": "runtime"
+        },
+        {
+          "name": "@moabualruz/rice-ui-core",
+          "version": "3.7.1",
+          "license": "Apache-2.0",
+          "scope": "runtime"
+        },
+        {
+          "name": "axe-core",
+          "version": "4.14.1",
+          "license": "MPL-2.0",
+          "scope": "dev"
+        }
+      ],
+      "accessibility": {
+        "role": "img per row",
+        "name": "Localized label and formatted count per row.",
+        "keyboard": [
+          "Read-only; no focusable controls."
+        ],
+        "evidence": [
+          "packages/web/src/charts/CountRows.test.tsx",
+          "packages/core/src/countRows.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [
+        "packages/web/src/charts/CountRows.stories.tsx"
+      ],
+      "tests": [
+        "packages/web/src/charts/CountRows.test.tsx"
+      ],
+      "storyConventions": {
+        "default": "Default",
+        "disabled": {
+          "na": "A read-only chart has no disabled state."
+        },
+        "loading": {
+          "na": "The caller handles loading before supplying counts."
+        },
+        "empty": "Empty",
+        "error": {
+          "na": "The caller handles errors before supplying counts."
+        },
+        "longText": "LongLabels",
+        "dense": "Dense"
+      },
+      "contract": {
+        "file": "packages/core/src/contracts/CountRows.contract.ts",
+        "props": "CountRowsProps",
+        "implementation": "packages/web/src/charts/CountRows.tsx"
       }
     },
     {

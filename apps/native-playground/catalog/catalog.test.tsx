@@ -44,6 +44,7 @@ test('every native component of the manifest has catalog cases with renderers an
     'CommandPalette',
     'ConfigForm',
     'ConfirmDialog',
+    'CountRows',
     'CountText',
     'DataTable',
     'DateField',

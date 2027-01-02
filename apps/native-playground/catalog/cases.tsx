@@ -17,6 +17,7 @@ import {
   CommandPalette,
   ConfigForm,
   ConfirmDialog,
+  CountRows,
   CountText,
   VirtualList as CursorPagedList,
   columnHelper,
@@ -614,6 +615,27 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
   },
   Menu: {
     default: () => <MenuDemo />,
+  },
+  CountRows: {
+    default: () => (
+      <CountRows
+        rows={[
+          { label: 'Waiting', count: 2 },
+          { label: 'Running', count: 8 },
+          { label: 'Failed', count: 0 },
+        ]}
+      />
+    ),
+    arabicRtl: () => (
+      <I18nProvider locale="ar">
+        <CountRows
+          rows={[
+            { label: 'قيد الانتظار', count: 2 },
+            { label: 'قيد التنفيذ', count: 8 },
+          ]}
+        />
+      </I18nProvider>
+    ),
   },
   CountText: {
     counts: () => (
