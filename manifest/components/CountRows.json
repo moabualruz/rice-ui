@@ -14,7 +14,7 @@
       },
       "base": [
         { "name": "react-native", "version": "0.86.3", "license": "MIT", "scope": "runtime" },
-        { "name": "@moabualruz/rice-ui-core", "version": "3.7.1", "license": "Apache-2.0", "scope": "runtime" }
+        { "name": "@moabualruz/rice-ui-core", "version": "3.8.0", "license": "Apache-2.0", "scope": "runtime" }
       ],
       "accessibility": {
         "role": "image per row",
@@ -38,7 +38,7 @@
       },
       "base": [
         { "name": "@stylexjs/stylex", "version": "0.19.2", "license": "MIT", "scope": "runtime" },
-        { "name": "@moabualruz/rice-ui-core", "version": "3.7.1", "license": "Apache-2.0", "scope": "runtime" },
+        { "name": "@moabualruz/rice-ui-core", "version": "3.8.0", "license": "Apache-2.0", "scope": "runtime" },
         { "name": "axe-core", "version": "4.14.1", "license": "MPL-2.0", "scope": "dev" }
       ],
       "accessibility": {
