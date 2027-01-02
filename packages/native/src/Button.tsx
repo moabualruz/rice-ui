@@ -37,6 +37,8 @@ export function Button({
   const t = useTheme();
   const reduceMotion = useReduceMotion();
   const hasIcon = !!leadingIcon && typeof leadingIcon !== 'boolean';
+  // Name the button by its words alone: a platform that builds the name from all the text inside would read a text icon too.
+  const words = hasIcon && (typeof children === 'string' || typeof children === 'number') ? String(children) : undefined;
   const [focused, setFocused] = useState(false);
   const off = !!(isDisabled ?? disabled);
   const busy = !!isPending || !!accessibilityState?.busy;
@@ -51,7 +53,7 @@ export function Button({
       nativeID={id}
       testID={testID}
       role="button"
-      accessibilityLabel={accessibilityLabel ?? ariaLabel}
+      accessibilityLabel={accessibilityLabel ?? ariaLabel ?? words}
       accessibilityHint={accessibilityHint}
       accessibilityState={{
         ...accessibilityState,
@@ -87,13 +89,7 @@ export function Button({
       ]}
     >
       {hasIcon && (
-        <View
-          accessible={false}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-          style={styles.icon}
-        >
+        <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.icon}>
           {typeof leadingIcon === 'string' || typeof leadingIcon === 'number' ? <Text style={{ color: ink }}>{leadingIcon}</Text> : leadingIcon}
         </View>
       )}

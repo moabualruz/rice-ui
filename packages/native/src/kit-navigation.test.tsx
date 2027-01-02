@@ -4,7 +4,7 @@ import { registerIcons } from '@moabualruz/rice-ui-core/icons';
 import { backOwners, requestBack } from '@moabualruz/rice-ui-core/navigation';
 import { nativeTheme } from '@moabualruz/rice-ui-tokens/native';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
-import { type ComponentProps, type ComponentPropsWithoutRef, createRef } from 'react';
+import { type ComponentProps, createRef } from 'react';
 import { AccessibilityInfo, BackHandler, Dimensions, I18nManager, Keyboard, Platform, processColor, StyleSheet, Text, TextInput } from 'react-native';
 import { Avatar } from './Avatar';
 import { Dialog } from './Dialog';
@@ -26,7 +26,7 @@ jest.mock('react-native/Libraries/ReactNative/RendererProxy', () => ({ ...jest.r
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const sameProps: boolean[] = [
   true satisfies Equal<ComponentProps<typeof Icon>, IconProps>,
-  true satisfies Equal<ComponentPropsWithoutRef<typeof Tabs>, TabsProps>,
+  true satisfies Equal<ComponentProps<typeof Tabs>, TabsProps>,
   true satisfies Equal<ComponentProps<typeof Avatar>, AvatarProps>,
   true satisfies Equal<ComponentProps<typeof Illustration>, IllustrationProps>,
   true satisfies Equal<ComponentProps<typeof PageHeading>, PageHeadingProps>,
@@ -49,8 +49,7 @@ const hosts = (testID: string): Host[] => {
 };
 // react-native-svg converts a paint color into a solid brush object before the host Path receives it.
 const solidBrush = (color: string) => ({ type: 0, payload: processColor(color) });
-const glyphStroke = (testID: string) =>
-  hosts(testID).find((node) => String(node.type) === 'RNSVGPath')?.props.stroke;
+const glyphStroke = (testID: string) => hosts(testID).find((node) => String(node.type) === 'RNSVGPath')?.props.stroke;
 
 test('the renderers take exactly the shared contract props', () => {
   expect(sameProps.every(Boolean)).toBe(true);

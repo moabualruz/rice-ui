@@ -1,7 +1,7 @@
 import type { TabsProps } from '@moabualruz/rice-ui-core/contracts';
 import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
-import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { useImperativeHandle, useRef } from 'react';
 import { Tabs as AriaTabs, Tab, TabList, TabPanel } from 'react-aria-components';
 
 import { IconGlyph } from '../ui/Icon';
@@ -11,11 +11,7 @@ import { IconGlyph } from '../ui/Icon';
 // skipped. Automatic activation selects the tab that gets focus; manual activation waits for Enter or Space. The selected
 // tab is marked by a bar as well as by its color, so the state is not a color alone.
 
-export type { TabItem, TabsProps } from '@moabualruz/rice-ui-core/contracts';
-
-export interface TabsHandle {
-  focus: () => void;
-}
+export type { TabItem, TabsHandle, TabsProps } from '@moabualruz/rice-ui-core/contracts';
 
 const s = stylex.create({
   reason: { margin: 0, color: t.fg2, fontSize: t.fs1 },
@@ -93,23 +89,21 @@ const s = stylex.create({
   panelFocused: { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px', outlineColor: t.focus },
 });
 
-export const Tabs = forwardRef<TabsHandle, TabsProps>(function Tabs(
-  {
-    label,
-    items,
-    value,
-    onChange,
-    selectedKey,
-    defaultSelectedKey,
-    onSelectionChange,
-    orientation = 'horizontal',
-    keyboardActivation = value === undefined ? 'automatic' : 'manual',
-    isDisabled,
-    readOnlyReason,
-    testID = 'tabs',
-  },
+export function Tabs({
+  label,
+  items,
+  value,
+  onChange,
+  selectedKey,
+  defaultSelectedKey,
+  onSelectionChange,
+  orientation = 'horizontal',
+  keyboardActivation = value === undefined ? 'automatic' : 'manual',
+  isDisabled,
+  readOnlyReason,
+  testID = 'tabs',
   ref,
-) {
+}: TabsProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(
     ref,
@@ -177,4 +171,4 @@ export const Tabs = forwardRef<TabsHandle, TabsProps>(function Tabs(
       ))}
     </AriaTabs>
   );
-});
+}

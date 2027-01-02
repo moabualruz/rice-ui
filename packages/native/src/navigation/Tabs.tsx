@@ -1,7 +1,7 @@
 import type { TabsProps } from '@moabualruz/rice-ui-core/contracts';
 import { useI18n } from '@moabualruz/rice-ui-core/i18n';
 import * as Primitive from '@rn-primitives/tabs';
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { useImperativeHandle, useRef, useState } from 'react';
 import { AccessibilityInfo, findNodeHandle, Text, View } from 'react-native';
 
 import { useTheme } from '../theme.tsx';
@@ -12,28 +12,22 @@ import { useTheme } from '../theme.tsx';
 // takes the same props.
 
 // Tabs takes the shared contract from @moabualruz/rice-ui-core/contracts (docs/STANDARD.md).
-export type { TabItem, TabsProps } from '@moabualruz/rice-ui-core/contracts';
+export type { TabItem, TabsHandle, TabsProps } from '@moabualruz/rice-ui-core/contracts';
 
-export interface TabsHandle {
-  focus: () => void;
-}
-
-export const Tabs = forwardRef<TabsHandle, TabsProps>(function Tabs(
-  {
-    label,
-    value,
-    onChange,
-    selectedKey,
-    defaultSelectedKey,
-    onSelectionChange,
-    items,
-    orientation = 'horizontal',
-    isDisabled,
-    readOnlyReason,
-    testID = 'tabs',
-  },
+export function Tabs({
+  label,
+  value,
+  onChange,
+  selectedKey,
+  defaultSelectedKey,
+  onSelectionChange,
+  items,
+  orientation = 'horizontal',
+  isDisabled,
+  readOnlyReason,
+  testID = 'tabs',
   ref,
-) {
+}: TabsProps) {
   const t = useTheme();
   const direction = useI18n().direction ?? 'inherit';
   const activeTriggerRef = useRef<View | null>(null);
@@ -123,4 +117,4 @@ export const Tabs = forwardRef<TabsHandle, TabsProps>(function Tabs(
       ))}
     </Primitive.Root>
   );
-});
+}

@@ -4818,6 +4818,50 @@
       ]
     },
     {
+      "name": "useAnnounceStatus",
+      "package": "@moabualruz/rice-ui-native",
+      "kind": "hook",
+      "symbols": [
+        "useAnnounceStatus",
+        "useAnnounceError"
+      ],
+      "summary": "Speaks a changed status or field error: VoiceOver through announceForAccessibility, TalkBack through the live region the caller renders.",
+      "platforms": {
+        "web": {
+          "status": "unavailable",
+          "reason": "Web renders the text in a live region (role status or alert); no call is needed."
+        },
+        "native": {
+          "status": "available"
+        },
+        "tauri": {
+          "status": "unavailable",
+          "reason": "Web renders the text in a live region (role status or alert); no call is needed."
+        }
+      },
+      "base": [
+        {
+          "name": "react-native",
+          "version": "0.86.3",
+          "license": "MIT",
+          "scope": "runtime"
+        }
+      ],
+      "accessibility": {
+        "role": null,
+        "name": "Not rendered.",
+        "keyboard": [],
+        "evidence": [
+          "packages/native/src/forms/announce.test.ts"
+        ],
+        "screenReader": "none"
+      },
+      "stories": [],
+      "tests": [
+        "packages/native/src/forms/announce.test.ts"
+      ]
+    },
+    {
       "name": "UserProfileForm",
       "package": "@moabualruz/rice-ui-native",
       "kind": "component",

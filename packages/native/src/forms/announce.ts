@@ -18,12 +18,7 @@ interface PendingAnnouncement {
   readonly requiresIOS: boolean;
 }
 
-function scheduleAnnouncement(
-  pending: { current: PendingAnnouncement | null },
-  text: string,
-  settleMs: number,
-  requiresIOS: boolean,
-): (() => void) | void {
+function scheduleAnnouncement(pending: { current: PendingAnnouncement | null }, text: string, settleMs: number, requiresIOS: boolean): (() => void) | void {
   if (settleMs > 0) {
     const entry: PendingAnnouncement = { text, settleMs, requiresIOS };
     pending.current = entry;
@@ -99,11 +94,7 @@ export function useAnnounceStatus(message: string | null | undefined, action: st
     if (!active || !message) return;
     const shouldAnnounce = newAction || ((changed || (becameActive && speakStanding)) && Platform.OS === 'ios');
     if (!shouldAnnounce) {
-      if (
-        interrupted !== null &&
-        interrupted.text === message &&
-        (!interrupted.requiresIOS || Platform.OS === 'ios')
-      ) {
+      if (interrupted !== null && interrupted.text === message && (!interrupted.requiresIOS || Platform.OS === 'ios')) {
         return scheduleAnnouncement(pending, interrupted.text, interrupted.settleMs, interrupted.requiresIOS);
       }
       return;

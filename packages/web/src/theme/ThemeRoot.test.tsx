@@ -20,7 +20,8 @@ test('the defaults scope the base scale, observatory dark palette and comfortabl
   expect(el).toHaveAttribute('data-rice-theme', 'observatory');
   expect(el).toHaveAttribute('data-rice-mode', 'dark');
   expect(el).toHaveAttribute('data-rice-density', 'comfortable');
-  for (const c of [...themeClasses(scaleTheme), ...themeClasses(paletteThemes.observatory.dark), ...themeClasses(densityThemes.comfortable)]) expect(classes(el).has(c), c).toBe(true);
+  for (const c of [...themeClasses(scaleTheme), ...themeClasses(paletteThemes.observatory.dark), ...themeClasses(densityThemes.comfortable)])
+    expect(classes(el).has(c), c).toBe(true);
 });
 
 test('theme, mode, density, direction and language switch at runtime', () => {

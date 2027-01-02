@@ -1,11 +1,16 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, type View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, Text, type View } from 'react-native';
 
 import { Button } from './Button';
 import { ThemeProvider } from './theme';
 
 afterEach(() => jest.restoreAllMocks());
+
+const face = () => StyleSheet.flatten(screen.getByRole('button').props.style);
+// The real touch start, so the style is the one React Native renders while the finger is down.
+const touchDown = () =>
+  fireEvent(screen.getByRole('button'), 'responderGrant', { persist: () => {}, currentTarget: null, nativeEvent: { pageX: 0, pageY: 0, touches: [], changedTouches: [] } });
 
 test.each([
   ['primary', false, false, '#105a7c'],
@@ -23,8 +28,8 @@ test.each([
       </Button>
     </ThemeProvider>,
   );
-  const style = screen.UNSAFE_getByType(Pressable).props.style;
-  expect(StyleSheet.flatten(style({ pressed: true })).backgroundColor).toBe(expected);
+  await touchDown();
+  expect(face().backgroundColor).toBe(expected);
 });
 
 test('a button has the button role and its name, and presses', async () => {
@@ -129,8 +134,7 @@ test('a leading icon renders as a decorative sibling and leaves the announced na
 
 test('a conditional icon that evaluates to false leaves no gap', async () => {
   await render(<Button leadingIcon={false}>Save</Button>);
-  const style = screen.UNSAFE_getByType(Pressable).props.style;
-  expect(StyleSheet.flatten(style({ pressed: false })).gap).toBeUndefined();
+  expect(face().gap).toBeUndefined();
 });
 
 test('the minimum touch target is the theme targetMin, including a raised target of 56', async () => {
@@ -141,8 +145,7 @@ test('the minimum touch target is the theme targetMin, including a raised target
     </ThemeProvider>,
   );
   const size = () => {
-    const style = screen.UNSAFE_getByType(Pressable).props.style;
-    const flat = StyleSheet.flatten(style({ pressed: false }));
+    const flat = face();
     return { minHeight: flat.minHeight, minWidth: flat.minWidth };
   };
   const floor = Platform.OS === 'ios' ? 44 : 48;
@@ -155,21 +158,18 @@ test('the minimum touch target is the theme targetMin, including a raised target
   expect(size()).toEqual({ minHeight: 56, minWidth: 56 });
 });
 
-test.each([true, false])(
-  'the OS reduceMotion=%s setting suppresses only the pressed transform, keeping the enabled pressed color',
-  async (reduceMotion) => {
-    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(reduceMotion);
-    const light = { accent: '#0d7197', accentPressed: '#105a7c', border: '#dde2e3' };
-    await render(
-      <ThemeProvider mode="light" brand={{ name: 'test', scales: {}, densities: {}, themes: { observatory: { light } } }}>
-        <Button variant="primary">Apply</Button>
-      </ThemeProvider>,
-    );
-    await act(async () => {});
-    const style = screen.UNSAFE_getByType(Pressable).props.style;
-    const pressed = StyleSheet.flatten(style({ pressed: true }));
-    expect(pressed.backgroundColor).toBe('#105a7c');
-    if (reduceMotion) expect(pressed.transform).toBeUndefined();
-    else expect(pressed.transform).toEqual([{ scale: 0.97 }]);
-  },
-);
+test.each([true, false])('the OS reduceMotion=%s setting suppresses only the pressed transform, keeping the enabled pressed color', async (reduceMotion) => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(reduceMotion);
+  const light = { accent: '#0d7197', accentPressed: '#105a7c', border: '#dde2e3' };
+  await render(
+    <ThemeProvider mode="light" brand={{ name: 'test', scales: {}, densities: {}, themes: { observatory: { light } } }}>
+      <Button variant="primary">Apply</Button>
+    </ThemeProvider>,
+  );
+  await act(async () => {});
+  await touchDown();
+  const pressed = face();
+  expect(pressed.backgroundColor).toBe('#105a7c');
+  if (reduceMotion) expect(pressed.transform).toBeUndefined();
+  else expect(pressed.transform).toEqual([{ scale: 0.97 }]);
+});

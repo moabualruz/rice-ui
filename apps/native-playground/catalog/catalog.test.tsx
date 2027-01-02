@@ -114,6 +114,7 @@ test('every native component of the manifest has catalog cases with renderers an
     'VirtualList',
     'Wizard',
     'WorkflowAuthoring',
+    'useAnnounceStatus',
     'vibrationHaptics',
   ]);
 });

@@ -86,7 +86,8 @@ describe('native font roles resolve to the first family', () => {
 
   test('Aqua resolves to Inter and the AirFVR avatar resolves to Unbounded', () => {
     const contrast = JSON.parse(readFileSync(CONTRAST, 'utf8'));
-    const preset = (slug: 'aqua' | 'airfvr') => buildBrand(riceResolver(), readFrom(DESIGN), slug, JSON.parse(readFileSync(join(DESIGN, 'brands', `${slug}.tokens.json`), 'utf8')), contrast);
+    const preset = (slug: 'aqua' | 'airfvr') =>
+      buildBrand(riceResolver(), readFrom(DESIGN), slug, JSON.parse(readFileSync(join(DESIGN, 'brands', `${slug}.tokens.json`), 'utf8')), contrast);
     const aqua = nativeTheme('observatory', 'dark', { brand: preset('aqua').values });
     expect(aqua.fontBody).toBe('Inter');
     expect(aqua.fontMono).toBe('JetBrains Mono');

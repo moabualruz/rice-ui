@@ -1,7 +1,7 @@
 import type { TabsProps } from '@moabualruz/rice-ui-core/contracts';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { type ComponentPropsWithoutRef, createRef } from 'react';
+import { type ComponentProps, createRef } from 'react';
 import { expect, expectTypeOf, test, vi } from 'vitest';
 
 import { I18nProvider } from '../i18n/I18nProvider';
@@ -15,7 +15,7 @@ const items = [
 ];
 
 test('Tabs takes exactly the shared contract props', () => {
-  expectTypeOf<ComponentPropsWithoutRef<typeof Tabs>>().toEqualTypeOf<TabsProps>();
+  expectTypeOf<ComponentProps<typeof Tabs>>().toEqualTypeOf<TabsProps>();
 });
 
 test('a named tablist with the selected panel only; arrows move focus without selecting, Enter selects', async () => {

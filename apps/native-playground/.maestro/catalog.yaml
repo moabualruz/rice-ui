@@ -4164,6 +4164,35 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-observatory-dark-useAnnounceStatus-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^vibrationHaptics$"
     direction: DOWN
     timeout: 20000
@@ -8618,6 +8647,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Enter details manually.*"
 - takeScreenshot: all-observatory-light-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-observatory-light-useAnnounceStatus-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -13082,6 +13140,35 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-atelier-light-useAnnounceStatus-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^vibrationHaptics$"
     direction: DOWN
     timeout: 20000
@@ -17536,6 +17623,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Enter details manually.*"
 - takeScreenshot: all-atelier-dark-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-atelier-dark-useAnnounceStatus-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP
@@ -22000,6 +22116,35 @@ appId: com.moabualruz.riceuiplayground
     direction: UP
     timeout: 20000
 - scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-terminal-dark-useAnnounceStatus-default
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
     element: "^vibrationHaptics$"
     direction: DOWN
     timeout: 20000
@@ -26454,6 +26599,35 @@ appId: com.moabualruz.riceuiplayground
     timeout: 20000
 - assertVisible: "(?i).*Enter details manually.*"
 - takeScreenshot: all-terminal-light-DeviceFeedback-denied
+- scrollUntilVisible:
+    element: "Rice UI native catalog"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^useAnnounceStatus$"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "^useAnnounceStatus$"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Component: useAnnounceStatus"
+- scrollUntilVisible:
+    element: "Case: default"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Case: default"
+- scrollUntilVisible:
+    element: "Component: useAnnounceStatus"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: "(?i).*Draft saved.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "(?i).*Draft saved.*"
+- takeScreenshot: all-terminal-light-useAnnounceStatus-default
 - scrollUntilVisible:
     element: "Rice UI native catalog"
     direction: UP

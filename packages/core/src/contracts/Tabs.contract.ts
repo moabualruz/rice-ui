@@ -14,6 +14,9 @@ export type TabItem = {
   content: ReactNode;
 };
 
+/** What a Tabs ref gives: focus() moves focus (on native the accessibility focus) to the selected tab, and does nothing when it is disabled. */
+export type TabsHandle = { focus: () => void };
+
 export type TabsProps = {
   /** Accessible name of the tab list. */
   label: string;
@@ -33,4 +36,6 @@ export type TabsProps = {
   readOnlyReason?: string;
   /** Prefix of the test ids: `<testID>`, `<testID>-tab-<id>`, `<testID>-panel-<id>`. Default `tabs`. */
   testID?: string;
+  /** A React ref to the handle (structural, so one React types copy per consumer is not required). */
+  ref?: ((instance: TabsHandle | null) => void) | { current: TabsHandle | null } | null;
 };

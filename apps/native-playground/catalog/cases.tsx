@@ -84,6 +84,7 @@ import {
   ToastRegion,
   Tooltip,
   UserProfileForm,
+  useAnnounceStatus,
   useKeyboardInsetScroll,
   useNavigationOptions,
   useTextScale,
@@ -440,6 +441,11 @@ function HapticsProbe() {
 function HapticButton() {
   const feedback = useFeedback();
   return <Button onPress={() => feedback.notify({ title: 'Route saved', tone: 'success' })}>Save with feedback</Button>;
+}
+
+function AnnounceProbe() {
+  useAnnounceStatus('Draft saved', 0, { announceInitial: false });
+  return <Text accessibilityLiveRegion="polite">Draft saved</Text>;
 }
 
 function NavOptionsProbe() {
@@ -1136,6 +1142,9 @@ export const CASES: Record<string, Record<string, () => ReactElement>> = {
         <Text>A product drawing in the slot</Text>
       </View>
     ),
+  },
+  useAnnounceStatus: {
+    default: () => <AnnounceProbe />,
   },
   PlatformHooks: {
     textScale: () => <TextScale />,

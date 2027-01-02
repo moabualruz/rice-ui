@@ -529,6 +529,9 @@
       "expect": ["Try again", "Open settings", "Enter details manually"]
     }
   },
+  "useAnnounceStatus": {
+    "default": { "expect": ["Draft saved"] }
+  },
   "vibrationHaptics": {
     "default": {
       "expect": ["Save with feedback"]

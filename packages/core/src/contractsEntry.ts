@@ -99,7 +99,7 @@ export type { RedactedValueProps } from './contracts/RedactedValue.contract.js';
 export type { SearchResult, SearchResultsLabels, SearchResultsName, SearchResultsProps } from './contracts/SearchResults.contract.js';
 export { defaultSearchResultsLabels } from './contracts/SearchResults.contract.js';
 export type { RatioSegment, StackedRatioBarLabels, StackedRatioBarProps } from './contracts/StackedRatioBar.contract.js';
-export type { TabItem, TabsProps } from './contracts/Tabs.contract.js';
+export type { TabItem, TabsHandle, TabsProps } from './contracts/Tabs.contract.js';
 export type { TaskAction, TaskActionPermission, TaskCardLabels, TaskCardProps } from './contracts/TaskCard.contract.js';
 export { defaultTaskCardLabels } from './contracts/TaskCard.contract.js';
 export type { TextAutoComplete, TextFieldLabels, TextFieldProps, TextInputMode } from './contracts/TextField.contract.js';

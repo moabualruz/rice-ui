@@ -88,7 +88,16 @@ export type NativeThemeOptions = {
 // mode, density.
 export function nativeTheme(theme: ThemeName, mode: ThemeMode, { density = 'comfortable', brand, platform = 'android' }: NativeThemeOptions = {}): NativeTheme {
   const out: Record<string, string | number> = {};
-  const layers = [scales, brand?.scales, themes[theme][mode], brand?.themes[theme]?.[mode], densities[density], platforms[density][platform], brand?.densities[density], brand?.platforms?.[density]?.[platform]];
+  const layers = [
+    scales,
+    brand?.scales,
+    themes[theme][mode],
+    brand?.themes[theme]?.[mode],
+    densities[density],
+    platforms[density][platform],
+    brand?.densities[density],
+    brand?.platforms?.[density]?.[platform],
+  ];
   for (const layer of layers) {
     for (const [k, v] of Object.entries(layer ?? {})) {
       // Native has no CSS root. Resolve standalone rem dimensions against the default 16-point root.

@@ -1,5 +1,5 @@
-import { createElement, StrictMode, type PropsWithChildren } from 'react';
 import { renderHook } from '@testing-library/react-native';
+import { createElement, type PropsWithChildren, StrictMode } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
 
 import { type AnnounceOptions, useAnnounceError, useAnnounceStatus } from './announce';
@@ -23,10 +23,9 @@ afterEach(() => {
 
 describe('useAnnounceError', () => {
   test('announces on iOS when error appears or changes, not when unchanged or on Android', async () => {
-    const { rerender, unmount } = await renderHook(
-      (props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options),
-      { initialProps: { error: undefined, prefix: 'Email' } },
-    );
+    const { rerender, unmount } = await renderHook((props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options), {
+      initialProps: { error: undefined, prefix: 'Email' },
+    });
     expect(announce).not.toHaveBeenCalled();
 
     await rerender({ error: 'Required', prefix: 'Email' });
@@ -52,10 +51,9 @@ describe('useAnnounceError', () => {
   });
 
   test('respects announceInitial: false on mount', async () => {
-    const { rerender, unmount } = await renderHook(
-      (props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options),
-      { initialProps: { error: 'Required', prefix: 'Email', options: { announceInitial: false } } },
-    );
+    const { rerender, unmount } = await renderHook((props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options), {
+      initialProps: { error: 'Required', prefix: 'Email', options: { announceInitial: false } },
+    });
     expect(announce).not.toHaveBeenCalled();
 
     await rerender({ error: 'Invalid', prefix: 'Email', options: { announceInitial: false } });
@@ -65,10 +63,9 @@ describe('useAnnounceError', () => {
   });
 
   test('gates by active and honors standing when becoming active on iOS only', async () => {
-    const standingOn = await renderHook(
-      (props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options),
-      { initialProps: { error: 'Required', prefix: 'Email', options: { active: false, standing: true } } },
-    );
+    const standingOn = await renderHook((props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options), {
+      initialProps: { error: 'Required', prefix: 'Email', options: { active: false, standing: true } },
+    });
     expect(announce).not.toHaveBeenCalled();
 
     await standingOn.rerender({ error: 'Required', prefix: 'Email', options: { active: true, standing: true } });
@@ -76,10 +73,9 @@ describe('useAnnounceError', () => {
     expect(announce).toHaveBeenLastCalledWith('Email: Required');
     await standingOn.unmount();
 
-    const standingOff = await renderHook(
-      (props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options),
-      { initialProps: { error: 'Required', prefix: 'Email', options: { active: false, standing: false } } },
-    );
+    const standingOff = await renderHook((props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options), {
+      initialProps: { error: 'Required', prefix: 'Email', options: { active: false, standing: false } },
+    });
     await standingOff.rerender({ error: 'Required', prefix: 'Email', options: { active: true, standing: false } });
     expect(announce).toHaveBeenCalledTimes(1);
 
@@ -88,10 +84,9 @@ describe('useAnnounceError', () => {
     await standingOff.unmount();
 
     Platform.OS = 'android';
-    const androidStanding = await renderHook(
-      (props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options),
-      { initialProps: { error: 'Required', prefix: 'Email', options: { active: false, standing: true } } },
-    );
+    const androidStanding = await renderHook((props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options), {
+      initialProps: { error: 'Required', prefix: 'Email', options: { active: false, standing: true } },
+    });
     await androidStanding.rerender({ error: 'Required', prefix: 'Email', options: { active: true, standing: true } });
     expect(announce).toHaveBeenCalledTimes(2);
     await androidStanding.unmount();
@@ -99,10 +94,9 @@ describe('useAnnounceError', () => {
 
   test('coalesces rapid changes with settleMs and cancels on clear, deactivate or unmount', async () => {
     jest.useFakeTimers();
-    const h = await renderHook(
-      (props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options),
-      { initialProps: { error: 'A', prefix: 'Code', options: { settleMs: 250 } } },
-    );
+    const h = await renderHook((props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options), {
+      initialProps: { error: 'A', prefix: 'Code', options: { settleMs: 250 } },
+    });
     await jest.advanceTimersByTimeAsync(100);
     await h.rerender({ error: 'B', prefix: 'Code', options: { settleMs: 250 } });
     await jest.advanceTimersByTimeAsync(249);
@@ -132,13 +126,10 @@ describe('useAnnounceError', () => {
 
   test('Strict Mode replays a canceled delayed initial announcement once and stays silent after unmount', async () => {
     jest.useFakeTimers();
-    const h = await renderHook(
-      (props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options),
-      {
-        wrapper: strictMode,
-        initialProps: { error: 'Required', prefix: 'Email', options: { settleMs: 250 } },
-      },
-    );
+    const h = await renderHook((props: ErrorProps) => useAnnounceError(props.error, props.prefix, props.options), {
+      wrapper: strictMode,
+      initialProps: { error: 'Required', prefix: 'Email', options: { settleMs: 250 } },
+    });
     await jest.advanceTimersByTimeAsync(249);
     expect(announce).not.toHaveBeenCalled();
 
@@ -158,10 +149,7 @@ describe('useAnnounceError', () => {
 
 describe('useAnnounceStatus', () => {
   test('preserves VoiceOver, TalkBack and equal-message action semantics', async () => {
-    const ios = await renderHook(
-      (props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options),
-      { initialProps: { message: 'Saved', action: 1 } },
-    );
+    const ios = await renderHook((props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options), { initialProps: { message: 'Saved', action: 1 } });
     expect(announce).toHaveBeenCalledTimes(1);
     expect(announce).toHaveBeenLastCalledWith('Saved');
 
@@ -178,10 +166,7 @@ describe('useAnnounceStatus', () => {
 
     Platform.OS = 'android';
     announce.mockClear();
-    const android = await renderHook(
-      (props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options),
-      { initialProps: { message: 'Saved', action: 1 } },
-    );
+    const android = await renderHook((props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options), { initialProps: { message: 'Saved', action: 1 } });
     expect(announce).not.toHaveBeenCalled();
 
     await android.rerender({ message: 'Saved', action: 2 });
@@ -196,13 +181,10 @@ describe('useAnnounceStatus', () => {
 
   test('Strict Mode replays a canceled delayed initial announcement once and stays silent after unmount', async () => {
     jest.useFakeTimers();
-    const h = await renderHook(
-      (props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options),
-      {
-        wrapper: strictMode,
-        initialProps: { message: 'Saved', action: 1, options: { settleMs: 250 } },
-      },
-    );
+    const h = await renderHook((props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options), {
+      wrapper: strictMode,
+      initialProps: { message: 'Saved', action: 1, options: { settleMs: 250 } },
+    });
     await jest.advanceTimersByTimeAsync(249);
     expect(announce).not.toHaveBeenCalled();
 
@@ -220,10 +202,9 @@ describe('useAnnounceStatus', () => {
   });
 
   test('supports announceInitial, active, standing and settleMs without breaking equal-message actions', async () => {
-    const h = await renderHook(
-      (props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options),
-      { initialProps: { message: 'Ready', action: 1, options: { announceInitial: false } } },
-    );
+    const h = await renderHook((props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options), {
+      initialProps: { message: 'Ready', action: 1, options: { announceInitial: false } },
+    });
     expect(announce).not.toHaveBeenCalled();
 
     Platform.OS = 'android';
@@ -235,10 +216,9 @@ describe('useAnnounceStatus', () => {
     Platform.OS = 'ios';
     announce.mockClear();
     jest.useFakeTimers();
-    const gated = await renderHook(
-      (props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options),
-      { initialProps: { message: '3 matches', action: 0, options: { active: false, standing: false, settleMs: 200 } } },
-    );
+    const gated = await renderHook((props: StatusProps) => useAnnounceStatus(props.message, props.action, props.options), {
+      initialProps: { message: '3 matches', action: 0, options: { active: false, standing: false, settleMs: 200 } },
+    });
     await gated.rerender({ message: '3 matches', action: 0, options: { active: true, standing: false, settleMs: 200 } });
     await jest.advanceTimersByTimeAsync(250);
     expect(announce).not.toHaveBeenCalled();
