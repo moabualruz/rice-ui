@@ -43,10 +43,11 @@ export function Button({
   const off = !!(isDisabled ?? disabled);
   const busy = !!isPending || !!accessibilityState?.busy;
   const press = onPress ?? onClick;
-  const fill = variant === 'primary' ? t.accent : variant === 'ghost' ? 'transparent' : t.surface2;
-  const pressedFill = variant === 'primary' ? t.accentPressed : t.border;
-  const ink = variant === 'primary' ? t.accentFg : variant === 'danger' ? t.danger : variant === 'ghost' ? t.fg2 : t.fg;
-  const edge = variant === 'danger' ? t.danger : variant === 'default' ? t.borderStrong : 'transparent';
+  const fill = variant === 'primary' ? t.accent : variant === 'danger' ? t.dangerActionNativeBg : variant === 'ghost' ? 'transparent' : t.surface2;
+  const pressedFill = variant === 'primary' ? t.accentPressed : variant === 'danger' ? t.dangerActionNativePressed : t.border;
+  const ink = variant === 'primary' ? t.accentFg : variant === 'danger' ? t.dangerActionFg : variant === 'ghost' ? t.fg2 : t.fg;
+  const edge = variant === 'danger' ? t.dangerActionBorder : variant === 'default' ? t.borderStrong : 'transparent';
+  const focusEdge = variant === 'danger' && fill === edge ? ink : t.focus;
   return (
     <Pressable
       ref={ref}
@@ -79,7 +80,7 @@ export function Button({
           minHeight: t.targetMin,
           minWidth: t.targetMin,
           backgroundColor: down && !off && !busy ? pressedFill : fill,
-          borderColor: focused ? t.focus : edge,
+          borderColor: focused ? focusEdge : edge,
           borderRadius: t.rMd,
           paddingHorizontal: t.sp6,
           opacity: off ? 0.55 : 1,

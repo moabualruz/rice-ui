@@ -31,8 +31,24 @@
   "avatar-border-width": {"$type": "dimension", "$value": {"value": 1, "unit": "px"}},
   "palette": {
     "$extensions": {"dev.rice-ui": {"source": true}},
-    "light": {"avatar-bg": {"$type": "color", "$value": "{palette.light.surface-2}"}},
-    "dark": {"avatar-bg": {"$type": "color", "$value": "{palette.dark.surface-2}"}}
+    "light": {
+      "avatar-bg": {"$type": "color", "$value": "{palette.light.surface-2}"},
+      "danger-action-bg": {"$type": "color", "$value": "{palette.light.surface}"},
+      "danger-action-hover": {"$type": "color", "$value": "{palette.light.danger-soft}"},
+      "danger-action-fg": {"$type": "color", "$value": "{palette.light.danger}"},
+      "danger-action-border": {"$type": "color", "$value": "{palette.light.danger}"},
+      "danger-action-native-bg": {"$type": "color", "$value": "{palette.light.surface-2}"},
+      "danger-action-native-pressed": {"$type": "color", "$value": "{palette.light.border}"}
+    },
+    "dark": {
+      "avatar-bg": {"$type": "color", "$value": "{palette.dark.surface-2}"},
+      "danger-action-bg": {"$type": "color", "$value": "{palette.dark.surface}"},
+      "danger-action-hover": {"$type": "color", "$value": "{palette.dark.danger-soft}"},
+      "danger-action-fg": {"$type": "color", "$value": "{palette.dark.danger}"},
+      "danger-action-border": {"$type": "color", "$value": "{palette.dark.danger}"},
+      "danger-action-native-bg": {"$type": "color", "$value": "{palette.dark.surface-2}"},
+      "danger-action-native-pressed": {"$type": "color", "$value": "{palette.dark.border}"}
+    }
   },
   "track-caps": {"$type": "number", "$value": 0.08, "$extensions": {"dev.rice-ui": {"unit": "em"}}},
   "track-display": {"$type": "number", "$value": -0.015, "$extensions": {"dev.rice-ui": {"unit": "em"}}},

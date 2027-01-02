@@ -28,6 +28,18 @@
       ]
     },
     {
+      "note": "the destructive button: its label on every web and native fill, and its edge",
+      "pairs": [
+        "text danger-action-fg danger-action-bg",
+        "text danger-action-fg danger-action-hover",
+        "text danger-action-fg danger-action-hover over bg",
+        "text danger-action-fg danger-action-native-bg",
+        "text danger-action-fg danger-action-native-pressed",
+        "non-text danger-action-border surface",
+        "non-text danger-action-border bg"
+      ]
+    },
+    {
       "note": "status words as text",
       "pairs": [
         "text success surface",

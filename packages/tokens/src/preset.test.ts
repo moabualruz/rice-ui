@@ -47,6 +47,40 @@ describe('Avatar appearance', () => {
 });
 
 describe('the rice-tokens preset command', () => {
+  test.each(THEMES)('%s: Aqua fills the destructive button, plain Rice and AirFVR keep it outlined', (theme) => {
+    const aqua = buildPreset('aqua');
+    const air = buildPreset('airfvr');
+    for (const mode of ['light', 'dark'] as const) {
+      for (const options of [{}, { brand: air.values }]) {
+        const t = nativeTheme(theme, mode, options);
+        expect(t).toMatchObject({
+          dangerActionBg: t.surface,
+          dangerActionHover: t.dangerSoft,
+          dangerActionFg: t.danger,
+          dangerActionBorder: t.danger,
+          dangerActionNativeBg: t.surface2,
+          dangerActionNativePressed: t.border,
+        });
+      }
+      const t = nativeTheme(theme, mode, { brand: aqua.values });
+      expect(t).toMatchObject({
+        dangerActionBg: t.danger,
+        dangerActionFg: mode === 'light' ? t.surface : '#000000',
+        dangerActionBorder: t.danger,
+        dangerActionNativeBg: t.danger,
+        dangerActionNativePressed: t.dangerActionHover,
+      });
+      expect(t.dangerActionHover).not.toBe(t.dangerActionBg);
+    }
+  });
+
+  test('negative control: a light label on the dark Aqua danger fill fails the contrast gate', () => {
+    const overlay = JSON.parse(readFileSync(join(DESIGN, 'brands', 'aqua.tokens.json'), 'utf8'));
+    overlay.palette.dark['danger-action-fg'] = { $value: '{palette.dark.fg}' };
+    const bad = buildBrand(riceResolver(), readFrom(DESIGN), 'aqua', overlay, contrast);
+    expect(bad.contrast.filter((line) => line.includes('dark: text danger-action-fg on danger-action-bg '))).toHaveLength(THEMES.length);
+  });
+
   const out = mkdtempSync(join(tmpdir(), 'rice-tokens-preset-'));
   afterAll(() => rmSync(out, { recursive: true, force: true }));
 

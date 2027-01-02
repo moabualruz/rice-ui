@@ -64,6 +64,12 @@ above and is the same code products run through `rice-tokens`.
   `log-stderr`, and the five syntax roles of the code viewers (`syntax-keyword`, `syntax-string`, `syntax-number`,
   `syntax-name`, `syntax-comment`; ticket 21). Diff tints are translucent and are meant to be drawn over a
   surface; a diff line also carries a `+` or `-` marker, never color alone.
+- Destructive button: `danger-action-bg`, `danger-action-hover`, `danger-action-fg`, `danger-action-border`, and for
+  React Native `danger-action-native-bg` and `danger-action-native-pressed`. They alias the outlined look by default
+  (the web face is `surface`, the native face `surface-2`). Aqua fills them with its danger color and a contrasting
+  label. The Aqua hover and pressed fills (`#7c211b` light, `#f1a5a0` dark) and the black label in dark mode are
+  Rice UI candidates, not approved brand values, until the brand owner confirms them. Regenerate brand files when
+  upgrading: a brand file generated before these roles keeps the Rice values for them.
 
 None of the new roles changes an existing component in this release: components adopt them as they are ported.
 

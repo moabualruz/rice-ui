@@ -1,4 +1,6 @@
 import type { ButtonProps } from '@moabualruz/rice-ui-core/contracts';
+import { t } from '@moabualruz/rice-ui-tokens/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ComponentProps, createRef } from 'react';
@@ -10,6 +12,35 @@ import { focusableTrigger, pressableTrigger, TriggerButton } from '../aria/Trigg
 import { Menu } from '../overlays/Menu';
 import { Tooltip } from '../overlays/Tooltip';
 import { Button } from './Button';
+import { bp } from './media.stylex';
+
+const dangerLook = stylex.create({
+  button: {
+    backgroundColor: { default: t.dangerActionBg, [bp.hover]: { default: t.dangerActionBg, ':hover': t.dangerActionHover } },
+    color: t.dangerActionFg,
+    boxShadow: `inset 0 0 0 1px ${t.dangerActionBorder}`,
+  },
+});
+const classesOf = (value: string | null | undefined) => (value ?? '').split(/\s+/).filter(Boolean);
+
+test.each([Button, TriggerButton])('only the danger variant takes the destructive button roles in %p', (AnyButton) => {
+  render(
+    <>
+      <AnyButton variant="danger">Delete</AnyButton>
+      <AnyButton variant="danger" isDisabled>
+        Delete later
+      </AnyButton>
+      <AnyButton>Cancel</AnyButton>
+    </>,
+  );
+  const look = classesOf(stylex.props(dangerLook.button).className);
+  expect(look.length).toBeGreaterThan(0);
+  const classes = (name: string) => classesOf(screen.getByRole('button', { name }).getAttribute('class'));
+  expect(classes('Delete')).toEqual(expect.arrayContaining(look));
+  expect(classes('Delete later')).toEqual(expect.arrayContaining(look));
+  for (const c of look) expect(classes('Cancel'), c).not.toContain(c);
+  expect(screen.getByRole('button', { name: 'Delete later' })).toBeDisabled();
+});
 
 test('the renderer takes exactly the shared contract, and ActionButton is the same component', () => {
   expectTypeOf<ComponentProps<typeof Button>>().toEqualTypeOf<ButtonProps<HTMLButtonElement>>();

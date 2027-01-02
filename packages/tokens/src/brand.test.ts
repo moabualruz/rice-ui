@@ -27,7 +27,7 @@ describe('a product brand overlay (the AirFVR fixture)', () => {
     });
     expect(build.values.densities).toEqual({ comfortable: { controlMd: 58, controlLg: 58 }, compact: { controlMd: 48, targetMin: 44 } });
     expect(Object.keys(build.values.themes)).toEqual(['observatory', 'atelier', 'terminal']);
-    expect(Object.keys(build.values.themes.atelier.dark ?? {}).sort()).toEqual(['bg', 'fg', 'fg2', 'fontDisplay', 'surface', 'surfaceSunk']);
+    expect(Object.keys(build.values.themes.atelier.dark ?? {}).sort()).toEqual(['bg', 'dangerActionBg', 'fg', 'fg2', 'fontDisplay', 'surface', 'surfaceSunk']);
     expect(build.values.themes.terminal.light).toMatchObject({ bg: '#ffffff', accent: '#4255ff', accentFg: '#ffffff', overlayScrim: 'rgba(20, 27, 39, 0.6)' });
   });
 

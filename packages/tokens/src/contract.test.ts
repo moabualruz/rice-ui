@@ -41,6 +41,9 @@ describe('forced colors', () => {
     expect(vars).toContain('--accent-pressed: Highlight !important');
     expect(vars).toMatch(/--border: CanvasText/);
     expect(vars).toContain('--avatar-bg: Canvas !important;');
+    expect(vars).toContain('--danger-action-fg: CanvasText !important;');
+    expect(vars).toContain('--danger-action-border: CanvasText !important;');
+    expect(vars).not.toMatch(/--danger-action-(bg|hover):/);
     expect(vars).toMatch(/--border-strong: CanvasText/);
     expect(vars).toMatch(/--(success|danger|warn|info): CanvasText/);
     expect(rules).toMatch(/\[data-tone\]/);

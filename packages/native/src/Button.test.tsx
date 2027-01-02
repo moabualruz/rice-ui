@@ -1,3 +1,4 @@
+import { nativeTheme } from '@moabualruz/rice-ui-tokens/native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, Text, type View } from 'react-native';
@@ -20,7 +21,7 @@ test.each([
   ['ghost', false, false, '#dde2e3'],
   ['danger', false, false, '#dde2e3'],
 ] as const)('pressed %s with disabled=%s pending=%s', async (variant, disabled, pending, expected) => {
-  const light = { accent: '#0d7197', accentPressed: '#105a7c', border: '#dde2e3' };
+  const light = { accent: '#0d7197', accentPressed: '#105a7c', border: '#dde2e3', dangerActionNativePressed: '#dde2e3' };
   await render(
     <ThemeProvider mode="light" brand={{ name: 'test', scales: {}, densities: {}, themes: { observatory: { light } } }}>
       <Button variant={variant} disabled={disabled} isPending={pending}>
@@ -30,6 +31,60 @@ test.each([
   );
   await touchDown();
   expect(face().backgroundColor).toBe(expected);
+});
+
+// A brand that fills the danger button. Its label ink becomes the focus edge, because the edge has the color of the fill.
+const filledRoles = { dangerActionFg: '#fafafa', dangerActionBorder: '#902020', dangerActionNativeBg: '#902020', dangerActionNativePressed: '#601010' };
+const filledBrand = { name: 'filled', scales: {}, densities: {}, themes: { observatory: { light: filledRoles, dark: filledRoles } } };
+
+test.each(['light', 'dark'] as const)('the %s danger button is outlined by default and filled by a brand, and shows its focus and press in both', async (mode) => {
+  const plain = nativeTheme('observatory', mode);
+  const looks = [
+    { brand: undefined, fill: plain.surface2, edge: plain.danger, ink: plain.danger, focus: plain.focus, pressed: plain.border },
+    { brand: filledBrand, fill: '#902020', edge: '#902020', ink: '#fafafa', focus: '#fafafa', pressed: '#601010' },
+  ];
+  for (const look of looks) {
+    const view = await render(
+      <ThemeProvider mode={mode} brand={look.brand}>
+        <Button variant="danger">Delete</Button>
+      </ThemeProvider>,
+    );
+    expect(face()).toMatchObject({ backgroundColor: look.fill, borderColor: look.edge, opacity: 1 });
+    expect(StyleSheet.flatten(screen.getByText('Delete').props.style).color).toBe(look.ink);
+    await fireEvent(screen.getByRole('button'), 'focus');
+    expect(face().borderColor).toBe(look.focus);
+    await touchDown();
+    expect(face()).toMatchObject({ backgroundColor: look.pressed, borderColor: look.focus });
+    await view.unmount();
+  }
+});
+
+test.each([
+  ['disabled', { isDisabled: true }, 0.55],
+  ['pending', { isPending: true }, 1],
+] as const)('a %s filled danger button does not take the pressed fill', async (_state, props, opacity) => {
+  await render(
+    <ThemeProvider mode="light" brand={filledBrand}>
+      <Button variant="danger" {...props}>
+        Delete
+      </Button>
+    </ThemeProvider>,
+  );
+  await touchDown();
+  expect(face()).toMatchObject({ backgroundColor: '#902020', opacity });
+});
+
+test('a brand with filled danger leaves the default button alone', async () => {
+  const plain = nativeTheme('observatory', 'light');
+  await render(
+    <ThemeProvider mode="light" brand={filledBrand}>
+      <Button>Cancel</Button>
+    </ThemeProvider>,
+  );
+  expect(face()).toMatchObject({ backgroundColor: plain.surface2, borderColor: plain.borderStrong });
+  expect(StyleSheet.flatten(screen.getByText('Cancel').props.style).color).toBe(plain.fg);
+  await touchDown();
+  expect(face().backgroundColor).toBe(plain.border);
 });
 
 test('a button has the button role and its name, and presses', async () => {

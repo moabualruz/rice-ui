@@ -36,6 +36,11 @@
       "warn-soft": {"$value":{"colorSpace":"srgb","components":[0.992157,0.956863,0.890196],"hex":"#fdf4e3"}},
       "danger": {"$value":{"colorSpace":"srgb","components":[0.6,0.156863,0.12549],"hex":"#992820"}},
       "danger-soft": {"$value":{"colorSpace":"srgb","components":[0.992157,0.92549,0.921569],"hex":"#fdeceb"}},
+      "danger-action-bg": {"$value":"{palette.light.danger}"},
+      "danger-action-hover": {"$description":"Candidate, not an approved brand value: Aqua error ramp 700 for hover and native press.","$value":{"colorSpace":"srgb","components":[0.486275,0.129412,0.105882],"hex":"#7c211b"}},
+      "danger-action-fg": {"$value":"{palette.light.surface}"},
+      "danger-action-native-bg": {"$value":"{palette.light.danger-action-bg}"},
+      "danger-action-native-pressed": {"$value":"{palette.light.danger-action-hover}"},
       "info": {"$value":{"colorSpace":"srgb","components":[0.058824,0.376471,0.54902],"hex":"#0f608c"}},
       "info-soft": {"$value":{"colorSpace":"srgb","components":[0.909804,0.956863,0.984314],"hex":"#e8f4fb"}}
     },
@@ -63,6 +68,11 @@
       "warn-soft": {"$value":{"colorSpace":"srgb","components":[0.207843,0.14902,0.031373],"hex":"#352608"}},
       "danger": {"$value":{"colorSpace":"srgb","components":[0.898039,0.454902,0.423529],"hex":"#e5746c"}},
       "danger-soft": {"$value":{"colorSpace":"srgb","components":[0.227451,0.090196,0.078431],"hex":"#3a1714"}},
+      "danger-action-bg": {"$value":"{palette.dark.danger}"},
+      "danger-action-hover": {"$description":"Candidate, not an approved brand value: Aqua error ramp 200 for hover and native press.","$value":{"colorSpace":"srgb","components":[0.945098,0.647059,0.627451],"hex":"#f1a5a0"}},
+      "danger-action-fg": {"$description":"Candidate, not an approved brand value. It keeps the text contrast when the pending button is composited at 80% opacity.","$value":{"colorSpace":"srgb","components":[0,0,0],"hex":"#000000"}},
+      "danger-action-native-bg": {"$value":"{palette.dark.danger-action-bg}"},
+      "danger-action-native-pressed": {"$value":"{palette.dark.danger-action-hover}"},
       "info": {"$value":{"colorSpace":"srgb","components":[0.321569,0.678431,0.878431],"hex":"#52ade0"}},
       "info-soft": {"$value":{"colorSpace":"srgb","components":[0.047059,0.180392,0.266667],"hex":"#0c2e44"}}
     }

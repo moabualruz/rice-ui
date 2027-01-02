@@ -63,9 +63,9 @@ const b = stylex.create({
     },
   },
   danger: {
-    backgroundColor: { default: t.surface, [bp.hover]: { default: t.surface, ':hover': t.dangerSoft } },
-    color: t.danger,
-    boxShadow: `inset 0 0 0 1px ${t.danger}`,
+    backgroundColor: { default: t.dangerActionBg, [bp.hover]: { default: t.dangerActionBg, ':hover': t.dangerActionHover } },
+    color: t.dangerActionFg,
+    boxShadow: `inset 0 0 0 1px ${t.dangerActionBorder}`,
   },
   small: { minHeight: '28px', paddingInline: t.sp5, fontSize: t.fs1 },
   pending: { cursor: 'progress', opacity: 0.8 },

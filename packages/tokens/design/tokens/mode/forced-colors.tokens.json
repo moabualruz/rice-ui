@@ -6,6 +6,16 @@
     "$value": {"colorSpace": "srgb", "components": [1, 1, 1]},
     "$extensions": {"dev.rice-ui": {"system": "Canvas"}}
   },
+  "danger-action-fg": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
+  "danger-action-border": {
+    "$type": "color",
+    "$value": {"colorSpace": "srgb", "components": [0, 0, 0]},
+    "$extensions": {"dev.rice-ui": {"system": "CanvasText"}}
+  },
   "focus": {
     "$type": "color",
     "$value": {"colorSpace": "srgb", "components": [0, 0.4, 0.8]},
